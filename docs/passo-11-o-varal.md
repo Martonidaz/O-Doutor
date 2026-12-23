@@ -55,7 +55,7 @@ As horas continuam andando conforme você atende os doentes, como antes.
 | `if novos == valores: return` | Se nada mudou, não desenha de novo. Isso poupa o celular. |
 | `mudou[nome] = {"falta": BALANCO, "quanto": ...}` | Anota a diferença e quanto tempo o folheto ainda balança. |
 | `var t := (x - comeco()) / largura_total() * 2 - 1` | Transforma a posição num número de −1 (ponta esquerda) a 1 (ponta direita). |
-| `const ESCALA := 0.8` | Desenha tudo com 80% do tamanho. Como vale para a largura e a altura, a área cai para `0,8 × 0,8 = 0,64`, ou 64%. |
+| `const ESCALA := 0.7` | Desenha tudo com 70% do tamanho. Como vale para a largura e a altura, a área cai para `0,7 × 0,7 = 0,49`, ou 49%. |
 | `TOPO - 6 * t * t` | A curva do barbante. |
 | `sin((1.0 - falta) * 22.0) * 0.16 * falta` | O balanço. |
 | `maxf(ESQUERDA, minf(...))` | Põe o varal no meio, sem encostar no medidor nem no botão de menu do celular. |

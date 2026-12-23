@@ -19,7 +19,7 @@ const BOTOES := {
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
 }
 # O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão de menu.
-const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 86)}
+const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 78)}
 const ALTURA_PARA_O_DEDO := 52.0  # altura mínima dos botões; com mais, a consulta não cabe na tela
 
 const Traducao = preload("res://toque/traducao.gd")

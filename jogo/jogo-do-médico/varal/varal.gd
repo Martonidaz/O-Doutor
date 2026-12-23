@@ -29,7 +29,7 @@ const TITULOS := {
 const GRUPOS := [["data", "hora", "dinheiro"], ["vida", "fama", "honra"], ["medicina", "oratoria", "plantas", "alquimia"]]
 const MALA := ["ervas", "garrafas", "doses"]
 
-const ESCALA := 0.8  # o tamanho do varal inteiro: 1.0 é o desenho original
+const ESCALA := 0.7  # o tamanho do varal inteiro: 1.0 é o desenho original
 const FOLHETO := Vector2(72, 84)
 const LARGURA_DA_DATA := 124.0
 const VAO := 3.0
