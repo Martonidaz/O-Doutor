@@ -110,9 +110,15 @@ func abrir_consulta() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var tela := TelaConsulta.instantiate()
 	tela.na_vila = true
+	tela.encenar = encenar
 	tela.terminou.connect(fechar_consulta.bind(tela))
 	lugar_da_consulta.add_child(tela)
 	await escurecer(0.0)
+
+
+func encenar(acao: String) -> void:
+	var elenco: Array[Node3D] = [jogador.boneco, tonho, $Pacientes/Filha]
+	await $Encenacao.encenar(acao, elenco, camera_da_conversa, ficha)
 
 
 func fechar_consulta(tela: Control) -> void:

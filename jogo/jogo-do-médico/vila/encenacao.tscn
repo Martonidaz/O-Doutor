@@ -1,0 +1,187 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://vila/encenacao.gd" id="1"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.1
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.910, 0.937, 0.914, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.014000000000000002
+bottom_radius = 0.015750000000000004
+height = 0.05
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.015750000000000004
+bottom_radius = 0.014000000000000002
+height = 0.015
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5"]
+albedo_color = Color(0.725, 0.553, 0.353, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+top_radius = 0.0364
+bottom_radius = 0.0364
+height = 0.045000000000000005
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7"]
+albedo_color = Color(0.937, 0.886, 0.753, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+albedo_color = Color(0.478, 0.184, 0.102, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
+top_radius = 0.022000000000000002
+bottom_radius = 0.02475
+height = 0.1
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_11"]
+top_radius = 0.02475
+bottom_radius = 0.022000000000000002
+height = 0.03
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_12"]
+top_radius = 0.0572
+bottom_radius = 0.0572
+height = 0.09000000000000001
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_13"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.012
+radial_segments = 16
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14"]
+albedo_color = Color(0.878, 0.690, 0.251, 1)
+roughness = 0.9
+
+[node name="Encenacao" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Quinino" type="Node3D" parent="."]
+visible = false
+
+[node name="Vidro" type="MeshInstance3D" parent="Quinino"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_1")
+material_override = SubResource("StandardMaterial3D_2")
+
+[node name="Gargalo" type="MeshInstance3D" parent="Quinino"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("CylinderMesh_3")
+material_override = SubResource("StandardMaterial3D_2")
+
+[node name="Rolha" type="MeshInstance3D" parent="Quinino"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_4")
+material_override = SubResource("StandardMaterial3D_5")
+
+[node name="Rotulo" type="MeshInstance3D" parent="Quinino"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.005, 0)
+mesh = SubResource("CylinderMesh_6")
+material_override = SubResource("StandardMaterial3D_7")
+
+[node name="Tonico" type="Node3D" parent="."]
+visible = false
+
+[node name="Vidro" type="MeshInstance3D" parent="Tonico"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_8")
+material_override = SubResource("StandardMaterial3D_9")
+
+[node name="Gargalo" type="MeshInstance3D" parent="Tonico"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+mesh = SubResource("CylinderMesh_10")
+material_override = SubResource("StandardMaterial3D_9")
+
+[node name="Rolha" type="MeshInstance3D" parent="Tonico"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("CylinderMesh_11")
+material_override = SubResource("StandardMaterial3D_5")
+
+[node name="Rotulo" type="MeshInstance3D" parent="Tonico"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+mesh = SubResource("CylinderMesh_12")
+material_override = SubResource("StandardMaterial3D_7")
+
+[node name="Moeda" type="Node3D" parent="."]
+visible = false
+
+[node name="Disco" type="MeshInstance3D" parent="Moeda"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.05)
+mesh = SubResource("CylinderMesh_13")
+material_override = SubResource("StandardMaterial3D_14")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="FaixaDeCima" type="ColorRect" parent="Interface"]
+anchor_right = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+offset_bottom = 70.0
+
+[node name="FaixaDeBaixo" type="ColorRect" parent="Interface"]
+anchor_right = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+
+[node name="Fala" type="Label" parent="Interface"]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_right = -60.0
+offset_top = -105.0
+offset_bottom = -35.0
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.984, 0.941, 0.851, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Pular" type="Label" parent="Interface"]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -20.0
+offset_top = -32.0
+offset_bottom = -8.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.663, 0.608, 0.518, 1)
+horizontal_alignment = 2

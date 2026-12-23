@@ -1,0 +1,19 @@
+{
+  "pular": "E ou Enter: pular",
+  "tratar": [
+    "Você: Isto é quinino. É amargo, mas é o que eu conheço contra a maleita.",
+    "{nome}: Eita, que isso é ruim!",
+    "Você: Um gole hoje, outro amanhã. Agora é esperar."
+  ],
+  "admitir": [
+    "Você: Eu podia inventar um nome bonito para essa febre.",
+    "Você: Mas a verdade é que eu não sei o que é.",
+    "{Parente}: Deus lhe pague a franqueza, doutor."
+  ],
+  "tonico": [
+    "Você: Sete ervas, da receita do meu avô! Só restam duas garrafas.",
+    "Você: Isto cura qualquer febre.",
+    "{nome}: Esquenta por dentro, doutor!",
+    "{Parente}: Aqui está. É o que a gente tem."
+  ]
+}
