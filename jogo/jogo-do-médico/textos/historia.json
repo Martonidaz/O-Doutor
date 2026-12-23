@@ -2383,6 +2383,7 @@
   },
   {
    "id": "chuva",
+   "data": "1880-03-19",
    "ano": 1880,
    "capitulo": "Capítulo 7, 1880",
    "titulo": "Choveu",
@@ -2524,6 +2525,7 @@
   },
   {
    "id": "chuva_potes",
+   "data": "1880-03-19",
    "capitulo": "Capítulo 7, 1880",
    "titulo": "Choveu",
    "quando": "rua",
@@ -2877,6 +2879,7 @@
   },
   {
    "id": "danca",
+   "data": "1880-06-23",
    "capitulo": "Capítulo 8",
    "titulo": "Uma música só",
    "quando": "noite",
@@ -3000,6 +3003,7 @@
   },
   {
    "id": "sao_joao",
+   "data": "1880-06-23",
    "longe": 7.0,
    "capitulo": "Capítulo 8",
    "titulo": "Noite de São João",
@@ -3498,6 +3502,7 @@
   },
   {
    "id": "capela",
+   "data": "1885-03-31",
    "capitulo": "Entre um capítulo e outro, 1885",
    "titulo": "O Santo Doutor",
    "quando": "rua",

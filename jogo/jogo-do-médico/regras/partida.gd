@@ -4,6 +4,7 @@ extends Node
 
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
+const Calendario = preload("res://regras/calendario.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -80,7 +81,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
-	"ano", "marcas", "recados", "ultima_cena", "consultas"]
+	"ano", "data", "marcas", "recados", "ultima_cena", "consultas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -103,6 +104,7 @@ var inimigos: Array[String]  # pacientes enganados que mandaram alguém atrás d
 var fieis: Array[String]  # pacientes que viraram devotos
 var avisos: Array[String]  # chaves dos avisos da manhã, em textos/vila.json
 var ano: int
+var data: int  # o dia do calendário, contado como em regras/calendario.gd
 var marcas: Array[String]  # o que já aconteceu na história e o que você escolheu
 var recados: Array[String]  # o que a vila vai contar amanhã sobre a história
 var ultima_cena: int  # o dia da última cena, para não haver duas no mesmo dia
@@ -150,6 +152,7 @@ func comecar() -> void:
 	embriaguez = 0.0
 	promessa = ""
 	ano = 1878
+	data = Calendario.INICIO
 	marcas = []
 	recados = []
 	ultima_cena = 0
@@ -188,6 +191,7 @@ func carregar() -> bool:
 	if not tudo is Dictionary:
 		return false
 	comecar()
+	data = Calendario.SEM_DATA  # partidas antigas não tinham: a história refaz a conta
 	for campo in GUARDADOS:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
 		if tudo.has(campo):
@@ -311,6 +315,8 @@ func pagamento(moedas: int, onde: int) -> int:
 func dormir() -> void:
 	embriaguez = 0.0
 	dia += 1
+	data += 1
+	ano = maxi(ano, Calendario.partes(data).year)
 	feito_hoje = []
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)

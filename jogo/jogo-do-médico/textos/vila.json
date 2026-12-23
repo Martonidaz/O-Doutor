@@ -1,5 +1,5 @@
 {
-  "objetivo": "{cidade}, {ano}, dia {dia}. {nome} espera no alpendre do consultório.",
+  "objetivo": "{cidade}. {nome} espera no alpendre do consultório.",
   "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",

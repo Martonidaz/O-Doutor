@@ -18,7 +18,6 @@ var frases_da_rua: Array = []
 var encerrado := false  # preso ou caído: nada mais acontece hoje
 
 @onready var estrelas: Label = %Estrelas
-@onready var barra: ProgressBar = %Vida
 @onready var aviso: Label = %Aviso
 
 
@@ -111,8 +110,6 @@ func _process(_delta: float) -> void:
 	var nivel: int = Partida.procurado()
 	estrelas.visible = nivel > 0
 	estrelas.text = "★".repeat(nivel) + "☆".repeat(3 - nivel)
-	barra.visible = Partida.vida < 100
-	barra.value = Partida.vida
 	if vila.cena.tocando or vila.tiroteio.ligado:
 		return
 	Som.musica("perseguicao" if perseguido() else "forro" if vila.forro.ligado else "vila")

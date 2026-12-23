@@ -62,6 +62,7 @@ func _ready() -> void:
 	jogador.global_position += chegada
 	cavalo.global_position += chegada
 	%Minimapa.vila = self
+	%Varal.vila = self
 	jogador.atacou.connect(atacar)
 	arrumar_prateleira()
 	for erva: Node3D in $Ervas.get_children():
@@ -108,7 +109,7 @@ func receber_paciente() -> void:
 	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	vestir(tonho, ficha.veste)
 	vestir($Pacientes/Filha, ficha.veste_parente)
-	objetivo.text = textos.objetivo.format({"ano": Partida.ano, "dia": Partida.dia, "nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
+	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 
 
 func vestir(boneco: Node3D, veste: Dictionary) -> void:
