@@ -140,6 +140,8 @@ func testar_fisica() -> void:
 	for solto in vila.get_node("Soltos").get_children():
 		if solto.tipo == "pote" and pote == null:
 			pote = solto
+	for bicho in vila.get_node("Bichos").get_children():
+		bicho.queue_free()  # um gato mais perto que o pote ganharia o carinho
 	pote.global_position = Vector3(1, 0.2, 10)
 	pote.linear_velocity = Vector3.ZERO
 	await quadros(30)
@@ -200,6 +202,9 @@ func testar_cidades() -> void:
 
 
 func testar_policia() -> void:
+	# O pote arremessado antes pode ter pegado em alguém que passava, e isso levanta suspeita.
+	partida.suspeita = 0
+	vila.perigo.policiar()
 	conferir("sem suspeita, sem soldado", partida.procurado() == 0 and do_papel("soldado").is_empty())
 	partida.levantar_suspeita(30)
 	vila.perigo.policiar()
@@ -266,6 +271,7 @@ func testar_devoto() -> void:
 	conferir("o devoto vem atrás", await esperar(func() -> bool: return devoto.ate_o_medico().length() < 3.0))
 	var soldado: Node3D = do_papel("soldado")[0]
 	soldado.global_position = Vector3(0, 0, -8)
+	devoto.global_position = Vector3(0, 0, 3)  # entre os dois: de lado, às vezes o soldado passa antes
 	soldado.boneco.rotation.y = 0.0
 	soldado.falta = 5.0
 	soldado.destino = Vector3.INF

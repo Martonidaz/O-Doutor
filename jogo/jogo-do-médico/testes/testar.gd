@@ -32,6 +32,7 @@ func _init() -> void:
 	testar_rua()
 	testar_milagre()
 	testar_tempo()
+	testar_saudacao()
 	testar_vista()
 	testar_historia()
 	testar_partida_guardada()
@@ -330,6 +331,12 @@ func testar_tempo() -> void:
 	conferir("24 horas é igual a zero hora", Tempo.ceu(24.0).alto, Tempo.ceu(0.0).alto)
 	conferir("na seca não chove, e em 1880 chove",
 		[Tempo.tempo_do_dia(8, 1878), Tempo.tempo_do_dia(5, 1880)], ["seca", "chuva"])
+
+
+func testar_saudacao() -> void:
+	conferir("de noite, bom dia vira boa noite",
+		[Tempo.saudar("Bom dia, doutor!", 9.0), Tempo.saudar("Bom dia, doutor!", 20.0), Tempo.saudar("Dia, doutor.", 20.0)],
+		["Bom dia, doutor!", "Boa noite, doutor!", "Noite, doutor."])
 
 
 func testar_vista() -> void:

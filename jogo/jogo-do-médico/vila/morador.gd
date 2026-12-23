@@ -3,6 +3,7 @@ extends "res://vila/pessoa.gd"
 # Um morador que reage ao médico quando ele passa perto.
 
 const Movimento = preload("res://regras/movimento.gd")
+const Tempo = preload("res://regras/tempo.gd")
 const PERTO := 5.0  # metros
 
 var frase := ""
@@ -42,7 +43,7 @@ func _process(delta: float) -> void:
 	var ate_ele := medico.global_position - global_position
 	var perto := ate_ele.length() < PERTO
 	fala.visible = perto
-	fala.text = frase
+	fala.text = Tempo.saudar(frase, medico.get_parent().ceu.hora)
 	if perto:
 		# Quem confia olha para o médico. Quem não confia dá as costas.
 		var direcao := -ate_ele if evita else ate_ele

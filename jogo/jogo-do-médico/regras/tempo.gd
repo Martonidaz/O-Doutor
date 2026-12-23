@@ -58,3 +58,12 @@ static func tempo_do_dia(dia: int, ano: int) -> String:
 
 static func de_noite(hora: float) -> bool:
 	return hora < 5.5 or hora > 18.2
+
+
+# De noite ninguém diz "bom dia".
+static func saudar(frase: String, hora: float) -> String:
+	if not de_noite(hora):
+		return frase
+	if frase.begins_with("Dia, "):
+		frase = "Noite, " + frase.trim_prefix("Dia, ")
+	return frase.replace("Bom dia", "Boa noite").replace("Boa tarde", "Boa noite")

@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 const Movimento = preload("res://regras/movimento.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
 
 # "andar" e "correr" em metros por segundo. O médico anda a 3 e corre a 6.
@@ -68,6 +69,7 @@ func vestir(aparencia: Dictionary) -> void:
 
 
 func dizer(texto: String, segundos := 2.5) -> void:
+	texto = Tempo.saudar(texto, medico.get_parent().ceu.hora if medico else 12.0)
 	fala.text = texto
 	fala.show()
 	await get_tree().create_timer(segundos).timeout
