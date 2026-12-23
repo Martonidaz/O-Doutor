@@ -79,7 +79,7 @@ func _ready() -> void:
 	for morador in $Moradores.get_children():
 		var pela_honra: bool = morador.name in ["Zefa", "Inacia", "Elias", "Celeste"]
 		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
-		morador.preparar(textos.moradores[morador.name], humor, jogador)
+		morador.preparar(textos.nomes[morador.name], textos.moradores[morador.name], humor, jogador)
 	# No primeiro dia, Inácia está com o pai no consultório.
 	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
@@ -156,7 +156,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": alguem, "dica": textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
 		elif alguem.estado == "passear":
 			lista.append({"no": alguem, "dica": textos.puxar_conversa, "alcance": 2.0, "cede": 0.8,
-				"acao": prosear.bind(alguem, "quem passa", alguem.frases)})
+				"acao": prosear.bind(alguem, alguem.minha_voz(), alguem.frases)})
 	for alguem: Node3D in get_tree().get_nodes_in_group("prosa"):
 		if alguem.is_visible_in_tree():
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
@@ -422,6 +422,7 @@ func bater(casa_da_rua: Node3D) -> void:
 	var abrir: bool = not folha.esta_aberta()
 	await agir(gestos.mexer_na_porta.bind(folha, casa_da_rua.get_node("Frente").global_position, abrir))
 	noticias.text = textos.de_dentro[faixa(Partida.fama, 40, 60)] if abrir else ""
+	Som.falar_na_rua(folha, "de dentro", noticias.text)
 
 
 func colher(erva: Node3D) -> void:

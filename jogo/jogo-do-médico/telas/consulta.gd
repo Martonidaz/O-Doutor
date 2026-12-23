@@ -60,6 +60,7 @@ func comecar() -> void:
 	perguntas_feitas = 0
 	examinou = false
 	historia.text = ficha.chegada + "\n\n" + textos.pergunta.format(ficha)
+	Som.falar("Narrador", historia.text)
 	%Tonico.text = textos.opcoes.tonico % Partida.preco_do_tonico() if Partida.tem_tonico() else textos.opcoes.sem_tonico
 	%Tonico.disabled = not Partida.tem_tonico()
 	resultado.hide()
@@ -92,7 +93,10 @@ func descobrir(sinal: String) -> void:
 	else:
 		examinou = true
 	respostas[sinal] = paciente.sinais[sinal]
-	historia.text += "\n\n" + textos.sinais[sinal]["sim" if respostas[sinal] else "nao"]
+	var resposta: String = textos.sinais[sinal]["sim" if respostas[sinal] else "nao"]
+	historia.text += "\n\n" + resposta
+	# Entre aspas, o paciente responde. Sem aspas, o narrador conta o que o exame mostra.
+	Som.falar(ficha.nome if resposta.begins_with("\"") else "Narrador", resposta)
 	mostrar_opcoes()
 
 
