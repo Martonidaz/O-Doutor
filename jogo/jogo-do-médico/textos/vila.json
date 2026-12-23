@@ -94,10 +94,12 @@
   },
   "afagar": {
     "cachorro": "E   Fazer carinho no cachorro",
+    "jumento": "E   Fazer carinho no jumento",
     "gato": "E   Fazer carinho no gato"
   },
   "afagou": {
     "cachorro": "O cachorro cheira a sua mão e decide ir junto.",
+    "jumento": "O jumento fecha os olhos. Carregou a vila inteira nas costas e nunca cobrou consulta.",
     "gato": "O gato deixa. Por pouco tempo."
   },
   "gritos": {
@@ -262,6 +264,21 @@
       "dica": "E   Olhar os bodes",
       "seca": "Os bodes comem o que tem. Um deles já começou a cerca.",
       "verde": "Os bodes engordaram. O coronel conta todos os dias, para ver se algum virou eleitor."
+    },
+    "lajedo": {
+      "dica": "E   Olhar o lajedo",
+      "seca": "Três pedras brancas do tamanho de igrejas. Numa cova lá no alto ainda há um palmo de água, e é por causa dela que existe esta cidade.",
+      "verde": "A chuva desce pela pedra e enche os tanques que ela mesma cavou. A pedra guarda melhor que o governo."
+    },
+    "arraial": {
+      "dica": "E   Olhar o arraial",
+      "seca": "Quatro casas e um cruzeiro. Aqui ninguém nunca viu um médico, e por isso ninguém reparou que o senhor não é um.",
+      "verde": "O umbuzeiro carregou. Quem chega come primeiro e diz o nome depois."
+    },
+    "mina": {
+      "dica": "E   Olhar a mina",
+      "seca": "O buraco desce até onde o ouro acaba, e o ouro sempre acaba um pouco mais embaixo. Quem desce não é quem enriquece.",
+      "verde": "A água entrou na galeria e a mina parou. É a única folga que o ouro já deu a alguém."
     }
   },
   "puxar_conversa": "E   Puxar conversa",

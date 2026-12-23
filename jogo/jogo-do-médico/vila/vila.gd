@@ -45,6 +45,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var cultura: Node3D = $Cultura
 @onready var tiroteio: Node3D = $Tiroteio
 @onready var moradas: Node3D = $Moradas
+var sertao := preload("res://vila/sertao.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -55,6 +56,9 @@ var interlocutor: Node3D  # com quem o médico está conversando
 func _ready() -> void:
 	gestos.jogador = jogador
 	$Mapa.montar(self)
+	jogador.arredores = $Mapa.arredores
+	add_child(sertao)
+	sertao.comecar(self)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
 		lugares_do_atendimento[no] = no.position
 	for bicho in $Bichos.get_children():
@@ -168,6 +172,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
 				"acao": prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
+	lista.append_array(sertao.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if forro.ligado and not "danca" in Partida.feito_hoje:
@@ -257,7 +262,7 @@ func pegar(solto: RigidBody3D) -> void:
 
 # O botão de atacar: arremessa o que está na mão ou, de mão vazia, dá um soco.
 func atacar() -> void:
-	if conversando or ocupado:
+	if conversando or ocupado or jogador.nadando:
 		return
 	ocupado = true
 	var frente: Vector3 = jogador.boneco.global_basis.z.normalized()
@@ -344,6 +349,9 @@ func chamar_para_dancar(par: Node3D) -> void:
 # A hora anda conforme os doentes são atendidos. Quando acaba o último, começa a noite.
 func andar_o_dia(de_uma_vez := false) -> void:
 	ceu.marcar(hora_de_agora(), tempo_de_hoje(), de_uma_vez)
+	# Na seca a asa-branca vai embora. O povo sabe que choveu longe quando ela volta.
+	for ave: Node3D in get_tree().get_nodes_in_group("asa_branca"):
+		ave.visible = tempo_de_hoje() != "seca"
 	# De três em três dias, a noite é de forró na praça.
 	if not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
