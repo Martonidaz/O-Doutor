@@ -55,7 +55,7 @@ func _ready() -> void:
 func comecar() -> void:
 	ficha = textos.pacientes[Partida.fila[0]]
 	lugar.text = textos.lugar.format({"dia": Partida.dia})
-	paciente = Doencas.sortear(dado)
+	paciente = Doencas.sortear(dado, Partida.chove())
 	respostas = {}
 	perguntas_feitas = 0
 	examinou = false
@@ -172,11 +172,13 @@ func registrar(acao: String, efeito: Dictionary, doenca: String, remedio: String
 
 # As doenças em ordem de chance, com o que já se descobriu.
 func texto_do_caderno() -> String:
-	var chances: Dictionary = Doencas.chances(respostas)
+	var chances: Dictionary = Doencas.chances(respostas, Partida.chove())
 	var ordem := chances.keys()
 	ordem.sort_custom(func(a: String, b: String) -> bool: return chances[a] > chances[b])
 	var linhas: Array[String] = []
 	for doenca: String in ordem:
 		linhas.append("%d%%  %s" % [roundi(chances[doenca] * 100), Doencas.DOENCAS[doenca].nome.trim_prefix("um ")])
 	var restam := Partida.perguntas_por_consulta() - perguntas_feitas
+	if Partida.chove():
+		linhas.append("Chuva junta água parada, e com ela vem a maleita.")
 	return "Seu caderno     (perguntas que faltam: %d)\n%s" % [restam, "\n".join(linhas)]

@@ -90,11 +90,12 @@ func colher(planta: Node3D) -> void:
 func afagar(bicho: Node3D) -> void:
 	var boneco: Node3D = jogador.boneco
 	bicho.receber_carinho(jogador)
-	await chegar(bicho.global_position, 0.8)
+	var alto := 0.0 if bicho.tipo == "jumento" else 1.0  # para o jumento ninguém se abaixa
+	await chegar(bicho.global_position, 1.8 - alto)
 	boneco.posando = true
 	braco(boneco, "E", "estender", 0.5)
-	await abaixar(1.0, 0.5)
-	Som.tocar("latido" if bicho.tipo == "cachorro" else "miado", bicho)
+	await abaixar(alto, 0.5)
+	Som.tocar({"cachorro": "latido", "gato": "miado", "jumento": "cavalo"}[bicho.tipo], bicho)
 	var carinho := animacao()
 	for graus: float in [-18.0, 8.0, -18.0, 8.0, -7.0]:
 		carinho.tween_property(boneco.get_node("%BracoE"), "rotation_degrees:y", graus, 0.25)
