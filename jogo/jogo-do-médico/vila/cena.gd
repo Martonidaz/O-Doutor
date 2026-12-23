@@ -111,6 +111,8 @@ func montar() -> void:
 			sentar(ator)
 		if ficha.has("arma"):
 			armar(ator, ficha.arma)
+		if cena.quando == "rua":
+			ator.ficar_na_rua()
 		atores[ficha.id] = ator
 		fichas[ficha.id] = ficha
 	if cena.quando == "rua":
@@ -218,6 +220,7 @@ func tocar() -> void:
 	if palco.has_node("Sinal"):
 		palco.get_node("Sinal").hide()
 	jogador.velocity = Vector3.ZERO
+	jogador.collision_mask = 1  # em cena, o roteiro diz onde cada um fica, e ninguém empurra ninguém
 	var lugar := lugar_do_medico()
 	var roupa: Color = jogador.boneco.cor_roupa
 	jogador.global_position = palco.global_transform * lugar
@@ -282,6 +285,7 @@ func tocar() -> void:
 	tocando = false
 	esconder_a_rua(false)
 	jogador.global_position = de_onde
+	jogador.collision_mask = 5
 	vila.fechar_painel()
 	terminou.emit()
 

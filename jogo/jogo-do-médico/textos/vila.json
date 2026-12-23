@@ -1,9 +1,9 @@
 {
   "objetivo": "{cidade}. {nome} espera no alpendre do consultório.",
-  "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
+  "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir. Sua casa é a azul, no fim da rua, perto da capela.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",
-  "controles": "W A S D: andar     Shift: correr     Mouse ou Q e R: câmera     E: agir     F ou clique: arremessar ou bater     M ou Esc: menu",
+  "controles": "W A S D: andar     Shift: correr     Mouse ou Q e R: câmera     E: agir     F ou clique: arremessar ou dar um soco     M ou Esc: menu",
   "moradores": {
     "Juca": {
       "alta": "Bom dia, doutor! Se achegue, que a casa é sua e o café é novo!",
@@ -92,7 +92,7 @@
     "hoje": "só amanhã",
     "fechar": "Ir embora"
   },
-  "bater": "E   Bater na porta",
+  "bater": "E   Chamar na porta",
   "fechar_porta": "E   Fechar a porta",
   "afagar": {
     "cachorro": "E   Fazer carinho no cachorro",
@@ -119,7 +119,8 @@
   "apear": "E   Apear",
   "abordar": {
     "capanga": "E   Falar antes que ele bata",
-    "devoto": "E   Falar com o devoto"
+    "devoto": "E   Falar com o devoto",
+    "soldado": "E   Falar com o soldado"
   },
   "pegar": {
     "pote": "E   Pegar o pote",
@@ -268,6 +269,95 @@
       "dica": "E   Olhar os bodes",
       "seca": "Os bodes comem o que tem. Um deles já começou a cerca.",
       "verde": "Os bodes engordaram. O coronel conta todos os dias, para ver se algum virou eleitor."
+    }
+  },
+  "puxar_conversa": "E   Puxar conversa",
+  "disse": "{nome}: \"{frase}\"",
+  "prosa": {
+    "Juca": [
+      "Por hoje a prosa acabou, doutor. O café, não.",
+      "Amanhã eu lhe conto o resto. Se eu lembrar."
+    ],
+    "Zefa": [
+      "Conversa é que nem chá, meu fi: se ferver demais, amarga.",
+      "Volte amanhã, que hoje eu já falei por dois dias."
+    ],
+    "Inacia": [
+      "Amanhã eu lhe faço outra pergunta. Já tenho umas quarenta guardadas.",
+      "Vá descansar, doutor. O senhor está com cara de remédio."
+    ],
+    "Elias": [
+      "Vá com Deus, doutor. E volte com notícia boa.",
+      "Hoje eu já ouvi pecado demais. Amanhã eu ouço os seus."
+    ],
+    "Honorio": [
+      "Já gastei prosa demais com o senhor por hoje.",
+      "Meu tempo custa caro, doutor. O seu eu ainda estou avaliando."
+    ],
+    "Celeste": [
+      "Vá cuidar de quem precisa, doutor. Eu estou bem.",
+      "Estou de olho no senhor. E eu não sou a única."
+    ],
+    "Salustiano": [
+      "Negócio é que nem mingau, colega: mexer demais desanda.",
+      "Hoje não, doutor. Tem um soldado olhando para o meu bigode."
+    ],
+    "Faísca": [
+      "Hoje não tem mais serviço, doutor. A gente também tem hora.",
+      "O senhor corre bem, para quem usa sapato."
+    ],
+    "um menino": [
+      "Doutor, é verdade que o senhor corta a pessoa e costura de volta?",
+      "Eu não estou doente, não! Nem adianta olhar!"
+    ],
+    "um feirante": [
+      "Olhe a farinha, doutor! Fresquinha da semana passada!",
+      "Pode bater na melancia, doutor. O senhor não ausculta? Então.",
+      "Fiado só amanhã. Volte amanhã, que eu digo a mesma coisa."
+    ],
+    "o guarda": [
+      "Quem passa, passa. Quem não passa, conversa comigo. É triste.",
+      "Doze anos nesta porteira, doutor. Ela range e eu também."
+    ],
+    "quem dança": [
+      "Agora não, doutor, que eu perco o passo!",
+      "Cuidado com o pé! Com o meu!"
+    ],
+    "um músico": [
+      "Peça a música, doutor. A gente toca a que sabe.",
+      "Se eu parar, o povo cai no chão. Depois a gente conversa."
+    ]
+  },
+  "chamar_para_dancar": {
+    "uma moça": {
+      "dica": "E   Chamar a moça para dançar",
+      "chance": 0.85,
+      "aceita": [
+        "Demorou, doutor! Eu já estava criando raiz aqui.",
+        "Vamos. Mas se pisar no meu pé, a consulta é de graça."
+      ],
+      "recusa": [
+        "Agora não, doutor. Estou esperando a sanfona acertar uma nota.",
+        "Depois, doutor. Deixe eu recuperar o fôlego da última."
+      ],
+      "bebado": [
+        "Com esse bafo, doutor? Dance com a fogueira, que ela já está acesa."
+      ]
+    },
+    "um vaqueiro": {
+      "dica": "E   Chamar o vaqueiro para dançar",
+      "chance": 0.15,
+      "aceita": [
+        "Oxe... Pois vamos. Uma só, e quem conduz sou eu."
+      ],
+      "recusa": [
+        "Eu, doutor? Eu só danço com a minha boiada, e ela também não gosta.",
+        "Agradeço, doutor, mas o meu joelho tem opinião própria.",
+        "Chame a moça ali, homem de Deus. Ela está olhando para o senhor desde ontem."
+      ],
+      "bebado": [
+        "Doutor, o senhor está chamando a cerca. Eu estou deste lado."
+      ]
     }
   }
 }

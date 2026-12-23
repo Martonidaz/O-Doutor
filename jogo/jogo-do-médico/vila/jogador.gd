@@ -110,6 +110,7 @@ func cair() -> void:
 
 func montar(animal: Node3D) -> void:
 	cavalo = animal
+	animal.corpo.process_mode = PROCESS_MODE_DISABLED  # senão o cavalo empurra quem está em cima dele
 	animal.reparent(self)
 	animal.position = Vector3.ZERO
 	boneco.posando = true
@@ -122,6 +123,7 @@ func montar(animal: Node3D) -> void:
 func apear() -> void:
 	var animal := cavalo
 	cavalo = null
+	animal.corpo.process_mode = PROCESS_MODE_INHERIT
 	animal.reparent(get_parent())
 	animal.position.y = 0
 	global_position += animal.global_basis.x * 0.9

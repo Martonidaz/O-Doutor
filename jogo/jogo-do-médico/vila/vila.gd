@@ -13,6 +13,7 @@ const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
+const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
@@ -85,6 +86,8 @@ func _ready() -> void:
 	if Partida.cidades_abertas > Partida.cidades_vistas:
 		Partida.cidades_vistas = Partida.cidades_abertas
 		noticias.text += "\n" + textos.cidade_nova.format(Cidades.LISTA[Partida.cidades_abertas - 1])
+	tonho.ficar_na_rua()
+	$Pacientes/Filha.ficar_na_rua()
 	preparar_visitas()
 	cultura.comecar(self)
 	forro.vila = self
@@ -146,13 +149,22 @@ func alvos() -> Array[Dictionary]:
 		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
 	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
 	for alguem in $Gente.get_children():
-		if alguem.papel in ["capanga", "devoto"] and alguem.estado != "caido":
+		if alguem.papel != "passante" and alguem.estado != "caido":
 			lista.append({"no": alguem, "dica": textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
+		elif alguem.estado == "passear":
+			lista.append({"no": alguem, "dica": textos.puxar_conversa, "alcance": 2.0, "cede": 0.8,
+				"acao": prosear.bind(alguem, "quem passa", alguem.frases)})
+	for alguem: Node3D in get_tree().get_nodes_in_group("prosa"):
+		if alguem.is_visible_in_tree():
+			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
+				"acao": prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if forro.ligado and not "danca" in Partida.feito_hoje:
-		lista.append({"no": forro.salao, "dica": textos.dancar, "acao": dancar, "alcance": 5.5})
+		lista.append({"no": forro.salao, "dica": textos.dancar, "acao": dancar, "alcance": 3.6, "cede": -6.0})  # dentro da roda se dança; fora dela se conversa
+	for par: Node3D in forro.convidados:
+		lista.append({"no": par, "dica": textos.chamar_para_dancar[par.prosa].dica, "acao": chamar_para_dancar.bind(par)})
 	if na_mao == null:
 		for solto in $Soltos.get_children():
 			if solto is RigidBody3D and solto.has_method("leve") and solto.leve():
@@ -166,10 +178,11 @@ func alvos() -> Array[Dictionary]:
 		if casa_da_rua.name != "Casa7" and not tem_visita(casa_da_rua):
 			var folha: Node3D = casa_da_rua.get_node("%Porta")
 			lista.append({"no": casa_da_rua.get_node("Frente"), "acao": bater.bind(casa_da_rua),
+				"alcance": DIANTE_DA_PORTA, "cede": 1.0,
 				"dica": textos.fechar_porta if folha.esta_aberta() else textos.bater})
 	for bicho in $Bichos.get_children():
 		if bicho.manso():
-			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 0.6})
+			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
 	for erva: Node3D in $Ervas.get_children():
 		if erva.visible:
 			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
@@ -181,6 +194,9 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": propor.bind(quem)})
 		elif conversas.has(quem) and morador.visible and Partida.pode_conversar(quem, conversas[quem].size()):
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)})
+		elif morador.visible:  # o assunto de hoje acabou, mas ninguém fica mudo
+			lista.append({"no": morador, "dica": textos.falar.format({"nome": textos.nomes[quem]}),
+				"acao": prosear.bind(morador, textos.nomes[quem], textos.prosa[quem])})
 	for i in $Mapa.cancelas.size():
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
@@ -204,7 +220,7 @@ func alvo_perto() -> Dictionary:
 		var metros := distancia(alvo.no)
 		if metros > alvo.get("alcance", ALCANCE):
 			continue
-		# Um gato no caminho não rouba a conversa: bichos e objetos contam como se estivessem 60 cm mais longe.
+		# Um gato no caminho não rouba a conversa: bichos e objetos contam como se estivessem mais longe.
 		metros += alvo.get("cede", 0.0)
 		if metros < menor:
 			menor = metros
@@ -260,11 +276,61 @@ func atacar() -> void:
 	ocupado = false
 
 
+# Uma frase curta, sem painel: os dois param, se olham, e a pessoa fala.
+func prosear(alguem: Node3D, quem: String, frases: Array) -> void:
+	var anda := alguem is CharacterBody3D
+	var pessoa: Node3D = alguem.boneco if anda else alguem
+	if anda:
+		alguem.estado = "conversa"
+		alguem.calado = 20.0
+		alguem.fala.hide()
+	elif "atento" in alguem:
+		alguem.atento = true
+	var frase: String = Tempo.saudar(frases.pick_random(), ceu.hora)
+	noticias.text = textos.disse.format({"nome": quem.left(1).to_upper() + quem.substr(1), "frase": frase})
+	await agir(func() -> void:
+		var fala := Som.falar(quem, frase)
+		gestos.virar(jogador.boneco, alguem.global_position)
+		# Quem dança ou toca responde sem parar o que está fazendo.
+		var de_maos_livres: bool = not pessoa.posando
+		if de_maos_livres:
+			gestos.virar(pessoa, jogador.global_position)
+			gestos.falar(pessoa)
+		await gestos.esperar(maxf(fala, 1.6))
+		if de_maos_livres:
+			gestos.calar(pessoa))
+	if anda and alguem.estado == "conversa":
+		alguem.estado = "passear"
+	elif "atento" in alguem:
+		alguem.atento = false
+
+
 func dancar() -> void:
-	Partida.feito_hoje.append("danca")
-	Partida.aplicar({"dinheiro": 0, "honra": 1, "fama": 1})
+	festejar()
 	noticias.text = textos.dancou
 	await agir(gestos.dancar.bind(forro.salao.global_position))
+
+
+# Dançar só rende honra e fama uma vez por noite. Depois é só pela dança.
+func festejar() -> void:
+	if not "danca" in Partida.feito_hoje:
+		Partida.feito_hoje.append("danca")
+		Partida.aplicar({"dinheiro": 0, "honra": 1, "fama": 1})
+
+
+# Cada um aceita com a sua chance. Muito bêbado, ninguém aceita.
+func chamar_para_dancar(par: Node3D) -> void:
+	var convite: Dictionary = textos.chamar_para_dancar[par.prosa]
+	if Partida.embriaguez > 0.5:
+		await prosear(par, par.prosa, convite.bebado)
+	elif Partida.dado.randf() >= float(convite.chance):
+		await prosear(par, par.prosa, convite.recusa)
+	else:
+		await prosear(par, par.prosa, convite.aceita)
+		festejar()
+		jogador.collision_mask = 1  # na dança os dois ficam mais perto do que os corpos deixam
+		await agir(gestos.dancar.bind(par.global_position, par))
+		jogador.collision_mask = 5
 
 
 # A hora anda conforme os doentes são atendidos. Quando acaba o último, começa a noite.
@@ -403,6 +469,8 @@ func mudar_de_cidade(nova: int, anunciar := true) -> void:
 func _process(_delta: float) -> void:
 	# O interior da casa só existe para quem está dentro: da rua, seria uma caixa atrás da cerca.
 	casa.visible = jogador.global_position.x > 60
+	# A placa da casa aparece até por trás das paredes, para servir de rumo. Numa cena, atrapalharia.
+	$PortaDoBento.visible = not casa.visible and not conversando
 	# A casa do Bento fica fora do mapa, longe para o lado. Lá dentro a cidade não muda.
 	if not conversando and jogador.global_position.x < 60:
 		var aqui := Cidades.onde_estou(jogador.global_position.z)

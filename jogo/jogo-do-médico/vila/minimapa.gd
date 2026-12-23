@@ -78,7 +78,7 @@ func _draw() -> void:
 		icone(id, Lugares.LISTA[id].centro, 19.0)
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
-	icone("bento", vila.get_node("PortaDoBento").global_position, 17.0, true)
+	icone("bento", vila.get_node("PortaDoBento").global_position, 22.0, true)
 	if vila.forro.ligado:
 		icone("fogueira", vila.forro.salao.global_position, 19.0, true)
 	if vila.cavalo.get_parent() == vila:

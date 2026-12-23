@@ -30,6 +30,8 @@ func _ready() -> void:
 	fala.hide()
 	fala.visibility_range_begin = 2.5  # colada na câmera, a fala taparia a tela
 	add_child(fala)
+	if not Engine.is_editor_hint():
+		ficar_na_rua()
 
 
 # A vila chama uma vez por dia, com a faixa da fama ou da honra.
