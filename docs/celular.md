@@ -190,10 +190,23 @@ keytool -genkeypair -v -keystore C:\Chaves\doutor-da-vila.keystore -alias envio 
 
 Guarde uma cópia do arquivo e da senha num lugar seguro. Não ponha nenhum dos dois no GitHub nem na pasta do projeto.
 
-**2. Instalar o modelo do Gradle, uma vez por versão do Godot.** **Project > Install Android Build Template**.
+**2. Copiar o jogo para um caminho sem acento.** O Gradle, que monta o `.aab`, pode falhar por causa do "é" de
+`jogo-do-médico`. Na pasta do repositório:
+
+```powershell
+robocopy "jogo\jogo-do-médico" C:\odoutor /MIR /XD android .godot
+```
+
+- **`robocopy`** é o copiador de pastas do Windows.
+- **`/MIR`** deixa `C:\odoutor` igual à origem, e por isso **apaga** o que só existe lá. Use essa pasta só para isto.
+- **`/XD android .godot`** pula essas duas pastas, que guardam o modelo do Gradle e a configuração da chave.
+
+Abra `C:\odoutor` no Godot e faça os próximos passos nela. Rode a cópia de novo a cada versão.
+
+**3. Instalar o modelo do Gradle, uma vez por versão do Godot.** **Project > Install Android Build Template**.
 Ele cria a pasta `android/`, que o `.gitignore` já deixa de fora.
 
-**3. Exportar.** Em **Project > Export > Play Store**, preencha **Keystore**: **Release** com o arquivo,
+**4. Exportar.** Em **Project > Export > Play Store**, preencha **Keystore**: **Release** com o arquivo,
 **Release User** com `envio` e **Release Password** com a senha. O Godot guarda isso em `.godot/`, que também não vai
 para o GitHub. Depois, **Export Project**, com **Export With Debug desligado**, e salve como `ODoutorDaVila-versao.aab`.
 
