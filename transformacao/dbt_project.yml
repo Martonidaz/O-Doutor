@@ -1,0 +1,14 @@
+name: medico
+version: "1.0.0"
+profile: medico
+model-paths: ["models"]
+models:
+  medico:
+    bronze:
+      +materialized: view
+    silver:
+      +materialized: table
+    gold:
+      +materialized: table
+flags:
+  send_anonymous_usage_stats: false

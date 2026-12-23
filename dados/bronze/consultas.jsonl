@@ -1,0 +1,4 @@
+{"id_evento":"e1","dia":1,"paciente":"Rosa","acao":"tratar","acertou":true,"dinheiro":5,"honra":2}
+{"id_evento":"e2","dia":1,"paciente":"Bento","acao":"tonico","acertou":false,"dinheiro":12,"honra":-3}
+{"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
+{"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}

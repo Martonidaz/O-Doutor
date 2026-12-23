@@ -1,0 +1,7 @@
+medico:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../dados/medico.duckdb
+      threads: 2
