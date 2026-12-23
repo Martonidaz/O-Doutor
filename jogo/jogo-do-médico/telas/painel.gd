@@ -17,6 +17,7 @@ func deitar(sim: bool) -> void:
 func mostrar(titulo: String, texto: String, opcoes: Array[Dictionary]) -> void:
 	%Titulo.text = titulo
 	%Texto.text = texto
+	%Texto.visible = texto != ""
 	for antigo in %Opcoes.get_children():
 		%Opcoes.remove_child(antigo)
 		antigo.queue_free()

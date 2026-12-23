@@ -80,7 +80,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
-	"ano", "marcas", "recados", "ultima_cena"]
+	"ano", "marcas", "recados", "ultima_cena", "consultas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -107,6 +107,7 @@ var marcas: Array[String]  # o que já aconteceu na história e o que você esco
 var recados: Array[String]  # o que a vila vai contar amanhã sobre a história
 var ultima_cena: int  # o dia da última cena, para não haver duas no mesmo dia
 var historia_ligada := true  # os testes desligam para jogar só a rotina
+var consultas: Dictionary  # quantas vezes tratou, admitiu e vendeu tônico, desde o começo
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -152,6 +153,7 @@ func comecar() -> void:
 	marcas = []
 	recados = []
 	ultima_cena = 0
+	consultas = {"tratar": 0, "admitir": 0, "tonico": 0}
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -230,6 +232,7 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		"visitado": false,
 	})
 	atendidos_hoje += 1
+	consultas[acao] += 1
 	fila.pop_front()
 	if fila.is_empty():
 		fila = embaralhar(range(TOTAL_DE_FICHAS))

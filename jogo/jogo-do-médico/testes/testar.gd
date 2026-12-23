@@ -35,6 +35,7 @@ func _init() -> void:
 	testar_saudacao()
 	testar_vista()
 	testar_historia()
+	testar_finais()
 	testar_partida_guardada()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
@@ -352,6 +353,7 @@ func testar_historia() -> void:
 	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
 	conferir("no primeiro dia não há cena", Historia.proxima(historia.cenas, partida), {})
 	partida.dia = 40
+	partida.marcas.append_array(["salvou_menino", "cravina_nome"] as Array[String])
 	var ordem: Array[String] = []
 	while ordem.size() < 99:
 		var cena: Dictionary = Historia.proxima(historia.cenas, partida)
@@ -362,11 +364,49 @@ func testar_historia() -> void:
 		if ordem.size() == 1:
 			conferir("só uma cena por dia", Historia.proxima(historia.cenas, partida), {})
 		partida.dia += 1
-	conferir("as %d cenas saem na ordem, sem repetir" % historia.cenas.size(), ordem,
-		historia.cenas.map(func(cena: Dictionary) -> String: return cena.id))
+	var esperadas: Array = Historia.filtrar(historia.cenas, partida.marcas)
+	conferir("as %d cenas deste caminho saem na ordem, sem repetir" % esperadas.size(), ordem,
+		esperadas.map(func(cena: Dictionary) -> String: return cena.id))
+	conferir("uma partida antiga não volta a 1878", Historia.primeira(historia.cenas, ["cena_eleicao"]).id, "capela")
 	conferir("uma fala com condição só vale com a marca",
 		[Historia.vale({"se": "x"}, []), Historia.vale({"se": "x"}, ["x"]), Historia.vale({}, [])], [false, true, true])
 	partida.free()
+
+
+func testar_finais() -> void:
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var cenas := {}
+	for cena: Dictionary in historia.cenas:
+		cenas[cena.id] = cena
+	var textos := {}
+	for escolha: Dictionary in cenas.porta.escolhas:
+		for dentro: String in historia.casa:
+			textos[escolha.epilogo[dentro]] = true
+	conferir("são nove finais, todos diferentes", textos.size(), 9)
+	conferir("a última consulta emenda na mesma febre",
+		Historia.emenda(historia.cenas, ["salvou_menino", "cena_fim_leoncio"], "fim_leoncio").id, "porta")
+	conferir("sem a dança, o São João espera a noite", Historia.emenda(historia.cenas, ["cena_iria"], "iria"), {})
+	# Toda marca pedida num "se" tem de nascer em alguma escolha.
+	var nascem: Array = ["vila_ri", "vila_pedra", "vila_cala", "vila_descre", "herdou_tratar", "herdou_admitir", "herdou_tonico"]
+	var pedidas: Array = historia.epilogos.keys()
+	for cena: Dictionary in historia.cenas:
+		pedidas.append(cena.get("se", ""))
+		for parte: Dictionary in cena.elenco + cena.passos + cena.objetos + cena.escolhas + cena.get("recados", []):
+			pedidas.append(parte.get("se", ""))
+		for escolha: Dictionary in cena.escolhas:
+			for resultado: Dictionary in [escolha, escolha.get("falha", {})]:
+				nascem.append_array([resultado.get("marca", ""), resultado.get("marca2", "")])
+				for passo: Dictionary in resultado.get("passos", []):
+					pedidas.append(passo.get("se", ""))
+	conferir("nenhuma fala espera uma marca que não existe",
+		pedidas.filter(func(marca: String) -> bool: return not marca in nascem), [])
+	var conta := {"tratar": 12, "admitir": 5, "tonico": 3}
+	conferir("Inácia herda na proporção do que você fez: 60%, 25% e 15%",
+		[Historia.heranca(conta, 0.59), Historia.heranca(conta, 0.61), Historia.heranca(conta, 0.84), Historia.heranca(conta, 0.86)],
+		["herdou_tratar", "herdou_admitir", "herdou_admitir", "herdou_tonico"])
+	conferir("a vila recebe a verdade de quatro jeitos",
+		[Historia.humor(90, 90), Historia.humor(20, 50), Historia.humor(-20, 50), Historia.humor(0, 50)],
+		["vila_descre", "vila_ri", "vila_pedra", "vila_cala"])
 
 
 func testar_partida_guardada() -> void:

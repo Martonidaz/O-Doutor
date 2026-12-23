@@ -5,6 +5,7 @@ const Historia = preload("res://regras/historia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Materiais = preload("res://vila/materiais.gd")
+const Cenario = preload("res://vila/cenario.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
 	"entrada": Vector3(-14, 0, -36),
@@ -12,7 +13,11 @@ const LUGARES := {
 	"acampamento": Vector3(22, 0, 82),
 	"venda": Vector3(13, 0, 32),
 	"olaria": Vector3(-14, 0, 31),
+	"porta": Vector3(1.2, 0, -8),
+	"dentro": Vector3(80, 0, 45),
 }
+# O palco da porta gira um quarto de volta, para a plateia olhar para o consultório.
+const GIROS := {"porta": -PI / 2}
 const LUGAR_DO_MEDICO := Vector3(-3.0, 0, 1.7)
 
 signal terminou
@@ -25,6 +30,8 @@ var atores := {}  # o nome de cada um e o boneco dele
 var fichas := {}
 var palco := Node3D.new()  # tudo o que é só desta cena
 var tocando := false
+var heranca := ""  # como Inácia vai atender no epílogo
+var armados: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -50,13 +57,30 @@ func espera_a_noite() -> bool:
 	return cena and cena.quando == "noite"
 
 
+# O que aconteceu e o humor de hoje: é disto que um "se" pode depender.
+func vale(parte: Dictionary) -> bool:
+	return Historia.vale(parte, lembrancas())
+
+
+func lembrancas() -> Array:
+	return Partida.marcas + [Historia.humor(Partida.honra, Partida.fama), heranca]
+
+
 # --- Montar ------------------------------------------------------------------
 
 func montar() -> void:
 	palco.global_position = LUGARES[cena.lugar]
+	palco.rotation.y = GIROS.get(cena.lugar, 0.0)
+	armados.clear()
+	atores.clear()
+	fichas.clear()
+	heranca = Historia.heranca(Partida.consultas, Partida.dado.randf())
+	var cenario := Cenario.new(vila.get_node("Mapa"), palco)
 	for objeto: Dictionary in cena.objetos:
-		por(objeto.tipo, Vector3(objeto.x, objeto.get("y", 0.0), objeto.z))
-	for ficha: Dictionary in Historia.filtrar(cena.elenco, Partida.marcas):
+		var onde := Vector3(objeto.x, objeto.get("y", 0.0), objeto.z)
+		if vale(objeto) and not cenario.por(objeto.tipo, onde, objeto):
+			por(objeto.tipo, onde)
+	for ficha: Dictionary in Historia.filtrar(cena.elenco, lembrancas()):
 		var ator := Pessoa.instantiate()
 		palco.add_child(ator)
 		if ficha.has("como"):
@@ -75,6 +99,12 @@ func montar() -> void:
 			ator.posando = true
 			ator.rotation.x = -PI / 2
 			ator.position += Vector3(0, float(ficha.deitado) + 0.12, 0.85 * ator.scale.x)
+		else:
+			ator.rotation_degrees.y = ficha.get("giro", 0.0)
+		if ficha.get("sentado", false):
+			sentar(ator)
+		if ficha.has("arma"):
+			armar(ator, ficha.arma)
 		atores[ficha.id] = ator
 		fichas[ficha.id] = ficha
 	if cena.quando == "rua":
@@ -190,14 +220,22 @@ func tocar() -> void:
 		ribalta.light_color = Color("ffd9a8")
 		ribalta.light_energy = 0.9
 		ribalta.omni_range = 9.0
-		ribalta.position = Vector3(-1.2, 2.6, 4.2)
+		ribalta.position = centro() + Vector3(-1.2, 1.6, float(cena.get("longe", 5.2)) - 1.0)
 		palco.add_child(ribalta)
 	if palco.has_node("Sinal"):
 		palco.get_node("Sinal").hide()
 	jogador.velocity = Vector3.ZERO
-	jogador.global_position = palco.global_position + LUGAR_DO_MEDICO
-	jogador.boneco.rotation.y = atan2(-LUGAR_DO_MEDICO.x, -LUGAR_DO_MEDICO.z)
-	jogador.boneco.visible = cena.get("tempo", "") != "lembranca"
+	var lugar := lugar_do_medico()
+	var roupa: Color = jogador.boneco.cor_roupa
+	jogador.global_position = palco.global_transform * lugar
+	jogador.boneco.rotation.y = atan2(-lugar.x, -lugar.z) + palco.rotation.y
+	jogador.boneco.visible = not cena.get("sem_medico", false)
+	if lugar.y > 0:
+		# No telhado, a física empurraria Bento para fora da telha: ela descansa.
+		jogador.set_physics_process(false)
+	if cena.get("medico_sentado", false):
+		sentar(jogador.boneco)
+		jogador.boneco.rotation.y = 0.0
 	vila.ceu.marcar(cena.hora, cena.get("tempo", vila.tempo_de_hoje()), true)
 	Som.musica(cena.get("musica", "tensao" if cena.quando == "noite" else "vila"))
 	if cena.get("forro", false):
@@ -212,10 +250,16 @@ func tocar() -> void:
 	vila.painel.hide()
 	if resultado.has("final"):
 		await vila.escurecer(1.0)
-		await vila.cartao(resultado.final, resultado.epilogo, "", 9.0)
-		var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas)
-		await vila.cartao("", "\n".join(lembrados.map(func(marca: String) -> String: return historia.epilogos[marca])), historia.fim, 12.0)
+		# Dois nomes: um pelo que você fez dentro da casa, outro pelo que fez na porta.
+		var dentro: String = historia.casa.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas).front()
+		await vila.cartao(historia.casa[dentro].nome + ", " + resultado.final, historia.casa[dentro].texto + "\n\n" + resultado.epilogo[dentro], "", 11.0)
+		if "cravina_nome" in Partida.marcas:
+			await vila.cartao("", resultado.romance, "", 5.0)
+	if resultado.get("ultima", false):
+		await despedida()
 	Partida.viver(cena, resultado)
+	for recado: Dictionary in Historia.filtrar(cena.get("recados", []), lembrancas()):
+		Partida.recados.append(recado.texto)
 	for ator in atores.values():
 		vila.gestos.calar(ator)
 	if cena.has("depois") and not resultado.get("sem_depois", false):
@@ -228,16 +272,36 @@ func tocar() -> void:
 	vila.painel.deitar(false)
 	vila.gestos.camera.v_offset = 0.0
 	jogador.boneco.show()
+	jogador.boneco.cor_roupa = roupa
+	jogador.boneco.posando = false
+	jogador.boneco.agachado = 0.0
+	jogador.boneco.curvatura = 0.0
+	jogador.boneco.position.y = 0.0
+	jogador.set_physics_process(true)
+	for perna: String in ["%PernaE", "%PernaD"]:
+		jogador.boneco.get_node(perna).rotation.x = 0.0
 	vila.forro.parar()
 	palco.queue_free()
 	palco = Node3D.new()
 	add_child(palco)
-	cena = {}
+	cena = Historia.emenda(historia.cenas, Partida.marcas, cena.id)
 	tocando = false
 	esconder_a_rua(false)
 	jogador.global_position = de_onde
 	vila.fechar_painel()
 	terminou.emit()
+
+
+# O que ficou de cada escolha, sete linhas por cartão, ao som da chuva.
+func despedida() -> void:
+	await vila.escurecer(1.0)
+	Som.musica("")
+	Som.fundo("ambiente_chuva")
+	var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas)
+	var linhas: Array = lembrados.map(func(marca: String) -> String: return historia.epilogos[marca])
+	for i in range(0, linhas.size(), 7):
+		await vila.cartao("", "\n".join(linhas.slice(i, i + 7)), "", 9.0)
+	await vila.cartao("FIM", historia.fim, "", 5.0)
 
 
 func esconder_a_rua(escondida: bool) -> void:
@@ -255,9 +319,16 @@ func esconder_a_rua(escondida: bool) -> void:
 
 
 func falas(passos: Array) -> void:
-	for passo: Dictionary in Historia.filtrar(passos, Partida.marcas):
-		var ficha: Dictionary = fichas.get(passo.quem, {"nome": "Bento"})
+	for passo: Dictionary in Historia.filtrar(passos, lembrancas()):
+		var ficha: Dictionary = fichas.get(passo.quem, passo if passo.has("nome") else {"nome": "Bento"})
 		var ator: Node3D = atores.get(passo.quem, vila.jogador.boneco)
+		if passo.has("gesto"):
+			vila.painel.hide()
+			filmar({"quem": "", "plano": "geral"}, 0.5)
+			await gesticular(passo.gesto)
+		if passo.has("armas"):
+			for alguem in armados:
+				apontar(alguem, passo.armas == "sobem", 0.35)
 		if passo.has("plano") or ator != vila.jogador.boneco:
 			filmar(passo, 0.6)
 		if passo.has("som"):
@@ -279,7 +350,7 @@ func falas(passos: Array) -> void:
 func escolher() -> Dictionary:
 	var escolhida := {}
 	var opcoes: Array[Dictionary] = []
-	for escolha: Dictionary in Historia.filtrar(cena.escolhas, Partida.marcas):
+	for escolha: Dictionary in Historia.filtrar(cena.escolhas, lembrancas()):
 		var texto: String = escolha.texto
 		if escolha.has("convencer"):
 			texto += "     (%s: %d%%)" % ["medicina" if escolha.convencer is String else "convencer", Partida.chance_na_cena(escolha.convencer)]
@@ -288,7 +359,7 @@ func escolher() -> Dictionary:
 			escolhida.merge(escolha)
 			avancou.emit()})
 	filmar({"quem": "", "plano": "geral"}, 1.0)
-	vila.painel.mostrar(cena.titulo, historia.pergunta, opcoes)
+	vila.painel.mostrar(cena.titulo, "" if opcoes.size() in [1, 4] else historia.pergunta, opcoes)
 	await avancou
 	if escolhida.has("convencer") and not Partida.tentar(escolhida.convencer):
 		return escolhida.falha
@@ -298,19 +369,130 @@ func escolher() -> Dictionary:
 # A câmera fica do lado da plateia, como num palco.
 func filmar(passo: Dictionary, tempo: float) -> void:
 	var plano: String = passo.get("plano", passo.quem)
-	var alvo := palco.global_position + Vector3(0, float(cena.get("alto", 1.0)), 0)
-	var de := alvo + Vector3(0.6, 1.1, float(cena.get("longe", 5.2)))
+	var alvo := palco.global_transform * centro()
+	var palco_vira := palco.global_basis
+	var de := alvo + palco_vira * Vector3(0.6, 1.1, float(cena.get("longe", 5.2)))
 	if plano == "medico" or plano == "Bento":
-		alvo = vila.jogador.global_position + Vector3.UP * 1.55
-		de = alvo + Vector3(1.5, 0.1, -1.3)
+		alvo = vila.jogador.boneco.global_position + Vector3.UP * 1.55
+		# O mesmo ângulo de rosto, esteja ele virado para onde estiver.
+		var lugar := lugar_do_medico()
+		var vira := atan2(-lugar.x, -lugar.z) - atan2(-LUGAR_DO_MEDICO.x, -LUGAR_DO_MEDICO.z)
+		de = alvo + palco_vira * Vector3(1.5, 0.1, -1.3).rotated(Vector3.UP, vira)
 	elif atores.has(plano):
 		var ator: Node3D = atores[plano]
 		alvo = ator.get_node("%Pescoco").global_position + ator.global_basis.y.normalized() * 0.12
-		de = alvo + (Vector3(0.9, 1.1, 1.3) if absf(ator.rotation.x) > 0.5 else Vector3(0.35, 0.12, 2.0))
+		de = alvo + palco_vira * (Vector3(0.9, 1.1, 1.3) if absf(ator.rotation.x) > 0.5 else Vector3(0.35, 0.12, 2.0))
 	var fim := Transform3D(Basis.IDENTITY, de).looking_at(alvo)
 	# A legenda cobre a parte de baixo, então a câmera desce e o assunto sobe na tela.
 	vila.gestos.camera.v_offset = -0.15 * de.distance_to(alvo)
 	vila.gestos.filmar(fim, 0.0, tempo)
+
+
+# O ponto do palco para onde o plano geral olha.
+func centro() -> Vector3:
+	return Vector3(0, float(cena.get("alto", 1.0)), float(cena.get("fundo", 0.0)))
+
+
+func lugar_do_medico() -> Vector3:
+	if not cena.has("medico"):
+		return LUGAR_DO_MEDICO
+	return Vector3(cena.medico[0], cena.medico[2] if cena.medico.size() > 2 else 0.0, cena.medico[1])
+
+
+# Sentado: as pernas vão para a frente e o corpo desce até a telha.
+func sentar(quem: Node3D) -> void:
+	quem.posando = true
+	quem.position.y -= 0.72
+	for perna: String in ["%PernaE", "%PernaD"]:
+		quem.get_node(perna).rotation.x = -1.35
+
+
+# --- Armas e gestos ----------------------------------------------------------
+
+func armar(ator: Node3D, tipo: String) -> void:
+	ator.posando = true
+	ator.set_meta("arma", tipo)
+	armados.append(ator)
+	var peca := MeshInstance3D.new()
+	peca.name = "Arma"
+	var mao: Node3D = ator.get_node("%CotoveloE")
+	match tipo:
+		"fuzil":
+			peca.mesh = BoxMesh.new()
+			peca.mesh.size = Vector3(0.045, 0.06, 1.0)
+			peca.material_override = Materiais.madeira(Color("3a2a1e"))
+			ator.add_child(peca)
+		"foice":
+			peca.mesh = BoxMesh.new()
+			peca.mesh.size = Vector3(0.035, 0.035, 1.3)
+			peca.material_override = Materiais.madeira(Color("6d4a2e"))
+			mao.add_child(peca)
+			peca.position = Vector3(0, -0.34, 0.25)
+			# A lâmina é um pedaço de anel: cinco chapas, cada uma um pouco mais virada.
+			for i in 5:
+				var chapa := MeshInstance3D.new()
+				chapa.mesh = BoxMesh.new()
+				chapa.mesh.size = Vector3(0.012, 0.15, 0.06 - 0.008 * i)
+				chapa.material_override = Materiais.cal(Color("b8bcc0"))
+				peca.add_child(chapa)
+				var angulo := 0.38 * i
+				chapa.position = Vector3(0, 0.06 + 0.3 * sin(angulo), 0.34 + 0.3 * cos(angulo))
+				chapa.rotation.x = -angulo
+		"panela":
+			var funda := CylinderMesh.new()
+			funda.top_radius = 0.15
+			funda.bottom_radius = 0.13
+			funda.height = 0.12
+			peca.mesh = funda
+			peca.material_override = Materiais.cal(Color("3c3a3c"))
+			mao.add_child(peca)
+			peca.position = Vector3(0, -0.36, 0.16)
+	apontar(ator, false, 0.0)
+
+
+func apontar(ator: Node3D, sobe: bool, tempo: float) -> void:
+	var gesto := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	var braco_e: Node3D = ator.get_node("%BracoE")
+	if ator.get_meta("arma") == "fuzil":
+		var arma: Node3D = ator.get_node("Arma")
+		gesto.tween_property(braco_e, "rotation_degrees", Vector3(-88 if sobe else -38, 0, 0), tempo)
+		gesto.tween_property(ator.get_node("%BracoD"), "rotation_degrees", Vector3(-80, 0, -25) if sobe else Vector3(-42, 0, -25), tempo)
+		gesto.tween_property(arma, "position", Vector3(-0.2, 1.38, 0.65) if sobe else Vector3(-0.1, 0.92, 0.42), tempo)
+		gesto.tween_property(arma, "rotation:x", 0.0 if sobe else 0.9, tempo)
+	else:
+		gesto.tween_property(braco_e, "rotation_degrees:x", -125.0 if sobe else -20.0, tempo)
+
+
+# O que Bento faz com o corpo em cada resposta da última consulta.
+func gesticular(qual: String) -> void:
+	var gestos: Node3D = vila.gestos
+	var boneco: Node3D = vila.jogador.boneco
+	boneco.posando = true
+	match qual:
+		"paleto":
+			await gestos.braco(boneco, "E", "peito", 0.5)
+			boneco.cor_roupa = Color("d9cfb8")  # a camisa de baixo
+			Som.tocar("folhas", null, 0.7)
+			await gestos.abaixar(1.0, 0.5)
+			var dobrado := BoxMesh.new()
+			dobrado.size = Vector3(0.42, 0.09, 0.32)
+			forma(dobrado, Materiais.pano(Color("343a46")), lugar_do_medico() + Vector3(0, 0.05, 0.6))
+			gestos.braco(boneco, "E", "solto", 0.4)
+			await gestos.abaixar(0.0, 0.5)
+		"ajoelhar":
+			boneco.posando = false
+			await vila.jogador.caminhar_ate(palco.global_transform * Vector3(0, 0, 0.3))
+			await gestos.virar(boneco, palco.global_transform * Vector3(-0.9, 0, 0.4))
+			boneco.posando = true
+			gestos.braco(boneco, "E", "estender", 0.4)
+			gestos.braco(boneco, "D", "estender", 0.4)
+			await gestos.abaixar(1.0, 0.5)
+			Som.tocar("vidro")
+		"bracos":
+			var abre := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+			abre.tween_property(boneco.get_node("%BracoE"), "rotation_degrees", Vector3(-20, 0, 115), 0.9)
+			abre.tween_property(boneco.get_node("%BracoD"), "rotation_degrees", Vector3(-20, 0, -115), 0.9)
+			await abre.finished
 
 
 func levantar(ator: Node3D) -> void:
