@@ -378,7 +378,7 @@ def escrever_icones():
         arquivo.parent.mkdir(exist_ok=True)
         arquivo.write_text("\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{lado}" height="{lado}" viewBox="{quadro_visto}">', *partes, "</svg>\n"]))
     folga = 16  # sem o corte do Android, o desenho pode chegar mais perto da borda
-    papel = f'<rect x="{folga}" y="{folga}" width="{LADO - 2 * folga}" height="{LADO - 2 * folga}" rx="15" fill="{PAPEL}"/>'
+    papel = f'<circle cx="{LADO / 2}" cy="{LADO / 2}" r="{LADO / 2 - folga}" fill="{PAPEL}"/>'
     tinta = pintar(VERMELHO, TINTA)
     android = MENU.parent / "icone"
     salvar(MENU.parent / "icon.svg", 256, folga, papel, tinta)
