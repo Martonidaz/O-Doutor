@@ -9,6 +9,7 @@ Usa as mesmas ferramentas dos ícones do varal. A capa sai em pedaços, para o j
   bonecos.svg   o sol, o Bento e o bode, cortados em partes como um boneco de papel
   gravuras.svg  as quatro figuras dos folhetos do menu
   papeis.svg    as folhas de papel dos painéis e dos botões, e as peças dos controles
+E também o ícone do jogo: icon.svg, para o computador, e a pasta icone/, para o Android.
 Aqui uma unidade é um ponto da tela de 1280 por 720.
 """
 from math import cos, pi, sin
@@ -347,6 +348,48 @@ PAPEIS = [
 ]
 
 
+# --- O ícone do jogo, em um quadro de 108 por 108 -----------------------------
+
+# O Android corta o ícone em círculo, gota ou quadrado, conforme o celular. Só um círculo de raio 33, no meio, nunca é cortado.
+LADO = 108
+VERMELHO = "#b23a28"
+
+
+def icone():
+    """A maleta do doutor na frente do sol. São poucas peças e grossas, para se ler em um centímetro. O (0, 0) é o centro."""
+    maleta = suave((-24, 2), (-20, -1), (20, -1), (24, 2), (24, 23), (20, 26), (-20, 26), (-24, 23))
+    disco = bola(0, 12.5, 10)
+    cruz = unary_union([traco(5, (0, 5.5), (0, 19.5)), traco(5, (-7, 12.5), (7, 12.5))])
+    alca = bola(0, 0, 11.5, 13).difference(bola(0, 0, 7.3, 8.8)).intersection(forma((-20, -20), (20, -20), (20, 2), (-20, 2)))
+    cortes = [goiva(l * 21.5, 4 + i * 4.6, l * 12.6, 4.6 + i * 4.4, 2.2) for l in (-1, 1) for i in range(5)]
+    tinta = gravar([maleta.difference(disco), cruz, alca], cortes)
+    pontas = [affinity.rotate(forma((-3.2, -22), (3.2, -22), (0, -31 if i % 2 else -28)), (i - 5) * 18, origin=(0, 0)) for i in range(11)]
+    sol = juntar([bola(0, 0, 20), *pontas]).difference(juntar([maleta, alca]).buffer(1.6))
+    return sol.intersection(forma((-40, -40), (40, -40), (40, 3), (-40, 3))), tinta
+
+
+def escrever_icones():
+    def pintar(cor_do_sol, cor_da_tinta):
+        meio = f'transform="translate({LADO / 2},{LADO / 2 + 2})" fill-rule="evenodd"'
+        return "\n".join(f'<path {meio} fill="{cor}" d="{caminho(peca, 2.2, 0.07)}"/>' for cor, peca in zip((cor_do_sol, cor_da_tinta), icone()))
+
+    def salvar(arquivo, lado, folga, *partes):
+        quadro_visto = f"{folga} {folga} {LADO - 2 * folga} {LADO - 2 * folga}"
+        arquivo.parent.mkdir(exist_ok=True)
+        arquivo.write_text("\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{lado}" height="{lado}" viewBox="{quadro_visto}">', *partes, "</svg>\n"]))
+    folga = 16  # sem o corte do Android, o desenho pode chegar mais perto da borda
+    papel = f'<circle cx="{LADO / 2}" cy="{LADO / 2}" r="{LADO / 2 - folga}" fill="{PAPEL}"/>'
+    tinta = pintar(VERMELHO, TINTA)
+    android = MENU.parent / "icone"
+    salvar(MENU.parent / "icon.svg", 256, folga, papel, tinta)
+    salvar(android / "inteiro.svg", 192, folga, papel, tinta)
+    salvar(android / "frente.svg", 432, 0, tinta)
+    salvar(android / "fundo.svg", 432, 0, f'<rect width="{LADO}" height="{LADO}" fill="{PAPEL}"/>')
+    salvar(android / "uma_cor.svg", 432, 0, pintar("#ffffff", "#ffffff"))  # o Android pinta com a cor do tema
+    # Com este arquivo, o Godot não põe a pasta dentro do jogo: só o exportador a usa.
+    (android / ".gdignore").write_text("")
+
+
 # --- Do desenho para o arquivo -----------------------------------------------
 
 def escrever(nome, largura, altura, pecas):
@@ -373,6 +416,7 @@ def main():
     for i, camadas in enumerate(PAPEIS):
         linhas += [f'<path transform="translate({i * 64},0)" fill="{cor}" fill-rule="evenodd" d="{caminho(desenho, 3, 0.28)}"/>' for cor, desenho in camadas]
     (MENU / "papeis.svg").write_text("\n".join([*linhas, "</svg>\n"]))
+    escrever_icones()
 
 
 if __name__ == "__main__":
