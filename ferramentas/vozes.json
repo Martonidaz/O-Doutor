@@ -108,6 +108,9 @@
   "quem dan\u00e7a": {"mistura": {"af_sarah": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 1.0},
   "um m\u00fasico": {"mistura": {"am_echo": 0.6, "pm_santa": 0.4}, "tom": 1.0, "ritmo": 0.96},
   "uma mo\u00e7a": {"mistura": {"hf_alpha": 0.6, "pf_dora": 0.4}, "tom": 1.1, "ritmo": 0.98},
-  "um vaqueiro": {"mistura": {"bm_lewis": 0.6, "pm_alex": 0.4}, "tom": 0.88, "ritmo": 0.95}
+  "um vaqueiro": {"mistura": {"bm_lewis": 0.6, "pm_alex": 0.4}, "tom": 0.88, "ritmo": 0.95},
+  "Mestre Quirino": {"mistura": {"hm_omega": 0.6, "pm_santa": 0.4}, "tom": 1.0, "ritmo": 0.9},
+  "Tia Bernarda": {"mistura": {"pf_dora": 1.0}, "tom": 0.9, "ritmo": 0.94},
+  "Seu Anselmo": {"mistura": {"pm_alex": 1.0}, "tom": 1.1, "ritmo": 0.92}
  }
 }

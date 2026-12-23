@@ -11,6 +11,7 @@ As vozes saem do [Kokoro](https://github.com/hexgrad/kokoro), um programa de có
 - **Narrador:** é Bento mais velho, contando a própria história. Fala devagar e mais grave. Lê a abertura, os finais, o que está entre parênteses nas cenas e o que está fora das aspas nas conversas.
 - **Na consulta:** o narrador conta a chegada, o parente pergunta, e cada paciente responde às suas perguntas com a própria voz. O que o exame mostra é o narrador quem conta.
 - **Na rua:** os moradores cumprimentam com a própria voz, e quem passa usa uma entre seis. O som vem de onde a pessoa está. O texto fica na tela só enquanto ela fala.
+- **No sertão:** as plantas não falam, então o narrador conta. Mestre Quirino, Tia Bernarda e Seu Anselmo têm cada um a sua voz. O que acontece depois da sua escolha é do narrador, e o que está entre aspas volta para a pessoa.
 - **Bento em cena:** tem outra voz, mais nova.
 - **Sotaque:** quem é do sertão diz "leite quente" com o t de "tatu". Clara, Anselmo e o tenente, que vêm da capital, dizem "leitchi quentchi".
 - **Mesma pessoa, outra idade:** Ismael e Das Dores têm voz de criança e voz de adulto.
@@ -107,6 +108,20 @@ python ferramentas/gerar_vozes.py
 ```
 
 Ele grava só o que falta e apaga o que sobrou. Precisa do ffmpeg e, na primeira vez, baixa 350 MB. Para ver o que falta sem gravar, use `--conferir`. Para mudar a voz de alguém, edite `vozes.json` e use `--refazer "Seu Juca"`.
+
+### Quando você criar um arquivo de textos novo
+
+O gerador só grava o que `falas_do_jogo()` lê. Um arquivo novo em `textos/` precisa de um trecho lá. O de `sertao.json` é assim:
+
+| Código | O que faz |
+|---|---|
+| `for achado in ler("sertao")["achados"].values():` | Abre o arquivo e passa por cada planta e cada pessoa. |
+| `quem = achado["nome"] if "veste" in achado else "Narrador"` | Só gente tem roupa. Se há `veste`, fala a pessoa. Se não há, é planta, e fala o narrador. |
+| `por(quem, texto, contado)` | Põe a fala na lista, cortada nas aspas. |
+| `voz = voz_de(...)` | Escolhe quem diz o trecho entre aspas do fim. Na trombeta é Dona Zefa. |
+| `todas["Narrador", resposta["fim"]] = contado(resposta["fim"], voz)` | O arquivo leva o nome do narrador, porque é ele que o jogo chama. Dentro, as aspas têm a voz da pessoa. |
+
+O `quem` precisa ser igual ao que o jogo passa para `Som.falar`. Uma letra diferente muda o nome do arquivo, e o jogo não acha a gravação. O teste `jogar_sertao.gd` confere isso.
 
 ## Para experimentar
 
