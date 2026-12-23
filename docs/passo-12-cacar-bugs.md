@@ -60,4 +60,4 @@ godot --headless --path . --fixed-fps 60 --script res://testes/robo.gd -- 3
 
 O `3` é a **semente** do sorteio. Ele vai até um alvo sorteado, aperta um botão qualquer e anota as últimas doze ações.
 Reclama se o controle não volta em 40 segundos de jogo, se o dinheiro fica negativo ou se o médico cai do mundo.
-Procure também por `SCRIPT ERROR` no que ele imprime.
+Todo `SCRIPT ERROR` que o Godot escreve também conta como falha.

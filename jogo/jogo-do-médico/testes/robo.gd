@@ -2,12 +2,23 @@ extends SceneTree
 # Um robô que joga ao acaso e reclama se o jogo trava. Acha o que ninguém pensou em testar.
 #   godot --headless --path . --fixed-fps 60 --script res://testes/robo.gd -- 3
 # O número é a semente: a mesma semente começa no mesmo dia, com os mesmos sorteios do robô.
-# Procure também por "SCRIPT ERROR" no que ele imprime.
+# Todo SCRIPT ERROR conta como falha.
 
 const QUADROS := 14000
 const TRAVADO := 2400  # quadros sem o controle voltar: 40 segundos de jogo
 const DIRECOES: Array[String] = ["frente", "tras", "esquerda", "direita"]
 
+
+# O Godot avisa o ouvinte a cada erro. Um erro num script não fecha o jogo, então é preciso contar.
+class Ouvinte extends Logger:
+	var erros := 0
+
+	func _log_error(_funcao: String, _arquivo: String, _linha: int, _codigo: String, _motivo: String, _editor: bool, tipo: int, _pilhas: Array[ScriptBacktrace]) -> void:
+		if tipo == ERROR_TYPE_SCRIPT:
+			erros += 1
+
+
+var ouvinte := Ouvinte.new()
 var falhas := 0
 var partida: Node
 var parado := 0
@@ -15,6 +26,7 @@ var trilha: Array[String] = []  # as últimas ações, para dar para repetir na 
 
 
 func _init() -> void:
+	OS.add_logger(ouvinte)
 	jogar()
 
 
@@ -66,8 +78,12 @@ func jogar() -> void:
 	preparar(int(pedidos[0]) if pedidos else 1)
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
+	var ouvidos := 0
 	for i in QUADROS:
 		await process_frame
+		if ouvinte.erros > ouvidos:
+			ouvidos = ouvinte.erros
+			reclamar("erro num script, escrito logo acima")
 		var vila := current_scene
 		if vila == null or vila.name != "Vila" or not vila.is_node_ready():
 			continue
