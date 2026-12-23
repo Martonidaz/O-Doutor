@@ -35,8 +35,17 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 	set(valor):
 		tem_maleta = valor
 		vestir()
-@export var tem_febre := false
+@export var tem_febre := false:
+	set(valor):
+		tem_febre = valor
+		curvatura = 0.28 if valor else 0.0
+		tremor = 1.0 if valor else 0.0
 
+# As cenas mudam estes dois aos poucos: 0.28 é curvado, 0 é ereto.
+var curvatura := 0.0
+var tremor := 0.0
+# Quando verdadeiro, uma cena manda nos braços, e andar não mexe neles.
+var posando := false
 var fase := 0.0
 var tempo := 0.0
 
@@ -51,14 +60,15 @@ func _process(delta: float) -> void:
 	tempo += delta
 	# Respirar: o tronco sobe e desce 1 cm, devagar.
 	%Tronco.position.y = QUADRIL + 0.01 * sin(tempo * 2.0)
-	if tem_febre:
-		# Curvado e tremendo: uma onda rápida e pequena.
-		%Tronco.rotation.x = 0.28
-		%Tronco.rotation.z = 0.012 * sin(tempo * 38.0)
+	%Tronco.rotation.x = curvatura
+	# O tremor da febre: uma onda rápida e pequena.
+	%Tronco.rotation.z = 0.012 * tremor * sin(tempo * 38.0)
 
 
 # Balança pernas e braços conforme a velocidade, em metros por segundo.
 func animar(velocidade: float, delta: float) -> void:
+	if posando:
+		return
 	fase += velocidade * PASSOS_POR_METRO * delta
 	var balanco := sin(fase) * ABERTURA * clampf(velocidade / 3.0, 0.0, 1.3)
 	%PernaE.rotation.x = balanco
@@ -70,7 +80,7 @@ func animar(velocidade: float, delta: float) -> void:
 func vestir() -> void:
 	if not is_node_ready():
 		return
-	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %Saia])
+	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %PunhoE, %PunhoD, %Saia])
 	pintar(cor_calca, [%CalcaE, %CalcaD])
 	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD])
 	pintar(cor_chapeu, [%Aba, %Copa])
