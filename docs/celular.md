@@ -9,12 +9,12 @@ regras e textos são os mesmos. Só duas coisas mudam: **como o jogador comanda*
 |---|---|---|
 | Arrastar na metade esquerda | anda; até a borda do círculo, corre | W A S D e Shift |
 | Arrastar na metade direita | gira a câmera | mouse, Q e R |
-| Botão **E** | fala, visita, colhe, pula a cena | E |
-| Botão **F** | arremessa o que está na mão ou dá um soco | F ou clique |
-| Botão **M**, ou Voltar do Android | abre e fecha o menu | M |
-| Botão **N** | passa o dia, quando ninguém mais espera | N |
+| Botão grande, que diz a ação: **Falar**, **Montar**, **Colher** | faz o que está escrito nele | E |
+| Botão **Bater**, ou **Lançar** com algo na mão | dá um soco ou arremessa | F ou clique |
+| Três riscos, ou Voltar do Android | abre e fecha o menu | M |
+| Botão **Dormir** | passa o dia, quando ninguém mais espera | N |
+| Botão **Pular** | pula a cena ou a abertura | E ou Esc |
 
-Os botões têm a mesma letra do teclado para que as frases do jogo ("Aperte N para dormir") sirvam nos dois.
 Vale o que foi usado por último: tocar na tela mostra os controles, e apertar uma tecla os esconde.
 
 No toque, o mapa sobe para o canto de cima, porque ficaria debaixo do direcional, e os botões dos menus
@@ -25,6 +25,8 @@ ficam mais altos, para caberem num dedo. Isso é feito em `arrumar_a_tela` e `en
 | Arquivo | Responsabilidade |
 |---|---|
 | `toque/toque.gd` | Lê os dedos, aperta as ações e desenha os botões. |
+| `toque/traducao.gd` | Troca as frases que falam de teclas. |
+| `toque/ultimo_fim.gd` | Só na versão de teste: mostra por que o jogo fechou da última vez. |
 | `toque/toque.tscn` | Uma camada por cima da tela, que funciona até com o jogo em pausa. |
 | `testes/tocar.gd` | Joga só com toques simulados. |
 | `export_presets.cfg` | A receita para gerar o `.apk`. |
@@ -108,6 +110,37 @@ funcionavam no celular sem mudar nada. Na rua, porém, o dedo de andar também g
 
 - **Linha 1:** é um evento de mouse, foi inventado a partir de um toque, e o médico está na rua?
 - **Linha 2:** então marca como resolvido, e ninguém mais o recebe. O mouse de verdade continua passando.
+
+## Frases sem teclas
+
+Os textos do jogo foram escritos para o teclado: "Aperte N para dormir". No celular, essa frase tem de virar
+"Toque em Dormir para dormir". Em vez de escrever cada texto duas vezes, o jogo usa a **tradução** do Godot,
+o mesmo recurso que trocaria português por inglês:
+
+```gdscript
+func _get_message(texto: StringName, _contexto: StringName) -> StringName:
+	var novo := String(texto)
+	for regra: RegEx in regras:
+		novo = regra.sub(novo, regras[regra], true)
+	return &"" if novo == String(texto) else StringName(novo)
+```
+
+- **Linha 1:** o Godot chama esta função para cada texto que vai para a tela.
+- **Linha 2:** começa com o texto original.
+- **Linhas 3 e 4:** cada regra procura um padrão e o troca. O `true` troca todas as vezes que ele aparece.
+- **Linha 5:** se nada mudou, devolve vazio, que quer dizer "não tenho tradução", e o original aparece.
+
+`RegEx` é uma **expressão regular**, a mesma do `REGEXP_REPLACE` do SQL. Em `^E {2,}`, o `^` é o começo do
+texto, e ` {2,}` são dois ou mais espaços. Assim, "E   Montar no cavalo" vira "Montar no cavalo", mas uma fala
+que começa com "E eu" fica como está.
+
+O teste passa todos os arquivos de `textos/` por essa função e falha se sobrar alguma tecla.
+
+## Quando o jogo fecha sozinho
+
+O Android 11 ou mais novo guarda por que cada aplicativo fechou: falta de memória, erro do motor ou travamento.
+Na versão de teste, `ultimo_fim.gd` lê esse registro ao abrir e mostra um aviso com o botão **Copiar o relatório**.
+Ele também anota, a cada dois segundos, a cena, os quadros por segundo e a memória. Nada é enviado sozinho.
 
 ## Gerar o .apk no seu Windows
 

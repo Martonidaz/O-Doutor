@@ -20,6 +20,8 @@ var clarao := 0.0
 func comecar(vila: Node3D) -> void:
 	ambiente = vila.get_node("Clima").environment
 	sol = vila.get_node("Sol")
+	if OS.has_feature("mobile"):
+		sol.directional_shadow_max_distance = 25.0  # a sombra desenha tudo de novo; perto dela basta
 	caatinga = vila.get_node("Mapa").caatinga
 	jogador = vila.get_node("Jogador")
 	var gota := BoxMesh.new()
@@ -64,6 +66,7 @@ func marcar(nova_hora: float, novo_tempo: String, de_uma_vez := false) -> void:
 	if de_uma_vez:
 		hora = nova_hora
 	caatinga.verdejar(Tempo.TEMPOS[tempo].verde)
+	caatinga.get_parent().arredores.encher(Tempo.TEMPOS[tempo].verde)
 	chuva.emitting = tempo == "chuva"
 	chuva.visible = chuva.emitting
 	poeira.emitting = tempo in ["seca", "estio"]

@@ -129,6 +129,7 @@ func testar_consequencias() -> void:
 
 	partida.comecar()
 	partida.fama = 81
+	partida.dado.seed = 1  # sorte fixa: um milagre salvaria o caso e mudaria a conta
 	partida.pendentes = [{"dia": 2, "paciente": "Tonho", "acao": "tonico", "doenca": "maleita", "desfecho": "doente", "descoberto": true, "visitado": false}]
 	partida.dormir()
 	conferir("ser descoberto corta a fama pela metade", partida.fama, 40)

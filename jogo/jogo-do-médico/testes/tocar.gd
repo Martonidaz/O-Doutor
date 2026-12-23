@@ -73,9 +73,9 @@ func tocar_em(lugar: Vector2) -> void:
 	await dedo(0, lugar, false)
 
 
-func botao(letra: String) -> void:
-	conferir("o botão %s está na tela" % letra, letra in toque.botoes_visiveis())
-	await tocar_em(toque.lugar_do_botao(letra))
+func botao(nome: String) -> void:
+	conferir("o botão %s está na tela" % nome, nome in toque.botoes_visiveis())
+	await tocar_em(toque.lugar_do_botao(nome))
 
 
 func velocidade() -> float:
@@ -133,18 +133,18 @@ func jogar() -> void:
 	jogador.atacou.connect(func() -> void: golpes.append(1))
 	await tocar_em(Vector2(900, 300))
 	conferir("tocar na rua não bate em ninguém", golpes.is_empty())
-	await botao("F")
+	await botao("bater")
 	await quadros(40)
-	conferir("o botão F bate uma vez", golpes.size() == 1)
+	conferir("o botão de bater bate uma vez", golpes.size() == 1)
 
-	await botao("M")
-	conferir("o botão M abre o menu", vila.get_node("Interface/Menu").visible and paused)
+	await botao("menu")
+	conferir("o botão de menu abre o menu", vila.get_node("Interface/Menu").visible and paused)
 	var continuar: Button = vila.get_node("Interface/Menu").get_node("%Continuar")
 	conferir("os botões do menu têm altura para o dedo", continuar.size.y >= toque.ALTURA_PARA_O_DEDO)
 	await foto("menu")
-	await botao("M")
+	await botao("menu")
 	conferir("e fecha", not paused)
-	await botao("M")
+	await botao("menu")
 	await tocar_em(continuar.get_global_rect().get_center())
 	conferir("tocar em Continuar também fecha", not paused)
 
@@ -152,10 +152,12 @@ func jogar() -> void:
 	jogador.global_position = vila.tonho.global_position + Vector3(-1.5, 0, 0)
 	jogador.velocity = Vector3.ZERO
 	await quadros(5)
+	conferir("o botão diz a ação, sem letra de teclado", toque.palavra("usar") == "Falar")
+	conferir("a dica na tela também", vila.dica.tr(vila.dica.text).begins_with("Falar com"))
 	await foto("perto")
 	await dedo(3, apoio, true)
 	await arrastar(3, apoio, apoio + frente * 0.3)
-	await botao("E")
+	await botao("usar")
 	await esperar(func() -> bool: return vila.lugar_da_consulta.get_child_count() > 0)
 	var tela: Control = vila.lugar_da_consulta.get_child(0)
 	tela.caminho_do_diario = "user://teste_toque/consultas.jsonl"
@@ -170,8 +172,9 @@ func jogar() -> void:
 	await tocar_em(admitir.get_global_rect().get_center())
 	conferir("tocar na resposta escolhe", vila.get_node("Encenacao").roteiro != null)
 	await quadros(60)
+	conferir("o aviso de teclas da cena some", vila.get_node("Encenacao").get_node("%Pular").tr(vila.get_node("Encenacao").get_node("%Pular").text) == " ")
 	await foto("cena")
-	await botao("E")
+	await botao("usar")
 	await esperar(func() -> bool: return tela.visible)
 	await quadros(5)
 	await foto("resultado")
@@ -183,9 +186,9 @@ func jogar() -> void:
 	await quadros(3)
 	await foto("noite")
 	var dia: int = partida.dia
-	await botao("N")
+	await botao("dormir")
 	await quadros(30)
-	conferir("o botão N passa o dia", partida.dia == dia + 1)
+	conferir("o botão de dormir passa o dia", partida.dia == dia + 1)
 
 	# Voltar do Android abre o menu em vez de fechar o jogo.
 	vila = current_scene
@@ -201,6 +204,41 @@ func jogar() -> void:
 	Input.parse_input_event(tecla)
 	await quadros(3)
 	conferir("usar o teclado esconde os controles de toque", not toque.visible and vila.controles.modulate.a == 1.0)
+	conferir("e as dicas voltam a falar de teclas", vila.dica.tr("E   Apear") == "E   Apear")
 	conferir("e o mapa volta ao lugar", vila.get_node("%Minimapa").position.y > 400)
+	await testar_frases()
+	await testar_abertura()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
+
+
+# Nenhum texto do jogo pode citar uma tecla quando os controles de toque estão ligados.
+func testar_frases() -> void:
+	await dedo(0, Vector2(900, 300), true)
+	await dedo(0, Vector2(900, 300), false)
+	var tecla := RegEx.create_from_string("^E  |[Aa]perte [A-Z]\\b|\\b(Enter|Esc|Shift|F3|clique|mouse|teclado)\\b")
+	var sobras: Array[String] = []
+	for arquivo in DirAccess.get_files_at("res://textos"):
+		juntar_sobras(JSON.parse_string(FileAccess.get_file_as_string("res://textos/" + arquivo)), tecla, sobras)
+	conferir("nenhuma frase cita uma tecla no celular %s" % [sobras], sobras.is_empty())
+
+
+func juntar_sobras(valor: Variant, tecla: RegEx, sobras: Array[String]) -> void:
+	if valor is String:
+		# A legenda do teclado some inteira no toque, então não conta.
+		if tecla.search(toque.tr(valor)) and not valor.begins_with("W A S D"):
+			sobras.append(valor)
+	elif valor is Array or valor is Dictionary:
+		for item: Variant in (valor if valor is Array else valor.values()):
+			juntar_sobras(item, tecla, sobras)
+
+
+func testar_abertura() -> void:
+	paused = false
+	change_scene_to_file("res://abertura/abertura.tscn")
+	await scene_changed
+	await quadros(5)
+	await foto("abertura")
+	await botao("pular")
+	conferir("tocar em Pular leva da abertura para a vila", await esperar(func() -> bool:
+		return current_scene != null and current_scene.name == "Vila"))

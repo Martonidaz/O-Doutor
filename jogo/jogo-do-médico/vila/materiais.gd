@@ -3,6 +3,8 @@ extends RefCounted
 # Cada material é feito uma vez e reaproveitado, para a placa de vídeo trabalhar menos.
 
 static var prontos := {}
+# O relevo dobra as leituras de textura em cada ponto da tela. O celular fica só com a cor.
+static var com_relevo := not OS.has_feature("mobile")
 
 
 # "escala" é o tamanho do desenho: quanto maior, mais repetições por metro.
@@ -18,9 +20,10 @@ static func superficie(nome: String, cor: Color, escala: float, relevo: float, m
 	material.uv1_world_triplanar = nome != "pano" and nome != "pele"
 	material.uv1_scale = estica * escala
 	material.albedo_texture = textura(nome, false, manchas)
-	material.normal_enabled = true
-	material.normal_texture = textura(nome, true, manchas)
-	material.normal_scale = relevo
+	if com_relevo:
+		material.normal_enabled = true
+		material.normal_texture = textura(nome, true, manchas)
+		material.normal_scale = relevo
 	prontos[chave] = material
 	return material
 
@@ -87,7 +90,7 @@ static func telha() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color("b5623d")
 	material.albedo_texture = ImageTexture.create_from_image(cores)
-	material.normal_enabled = true
+	material.normal_enabled = com_relevo
 	material.normal_texture = ImageTexture.create_from_image(alturas)
 	material.roughness = 0.9
 	material.uv1_triplanar = true

@@ -5,6 +5,8 @@ const Cidades = preload("res://regras/cidades.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Casa = preload("res://vila/casa.tscn")
 const Caatinga = preload("res://vila/caatinga.gd")
+const Arredores = preload("res://vila/arredores.gd")
+const Lugares = preload("res://regras/lugares.gd")
 const Bicho = preload("res://vila/bicho.gd")
 const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
@@ -13,11 +15,15 @@ const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069"
 const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
 
 const ACAMPAMENTO := Vector3(22, 0, 82)
+const LONGE := 110.0  # daqui para lá a névoa já esconde, e a placa de vídeo descansa
+# Quantos pontos ocupa 1 metro visto a 1 metro, numa tela de 720 linhas: 720 / (2 x tan(65° / 2)).
+const PONTOS_POR_METRO := 565.0
 
 var vila: Node3D
 var cancelas: Array[Node3D] = []  # uma por porteira, com a parede que fecha a passagem
 var dado := RandomNumberGenerator.new()
 var caatinga := Caatinga.new()
+var arredores := Arredores.new()
 
 
 func montar(dona: Node3D) -> void:
@@ -33,10 +39,35 @@ func montar(dona: Node3D) -> void:
 	for i in Cidades.PORTEIRAS.size():
 		porteira(i)
 	limites()
+	add_child(arredores)
+	arredores.montar(self)
+	afastar_morros()
 	mato()
 	acampamento()
 	soltos()
 	atualizar_porteiras()
+	for nome: String in ["Casas", "Consultorio", "Poco", "Capela", "Soltos", "Bichos", "Moradores", "Pacientes", "Cavalo", "Mapa"]:
+		so_de_perto(vila.get_node(nome))
+
+
+# O jogo só desenha o que está perto. Cada peça some quando ficaria com menos de 4 pontos
+# na tela, então uma casa aparece de longe e um botão de camisa, só de perto.
+func so_de_perto(raiz: Node) -> void:
+	for no in raiz.find_children("*", "GeometryInstance3D", true, false):
+		if no.visibility_range_end > 0 or no is Label3D:
+			continue
+		var tamanho: float = (no.get_aabb().size * no.global_basis.get_scale()).length()
+		# A distância é medida até o meio da peça, então soma metade do tamanho dela.
+		no.visibility_range_end = clampf(PONTOS_POR_METRO * tamanho / 4.0, 20.0, LONGE) + tamanho / 2
+		if tamanho < 0.5:
+			no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+# O mapa ficou mais largo, então os morros recuam e crescem para cima.
+func afastar_morros() -> void:
+	for morro: Node3D in vila.get_node("Morros").get_children():
+		morro.position *= Vector3(2.0, 1.5, 1.3)
+		morro.scale.y = 1.5
 
 
 func estrada(lugar: Vector3, tamanho: Vector2) -> void:
@@ -204,7 +235,9 @@ func cerca(de: Vector3, ate: Vector3) -> void:
 func limites() -> void:
 	var norte := -44.0
 	for lado: float in [-1.0, 1.0]:
-		cerca(Vector3(Cidades.LARGURA * lado, 0, norte), Vector3(Cidades.LARGURA * lado, 0, Cidades.FIM_DO_MUNDO))
+		# Em pedaços de 59 metros, para o que está longe poder sumir.
+		for i in 6:
+			cerca(Vector3(Cidades.LARGURA * lado, 0, norte + 59 * i), Vector3(Cidades.LARGURA * lado, 0, norte + 59 * (i + 1)))
 	for z: float in [norte, Cidades.FIM_DO_MUNDO]:
 		cerca(Vector3(-Cidades.LARGURA, 0, z), Vector3(Cidades.LARGURA, 0, z))
 
@@ -214,24 +247,9 @@ func mato() -> void:
 	var folha := PrismMesh.new()
 	folha.size = Vector3(0.05, 0.42, 0.02)
 	folha.material = Materiais.planta(Color("b59a55"))
-	var capim := MultiMesh.new()
-	capim.transform_format = MultiMesh.TRANSFORM_3D
-	capim.mesh = folha
-	capim.instance_count = 2400
-	var n := 0
-	while n < capim.instance_count:
-		var moita := fora_da_rua()
-		if moita == Vector3.INF:
-			moita = Vector3(30, 0, 60)
-		for k in 8:
-			var inclinada := Basis(Vector3(dado.randf_range(-1, 1), 0, dado.randf_range(-1, 1)).normalized(), dado.randf_range(0.1, 0.55))
-			var lugar := moita + Vector3(dado.randf_range(-0.16, 0.16), 0.17, dado.randf_range(-0.16, 0.16))
-			capim.set_instance_transform(n, Transform3D(inclinada, lugar))
-			n += 1
-	var todo := MultiMeshInstance3D.new()
-	todo.multimesh = capim
-	todo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(todo)
+	# Seis faixas de 59 metros: a placa pula as que estão fora da tela ou longe.
+	for faixa in 6:
+		capim(folha, -44.0 + 59 * faixa)
 	add_child(caatinga)
 	caatinga.plantar(ponto_na_faixa, dado)
 	# Os cactos que já estavam na vila viram mandacarus e coroas-de-frade.
@@ -242,6 +260,27 @@ func mato() -> void:
 			caatinga.plantar_uma(["mandacaru", "xiquexique", "coroa"][i % 3], antigo.global_position)
 	for i in Cidades.LISTA.size():
 		caatinga.plantar_uma("juazeiro", Cidades.LISTA[i].centro + Vector3(-5.6, 0, 11.6), 0.9)
+
+
+func capim(folha: Mesh, de: float) -> void:
+	var moitas := MultiMesh.new()
+	moitas.transform_format = MultiMesh.TRANSFORM_3D
+	moitas.mesh = folha
+	moitas.instance_count = 560
+	var n := 0
+	while n < moitas.instance_count:
+		var moita := ponto_na_faixa(de, de + 59)
+		if moita == Vector3.INF:
+			moita = Vector3(50, 0, de + 50)
+		for k in 8:
+			var inclinada := Basis(Vector3(dado.randf_range(-1, 1), 0, dado.randf_range(-1, 1)).normalized(), dado.randf_range(0.1, 0.55))
+			var lugar := moita + Vector3(dado.randf_range(-0.16, 0.16), 0.17, dado.randf_range(-0.16, 0.16))
+			moitas.set_instance_transform(n, Transform3D(inclinada, lugar))
+			n += 1
+	var todo := MultiMeshInstance3D.new()
+	todo.multimesh = moitas
+	todo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(todo)
 
 
 # O pouso dos cangaceiros, escondido no mato entre a primeira porteira e Pedra Branca.
@@ -278,19 +317,14 @@ func soltos() -> void:
 		vila.get_node("Soltos").add_child(de_cima)
 
 
-# Sorteia até achar um ponto longe da estrada e das casas.
-func fora_da_rua() -> Vector3:
-	return ponto_na_faixa(-42, 306)
-
-
-# Depois de 200 tentativas desiste, e quem chamou recebe INF.
+# Sorteia até achar um ponto longe da estrada e das casas. Depois de 200 tentativas desiste, e quem chamou recebe INF.
 func ponto_na_faixa(de: float, ate: float) -> Vector3:
 	for tentativa in 200:
-		var ponto := Vector3(dado.randf_range(-34, 34), 0, dado.randf_range(de, ate))
+		var ponto := Vector3(dado.randf_range(2 - Cidades.LARGURA, Cidades.LARGURA - 2), 0, dado.randf_range(de, ate))
 		var cidade_perto: Vector3 = Cidades.LISTA[Cidades.onde_estou(ponto.z)].centro
 		var perto_de_casa := absf(ponto.z - cidade_perto.z + 3) < 28 and absf(ponto.x) < (31.0 if cidade_perto == Vector3.ZERO else 12.0)
 		var no_palco := ponto.distance_to(ACAMPAMENTO) < 9 or ponto.distance_to(Vector3(-14, 0, -34)) < 8 or ponto.distance_to(Vector3(0, 0, 30)) < 6 or ponto.distance_to(Vector3(13, 0, 30)) < 9 or ponto.distance_to(Vector3(-14, 0, 28)) < 9
-		if absf(ponto.x) > 4 and not perto_de_casa and not no_palco:
+		if absf(ponto.x) > 4 and not perto_de_casa and not no_palco and Lugares.livre(ponto):
 			return ponto
 	return Vector3.INF
 

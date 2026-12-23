@@ -184,6 +184,10 @@ func alvos() -> Array[Dictionary]:
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
 				"acao": func() -> void: noticias.text = textos.porteira_fechada.format(Cidades.LISTA[i + 1])})
+	for lugar in $Mapa.arredores.get_children():
+		var texto: Dictionary = textos.lugares[lugar.name]
+		lista.append({"no": lugar, "dica": texto.dica, "alcance": 8.0, "cede": 6.0,
+			"acao": func() -> void: noticias.text = texto["verde" if Partida.ano >= 1880 else "seca"]})
 	lista.append({"no": $PortaDoBento, "dica": textos.entrar, "acao": entrar})
 	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
 	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
@@ -395,6 +399,8 @@ func mudar_de_cidade(nova: int, anunciar := true) -> void:
 
 
 func _process(_delta: float) -> void:
+	# O interior da casa só existe para quem está dentro: da rua, seria uma caixa atrás da cerca.
+	casa.visible = jogador.global_position.x > 60
 	# A casa do Bento fica fora do mapa, longe para o lado. Lá dentro a cidade não muda.
 	if not conversando and jogador.global_position.x < 60:
 		var aqui := Cidades.onde_estou(jogador.global_position.z)

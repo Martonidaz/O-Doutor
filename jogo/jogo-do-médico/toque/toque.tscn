@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://toque/toque.gd" id="1"]
+[ext_resource type="Script" path="res://toque/ultimo_fim.gd" id="2"]
 
 [node name="Toque" type="CanvasLayer"]
 process_mode = 3
@@ -13,3 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("1")
+
+[node name="UltimoFim" type="PanelContainer" parent="."]
+visible = false
+script = ExtResource("2")
