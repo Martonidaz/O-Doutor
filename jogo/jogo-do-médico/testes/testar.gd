@@ -5,6 +5,7 @@ extends SceneTree
 
 const Consulta = preload("res://regras/consulta.gd")
 const Movimento = preload("res://regras/movimento.gd")
+const Encenacao = preload("res://vila/encenacao.gd")
 const Diario = preload("res://registro/diario.gd")
 const RegrasPartida = preload("res://regras/partida.gd")
 const PASTA_TESTE := "user://teste_diario"
@@ -201,6 +202,8 @@ func testar_descoberta() -> void:
 			descobertas += 1
 	conferir("a simulação confirma os 67%", absf(float(descobertas) / semanas - 0.672) < 0.02, true)
 	partida.free()
+	conferir("a moeda sai da mão, sobe e chega na outra mão",
+		[0.0, 0.5, 1.0].map(func(t: float) -> float: return Encenacao.altura_do_arco(t, 0.5)), [0.0, 0.5, 0.0])
 
 
 func testar_evento() -> void:

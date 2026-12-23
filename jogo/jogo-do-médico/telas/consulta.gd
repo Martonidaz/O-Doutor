@@ -10,6 +10,8 @@ signal terminou
 
 # A vila liga isto antes de abrir a tela, que então ocupa só o lado direito.
 var na_vila := false
+# A vila entrega aqui a função que mostra a cena da escolha. Sem ela, vai direto ao texto.
+var encenar: Callable
 var caminho_do_diario := Diario.caminho_padrao()
 var dado := RandomNumberGenerator.new()
 var textos: Dictionary
@@ -84,8 +86,13 @@ func escolher(acao: String) -> void:
 	resultado.visible = moedas != 0
 	opcoes.hide()
 	recomecar.show()
-	recomecar.grab_focus()
+	# Grava antes da cena: fechar o jogo no meio dela não perde a decisão.
 	registrar(acao, efeito)
+	if encenar.is_valid():
+		hide()
+		await encenar.call(acao)
+		show()
+	recomecar.grab_focus()
 
 
 func registrar(acao: String, efeito: Dictionary) -> void:

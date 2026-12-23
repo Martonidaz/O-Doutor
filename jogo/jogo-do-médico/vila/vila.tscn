@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
 [ext_resource type="PackedScene" path="res://vila/jogador.tscn" id="2"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://vila/medidor.gd" id="6"]
 [ext_resource type="Script" path="res://vila/morador.gd" id="7"]
 [ext_resource type="PackedScene" path="res://menu/menu.tscn" id="8"]
+
+[ext_resource type="PackedScene" path="res://vila/encenacao.tscn" id="cena"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.373, 0.576, 0.722, 1)
@@ -643,6 +645,8 @@ far = 150.0
 
 [node name="Jogador" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+
+[node name="Encenacao" parent="." instance=ExtResource("cena")]
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

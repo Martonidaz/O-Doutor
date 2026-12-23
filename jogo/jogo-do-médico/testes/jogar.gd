@@ -97,6 +97,9 @@ func jogar() -> void:
 
 	await tocar("ui_down")
 	await tocar("ui_accept")
+	conferir("a cena começa e esconde a tela de texto", not tela.visible and vila.get_node("Encenacao").roteiro != null)
+	conferir("a decisão é gravada antes da cena", FileAccess.file_exists(DIARIO_DE_TESTE))
+	await esperar(func() -> bool: return tela.visible)
 	conferir("a escolha pelo teclado mostra o que acontece na hora",
 		tela.recomecar.visible and tela.historia.text.contains("sem remédio"))
 	conferir("a tela não entrega a honra", not tela.resultado.visible)
@@ -116,6 +119,7 @@ func jogar() -> void:
 	await dormir()
 	conferir("N leva ao dia 2, com outro paciente", partida.dia == 2 and vila.ficha.id == "Firmino")
 	await testar_exame()
+	await testar_cenas()
 	await testar_semana()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
@@ -176,6 +180,37 @@ func testar_visita() -> void:
 	conferir("a porta convida a visitar", "Visitar" in vila.dica.text and vila.dica.visible)
 	await tocar("falar")
 	conferir("visitar ensina e fecha a porta", visita.caso.visitado and not porta.visible)
+
+
+# Toca as três cenas, inteiras e puladas, e confere se tudo volta ao lugar.
+func testar_cenas() -> void:
+	vila.camera_da_conversa.make_current()
+	var palco: Node3D = vila.get_node("Encenacao")
+	var medico: Node3D = jogador.boneco
+	var lugar := medico.position
+	var lugar_da_camera: Vector3 = vila.camera_da_conversa.position
+	for acao: String in ["tratar", "admitir", "tonico"]:
+		for pular: bool in [false, true]:
+			var fim := [false]
+			var tocar_cena := func() -> void:
+				await vila.encenar(acao)
+				fim[0] = true
+			tocar_cena.call()
+			var quadros := 0
+			while not fim[0] and quadros < LIMITE:
+				if pular and quadros == 60:
+					await tocar("falar")
+				await process_frame
+				quadros += 1
+			var no_lugar: bool = (medico.position.is_equal_approx(lugar)
+				and vila.camera_da_conversa.position.is_equal_approx(lugar_da_camera)
+				and medico.get_node("%Chapeu").get_parent().name == "Pescoco"
+				and not medico.get_node("%Cabelo").visible
+				and palco.quinino.get_parent() == palco and palco.tonico.get_parent() == palco
+				and palco.moeda.get_parent() == palco and not medico.posando)
+			var nome := acao + (" pulada" if pular else " inteira")
+			conferir("cena %s termina com tudo no lugar (%d quadros)" % [nome, quadros],
+				fim[0] and no_lugar and (quadros < 80 if pular else quadros > 300))
 
 
 # Vende tônico até o fim da semana, sem caminhar, e confere a reação da vila.
