@@ -20,6 +20,8 @@ func _init() -> void:
 	testar_movimento()
 	testar_consequencias()
 	testar_niveis()
+	testar_exame()
+	testar_pratica()
 	testar_descoberta()
 	testar_evento()
 	testar_gravacao()
@@ -105,13 +107,22 @@ func testar_consequencias() -> void:
 			var efeito: Dictionary = RegrasPartida.EFEITOS[acao]
 			var depois: Dictionary = efeito["doente" if doente else "outra"]
 			conferir("agora + depois = total: %s, doente=%s" % [acao, doente],
-				[efeito.agora.dinheiro + depois.dinheiro, efeito.agora.honra + depois.honra],
-				[total.dinheiro, total.honra])
+				efeito.agora.honra + depois.honra, total.honra)
+			# O dinheiro muda com o nível de plantas; confere nos cinco.
+			for plantas in range(1, 6):
+				var p := RegrasPartida.new()
+				p.pontos.plantas = RegrasPartida.total_para(plantas)
+				conferir("dinheiro de %s, doente=%s, plantas %d" % [acao, doente, plantas],
+					p.efeito_agora(acao).dinheiro + depois.dinheiro,
+					Consulta.resolver(acao, doente, plantas).dinheiro)
+				p.free()
 
 	var partida := RegrasPartida.new()
 	partida.atender("tonho", "tratar", true)
 	conferir("na hora só o quinino é gasto", [partida.dinheiro, partida.honra, partida.fama], [-4, 0, 50])
-	conferir("um paciente por dia", partida.tem_paciente(), false)
+	conferir("ainda há um segundo paciente", [partida.tem_paciente(), partida.numero_do_paciente()], [true, 1])
+	partida.atendidos_hoje = 2
+	conferir("dois pacientes por dia", partida.tem_paciente(), false)
 	var chegaram := 0
 	for noite in 3:
 		partida.dormir()
@@ -122,7 +133,7 @@ func testar_consequencias() -> void:
 	partida.nova_semana()
 	conferir("a semana nova zera tudo", [partida.dia, partida.dinheiro, partida.honra, partida.fama, partida.pendentes.size()], [1, 0, 0, 50, 0])
 	partida.fama = 81
-	partida.pendentes = [{"dia": 2, "paciente": "tonho", "acao": "tonico", "doente": true, "descoberto": true}]
+	partida.pendentes = [{"dia": 2, "paciente": "tonho", "acao": "tonico", "doente": true, "descoberto": true, "visitado": false}]
 	partida.dormir()
 	conferir("ser descoberto corta a fama pela metade", partida.fama, 40)
 	partida.aplicar({"dinheiro": 0, "honra": -500, "fama": 500})
@@ -135,6 +146,43 @@ func testar_niveis() -> void:
 	conferir("pontos para cada nível", totais, [0, 10, 30, 60, 100])
 	var niveis: Array = [0, 9, 10, 29, 30, 100, 999].map(RegrasPartida.nivel_para)
 	conferir("nível a partir dos pontos", niveis, [1, 1, 2, 2, 3, 5, 5])
+
+
+func testar_exame() -> void:
+	var chances: Array = []
+	for calafrio: bool in [true, false]:
+		for inchado: bool in [true, false]:
+			chances.append(roundi(Consulta.chance_com_baco(calafrio, inchado) * 100))
+	conferir("calafrio e baço: 93%, 39%, 27% e 2%", chances, [93, 39, 27, 2])
+	# Entre milhares de sorteados com as duas pistas, 93% têm mesmo maleita?
+	var dado := RandomNumberGenerator.new()
+	dado.seed = 7
+	var com_as_duas := 0
+	var doentes := 0
+	for i in 20000:
+		var paciente: Dictionary = Consulta.sortear_paciente(dado)
+		if paciente.calafrio and paciente.baco:
+			com_as_duas += 1
+			doentes += int(paciente.doente)
+	conferir("a simulação confirma os 93%", absf(float(doentes) / com_as_duas - 0.931) < 0.02, true)
+
+
+func testar_pratica() -> void:
+	var partida := RegrasPartida.new()
+	partida.atender("Tonho", "tonico", false, true)
+	conferir("examinar e mentir ensina as duas coisas", [partida.pontos.medicina, partida.pontos.oratoria], [2, 2])
+	partida.atender("Rita", "tratar", true, true)
+	conferir("cada habilidade conta uma vez por paciente", partida.pontos.medicina, 4)
+	var caso: Dictionary = partida.pendentes[1]
+	partida.visitar(caso)
+	partida.visitar(caso)
+	conferir("voltar ensina 3 pontos, uma vez só", partida.pontos.medicina, 7)
+	partida.colher()
+	conferir("colher ensina plantas", partida.pontos.plantas, 2)
+	conferir("quinino e tônico por nível de plantas",
+		[1, 2, 3].map(func(n: int) -> Array: return [Consulta.custo_do_quinino(n), Consulta.preco_do_tonico(n)]),
+		[[4, 12], [2, 14], [1, 16]])
+	partida.free()
 
 
 func testar_descoberta() -> void:

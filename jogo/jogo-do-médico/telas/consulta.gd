@@ -17,6 +17,7 @@ var dado := RandomNumberGenerator.new()
 var textos: Dictionary
 var ficha: Dictionary  # quem é o paciente: nome, parente e chegada
 var paciente: Dictionary
+var examinou := false
 
 @onready var titulo: Label = %Titulo
 @onready var lugar: Label = %Lugar
@@ -32,7 +33,9 @@ func _ready() -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	titulo.text = textos.titulo
 	lugar.text = textos.lugar.format({"dia": Partida.dia})
-	ficha = textos.pacientes[(Partida.dia - 1) % textos.pacientes.size()]
+	ficha = textos.pacientes[Partida.numero_do_paciente() % textos.pacientes.size()]
+	%Examinar.text = textos.opcoes.examinar
+	%Examinar.pressed.connect(examinar)
 	%Tratar.text = textos.opcoes.tratar
 	%Admitir.text = textos.opcoes.admitir
 	%Tonico.text = textos.opcoes.tonico
@@ -55,6 +58,8 @@ func comecar() -> void:
 	var resposta: String = textos.com_calafrio if paciente.calafrio else textos.sem_calafrio
 	historia.text = "\n\n".join([ficha.chegada, resposta, textos.pergunta.format(ficha)])
 	caderno.text = texto_do_caderno(paciente.calafrio)
+	examinou = false
+	%Examinar.visible = Partida.nivel("medicina") >= 2
 	opcoes.show()
 	resultado.hide()
 	aviso.hide()
@@ -62,12 +67,20 @@ func comecar() -> void:
 	%Tratar.grab_focus()
 
 
+# Apalpar o baço dá uma segunda pista. O que fazer com ela é escolha do jogador.
+func examinar() -> void:
+	examinou = true
+	%Examinar.hide()
+	caderno.text = texto_do_exame(paciente.calafrio, paciente.baco)
+	%Tratar.grab_focus()
+
+
 func escolher(acao: String) -> void:
-	var efeito: Dictionary = Consulta.resolver(acao, paciente.doente)
-	Partida.atender(ficha.id, acao, paciente.doente)
-	historia.text = textos.agora[acao].format(ficha)
+	var efeito: Dictionary = Consulta.resolver(acao, paciente.doente, Partida.nivel("plantas"))
 	# Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
-	var moedas: int = Partida.EFEITOS[acao].agora.dinheiro
+	var moedas: int = Partida.efeito_agora(acao).dinheiro
+	Partida.atender(ficha.id, acao, paciente.doente, examinou)
+	historia.text = textos.agora[acao].format(ficha)
 	# %+d escreve o número sempre com sinal: +12 ou -4.
 	resultado.text = "%+d moedas" % moedas
 	resultado.visible = moedas != 0
@@ -105,3 +118,14 @@ func texto_do_caderno(tem_calafrio: bool) -> String:
 	var pista := "com esse calafrio" if tem_calafrio else "sem calafrio"
 	return "Seu caderno\nDe cada 100 febris da vila, %d têm maleita.\nEntre os febris %s: %d com maleita e %d com outra febre.\nChance de maleita: %d em %d, ou %d%%." % [
 		roundi(doentes), pista, a, b, a, a + b, roundi(Consulta.chance_de_maleita(tem_calafrio) * 100)]
+
+
+# Continua a conta de onde ela parou: só entre as pessoas que têm a mesma primeira pista.
+func texto_do_exame(tem_calafrio: bool, inchado: bool) -> String:
+	var chance := Consulta.chance_de_maleita(tem_calafrio)
+	var pista := "inchado" if inchado else "normal"
+	var parte_doente := Consulta.BACO_SE_DOENTE if inchado else 1 - Consulta.BACO_SE_DOENTE
+	var parte_outra := Consulta.BACO_SE_OUTRA_FEBRE if inchado else 1 - Consulta.BACO_SE_OUTRA_FEBRE
+	return "Seu caderno\nVocê apalpa abaixo das costelas: o baço está %s.\nAntes do exame, a chance de maleita era %d%%.\nBaço %s aparece em %d%% de quem tem maleita e em %d%% dos outros.\nChance de maleita agora: %d%%." % [
+		pista, roundi(chance * 100), pista, roundi(parte_doente * 100), roundi(parte_outra * 100),
+		roundi(Consulta.chance_com_baco(tem_calafrio, inchado) * 100)]

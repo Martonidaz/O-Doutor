@@ -1,6 +1,6 @@
 {
   "objetivo": "Dia {dia}. {nome} espera no alpendre do consultório.",
-  "depois": "{nome} foi embora. Aperte N para dormir até o dia seguinte.",
+  "depois": "Por hoje acabou. Visite quem você atendeu, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "fim": "A semana acabou. Aperte M para ver o que ficou dela, ou N para começar outra.",
   "falar": "E   Falar com {nome}",
@@ -16,5 +16,10 @@
       "media": "Estou de olho no senhor.",
       "baixa": "Eu vejo o que o senhor faz quando ninguém olha."
     }
-  }
+  },
+  "visitar": "E   Visitar {nome}",
+  "casa": "Casa de {nome}",
+  "visita": "Você entra na casa de {nome}, vê de perto o que a sua escolha fez e anota tudo no caderno.",
+  "colher": "E   Colher ervas",
+  "colheu": "Você colhe, cheira e separa as folhas. Cada uma serve para mais de uma coisa."
 }
