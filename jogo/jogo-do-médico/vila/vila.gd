@@ -1,13 +1,19 @@
 extends Node3D
-# A vila: percebe quando o médico chega perto do Tonho e abre a consulta.
+# A vila: descobre o que há perto do médico e o que a tecla E faz ali.
 
+const Pessoa = preload("res://vila/pessoa.tscn")
 const TelaConsulta = preload("res://telas/consulta.tscn")
 const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
 const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
+const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
+const Doencas = preload("res://regras/doencas.gd")
+const Cidades = preload("res://regras/cidades.gd")
+const Vista = preload("res://regras/vista.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
+var conversas: Dictionary
 var ficha: Dictionary  # o paciente de hoje
 var conversando := false
 
@@ -23,31 +29,67 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var dica: Label = %Dica
 @onready var controles: Label = %Controles
 @onready var lugar_da_consulta: Control = %LugarDaConsulta
+@onready var painel: Control = $Interface/Painel
+@onready var casa: Node3D = $CasaDoBento
 @onready var cortina: ColorRect = %Cortina
+@onready var gestos: Node3D = $Gestos
+@onready var perigo: Node3D = $Perigo
+@onready var cavalo: Node3D = $Cavalo
+var na_mao: RigidBody3D  # o objeto que o médico carrega
+var ocupado := false  # no meio de um soco ou arremesso
+var lugares_do_atendimento := {}  # onde cada coisa fica na primeira vila
+var interlocutor: Node3D  # com quem o médico está conversando
 
 
 func _ready() -> void:
+	gestos.jogador = jogador
+	$Mapa.montar(self)
+	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
+		lugares_do_atendimento[no] = no.position
+	for bicho in $Bichos.get_children():
+		bicho.medico = jogador
+	# Quem dormiu em outra cidade acorda lá.
+	var chegada: Vector3 = Cidades.LISTA[Partida.cidade].centro
+	jogador.global_position += chegada
+	cavalo.global_position += chegada
+	%Minimapa.vila = self
+	jogador.atacou.connect(atacar)
+	arrumar_prateleira()
+	for erva: Node3D in $Ervas.get_children():
+		erva.visible = not String(erva.name) in Partida.feito_hoje
+	Som.fundo("ambiente_dia")
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
 	controles.text = textos.controles
-	$Moradores/Juca.preparar(textos.moradores.Juca, faixa(Partida.fama, 40, 60), jogador)
-	$Moradores/Zefa.preparar(textos.moradores.Zefa, faixa(Partida.honra, -15, 15), jogador)
+	conversas = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DAS_CONVERSAS))
+	# Uns reagem ao que a vila acredita (fama), outros ao que você fez (honra).
+	for morador in $Moradores.get_children():
+		var pela_honra: bool = morador.name in ["Zefa", "Inacia", "Elias", "Celeste"]
+		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
+		morador.preparar(textos.moradores[morador.name], humor, jogador)
+	# No primeiro dia, Inácia está com o pai no consultório.
+	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
+	if Partida.cidades_abertas > Partida.cidades_vistas:
+		Partida.cidades_vistas = Partida.cidades_abertas
+		noticias.text += "\n" + textos.cidade_nova.format(Cidades.LISTA[Partida.cidades_abertas - 1])
 	preparar_visitas()
-	if Partida.tem_paciente():
-		receber_paciente()
-	else:
-		pacientes.queue_free()
-		objetivo.text = textos.fim if Partida.semana_acabou() else textos.sem_paciente.format({"dia": Partida.dia})
+	mudar_de_cidade(Partida.cidade, false)
+	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos[chave]))
+	perigo.comecar(self)
+	if Partida.atendidos_ontem > 0:
+		# De manhã, quem discorda do que você fez ontem espera na sua porta.
+		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
+		insistente.global_position = chegada + Vector3(1.6, 0, 10.2)
+	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func receber_paciente() -> void:
-	var fichas: Array = textos_da_consulta.pacientes
-	ficha = fichas[Partida.numero_do_paciente() % fichas.size()]
+	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	vestir(tonho, ficha.veste)
 	vestir($Pacientes/Filha, ficha.veste_parente)
-	objetivo.text = textos.objetivo.format({"dia": Partida.dia, "nome": ficha.nome})
+	objetivo.text = textos.objetivo.format({"dia": Partida.dia, "nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 
 
 func vestir(boneco: Node3D, veste: Dictionary) -> void:
@@ -72,47 +114,170 @@ func preparar_visitas() -> void:
 		var quem := ficha_de(Partida.noticias[i].paciente)
 		portas[i].text = textos.casa.format(quem)
 		portas[i].show()
-		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i]})
+		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i], "casa": $Casas.get_child(i)})
 
 
-func visita_perto() -> Dictionary:
+# Tudo com que dá para mexer agora: onde está, o que a dica diz e o que E faz.
+func alvos() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	if jogador.cavalo:
+		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
+	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
+	for alguem in $Gente.get_children():
+		if alguem.papel in ["capanga", "devoto"] and alguem.estado != "caido":
+			lista.append({"no": alguem, "dica": textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
+	if na_mao == null:
+		for solto in $Soltos.get_children():
+			if solto is RigidBody3D and solto.has_method("leve") and solto.leve():
+				lista.append({"no": solto, "dica": textos.pegar[solto.tipo], "acao": pegar.bind(solto), "alcance": 1.6})
+	if Partida.tem_paciente():
+		lista.append({"no": tonho, "dica": textos.falar.format(ficha), "acao": abrir_consulta})
 	for visita in visitas:
-		if not visita.caso.visitado and perto(visita.porta):
-			return visita
-	return {}
-
-
-func erva_perto() -> Node3D:
+		if not visita.caso.visitado:
+			lista.append({"no": visita.porta, "dica": textos.visitar.format(visita.ficha), "acao": visitar.bind(visita)})
+	for casa_da_rua: Node3D in $Casas.get_children():
+		if casa_da_rua.name != "Casa7" and not tem_visita(casa_da_rua):
+			var folha: Node3D = casa_da_rua.get_node("%Porta")
+			lista.append({"no": casa_da_rua.get_node("Frente"), "acao": bater.bind(casa_da_rua),
+				"dica": textos.fechar_porta if folha.esta_aberta() else textos.bater})
+	for bicho in $Bichos.get_children():
+		if bicho.manso():
+			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho)})
 	for erva: Node3D in $Ervas.get_children():
-		if erva.visible and perto(erva):
-			return erva
-	return null
+		if erva.visible:
+			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
+	for morador in $Moradores.get_children():
+		var quem := String(morador.name)
+		if quem == "Nicolau":
+			lista.append({"no": morador, "dica": textos.comprar, "acao": abrir_loja})
+		elif quem in textos.tratos and Partida.promessa == "" and Partida.tem_paciente():
+			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": propor.bind(quem)})
+		elif conversas.has(quem) and morador.visible and Partida.pode_conversar(quem, conversas[quem].size()):
+			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)})
+	for i in $Mapa.cancelas.size():
+		if Partida.cidades_abertas <= i + 1:
+			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
+				"acao": func() -> void: noticias.text = textos.porteira_fechada.format(Cidades.LISTA[i + 1])})
+	lista.append({"no": $PortaDoBento, "dica": textos.entrar, "acao": entrar})
+	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
+	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
+	lista.append({"no": casa.get_node("CamaLugar"), "dica": textos.deitar, "acao": dormir})
+	return lista
+
+
+# O alvo mais próximo dentro do alcance, ou um dicionário vazio.
+func alvo_perto() -> Dictionary:
+	var melhor := {}
+	var menor := INF
+	for alvo in alvos():
+		var metros := distancia(alvo.no)
+		if metros <= alvo.get("alcance", ALCANCE) and metros < menor:
+			menor = metros
+			melhor = alvo
+	return melhor
 
 
 # Mede só no chão, porque a placa da porta fica no alto.
-func perto(alvo: Node3D) -> bool:
+func distancia(alvo: Node3D) -> float:
 	var ate_ele := alvo.global_position - jogador.global_position
-	return Vector2(ate_ele.x, ate_ele.z).length() <= ALCANCE
+	return Vector2(ate_ele.x, ate_ele.z).length()
+
+
+# Trava o controle enquanto um gesto acontece e devolve no fim.
+func agir(gesto: Callable) -> void:
+	conversando = true
+	jogador.ativo = false
+	await gesto.call()
+	jogador.ativo = true
+	conversando = false
+
+
+func pegar(solto: RigidBody3D) -> void:
+	await agir(gestos.pegar.bind(solto))
+	na_mao = solto
+	noticias.text = textos.na_mao
+
+
+# O botão de atacar: arremessa o que está na mão ou, de mão vazia, dá um soco.
+func atacar() -> void:
+	if conversando or ocupado:
+		return
+	ocupado = true
+	var frente: Vector3 = jogador.boneco.global_basis.z.normalized()
+	if na_mao:
+		var solto := na_mao
+		na_mao = null
+		frente = -jogador.braco.global_basis.z
+		frente.y = 0
+		frente = frente.normalized()
+		jogador.boneco.rotation.y = atan2(frente.x, frente.z)
+		solto.acertou.connect(func(quem: Node) -> void: quem.apanhar(frente * 3.0), CONNECT_ONE_SHOT)
+		await gestos.arremessar(solto, $Soltos, frente)
+	else:
+		gestos.socar()
+		await get_tree().create_timer(0.1).timeout
+		for alguem in $Gente.get_children():
+			var ate: Vector3 = alguem.global_position - jogador.global_position
+			if Vista.no_cone(ate, frente, 1.5, 55.0) and alguem.estado != "caido":
+				alguem.apanhar(frente * 2.5)
+				break
+		await get_tree().create_timer(0.25).timeout
+	ocupado = false
+
+
+func tem_visita(casa_da_rua: Node3D) -> bool:
+	return visitas.any(func(visita: Dictionary) -> bool:
+		return visita.casa == casa_da_rua and not visita.caso.visitado)
 
 
 func visitar(visita: Dictionary) -> void:
 	Partida.visitar(visita.caso)
 	visita.porta.hide()
-	noticias.text = textos.visita.format(visita.ficha)
+	var folha: Node3D = visita.casa.get_node("%Porta")
+	var pessoa := Pessoa.instantiate()
+	await agir(func() -> void:
+		await gestos.mexer_na_porta(folha, visita.casa.get_node("Frente").global_position, true)
+		visita.casa.add_child(pessoa)
+		pessoa.position = Vector3(0, 0, 2.3)
+		vestir(pessoa, visita.ficha.veste)
+		noticias.text = textos.visita.format(visita.ficha)
+		gestos.falar(pessoa)
+		await gestos.esperar(2.5)
+		gestos.calar(pessoa)
+		pessoa.queue_free()
+		await gestos.mexer_na_porta(folha, visita.casa.get_node("Frente").global_position, false))
+
+
+# Quem atende responde conforme a fama. A porta fica aberta até você fechar.
+func bater(casa_da_rua: Node3D) -> void:
+	var folha: Node3D = casa_da_rua.get_node("%Porta")
+	var abrir: bool = not folha.esta_aberta()
+	await agir(gestos.mexer_na_porta.bind(folha, casa_da_rua.get_node("Frente").global_position, abrir))
+	noticias.text = textos.de_dentro[faixa(Partida.fama, 40, 60)] if abrir else ""
 
 
 func colher(erva: Node3D) -> void:
-	Partida.colher()
-	erva.hide()  # amanhã ela está de volta, porque a cena recomeça
+	await agir(gestos.colher.bind(erva))  # amanhã ela está de volta, porque a cena recomeça
+	Partida.colher(erva.name)
 	noticias.text = textos.colheu
+
+
+func afagar(bicho: Node3D) -> void:
+	await agir(gestos.afagar.bind(bicho))
+	noticias.text = textos.afagou[bicho.tipo]
 
 
 # Transforma um caso guardado pela Partida na frase que a vila conta.
 func contar(caso: Dictionary) -> String:
 	var quem := ficha_de(caso.paciente)
 	var frases: Dictionary = textos_da_consulta.noticias
-	var frase: String = frases[caso.acao + ("_doente" if caso.doente else "_outra")].format(quem)
-	return frase + " " + frases.descoberto if caso.descoberto else frase
+	var frase: String = frases[caso.acao + "_" + caso.desfecho].format(quem).format(
+		{"doenca": Doencas.DOENCAS[caso.doenca].nome})
+	if caso.descoberto:
+		frase += " " + frases.descoberto
+	if caso.get("reacao", "") != "":
+		frase += " " + textos.reacoes[caso.reacao].format(quem)
+	return frase
 
 
 # Troca um número por uma de três faixas, que é o que as pessoas percebem.
@@ -122,46 +287,250 @@ static func faixa(valor: int, limite_baixo: int, limite_alto: int) -> String:
 	return "alta" if valor >= limite_alto else "media"
 
 
+# O doente espera no consultório da cidade onde o médico está.
+func mudar_de_cidade(nova: int, anunciar := true) -> void:
+	Partida.cidade = nova
+	var centro: Vector3 = Cidades.LISTA[nova].centro
+	for no: Node3D in lugares_do_atendimento:
+		if is_instance_valid(no):
+			no.position = lugares_do_atendimento[no] + centro
+	$Encenacao.position = centro
+	if Partida.tem_paciente():
+		receber_paciente()
+	if anunciar:
+		noticias.text = textos.chegou_na_cidade % Cidades.LISTA[nova].nome
+		perigo.policiar()
+
+
 func _process(_delta: float) -> void:
-	dica.visible = false
-	if conversando:
-		return
-	var visita := visita_perto()
-	if pode_falar():
-		mostrar_dica(textos.falar.format(ficha))
-	elif visita:
-		mostrar_dica(textos.visitar.format(visita.ficha))
-	elif erva_perto():
-		mostrar_dica(textos.colher)
-
-
-func mostrar_dica(texto: String) -> void:
-	dica.text = texto
-	dica.visible = true
+	# A casa do Bento fica fora do mapa, longe para o lado. Lá dentro a cidade não muda.
+	if not conversando and jogador.global_position.x < 60:
+		var aqui := Cidades.onde_estou(jogador.global_position.z)
+		if aqui != Partida.cidade:
+			mudar_de_cidade(aqui)
+	var alvo := {} if conversando else alvo_perto()
+	dica.visible = not alvo.is_empty()
+	if alvo:
+		dica.text = alvo.dica
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento.is_action_pressed("falar") and not conversando:
-		# A mesma ordem da dica: paciente, visita, erva.
-		var visita := visita_perto()
-		if pode_falar():
-			abrir_consulta()
-		elif visita:
-			visitar(visita)
-		elif erva_perto():
-			colher(erva_perto())
-	elif evento.is_action_pressed("novo_dia") and not Partida.tem_paciente() and not conversando:
-		if Partida.semana_acabou():
-			Partida.nova_semana()
-		else:
-			Partida.dormir()
-		get_tree().reload_current_scene()
+	if conversando:
+		return
+	if evento.is_action_pressed("falar"):
+		var alvo := alvo_perto()
+		if alvo:
+			alvo.acao.call()
+	elif evento.is_action_pressed("novo_dia"):
+		dormir()
 
+
+# Fechar a janela pelo X também guarda a partida.
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_WM_CLOSE_REQUEST:
+		Partida.guardar()
+
+
+func dormir() -> void:
+	if Partida.tem_paciente():
+		noticias.text = textos.ainda_nao
+		return
+	Partida.dormir()
+	Partida.guardar()
+	get_tree().reload_current_scene()
+
+
+# --- Casa, bancada, loja e conversas -----------------------------------------
+
+func entrar() -> void:
+	var folha: Node3D = $Casas/Casa7.get_node("%Porta")
+	var de_dentro: Node3D = casa.get_node("PortaDeCasa")
+	await agir(gestos.mexer_na_porta.bind(folha, $Casas/Casa7/Frente.global_position, true))
+	jogador.caminhar_ate(folha.global_position)
+	de_dentro.abertura = de_dentro.ABERTA
+	await levar_para(casa.get_node("Entrada").global_position, 0.0)
+	folha.abertura = 0.0
+	de_dentro.mover(0.0)
+
+
+func sair() -> void:
+	var folha: Node3D = $Casas/Casa7.get_node("%Porta")
+	await agir(gestos.mexer_na_porta.bind(casa.get_node("PortaDeCasa"), casa.get_node("Entrada").global_position, true))
+	folha.abertura = folha.ABERTA
+	# PI / 2 é um quarto de volta: a câmera sai olhando para a rua.
+	await levar_para(Vector3(3.6, 0, -16.5), PI / 2)
+	casa.get_node("PortaDeCasa").abertura = 0.0
+	folha.mover(0.0)
+
+
+func levar_para(lugar: Vector3, giro: float) -> void:
+	conversando = true
+	jogador.ativo = false
+	await escurecer(1.0)
+	jogador.destino = Vector3.INF
+	jogador.global_position = lugar
+	jogador.velocity = Vector3.ZERO
+	jogador.braco.rotation.y = giro
+	jogador.boneco.rotation.y = giro + PI
+	jogador.ativo = true
+	conversando = false
+	await escurecer(0.0)
+
+
+func abrir_painel() -> void:
+	conversando = true
+	jogador.ativo = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func fechar_painel() -> void:
+	painel.hide()
+	Som.calar()
+	gestos.soltar_camera()
+	if interlocutor:
+		interlocutor.atento = false
+	interlocutor = null
+	conversando = false
+	jogador.ativo = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func conversar(quem: String) -> void:
+	abrir_painel()
+	interlocutor = $Moradores.get_node(quem)
+	interlocutor.atento = true
+	await gestos.aproximar(interlocutor)
+	gestos.falar(interlocutor)
+	var conversa: Dictionary = conversas[quem][Partida.conversas.get(quem, 0)]
+	var opcoes: Array[Dictionary] = []
+	for resposta: Dictionary in conversa.respostas:
+		var texto: String = resposta.texto
+		if resposta.has("falha"):
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+		# Só dá para dar as moedas que se tem.
+		var ativa: bool = Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0
+		opcoes.append({"texto": texto, "acao": responder.bind(quem, resposta), "ativa": ativa})
+	opcoes.append({"texto": textos.painel_conversa.sair, "acao": fechar_painel})
+	painel.mostrar(textos.nomes[quem], conversa.fala, opcoes)
+	dizer(quem, conversa.fala)
+
+
+# Celeste pede um dia de verdade. Salustiano pede um dia de vendas.
+# O argumento de cada um depende do que você fez ontem.
+func propor(quem: String) -> void:
+	abrir_painel()
+	interlocutor = $Moradores.get_node(quem)
+	interlocutor.atento = true
+	await gestos.aproximar(interlocutor)
+	gestos.falar(interlocutor)
+	var trato: Dictionary = textos.tratos[quem]
+	var fala: String = argumento(quem)
+	var opcoes: Array[Dictionary] = [
+		{"texto": trato.aceitar, "acao": aceitar.bind(quem)},
+		{"texto": trato.recusar, "acao": fechar_painel}]
+	painel.mostrar(textos.nomes[quem], fala + "\n\n" + trato.pedido, opcoes)
+	dizer(quem, fala)
+
+
+func argumento(quem: String) -> String:
+	var falas: Dictionary = textos.tratos[quem].falas
+	if Partida.atendidos_ontem == 0:
+		return falas.primeiro
+	var vendeu := Partida.vendas_ontem > 0
+	return falas.vendeu if vendeu else falas.nao_vendeu
+
+
+func aceitar(quem: String) -> void:
+	Partida.promessa = textos.tratos[quem].promessa
+	var opcoes: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
+	painel.mostrar(textos.nomes[quem], textos.tratos[quem].selado, opcoes)
+	dizer(quem, textos.tratos[quem].selado)
+
+
+# Cada pessoa tem o seu tom de voz: 0.8 é grave, 1.3 é agudo.
+func dizer(quem: String, texto: String) -> void:
+	var voz: Array = {"Juca": [0.95, false], "Zefa": [0.8, true], "Inacia": [1.25, true], "Elias": [0.85, false],
+		"Honorio": [0.75, false], "Celeste": [1.0, true], "Salustiano": [1.15, false]}[quem]
+	Som.falar(texto, voz[0], voz[1])
+
+
+func responder(quem: String, resposta: Dictionary) -> void:
+	var fim := Partida.responder(quem, resposta)
+	if interlocutor:
+		gestos.falar(interlocutor)
+	dizer(quem, fim)
+	if int(resposta.get("dinheiro", 0)) != 0:
+		Som.tocar("moeda")
+	var opcoes: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
+	painel.mostrar(textos.nomes[quem], fim, opcoes)
+
+
+func abrir_bancada() -> void:
+	abrir_painel()
+	var frases: Dictionary = textos.painel_bancada
+	var opcoes: Array[Dictionary] = []
+	for receita: String in Partida.RECEITAS:
+		opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita),
+			"acao": preparar.bind(receita)})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
+	var texto: String = frases.texto.format(Partida.mala).format(
+		{"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()})
+	painel.mostrar(frases.titulo, texto, opcoes)
+
+
+# Primeiro a mistura na mão, depois o resultado na mala.
+func preparar(receita: String) -> void:
+	painel.hide()
+	jogador.global_position = casa.get_node("Bancada").global_position
+	jogador.boneco.global_rotation.y = PI
+	var na_mesa: Vector3 = casa.get_node("Tacho").global_position
+	gestos.filmar(Transform3D(Basis.IDENTITY, na_mesa + Vector3(1.5, 0.75, 1.9)).looking_at(na_mesa + Vector3(-0.1, 0.25, 0.4)), 0.0)
+	var garrafa: Node3D = $Encenacao/Tonico.duplicate()
+	var folha := MeshInstance3D.new()
+	folha.mesh = $Ervas/Erva1.mesh
+	folha.scale = Vector3.ONE * 0.18
+	gestos.add_child(garrafa)
+	gestos.add_child(folha)
+	await gestos.misturar(garrafa, folha, Partida.RECEITAS[receita].ervas > 0)
+	garrafa.queue_free()
+	folha.queue_free()
+	Partida.preparar(receita)
+	arrumar_prateleira()
+	abrir_bancada()
+
+
+# A prateleira mostra o que há na mala: uma garrafa de vidro para cada preparo, até sete.
+func arrumar_prateleira() -> void:
+	var cheias: int = Partida.mala.garrafas + Partida.mala.especiais + Partida.mala.doses
+	for i in 7:
+		casa.get_node("Vidro%d" % i).visible = i < cheias
+
+
+func abrir_loja() -> void:
+	abrir_painel()
+	var frases: Dictionary = textos.painel_loja
+	var opcoes: Array[Dictionary] = []
+	for item: String in Partida.LOJA:
+		var preco := "%d moedas" % Partida.LOJA[item]
+		if item in Partida.itens:
+			preco = frases.comprado
+		elif item in Partida.feito_hoje:
+			preco = frases.hoje
+		opcoes.append({"texto": "%s     (%s)" % [frases[item], preco], "ativa": Partida.pode_comprar(item),
+			"acao": func() -> void:
+				Partida.comprar(item)
+				Som.tocar("moeda")
+				abrir_loja()})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
+	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
+
+
+# --- Consulta ----------------------------------------------------------------
 
 func pode_falar() -> bool:
 	if conversando or not Partida.tem_paciente():
 		return false
-	return perto(tonho)
+	return distancia(tonho) <= ALCANCE
 
 
 func abrir_consulta() -> void:
@@ -185,9 +554,10 @@ func abrir_consulta() -> void:
 	await escurecer(0.0)
 
 
-func encenar(acao: String) -> void:
+# Quem é o paciente vem da tela, que sabe também o que o doutor vai dizer.
+func encenar(acao: String, quem: Dictionary) -> void:
 	var elenco: Array[Node3D] = [jogador.boneco, tonho, $Pacientes/Filha]
-	await $Encenacao.encenar(acao, elenco, camera_da_conversa, ficha)
+	await $Encenacao.encenar(acao, elenco, camera_da_conversa, quem)
 
 
 func fechar_consulta(tela: Control) -> void:

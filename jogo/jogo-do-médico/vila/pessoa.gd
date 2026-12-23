@@ -3,8 +3,10 @@ extends Node3D
 # Um boneco feito de formas simples. Serve para o médico, o Tonho e a filha.
 # @tool faz as cores aparecerem também dentro do editor.
 
+const Materiais = preload("res://vila/materiais.gd")
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
+const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
 const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 
 @export var cor_roupa := Color("3b3f4a"):
@@ -31,6 +33,10 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 	set(valor):
 		usa_saia = valor
 		vestir()
+@export var usa_veu := false:
+	set(valor):
+		usa_veu = valor
+		vestir()
 @export var tem_maleta := false:
 	set(valor):
 		tem_maleta = valor
@@ -44,6 +50,8 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 # As cenas mudam estes dois aos poucos: 0.28 é curvado, 0 é ereto.
 var curvatura := 0.0
 var tremor := 0.0
+# De 0 (em pé) a 1 (um joelho quase no chão).
+var agachado := 0.0
 # Quando verdadeiro, uma cena manda nos braços, e andar não mexe neles.
 var posando := false
 var fase := 0.0
@@ -59,7 +67,15 @@ func _process(delta: float) -> void:
 		return
 	tempo += delta
 	# Respirar: o tronco sobe e desce 1 cm, devagar.
-	%Tronco.position.y = QUADRIL + 0.01 * sin(tempo * 2.0)
+	var quadril := QUADRIL - DESCIDA * agachado
+	%Tronco.position.y = quadril + 0.01 * sin(tempo * 2.0)
+	%PernaE.position.y = quadril
+	%PernaD.position.y = quadril
+	if agachado > 0:
+		# Uma perna para a frente e outra para trás. O cosseno mantém os pés no chão.
+		var giro := acos(quadril / QUADRIL)
+		%PernaE.rotation.x = -giro
+		%PernaD.rotation.x = giro
 	%Tronco.rotation.x = curvatura
 	# O tremor da febre: uma onda rápida e pequena.
 	%Tronco.rotation.z = 0.012 * tremor * sin(tempo * 38.0)
@@ -85,14 +101,14 @@ func vestir() -> void:
 	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD])
 	pintar(cor_chapeu, [%Aba, %Copa])
 	%Chapeu.visible = usa_chapeu
-	%Cabelo.visible = not usa_chapeu
+	%Cabelo.visible = not usa_chapeu and not usa_veu
+	%Veu.visible = usa_veu
+	%Gola.visible = usa_veu
 	%Saia.visible = usa_saia
 	%Maleta.visible = tem_maleta
 
 
 func pintar(cor: Color, pecas: Array) -> void:
-	var tinta := StandardMaterial3D.new()
-	tinta.albedo_color = cor
-	tinta.roughness = 0.9
+	var tinta: Material = Materiais.pele(cor) if cor == cor_pele else Materiais.pano(cor)
 	for peca: MeshInstance3D in pecas:
 		peca.material_override = tinta

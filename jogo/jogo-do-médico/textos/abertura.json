@@ -1,0 +1,23 @@
+{
+  "pular": "E ou clique: avançar     Esc: pular a história",
+  "estrada": [
+    "Sertão, 1878. Fazia mais de um ano que não chovia direito.",
+    "Eu me chamo Bento. Carregava a mala do doutor Anselmo Vidal, médico da capital.",
+    "A vila de Olho d'Água esperava um doutor havia dois anos. Nós íamos para lá."
+  ],
+  "fogueira": [
+    "Na estrada, o doutor caiu de febre.",
+    "Abri a mala e dei um remédio a ele. Eu não sabia a dose.",
+    "Ele morreu naquela noite. Nunca vou saber se foi a febre ou se fui eu."
+  ],
+  "cova": [
+    "De manhã, enterrei o doutor.",
+    "Fiquei com o paletó, o chapéu e a mala. Não sei bem por quê."
+  ],
+  "vila": [
+    "Quando cheguei, trouxeram Seu Tonho ardendo em febre.",
+    "\"O doutor chegou!\", alguém gritou.",
+    "Eu não disse que era médico. Só não disse que não era."
+  ],
+  "titulo": "O Doutor da Vila"
+}

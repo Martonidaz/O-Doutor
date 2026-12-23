@@ -1,6 +1,10 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://vila/casa.gd" id="1"]
+[ext_resource type="Script" path="res://vila/porta.gd" id="porta"]
+
+[sub_resource type="BoxMesh" id="vao"]
+size = Vector3(0.94, 2.06, 0.03)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(5, 4.4, 4)
@@ -49,14 +53,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_3")
 
 [node name="Telhado" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 3.7, 0)
 mesh = SubResource("PrismMesh_4")
 material_override = SubResource("StandardMaterial3D_5")
+
+[node name="Vao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 2.01)
+mesh = SubResource("vao")
+material_override = SubResource("StandardMaterial3D_9")
 
 [node name="Porta" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 2.03)
 mesh = SubResource("BoxMesh_6")
+script = ExtResource("porta")
 
 [node name="JanelaE" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
@@ -77,3 +88,6 @@ mesh = SubResource("BoxMesh_7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.65, 2.03)
 mesh = SubResource("BoxMesh_8")
 material_override = SubResource("StandardMaterial3D_9")
+
+[node name="Frente" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 3.05)

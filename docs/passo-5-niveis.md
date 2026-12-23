@@ -1,5 +1,7 @@
 # Passo 5: subir de nível muda o jogo, linha a linha
 
+> **Atualização:** desde o [passo 6](passo-6-casa-e-doencas.md), `regras/consulta.gd` virou `regras/doencas.gd`, os dias não acabam mais e o exame do baço usa cinco doenças. Os números abaixo são da versão com duas.
+
 Medicina ensina um exame novo. Plantas muda os preços. Os dois servem para curar melhor **e** para enganar melhor.
 Os números foram inventados para o jogo e não servem como informação médica.
 

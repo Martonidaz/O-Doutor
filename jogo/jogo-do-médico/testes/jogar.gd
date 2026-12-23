@@ -1,5 +1,5 @@
 extends SceneTree
-# Joga sozinho: anda até o Tonho, abre a consulta, escolhe e vive o resto da semana.
+# Joga sozinho: anda até o Tonho, abre a consulta, escolhe, entra em casa, compra e conversa.
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar.gd
 # Grava num arquivo de teste, nunca em dados/bronze.
 
@@ -49,6 +49,7 @@ func jogar() -> void:
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
+	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	for i in 30:
 		await physics_frame
 	conferir("o médico fica em pé no chão", absf(jogador.position.y) < 0.05)
@@ -95,6 +96,10 @@ func jogar() -> void:
 	Input.action_release("frente")
 	conferir("o médico fica parado na consulta", parado.distance_to(jogador.position) < 0.05)
 
+	conferir("cinco doenças no caderno e quatro perguntas", tela.caderno.text.count("%") == 5 and tela.perguntas.get_child_count() == 4)
+	tela.descobrir("calafrio")
+	tela.descobrir("tosse")
+	conferir("depois de duas perguntas, só resta escolher", tela.perguntas.get_child_count() == 0)
 	await tocar("ui_down")
 	await tocar("ui_accept")
 	conferir("a cena começa e esconde a tela de texto", not tela.visible and vila.get_node("Encenacao").roteiro != null)
@@ -110,17 +115,21 @@ func jogar() -> void:
 	await tocar("ui_accept")
 	var voltou: bool = await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
 	conferir("volta para a rua", voltou and jogador.get_viewport().get_camera_3d().name == "Camera")
-	conferir("o segundo paciente do dia toma o lugar", vila.pode_falar() and vila.ficha.id == "Rita")
-	partida.atender("Rita", "admitir", false)
+	conferir("o segundo paciente do dia toma o lugar", vila.pode_falar() and vila.ficha.id != "Tonho")
+	partida.atender(vila.ficha.id, "admitir", "resfriado")
 	conferir("depois de dois, ninguém mais", not vila.pode_falar())
 	await testar_ervas()
 
 	await testar_menu()
 	await dormir()
-	conferir("N leva ao dia 2, com outro paciente", partida.dia == 2 and vila.ficha.id == "Firmino")
-	await testar_exame()
+	conferir("N leva ao dia 2", partida.dia == 2 and partida.tem_paciente())
+	await testar_tratamento()
 	await testar_cenas()
-	await testar_semana()
+	await testar_loja()
+	await testar_conversa()
+	await testar_portas_e_bichos()
+	await testar_casa()
+	await testar_dias()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -152,22 +161,109 @@ func testar_ervas() -> void:
 	await process_frame
 	conferir("perto da erva a dica muda", "Colher" in vila.dica.text and vila.dica.visible)
 	await tocar("falar")
-	conferir("E colhe, e a erva some", partida.pontos.plantas == 2 and not erva.visible)
+	await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
+	conferir("E colhe, e a erva some", partida.mala.ervas == 1 and not erva.visible)
 
 
-func testar_exame() -> void:
+func testar_tratamento() -> void:
 	partida.pontos.medicina = 10
 	vila.abrir_consulta()
-	await esperar(func() -> bool: return vila.lugar_da_consulta.get_child_count() > 0)
+	await esperar(func() -> bool: return vila.lugar_da_consulta.get_child_count() > 0 and not vila.cortina.modulate.a > 0)
 	var tela: Control = vila.lugar_da_consulta.get_child(0)
-	var botao: Button = tela.get_node("%Examinar")
-	conferir("com medicina 2 dá para examinar", botao.visible)
-	botao.pressed.emit()
-	conferir("o exame refaz a conta no caderno", "baço" in tela.caderno.text and not botao.visible)
-	tela.queue_free()
-	vila.conversando = false
-	jogador.ativo = true
+	tela.caminho_do_diario = DIARIO_DE_TESTE
+	conferir("com medicina 2 há quatro perguntas e um exame", tela.perguntas.get_child_count() == 5)
+	tela.descobrir("baco")
+	conferir("o exame não gasta pergunta", tela.examinou and tela.perguntas.get_child_count() == 4)
+	tela.mostrar_remedios()
+	conferir("cinco remédios e a opção de pensar", tela.remedios.get_child_count() == 6)
+	tela.escolher("tratar", "soro")
+	conferir("na cena, o doutor fala do remédio escolhido", await esperar(func() -> bool:
+		return texto_na_cena().contains(tela.textos.remedios.soro.fala)))
+	await esperar(func() -> bool: return tela.visible)
+	tela.terminou.emit()
+	await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
 	partida.pontos.medicina = 0
+
+
+func texto_na_cena() -> String:
+	var textos := ""
+	for rotulo: Label in vila.get_node("Encenacao").find_children("*", "Label", true, false):
+		textos += rotulo.text
+	return textos
+
+
+# Põe o médico ao lado de alguém ou de algo e aperta E.
+func usar(alvo: Node3D, lado := Vector3(0.8, 0, 0)) -> void:
+	jogador.global_position = Vector3(alvo.global_position.x, 0, alvo.global_position.z) + lado
+	for i in 3:
+		await physics_frame
+		await process_frame
+	await tocar("falar")
+
+
+func botoes() -> Array[Node]:
+	return vila.painel.get_node("%Opcoes").get_children()
+
+
+func testar_loja() -> void:
+	partida.dinheiro = 45
+	await usar(vila.get_node("Moradores/Nicolau"))
+	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 6)
+	botoes()[2].pressed.emit()
+	conferir("o paletó é comprado uma vez só", partida.dinheiro == 25 and botoes()[2].disabled)
+	conferir("o alambique fica para depois", botoes()[3].disabled)
+	botoes()[5].pressed.emit()
+	conferir("fechar devolve o controle", jogador.ativo and not vila.painel.visible)
+
+
+func testar_conversa() -> void:
+	var honra: int = partida.honra
+	await usar(vila.get_node("Moradores/Juca"))
+	await esperar(func() -> bool: return vila.painel.visible)
+	conferir("a câmera chega perto dos dois", vila.gestos.camera.current)
+	conferir("E abre a conversa com Seu Juca", vila.painel.visible and vila.painel.get_node("%Titulo").text == "Seu Juca")
+	botoes()[0].pressed.emit()
+	conferir("dar as moedas custa 5 e rende honra", partida.dinheiro == 20 and partida.honra == honra + 4)
+	conferir("a resposta fica na tela", "Deus lhe pague" in vila.painel.get_node("%Texto").text)
+	botoes()[0].pressed.emit()
+	await process_frame
+	conferir("Seu Juca só conversa de novo amanhã", not "Conversar" in vila.dica.text or not vila.dica.visible)
+
+
+func testar_portas_e_bichos() -> void:
+	var casa: Node3D = vila.get_node("Casas/Casa6")
+	var livre := func() -> bool: return jogador.ativo and not vila.conversando
+	for aberta: bool in [true, false]:
+		await usar(casa.get_node("Frente"), Vector3.ZERO)
+		await esperar(livre)
+		conferir("E abre a porta" if aberta else "E fecha a porta", casa.get_node("%Porta").esta_aberta() == aberta)
+	var cachorro: Node3D = vila.get_node("Bichos/Baleia")
+	await usar(cachorro)
+	await esperar(livre)
+	conferir("o carinho faz um amigo", cachorro.amigo() and jogador.boneco.agachado == 0.0)
+	jogador.global_position = Vector3(0, 0, -6)
+	conferir("o cachorro amigo vem atrás", await esperar(func() -> bool: return cachorro.global_position.distance_to(jogador.global_position) < 2.0))
+	var calango: Node3D = vila.get_node("Bichos/Calango3")
+	jogador.global_position = calango.global_position + Vector3(1.5, 0, 0)
+	conferir("o calango foge", await esperar(func() -> bool: return calango.global_position.distance_to(jogador.global_position) > 3.0))
+
+
+func testar_casa() -> void:
+	await usar(vila.get_node("PortaDoBento"), Vector3(-1, 0, 0))
+	conferir("E entra na casa do Bento", await esperar(func() -> bool: return jogador.global_position.x > 70 and not vila.conversando))
+	for i in 60:
+		await physics_frame
+	conferir("o chão da casa segura o médico", absf(jogador.global_position.y) < 0.1)
+	partida.mala.garrafas = 0
+	await usar(vila.casa.get_node("Bancada"), Vector3.ZERO)
+	conferir("E abre a bancada", vila.painel.visible)
+	botoes()[0].pressed.emit()
+	await esperar(func() -> bool: return partida.mala.garrafas == 1 and vila.painel.visible)
+	conferir("a garrafa aparece na prateleira", vila.casa.get_node("Vidro0").visible and not vila.casa.get_node("Vidro1").visible)
+	conferir("preparar gasta 2 moedas e enche uma garrafa", partida.dinheiro == 18 and partida.mala.garrafas == 1)
+	botoes()[3].pressed.emit()
+	await usar(vila.casa.get_node("Saida"), Vector3.ZERO)
+	conferir("E sai para a rua", await esperar(func() -> bool: return jogador.global_position.x < 10 and not vila.conversando))
 
 
 func testar_visita() -> void:
@@ -179,6 +275,7 @@ func testar_visita() -> void:
 		await process_frame
 	conferir("a porta convida a visitar", "Visitar" in vila.dica.text and vila.dica.visible)
 	await tocar("falar")
+	await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
 	conferir("visitar ensina e fecha a porta", visita.caso.visitado and not porta.visible)
 
 
@@ -193,7 +290,7 @@ func testar_cenas() -> void:
 		for pular: bool in [false, true]:
 			var fim := [false]
 			var tocar_cena := func() -> void:
-				await vila.encenar(acao)
+				await vila.encenar(acao, vila.ficha.merged({"fala": "Tome isto."}))
 				fim[0] = true
 			tocar_cena.call()
 			var quadros := 0
@@ -213,21 +310,20 @@ func testar_cenas() -> void:
 				fim[0] and no_lugar and (quadros < 80 if pular else quadros > 300))
 
 
-# Vende tônico até o fim da semana, sem caminhar, e confere a reação da vila.
-func testar_semana() -> void:
+# Vende tônico por seis dias, sem caminhar, e confere a reação da vila.
+func testar_dias() -> void:
 	var contou := false
-	for i in 12:
+	partida.mala.garrafas = 99
+	for i in 6:
 		if not contou and not vila.visitas.is_empty():
 			contou = vila.noticias.text != ""
 			await testar_visita()
-		if partida.semana_acabou():
-			break
 		while partida.tem_paciente():
-			partida.atender("Tonho", "tonico", true)
+			partida.atender("Tonho", "tonico", "maleita")
 		await dormir()
 	conferir("as notícias aparecem de manhã", contou)
-	conferir("a semana termina sem nada pendente", partida.semana_acabou() and partida.pendentes.is_empty())
-	conferir("oito tônicos a doentes levam a honra ao mínimo", partida.honra == -100)
+	conferir("os dias continuam depois do sétimo", partida.dia == 8 and partida.tem_paciente())
+	conferir("muitos tônicos a doentes levam a honra ao mínimo", partida.honra == -100)
 	var zefa: Node3D = vila.get_node("Moradores/Zefa")
 	jogador.global_position = zefa.global_position + Vector3(-2, 0, 0)
 	for i in 90:
@@ -235,5 +331,3 @@ func testar_semana() -> void:
 	# basis.z aponta para a frente do boneco; produto escalar negativo = de costas.
 	var ate_medico := (jogador.global_position - zefa.global_position).normalized()
 	conferir("Zefa dá as costas a quem tem pouca honra", zefa.fala.visible and zefa.global_basis.z.normalized().dot(ate_medico) < -0.8)
-	await dormir()
-	conferir("N depois do fim começa outra semana", partida.dia == 1 and partida.honra == 0)

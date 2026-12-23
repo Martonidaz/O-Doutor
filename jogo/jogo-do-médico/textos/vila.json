@@ -1,10 +1,9 @@
 {
-  "objetivo": "Dia {dia}. {nome} espera no alpendre do consultório.",
-  "depois": "Por hoje acabou. Visite quem você atendeu, colha ervas ou aperte N para dormir.",
+  "objetivo": "{cidade}, dia {dia}. {nome} espera no alpendre do consultório.",
+  "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
-  "fim": "A semana acabou. Aperte M para ver o que ficou dela, ou N para começar outra.",
   "falar": "E   Falar com {nome}",
-  "controles": "W A S D ou setas: andar     Shift: correr     Mouse ou Q e R: girar a câmera     M: menu     Esc: soltar o mouse",
+  "controles": "W A S D: andar     Shift: correr     Mouse ou Q e R: câmera     E: agir     F ou clique: arremessar ou bater     M ou Esc: menu",
   "moradores": {
     "Juca": {
       "alta": "Bom dia, doutor! Minha casa é sua.",
@@ -15,11 +14,149 @@
       "alta": "No meu quintal tem planta que o senhor precisa conhecer.",
       "media": "Estou de olho no senhor.",
       "baixa": "Eu vejo o que o senhor faz quando ninguém olha."
+    },
+    "Inacia": {
+      "alta": "Um dia eu vou cuidar de gente como o senhor.",
+      "media": "Boa tarde, doutor.",
+      "baixa": "(Inácia finge que não viu você.)"
+    },
+    "Elias": {
+      "alta": "A paz, doutor. Rezo pelo senhor todo dia.",
+      "media": "A paz.",
+      "baixa": "Rezo pelo senhor. Alguém precisa."
+    },
+    "Honorio": {
+      "alta": "Doutor! Um homem do seu nome merece a minha mesa.",
+      "media": "Doutor.",
+      "baixa": "Ainda por aqui?"
+    },
+    "Nicolau": {
+      "alta": "Para o senhor, só o melhor!",
+      "media": "Olha a mercadoria!",
+      "baixa": "Moeda na mão primeiro, doutor."
+    },
+    "Celeste": {
+      "alta": "Que bom ver o senhor trabalhar às claras.",
+      "media": "Doutor, um minuto do seu tempo?",
+      "baixa": "Ainda dá tempo de parar, doutor."
+    },
+    "Salustiano": {
+      "alta": "Colega! Com o seu nome e o meu tônico, ninguém segura a gente!",
+      "media": "Psiu. Doutor. Venha cá.",
+      "baixa": "Ninguém confia? Isso se conserta com um sorriso."
     }
   },
   "visitar": "E   Visitar {nome}",
   "casa": "Casa de {nome}",
   "visita": "Você entra na casa de {nome}, vê de perto o que a sua escolha fez e anota tudo no caderno.",
   "colher": "E   Colher ervas",
-  "colheu": "Você colhe, cheira e separa as folhas. Cada uma serve para mais de uma coisa."
+  "colheu": "Você colhe, cheira e separa as folhas. Cada uma serve para mais de uma coisa.",
+  "nomes": {
+    "Juca": "Seu Juca",
+    "Zefa": "Dona Zefa",
+    "Inacia": "Inácia",
+    "Elias": "Padre Elias",
+    "Honorio": "Coronel Honório",
+    "Nicolau": "Nicolau, o mascate",
+    "Celeste": "Irmã Celeste",
+    "Salustiano": "Salustiano, o curandeiro de feira"
+  },
+  "conversar": "E   Conversar com {nome}",
+  "comprar": "E   Comprar de Nicolau",
+  "entrar": "E   Entrar em casa",
+  "sair": "E   Sair para a rua",
+  "bancada": "E   Usar a bancada",
+  "deitar": "E   Dormir até amanhã",
+  "ainda_nao": "Ainda há gente esperando no consultório.",
+  "painel_conversa": {
+    "sair": "Ir embora sem responder",
+    "fechar": "Voltar"
+  },
+  "painel_bancada": {
+    "titulo": "Bancada",
+    "texto": "Na mala: {ervas} ervas, {garrafas} garrafas simples, {especiais} especiais e {doses} doses caseiras. Você tem {dinheiro} moedas.\n\nCada preparo rende {rende}. As mesmas ervas servem para o remédio e para o tônico.",
+    "tonico": "Tônico de cachaça e açúcar     (2 moedas)",
+    "especial": "Tônico especial, com cheiro de remédio     (2 moedas e 1 erva)",
+    "dose": "Dose caseira, no lugar de um remédio comprado     (1 erva)",
+    "fechar": "Sair da bancada"
+  },
+  "painel_loja": {
+    "titulo": "A banca de Nicolau",
+    "texto": "\"Tudo o que tem na capital, doutor. Quase tudo.\" Você tem {dinheiro} moedas.",
+    "livro": "Livro de medicina, para aprender mais rápido",
+    "estetoscopio": "Estetoscópio, para ouvir o pulmão",
+    "paleto": "Paletó novo, para falar e ser ouvido",
+    "alambique": "Alambique, para render mais na bancada",
+    "comida": "Comida para os retirantes da seca",
+    "comprado": "já é seu",
+    "hoje": "só amanhã",
+    "fechar": "Ir embora"
+  },
+  "bater": "E   Bater na porta",
+  "fechar_porta": "E   Fechar a porta",
+  "afagar": {
+    "cachorro": "E   Fazer carinho no cachorro",
+    "gato": "E   Fazer carinho no gato"
+  },
+  "afagou": {
+    "cachorro": "O cachorro cheira a sua mão e decide ir junto.",
+    "gato": "O gato deixa. Por pouco tempo."
+  },
+  "de_dentro": {
+    "alta": "Lá de dentro: \"Entre, doutor! Tem café!\"",
+    "media": "Lá de dentro: \"Quem é? Ah, o doutor. Está tudo bem aqui.\"",
+    "baixa": "Lá de dentro: \"Aqui ninguém está doente. Passe bem.\""
+  },
+  "chegou_na_cidade": "Você chegou a %s.",
+  "porteira": "E   Falar com o guarda da porteira",
+  "porteira_fechada": "O guarda não levanta a cancela. \"Doutor? Em {nome} ninguém ouviu falar do senhor ainda.\"",
+  "cidade_nova": "A fama anda mais que o homem: em {nome} já perguntam por você. A porteira da estrada do sul está aberta.",
+  "montar": "E   Montar no cavalo",
+  "apear": "E   Apear",
+  "abordar": {
+    "capanga": "E   Falar antes que ele bata",
+    "devoto": "E   Falar com o devoto"
+  },
+  "pegar": {
+    "pote": "E   Pegar o pote",
+    "pedra": "E   Pegar a pedra"
+  },
+  "na_mao": "Aperte F ou clique para arremessar.",
+  "reacoes": {
+    "denuncia": "{nome} foi ao delegado, e há soldados na rua.",
+    "vinganca": "{nome} jurou acertar as contas com você.",
+    "devocao": "{nome} acendeu uma vela com o seu nome e agora anda atrás de você."
+  },
+  "avisos": {
+    "verdade_sim": "Você cumpriu o trato com Irmã Celeste. Ela deixou duas ervas na sua porta.",
+    "verdade_nao": "Irmã Celeste soube do tônico. Não disse nada, e isso foi pior.",
+    "venda_sim": "Salustiano pagou as doze moedas do trato. \"Eu não disse?\"",
+    "venda_nao": "Salustiano espalhou que você não tem jeito para o negócio."
+  },
+  "tratos": {
+    "Celeste": {
+      "promessa": "verdade",
+      "falas": {
+        "primeiro": "Doutor, quem está doente acredita em qualquer coisa. Por isso mesmo merece a verdade.",
+        "vendeu": "Vi quem saiu ontem com uma garrafa na mão. Aquela moeda ia comprar farinha, doutor. O senhor dormiu bem?",
+        "nao_vendeu": "Ontem o senhor não enganou ninguém. Custou caro, eu sei. Amanhã vai custar de novo, e é por isso que vale."
+      },
+      "pedido": "Ela pede um trato: hoje, nenhum tônico. Atenda quem vier e diga a verdade.",
+      "aceitar": "Prometer um dia sem tônico",
+      "recusar": "Não prometer nada",
+      "selado": "Então eu rezo pelos seus doentes, e o senhor cuida deles."
+    },
+    "Salustiano": {
+      "promessa": "venda",
+      "falas": {
+        "primeiro": "Eu vendi óleo de cobra em sete vilas, doutor. Sabe quantas cobras eu vi? Nenhuma. O povo não compra remédio, compra esperança.",
+        "vendeu": "Vi o movimento de ontem. Bonito! E ninguém morreu na sua frente, morreu? Então. Agora é não parar.",
+        "nao_vendeu": "Remédio de verdade, a preço de custo? O senhor vai morrer pobre e ninguém vai lembrar. Metade sara sozinha, doutor. Cobre por isso."
+      },
+      "pedido": "Ele propõe um trato: venda dois tônicos hoje e ele paga doze moedas por fora.",
+      "aceitar": "Apertar a mão dele",
+      "recusar": "Deixar a mão dele no ar",
+      "selado": "Sorria, olhe nos olhos e fale baixo. O resto a garrafa faz."
+    }
+  }
 }

@@ -3,7 +3,7 @@ extends SceneTree
 #   godot --headless --path . --script res://testes/testar.gd
 # Sai com código 0 se tudo passou e 1 se algo falhou.
 
-const Consulta = preload("res://regras/consulta.gd")
+const Doencas = preload("res://regras/doencas.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
 const Diario = preload("res://registro/diario.gd")
@@ -16,11 +16,12 @@ var falhas := 0
 func _init() -> void:
 	testar_bayes()
 	testar_sorteio()
-	testar_escolhas()
 	testar_movimento()
 	testar_consequencias()
 	testar_niveis()
-	testar_exame()
+	testar_compras_e_bancada()
+	testar_conversas()
+	testar_textos()
 	testar_pratica()
 	testar_descoberta()
 	testar_evento()
@@ -39,11 +40,15 @@ func conferir(nome: String, obtido: Variant, esperado: Variant) -> void:
 
 
 func testar_bayes() -> void:
-	# 27 / (27 + 14) = 0,6585...  e  3 / (3 + 56) = 0,0508...
-	conferir("com calafrio a chance sobe para 66%",
-		roundi(Consulta.chance_de_maleita(true) * 100), 66)
-	conferir("sem calafrio a chance cai para 5%",
-		roundi(Consulta.chance_de_maleita(false) * 100), 5)
+	var soma := 0.0
+	for doenca: String in Doencas.DOENCAS:
+		soma += Doencas.DOENCAS[doenca].chance
+	conferir("as chances iniciais somam 100%", is_equal_approx(soma, 1.0), true)
+	# 0,225 / (0,225 + 0,07 + 0,027 + 0,042 + 0,005) = 0,6098
+	var com_calafrio: Dictionary = Doencas.chances({"calafrio": true})
+	conferir("com calafrio, maleita sobe de 25% para 61%", roundi(com_calafrio.maleita * 100), 61)
+	var com_os_dois: Dictionary = Doencas.chances({"calafrio": true, "baco": true})
+	conferir("com calafrio e baço inchado, 95%", roundi(com_os_dois.maleita * 100), 95)
 
 
 func testar_sorteio() -> void:
@@ -51,35 +56,19 @@ func testar_sorteio() -> void:
 	var dado := RandomNumberGenerator.new()
 	dado.seed = 42
 	var total := 20000
-	var doentes := 0
+	var maleitas := 0
 	var com_calafrio := 0
-	var doentes_com_calafrio := 0
+	var maleitas_com_calafrio := 0
 	for i in total:
-		var paciente: Dictionary = Consulta.sortear_paciente(dado)
-		if paciente.get("doente", false):
-			doentes += 1
-		if paciente.get("calafrio", false):
+		var paciente: Dictionary = Doencas.sortear(dado)
+		maleitas += int(paciente.doenca == "maleita")
+		if paciente.sinais.calafrio:
 			com_calafrio += 1
-			if paciente.doente:
-				doentes_com_calafrio += 1
-	conferir("cerca de 30% dos sorteados têm maleita",
-		absf(float(doentes) / total - 0.30) < 0.02, true)
+			maleitas_com_calafrio += int(paciente.doenca == "maleita")
+	conferir("cerca de 25% dos sorteados têm maleita",
+		absf(float(maleitas) / total - 0.25) < 0.02, true)
 	conferir("a simulação confirma o resultado de Bayes",
-		absf(float(doentes_com_calafrio) / maxi(com_calafrio, 1) - 0.6585) < 0.02, true)
-
-
-func testar_escolhas() -> void:
-	conferir("tratar quem tem maleita", Consulta.resolver("tratar", true),
-		{"acertou": true, "dinheiro": 6, "honra": 10})
-	conferir("tratar quem não tem maleita", Consulta.resolver("tratar", false),
-		{"acertou": false, "dinheiro": -4, "honra": -5})
-	for doente: bool in [true, false]:
-		conferir("admitir, doente=%s" % doente, Consulta.resolver("admitir", doente),
-			{"acertou": null, "dinheiro": 0, "honra": 3})
-	conferir("tônico para quem tem maleita", Consulta.resolver("tonico", true),
-		{"acertou": false, "dinheiro": 12, "honra": -20})
-	conferir("tônico para quem ia sarar sozinho", Consulta.resolver("tonico", false),
-		{"acertou": false, "dinheiro": 12, "honra": -10})
+		absf(float(maleitas_com_calafrio) / com_calafrio - 0.6098) < 0.02, true)
 
 
 func testar_movimento() -> void:
@@ -100,27 +89,11 @@ func testar_movimento() -> void:
 
 
 func testar_consequencias() -> void:
-	# O que vale na hora mais o que chega depois precisa dar o total de consulta.gd.
-	for acao: String in RegrasPartida.EFEITOS:
-		for doente: bool in [true, false]:
-			var total: Dictionary = Consulta.resolver(acao, doente)
-			var efeito: Dictionary = RegrasPartida.EFEITOS[acao]
-			var depois: Dictionary = efeito["doente" if doente else "outra"]
-			conferir("agora + depois = total: %s, doente=%s" % [acao, doente],
-				efeito.agora.honra + depois.honra, total.honra)
-			# O dinheiro muda com o nível de plantas; confere nos cinco.
-			for plantas in range(1, 6):
-				var p := RegrasPartida.new()
-				p.pontos.plantas = RegrasPartida.total_para(plantas)
-				conferir("dinheiro de %s, doente=%s, plantas %d" % [acao, doente, plantas],
-					p.efeito_agora(acao).dinheiro + depois.dinheiro,
-					Consulta.resolver(acao, doente, plantas).dinheiro)
-				p.free()
-
 	var partida := RegrasPartida.new()
-	partida.atender("tonho", "tratar", true)
-	conferir("na hora só o quinino é gasto", [partida.dinheiro, partida.honra, partida.fama], [-4, 0, 50])
-	conferir("ainda há um segundo paciente", [partida.tem_paciente(), partida.numero_do_paciente()], [true, 1])
+	var efeito: Dictionary = partida.atender("Tonho", "tratar", "maleita", "quinino")
+	conferir("na hora só o quinino é gasto", [partida.dinheiro, partida.honra, partida.fama], [6, 0, 50])
+	conferir("o diário recebe o total", [efeito.acertou, efeito.dinheiro, efeito.honra], [true, 6, 10])
+	conferir("ainda há um segundo paciente", partida.tem_paciente(), true)
 	partida.atendidos_hoje = 2
 	conferir("dois pacientes por dia", partida.tem_paciente(), false)
 	var chegaram := 0
@@ -128,16 +101,33 @@ func testar_consequencias() -> void:
 		partida.dormir()
 		chegaram += partida.noticias.size()
 	conferir("em até três noites a consequência chega, uma vez só", chegaram, 1)
-	conferir("a cura rende dinheiro, honra e fama", [partida.dinheiro, partida.honra, partida.fama], [6, 10, 55])
+	conferir("a cura rende dinheiro, honra e fama", [partida.dinheiro, partida.honra, partida.fama], [16, 10, 55])
 
-	partida.nova_semana()
-	conferir("a semana nova zera tudo", [partida.dia, partida.dinheiro, partida.honra, partida.fama, partida.pendentes.size()], [1, 0, 0, 50, 0])
+	partida.comecar()
+	efeito = partida.atender("Tonho", "tratar", "pneumonia", "quinino")
+	conferir("remédio errado", [efeito.acertou, efeito.dinheiro, efeito.honra], [false, -4, -5])
+	efeito = partida.atender("Rita", "admitir", "maleita")
+	conferir("admitir não acerta nem erra", [efeito.acertou, efeito.dinheiro, efeito.honra], [null, 0, 3])
+	efeito = partida.atender("Chico", "tonico", "maleita")
+	conferir("tônico para doente grave", [efeito.acertou, efeito.dinheiro, efeito.honra], [false, 12, -20])
+	efeito = partida.atender("Luzia", "tonico", "resfriado")
+	conferir("tônico para quem ia sarar sozinho", [efeito.acertou, efeito.dinheiro, efeito.honra], [false, 12, -10])
+	conferir("as garrafas acabam", partida.tem_tonico(), false)
+
+	partida.comecar()
 	partida.fama = 81
-	partida.pendentes = [{"dia": 2, "paciente": "tonho", "acao": "tonico", "doente": true, "descoberto": true, "visitado": false}]
+	partida.pendentes = [{"dia": 2, "paciente": "Tonho", "acao": "tonico", "doenca": "maleita", "desfecho": "doente", "descoberto": true, "visitado": false}]
 	partida.dormir()
 	conferir("ser descoberto corta a fama pela metade", partida.fama, 40)
 	partida.aplicar({"dinheiro": 0, "honra": -500, "fama": 500})
 	conferir("honra e fama param nos limites", [partida.honra, partida.fama], [-100, 100])
+
+	partida.comecar()
+	var vistos := {}
+	for i in RegrasPartida.TOTAL_DE_FICHAS:
+		vistos[partida.fila[0]] = true
+		partida.atender("x", "admitir", "maleita")
+	conferir("os 20 pacientes aparecem antes de alguém repetir", [vistos.size(), partida.fila.size()], [20, 20])
 	partida.free()
 
 
@@ -148,41 +138,74 @@ func testar_niveis() -> void:
 	conferir("nível a partir dos pontos", niveis, [1, 1, 2, 2, 3, 5, 5])
 
 
-func testar_exame() -> void:
-	var chances: Array = []
-	for calafrio: bool in [true, false]:
-		for inchado: bool in [true, false]:
-			chances.append(roundi(Consulta.chance_com_baco(calafrio, inchado) * 100))
-	conferir("calafrio e baço: 93%, 39%, 27% e 2%", chances, [93, 39, 27, 2])
-	# Entre milhares de sorteados com as duas pistas, 93% têm mesmo maleita?
-	var dado := RandomNumberGenerator.new()
-	dado.seed = 7
-	var com_as_duas := 0
-	var doentes := 0
-	for i in 20000:
-		var paciente: Dictionary = Consulta.sortear_paciente(dado)
-		if paciente.calafrio and paciente.baco:
-			com_as_duas += 1
-			doentes += int(paciente.doente)
-	conferir("a simulação confirma os 93%", absf(float(doentes) / com_as_duas - 0.931) < 0.02, true)
-
-
 func testar_pratica() -> void:
 	var partida := RegrasPartida.new()
-	partida.atender("Tonho", "tonico", false, true)
+	partida.atender("Tonho", "tonico", "resfriado", "", true)
 	conferir("examinar e mentir ensina as duas coisas", [partida.pontos.medicina, partida.pontos.oratoria], [2, 2])
-	partida.atender("Rita", "tratar", true, true)
+	partida.atender("Rita", "tratar", "maleita", "quinino", true)
 	conferir("cada habilidade conta uma vez por paciente", partida.pontos.medicina, 4)
 	var caso: Dictionary = partida.pendentes[1]
 	partida.visitar(caso)
 	partida.visitar(caso)
 	conferir("voltar ensina 3 pontos, uma vez só", partida.pontos.medicina, 7)
 	partida.colher()
-	conferir("colher ensina plantas", partida.pontos.plantas, 2)
-	conferir("quinino e tônico por nível de plantas",
-		[1, 2, 3].map(func(n: int) -> Array: return [Consulta.custo_do_quinino(n), Consulta.preco_do_tonico(n)]),
-		[[4, 12], [2, 14], [1, 16]])
+	conferir("colher dá uma erva e ensina plantas", [partida.mala.ervas, partida.pontos.plantas], [1, 2])
+	conferir("duas perguntas no começo", partida.perguntas_por_consulta(), 2)
+	partida.pontos.medicina = 30
+	conferir("medicina 3 faz as quatro perguntas e apalpa o baço",
+		[partida.perguntas_por_consulta(), "baco" in partida.exames_disponiveis()], [4, true])
 	partida.free()
+
+
+func testar_compras_e_bancada() -> void:
+	var partida := RegrasPartida.new()
+	partida.mala.ervas = 2
+	partida.preparar("dose")
+	partida.preparar("especial")
+	conferir("as ervas viram remédio ou tônico", [partida.mala.ervas, partida.mala.doses, partida.mala.especiais, partida.dinheiro], [0, 1, 1, 8])
+	partida.preparar("especial")
+	conferir("sem erva não prepara", partida.mala.especiais, 1)
+	conferir("o especial vende mais caro", partida.preco_do_tonico(), 16)
+	conferir("a dose caseira sai de graça", [partida.usar_remedio("quinino"), partida.mala.doses], [0, 0])
+	partida.dinheiro = 0
+	conferir("sem moeda, só o que é de graça", [partida.pode_usar("quinino"), partida.pode_usar("repouso")], [false, true])
+	partida.comprar("alambique")
+	conferir("sem dinheiro não compra", partida.itens.size(), 0)
+	partida.dinheiro = 200
+	for item: String in RegrasPartida.LOJA:
+		partida.comprar(item)
+		partida.comprar(item)
+	conferir("cada coisa é cobrada uma vez: 200 - 115", partida.dinheiro, 85)
+	conferir("o livro ensina, a comida dá honra, o alambique rende",
+		[partida.pontos.medicina, partida.honra, partida.rendimento()], [10, 4, 2])
+	partida.free()
+
+
+func testar_conversas() -> void:
+	var partida := RegrasPartida.new()
+	conferir("chance de convencer: 35 + 0 + 10", partida.chance_de_convencer(), 45)
+	partida.itens.append("paleto")
+	conferir("o paletó soma 10", partida.chance_de_convencer(), 55)
+	partida.responder("Juca", {"fim": "", "honra": 4.0, "dinheiro": -5.0})
+	conferir("a resposta muda honra e dinheiro", [partida.honra, partida.dinheiro], [4, 5])
+	conferir("uma conversa por dia com cada um", partida.pode_conversar("Juca", 3), false)
+	partida.dormir()
+	conferir("no dia seguinte há outra", partida.pode_conversar("Juca", 3), true)
+	conferir("até as conversas acabarem", partida.pode_conversar("Juca", 1), false)
+	partida.free()
+
+
+# Os textos e as regras precisam falar dos mesmos nomes.
+func testar_textos() -> void:
+	var consulta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/consulta.json"))
+	conferir("20 fichas de paciente", consulta.pacientes.size(), RegrasPartida.TOTAL_DE_FICHAS)
+	conferir("todo sinal tem texto", consulta.sinais.has_all(Doencas.SINAIS.keys()), true)
+	for doenca: String in Doencas.DOENCAS:
+		conferir("há remédio para " + doenca, consulta.remedios.has(Doencas.DOENCAS[doenca].remedio), true)
+	for acao: String in RegrasPartida.EFEITOS:
+		for desfecho: String in RegrasPartida.EFEITOS[acao]:
+			if desfecho not in ["habilidade", "agora"]:
+				conferir("há notícia para %s_%s" % [acao, desfecho], consulta.noticias.has(acao + "_" + desfecho), true)
 
 
 func testar_descoberta() -> void:
@@ -194,10 +217,11 @@ func testar_descoberta() -> void:
 	var semanas := 5000
 	var descobertas := 0
 	for i in semanas:
-		partida.nova_semana()
+		partida.comecar()
+		partida.mala.garrafas = 5
 		for vez in 5:
 			partida.pontos.oratoria = 0  # mantém o nível 1
-			partida.atender("tonho", "tonico", false)
+			partida.atender("Tonho", "tonico", "resfriado")
 		if partida.pendentes.any(func(caso: Dictionary) -> bool: return caso.descoberto):
 			descobertas += 1
 	conferir("a simulação confirma os 67%", absf(float(descobertas) / semanas - 0.672) < 0.02, true)
@@ -211,7 +235,7 @@ func testar_evento() -> void:
 	var a: Dictionary = Diario.criar_evento(1, "Tonho", "tonico", resultado)
 	var b: Dictionary = Diario.criar_evento(1, "Tonho", "tonico", resultado)
 	conferir("campos do evento, na ordem combinada", a.keys(),
-		["id_evento", "dia", "paciente", "acao", "acertou", "dinheiro", "honra"])
+		["id_evento", "dia", "paciente", "acao", "acertou", "dinheiro", "honra", "doenca", "remedio"])
 	conferir("dois eventos iguais recebem ids diferentes",
 		a.get("id_evento") != b.get("id_evento"), true)
 

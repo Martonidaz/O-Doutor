@@ -1,0 +1,59 @@
+extends RefCounted
+# O catálogo de doenças, os sinais de cada uma e a conta de Bayes com várias doenças.
+# Os números são inventados para o jogo; não são dados médicos.
+
+# "chance": de cada 100 pessoas que procuram o consultório, quantas têm a doença.
+const DOENCAS := {
+	"maleita": {"nome": "maleita", "chance": 0.25, "remedio": "quinino"},
+	"resfriado": {"nome": "um resfriado forte", "chance": 0.35, "remedio": "repouso"},
+	"disenteria": {"nome": "disenteria", "chance": 0.18, "remedio": "soro"},
+	"pneumonia": {"nome": "pneumonia", "chance": 0.12, "remedio": "xarope"},
+	"escorbuto": {"nome": "escorbuto", "chance": 0.10, "remedio": "limao"},
+}
+
+# De cada 100 pessoas com a doença, quantas têm o sinal.
+const SINAIS := {
+	"calafrio": {"maleita": 0.90, "resfriado": 0.20, "disenteria": 0.15, "pneumonia": 0.35, "escorbuto": 0.05},
+	"barriga": {"maleita": 0.20, "resfriado": 0.10, "disenteria": 0.90, "pneumonia": 0.10, "escorbuto": 0.20},
+	"tosse": {"maleita": 0.10, "resfriado": 0.60, "disenteria": 0.05, "pneumonia": 0.90, "escorbuto": 0.10},
+	"gengiva": {"maleita": 0.05, "resfriado": 0.03, "disenteria": 0.05, "pneumonia": 0.03, "escorbuto": 0.85},
+	"baco": {"maleita": 0.70, "resfriado": 0.05, "disenteria": 0.10, "pneumonia": 0.05, "escorbuto": 0.05},
+	"pulmao": {"maleita": 0.05, "resfriado": 0.10, "disenteria": 0.03, "pneumonia": 0.85, "escorbuto": 0.05},
+}
+const PERGUNTAS: Array[String] = ["calafrio", "barriga", "tosse", "gengiva"]
+
+
+# Sorteia a doença e depois cada sinal, que depende dela.
+static func sortear(dado: RandomNumberGenerator) -> Dictionary:
+	var doenca := ""
+	var sorteio := dado.randf()
+	for candidata: String in DOENCAS:
+		doenca = candidata
+		sorteio -= DOENCAS[candidata].chance
+		if sorteio < 0:
+			break
+	var sinais := {}
+	for sinal: String in SINAIS:
+		sinais[sinal] = dado.randf() < SINAIS[sinal][doenca]
+	return {"doenca": doenca, "sinais": sinais}
+
+
+# A chance de cada doença, dadas as respostas já ouvidas: {"tosse": true, ...}.
+static func chances(respostas: Dictionary) -> Dictionary:
+	var pesos := {}
+	var total := 0.0
+	for doenca: String in DOENCAS:
+		var peso: float = DOENCAS[doenca].chance
+		for sinal: String in respostas:
+			var parte: float = SINAIS[sinal][doenca]
+			peso *= parte if respostas[sinal] else 1.0 - parte
+		pesos[doenca] = peso
+		total += peso
+	for doenca: String in pesos:
+		pesos[doenca] /= total
+	return pesos
+
+
+# O resfriado passa sozinho. As outras pioram sem o remédio certo.
+static func e_grave(doenca: String) -> bool:
+	return doenca != "resfriado"

@@ -18,6 +18,7 @@ const POSES := {
 
 var textos: Dictionary
 var falas: Array
+var ficha_da_cena: Dictionary
 var roteiro: Tween
 var medico: Node3D
 var paciente: Node3D
@@ -38,6 +39,7 @@ func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dicti
 	medico = elenco[0]
 	paciente = elenco[1]
 	parente = elenco[2]
+	ficha_da_cena = ficha
 	falas = textos[acao].map(func(fala: String) -> String: return fala.format(ficha))
 	for boneco in elenco:
 		boneco.posando = true
@@ -49,7 +51,7 @@ func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dicti
 	var lugar_do_chapeu := chapeu.transform
 
 	roteiro = create_tween().set_trans(Tween.TRANS_SINE)
-	roteiro.tween_property(camera, "position", CAMERA_DA_CENA, 0.7)
+	roteiro.tween_property(camera, "position", CAMERA_DA_CENA + position, 0.7)
 	match acao:
 		"tratar":
 			roteiro_tratar()
@@ -185,7 +187,16 @@ func inclinar(quem: Node3D, quanto: float, tempo: float) -> void:
 
 
 func dizer(numero: int) -> void:
-	roteiro.tween_callback(func() -> void: %Fala.text = falas[numero])
+	roteiro.tween_callback(func() -> void:
+		%Fala.text = falas[numero]
+		# Lê sem o nome de quem fala, que vem antes dos dois-pontos.
+		var dono: String = falas[numero].get_slice(": ", 0)
+		get_node("/root/Som").falar(falas[numero].trim_prefix(dono + ": "), 0.9 if dono == "Você" else 1.05, dono != "Você" and quem_fala_e_mulher(dono)))
+
+
+# As fichas dizem quem veste saia, e o jogo usa isso para escolher a voz.
+func quem_fala_e_mulher(dono: String) -> bool:
+	return ficha_da_cena.veste.saia if dono == ficha_da_cena.nome else ficha_da_cena.veste_parente.saia
 
 
 func pausa(tempo: float) -> void:

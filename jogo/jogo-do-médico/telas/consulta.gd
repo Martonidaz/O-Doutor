@@ -1,7 +1,7 @@
 extends Control
 # A tela: mostra os textos, espera a escolha e chama as regras e o diário.
 
-const Consulta = preload("res://regras/consulta.gd")
+const Doencas = preload("res://regras/doencas.gd")
 const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
 
@@ -16,14 +16,18 @@ var caminho_do_diario := Diario.caminho_padrao()
 var dado := RandomNumberGenerator.new()
 var textos: Dictionary
 var ficha: Dictionary  # quem é o paciente: nome, parente e chegada
-var paciente: Dictionary
+var paciente: Dictionary  # a doença e os sinais sorteados
+var respostas := {}  # os sinais que o jogador já descobriu
+var perguntas_feitas := 0
 var examinou := false
 
 @onready var titulo: Label = %Titulo
 @onready var lugar: Label = %Lugar
 @onready var historia: Label = %Historia
 @onready var caderno: Label = %Caderno
+@onready var perguntas: GridContainer = %Perguntas
 @onready var opcoes: VBoxContainer = %Opcoes
+@onready var remedios: VBoxContainer = %Remedios
 @onready var resultado: Label = %Resultado
 @onready var aviso: Label = %Aviso
 @onready var recomecar: Button = %Recomecar
@@ -32,14 +36,9 @@ var examinou := false
 func _ready() -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	titulo.text = textos.titulo
-	lugar.text = textos.lugar.format({"dia": Partida.dia})
-	ficha = textos.pacientes[Partida.numero_do_paciente() % textos.pacientes.size()]
-	%Examinar.text = textos.opcoes.examinar
-	%Examinar.pressed.connect(examinar)
 	%Tratar.text = textos.opcoes.tratar
 	%Admitir.text = textos.opcoes.admitir
-	%Tonico.text = textos.opcoes.tonico
-	%Tratar.pressed.connect(escolher.bind("tratar"))
+	%Tratar.pressed.connect(mostrar_remedios)
 	%Admitir.pressed.connect(escolher.bind("admitir"))
 	%Tonico.pressed.connect(escolher.bind("tonico"))
 	if na_vila:
@@ -54,78 +53,126 @@ func _ready() -> void:
 
 
 func comecar() -> void:
-	paciente = Consulta.sortear_paciente(dado)
-	var resposta: String = textos.com_calafrio if paciente.calafrio else textos.sem_calafrio
-	historia.text = "\n\n".join([ficha.chegada, resposta, textos.pergunta.format(ficha)])
-	caderno.text = texto_do_caderno(paciente.calafrio)
+	ficha = textos.pacientes[Partida.fila[0]]
+	lugar.text = textos.lugar.format({"dia": Partida.dia})
+	paciente = Doencas.sortear(dado)
+	respostas = {}
+	perguntas_feitas = 0
 	examinou = false
-	%Examinar.visible = Partida.nivel("medicina") >= 2
-	opcoes.show()
+	historia.text = ficha.chegada + "\n\n" + textos.pergunta.format(ficha)
+	%Tonico.text = textos.opcoes.tonico % Partida.preco_do_tonico() if Partida.tem_tonico() else textos.opcoes.sem_tonico
+	%Tonico.disabled = not Partida.tem_tonico()
 	resultado.hide()
 	aviso.hide()
 	recomecar.hide()
+	mostrar_opcoes()
+
+
+func mostrar_opcoes() -> void:
+	caderno.text = texto_do_caderno()
+	remedios.hide()
+	perguntas.show()
+	opcoes.show()
+	esvaziar(perguntas)
+	var restam := Partida.perguntas_por_consulta() - perguntas_feitas
+	if restam > 0:
+		for sinal in Doencas.PERGUNTAS:
+			if not respostas.has(sinal):
+				botao(perguntas, textos.sinais[sinal].pergunta, descobrir.bind(sinal))
+	for exame in Partida.exames_disponiveis():
+		if not respostas.has(exame):
+			botao(perguntas, textos.sinais[exame].pergunta, descobrir.bind(exame))
 	%Tratar.grab_focus()
 
 
-# Apalpar o baço dá uma segunda pista. O que fazer com ela é escolha do jogador.
-func examinar() -> void:
-	examinou = true
-	%Examinar.hide()
-	caderno.text = texto_do_exame(paciente.calafrio, paciente.baco)
-	%Tratar.grab_focus()
+# Uma pergunta ou um exame: a resposta entra na conversa e na conta do caderno.
+func descobrir(sinal: String) -> void:
+	if sinal in Doencas.PERGUNTAS:
+		perguntas_feitas += 1
+	else:
+		examinou = true
+	respostas[sinal] = paciente.sinais[sinal]
+	historia.text += "\n\n" + textos.sinais[sinal]["sim" if respostas[sinal] else "nao"]
+	mostrar_opcoes()
 
 
-func escolher(acao: String) -> void:
-	var efeito: Dictionary = Consulta.resolver(acao, paciente.doente, Partida.nivel("plantas"))
-	# Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
-	var moedas: int = Partida.efeito_agora(acao).dinheiro
-	Partida.atender(ficha.id, acao, paciente.doente, examinou)
-	historia.text = textos.agora[acao].format(ficha)
-	# %+d escreve o número sempre com sinal: +12 ou -4.
-	resultado.text = "%+d moedas" % moedas
-	resultado.visible = moedas != 0
+func mostrar_remedios() -> void:
+	perguntas.hide()
 	opcoes.hide()
+	esvaziar(remedios)
+	for remedio: String in textos.remedios:
+		var custo: int = Partida.custo_do_remedio(remedio)
+		var preco := "sem custo"
+		if custo > 0:
+			preco = "1 moeda" if custo == 1 else "%d moedas" % custo
+		if custo > 0 and Partida.mala.doses > 0:
+			preco = "usa uma dose caseira"
+		var novo := botao(remedios, "%s     (%s)" % [textos.remedios[remedio].nome, preco], escolher.bind("tratar", remedio))
+		novo.disabled = not Partida.pode_usar(remedio)
+	botao(remedios, textos.opcoes.pensar, mostrar_opcoes)
+	remedios.show()
+	# Repouso e "pensar mais" não custam nada: sempre há um botão ligado.
+	for opcao: Button in remedios.get_children():
+		if not opcao.disabled:
+			opcao.grab_focus()
+			break
+
+
+func botao(onde: Container, texto: String, acao: Callable) -> Button:
+	var novo: Button = %Admitir.duplicate(0)  # 0: copia a aparência, sem as ligações
+	novo.unique_name_in_owner = false
+	novo.text = texto
+	novo.size_flags_horizontal = SIZE_EXPAND_FILL
+	novo.pressed.connect(acao)
+	onde.add_child(novo)
+	return novo
+
+
+func esvaziar(onde: Container) -> void:
+	for filho in onde.get_children():
+		onde.remove_child(filho)
+		filho.queue_free()
+
+
+func escolher(acao: String, remedio := "") -> void:
+	var doenca: String = paciente.doenca
+	if acao == "tratar":
+		ficha.fala = textos.remedios[remedio].fala
+	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou)
+	historia.text = textos.agora[acao].format(ficha)
+	# Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
+	# %+d escreve o número sempre com sinal: +12 ou -4.
+	resultado.text = "%+d moedas" % efeito.agora
+	resultado.visible = efeito.agora != 0
+	perguntas.hide()
+	opcoes.hide()
+	remedios.hide()
 	recomecar.show()
 	# Grava antes da cena: fechar o jogo no meio dela não perde a decisão.
-	registrar(acao, efeito)
+	registrar(acao, efeito, doenca, remedio)
 	if encenar.is_valid():
 		hide()
-		await encenar.call(acao)
+		await encenar.call(acao, ficha)
 		show()
 	recomecar.grab_focus()
 
 
-func registrar(acao: String, efeito: Dictionary) -> void:
+func registrar(acao: String, efeito: Dictionary, doenca: String, remedio: String) -> void:
 	var erro := ERR_FILE_NOT_FOUND
 	if caminho_do_diario != "":
-		erro = Diario.gravar(Diario.criar_evento(Partida.dia, ficha.id, acao, efeito), caminho_do_diario)
+		erro = Diario.gravar(Diario.criar_evento(Partida.dia, ficha.id, acao, efeito, doenca, remedio), caminho_do_diario)
 	if erro != OK:
 		aviso.text = "Esta decisão não foi gravada em consultas.jsonl (%s)." % error_string(erro)
 		aviso.show()
 
 
-# Bayes contado em pessoas: imagina 100 febris e separa quem tem a mesma pista.
-func texto_do_caderno(tem_calafrio: bool) -> String:
-	var doentes := Consulta.CHANCE_INICIAL * 100
-	var outros := 100 - doentes
-	var parte_doente := Consulta.CALAFRIO_SE_DOENTE
-	var parte_outra := Consulta.CALAFRIO_SE_OUTRA_FEBRE
-	if not tem_calafrio:
-		parte_doente = 1 - parte_doente
-		parte_outra = 1 - parte_outra
-	var a := roundi(doentes * parte_doente)
-	var b := roundi(outros * parte_outra)
-	var pista := "com esse calafrio" if tem_calafrio else "sem calafrio"
-	return "Seu caderno\nDe cada 100 febris da vila, %d têm maleita.\nEntre os febris %s: %d com maleita e %d com outra febre.\nChance de maleita: %d em %d, ou %d%%." % [
-		roundi(doentes), pista, a, b, a, a + b, roundi(Consulta.chance_de_maleita(tem_calafrio) * 100)]
-
-
-# Continua a conta de onde ela parou: só entre as pessoas que têm a mesma primeira pista.
-func texto_do_exame(tem_calafrio: bool, inchado: bool) -> String:
-	var chance := Consulta.chance_de_maleita(tem_calafrio)
-	var pista := "inchado" if inchado else "normal"
-	var parte_doente := Consulta.BACO_SE_DOENTE if inchado else 1 - Consulta.BACO_SE_DOENTE
-	var parte_outra := Consulta.BACO_SE_OUTRA_FEBRE if inchado else 1 - Consulta.BACO_SE_OUTRA_FEBRE
-	return "Seu caderno\nVocê apalpa abaixo das costelas: o baço está %s.\nAntes do exame, a chance de maleita era %d%%.\nBaço %s aparece em %d%% de quem tem maleita e em %d%% dos outros.\nChance de maleita agora: %d%%." % [
-		pista, roundi(chance * 100), pista, roundi(parte_doente * 100), roundi(parte_outra * 100),
-		roundi(Consulta.chance_com_baco(tem_calafrio, inchado) * 100)]
+# As doenças em ordem de chance, com o que já se descobriu.
+func texto_do_caderno() -> String:
+	var chances: Dictionary = Doencas.chances(respostas)
+	var ordem := chances.keys()
+	ordem.sort_custom(func(a: String, b: String) -> bool: return chances[a] > chances[b])
+	var linhas: Array[String] = []
+	for doenca: String in ordem:
+		linhas.append("%d%%  %s" % [roundi(chances[doenca] * 100), Doencas.DOENCAS[doenca].nome.trim_prefix("um ")])
+	var restam := Partida.perguntas_por_consulta() - perguntas_feitas
+	return "Seu caderno     (perguntas que faltam: %d)\n%s" % [restam, "\n".join(linhas)]
