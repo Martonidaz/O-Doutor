@@ -8,7 +8,7 @@
       "nome": "Seu Tonho",
       "parente": "a filha",
       "Parente": "A filha",
-      "chegada": "Seu Tonho, vaqueiro, espera no alpendre, amparado pela filha. Arde em febre. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, um vidro de quinino e uma prateleira de tônico que é só cachaça com açúcar.",
+      "chegada": "Seu Tonho, vaqueiro, espera no alpendre, amparado pela filha. Mal se aguenta em pé. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, meia dúzia de remédios e uma prateleira de tônico que é só cachaça com açúcar.",
       "veste": {
         "roupa": "a57140",
         "chapeu": true,
@@ -93,7 +93,7 @@
       "nome": "Dona Quitéria",
       "parente": "o filho",
       "Parente": "O filho",
-      "chegada": "Dona Quitéria reza pelos doentes da vila há trinta anos. Hoje é ela quem treme no banco. O filho diz que as rezas não bastaram.",
+      "chegada": "Dona Quitéria reza pelos doentes da vila há trinta anos. Hoje é ela quem precisa de ajuda. O filho diz que as rezas não bastaram.",
       "veste": {
         "roupa": "4f6b5a",
         "chapeu": false,
@@ -172,29 +172,252 @@
         "chapeu": false,
         "saia": false
       }
+    },
+    {
+      "id": "Zulmira",
+      "nome": "Dona Zulmira",
+      "parente": "a nora",
+      "Parente": "A nora",
+      "chegada": "Dona Zulmira costura para a vila toda. As mãos não firmam mais a agulha. A nora já deixou de pagar a venda para trazer ela aqui.",
+      "veste": {
+        "roupa": "8e5a4a",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "5a7a72",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Tiao",
+      "nome": "Tião",
+      "parente": "o patrão",
+      "Parente": "O patrão",
+      "chegada": "Tião corta cana desde menino. O patrão veio junto, com pressa, e só pergunta quando ele volta ao trabalho.",
+      "veste": {
+        "roupa": "8a7a52",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "3a3f52",
+        "chapeu": true,
+        "saia": false
+      }
+    },
+    {
+      "id": "Perpetua",
+      "nome": "Dona Perpétua",
+      "parente": "a irmã",
+      "Parente": "A irmã",
+      "chegada": "Dona Perpétua é viúva e mora longe. A irmã trouxe ela de carroça, oito horas de estrada, porque ouviu falar de você.",
+      "veste": {
+        "roupa": "4a4a58",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "9a6a58",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Osorio",
+      "nome": "Seu Osório",
+      "parente": "o sobrinho",
+      "Parente": "O sobrinho",
+      "chegada": "Seu Osório joga cartas na venda e deve a metade da rua. Promete pagar em dobro. O sobrinho balança a cabeça.",
+      "veste": {
+        "roupa": "6a5a7a",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "7f8a5a",
+        "chapeu": false,
+        "saia": false
+      }
+    },
+    {
+      "id": "Filo",
+      "nome": "Filó",
+      "parente": "a madrinha",
+      "Parente": "A madrinha",
+      "chegada": "Filó casa no sábado. Quer estar de pé até lá, custe o que custar. A madrinha pede um remédio forte.",
+      "veste": {
+        "roupa": "d0a090",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "70555f",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Damasio",
+      "nome": "Seu Damásio",
+      "parente": "o filho",
+      "Parente": "O filho",
+      "chegada": "Seu Damásio conduz boiada e já se tratou sozinho com pólvora e reza. O filho pede que você não conte isso a ninguém.",
+      "veste": {
+        "roupa": "705038",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "a88a60",
+        "chapeu": true,
+        "saia": false
+      }
+    },
+    {
+      "id": "Iria",
+      "nome": "Dona Iria",
+      "parente": "o marido",
+      "Parente": "O marido",
+      "chegada": "Dona Iria perdeu um filho para a doença no ano passado. O marido responde tudo por ela, e ela olha para o chão.",
+      "veste": {
+        "roupa": "5a6a7a",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "6a4f3a",
+        "chapeu": true,
+        "saia": false
+      }
+    },
+    {
+      "id": "Venancio",
+      "nome": "Mestre Venâncio",
+      "parente": "a aprendiz",
+      "Parente": "A aprendiz",
+      "chegada": "Mestre Venâncio toca rabeca em toda festa. A aprendiz trouxe o instrumento junto, caso você aceite uma música no lugar das moedas.",
+      "veste": {
+        "roupa": "7a4038",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "5f7f6a",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Socorro",
+      "nome": "Socorro",
+      "parente": "a avó",
+      "Parente": "A avó",
+      "chegada": "Socorro carrega água para três famílias. A avó diz que a moça nunca se queixou de nada, e hoje se queixou.",
+      "veste": {
+        "roupa": "5f8a94",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "7a6a8a",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Ambrosio",
+      "nome": "Seu Ambrósio",
+      "parente": "a esposa",
+      "Parente": "A esposa",
+      "chegada": "Seu Ambrósio é o sacristão. Garante que é só cansaço. A esposa, atrás dele, faz que não com a cabeça.",
+      "veste": {
+        "roupa": "30353f",
+        "chapeu": false,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "a07a4a",
+        "chapeu": false,
+        "saia": true
+      }
     }
   ],
-  "com_calafrio": "Você pergunta dos calafrios. \"Vem dia sim, dia não, doutor. Bate o queixo que nem dá para segurar a caneca.\"",
-  "sem_calafrio": "Você pergunta dos calafrios. \"Isso não. É só a quentura e o corpo moído.\"",
-  "pergunta": "{Parente} olha para você: \"É maleita, doutor?\"",
+  "pergunta": "{Parente} olha para você: \"O que é que tem, doutor?\"",
   "opcoes": {
-    "examinar": "Apalpar o baço antes de decidir",
-    "tratar": "Tratar como maleita: dar o quinino",
+    "tratar": "Escolher um remédio...",
     "admitir": "Admitir: \"Eu não sei o que é\"",
-    "tonico": "Vender o tônico: \"Isto cura qualquer febre\""
+    "tonico": "Vender o tônico por %d: \"Isto cura qualquer mal\"",
+    "sem_tonico": "Vender o tônico     (acabaram as garrafas)",
+    "pensar": "Voltar e pensar mais"
   },
   "agora": {
-    "tratar": "{nome} engole o quinino e faz careta com o amargo. Se era maleita, a febre vai ceder. Se não era, você gastou o remédio à toa. Agora é esperar.",
+    "tratar": "{nome} toma o remédio e faz careta. Se você acertou a doença, vai melhorar. Se errou, o tempo foi perdido. Agora é esperar.",
     "admitir": "{Parente} fica um tempo em silêncio. Depois agradece a franqueza, e os dois vão embora sem remédio nenhum.",
     "tonico": "{nome} bebe, sente o calor da cachaça e sorri. {Parente} paga sem perguntar o que há na garrafa."
   },
   "noticias": {
-    "tratar_doente": "A febre de {nome} cedeu: era maleita. {Parente} veio pagar e contou na feira quem curou.",
-    "tratar_outra": "O quinino não baixou a febre de {nome}: não era maleita. {Parente} passou sem cumprimentar você.",
-    "admitir_doente": "{nome} chegou a tempo ao boticário da cidade: era maleita. {Parente} mandou agradecer a franqueza.",
-    "admitir_outra": "A febre de {nome} passou sozinha, com água e descanso. Não era maleita.",
-    "tonico_doente": "{nome} não se levanta mais da rede: era maleita, e o tônico não fez nada.",
-    "tonico_outra": "A febre de {nome} passou, como passaria sem você. {Parente} jura que foi o tônico.",
+    "tratar_certo": "{nome} melhorou: era {doenca}. {Parente} veio pagar e contou na feira quem curou.",
+    "tratar_errado": "O remédio não ajudou {nome}: era {doenca}. {Parente} passou sem cumprimentar você.",
+    "admitir_doente": "{nome} chegou a tempo ao boticário da cidade: era {doenca}. {Parente} mandou agradecer a franqueza.",
+    "admitir_outra": "{nome} melhorou em casa, com descanso: era {doenca}.",
+    "tonico_doente": "{nome} piorou e não sai da rede: era {doenca}, e o tônico não fez nada.",
+    "tonico_outra": "{nome} melhorou, como melhoraria sem você. {Parente} jura que foi o tônico.",
     "descoberto": "Alguém provou a garrafa e espalhou que é só cachaça com açúcar. A vila inteira comenta."
+  },
+  "sinais": {
+    "calafrio": {
+      "pergunta": "Perguntar dos calafrios",
+      "sim": "\"Vem dia sim, dia não, doutor. Bate o queixo que nem dá para segurar a caneca.\"",
+      "nao": "\"Calafrio, não senhor.\""
+    },
+    "barriga": {
+      "pergunta": "Perguntar da barriga",
+      "sim": "\"Dói demais, e nada para dentro. A noite foi toda no mato.\"",
+      "nao": "\"A barriga vai bem.\""
+    },
+    "tosse": {
+      "pergunta": "Perguntar da tosse",
+      "sim": "\"Tosse, sim, e dói aqui no peito quando puxo o ar.\"",
+      "nao": "\"Tosse, não.\""
+    },
+    "gengiva": {
+      "pergunta": "Olhar a boca e as gengivas",
+      "sim": "As gengivas estão inchadas e sangram quando você encosta.",
+      "nao": "A boca parece saudável."
+    },
+    "baco": {
+      "pergunta": "Examinar: apalpar o baço",
+      "sim": "Você apalpa abaixo das costelas: o baço está inchado.",
+      "nao": "Você apalpa abaixo das costelas: o baço está normal."
+    },
+    "pulmao": {
+      "pergunta": "Examinar: ouvir o pulmão com o estetoscópio",
+      "sim": "Pelo estetoscópio, um lado do peito estala a cada respiração.",
+      "nao": "Pelo estetoscópio, o ar entra e sai limpo."
+    }
+  },
+  "remedios": {
+    "quinino": {
+      "nome": "Quinino, para maleita",
+      "fala": "Isto é quinino. É amargo, mas é o que eu conheço contra a maleita."
+    },
+    "soro": {
+      "nome": "Água fervida com sal e rapadura, para disenteria",
+      "fala": "É água fervida, com sal e rapadura. O corpo secou e precisa beber."
+    },
+    "xarope": {
+      "nome": "Xarope e repouso, para pneumonia",
+      "fala": "É xarope para o peito. E nada de poeira nem de sereno por uns dias."
+    },
+    "limao": {
+      "nome": "Limão, para escorbuto",
+      "fala": "É limão puro. Falta fruta nessa mesa, e o corpo está cobrando."
+    },
+    "repouso": {
+      "nome": "Água e descanso, para resfriado",
+      "fala": "É só água fresca. O resto é descanso, e o corpo faz sozinho."
+    }
   }
 }

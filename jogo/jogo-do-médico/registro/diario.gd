@@ -5,7 +5,7 @@ extends RefCounted
 const DIARIO_DO_JOGADOR := "user://consultas.jsonl"
 
 
-static func criar_evento(dia: int, paciente: String, acao: String, resultado: Dictionary) -> Dictionary:
+static func criar_evento(dia: int, paciente: String, acao: String, resultado: Dictionary, doenca: Variant = null, remedio := "") -> Dictionary:
 	return {
 		# 16 bytes aleatórios viram 32 letras e números: na prática, nunca se repete.
 		"id_evento": Crypto.new().generate_random_bytes(16).hex_encode(),
@@ -15,6 +15,8 @@ static func criar_evento(dia: int, paciente: String, acao: String, resultado: Di
 		"acertou": resultado.acertou,
 		"dinheiro": resultado.dinheiro,
 		"honra": resultado.honra,
+		"doenca": doenca,
+		"remedio": remedio if remedio != "" else null,
 	}
 
 

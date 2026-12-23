@@ -91,20 +91,17 @@ theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.72, 0.8, 0.68, 1)
 autowrap_mode = 3
 
+[node name="Perguntas" type="GridContainer" parent="Rolagem/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
 [node name="Opcoes" type="VBoxContainer" parent="Rolagem/Margem/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
-
-[node name="Examinar" type="Button" parent="Rolagem/Margem/Coluna/Opcoes"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-text = "Examinar"
-alignment = 0
 
 [node name="Tratar" type="Button" parent="Rolagem/Margem/Coluna/Opcoes"]
 unique_name_in_owner = true
@@ -135,6 +132,11 @@ theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 text = "Tonico"
 alignment = 0
+
+[node name="Remedios" type="VBoxContainer" parent="Rolagem/Margem/Coluna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="Resultado" type="Label" parent="Rolagem/Margem/Coluna"]
 unique_name_in_owner = true

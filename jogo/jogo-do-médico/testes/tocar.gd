@@ -84,6 +84,10 @@ func velocidade() -> float:
 
 func jogar() -> void:
 	await process_frame
+	var partida: Node = root.get_node("Partida")
+	partida.arquivo = "user://teste_toque/partida.save"  # nunca a partida de verdade
+	if "historia_ligada" in partida:
+		partida.historia_ligada = false
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
 	vila = current_scene
@@ -97,6 +101,8 @@ func jogar() -> void:
 	var frente := Vector2(0, -toque.RAIO)
 	await dedo(0, apoio, true)
 	conferir("tocar mostra os controles", toque.visible)
+	await quadros(2)
+	conferir("o mapa sai de baixo do direcional", vila.get_node("%Minimapa").position.y < 200)
 	conferir("e esconde a legenda do teclado", vila.controles.modulate.a == 0.0)
 	await arrastar(0, apoio, apoio + frente * 0.1)
 	await quadros(30)
@@ -122,11 +128,25 @@ func jogar() -> void:
 	await quadros(30)
 	conferir("soltar o dedo para o médico", velocidade() < 0.01)
 
+	# O sinal chega quando o médico ataca de fato. A lista guarda a conta.
+	var golpes := []
+	jogador.atacou.connect(func() -> void: golpes.append(1))
+	await tocar_em(Vector2(900, 300))
+	conferir("tocar na rua não bate em ninguém", golpes.is_empty())
+	await botao("F")
+	await quadros(40)
+	conferir("o botão F bate uma vez", golpes.size() == 1)
+
 	await botao("M")
 	conferir("o botão M abre o menu", vila.get_node("Interface/Menu").visible and paused)
+	var continuar: Button = vila.get_node("Interface/Menu").get_node("%Continuar")
+	conferir("os botões do menu têm altura para o dedo", continuar.size.y >= 60)
 	await foto("menu")
 	await botao("M")
 	conferir("e fecha", not paused)
+	await botao("M")
+	await tocar_em(continuar.get_global_rect().get_center())
+	conferir("tocar em Continuar também fecha", not paused)
 
 	# Conversa inteira por toque, com o dedo de andar ainda na tela.
 	jogador.global_position = vila.tonho.global_position + Vector3(-1.5, 0, 0)
@@ -157,7 +177,6 @@ func jogar() -> void:
 	conferir("tocar em voltar devolve a rua", await esperar(func() -> bool: return toque.andando()))
 	await quadros(30)
 
-	var partida: Node = root.get_node("Partida")
 	partida.atendidos_hoje = partida.PACIENTES_POR_DIA
 	await quadros(3)
 	await foto("noite")
@@ -180,5 +199,6 @@ func jogar() -> void:
 	Input.parse_input_event(tecla)
 	await quadros(3)
 	conferir("usar o teclado esconde os controles de toque", not toque.visible and vila.controles.modulate.a == 1.0)
+	conferir("e o mapa volta ao lugar", vila.get_node("%Minimapa").position.y > 400)
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)

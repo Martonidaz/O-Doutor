@@ -1,5 +1,7 @@
 # Passo 1: a primeira consulta, linha a linha
 
+> **Atualização:** desde o [passo 6](passo-6-casa-e-doencas.md), `regras/consulta.gd` virou `regras/doencas.gd`, com cinco doenças. A conta explicada aqui é a mesma, com duas doenças em vez de cinco.
+
 Um paciente (Tonho), uma doença (maleita, o nome antigo da malária) e três escolhas.
 Os números foram inventados para o jogo e não servem como informação médica.
 

@@ -1,0 +1,129 @@
+extends RigidBody3D
+# Um objeto que obedece à física: tem massa, cai, rola, pode ser empurrado e arremessado.
+# Os de barro quebram quando batem forte.
+
+const Materiais = preload("res://vila/materiais.gd")
+const TIPOS := {
+	"pote": {"massa": 2.0, "raio": 0.17, "altura": 0.34, "cor": Color("a8603a"), "quebra": 4.0, "leve": true},
+	"caixote": {"massa": 12.0, "raio": 0.3, "altura": 0.5, "cor": Color("8a643f"), "quebra": INF, "leve": false},
+	"barril": {"massa": 22.0, "raio": 0.31, "altura": 0.85, "cor": Color("6d4a2e"), "quebra": INF, "leve": false},
+	"pedra": {"massa": 1.5, "raio": 0.1, "altura": 0.2, "cor": Color("8d8272"), "quebra": INF, "leve": true},
+}
+const CACOS := 7
+
+signal acertou(quem: Node)
+
+@export_enum("pote", "caixote", "barril", "pedra") var tipo := "pote"
+
+var rapidez_antes := 0.0  # a velocidade no quadro anterior, antes da batida
+var arremessado := false
+
+
+func _ready() -> void:
+	var ficha: Dictionary = TIPOS[tipo]
+	mass = ficha.massa
+	collision_layer = 1
+	collision_mask = 3
+	contact_monitor = true
+	max_contacts_reported = 4
+	continuous_cd = ficha.leve  # sem isto, um objeto pequeno e rápido atravessa a parede
+	var pele := MeshInstance3D.new()
+	pele.mesh = malha(ficha)
+	pele.material_override = Materiais.cal(ficha.cor) if tipo in ["pote", "pedra"] else Materiais.madeira(ficha.cor)
+	add_child(pele)
+	var colisao := CollisionShape3D.new()
+	colisao.shape = forma(ficha)
+	add_child(colisao)
+	if tipo == "barril":
+		for y: float in [-0.25, 0.25]:
+			var arco := CylinderMesh.new()
+			arco.top_radius = ficha.raio * 1.03
+			arco.bottom_radius = ficha.raio * 1.03
+			arco.height = 0.05
+			var ferro := MeshInstance3D.new()
+			ferro.mesh = arco
+			ferro.position.y = y
+			ferro.material_override = Materiais.madeira(Color("38322e"))
+			add_child(ferro)
+	body_entered.connect(bater)
+
+
+func malha(ficha: Dictionary) -> Mesh:
+	if tipo == "caixote":
+		var caixa := BoxMesh.new()
+		caixa.size = Vector3.ONE * ficha.altura
+		return caixa
+	if tipo == "barril":
+		var cilindro := CylinderMesh.new()
+		cilindro.top_radius = ficha.raio * 0.92
+		cilindro.bottom_radius = ficha.raio * 0.92
+		cilindro.height = ficha.altura
+		return cilindro
+	var bola := SphereMesh.new()
+	bola.radius = ficha.raio
+	bola.height = ficha.altura
+	bola.radial_segments = 14 if tipo == "pote" else 7
+	bola.rings = 8 if tipo == "pote" else 4
+	return bola
+
+
+func forma(ficha: Dictionary) -> Shape3D:
+	if tipo == "caixote":
+		var caixa := BoxShape3D.new()
+		caixa.size = Vector3.ONE * ficha.altura
+		return caixa
+	if tipo == "barril":
+		var cilindro := CylinderShape3D.new()
+		cilindro.radius = ficha.raio
+		cilindro.height = ficha.altura
+		return cilindro
+	var bola := SphereShape3D.new()
+	bola.radius = ficha.raio
+	return bola
+
+
+func leve() -> bool:
+	return TIPOS[tipo].leve
+
+
+func _physics_process(_delta: float) -> void:
+	rapidez_antes = linear_velocity.length()
+
+
+func bater(outro: Node) -> void:
+	if arremessado and outro.has_method("apanhar"):
+		acertou.emit(outro)
+	arremessado = false
+	if rapidez_antes >= TIPOS[tipo].quebra:
+		quebrar.call_deferred()
+	elif rapidez_antes > 1.2:
+		Som.tocar("madeira" if tipo in ["caixote", "barril"] else "vidro", self, 0.7)
+
+
+# Troca o pote por cacos. Cada um sai com a velocidade do pote e mais um empurrão sorteado.
+func quebrar() -> void:
+	if is_queued_for_deletion():
+		return
+	var rua := get_parent()
+	for i in CACOS:
+		var caco := RigidBody3D.new()
+		caco.mass = 0.15
+		caco.collision_layer = 0  # os cacos batem no chão, mas ninguém tropeça neles
+		var pedaco := PrismMesh.new()
+		pedaco.size = Vector3(randf_range(0.06, 0.16), randf_range(0.06, 0.14), 0.025)
+		var pele := MeshInstance3D.new()
+		pele.mesh = pedaco
+		pele.material_override = Materiais.cal(TIPOS[tipo].cor)
+		caco.add_child(pele)
+		var colisao := CollisionShape3D.new()
+		var caixa := BoxShape3D.new()
+		caixa.size = pedaco.size
+		colisao.shape = caixa
+		caco.add_child(colisao)
+		rua.add_child(caco)
+		caco.global_position = global_position + Vector3(randf_range(-0.1, 0.1), randf_range(0, 0.1), randf_range(-0.1, 0.1))
+		caco.linear_velocity = linear_velocity * 0.3 + Vector3(randf_range(-1.6, 1.6), randf_range(0.8, 2.6), randf_range(-1.6, 1.6))
+		caco.angular_velocity = Vector3(randf(), randf(), randf()) * 12.0
+		rua.get_tree().create_timer(7.0).timeout.connect(caco.queue_free)
+	Som.tocar("quebra", rua if rua is Node3D and rua.is_inside_tree() else null)
+	queue_free()

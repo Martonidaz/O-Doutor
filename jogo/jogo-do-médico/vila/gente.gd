@@ -1,0 +1,299 @@
+extends CharacterBody3D
+# Gente que anda sozinha: quem passa na rua, soldado, capanga e devoto.
+# Cada papel usa os mesmos estados, mas decide de um jeito diferente.
+
+const Movimento = preload("res://regras/movimento.gd")
+const Pessoa = preload("res://vila/pessoa.tscn")
+const Vista = preload("res://regras/vista.gd")
+
+# "andar" e "correr" em metros por segundo. O médico anda a 3 e corre a 6.
+const PAPEIS := {
+	"passante": {"andar": 1.4, "correr": 4.5, "vida": 1},
+	"soldado": {"andar": 1.6, "correr": 4.9, "vida": 4},
+	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3},
+	"devoto": {"andar": 2.4, "correr": 5.2, "vida": 1},
+}
+const ALCANCE_DO_GOLPE := 1.5
+const PREPARO := 0.55  # o golpe demora isto para sair: dá tempo de recuar
+const DESISTE := 8.0  # segundos sem ver o médico até parar de procurar
+
+signal prendeu
+signal golpeou(dano: int)
+signal foi_atingido(quem: Node)
+signal viu
+
+var papel := "passante"
+var quem := ""  # o nome do paciente, quando é alguém conhecido
+var frase := ""
+var medico: CharacterBody3D
+var caminhos: Array[Vector3] = []  # os pontos da cidade por onde passa
+var boneco := Pessoa.instantiate()
+var fala := Label3D.new()
+var estado := "passear"
+var destino := Vector3.INF
+var falta := 0.0  # segundos até decidir de novo
+var golpe := -1.0  # conta o tempo do golpe; negativo é parado
+var sem_ver := 0.0
+var vida := 1
+var preso := false  # alguém está segurando
+var travado := 0.0
+
+
+func _ready() -> void:
+	vida = PAPEIS[papel].vida
+	collision_layer = 4
+	collision_mask = 1
+	add_child(boneco)
+	var colisao := CollisionShape3D.new()
+	var capsula := CapsuleShape3D.new()
+	capsula.radius = 0.28
+	capsula.height = 1.75
+	colisao.shape = capsula
+	colisao.position.y = 0.9
+	add_child(colisao)
+	fala.position.y = 2.15
+	fala.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	fala.pixel_size = 0.004
+	fala.font_size = 46
+	fala.outline_size = 14
+	fala.hide()
+	add_child(fala)
+
+
+func vestir(aparencia: Dictionary) -> void:
+	for campo: String in aparencia:
+		boneco.set(campo, aparencia[campo])
+
+
+func dizer(texto: String, segundos := 2.5) -> void:
+	fala.text = texto
+	fala.show()
+	await get_tree().create_timer(segundos).timeout
+	if fala.text == texto:
+		fala.hide()
+
+
+func ate_o_medico() -> Vector3:
+	var reta := medico.global_position - global_position
+	reta.y = 0
+	return reta
+
+
+# --- Decidir -----------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	falta -= delta
+	var rapidez := 0.0
+	if estado == "caido" or estado == "conversa":
+		if estado == "caido" and falta <= 0:
+			levantar()
+	elif medico:
+		match papel:
+			"passante":
+				rapidez = decidir_passante()
+			"soldado":
+				rapidez = decidir_soldado(delta)
+			"capanga":
+				rapidez = decidir_capanga(delta)
+			"devoto":
+				rapidez = decidir_devoto()
+	andar(rapidez, delta)
+
+
+func decidir_passante() -> float:
+	if estado == "fugir":
+		if falta <= 0:
+			estado = "passear"
+		elif destino == Vector3.INF or global_position.distance_to(destino) < 1.0:
+			destino = global_position - ate_o_medico().normalized() * 8.0
+		return PAPEIS[papel].correr
+	return passear()
+
+
+# Vai de ponto em ponto pelas ruas, com paradas.
+func passear() -> float:
+	if falta > 0:
+		return 0.0
+	if destino == Vector3.INF:
+		destino = proximo_ponto()
+	var reta := destino - global_position
+	if Vector2(reta.x, reta.z).length() < 0.6:
+		destino = Vector3.INF
+		falta = randf_range(0.5, 4.0)
+		return 0.0
+	return PAPEIS[papel].andar
+
+
+# Escolhe um dos quatro pontos mais próximos, para andar pela rua e não atravessar casas.
+func proximo_ponto() -> Vector3:
+	if caminhos.is_empty():
+		return global_position
+	var perto := caminhos.duplicate()
+	perto.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return a.distance_squared_to(global_position) < b.distance_squared_to(global_position))
+	return perto[randi_range(1, mini(4, perto.size() - 1))]
+
+
+func enxerga() -> bool:
+	if not Vista.no_cone(ate_o_medico(), boneco.global_basis.z, 14.0, 60.0):
+		return false
+	var olhos := global_position + Vector3.UP * 1.6
+	var raio := PhysicsRayQueryParameters3D.create(olhos, medico.global_position + Vector3.UP * 1.2, 1)
+	return get_world_3d().direct_space_state.intersect_ray(raio).is_empty()
+
+
+func decidir_soldado(delta: float) -> float:
+	if enxerga():
+		if estado != "perseguir":
+			estado = "perseguir"
+			viu.emit()
+			dizer("Alto lá, doutor!")
+			Som.tocar("apito", self)
+		sem_ver = 0.0
+	elif estado == "perseguir":
+		sem_ver += delta
+		if sem_ver > DESISTE:
+			estado = "passear"
+			destino = Vector3.INF
+	if estado != "perseguir":
+		return passear()
+	# Sem ver, vai até onde viu por último.
+	if sem_ver == 0.0:
+		destino = medico.global_position
+	if ate_o_medico().length() < 1.1 and not preso:
+		prendeu.emit()
+		return 0.0
+	return PAPEIS[papel].correr * (0.35 if preso else 1.0)
+
+
+func decidir_capanga(delta: float) -> float:
+	var longe := ate_o_medico().length()
+	if golpe >= 0:
+		golpe += delta
+		if golpe >= PREPARO:
+			golpe = -1.0
+			falta = 0.9
+			mexer_braco(-20.0, 0.1)
+			if longe <= ALCANCE_DO_GOLPE:
+				golpeou.emit(25)
+			else:
+				Som.tocar("folhas", self, 0.6)
+		return 0.0
+	if longe > 30.0:
+		return passear()
+	destino = medico.global_position
+	if longe < ALCANCE_DO_GOLPE * 0.85:
+		if falta <= 0:
+			golpe = 0.0
+			mexer_braco(-160.0, PREPARO * 0.8)
+		return 0.0
+	return PAPEIS[papel].correr if longe > 4.0 else PAPEIS[papel].andar
+
+
+# Segue o doutor. Se há um soldado atrás dele, se põe no caminho.
+func decidir_devoto() -> float:
+	for outro in get_parent().get_children():
+		if outro.papel == "soldado" and outro.estado == "perseguir" and outro.global_position.distance_to(global_position) < 9.0:
+			destino = outro.global_position
+			var junto: bool = global_position.distance_to(outro.global_position) < 1.3
+			if junto and not outro.preso:
+				outro.segurar(3.0)
+				dizer("Ninguém encosta no doutor!")
+			return 0.0 if junto else PAPEIS[papel].correr
+	var longe := ate_o_medico().length()
+	if longe > 40.0:
+		return passear()
+	destino = medico.global_position
+	if longe < 2.4:
+		return 0.0
+	return PAPEIS[papel].correr if longe > 6.0 else PAPEIS[papel].andar
+
+
+func segurar(segundos: float) -> void:
+	preso = true
+	await get_tree().create_timer(segundos).timeout
+	preso = false
+
+
+# --- Andar -------------------------------------------------------------------
+
+func andar(rapidez: float, delta: float) -> void:
+	var direcao := Vector3.ZERO
+	if rapidez > 0 and destino != Vector3.INF:
+		direcao = destino - global_position
+		direcao.y = 0
+		direcao = direcao.normalized()
+		# Contra uma parede, anda ao longo dela em vez de empurrar.
+		if is_on_wall():
+			var parede := get_wall_normal()
+			var ao_longo := parede.cross(Vector3.UP)
+			direcao = ao_longo * (1.0 if ao_longo.dot(direcao) >= 0 else -1.0) + parede * 0.2
+			travado += delta
+			if travado > 2.5 and estado == "passear":
+				travado = 0.0
+				destino = Vector3.INF
+		else:
+			travado = 0.0
+	var chao := Vector3(velocity.x, 0, velocity.z).move_toward(direcao * rapidez, 12.0 * delta)
+	velocity = Vector3(chao.x, velocity.y - 9.8 * delta, chao.z)
+	move_and_slide()
+	if estado == "caido":
+		return
+	var olhar := direcao
+	if direcao == Vector3.ZERO and medico and (papel != "passante" and papel != "soldado" or estado == "conversa"):
+		olhar = ate_o_medico()
+	if olhar.length() > 0.05:
+		boneco.rotation.y = lerp_angle(boneco.rotation.y, Movimento.giro_para(olhar), Movimento.suavizar(9.0, delta))
+	boneco.animar(Vector2(get_real_velocity().x, get_real_velocity().z).length(), delta)
+
+
+func mexer_braco(graus: float, tempo: float) -> void:
+	boneco.posando = graus < -100
+	create_tween().tween_property(boneco.get_node("%BracoE"), "rotation_degrees:x", graus, tempo)
+
+
+# --- Apanhar -----------------------------------------------------------------
+
+func apanhar(empurrao: Vector3) -> void:
+	if estado == "caido":
+		return
+	vida -= 1
+	velocity += empurrao
+	golpe = -1.0
+	falta = 0.8
+	boneco.posando = false
+	Som.tocar("golpe", self)
+	foi_atingido.emit(self)
+	if vida <= 0:
+		cair()
+	elif papel == "passante" or papel == "devoto":
+		assustar()
+
+
+func cair() -> void:
+	estado = "caido"
+	falta = 6.0
+	fala.hide()
+	var queda := create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	queda.tween_property(boneco, "rotation:x", -PI / 2, 0.6)
+	queda.parallel().tween_property(boneco, "position:y", 0.15, 0.6)
+
+
+func levantar() -> void:
+	vida = PAPEIS[papel].vida
+	var subida := create_tween().set_parallel()
+	subida.tween_property(boneco, "rotation:x", 0.0, 0.8)
+	subida.tween_property(boneco, "position:y", 0.0, 0.8)
+	estado = "passear"
+	destino = Vector3.INF
+	falta = 1.0
+	if papel == "passante" or papel == "devoto":
+		assustar()
+
+
+func assustar() -> void:
+	if papel != "passante" or estado == "caido":
+		return
+	estado = "fugir"
+	destino = Vector3.INF
+	falta = 6.0

@@ -7,6 +7,7 @@ const PERTO := 5.0  # metros
 
 var frase := ""
 var evita := false
+var atento := false  # numa conversa: quem manda no corpo são os gestos
 var medico: Node3D
 var fala := Label3D.new()
 
@@ -34,7 +35,8 @@ func preparar(frases: Dictionary, faixa: String, quem: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if medico == null:
+	fala.visible = fala.visible and not atento
+	if medico == null or atento:
 		return
 	var ate_ele := medico.global_position - global_position
 	var perto := ate_ele.length() < PERTO

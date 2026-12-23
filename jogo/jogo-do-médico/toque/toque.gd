@@ -13,9 +13,13 @@ const FUNDO := Color(0.1, 0.07, 0.05, 0.5)
 # Distância negativa conta a partir da direita ou de baixo.
 const BOTOES := {
 	"E": {"acao": "falar", "nome": "usar", "raio": 62.0, "canto": Vector2(-130, -150)},
+	"F": {"acao": "atacar", "nome": "bater", "raio": 48.0, "canto": Vector2(-270, -95)},
 	"M": {"acao": "menu", "nome": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"N": {"acao": "novo_dia", "nome": "dormir", "raio": 40.0, "canto": Vector2(-80, 180)},
 }
+# O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão M.
+const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 14)}
+const ALTURA_PARA_O_DEDO := 60.0  # altura mínima dos botões dos menus
 
 var ligado := false
 var dedo_de_andar := NENHUM
@@ -28,6 +32,7 @@ func _ready() -> void:
 	ligar(OS.has_feature("mobile"))
 	# Sem isto, o botão Voltar do Android fecharia o jogo sem avisar.
 	get_tree().quit_on_go_back = false
+	get_tree().node_added.connect(engrossar)
 
 
 func _notification(aviso: int) -> void:
@@ -65,6 +70,8 @@ func botoes_visiveis() -> Array:
 	if not andando():
 		return ["E"] if aparece("Encenacao/Interface") else []  # pular a cena
 	var lista := ["M"]
+	if jogador().cavalo == null:  # montado não dá para bater
+		lista.append("F")
 	if aparece("%Dica"):
 		lista.append("E")
 	if not Partida.tem_paciente():
@@ -164,7 +171,10 @@ func ligar(sim: bool) -> void:
 		soltar_tudo()
 	ligado = sim
 	visible = sim
-	legenda_do_teclado()
+	arrumar_a_tela()
+	if sim:
+		for botao in get_tree().root.find_children("*", "Button", true, false):
+			engrossar(botao)
 
 
 func soltar_tudo() -> void:
@@ -177,25 +187,45 @@ func soltar_tudo() -> void:
 func _process(_delta: float) -> void:
 	if not ligado:
 		return
-	legenda_do_teclado()
+	arrumar_a_tela()
 	# Uma conversa abriu com o dedo na tela: o médico não pode sair andando depois.
 	if not andando() and (dedo_de_andar != NENHUM or dedo_da_camera != NENHUM):
 		soltar_tudo()
 	queue_redraw()
 
 
-# "W A S D: andar" não diz nada a quem joga no celular.
-func legenda_do_teclado() -> void:
+# Deixa a tela da vila pronta para o toque, ou de volta como era no teclado.
+func arrumar_a_tela() -> void:
+	# "W A S D: andar" não diz nada a quem joga no celular.
 	var legenda := da_cena("%Controles")
 	if legenda:
 		legenda.modulate.a = 0.0 if ligado else 1.0
+	for nome: String in LUGARES:
+		var peca := da_cena(nome) as Control
+		if peca == null or peca.has_meta("no_teclado") == ligado:
+			continue  # já está onde deve
+		if ligado:
+			peca.set_meta("no_teclado", peca.position)
+			peca.position = no_canto(LUGARES[nome])
+		else:
+			peca.position = peca.get_meta("no_teclado")
+			peca.remove_meta("no_teclado")
 
 
-func lugar_do_botao(letra: String) -> Vector2:
-	var canto: Vector2 = BOTOES[letra].canto
+# Um botão de menu precisa ter o tamanho de um dedo, e não o da ponta do mouse.
+func engrossar(no: Node) -> void:
+	if ligado and no is Button:
+		no.custom_minimum_size.y = maxf(no.custom_minimum_size.y, ALTURA_PARA_O_DEDO)
+
+
+func no_canto(canto: Vector2) -> Vector2:
 	return Vector2(
 		canto.x if canto.x >= 0 else size.x + canto.x,
 		canto.y if canto.y >= 0 else size.y + canto.y)
+
+
+func lugar_do_botao(letra: String) -> Vector2:
+	return no_canto(BOTOES[letra].canto)
 
 
 func _draw() -> void:
