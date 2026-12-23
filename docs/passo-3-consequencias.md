@@ -1,5 +1,7 @@
 # Passo 3: a escolha volta dias depois, linha a linha
 
+> **Atualização:** desde o [passo 6](passo-6-casa-e-doencas.md), os dias não acabam mais e convencer por sorteio já existe. As consequências continuam chegando de um a três dias depois, como explicado aqui.
+
 A semana tem cinco dias e dois pacientes por dia. Você decide na hora, mas só descobre o que aconteceu de um a três dias depois.
 Os números foram inventados para o jogo e não servem como informação médica.
 

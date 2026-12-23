@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
 [ext_resource type="PackedScene" path="res://vila/jogador.tscn" id="2"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://vila/medidor.gd" id="6"]
 [ext_resource type="Script" path="res://vila/morador.gd" id="7"]
 [ext_resource type="PackedScene" path="res://menu/menu.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://telas/painel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://vila/casa_do_bento.tscn" id="10"]
 
 [ext_resource type="PackedScene" path="res://vila/encenacao.tscn" id="cena"]
 
@@ -565,6 +567,37 @@ cor_pele = Color(0.42, 0.27, 0.18, 1)
 usa_chapeu = false
 usa_saia = true
 
+[node name="Inacia" parent="Moradores" instance=ExtResource("3")]
+transform = Transform3D(0.88, 0, 0, 0, 0.88, 0, 0, 0, 0.88, 2.7, 0, -12.4)
+script = ExtResource("7")
+cor_roupa = Color(0.71, 0.325, 0.247, 1)
+cor_calca = Color(0.71, 0.325, 0.247, 1)
+usa_chapeu = false
+usa_saia = true
+cor_pele = Color(0.561, 0.365, 0.239, 1)
+
+[node name="Elias" parent="Moradores" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -22.3)
+script = ExtResource("7")
+cor_roupa = Color(0.13, 0.12, 0.13, 1)
+cor_calca = Color(0.13, 0.12, 0.13, 1)
+usa_chapeu = false
+usa_saia = true
+
+[node name="Honorio" parent="Moradores" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, -1.4)
+script = ExtResource("7")
+cor_roupa = Color(0.86, 0.83, 0.75, 1)
+cor_calca = Color(0.8, 0.77, 0.68, 1)
+cor_chapeu = Color(0.93, 0.9, 0.82, 1)
+
+[node name="Nicolau" parent="Moradores" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0, -15.2)
+script = ExtResource("7")
+cor_roupa = Color(0.72, 0.42, 0.18, 1)
+cor_chapeu = Color(0.35, 0.2, 0.14, 1)
+tem_maleta = true
+
 [node name="Portas" type="Node3D" parent="."]
 
 [node name="Porta1" type="Label3D" parent="Portas"]
@@ -634,6 +667,17 @@ mesh = SubResource("erva")
 [node name="Erva3" type="MeshInstance3D" parent="Ervas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.27, 6.6)
 mesh = SubResource("erva")
+
+[node name="PortaDoBento" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.6, -16.5)
+pixel_size = 0.004
+billboard = 1
+text = "Casa de Bento"
+font_size = 52
+outline_size = 14
+
+[node name="CasaDoBento" parent="." instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
 
 [node name="LugarDoMedico" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -7.4)
@@ -708,6 +752,9 @@ unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="Painel" parent="Interface" instance=ExtResource("9")]
+visible = false
 
 [node name="Medidor" type="Label" parent="Interface"]
 unique_name_in_owner = true

@@ -1,0 +1,333 @@
+{
+  "Juca": [
+    {
+      "fala": "Doutor, minha mula morreu e eu devo a sela. O senhor me empresta cinco moedas? Pago quando chover.",
+      "respostas": [
+        {
+          "texto": "Dar as cinco moedas",
+          "fim": "\"Deus lhe pague, porque eu não sei quando pago.\"",
+          "dinheiro": -5,
+          "honra": 4,
+          "fama": 2
+        },
+        {
+          "texto": "Dizer que não pode",
+          "fim": "\"Eu entendo. Está difícil para todo mundo.\""
+        },
+        {
+          "texto": "Emprestar e cobrar o dobro na feira",
+          "fim": "\"O dobro? Está certo... Fazer o quê.\" Na feira, ele paga.",
+          "dinheiro": 5,
+          "honra": -5,
+          "fama": -2
+        }
+      ]
+    },
+    {
+      "fala": "Estão dizendo que o senhor estudou na capital. É verdade?",
+      "respostas": [
+        {
+          "texto": "Contar que aprendeu carregando a mala de um doutor",
+          "fim": "Ele coça a cabeça. \"Então o senhor aprendeu vendo. Eu também aprendi a ferrar cavalo assim.\"",
+          "honra": 6,
+          "fama": -5
+        },
+        {
+          "texto": "Inventar uma faculdade",
+          "fim": "\"Eu sabia! Vou contar para todo mundo.\"",
+          "honra": -4,
+          "fama": 6,
+          "falha": {
+            "fim": "\"Engraçado. Meu primo estudou lá e nunca ouviu falar.\"",
+            "honra": -4,
+            "fama": -6
+          }
+        },
+        {
+          "texto": "Mudar de assunto",
+          "fim": "Ele percebe, mas não insiste."
+        }
+      ]
+    },
+    {
+      "fala": "Achei esta bolsa de moedas perto do poço. Deve ser de algum paciente seu. O senhor devolve por mim?",
+      "respostas": [
+        {
+          "texto": "Achar o dono",
+          "fim": "Você pergunta de porta em porta. A bolsa era da viúva da última casa.",
+          "honra": 6,
+          "fama": 3
+        },
+        {
+          "texto": "Ficar com ela",
+          "fim": "Ninguém pergunta nada. Dentro havia oito moedas e um santinho.",
+          "dinheiro": 8,
+          "honra": -8
+        }
+      ]
+    }
+  ],
+  "Zefa": [
+    {
+      "fala": "Trinta anos eu faço parto aqui. Agora chega um doutor, e ninguém mais me chama. O que o senhor acha disso?",
+      "respostas": [
+        {
+          "texto": "Pedir que ela ensine o que sabe",
+          "fim": "Ela demora a sorrir. \"Então comece por estas folhas.\" Ela lhe dá duas ervas.",
+          "honra": 4,
+          "ervas": 2
+        },
+        {
+          "texto": "Dizer que há trabalho para os dois",
+          "fim": "\"Vamos ver se o senhor se lembra disso.\"",
+          "honra": 2
+        },
+        {
+          "texto": "Espalhar que as ervas dela fazem mal",
+          "fim": "No dia seguinte, duas grávidas vêm procurar você, e não a ela.",
+          "honra": -9,
+          "fama": 5
+        }
+      ]
+    },
+    {
+      "fala": "Eu olhei as suas mãos. São mãos de quem carrega peso, não de quem escreve receita.",
+      "respostas": [
+        {
+          "texto": "Contar a verdade a ela",
+          "fim": "Ela ouve até o fim. \"Eu já sabia. Agora sei também que o senhor consegue dizer.\"",
+          "honra": 8
+        },
+        {
+          "texto": "Dizer que médico também carrega mala",
+          "fim": "\"Pode ser.\" Ela não parece convencida.",
+          "honra": -3,
+          "falha": {
+            "fim": "Ela ri sem alegria. \"Mente mal para quem vive disso.\"",
+            "honra": -3,
+            "fama": -3
+          }
+        }
+      ]
+    },
+    {
+      "fala": "Tem uma moça escondida na minha casa, grávida e com medo do patrão. Se perguntarem, o senhor não viu nada.",
+      "respostas": [
+        {
+          "texto": "Prometer silêncio",
+          "fim": "\"Obrigada. Isso não se esquece.\"",
+          "honra": 5
+        },
+        {
+          "texto": "Oferecer uma consulta sem cobrar",
+          "fim": "Você vai de noite, pelos fundos. A moça e a criança estão bem.",
+          "honra": 8,
+          "dinheiro": -3
+        },
+        {
+          "texto": "Contar ao coronel, em troca de moedas",
+          "fim": "O coronel paga bem. A casa de Zefa amanhece vazia de visitas.",
+          "dinheiro": 15,
+          "honra": -15
+        }
+      ]
+    }
+  ],
+  "Inacia": [
+    {
+      "fala": "O senhor cuidou do meu pai. Eu queria aprender também. O que eu faço primeiro?",
+      "respostas": [
+        {
+          "texto": "Ensinar a fazer perguntas antes de dar remédio",
+          "fim": "Ela anota tudo num papel de embrulho. \"Perguntar primeiro. Entendi.\"",
+          "honra": 5
+        },
+        {
+          "texto": "Ensinar a sorrir enquanto cobra",
+          "fim": "Ela treina o sorriso. Você preferia não ter visto.",
+          "honra": -5
+        },
+        {
+          "texto": "Dizer que isso não é coisa para ela",
+          "fim": "Ela guarda o papel no bolso e vai embora.",
+          "honra": -2
+        }
+      ]
+    },
+    {
+      "fala": "Eu contei as garrafas da sua prateleira. O que tem dentro do tônico?",
+      "respostas": [
+        {
+          "texto": "Dizer a verdade: cachaça e açúcar",
+          "fim": "Ela fica quieta. \"E por que o senhor vende?\"",
+          "honra": 5,
+          "fama": -2
+        },
+        {
+          "texto": "Dizer que é segredo da profissão",
+          "fim": "\"Então, quando eu for doutora, também vou ter segredos.\"",
+          "honra": -4
+        },
+        {
+          "texto": "Dar uma moeda para ela não contar",
+          "fim": "Ela olha a moeda como se pesasse muito.",
+          "dinheiro": -1,
+          "honra": -6
+        }
+      ]
+    },
+    {
+      "fala": "Dei água com rapadura para um menino que estava mal da barriga. Fiz certo?",
+      "respostas": [
+        {
+          "texto": "Dizer que sim e explicar por quê",
+          "fim": "Ela repete a explicação até decorar.",
+          "honra": 4,
+          "fama": 2
+        },
+        {
+          "texto": "Dizer que da próxima vez ela mande o menino para você",
+          "fim": "\"Mas ele não tinha dinheiro.\"",
+          "honra": -3
+        }
+      ]
+    }
+  ],
+  "Elias": [
+    {
+      "fala": "A igreja tem um fundo para os doentes pobres. São dez moedas. Posso confiar ao senhor?",
+      "respostas": [
+        {
+          "texto": "Usar tudo com os doentes",
+          "fim": "Você compra comida e pano limpo. O padre confere e aperta a sua mão.",
+          "honra": 6,
+          "fama": 4
+        },
+        {
+          "texto": "Guardar metade",
+          "fim": "Ninguém pede a conta. Mas o padre agradece olhando nos seus olhos.",
+          "dinheiro": 5,
+          "honra": -7
+        },
+        {
+          "texto": "Recusar a responsabilidade",
+          "fim": "\"Também é uma resposta honesta.\"",
+          "honra": 1
+        }
+      ]
+    },
+    {
+      "fala": "Um homem se confessou comigo. Ele acha que o seu tônico curou a filha e quer vender a cabra para comprar mais.",
+      "respostas": [
+        {
+          "texto": "Mandar dizer que não venda a cabra",
+          "fim": "A cabra fica. O homem estranha, mas agradece.",
+          "honra": 6,
+          "fama": -3
+        },
+        {
+          "texto": "Dizer que fé e tônico não fazem mal",
+          "fim": "O padre não responde. À tarde, o homem chega com o dinheiro da cabra.",
+          "dinheiro": 9,
+          "honra": -9
+        }
+      ]
+    },
+    {
+      "fala": "Doutor, o povo pergunta se a seca é castigo. O que o senhor diz aos seus doentes?",
+      "respostas": [
+        {
+          "texto": "Que seca é falta de chuva, e não culpa deles",
+          "fim": "\"Vou usar isso no domingo, se o senhor deixar.\"",
+          "honra": 3,
+          "fama": 2
+        },
+        {
+          "texto": "Que o meu tônico também cura castigo",
+          "fim": "\"O senhor devia ter vergonha.\"",
+          "honra": -6,
+          "fama": 4,
+          "falha": {
+            "fim": "O padre conta a conversa no sermão, sem dizer o nome. Todos sabem.",
+            "honra": -6,
+            "fama": -10
+          }
+        }
+      ]
+    }
+  ],
+  "Honorio": [
+    {
+      "fala": "Gosto de homem prestativo. Escreva um papel dizendo que meu empregado está bom para o trabalho. Pago doze moedas.",
+      "respostas": [
+        {
+          "texto": "Examinar o homem antes de escrever",
+          "fim": "Ele está com a perna quebrada. Você não assina, e o coronel não paga.",
+          "honra": 7,
+          "fama": -3
+        },
+        {
+          "texto": "Assinar sem olhar",
+          "fim": "As moedas são novas. O empregado passa mancando pela rua.",
+          "dinheiro": 12,
+          "honra": -10
+        },
+        {
+          "texto": "Convencer o coronel a dar uma semana de descanso",
+          "fim": "\"Uma semana. E só porque o senhor fala bonito.\"",
+          "honra": 8,
+          "fama": 2,
+          "falha": {
+            "fim": "\"Quem manda nas minhas terras sou eu.\" Ele vai falar mal de você.",
+            "honra": 3,
+            "fama": -6
+          }
+        }
+      ]
+    },
+    {
+      "fala": "O poço da rua é meu. Se o senhor disser que a água dele faz mal, eu vendo a do meu barril. Dividimos o lucro.",
+      "respostas": [
+        {
+          "texto": "Recusar na frente de todos",
+          "fim": "A rua inteira ouve. O coronel sorri sem mostrar os dentes.",
+          "honra": 8,
+          "fama": 4
+        },
+        {
+          "texto": "Recusar em voz baixa",
+          "fim": "\"Pense melhor.\" Ele não esquece.",
+          "honra": 3
+        },
+        {
+          "texto": "Aceitar",
+          "fim": "Por uma semana, a vila paga pela água. Você recebe vinte moedas.",
+          "dinheiro": 20,
+          "honra": -18,
+          "fama": -4
+        }
+      ]
+    },
+    {
+      "fala": "O doutor Anselmo me escrevia. A letra dele era diferente da sua.",
+      "respostas": [
+        {
+          "texto": "Dizer que machucou a mão na estrada",
+          "fim": "\"Que azar.\" Ele guarda a carta.",
+          "honra": -4,
+          "falha": {
+            "fim": "\"Curioso. A mão parece ótima.\" Ele guarda a carta e sai contando.",
+            "honra": -4,
+            "fama": -12
+          }
+        },
+        {
+          "texto": "Dizer que o doutor morreu e contar como chegou",
+          "fim": "Ele fica um tempo calado. \"Um homem que diz isso ou é louco ou é honesto.\"",
+          "honra": 10,
+          "fama": -8
+        }
+      ]
+    }
+  ]
+}

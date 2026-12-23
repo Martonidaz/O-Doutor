@@ -1,7 +1,8 @@
 extends Control
 # O menu da tecla M: habilidades e reputação. Enquanto está aberto, o jogo para.
 
-const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Plantas"}
+const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Plantas", "alquimia": "Alquimia"}
+const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique"}
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -26,3 +27,8 @@ func preencher() -> void:
 				Partida.pontos[habilidade], Partida.total_para(nivel + 1), nivel + 1]
 		linhas.append(linha)
 	%Habilidades.text = "\n".join(linhas)
+	var mala := "%d ervas, %d tônicos simples, %d especiais, %d doses caseiras" % [
+		Partida.mala.ervas, Partida.mala.garrafas, Partida.mala.especiais, Partida.mala.doses]
+	for item in Partida.itens:
+		mala += ", " + ITENS[item]
+	%Mala.text = mala

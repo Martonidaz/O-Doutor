@@ -1,13 +1,16 @@
 extends Node3D
-# A vila: percebe quando o médico chega perto do Tonho e abre a consulta.
+# A vila: descobre o que há perto do médico e o que a tecla E faz ali.
 
 const TelaConsulta = preload("res://telas/consulta.tscn")
 const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
 const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
+const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
+const Doencas = preload("res://regras/doencas.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
+var conversas: Dictionary
 var ficha: Dictionary  # o paciente de hoje
 var conversando := false
 
@@ -23,6 +26,8 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var dica: Label = %Dica
 @onready var controles: Label = %Controles
 @onready var lugar_da_consulta: Control = %LugarDaConsulta
+@onready var painel: Control = $Interface/Painel
+@onready var casa: Node3D = $CasaDoBento
 @onready var cortina: ColorRect = %Cortina
 
 
@@ -30,21 +35,22 @@ func _ready() -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
 	controles.text = textos.controles
-	$Moradores/Juca.preparar(textos.moradores.Juca, faixa(Partida.fama, 40, 60), jogador)
-	$Moradores/Zefa.preparar(textos.moradores.Zefa, faixa(Partida.honra, -15, 15), jogador)
+	conversas = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DAS_CONVERSAS))
+	# Uns reagem ao que a vila acredita (fama), outros ao que você fez (honra).
+	for morador in $Moradores.get_children():
+		var pela_honra: bool = morador.name in ["Zefa", "Inacia", "Elias"]
+		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
+		morador.preparar(textos.moradores[morador.name], humor, jogador)
+	# No primeiro dia, Inácia está com o pai no consultório.
+	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
 	preparar_visitas()
-	if Partida.tem_paciente():
-		receber_paciente()
-	else:
-		pacientes.queue_free()
-		objetivo.text = textos.fim if Partida.semana_acabou() else textos.sem_paciente.format({"dia": Partida.dia})
+	receber_paciente()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func receber_paciente() -> void:
-	var fichas: Array = textos_da_consulta.pacientes
-	ficha = fichas[Partida.numero_do_paciente() % fichas.size()]
+	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	vestir(tonho, ficha.veste)
 	vestir($Pacientes/Filha, ficha.veste_parente)
 	objetivo.text = textos.objetivo.format({"dia": Partida.dia, "nome": ficha.nome})
@@ -75,24 +81,46 @@ func preparar_visitas() -> void:
 		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i]})
 
 
-func visita_perto() -> Dictionary:
+# Tudo com que dá para mexer agora: onde está, o que a dica diz e o que E faz.
+func alvos() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	if Partida.tem_paciente():
+		lista.append({"no": tonho, "dica": textos.falar.format(ficha), "acao": abrir_consulta})
 	for visita in visitas:
-		if not visita.caso.visitado and perto(visita.porta):
-			return visita
-	return {}
-
-
-func erva_perto() -> Node3D:
+		if not visita.caso.visitado:
+			lista.append({"no": visita.porta, "dica": textos.visitar.format(visita.ficha), "acao": visitar.bind(visita)})
 	for erva: Node3D in $Ervas.get_children():
-		if erva.visible and perto(erva):
-			return erva
-	return null
+		if erva.visible:
+			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
+	for morador in $Moradores.get_children():
+		var quem := String(morador.name)
+		if quem == "Nicolau":
+			lista.append({"no": morador, "dica": textos.comprar, "acao": abrir_loja})
+		elif morador.visible and Partida.pode_conversar(quem, conversas[quem].size()):
+			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)})
+	lista.append({"no": $PortaDoBento, "dica": textos.entrar, "acao": entrar})
+	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
+	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
+	lista.append({"no": casa.get_node("CamaLugar"), "dica": textos.deitar, "acao": dormir})
+	return lista
+
+
+# O alvo mais próximo dentro do alcance, ou um dicionário vazio.
+func alvo_perto() -> Dictionary:
+	var melhor := {}
+	var menor := ALCANCE
+	for alvo in alvos():
+		var metros := distancia(alvo.no)
+		if metros <= menor:
+			menor = metros
+			melhor = alvo
+	return melhor
 
 
 # Mede só no chão, porque a placa da porta fica no alto.
-func perto(alvo: Node3D) -> bool:
+func distancia(alvo: Node3D) -> float:
 	var ate_ele := alvo.global_position - jogador.global_position
-	return Vector2(ate_ele.x, ate_ele.z).length() <= ALCANCE
+	return Vector2(ate_ele.x, ate_ele.z).length()
 
 
 func visitar(visita: Dictionary) -> void:
@@ -111,7 +139,8 @@ func colher(erva: Node3D) -> void:
 func contar(caso: Dictionary) -> String:
 	var quem := ficha_de(caso.paciente)
 	var frases: Dictionary = textos_da_consulta.noticias
-	var frase: String = frases[caso.acao + ("_doente" if caso.doente else "_outra")].format(quem)
+	var frase: String = frases[caso.acao + "_" + caso.desfecho].format(quem).format(
+		{"doenca": Doencas.DOENCAS[caso.doenca].nome})
 	return frase + " " + frases.descoberto if caso.descoberto else frase
 
 
@@ -123,45 +152,128 @@ static func faixa(valor: int, limite_baixo: int, limite_alto: int) -> String:
 
 
 func _process(_delta: float) -> void:
-	dica.visible = false
-	if conversando:
-		return
-	var visita := visita_perto()
-	if pode_falar():
-		mostrar_dica(textos.falar.format(ficha))
-	elif visita:
-		mostrar_dica(textos.visitar.format(visita.ficha))
-	elif erva_perto():
-		mostrar_dica(textos.colher)
-
-
-func mostrar_dica(texto: String) -> void:
-	dica.text = texto
-	dica.visible = true
+	var alvo := {} if conversando else alvo_perto()
+	dica.visible = not alvo.is_empty()
+	if alvo:
+		dica.text = alvo.dica
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento.is_action_pressed("falar") and not conversando:
-		# A mesma ordem da dica: paciente, visita, erva.
-		var visita := visita_perto()
-		if pode_falar():
-			abrir_consulta()
-		elif visita:
-			visitar(visita)
-		elif erva_perto():
-			colher(erva_perto())
-	elif evento.is_action_pressed("novo_dia") and not Partida.tem_paciente() and not conversando:
-		if Partida.semana_acabou():
-			Partida.nova_semana()
-		else:
-			Partida.dormir()
-		get_tree().reload_current_scene()
+	if conversando:
+		return
+	if evento.is_action_pressed("falar"):
+		var alvo := alvo_perto()
+		if alvo:
+			alvo.acao.call()
+	elif evento.is_action_pressed("novo_dia"):
+		dormir()
 
+
+func dormir() -> void:
+	if Partida.tem_paciente():
+		noticias.text = textos.ainda_nao
+		return
+	Partida.dormir()
+	get_tree().reload_current_scene()
+
+
+# --- Casa, bancada, loja e conversas -----------------------------------------
+
+func entrar() -> void:
+	await levar_para(casa.get_node("Entrada").global_position, 0.0)
+
+
+func sair() -> void:
+	# PI / 2 é um quarto de volta: a câmera sai olhando para a rua.
+	await levar_para(Vector3(3.6, 0, -16.5), PI / 2)
+
+
+func levar_para(lugar: Vector3, giro: float) -> void:
+	conversando = true
+	jogador.ativo = false
+	await escurecer(1.0)
+	jogador.global_position = lugar
+	jogador.velocity = Vector3.ZERO
+	jogador.braco.rotation.y = giro
+	jogador.boneco.rotation.y = giro + PI
+	jogador.ativo = true
+	conversando = false
+	await escurecer(0.0)
+
+
+func abrir_painel() -> void:
+	conversando = true
+	jogador.ativo = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func fechar_painel() -> void:
+	painel.hide()
+	conversando = false
+	jogador.ativo = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func conversar(quem: String) -> void:
+	abrir_painel()
+	var conversa: Dictionary = conversas[quem][Partida.conversas.get(quem, 0)]
+	var opcoes: Array[Dictionary] = []
+	for resposta: Dictionary in conversa.respostas:
+		var texto: String = resposta.texto
+		if resposta.has("falha"):
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+		# Só dá para dar as moedas que se tem.
+		var ativa: bool = Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0
+		opcoes.append({"texto": texto, "acao": responder.bind(quem, resposta), "ativa": ativa})
+	opcoes.append({"texto": textos.painel_conversa.sair, "acao": fechar_painel})
+	painel.mostrar(textos.nomes[quem], conversa.fala, opcoes)
+
+
+func responder(quem: String, resposta: Dictionary) -> void:
+	var fim := Partida.responder(quem, resposta)
+	var opcoes: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
+	painel.mostrar(textos.nomes[quem], fim, opcoes)
+
+
+func abrir_bancada() -> void:
+	abrir_painel()
+	var frases: Dictionary = textos.painel_bancada
+	var opcoes: Array[Dictionary] = []
+	for receita: String in Partida.RECEITAS:
+		opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita),
+			"acao": func() -> void:
+				Partida.preparar(receita)
+				abrir_bancada()})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
+	var texto: String = frases.texto.format(Partida.mala).format(
+		{"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()})
+	painel.mostrar(frases.titulo, texto, opcoes)
+
+
+func abrir_loja() -> void:
+	abrir_painel()
+	var frases: Dictionary = textos.painel_loja
+	var opcoes: Array[Dictionary] = []
+	for item: String in Partida.LOJA:
+		var preco := "%d moedas" % Partida.LOJA[item]
+		if item in Partida.itens:
+			preco = frases.comprado
+		elif item in Partida.feito_hoje:
+			preco = frases.hoje
+		opcoes.append({"texto": "%s     (%s)" % [frases[item], preco], "ativa": Partida.pode_comprar(item),
+			"acao": func() -> void:
+				Partida.comprar(item)
+				abrir_loja()})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
+	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
+
+
+# --- Consulta ----------------------------------------------------------------
 
 func pode_falar() -> bool:
 	if conversando or not Partida.tem_paciente():
 		return false
-	return perto(tonho)
+	return distancia(tonho) <= ALCANCE
 
 
 func abrir_consulta() -> void:
@@ -185,9 +297,10 @@ func abrir_consulta() -> void:
 	await escurecer(0.0)
 
 
-func encenar(acao: String) -> void:
+# Quem é o paciente vem da tela, que sabe também o que o doutor vai dizer.
+func encenar(acao: String, quem: Dictionary) -> void:
 	var elenco: Array[Node3D] = [jogador.boneco, tonho, $Pacientes/Filha]
-	await $Encenacao.encenar(acao, elenco, camera_da_conversa, ficha)
+	await $Encenacao.encenar(acao, elenco, camera_da_conversa, quem)
 
 
 func fechar_consulta(tela: Control) -> void:

@@ -89,6 +89,19 @@ theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.93, 0.9, 0.84, 1)
 text = ""
 
+[node name="TituloMala" type="Label" parent="Centro/Papel/Coluna"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.95, 0.85, 0.65, 1)
+text = "Mala"
+
+[node name="Mala" type="Label" parent="Centro/Papel/Coluna"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.93, 0.9, 0.84, 1)
+text = ""
+autowrap_mode = 3
+
 [node name="Fechar" type="Label" parent="Centro/Papel/Coluna"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16

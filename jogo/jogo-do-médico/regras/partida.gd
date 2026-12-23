@@ -1,27 +1,35 @@
 extends Node
-# A memória da semana: dinheiro, honra, fama, habilidades e o que ainda vai acontecer.
+# A memória do jogo: dinheiro, honra, fama, habilidades, a mala e o que ainda vai acontecer.
 # O Godot cria um só, com o nome Partida, e ele continua vivo quando a cena recomeça.
 
-const Consulta = preload("res://regras/consulta.gd")
+const Doencas = preload("res://regras/doencas.gd")
 
+const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
-const ULTIMO_DIA := 5
+const GARRAFAS_INICIAIS := 2
 const PACIENTES_POR_DIA := 2
+const TOTAL_DE_FICHAS := 20
 const PONTOS_POR_USO := 2
 const PONTOS_POR_VOLTAR := 3
 const RISCO_BASE := 0.20  # chance de cada mentira vir à tona
 const RISCO_POR_NIVEL := 0.03
-const HABILIDADES: Array[String] = ["medicina", "oratoria", "plantas"]
+const HABILIDADES: Array[String] = ["medicina", "oratoria", "plantas", "alquimia"]
 
-# O que cada escolha muda. "agora" vale na hora; "doente" e "outra" chegam dias
-# depois, conforme o que a pessoa tinha. "agora" + depois = Consulta.resolver.
-# O preço do quinino e o do tônico dependem do nível: veja efeito_agora.
+const PAGAMENTO := 10  # o que paga quem foi curado
+# O que uma dose de quinino custa em cada nível de plantas, do 1 ao 5.
+const CUSTO_DO_QUININO: Array[int] = [4, 2, 1, 1, 1]
+const CUSTO_DOS_OUTROS := {"soro": 1, "xarope": 2, "limao": 2, "repouso": 0}
+const PRECO_DO_TONICO := 12
+const TONICO_POR_NIVEL := 2  # quem conhece ervas dá a ele cor e gosto de remédio
+const EXTRA_DO_ESPECIAL := 4
+
+# O que cada escolha muda em honra e fama. "agora" vale na hora; o resto, dias depois.
 const EFEITOS := {
 	"tratar": {
 		"habilidade": "medicina",
 		"agora": {"honra": 0, "fama": 0},
-		"doente": {"dinheiro": Consulta.PAGAMENTO, "honra": 10, "fama": 5},
-		"outra": {"dinheiro": 0, "honra": -5, "fama": -3},
+		"certo": {"dinheiro": PAGAMENTO, "honra": 10, "fama": 5},
+		"errado": {"dinheiro": 0, "honra": -5, "fama": -3},
 	},
 	"admitir": {
 		"habilidade": "oratoria",
@@ -37,77 +45,174 @@ const EFEITOS := {
 	},
 }
 
+# A bancada: o que cada receita gasta e onde guarda o resultado.
+const RECEITAS := {
+	"tonico": {"moedas": 2, "ervas": 0, "rende": "garrafas"},
+	"especial": {"moedas": 2, "ervas": 1, "rende": "especiais"},
+	"dose": {"moedas": 0, "ervas": 1, "rende": "doses"},
+}
+
+# O que o mascate vende. "comida" pode ser comprada todo dia; o resto, uma vez.
+const LOJA := {
+	"livro": 20,
+	"estetoscopio": 25,
+	"paleto": 20,
+	"alambique": 40,
+	"comida": 10,
+}
+
 var dado := RandomNumberGenerator.new()
 var dia: int
 var dinheiro: int
 var honra: int
 var fama: int
 var pontos: Dictionary
+var mala: Dictionary  # ervas, garrafas, especiais e doses
+var itens: Array[String]
+var fila: Array[int]  # a ordem em que as fichas aparecem
 var pendentes: Array[Dictionary]
 var noticias: Array[Dictionary]  # o que chegou na última noite
 var atendidos_hoje: int
+var conversas: Dictionary  # quantas conversas já teve com cada morador
+var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
 
 
 func _init() -> void:
-	nova_semana()
+	comecar()
 
 
-func nova_semana() -> void:
+func comecar() -> void:
 	dia = 1
-	dinheiro = 0
+	dinheiro = DINHEIRO_INICIAL
 	honra = 0
 	fama = FAMA_INICIAL
 	pontos = {}
 	for habilidade in HABILIDADES:
 		pontos[habilidade] = 0
+	mala = {"ervas": 0, "garrafas": GARRAFAS_INICIAIS, "especiais": 0, "doses": 0}
+	itens = []
+	fila = [0]  # Seu Tonho é sempre o primeiro
+	fila.append_array(embaralhar(range(1, TOTAL_DE_FICHAS)))
 	pendentes = []
 	noticias = []
 	atendidos_hoje = 0
+	conversas = {}
+	feito_hoje = []
 
+
+# --- Consulta ----------------------------------------------------------------
 
 # Aplica o efeito imediato e guarda o resto para um dos três dias seguintes.
-func atender(paciente: String, acao: String, doente: bool, examinou := false) -> void:
+# Devolve "agora", as moedas que mudaram de mão, e o total que vai para o diário.
+func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false) -> Dictionary:
 	var efeito: Dictionary = EFEITOS[acao]
+	var certo: bool = remedio == Doencas.DOENCAS[doenca].remedio
+	var desfecho := "doente" if Doencas.e_grave(doenca) else "outra"
+	if acao == "tratar":
+		desfecho = "certo" if certo else "errado"
 	# O risco vale o da hora da mentira, antes de ela render prática.
 	var risco := risco_de_descoberta(nivel("oratoria")) if acao == "tonico" else 0.0
-	aplicar(efeito_agora(acao))
-	pontos[efeito.habilidade] += PONTOS_POR_USO
+
+	var moedas := 0
+	if acao == "tratar":
+		moedas = -usar_remedio(remedio)
+	elif acao == "tonico":
+		moedas = vender_tonico()
+	aplicar({"dinheiro": moedas, "honra": efeito.agora.honra, "fama": efeito.agora.fama})
+	praticar(efeito.habilidade, PONTOS_POR_USO)
 	# O exame também é medicina, mas cada habilidade conta uma vez por paciente.
 	if examinou and efeito.habilidade != "medicina":
-		pontos.medicina += PONTOS_POR_USO
+		praticar("medicina", PONTOS_POR_USO)
 	pendentes.append({
 		"dia": dia + dado.randi_range(1, 3),
 		"paciente": paciente,
 		"acao": acao,
-		"doente": doente,
+		"doenca": doenca,
+		"desfecho": desfecho,
 		"descoberto": dado.randf() < risco,
 		"visitado": false,
 	})
 	atendidos_hoje += 1
+	fila.pop_front()
+	if fila.is_empty():
+		fila = embaralhar(range(TOTAL_DE_FICHAS))
+	return {
+		"agora": moedas,
+		"acertou": null if acao == "admitir" else certo,
+		"dinheiro": moedas + efeito[desfecho].dinheiro,
+		"honra": efeito.agora.honra + efeito[desfecho].honra,
+	}
 
+
+func custo_do_remedio(remedio: String) -> int:
+	if remedio == "quinino":
+		return CUSTO_DO_QUININO[nivel("plantas") - 1]
+	return CUSTO_DOS_OUTROS[remedio]
+
+
+# Gasta uma dose caseira, se houver. Senão, o remédio é comprado.
+func usar_remedio(remedio: String) -> int:
+	var custo := custo_do_remedio(remedio)
+	if custo > 0 and mala.doses > 0:
+		mala.doses -= 1
+		return 0
+	return custo
+
+
+func pode_usar(remedio: String) -> bool:
+	return mala.doses > 0 or dinheiro >= custo_do_remedio(remedio)
+
+
+func tem_tonico() -> bool:
+	return mala.garrafas + mala.especiais > 0
+
+
+func preco_do_tonico() -> int:
+	var preco := PRECO_DO_TONICO + TONICO_POR_NIVEL * (nivel("plantas") - 1)
+	return preco + EXTRA_DO_ESPECIAL if mala.especiais > 0 else preco
+
+
+func vender_tonico() -> int:
+	var preco := preco_do_tonico()
+	if mala.especiais > 0:
+		mala.especiais -= 1
+	else:
+		mala.garrafas -= 1
+	return preco
+
+
+# Medicina ensina a perguntar melhor: 2 perguntas no nível 1, até as 4 no nível 3.
+func perguntas_por_consulta() -> int:
+	return mini(1 + nivel("medicina"), Doencas.PERGUNTAS.size())
+
+
+func exames_disponiveis() -> Array[String]:
+	var exames: Array[String] = []
+	if nivel("medicina") >= 2:
+		exames.append("baco")
+	if "estetoscopio" in itens:
+		exames.append("pulmao")
+	return exames
+
+
+func tem_paciente() -> bool:
+	return atendidos_hoje < PACIENTES_POR_DIA
+
+
+# --- Passagem do tempo -------------------------------------------------------
 
 # Passa a noite: o que venceu vira notícia, e o resto continua esperando.
 func dormir() -> void:
 	dia += 1
 	atendidos_hoje = 0
+	feito_hoje = []
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)
 	for caso in noticias:
-		aplicar(EFEITOS[caso.acao]["doente" if caso.doente else "outra"])
+		aplicar(EFEITOS[caso.acao][caso.desfecho])
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
-
-
-# O que muda na hora. O dinheiro vem dos preços, que dependem do nível de plantas.
-func efeito_agora(acao: String) -> Dictionary:
-	var mudanca: Dictionary = EFEITOS[acao].agora.duplicate()
-	mudanca.dinheiro = 0
-	if acao == "tratar":
-		mudanca.dinheiro = -Consulta.custo_do_quinino(nivel("plantas"))
-	elif acao == "tonico":
-		mudanca.dinheiro = Consulta.preco_do_tonico(nivel("plantas"))
-	return mudanca
 
 
 # Voltar para ver o resultado ensina, seja para saber se curou ou se a mentira colou.
@@ -115,12 +220,81 @@ func visitar(caso: Dictionary) -> void:
 	if caso.visitado:
 		return
 	caso.visitado = true
-	pontos[EFEITOS[caso.acao].habilidade] += PONTOS_POR_VOLTAR
+	praticar(EFEITOS[caso.acao].habilidade, PONTOS_POR_VOLTAR)
 
 
 func colher() -> void:
-	pontos.plantas += PONTOS_POR_USO
+	mala.ervas += 1
+	praticar("plantas", PONTOS_POR_USO)
 
+
+# --- Bancada e loja ----------------------------------------------------------
+
+func rendimento() -> int:
+	return mini(nivel("alquimia"), 3) + (1 if "alambique" in itens else 0)
+
+
+func pode_preparar(receita: String) -> bool:
+	return dinheiro >= RECEITAS[receita].moedas and mala.ervas >= RECEITAS[receita].ervas
+
+
+func preparar(receita: String) -> void:
+	if not pode_preparar(receita):
+		return
+	dinheiro -= RECEITAS[receita].moedas
+	mala.ervas -= RECEITAS[receita].ervas
+	mala[RECEITAS[receita].rende] += rendimento()
+	praticar("alquimia", PONTOS_POR_USO)
+
+
+func pode_comprar(item: String) -> bool:
+	return dinheiro >= LOJA[item] and not item in itens and not item in feito_hoje
+
+
+func comprar(item: String) -> void:
+	if not pode_comprar(item):
+		return
+	dinheiro -= LOJA[item]
+	if item == "comida":
+		feito_hoje.append(item)
+		aplicar({"dinheiro": 0, "honra": 4, "fama": 1})
+		return
+	itens.append(item)
+	if item == "livro":
+		praticar("medicina", 10)
+
+
+# --- Conversas ---------------------------------------------------------------
+
+func pode_conversar(quem: String, total: int) -> bool:
+	return not quem in feito_hoje and conversas.get(quem, 0) < total
+
+
+# Aplica a resposta escolhida. Se ela depende de convencer, sorteia antes.
+# Devolve o que a pessoa diz no fim.
+func responder(quem: String, resposta: Dictionary) -> String:
+	feito_hoje.append(quem)
+	conversas[quem] = conversas.get(quem, 0) + 1
+	var efeito := resposta
+	if resposta.has("falha"):
+		if dado.randf() * 100 >= chance_de_convencer():
+			efeito = resposta.falha
+		praticar("oratoria", PONTOS_POR_USO)
+	aplicar({
+		"dinheiro": int(efeito.get("dinheiro", 0)),
+		"honra": int(efeito.get("honra", 0)),
+		"fama": int(efeito.get("fama", 0)),
+	})
+	mala.ervas += int(efeito.get("ervas", 0))
+	return efeito.fim
+
+
+func chance_de_convencer() -> int:
+	var chance := 35 + 10 * (nivel("oratoria") - 1) + roundi(0.2 * fama)
+	return chance + 10 if "paleto" in itens else chance
+
+
+# --- Contas de apoio ---------------------------------------------------------
 
 func aplicar(mudanca: Dictionary) -> void:
 	dinheiro += mudanca.dinheiro
@@ -128,21 +302,24 @@ func aplicar(mudanca: Dictionary) -> void:
 	fama = clampi(fama + mudanca.fama, 0, 100)
 
 
-func tem_paciente() -> bool:
-	return dia <= ULTIMO_DIA and atendidos_hoje < PACIENTES_POR_DIA
-
-
-# A posição do próximo paciente na lista da semana, começando em 0.
-func numero_do_paciente() -> int:
-	return (dia - 1) * PACIENTES_POR_DIA + atendidos_hoje
-
-
-func semana_acabou() -> bool:
-	return dia > ULTIMO_DIA and pendentes.is_empty()
+func praticar(habilidade: String, quanto: int) -> void:
+	pontos[habilidade] += quanto
 
 
 func nivel(habilidade: String) -> int:
 	return nivel_para(pontos[habilidade])
+
+
+# Embaralha com o dado da partida, trocando cada posição com uma sorteada antes dela.
+func embaralhar(numeros: Array) -> Array[int]:
+	var lista: Array[int] = []
+	lista.assign(numeros)
+	for i in range(lista.size() - 1, 0, -1):
+		var j := dado.randi_range(0, i)
+		var guardado := lista[i]
+		lista[i] = lista[j]
+		lista[j] = guardado
+	return lista
 
 
 # Total de pontos para chegar a um nível: 0, 10, 30, 60, 100.
