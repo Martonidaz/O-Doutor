@@ -23,13 +23,27 @@ const SINAIS := {
 const PERGUNTAS: Array[String] = ["calafrio", "barriga", "tosse", "gengiva"]
 
 
+# A chance de cada doença antes de qualquer pergunta. Na chuva a água empoça, o mosquito
+# nasce e a maleita pesa o dobro. Dividir pelo total faz a soma voltar a ser 1.
+static func de_saida(chove := false) -> Dictionary:
+	var pesos := {}
+	var total := 0.0
+	for doenca: String in DOENCAS:
+		pesos[doenca] = DOENCAS[doenca].chance * (2.0 if chove and doenca == "maleita" else 1.0)
+		total += pesos[doenca]
+	for doenca: String in pesos:
+		pesos[doenca] /= total
+	return pesos
+
+
 # Sorteia a doença e depois cada sinal, que depende dela.
-static func sortear(dado: RandomNumberGenerator) -> Dictionary:
+static func sortear(dado: RandomNumberGenerator, chove := false) -> Dictionary:
+	var saida := de_saida(chove)
 	var doenca := ""
 	var sorteio := dado.randf()
 	for candidata: String in DOENCAS:
 		doenca = candidata
-		sorteio -= DOENCAS[candidata].chance
+		sorteio -= saida[candidata]
 		if sorteio < 0:
 			break
 	var sinais := {}
@@ -39,11 +53,11 @@ static func sortear(dado: RandomNumberGenerator) -> Dictionary:
 
 
 # A chance de cada doença, dadas as respostas já ouvidas: {"tosse": true, ...}.
-static func chances(respostas: Dictionary) -> Dictionary:
-	var pesos := {}
+static func chances(respostas: Dictionary, chove := false) -> Dictionary:
+	var pesos := de_saida(chove)
 	var total := 0.0
 	for doenca: String in DOENCAS:
-		var peso: float = DOENCAS[doenca].chance
+		var peso: float = pesos[doenca]
 		for sinal: String in respostas:
 			var parte: float = SINAIS[sinal][doenca]
 			peso *= parte if respostas[sinal] else 1.0 - parte
