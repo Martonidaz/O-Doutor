@@ -104,7 +104,7 @@ Então cada noite tem três visitas em hora decente. A quarta já acorda alguém
 | O que você faz | Quanto muda |
 |---|---|
 | Acertar o tratamento | +18 |
-| Um tônico que funcionou por sorte | +12 |
+| Errar, e o doente sarar por milagre | +12 |
 | Errar o tratamento | −12 |
 | Ser descoberto numa mentira | −30 |
 | Tomar café | +9 |
