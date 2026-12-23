@@ -13,6 +13,7 @@ var pares: Array[Node3D] = []
 var convidados: Array[Node3D] = []  # quem está sem par, esperando alguém chamar
 var ligado := false
 var tempo := 0.0
+var batidas := 0.0
 var musica: Dictionary
 var som: AudioStreamPlayer3D  # a música sai do lugar dos músicos
 var silencio := 0.0  # segundos até a próxima música
@@ -29,6 +30,7 @@ func comecar(lugar: Vector3) -> void:
 		return
 	ligado = true
 	tempo = 0.0
+	batidas = 0.0
 	salao.global_position = lugar
 	vila.fogueira(salao, Vector3.ZERO)
 	for i in 5:
@@ -57,7 +59,6 @@ func proxima_musica() -> void:
 	musica = Som.sortear_forro()
 	som.stream = musica.som
 	som.play()
-	tempo = 0.0
 	silencio = 3.0
 
 
@@ -204,7 +205,8 @@ func _process(delta: float) -> void:
 		return
 	tempo += delta
 	# "batidas" cresce 1 a cada batida da música, então o pé cai junto com a zabumba.
-	var batidas: float = tempo * musica.bpm / 60.0
+	var compasso := floori(batidas / 4)
+	batidas += delta * musica.bpm / 60.0
 	for i in pares.size():
 		var quem := pares[i]
 		if quem.has_meta("instrumento"):
@@ -231,7 +233,8 @@ func _process(delta: float) -> void:
 	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)
 	if not som.playing:
 		silencio -= delta
-		if silencio <= 0:
+		# A música nova espera o compasso virar, e assim ninguém perde o passo.
+		if silencio <= 0 and floori(batidas / 4) != compasso:
 			proxima_musica()
 	legendar()
 
