@@ -109,12 +109,14 @@
         },
         {
           "texto": "Pedir uma oferenda",
+          "uma_vez": true,
           "dinheiro": 8,
           "honra": -8,
           "fim": "Vem tudo o que havia no pote de barro da cozinha."
         },
         {
           "texto": "Pedir que cale quem fala mal de você",
+          "uma_vez": true,
           "honra": -12,
           "suspeita": -25,
           "fim": "No dia seguinte ninguém comenta mais nada. Alguém tem uma janela quebrada."

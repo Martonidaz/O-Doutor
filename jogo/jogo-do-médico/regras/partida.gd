@@ -78,7 +78,7 @@ const LOJA := {
 
 # O que vai para o arquivo quando a partida é guardada.
 const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
-	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje",
+	"pendentes", "noticias", "atendidos_hoje", "vagas", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas"]
@@ -96,6 +96,7 @@ var fila: Array[int]  # a ordem em que as fichas aparecem
 var pendentes: Array[Dictionary]
 var noticias: Array[Dictionary]  # o que chegou na última noite
 var atendidos_hoje: int
+var vagas: int  # quantos doentes vêm hoje: decidido de manhã, para ninguém surgir de noite
 var conversas: Dictionary  # quantas conversas já teve com cada morador
 var amigos: Array[String]  # os bichos que já ganharam carinho
 var vida: int  # de 0 a 100
@@ -140,6 +141,7 @@ func comecar() -> void:
 	pendentes = []
 	noticias = []
 	atendidos_hoje = 0
+	vagas = PACIENTES_POR_DIA
 	conversas = {}
 	amigos = []
 	cidades_abertas = 1
@@ -175,11 +177,19 @@ func guardar() -> void:
 	for campo in GUARDADOS:
 		tudo[campo] = get(campo)
 	DirAccess.make_dir_recursive_absolute(arquivo.get_base_dir())
-	var saida := FileAccess.open(arquivo, FileAccess.WRITE)
+	# Escreve num arquivo novo e só depois troca. Se a energia ou a bateria acabar no meio, o antigo está inteiro.
+	var novo := arquivo + ".novo"
+	var saida := FileAccess.open(novo, FileAccess.WRITE)
 	if saida == null:
 		push_warning("A partida não foi guardada: " + error_string(FileAccess.get_open_error()))
 		return
 	saida.store_var(tudo)
+	var erro := saida.get_error()
+	saida.close()
+	if erro == OK:
+		erro = DirAccess.rename_absolute(novo, arquivo)
+	if erro != OK:
+		push_warning("A partida não foi guardada: " + error_string(erro))
 
 
 # Devolve falso se o arquivo não existe ou está estragado, e a partida fica como estava.
@@ -196,6 +206,9 @@ func carregar() -> bool:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
 		if tudo.has(campo):
 			set(campo, tudo[campo])
+	if not tudo.has("vagas"):
+		vagas = doentes_por_dia()
+	vida = maxi(vida, 10)  # fechou o jogo caído: volta fraco, mas de pé
 	return true
 
 
@@ -300,9 +313,13 @@ func exames_disponiveis() -> Array[String]:
 	return exames
 
 
-# Cada cidade aberta traz mais um doente por dia.
+# Cada cidade aberta traz mais um doente por dia, a partir da manhã seguinte.
+func doentes_por_dia() -> int:
+	return PACIENTES_POR_DIA + cidades_abertas - 1
+
+
 func tem_paciente() -> bool:
-	return atendidos_hoje < PACIENTES_POR_DIA + cidades_abertas - 1
+	return atendidos_hoje < vagas
 
 
 func pagamento(moedas: int, onde: int) -> int:
@@ -342,6 +359,7 @@ func dormir() -> void:
 	atendidos_ontem = atendidos_hoje
 	vendas_hoje = 0
 	atendidos_hoje = 0
+	vagas = doentes_por_dia()
 
 
 # Gente comum só comenta. Gente perigosa faz alguma coisa.
