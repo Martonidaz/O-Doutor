@@ -7,6 +7,7 @@ const Materiais = preload("res://vila/materiais.gd")
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
 const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
+const MIUDOS: Array[StringName] = [&"Nariz", &"OlhoE", &"OlhoD", &"BrancoE", &"BrancoD", &"SobrancelhaE", &"SobrancelhaD", &"OrelhaE", &"OrelhaD", &"Boca", &"Garganta", &"Cinto", &"Fecho"]
 const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 
 @export var cor_roupa := Color("3b3f4a"):
@@ -64,6 +65,12 @@ var tempo := 0.0
 
 func _ready() -> void:
 	vestir()
+	# De longe o rosto não se vê: cada peça a menos é um desenho a menos para a placa.
+	for peca: MeshInstance3D in find_children("*", "MeshInstance3D"):
+		var miudo := peca.name in MIUDOS
+		peca.visibility_range_end = 20.0 if miudo else 70.0
+		if miudo:
+			peca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _process(delta: float) -> void:

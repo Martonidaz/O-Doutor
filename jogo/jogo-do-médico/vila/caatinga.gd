@@ -60,7 +60,9 @@ func semear(nome: String, versao: int, lugares: Array[Transform3D]) -> void:
 	if lugares.is_empty():
 		return
 	var planta := Plantas.especie(nome, versao)
-	desenhar(planta.corpo, casca, lugares)
+	var corpo := desenhar(planta.corpo, casca, lugares)
+	if ESPECIES[nome].tronco == 0:  # rente ao chão, a sombra quase não aparece
+		corpo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if planta.folhas:
 		var copa := desenhar(planta.folhas, folha_que_fica if planta.sempre_verde else folha_que_cai, lugares)
 		if not planta.sempre_verde:

@@ -11,6 +11,8 @@ func _ready() -> void:
 		acha.mesh = CapsuleMesh.new()
 		acha.mesh.radius = 0.07
 		acha.mesh.height = 0.95
+		acha.mesh.radial_segments = 8
+		acha.mesh.rings = 2
 		acha.material_override = preload("res://vila/materiais.gd").madeira(Color("3a2519"))
 		acha.rotation = Vector3(1.05, TAU * i / 6, 0)
 		acha.position = Vector3(sin(TAU * i / 6), 0, cos(TAU * i / 6)) * -0.22 + Vector3.UP * 0.22
@@ -20,7 +22,11 @@ func _ready() -> void:
 	luz.light_color = Color("ff9a45")
 	luz.omni_range = 11.0
 	luz.position.y = 1.1
-	luz.shadow_enabled = true
+	# A sombra desta luz redesenha tudo em volta dela: no celular não há, e de longe se apaga.
+	luz.shadow_enabled = not OS.has_feature("mobile")
+	luz.distance_fade_enabled = true
+	luz.distance_fade_begin = 50.0
+	luz.distance_fade_shadow = 25.0
 	add_child(luz)
 
 
