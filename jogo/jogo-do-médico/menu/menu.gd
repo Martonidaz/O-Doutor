@@ -4,7 +4,10 @@ extends Control
 const Calendario = preload("res://regras/calendario.gd")
 const Varal = preload("res://varal/varal.gd")
 const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Plantas", "alquimia": "Alquimia"}
-const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique"}
+const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique",
+	"peneira": "peneira", "fumo": "fumo de corda", "mingau": "cuia de mingau", "pente": "pente de osso",
+	"assobio": "assobio do Saci", "cipo": "cipó da Caipora", "fita": "fita da Comadre", "freio": "freio da mula",
+	"figa": "figa de Cícero", "lamparina": "lamparina azul", "concha": "concha do açude", "caco": "caco da botija"}
 
 
 var mouse_antes := Input.MOUSE_MODE_CAPTURED

@@ -133,7 +133,7 @@ func sofrer(dano: int) -> void:
 	# Numa conversa ou consulta o médico não pode se defender, então ninguém bate.
 	if encerrado or vila.conversando or vila.jogador.global_position.x > 60:
 		return
-	Partida.vida = maxi(0, Partida.vida - dano)
+	Partida.levar_golpe(dano)
 	Som.tocar("golpe")
 	vila.jogador.tremer()
 	if Partida.vida == 0:
@@ -142,7 +142,7 @@ func sofrer(dano: int) -> void:
 
 # Quase sempre, zero é o fim do dia. Às vezes, sem explicação, ele levanta.
 func cair_ou_levantar() -> void:
-	if Partida.dado.randf() >= Partida.CHANCE_DE_LEVANTAR:
+	if Partida.dado.randf() >= Partida.chance_de_levantar():
 		encerrar("caiu")
 		return
 	Partida.vida = 40

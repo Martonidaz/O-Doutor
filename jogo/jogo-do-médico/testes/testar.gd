@@ -14,6 +14,7 @@ const Historia = preload("res://regras/historia.gd")
 const Som = preload("res://som/som.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const Folclore = preload("res://regras/folclore.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -44,6 +45,8 @@ func _init() -> void:
 	testar_finais()
 	testar_partida_guardada()
 	testar_vagas()
+	testar_folclore()
+	testar_textos_do_folclore()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -194,7 +197,7 @@ func testar_compras_e_bancada() -> void:
 	for item: String in RegrasPartida.LOJA:
 		partida.comprar(item)
 		partida.comprar(item)
-	conferir("cada coisa é cobrada uma vez: 200 - 115", partida.dinheiro, 85)
+	conferir("cada coisa é cobrada uma vez: 200 - 123", partida.dinheiro, 85)
 	conferir("o livro ensina, a comida dá honra, o alambique rende",
 		[partida.pontos.medicina, partida.honra, partida.rendimento()], [10, 4, 2])
 	partida.free()
@@ -555,3 +558,64 @@ func testar_vagas() -> void:
 	DirAccess.remove_absolute(partida.arquivo)
 	partida.free()
 	outra.free()
+
+
+func testar_folclore() -> void:
+	# As luas cheias vêm de uma efeméride: 17 de abril de 1878 e 26 de março de 1880.
+	conferir("a conta da lua acerta 1878 e 1880", ["1878-04-17", "1880-03-26", "1878-04-03"].map(func(texto: String) -> bool:
+		return Folclore.lua_cheia(Calendario.ler(texto))), [true, true, false])
+	conferir("21 de março de 1878 foi quinta-feira", Folclore.dia_da_semana(Calendario.ler("1878-03-21")), Folclore.QUINTA)
+	conferir("longe o assobio é forte, perto é fraco", [Folclore.volume_do_assobio(60), Folclore.volume_do_assobio(6)], [0.0, -26.0])
+	var quinta := Calendario.ler("1878-03-21")
+	var calmo := {"hora": 12.0, "noite": false, "tempo": "estio", "dia": 5, "data": quinta, "ervas": 0, "cavalo": false, "festa": false, "marcas": []}
+	var quem := func(muda: Dictionary) -> Array:
+		var agora := calmo.duplicate()
+		agora.merge(muda, true)
+		return Folclore.IDS.filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
+	conferir("ao meio-dia, só o Saci", quem.call({}), ["saci"])
+	conferir("na chuva, nem ele", quem.call({"tempo": "chuva"}), [])
+	conferir("quem colhe demais encontra a Caipora", quem.call({"hora": 8.0, "ervas": 3}), ["caipora"])
+	conferir("a cavalo, a Comadre", quem.call({"hora": 8.0, "cavalo": true}), ["fulozinha"])
+	conferir("quinta de noite, a mula e o fogo", quem.call({"hora": 19.2, "noite": true}), ["mula", "fogo"])
+	conferir("no forró, a mula não vem", quem.call({"hora": 19.2, "noite": true, "festa": true}), ["fogo"])
+	conferir("sexta de noite, o lobisomem", quem.call({"hora": 19.2, "noite": true, "data": quinta + 1}), ["lobisomem", "fogo"])
+	conferir("com o açude cheio, a mãe-d'água", quem.call({"hora": 19.2, "noite": true, "tempo": "verde", "data": quinta + 3}), ["fogo", "mae_dagua"])
+	conferir("a botija só depois do sonho", quem.call({"hora": 19.2, "noite": true, "data": quinta + 3, "marcas": ["viu_fogo", "sonhou_botija"]}), ["botija"])
+	conferir("quem já foi visto não volta", quem.call({"marcas": ["viu_saci"]}), [])
+
+	var partida := nova_partida()
+	partida.colher("Erva1")
+	partida.levar_golpe(30)
+	partida.suspeita = 50
+	partida.dormir()
+	conferir("sem tesouro: 1 erva, vida e suspeita de sempre", [partida.mala.ervas, partida.vida, partida.suspeita], [1, 100, 40])
+	partida.itens.append_array(Folclore.TESOUROS.values())
+	partida.vida = 40
+	partida.levar_golpe(30)
+	conferir("com o freio, 30 de golpe viram 20", partida.vida, 20)
+	partida.colher("Erva1")
+	partida.dormir()
+	conferir("com tesouros: 2 ervas a mais, vida cheia, suspeita -20", [partida.mala.ervas, partida.vida, partida.suspeita], [3, 100, 20])
+	partida.dinheiro = 4
+	Folclore.viver(partida, "mae_dagua", {"marca": "mae_mergulho", "dinheiro": -10, "vida": -200, "fim": ""})
+	conferir("um encontro não deixa dívida nem mata", [partida.dinheiro, partida.vida], [0, 10])
+	partida.free()
+
+
+# Um texto que falta só apareceria no meio do jogo, então o teste passa por todos.
+func testar_textos_do_folclore() -> void:
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/folclore.json"))
+	var estrofes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/cultura.json")).cordel.estrofes
+	var nomes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json")).nomes
+	conferir("as oito lendas têm texto", textos.seres.keys(), Folclore.IDS)
+	var narradores := {}
+	for id: String in textos.seres:
+		var ficha: Dictionary = textos.seres[id]
+		narradores[ficha.conta] = true
+		var decisivas: Array = ficha.respostas.filter(func(resposta: Dictionary) -> bool: return resposta.has("marca"))
+		conferir("%s: cada escolha tem o que contar depois" % id, decisivas.map(func(resposta: Dictionary) -> String: return resposta.marca), ficha.conto.keys())
+		conferir("%s: um bom trato dá o tesouro certo" % id, decisivas.filter(func(resposta: Dictionary) -> bool:
+			return resposta.has("tesouro")).map(func(resposta: Dictionary) -> String: return resposta.tesouro), [Folclore.TESOUROS[id]])
+		conferir("%s: há saída sem precisar de nada" % id, ficha.respostas.any(func(resposta: Dictionary) -> bool: return not resposta.has("precisa")), true)
+		conferir("%s: tem estrofe de seis versos" % id, estrofes["viu_" + id].split("\n").size(), 6)
+	conferir("cada morador conta a sua", narradores.size() == 8 and nomes.has_all(narradores.keys()), true)

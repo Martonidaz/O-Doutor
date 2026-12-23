@@ -7,6 +7,7 @@ const CORRER := 6.0
 const ACELERACAO := 20.0  # metros por segundo, a cada segundo
 const GRAVIDADE := 9.8
 const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
+const COM_FITA := 1.2  # a fita da Comadre Fulozinha
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
@@ -59,7 +60,7 @@ func _physics_process(delta: float) -> void:
 		direcao = Vector3(falta.x, 0, falta.z).normalized()
 		rapidez = ANDAR
 	if cavalo:
-		rapidez *= CAVALO
+		rapidez *= CAVALO * (COM_FITA if "fita" in Partida.itens else 1.0)
 	var no_chao := Vector3(velocity.x, 0, velocity.z)
 	no_chao = no_chao.move_toward(direcao * rapidez, (ACELERACAO if cavalo == null else 9.0) * delta)
 	velocity = Vector3(no_chao.x, velocity.y - GRAVIDADE * delta, no_chao.z)
