@@ -150,7 +150,7 @@ func testar_opcoes(inicio: Node) -> void:
 	preferencias.mudar("quadros", 30)
 	conferir("a nitidez e o limite de quadros chegam ao motor", root.scaling_3d_scale == 0.5 and Engine.max_fps == 30)
 	inicio.opcoes.restaurar()
-	conferir("restaurar volta ao original", preferencias.valores == preferencias.de_fabrica and Engine.max_fps == 0)
+	conferir("restaurar volta ao original", preferencias.valores == preferencias.de_fabrica and Engine.max_fps == preferencias.de_fabrica.quadros)
 	for nome: String in antes:
 		preferencias.mudar(nome, antes[nome])
 	inicio.opcoes.fechar()

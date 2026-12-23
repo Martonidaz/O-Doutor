@@ -29,6 +29,9 @@ var de_fabrica := {}
 func _ready() -> void:
 	if OS.has_feature("mobile"):
 		valores.qualidade = 0.67  # o mesmo de scaling_3d/scale.mobile, no project.godot
+	# O project.godot já limita o celular a 60 quadros (run/max_fps.mobile). O motor diz o limite dele.
+	if LISTAS.quadros.has(Engine.max_fps):
+		valores.quadros = Engine.max_fps
 	de_fabrica = valores.duplicate()
 	get_tree().node_added.connect(ajustar)
 	var arquivo := ConfigFile.new()
