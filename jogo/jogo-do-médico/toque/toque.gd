@@ -9,18 +9,22 @@ const GIRO := 0.005  # radianos por ponto que o dedo anda
 const NENHUM := -1  # nenhum dedo
 const TINTA := Color(0.984, 0.941, 0.851)
 const FUNDO := Color(0.1, 0.07, 0.05, 0.5)
-# Cada botão: a ação, a palavra embaixo da letra, o raio e a distância até o canto.
+# Cada botão: a ação, o raio e a distância até o canto da tela.
 # Distância negativa conta a partir da direita ou de baixo.
 const BOTOES := {
-	"E": {"acao": "falar", "nome": "usar", "raio": 62.0, "canto": Vector2(-130, -150)},
-	"F": {"acao": "atacar", "nome": "bater", "raio": 48.0, "canto": Vector2(-270, -95)},
-	"M": {"acao": "menu", "nome": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
-	"N": {"acao": "novo_dia", "nome": "dormir", "raio": 40.0, "canto": Vector2(-80, 180)},
+	"usar": {"acao": "falar", "raio": 62.0, "canto": Vector2(-130, -150)},
+	"bater": {"acao": "atacar", "raio": 48.0, "canto": Vector2(-270, -95)},
+	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
+	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
+	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
 }
-# O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão M.
+# O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão de menu.
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 14)}
 const ALTURA_PARA_O_DEDO := 52.0  # altura mínima dos botões; com mais, a consulta não cabe na tela
 
+const Traducao = preload("res://toque/traducao.gd")
+
+var traducao := Traducao.new()
 var ligado := false
 var dedo_de_andar := NENHUM
 var dedo_da_camera := NENHUM
@@ -37,10 +41,12 @@ func _ready() -> void:
 
 func _notification(aviso: int) -> void:
 	if aviso == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if jogador() == null:
-			get_tree().quit()
-		else:
+		if jogador() != null:
 			apertar("menu")
+		elif na_abertura():
+			apertar("ui_cancel")
+		else:
+			get_tree().quit()
 
 
 # --- O que está acontecendo no jogo -----------------------------------------
@@ -58,6 +64,11 @@ func andando() -> bool:
 	return jogador() != null and jogador().ativo and not get_tree().paused
 
 
+# A abertura é a única cena com um texto "Pular" e sem jogador.
+func na_abertura() -> bool:
+	return jogador() == null and da_cena("%Pular") != null
+
+
 func aparece(caminho: String) -> bool:
 	var no := da_cena(caminho)
 	return no != null and no.visible
@@ -66,16 +77,18 @@ func aparece(caminho: String) -> bool:
 # Só mostra o botão que serve para alguma coisa agora.
 func botoes_visiveis() -> Array:
 	if get_tree().paused:
-		return ["M"] if aparece("Interface/Menu") else []
+		return ["menu"] if aparece("Interface/Menu") else []
+	if na_abertura():
+		return ["pular"]
 	if not andando():
-		return ["E"] if aparece("Encenacao/Interface") else []  # pular a cena
-	var lista := ["M"]
+		return ["usar"] if aparece("Encenacao/Interface") else []  # pular a cena
+	var lista := ["menu"]
 	if jogador().cavalo == null:  # montado não dá para bater
-		lista.append("F")
+		lista.append("bater")
 	if aparece("%Dica"):
-		lista.append("E")
+		lista.append("usar")
 	if not Partida.tem_paciente():
-		lista.append("N")
+		lista.append("dormir")
 	return lista
 
 
@@ -104,10 +117,10 @@ func _input(evento: InputEvent) -> void:
 
 
 func encostar(dedo: int, lugar: Vector2) -> void:
-	for letra: String in botoes_visiveis():
+	for botao: String in botoes_visiveis():
 		# Um dedo é menos preciso que um mouse: aceita 20% além da borda.
-		if lugar.distance_to(lugar_do_botao(letra)) <= BOTOES[letra].raio * 1.2:
-			apertar(BOTOES[letra].acao)
+		if lugar.distance_to(lugar_do_botao(botao)) <= BOTOES[botao].raio * 1.2:
+			apertar(BOTOES[botao].acao)
 			return
 	if not andando():
 		return
@@ -169,12 +182,19 @@ func apertar(acao: String) -> void:
 func ligar(sim: bool) -> void:
 	if ligado and not sim:
 		soltar_tudo()
+	if sim != ligado:
+		if sim:
+			TranslationServer.add_translation(traducao)
+		else:
+			TranslationServer.remove_translation(traducao)
+		# Os textos que já estão na tela só mudam se forem avisados.
+		get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
 	ligado = sim
 	visible = sim
 	arrumar_a_tela()
 	if sim:
-		for botao in get_tree().root.find_children("*", "Button", true, false):
-			engrossar(botao)
+		for no in get_tree().root.find_children("*", "Button", true, false):
+			engrossar(no)
 
 
 func soltar_tudo() -> void:
@@ -224,13 +244,13 @@ func no_canto(canto: Vector2) -> Vector2:
 		canto.y if canto.y >= 0 else size.y + canto.y)
 
 
-func lugar_do_botao(letra: String) -> Vector2:
-	return no_canto(BOTOES[letra].canto)
+func lugar_do_botao(botao: String) -> Vector2:
+	return no_canto(BOTOES[botao].canto)
 
 
 func _draw() -> void:
-	for letra: String in botoes_visiveis():
-		desenhar_botao(letra)
+	for botao: String in botoes_visiveis():
+		desenhar_botao(botao)
 	if andando():
 		var meio := centro if dedo_de_andar != NENHUM else Vector2(170, size.y - 170)
 		var forca := 0.9 if dedo_de_andar != NENHUM else 0.45
@@ -239,17 +259,48 @@ func _draw() -> void:
 		draw_circle(meio + alavanca * RAIO, 34, Color(TINTA, forca * 0.7))
 
 
-func desenhar_botao(letra: String) -> void:
-	var meio := lugar_do_botao(letra)
-	var raio: float = BOTOES[letra].raio
-	var nome: String = BOTOES[letra].nome if andando() else ("fechar" if letra == "M" else "pular")
+func desenhar_botao(botao: String) -> void:
+	var meio := lugar_do_botao(botao)
+	var raio: float = BOTOES[botao].raio
 	draw_circle(meio, raio, FUNDO)
 	draw_arc(meio, raio, 0, TAU, 48, TINTA, 2.0, true)
-	escrever(letra, meio + Vector2(0, raio * 0.12), int(raio * 0.75))
-	escrever(nome, meio + Vector2(0, raio * 0.62), int(raio * 0.36))
+	if botao == "menu":
+		desenhar_menu(meio, raio * 0.4)
+	else:
+		escrever(palavra(botao), meio, raio)
 
 
-# Escreve centralizado: uma faixa de 200 pontos com o meio no botão.
-func escrever(texto: String, base: Vector2, tamanho: int) -> void:
-	draw_string(get_theme_default_font(), base - Vector2(100, 0), texto,
-		HORIZONTAL_ALIGNMENT_CENTER, 200, tamanho, TINTA)
+# Três riscos abrem o menu; um X fecha.
+func desenhar_menu(meio: Vector2, braco: float) -> void:
+	if get_tree().paused:
+		draw_line(meio - Vector2(braco, braco), meio + Vector2(braco, braco), TINTA, 4.0, true)
+		draw_line(meio + Vector2(-braco, braco), meio + Vector2(braco, -braco), TINTA, 4.0, true)
+		return
+	for altura: float in [-0.75, 0.0, 0.75]:
+		var lugar := meio + Vector2(0, altura * braco)
+		draw_line(lugar - Vector2(braco, 0), lugar + Vector2(braco, 0), TINTA, 4.0, true)
+
+
+# O botão diz o que vai acontecer: perto do cavalo, "Montar"; com uma pedra na mão, "Lançar".
+func palavra(botao: String) -> String:
+	if botao == "usar" and andando():
+		return primeira_palavra(da_cena("%Dica").text)
+	if botao == "bater" and da_cena(".").get("na_mao") != null:
+		return "Lançar"
+	return {"usar": "Pular", "bater": "Bater", "dormir": "Dormir", "pular": "Pular"}[botao]
+
+
+# As dicas são escritas para o teclado: "E   Montar no cavalo".
+static func primeira_palavra(dica: String) -> String:
+	return dica.trim_prefix("E ").strip_edges().get_slice(" ", 0)
+
+
+# Escreve no meio do botão. Palavra comprida ganha letra menor, para não vazar do círculo.
+func escrever(texto: String, meio: Vector2, raio: float) -> void:
+	var fonte := get_theme_default_font()
+	var tamanho := int(raio * 0.42)
+	var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
+	if largura > raio * 1.7:
+		tamanho = int(tamanho * raio * 1.7 / largura)
+	draw_string(fonte, meio + Vector2(-raio, tamanho * 0.35), texto,
+		HORIZONTAL_ALIGNMENT_CENTER, raio * 2, tamanho, TINTA)
