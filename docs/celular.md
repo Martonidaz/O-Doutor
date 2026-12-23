@@ -146,11 +146,29 @@ Ele também anota, a cada dois segundos, a cena, os quadros por segundo e a mem�
 
 1. **Project > Setup Android Build:** baixa o Java e as ferramentas do Android. Só uma vez.
 2. **Editor > Manage Export Templates:** instala os modelos de exportação do Godot 4.8. Só uma vez por versão.
-3. **Project > Export > Android > Export Project:** salve como `JogoDoMedico.apk`, fora do repositório.
+3. **Project > Export > Android > Export Project:** salve como `ODoutorDaVila-versao.apk`, fora do repositório.
+   Troque `versao` pelo valor de `version/name` em `export_presets.cfg`: `ODoutorDaVila-0.13.apk`, por exemplo.
    Deixe **Export With Debug** ligado enquanto for teste.
 
 O Android só atualiza um app se a versão nova tiver a **mesma assinatura** da antiga. Se aparecer
 "App não instalado", desinstale o jogo e instale de novo. Isso apaga as decisões gravadas no celular.
+
+## O ícone
+
+O ícone é a maleta do doutor na frente do sol, no mesmo estilo de xilogravura da capa. Ele não foi desenhado à mão:
+`ferramentas/gerar_capa.py` cria os arquivos, na função `icone()`.
+
+O Android não usa uma imagem só. Cada celular corta o ícone de um jeito (círculo, gota, quadrado), então ele pede camadas:
+
+| Arquivo em `icone/` | Para que serve |
+|---|---|
+| `fundo.svg` | a cor de trás, que vai até a borda e pode ser cortada |
+| `frente.svg` | a maleta e o sol, dentro do círculo do meio, que nenhum celular corta |
+| `uma_cor.svg` | só a silhueta, para os ícones que mudam de cor com o papel de parede (Android 13 ou mais novo) |
+| `inteiro.svg` | tudo junto, para celulares antigos |
+
+`export_presets.cfg` diz ao Godot onde está cada um, nas linhas que começam com `launcher_icons/`. O arquivo `.gdignore`
+deixa a pasta fora do jogo, porque só quem monta o .apk precisa dela. No computador, a janela usa `icon.svg`.
 
 ## Testar
 
