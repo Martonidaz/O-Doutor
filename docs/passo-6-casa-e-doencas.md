@@ -157,6 +157,6 @@ A tabela silver ainda não usa esses campos.
 
 ## Para experimentar
 
-1. No papel: faça a tabela para "tem tosse". Deve dar cerca de 60% de resfriado e 31% de pneumonia.
+1. No papel: faça a tabela para "tem tosse". Deve dar 58% de resfriado e 30% de pneumonia.
 2. Escreva uma quarta conversa para Seu Juca em `conversas.json`. O jogo a encontra sozinho.
 3. Em `partida.gd`, mude o preço do alambique para 20. Em quantos preparos ele se paga?
