@@ -1,6 +1,7 @@
 extends Node3D
 # Pinta o céu, move o sol e faz chover. As contas estão em regras/tempo.gd.
 
+const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
 
 var hora := 7.5
@@ -25,11 +26,12 @@ func comecar(vila: Node3D) -> void:
 	gota.size = Vector3(0.012, 0.55, 0.012)
 	gota.material = tinta(Color(0.8, 0.87, 0.95, 0.35))
 	particulas(chuva, gota, 900, 0.7, Vector3.DOWN, 20.0)
-	var grao := QuadMesh.new()
-	grao.size = Vector2.ONE * 0.045
-	grao.material = tinta(Color(0.95, 0.78, 0.52, 0.5))
-	grao.material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	particulas(poeira, grao, 130, 6.0, Vector3(1, 0.05, 0.3), 1.6)
+	var areia := tinta(Color(0.95, 0.78, 0.52, 0.8))
+	areia.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	areia.vertex_color_use_as_albedo = true
+	areia.cull_mode = BaseMaterial3D.CULL_DISABLED
+	poeira.material_override = areia
+	particulas(poeira, Fogueira.disco(0.05), 130, 6.0, Vector3(1, 0.05, 0.3), 1.6)
 
 
 func tinta(cor: Color) -> StandardMaterial3D:

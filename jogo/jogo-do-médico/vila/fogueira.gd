@@ -1,8 +1,6 @@
 extends Node3D
 # Uma fogueira feita de lenha, partículas e uma luz que treme.
 
-static var pintada: ImageTexture
-
 var luz := OmniLight3D.new()
 var tempo := randf() * 10.0
 
@@ -30,16 +28,15 @@ func chama(quantas: int, vida: float, sobe: float, tamanho: float, de: Color, at
 	var fogo := CPUParticles3D.new()
 	fogo.amount = quantas
 	fogo.lifetime = vida
-	fogo.mesh = QuadMesh.new()
-	fogo.mesh.size = Vector2.ONE * tamanho
+	fogo.mesh = disco(tamanho)
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.vertex_color_use_as_albedo = true
-	material.albedo_texture = bola()
-	fogo.mesh.material = material
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fogo.material_override = material
 	fogo.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	fogo.emission_sphere_radius = 0.2
 	fogo.direction = Vector3.UP
@@ -57,16 +54,18 @@ func chama(quantas: int, vida: float, sobe: float, tamanho: float, de: Color, at
 	add_child(fogo)
 
 
-# Um círculo branco que some na borda, pintado ponto a ponto.
-static func bola() -> ImageTexture:
-	if pintada == null:
-		var imagem := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-		for x in 64:
-			for y in 64:
-				var longe := Vector2(x - 31.5, y - 31.5).length() / 30.0
-				imagem.set_pixel(x, y, Color(1, 1, 1, pow(clampf(1.0 - longe, 0.0, 1.0), 1.5)))
-		pintada = ImageTexture.create_from_image(imagem)
-	return pintada
+# Um disco que some na borda, sem imagem: a cor de cada ponto já traz a transparência.
+static func disco(largura: float) -> ArrayMesh:
+	var malha := SurfaceTool.new()
+	malha.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 14:
+		for k: int in [i + 1, i]:
+			var angulo := TAU * k / 14
+			malha.set_color(Color(1, 1, 1, 0))
+			malha.add_vertex(Vector3(cos(angulo), sin(angulo), 0) * largura / 2)
+		malha.set_color(Color.WHITE)
+		malha.add_vertex(Vector3.ZERO)
+	return malha.commit()
 
 
 # Duas ondas de ritmos diferentes somadas parecem acaso.
