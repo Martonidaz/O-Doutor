@@ -93,14 +93,17 @@ def falas_do_jogo():
         elif isinstance(no, dict):
             if "fala" in no:
                 ficha = elenco.get(no["quem"], no if "nome" in no else {"nome": "Bento"})
-                por(ficha["nome"], no["fala"], em_cena, ficha.get("escala", 1.0))
+                for frase in anotadas if no.get("caderno") is True else [""]:
+                    por(ficha["nome"], no["fala"].replace("{caderno}", frase), em_cena, ficha.get("escala", 1.0))
             for item in no.values():
                 passos(item, elenco)
 
     def narrar(texto):
         por("Narrador", texto, em_cena)
 
-    for cena in historia["cenas"]:
+    # A frase do caderno, no epílogo, tem um arquivo para cada resposta das conversas de fim de tarde.
+    anotadas = [escolha["caderno"] for tarde in historia["tardes"] for escolha in tarde["escolhas"]]
+    for cena in historia["cenas"] + historia["tardes"]:
         # A mesma pessoa pode ter duas fichas, para dois caminhos da história.
         passos(cena, {ficha["id"]: ficha for ficha in reversed(cena["elenco"])})
         for escolha in cena["escolhas"]:

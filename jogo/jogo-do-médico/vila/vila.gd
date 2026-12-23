@@ -182,6 +182,8 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(sertao.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
+	if cena.convite:
+		lista.append({"no": cena.convite, "dica": cena.conversa.dica, "acao": cena.conversar, "cede": -1.0})
 	if forro.ligado and not "danca" in Partida.feito_hoje:
 		lista.append({"no": forro.salao, "dica": textos.dancar, "acao": dancar, "alcance": 3.6, "cede": -6.0})  # dentro da roda se dança; fora dela se conversa
 	for par: Node3D in forro.convidados:
@@ -360,6 +362,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	# Na seca a asa-branca vai embora. O povo sabe que choveu longe quando ela volta.
 	for ave: Node3D in get_tree().get_nodes_in_group("asa_branca"):
 		ave.visible = tempo_de_hoje() != "seca"
+	cena.convidar()
 	# De três em três dias, a noite é de forró na praça.
 	if not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))

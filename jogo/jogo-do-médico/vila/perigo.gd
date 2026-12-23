@@ -9,6 +9,8 @@ const Trilha = preload("res://regras/trilha.gd")
 const PASSANTES := {0: 9, 1: 5, 2: 5}
 const ROUPAS: Array[String] = ["6b7f94", "8a5a44", "5d7664", "a5713f", "7d6a4a", "5c4a61", "93805f", "4f6a78"]
 const PELES: Array[String] = ["a9744f", "8f5d3d", "6b452e", "c08d66", "7a4c33"]
+# Quanto da vila sobrou depois da bexiga.
+const SOBROU := {"peste_ferida": 0.67, "peste_morta": 0.34}
 const FARDA := {"cor_roupa": Color("2f4468"), "cor_calca": Color("2a3148"), "cor_chapeu": Color("1f2a44")}
 const COURO := {"cor_roupa": Color("5a3a22"), "cor_calca": Color("3a2a1e"), "cor_chapeu": Color("4a2f1c"), "cor_pele": Color("8f5d3d")}
 const BRANCO := {"cor_roupa": Color("e9e4d6"), "cor_calca": Color("d9d3c3"), "usa_chapeu": false}
@@ -33,7 +35,7 @@ func comecar(dona: Node3D) -> void:
 	for i in Cidades.LISTA.size():
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
-		for n in PASSANTES[i]:
+		for n in passantes(i):
 			var alguem := chamar("passante", pontos[n], i)
 			var saia := randf() < 0.45
 			var cor := Color(ROUPAS.pick_random())
@@ -263,3 +265,11 @@ func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) 
 		policiar()
 	var opcoes: Array[Dictionary] = [{"texto": textos.seguir, "acao": fechar}]
 	vila.painel.mostrar(nome, resultado.fim.format({"nome": nome}), opcoes)
+
+
+# A praça de Olho d'Água mostra quem falta.
+func passantes(qual: int) -> int:
+	for marca: String in SOBROU:
+		if qual == 0 and marca in Partida.marcas:
+			return roundi(PASSANTES[0] * SOBROU[marca])
+	return PASSANTES[qual]

@@ -72,6 +72,9 @@ func por(tipo: String, lugar: Vector3, ficha: Dictionary) -> bool:
 			mula.rotation.y = PI / 2
 		"capela":
 			capela(lugar)
+		"caixote":  # aberto, com a palha aparecendo
+			bloco(Vector3(0.5, 0.26, 0.34), lugar + Vector3(0, 0.13, 0), escura)
+			bloco(Vector3(0.44, 0.04, 0.28), lugar + Vector3(0, 0.27, 0), Materiais.pano(Color("d9b85f")))
 		"potes":
 			for i in 5:
 				var barro := SphereMesh.new()

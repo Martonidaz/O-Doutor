@@ -89,9 +89,9 @@ func em_casa(id: String) -> bool:
 	return not hora in ficha.get("sai", [])
 
 
-# Numa cena da história, tocando agora ou à espera na rua.
+# Numa cena da história, tocando agora ou à espera na rua, ou chamando para uma conversa.
 func em_cena(id: String) -> bool:
-	return (vila.cena.tocando or vila.cena.espera_na_rua()) and vila.cena.atores.has(id)
+	return vila.cena.quem_chama == id or (vila.cena.tocando or vila.cena.espera_na_rua()) and vila.cena.atores.has(id)
 
 
 func posicao_na_fila(id: String) -> int:
