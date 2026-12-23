@@ -95,6 +95,9 @@ func _ready() -> void:
 	ceu.comecar(self)
 	cena.comecar(self)  # antes do céu: a história pode mudar o ano
 	andar_o_dia(true)
+	pacientes.visible = Partida.tem_paciente()
+	if not Partida.tem_paciente():
+		objetivo.text = textos.depois
 	if cena.espera_na_rua():
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
@@ -245,6 +248,8 @@ func agir(gesto: Callable) -> void:
 
 func pegar(solto: RigidBody3D) -> void:
 	await agir(gestos.pegar.bind(solto))
+	if not is_instance_valid(solto):
+		return  # quebrou antes de chegar à mão
 	na_mao = solto
 	noticias.text = textos.na_mao
 
@@ -457,8 +462,7 @@ func mudar_de_cidade(nova: int, anunciar := true) -> void:
 	Partida.cidade = nova
 	var centro: Vector3 = Cidades.LISTA[nova].centro
 	for no: Node3D in lugares_do_atendimento:
-		if is_instance_valid(no):
-			no.position = lugares_do_atendimento[no] + centro
+		no.position = lugares_do_atendimento[no] + centro
 	$Encenacao.position = centro
 	if Partida.tem_paciente():
 		receber_paciente()
@@ -496,14 +500,19 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 # Fechar a janela pelo X também guarda a partida.
 func _notification(aviso: int) -> void:
-	if aviso == NOTIFICATION_WM_CLOSE_REQUEST:
+	# No celular ninguém fecha a janela: o jogo vai para o fundo, e o Android pode encerrá-lo ali.
+	if aviso in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]:
 		Partida.guardar()
 
 
 func dormir() -> void:
+	if tiroteio.ligado or perigo.encerrado:
+		return
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao
 		return
+	if jogador.cavalo:
+		jogador.apear()
 	while cena.espera_a_noite():  # uma cena pode emendar na outra
 		await cena.tocar()
 		if perigo.encerrado:
@@ -657,7 +666,7 @@ func preparar(receita: String) -> void:
 	gestos.filmar(Transform3D(Basis.IDENTITY, na_mesa + Vector3(1.5, 0.75, 1.9)).looking_at(na_mesa + Vector3(-0.1, 0.25, 0.4)), 0.0)
 	var garrafa: Node3D = $Encenacao/Tonico.duplicate()
 	var folha := MeshInstance3D.new()
-	folha.mesh = $Ervas/Erva1.mesh
+	folha.mesh = Plantas.especie("erva", 0).corpo  # e não $Ervas/Erva1, que sai de lá quando é colhida
 	folha.material_override = $Mapa.caatinga.casca
 	folha.scale = Vector3.ONE * 0.3
 	gestos.add_child(garrafa)
@@ -737,7 +746,7 @@ func fechar_consulta(tela: Control) -> void:
 	if Partida.tem_paciente():
 		receber_paciente()  # com a tela preta, o próximo toma o lugar no alpendre
 	else:
-		pacientes.queue_free()
+		pacientes.hide()
 		objetivo.text = textos.depois
 	andar_o_dia()
 	conversando = false

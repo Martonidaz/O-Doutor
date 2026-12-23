@@ -205,6 +205,8 @@ func tocar() -> void:
 	var de_onde := jogador.global_position
 	vila.abrir_painel()
 	await vila.escurecer(1.0)
+	vila.forro.parar()  # o forró de hoje pode estar no mesmo lugar, ou em outra cidade
+	vila.legenda.text = ""
 	if cena.quando == "noite":
 		Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
 		montar()
@@ -281,11 +283,14 @@ func tocar() -> void:
 	palco.queue_free()
 	palco = Node3D.new()
 	add_child(palco)
+	var era_de_dia: bool = cena.quando == "rua"
 	cena = Historia.emenda(historia.cenas, Partida.marcas, cena.id)
 	tocando = false
 	esconder_a_rua(false)
 	jogador.global_position = de_onde
 	jogador.collision_mask = 5
+	if era_de_dia:
+		vila.andar_o_dia(true)  # o relógio volta para a hora do expediente
 	vila.fechar_painel()
 	terminou.emit()
 
@@ -310,8 +315,7 @@ func esconder_a_rua(escondida: bool) -> void:
 		no.process_mode = PROCESS_MODE_DISABLED if escondida else PROCESS_MODE_INHERIT
 	for alguem: Node3D in vila.cultura.pessoas:
 		alguem.visible = not escondida
-	if is_instance_valid(vila.pacientes):
-		vila.pacientes.visible = not escondida
+	vila.pacientes.visible = not escondida and Partida.tem_paciente()
 	if not escondida:
 		for morador in vila.get_node("Moradores").get_children():
 			morador.visible = morador.name != "Inacia" or Partida.dia > 1

@@ -183,12 +183,15 @@ func pegar(objeto: RigidBody3D) -> void:
 	boneco.posando = true
 	braco(boneco, "E", "estender", 0.35)
 	await abaixar(1.0, 0.35)
-	objeto.freeze = true
-	objeto.collision_layer = 0
-	objeto.collision_mask = 0
-	objeto.reparent(boneco.get_node("%CotoveloE"))
-	create_tween().tween_property(objeto, "position", Vector3(0, -0.4, 0.06), 0.15)
-	braco(boneco, "E", "peito", 0.35)
+	if is_instance_valid(objeto):  # um pote pode quebrar antes de a mão chegar
+		objeto.freeze = true
+		objeto.collision_layer = 0
+		objeto.collision_mask = 0
+		objeto.reparent(boneco.get_node("%CotoveloE"))
+		create_tween().tween_property(objeto, "position", Vector3(0, -0.4, 0.06), 0.15)
+		braco(boneco, "E", "peito", 0.35)
+	else:
+		braco(boneco, "E", "solto", 0.35)
 	await abaixar(0.0, 0.35)
 	boneco.posando = false
 

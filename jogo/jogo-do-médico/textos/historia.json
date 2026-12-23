@@ -1164,6 +1164,7 @@
     },
     {
      "texto": "Dar o quinino e pedir silêncio",
+     "custo": 6,
      "efeitos": {
       "honra": 1,
       "dinheiro": -6

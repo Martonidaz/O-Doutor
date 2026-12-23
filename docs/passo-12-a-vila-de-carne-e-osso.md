@@ -94,6 +94,7 @@ Entre os dois sobram `7,2 − 5,6 = 1,6 m`. Antes, Bento andava `1,2 × 5,5 = 6,
 | Bichos | 1,2 | O cachorro amigo anda colado em você |
 
 `prosear(...)` faz a conversa curta, sem painel: os dois se viram, a pessoa fala uma frase, e a rua continua.
+A legenda aparece só enquanto a pessoa fala.
 As frases ficam em `textos/vila.json`, em `"prosa"`. Para mudar uma, mude o texto lá.
 
 ## Chamar para dançar
@@ -108,6 +109,21 @@ As frases ficam em `textos/vila.json`, em `"prosa"`. Para mudar uma, mude o text
 | `rotation.y + PI` | PI é meia-volta: os dois ficam de frente um para o outro. |
 
 Para o vaqueiro aceitar mais, aumente `"chance"` dele em `textos/vila.json`.
+
+## Os travamentos que a busca de bugs achou
+
+| O que acontecia | A causa | O conserto |
+|---|---|---|
+| Colher a primeira erva e usar a bancada travava o jogo para sempre | A bancada pedia o desenho emprestado da erva do chão. Colhida, ela não estava mais lá | A bancada pede o desenho ao catálogo de plantas, que nunca some |
+| Um pote que quebrava na hora de ser pego também travava | A mão tentava segurar um objeto que já não existia | `is_instance_valid(objeto)` pergunta "ainda existe?" antes de pegar |
+| Mudar de cidade depois do último paciente parava no meio | Os pacientes eram apagados (`queue_free`) | Agora são só escondidos (`hide`) |
+| Apertar N no meio do tiroteio recomeçava a cena | Dormir não olhava o que estava acontecendo | `if tiroteio.ligado: return` |
+| Dormir montado levava o cavalo para a cena | Ninguém apeava | Bento apeia antes de dormir |
+| Depois de uma cena de dia, o relógio ficava na hora da cena | O céu não era acertado de novo | `andar_o_dia(true)` acerta a hora |
+| A bolsa podia ficar negativa | A escolha de 6 moedas de Damião não tinha preço | `"custo": 6` |
+| No Android, sair do jogo não guardava a partida | Só o X da janela guardava | Ir para segundo plano também guarda |
+
+`testes/jogar_consertos.gd` repete quase todos esses defeitos, para eles não voltarem. O do pote e o de Damião não têm teste.
 
 ## Como conferir
 
