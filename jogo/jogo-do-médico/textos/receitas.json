@@ -1,0 +1,74 @@
+{
+  "bancada": {
+    "criar": "Inventar uma receita sua...",
+    "caderno": "Abrir o seu caderno de receitas     ({quantas} de {cabem})"
+  },
+  "criar": {
+    "titulo": "Uma receita sua",
+    "vazio": "Escolha uma base, água ou cachaça, e até duas coisas para pôr nela. A mistura não sabe se vai virar remédio ou mentira. Quem sabe é você.",
+    "custo": "Cada preparo gasta {custo} e rende {rende}. Você tem {tem}.",
+    "marcado": "●  {nome}",
+    "misturar": "Dar nome à receita...",
+    "voltar": "Voltar à bancada"
+  },
+  "nome": {
+    "titulo": "Que nome vai no rótulo?",
+    "texto": "Leva: {ingredientes}.\n\nO povo compra o rótulo antes de provar a garrafa.",
+    "outro": "Sugerir outro nome",
+    "guardar": "Guardar no caderno e preparar",
+    "voltar": "Mudar os ingredientes"
+  },
+  "caderno": {
+    "titulo": "Seu caderno de receitas",
+    "texto": "Cada uma pode ser dada como remédio ou vendida como milagre. A garrafa é a mesma.",
+    "vazio": "Ainda em branco. Invente uma receita na bancada, e ela fica escrita aqui.",
+    "linha": "{nome}     ({garrafas} na mala)",
+    "voltar": "Voltar à bancada"
+  },
+  "receita": {
+    "leva": "Leva: {ingredientes}.",
+    "contas": "Na mala: {garrafas}. Vendida como cura de tudo, rende {preco} moedas.",
+    "sem_uso": "Ninguém tomou ainda.",
+    "usos": "Tomaram: {usos}. Melhoraram: {melhoras}. Resfriado também melhora sozinho, e o caderno não sabe a diferença.",
+    "preparar": "Preparar mais {rende}     ({custo})",
+    "riscar": "Riscar do caderno e jogar fora o que sobrou",
+    "certeza": "Riscar mesmo: essa página não volta",
+    "voltar": "Voltar ao caderno"
+  },
+  "efeitos": {
+    "duvida": "Você ainda não sabe o que ela faz. Estude alquimia, ou espere que um doente mostre.",
+    "quinino": "Você sabe: ajuda na maleita.",
+    "soro": "Você sabe: ajuda na disenteria.",
+    "xarope": "Você sabe: ajuda na pneumonia.",
+    "limao": "Você sabe: ajuda no escorbuto.",
+    "repouso": "Você sabe: mata a sede e mais nada. Para um resfriado, basta.",
+    "nada": "Você sabe: não cura nada. Esquenta, adoça e dá coragem de pagar.",
+    "veneno": "Você sabe: faz mal. Quem tomar isto vai piorar, e a culpa vai ter o seu nome."
+  },
+  "ingredientes": {
+    "agua": {"nome": "Água fervida", "dica": "Água: quem tem sede não discute."},
+    "cachaca": {"nome": "Cachaça", "dica": "Cachaça: esquenta, alegra e resseca."},
+    "sal": {"nome": "Sal", "dica": "Sal: devolve ao corpo o que o suor levou."},
+    "rapadura": {"nome": "Rapadura", "dica": "Rapadura: adoça qualquer notícia."},
+    "mel": {"nome": "Mel de jandaíra", "dica": "Mel: alisa a garganta."},
+    "limao": {"nome": "Limão", "dica": "Limão: falta em toda mesa onde a gengiva sangra."},
+    "quina": {"nome": "Casca de quina", "dica": "Quina: amarga como o quinino, porque é a mãe dele."},
+    "erva": {"nome": "Erva da vila", "dica": "Erva: cheira a remédio e abre o peito."},
+    "aroeira": {"nome": "Casca de aroeira", "duvida": "Casca da árvore cortada", "dica": "Aroeira: tem fama antiga. Para as doenças do seu livro, só a fama."},
+    "cumaru": {"nome": "Casca de cumaru", "duvida": "Casca que cheira a doce", "dica": "Cumaru: o povo usa para o peito cheio."},
+    "mamona": {"nome": "Mamona", "duvida": "Sementes pintadas", "dica": "Mamona: a mesma que acende a lamparina. Dentro de gente, é veneno."},
+    "trombeta": {"nome": "Trombeta", "duvida": "Flor branca do cemitério", "dica": "Trombeta: quem toma fala com quem não está. É veneno."}
+  },
+  "dica_da_duvida": "Você não sabe o que é isto. Quem estuda plantas saberia.",
+  "sugestoes": [
+    "Elixir das Sete Virtudes",
+    "Garrafada Levanta-Defunto",
+    "Xarope do Doutor Bento",
+    "Bálsamo do Olho d'Água",
+    "Água da Boa Esperança",
+    "Tônico do Meu Avô",
+    "Remédio Sem Promessa",
+    "Licor da Serra Dourada",
+    "Milagre de Bolso"
+  ]
+}

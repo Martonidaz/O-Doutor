@@ -350,6 +350,11 @@
     "admitir": "Admitir: \"Eu não sei o que é\"",
     "tonico": "Vender o tônico por %d: \"Isto cura qualquer mal\"",
     "sem_tonico": "Vender o tônico     (acabaram as garrafas)",
+    "tonico_qual": "Vender uma garrafa: \"Isto cura qualquer mal\"",
+    "tonico_de_sempre": "O tônico de sempre     (por {preco})",
+    "vender_receita": "{nome}     (por {preco}, {garrafas} na mala)",
+    "receitas": "Usar uma receita do seu caderno...",
+    "dar_receita": "{nome}     ({garrafas} na mala)",
     "pensar": "Voltar e pensar mais"
   },
   "agora": {
@@ -363,6 +368,10 @@
     "admitir_doente": "{nome} chegou a tempo ao boticário da cidade: era {doenca}. {Parente} mandou agradecer a franqueza.",
     "admitir_outra": "{nome} melhorou em casa, com descanso: era {doenca}.",
     "tonico_doente": "{nome} piorou e não sai da rede: era {doenca}, e o tônico não fez nada.",
+    "tratar_veneno": "{nome} passou a noite variando, sem conhecer ninguém, e só a reza de {parente} ficou ao lado da rede. Vive, mas a vila sabe de que garrafa saiu aquilo.",
+    "tonico_veneno": "{nome} pagou pela garrafa e quase pagou com a vida. {Parente} guardou o que sobrou no fundo, para mostrar ao delegado.",
+    "tonico_serviu": "{nome} melhorou: era {doenca}, e a sua garrafa levava remédio de verdade. Você mentiu e acertou. Ninguém na vila sabe da primeira parte.",
+    "descoberto_receita": "Alguém provou a garrafa de \"{receita}\" e espalhou que ela não cura qualquer mal coisa nenhuma. A vila inteira comenta.",
     "tonico_outra": "{nome} melhorou, como melhoraria sem você. {Parente} jura que foi o tônico.",
     "descoberto": "Alguém provou a garrafa e espalhou que é só cachaça com açúcar. A vila inteira comenta.",
     "milagre": "{nome} está de pé, e cantando. Pelos livros, não era para estar. Ninguém sabe explicar, nem você."
@@ -399,6 +408,7 @@
       "nao": "Pelo estetoscópio, o ar entra e sai limpo."
     }
   },
+  "fala_da_receita": "Esta é receita minha: {receita}. Eu mesmo preparei.",
   "remedios": {
     "quinino": {
       "nome": "Quinino, para maleita",

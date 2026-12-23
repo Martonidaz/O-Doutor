@@ -292,7 +292,7 @@ func testar_casa() -> void:
 	await esperar(func() -> bool: return partida.mala.garrafas == 1 and vila.painel.visible)
 	conferir("a garrafa aparece na prateleira", vila.casa.get_node("Vidro0").visible and not vila.casa.get_node("Vidro1").visible)
 	conferir("preparar gasta 2 moedas e enche uma garrafa", partida.dinheiro == 18 and partida.mala.garrafas == 1)
-	botoes()[3].pressed.emit()
+	botoes()[-1].pressed.emit()
 	await usar(vila.casa.get_node("Saida"), Vector3.ZERO)
 	conferir("E sai para a rua", await esperar(func() -> bool: return jogador.global_position.x < 10 and not vila.conversando))
 
