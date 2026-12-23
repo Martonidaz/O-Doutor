@@ -137,6 +137,13 @@ def falas_do_jogo():
                 for voz in FICHAS["vozes"]:
                     if voz.startswith("passante"):
                         por(voz, dita, em_cena)
+    convites = vila["chamar_para_dancar"].items()
+    conversas = [*vila["prosa"].items(), *((quem, convite[resposta]) for quem, convite in convites
+                                           for resposta in ("aceita", "recusa", "bebado"))]
+    for quem, frases in conversas:
+        for frase in frases:
+            for dita in {frase, de_noite(frase)}:
+                por(vila["nomes"].get(quem, quem), dita, em_cena)
     for papel, grito in vila["gritos"].items():
         por(papel, grito, em_cena)
     for texto in vila["de_dentro"].values():

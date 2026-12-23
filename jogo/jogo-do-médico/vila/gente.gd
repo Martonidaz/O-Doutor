@@ -72,13 +72,18 @@ func vestir(aparencia: Dictionary) -> void:
 		boneco.set(campo, aparencia[campo])
 
 
-func dizer(texto: String, segundos := 2.5) -> void:
-	texto = Tempo.saudar(texto, medico.get_parent().ceu.hora if medico else 12.0)
+# Sorteada na primeira fala, e a mesma dali em diante.
+func minha_voz() -> String:
 	if voz == "":
 		voz = papel if papel != "passante" else "passante %s %d" % ["mulher" if boneco.usa_saia else "homem", randi_range(1, 3)]
+	return voz
+
+
+func dizer(texto: String, segundos := 2.5) -> void:
+	texto = Tempo.saudar(texto, medico.get_parent().ceu.hora if medico else 12.0)
 	fala.text = texto
 	fala.show()
-	await get_tree().create_timer(maxf(segundos, Som.falar_na_rua(self, voz, texto))).timeout
+	await get_tree().create_timer(maxf(segundos, Som.falar_na_rua(self, minha_voz(), texto))).timeout
 	if fala.text == texto:
 		fala.hide()
 

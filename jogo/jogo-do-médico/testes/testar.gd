@@ -238,6 +238,13 @@ func testar_falas() -> void:
 		for frase: String in frases:
 			for i in [1, 2, 3]:
 				na_rua += [["passante homem %d" % i, frase], ["passante mulher %d" % i, Tempo.saudar(frase, 22.0)]]
+	var conversas: Dictionary = vila.prosa.duplicate()
+	for quem: String in vila.chamar_para_dancar:
+		var convite: Dictionary = vila.chamar_para_dancar[quem]
+		conversas[quem] = convite.aceita + convite.recusa + convite.bebado
+	for quem: String in conversas:
+		for frase: String in conversas[quem]:
+			na_rua.append([vila.nomes.get(quem, quem), frase])
 	for frase: String in vila.de_dentro.values():
 		na_rua.append(["de dentro", frase])
 	conferir("todo mundo na rua tem voz, de dia e de noite", na_rua.filter(func(dita: Array) -> bool:

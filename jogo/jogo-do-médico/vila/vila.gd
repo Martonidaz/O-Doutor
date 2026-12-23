@@ -153,7 +153,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": alguem, "dica": textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
 		elif alguem.estado == "passear":
 			lista.append({"no": alguem, "dica": textos.puxar_conversa, "alcance": 2.0, "cede": 0.8,
-				"acao": prosear.bind(alguem, "quem passa", alguem.frases)})
+				"acao": prosear.bind(alguem, alguem.minha_voz(), alguem.frases)})
 	for alguem: Node3D in get_tree().get_nodes_in_group("prosa"):
 		if alguem.is_visible_in_tree():
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
