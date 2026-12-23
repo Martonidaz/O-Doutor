@@ -55,7 +55,7 @@ As horas continuam andando conforme você atende os doentes, como antes.
 | `if novos == valores: return` | Se nada mudou, não desenha de novo. Isso poupa o celular. |
 | `mudou[nome] = {"falta": BALANCO, "quanto": ...}` | Anota a diferença e quanto tempo o folheto ainda balança. |
 | `var t := (x - comeco()) / largura_total() * 2 - 1` | Transforma a posição num número de −1 (ponta esquerda) a 1 (ponta direita). |
-| `const ESCALA := 0.7` | Desenha tudo com 70% do tamanho. Como vale para a largura e a altura, a área cai para `0,7 × 0,7 = 0,49`, ou 49%. |
+| `var escala = Preferencias.valores.varal` | O tamanho escolhido nas opções: 1,0, 0,8 ou 0,7. Vale para a largura e a altura, então com 0,7 a área cai para `0,7 × 0,7 = 0,49`, ou 49%. |
 | `TOPO - 6 * t * t` | A curva do barbante. |
 | `sin((1.0 - falta) * 22.0) * 0.16 * falta` | O balanço. |
 | `maxf(ESQUERDA, minf(...))` | Põe o varal no meio, sem encostar no medidor nem no botão de menu do celular. |
@@ -91,5 +91,5 @@ A letra é a Alfa Slab One, de licença livre (`varal/alfa_slab_one_licenca.txt`
 
 1. No papel: com 45 pontos de medicina, quanto do fio está cheio? Os níveis começam em 0, 10, 30, 60 e 100 pontos.
 2. Em `PAPEIS`, no `varal.gd`, troque a cor de um folheto.
-3. Mude `ESCALA` para `0.6` e depois para `1.0`, e compare a área: `0,6 × 0,6 = 0,36`.
+3. Em Opções, Textos, troque o tamanho do varal de Grande para Médio e compare a área: `0,8 × 0,8 = 0,64`.
 4. Mude `0.16` para `0.5` no balanço e ganhe moedas.

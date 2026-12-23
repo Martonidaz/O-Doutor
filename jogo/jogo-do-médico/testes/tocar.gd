@@ -105,8 +105,8 @@ func jogar() -> void:
 	conferir("o mapa sai de baixo do direcional", vila.get_node("%Minimapa").position.y < 200)
 	var varal: Control = vila.get_node("%Varal")
 	conferir("o varal não encosta no menu nem no direcional", varal.comeco() + varal.largura_total() <= toque.lugar_do_botao("menu").x - toque.BOTOES.menu.raio
-		and varal.lugares().doses.y + varal.FOLHETO.y * varal.ESCALA < toque.lugar_do_botao("usar").y - toque.BOTOES.usar.raio)
-	conferir("nem o mapa encosta no varal", vila.get_node("%Minimapa").position.y > varal.TOPO + varal.FOLHETO.y * varal.ESCALA)
+		and varal.lugares().doses.y + varal.FOLHETO.y * varal.escala < toque.lugar_do_botao("usar").y - toque.BOTOES.usar.raio)
+	conferir("nem o mapa encosta no varal", vila.get_node("%Minimapa").position.y > varal.TOPO + varal.FOLHETO.y * varal.escala)
 	conferir("e esconde a legenda do teclado", vila.controles.modulate.a == 0.0)
 	await arrastar(0, apoio, apoio + frente * 0.1)
 	await quadros(30)

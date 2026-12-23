@@ -80,6 +80,7 @@ func jogar() -> void:
 	DirAccess.remove_absolute(partida.arquivo)
 	await testar_inicio()
 	await abrir_vila()
+	await testar_avisos()
 	await testar_arredores()
 	await testar_fisica()
 	await testar_cavalo()
@@ -103,6 +104,19 @@ func testar_inicio() -> void:
 	var inicio := current_scene
 	conferir("sem partida guardada, não há Continuar", not inicio.get_node("%Continuar").visible)
 	conferir("há um botão para sair do jogo", inicio.get_node("%Sair").visible)
+	await testar_opcoes(inicio)
+	# Com uma partida guardada, o primeiro toque só pergunta.
+	partida.comecar()
+	partida.guardar()
+	inicio.novo_jogo()
+	conferir("Novo jogo pergunta antes de apagar", inicio.get_node("%Novo").aviso != "" and current_scene == inicio)
+	inicio.get_node("%Novo").focus_exited.emit()
+	conferir("sair do folheto desfaz a pergunta", inicio.get_node("%Novo").aviso == "")
+	FileAccess.open(partida.arquivo, FileAccess.WRITE).store_string("isto não é uma partida")
+	inicio.continuar()
+	conferir("uma partida estragada avisa em vez de não fazer nada", current_scene == inicio
+		and inicio.get_node("%Continuar").aviso != "" and inicio.get_node("%Continuar").disabled)
+	DirAccess.remove_absolute(partida.arquivo)
 	inicio.get_node("%Novo").pressed.emit()
 	await scene_changed
 	conferir("Novo jogo começa pela abertura", current_scene.name == "Abertura")
@@ -133,6 +147,60 @@ func testar_inicio() -> void:
 	partida.comecar()
 	conferir("carregar devolve a partida guardada", partida.carregar() and partida.dinheiro == 77 and partida.nivel("medicina") == 2)
 	partida.comecar()
+
+
+func testar_opcoes(inicio: Node) -> void:
+	var preferencias := root.get_node("Preferencias")
+	var antes: Dictionary = preferencias.valores.duplicate()
+	inicio.get_node("%AbrirOpcoes").pressed.emit()
+	conferir("as opções abrem no lugar do varal", inicio.opcoes.visible and not inicio.get_node("%Coluna").visible)
+	for pagina: String in inicio.opcoes.PAGINAS:
+		inicio.opcoes.mostrar(pagina)
+		await quadros(2)
+		conferir("a página %s cabe no painel" % pagina, inicio.opcoes.conteudo.get_child_count() > 1
+			and inicio.opcoes.conteudo.size.y <= inicio.opcoes.conteudo.custom_minimum_size.y + 1)
+	for nome: String in preferencias.LISTAS:
+		var primeiro: Variant = preferencias.valores[nome]
+		for i in preferencias.LISTAS[nome].size():
+			preferencias.proximo(nome)
+		conferir("a lista %s dá a volta e recomeça" % nome, preferencias.valores[nome] == primeiro)
+	preferencias.mudar("qualidade", 0.5)
+	preferencias.mudar("quadros", 30)
+	conferir("a nitidez e o limite de quadros chegam ao motor", root.scaling_3d_scale == 0.5 and Engine.max_fps == 30)
+	inicio.opcoes.restaurar()
+	conferir("restaurar volta ao original", preferencias.valores == preferencias.de_fabrica and Engine.max_fps == preferencias.de_fabrica.quadros)
+	for nome: String in antes:
+		preferencias.mudar(nome, antes[nome])
+	inicio.opcoes.fechar()
+	conferir("e fechar traz o varal de volta", inicio.get_node("%Coluna").visible)
+
+
+# Cada aviso aparece, dá tempo de ler e some. O texto continua guardado para o menu.
+func testar_avisos() -> void:
+	var aviso: Label = vila.noticias
+	var guardado := aviso.text
+	aviso.text = "Primeira notícia.\nSegunda notícia."
+	await quadros(3)
+	conferir("uma notícia de cada vez", aviso.frase.text == "Primeira notícia." and aviso.frase.visible)
+	conferir("texto maior fica mais tempo", aviso.tempo_de_ler("a".repeat(130)) > aviso.tempo_de_ler("a".repeat(13)))
+	vila.conversando = true
+	await quadros(3)
+	var parado: float = aviso.falta
+	await quadros(20)
+	conferir("a conversa esconde o aviso e para o relógio", not aviso.frase.visible and aviso.falta == parado)
+	vila.conversando = false
+	aviso.falta = 0.0
+	await quadros(3)
+	conferir("depois vem a segunda", aviso.frase.text == "Segunda notícia.")
+	aviso.text += "\nTerceira."
+	aviso.falta = 0.0
+	await quadros(3)
+	conferir("uma linha a mais não repete as outras", aviso.frase.text == "Terceira.")
+	aviso.falta = 0.0
+	await quadros(3)
+	conferir("e no fim a tela fica limpa", aviso.frase.text == "" and "Terceira." in aviso.text)
+	conferir("o menu guarda o que passou", "Terceira." in vila.get_node("Interface/Menu").agora())
+	aviso.text = guardado
 
 
 func testar_arredores() -> void:

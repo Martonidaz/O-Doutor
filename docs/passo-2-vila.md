@@ -16,7 +16,7 @@ Abra o projeto no Godot 4.8 e aperte **F5**.
 | N | Dormir até o dia seguinte, depois da consulta ([passo 3](passo-3-consequencias.md)) |
 | M | Abrir ou fechar o menu |
 | Esc | Soltar o mouse (clique no jogo para prender de novo) |
-| F3 | Esconder ou mostrar o medidor |
+| F3 | Mostrar ou esconder o medidor, que começa escondido |
 
 **Se o jogo não responder**, clique uma vez dentro dele. Se continuar parado e ele estiver rodando dentro da
 aba Game do editor, desligue ali a opção de rodar embutido, para o jogo abrir em janela própria.

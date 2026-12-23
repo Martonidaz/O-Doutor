@@ -146,6 +146,9 @@ func caminhar_ate(ponto: Vector3) -> void:
 	velocity = Vector3.ZERO
 
 
+# A velocidade e o sentido vêm das opções. Vale para o mouse, o dedo e o teclado.
 func girar_camera(lados: float, altura: float) -> void:
+	lados *= Preferencias.valores.camera
+	altura *= Preferencias.valores.camera * (-1.0 if Preferencias.valores.inverter else 1.0)
 	braco.rotation.y += lados
 	braco.rotation.x = clampf(braco.rotation.x + altura, CAMERA_BAIXO, CAMERA_CIMA)
