@@ -2,4 +2,3 @@
 {"id_evento":"e2","dia":1,"paciente":"Bento","acao":"tonico","acertou":false,"dinheiro":12,"honra":-3}
 {"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
 {"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
-{"id_evento":"79b7fd2adee08afc77ba58a067da5937","dia":15,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-10,"doenca":"resfriado","remedio":null}

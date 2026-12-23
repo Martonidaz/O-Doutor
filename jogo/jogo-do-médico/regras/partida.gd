@@ -5,7 +5,6 @@ extends Node
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
-const Convivio = preload("res://regras/convivio.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico

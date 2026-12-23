@@ -3,6 +3,7 @@ extends SceneTree
 #   godot --headless --path . --script res://testes/testar.gd
 # Sai com código 0 se tudo passou e 1 se algo falhou.
 
+const Convivio = preload("res://regras/convivio.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
@@ -44,6 +45,8 @@ func _init() -> void:
 	testar_finais()
 	testar_partida_guardada()
 	testar_vagas()
+	testar_convivio()
+	testar_moradas()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -55,6 +58,75 @@ func conferir(nome: String, obtido: Variant, esperado: Variant) -> void:
 	else:
 		falhas += 1
 		print("FALHOU ", nome, " | obtido: ", obtido, " | esperado: ", esperado)
+
+
+func testar_convivio() -> void:
+	for par: Array in [[7.5, "manha"], [11.0, "tarde"], [18.2, "tarde"], [19.2, "noite"], [21.5, "madrugada"], [23.6, "madrugada"]]:
+		conferir("período das %.1f" % par[0], Convivio.periodo(par[0]), par[1])
+	conferir("a terceira visita da noite já é de madrugada", [Convivio.periodo(Convivio.hora_do_serao(2)), Convivio.periodo(Convivio.hora_do_serao(3))], ["noite", "madrugada"])
+	conferir("o serão tem fim", Convivio.hora_do_serao(50), Convivio.FIM_DO_SERAO)
+	for par: Array in [[-16, "inimigo"], [-15, "estranho"], [14, "estranho"], [15, "conhecido"], [44, "conhecido"], [45, "amigo"]]:
+		conferir("nível com %d" % par[0], Convivio.nivel(par[0]), par[1])
+	# As contas do docs/passo-14: 20 + 10 + 8 + 3 = 41, e de madrugada 41 - 45 = -4.
+	conferir("a soma da porta", Convivio.acolhida(20, 10, 70, 30, "tarde"), 41)
+	conferir("a mesma soma de madrugada", Convivio.acolhida(20, 10, 70, 30, "madrugada"), -4)
+	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde", true), 21)
+	conferir("os três jeitos de receber", [30, 29, 0, -1].map(Convivio.reacao), ["convida", "porta", "porta", "frio"])
+	var vezes := 0
+	for dia in 2000:
+		vezes += int(Convivio.ocupado("Juca", dia, "tarde"))
+	conferir("perto de 22 em cada 100 vezes ninguém escuta (%d em 2000)" % vezes, absi(vezes - 440) < 75, true)
+
+	var partida := nova_partida()
+	partida.vida = 12
+	partida.conviver("Juca", {"vida": -50, "intimidade": -300, "honra": 3})
+	conferir("uma visita não derruba, e a intimidade tem limite", [partida.vida, partida.intimidade.Juca, partida.honra], [10, -100, 3])
+	partida.vida = 5
+	partida.conviver("Juca", {"vida": -8})
+	conferir("e apanhar não cura", partida.vida, 5)
+	partida.dinheiro = 2
+	conferir("sem dinheiro, a escolha fica apagada", [partida.pode_viver({"dinheiro": -3}), partida.pode_viver({"dinheiro": -2})], [false, true])
+	conferir("a falha também cobra", partida.pode_viver({"falha": {"dinheiro": -3}}), false)
+	partida.free()
+
+
+# Um nome errado no arquivo de textos só apareceria quando alguém batesse naquela porta.
+func testar_moradas() -> void:
+	var tudo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/moradas.json"))
+	var gente: Array = tudo.moradores.keys()
+	var casas: Array = tudo.moradores.values().map(func(ficha: Dictionary) -> int: return int(ficha.casa))
+	conferir("cada morador tem a sua casa", gente.all(func(id: String) -> bool: return casas.count(int(tudo.moradores[id].casa)) == 1), true)
+	conferir("e ninguém mora na casa do Bento", 6 in casas, false)
+	for ficha: Dictionary in tudo.moradores.values() + tudo.vizinhos:
+		if not ficha.falas.has_all(["convida", "porta", "frio", "sono"]) or ficha.cafe.size() != 2:
+			conferir("falas completas: %s" % [ficha], false, true)
+	var ids := {}
+	var respostas: Array = tudo.textos.flagra.respostas + tudo.textos.briga.respostas
+	for cena: Dictionary in tudo.cenas:
+		ids[cena.id] = true
+		respostas += cena.respostas
+		if not cena.como in ["convidado", "invadiu", "vazia"] or not cena.get("quem", "Juca") in gente or cena.respostas.size() < 2:
+			conferir("cena %s" % cena.id, false, true)
+	conferir("nenhuma cena com id repetido", ids.size(), tudo.cenas.size())
+	for objeto: Dictionary in tudo.objetos:
+		respostas += objeto.respostas
+	for favor: Dictionary in tudo.favores:
+		respostas += favor.respostas
+		if not favor.quem in gente or not (favor.leva_a == null or favor.leva_a in gente) or not favor.recusar.has_all(["texto", "fim"]) \
+				or (favor.leva_a != null and not favor.dica.begins_with("E   ")):
+			conferir("favor %s" % favor.id, false, true)
+	var partida := nova_partida()
+	var habilidades: Array = partida.pontos.keys()
+	partida.free()
+	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "falha", "depois"]
+	var ruins := respostas.filter(func(resposta: Dictionary) -> bool:
+		var falha: Dictionary = resposta.get("falha", {"fim": ""})
+		return not (resposta.keys() + falha.keys()).all(func(chave: String) -> bool: return chave in EFEITOS) \
+			or not resposta.has_all(["texto", "fim"]) or not falha.has("fim") \
+			or resposta.has("convencer") != resposta.has("falha") \
+			or not resposta.get("depois", "sai") in ["sai", "briga"] or not falha.get("depois", "sai") in ["sai", "briga"] \
+			or not resposta.get("pratica", "oratoria") in habilidades)
+	conferir("as %d respostas estão bem escritas" % respostas.size(), ruins, [])
 
 
 func testar_bayes() -> void:

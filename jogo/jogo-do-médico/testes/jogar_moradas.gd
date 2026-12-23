@@ -44,7 +44,7 @@ func livre() -> bool:
 func foto(nome: String) -> void:
 	if pasta == "":
 		return
-	await quadros(40)
+	await quadros(15)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
 

@@ -6,7 +6,7 @@ const Convivio = preload("res://regras/convivio.gd")
 const Gente = preload("res://vila/gente.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Interior = preload("res://vila/interior.gd")
-const LONGE := Vector3(80, 0, -45)  # a sala fica fora do mapa, como a casa do Bento
+const LONGE := Vector3(80, 0.04, -45)  # fora do mapa, como a casa do Bento, e um dedo acima da areia
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 const CASA_DO_BENTO := 6  # a posição dela na lista de casas
 const COM_A_ROTINA_DO_PAI := {"Inacia": "Tonho"}
@@ -255,8 +255,16 @@ func abrir_a_porta(id: String) -> void:
 	dono = boneco_de(id)
 	casa.add_child(dono)
 	dono.position = Vector3(0, 0, 2.2)
-	await vila.gestos.aproximar(dono)
+	await chegar_perto(dono)
 	vila.gestos.falar(dono)
+
+
+# Quem é da rua cumprimenta sozinho ao ver o médico. "atento" cala isso enquanto dura a conversa.
+func chegar_perto(pessoa: Node3D) -> void:
+	if "atento" in pessoa:
+		vila.interlocutor = pessoa
+		pessoa.atento = true
+	await vila.gestos.aproximar(pessoa)
 
 
 func acolhida(id: String) -> int:
@@ -458,7 +466,7 @@ func viver(cena: Dictionary) -> void:
 		sala.por_bode()
 	vila.abrir_painel()
 	if dono:
-		await vila.gestos.aproximar(dono)
+		await chegar_perto(dono)
 	else:
 		vila.gestos.enquadrar(vila.jogador.global_position, sala.mesa.global_position + Vector3(0, 0, -1.0))
 	var fala := escrever(cena.fala, dentro)
@@ -479,7 +487,7 @@ func depois_da_escolha(resultado: Dictionary) -> void:
 
 func falar() -> void:
 	vila.abrir_painel()
-	await vila.gestos.aproximar(dono)
+	await chegar_perto(dono)
 	vila.gestos.falar(dono)
 	var id := dentro
 	var fala: String = fichas[id].falas[Convivio.reacao(acolhida(id))]
@@ -515,7 +523,7 @@ func tomar_cafe() -> void:
 	if fichas[id].get("cachaca", false):
 		Partida.embriaguez = minf(Partida.embriaguez + vila.cultura.DOSE, 0.95)
 	vila.abrir_painel()
-	await vila.gestos.aproximar(dono)
+	await chegar_perto(dono)
 	vila.gestos.falar(dono)
 	var favor := favor_daqui()
 	var seguir := func() -> void:
@@ -546,7 +554,7 @@ func flagrar() -> void:
 	await sala.porta.mover(sala.porta.ABERTA, 0.5)
 	dono = trazer(dentro, Vector3(0, 0, 3.0))
 	dono.rotation.y = PI
-	await vila.gestos.aproximar(dono)
+	await chegar_perto(dono)
 	sala.porta.mover(0.0)
 	if Partida.intimidade.get(dentro, 0) >= 45:
 		mudar(dentro, {"intimidade": 4})
@@ -566,7 +574,7 @@ func expulsar() -> void:
 		brigar()
 		return
 	vila.abrir_painel()
-	await vila.gestos.aproximar(dono)
+	await chegar_perto(dono)
 	Partida.conviver(dentro, {"vida": -8})
 	Som.tocar("golpe")
 	vila.jogador.tremer()
@@ -727,10 +735,7 @@ func entregar(favor: Dictionary) -> void:
 	if na_porta:
 		await abrir_a_porta(id)
 	else:
-		vila.interlocutor = pessoa if "atento" in pessoa else null
-		if vila.interlocutor:
-			pessoa.atento = true
-		await vila.gestos.aproximar(pessoa)
+		await chegar_perto(pessoa)
 		vila.gestos.falar(pessoa)
 	Som.falar(fichas[id].voz, favor.chega)
 	perguntar(id, favor.chega, favor.respostas.map(para_quem_recebe), func(resultado: Dictionary) -> void:

@@ -9,8 +9,8 @@ const Porta = preload("res://vila/porta.gd")
 const Tempo = preload("res://regras/tempo.gd")
 
 const LADO := 4.1  # metros do meio da sala até cada parede
-const DONO := Vector3(-0.9, 0, -0.3)
-const JUNTO := Vector3(-2.3, 0, 0.9)
+const DONO := Vector3(-1.7, 0, -0.3)  # à esquerda da porta, para o médico não tapar
+const JUNTO := Vector3(-2.9, 0, 0.5)
 # Onde fica o que cada pessoa tem de seu, encostado nas paredes.
 const CANTOS: Array[Vector3] = [Vector3(3.55, 0, 0.9), Vector3(-3.55, 0, -0.9), Vector3(-1.5, 0, -3.6)]
 
