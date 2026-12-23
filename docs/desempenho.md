@@ -57,7 +57,8 @@ cada ponto lia 3 de cor e 3 de relevo. Sem relevo, lê 3.
 		sol.directional_shadow_max_distance = 25.0
 ```
 
-Em `ceu.gd`, só o que está a até 25 metros faz sombra. No computador continuam 45.
+Em `ceu.gd`, só o que está a até 25 metros faz sombra. No computador continuam 45. De noite, no celular, são 10,
+porque a sombra do luar é fraca e quase não se vê de longe.
 
 ## O que mudou em todo lugar
 
@@ -84,6 +85,24 @@ que também dá `2b × 2a / 2 = 2ab`. Os galhos com menos de 4 cm de raio têm t
 praça. `distance_fade_shadow = 25.0` apaga essa sombra a mais de 25 metros. No celular ela nunca é ligada.
 
 **Bicho longe não pensa.** Em `bicho.gd`, a mais de 45 metros ele não é desenhado, então a função volta na hora.
+
+**As bandeirinhas do forró são um desenho só.** Eram 68 peças, cada uma um pedido à placa. Um `MultiMesh` manda a
+forma uma vez, com uma lista de lugares e cores:
+
+```gdscript
+todas.use_colors = true
+todas.mesh = forma
+todas.instance_count = 4 * 17
+```
+
+- **Linha 1:** cada cópia pode ter a sua cor.
+- **Linha 2:** a forma que se repete.
+- **Linha 3:** quantas cópias: 4 varais de 17 bandeirinhas. O lugar de cada uma vem depois, com `set_instance_transform`.
+
+**Mãos, ombros e cabelo não fazem sombra**, porque a deles cai dentro da sombra do corpo (`SEM_SOMBRA`, em `pessoa.gd`).
+
+Na noite de forró, a cena mais pesada do jogo, os desenhos caíram de 2.229 para 1.599 (-28%) e os triângulos,
+de 535 mil para 400 mil (-25%).
 
 ## Medir de novo
 

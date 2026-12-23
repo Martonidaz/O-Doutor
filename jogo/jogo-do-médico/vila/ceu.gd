@@ -20,8 +20,6 @@ var clarao := 0.0
 func comecar(vila: Node3D) -> void:
 	ambiente = vila.get_node("Clima").environment
 	sol = vila.get_node("Sol")
-	if OS.has_feature("mobile"):
-		sol.directional_shadow_max_distance = 25.0  # a sombra desenha tudo de novo; perto dela basta
 	caatinga = vila.get_node("Mapa").caatinga
 	jogador = vila.get_node("Jogador")
 	var gota := BoxMesh.new()
@@ -117,6 +115,9 @@ func pintar() -> void:
 	pano.ground_bottom_color = agora.horizonte.darkened(0.5)
 	sol.light_color = agora.luz * tinge
 	sol.light_energy = agora.forca * jeito.sol + clarao * 1.4
+	if OS.has_feature("mobile"):
+		# A sombra desenha tudo de novo; perto dela basta. A do luar é fraca, então basta mais perto ainda.
+		sol.directional_shadow_max_distance = 10.0 if Tempo.de_noite(hora) else 25.0
 	# O sol nasce de um lado e se põe do outro.
 	sol.rotation_degrees = Vector3(-agora.altura, 130.0 - (hora - 6.0) * 9.0, 0)
 	ambiente.ambient_light_color = agora.ambiente * tinge

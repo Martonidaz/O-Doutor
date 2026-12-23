@@ -8,6 +8,8 @@ const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
 const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
 const MIUDOS: Array[StringName] = [&"Nariz", &"OlhoE", &"OlhoD", &"BrancoE", &"BrancoD", &"SobrancelhaE", &"SobrancelhaD", &"OrelhaE", &"OrelhaD", &"Boca", &"Garganta", &"Cinto", &"Fecho"]
+# A sombra destas cai dentro da sombra do corpo.
+const SEM_SOMBRA: Array[StringName] = [&"MaoE", &"MaoD", &"OmbroE", &"OmbroD", &"Cabelo", &"AbaDaFrente"]
 const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 
 @export var cor_roupa := Color("3b3f4a"):
@@ -70,7 +72,7 @@ func _ready() -> void:
 	for peca: MeshInstance3D in find_children("*", "MeshInstance3D"):
 		var miudo := peca.name in MIUDOS
 		peca.visibility_range_end = 20.0 if miudo else 70.0
-		if miudo:
+		if miudo or peca.name in SEM_SOMBRA:
 			peca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
