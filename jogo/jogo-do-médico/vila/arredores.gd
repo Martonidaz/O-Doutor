@@ -153,6 +153,7 @@ func feira(lugar: Node3D) -> void:
 			feirante.cor_calca = Color("4a3b2a")
 			feirante.position = Vector3(0.3, 0, -0.6)
 			barraca.add_child(feirante)
+			feirante.ficar_na_rua("um feirante")
 	for item: Array in [["caixote", -2.0, 1.0], ["caixote", -1.2, 1.4], ["barril", 3.0, 1.5], ["pote", 1.0, -2.0], ["pote", 1.6, -2.3], ["pote", -3.0, -1.5]]:
 		var solto := ObjetoSolto.new()
 		solto.tipo = item[0]

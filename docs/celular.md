@@ -10,7 +10,7 @@ regras e textos são os mesmos. Só duas coisas mudam: **como o jogador comanda*
 | Arrastar na metade esquerda | anda; até a borda do círculo, corre | W A S D e Shift |
 | Arrastar na metade direita | gira a câmera | mouse, Q e R |
 | Botão grande, que diz a ação: **Falar**, **Montar**, **Colher** | faz o que está escrito nele | E |
-| Botão **Bater**, ou **Lançar** com algo na mão | dá um soco ou arremessa | F ou clique |
+| Botão **Soco**, ou **Lançar** com algo na mão | dá um soco ou arremessa | F ou clique |
 | Três riscos, ou Voltar do Android | abre e fecha o menu | M |
 | Botão **Dormir** | passa o dia, quando ninguém mais espera | N |
 | Botão **Pular** | pula a cena ou a abertura | E ou Esc |

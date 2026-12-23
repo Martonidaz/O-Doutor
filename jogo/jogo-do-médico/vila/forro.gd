@@ -10,6 +10,7 @@ const CORES: Array[String] = ["c8503c", "e0a03a", "4f8a7a", "8a4a72", "3f6f9a", 
 var vila: Node3D
 var salao := Node3D.new()
 var pares: Array[Node3D] = []
+var convidados: Array[Node3D] = []  # quem está sem par, esperando alguém chamar
 var ligado := false
 var tempo := 0.0
 var musica: Dictionary
@@ -36,6 +37,9 @@ func comecar(lugar: Vector3) -> void:
 	musico(Vector3(-1.1, 0, -4.4), Color("7a4038"), "sanfona")
 	musico(Vector3(0.1, 0, -4.6), Color("5f8a94"), "zabumba")
 	musico(Vector3(1.2, 0, -4.4), Color("e0a03a"), "triangulo")
+	if not vila.cena.tocando:  # nas cenas da história, este lugar é do elenco
+		convidado("uma moça", Vector3(-1.3, 0, 6.3), {"cor_roupa": Color("b8343f"), "cor_calca": Color("b8343f"), "usa_saia": true, "usa_chapeu": false, "cor_pele": Color("8f5d3d")})
+		convidado("um vaqueiro", Vector3(1.3, 0, 6.3), {"cor_roupa": Color("7a5230"), "cor_calca": Color("4a3322"), "cor_chapeu": Color("5a3a22"), "cor_pele": Color("a9744f")})
 	bandeirinhas()
 	bumba_meu_boi()
 	som = AudioStreamPlayer3D.new()
@@ -64,9 +68,22 @@ func parar() -> void:
 	pares.clear()
 	if vila.legenda.text.begins_with("♪"):
 		vila.legenda.text = ""
+	convidados.clear()
 	salao.queue_free()
 	salao = Node3D.new()
 	add_child(salao)
+
+
+func convidado(quem: String, lugar: Vector3, veste: Dictionary) -> void:
+	var pessoa := Pessoa.instantiate()
+	salao.add_child(pessoa)
+	pessoa.position = lugar
+	pessoa.rotation.y = PI  # de frente para a fogueira
+	for campo: String in veste:
+		pessoa.set(campo, veste[campo])
+	pessoa.ficar_na_rua()
+	pessoa.prosa = quem
+	convidados.append(pessoa)
 
 
 func par(lugar: Vector3, dela: String, dele: String) -> void:
@@ -86,6 +103,7 @@ func par(lugar: Vector3, dela: String, dele: String) -> void:
 		pessoa.cor_chapeu = Color("8a6a45")
 		pessoa.cor_pele = Color(["a9744f", "7a4c33", "8f5d3d"].pick_random())
 		pessoa.posando = true
+		pessoa.ficar_na_rua("quem dança")
 		# Uma mão junta com a do par, a outra nas costas.
 		pessoa.get_node("%BracoE").rotation_degrees = Vector3(-62, 0, 38)
 		pessoa.get_node("%CotoveloE").rotation_degrees.x = -45
@@ -101,6 +119,7 @@ func musico(lugar: Vector3, cor: Color, instrumento: String) -> void:
 	tocador.cor_roupa = cor
 	tocador.cor_chapeu = Color("6a4428")
 	tocador.posando = true
+	tocador.ficar_na_rua("um músico")
 	for lado: String in ["E", "D"]:
 		tocador.get_node("%Braco" + lado).rotation_degrees = Vector3(-38, 0, 12 if lado == "E" else -12)
 		tocador.get_node("%Cotovelo" + lado).rotation_degrees.x = -72
@@ -202,11 +221,11 @@ func _process(delta: float) -> void:
 			pessoa.get_node("%PernaE").rotation.x = 0.3 * sin(PI * batidas)
 			pessoa.get_node("%PernaD").rotation.x = -0.3 * sin(PI * batidas)
 			pessoa.rotation.z = 0.06 * passo
-	# O boi roda por fora dos pares e investe de vez em quando.
-	var volta := tempo * 0.45
+	# O boi vai e vem entre os pares e quem assiste, girando. A volta inteira atropelaria os músicos.
+	var volta := PI / 2 + 0.7 * sin(tempo * 0.45)
 	var raio := 4.3 + 0.5 * sin(tempo * 1.3)
 	boi.position = Vector3(cos(volta), 0, sin(volta)) * raio + Vector3.UP * absf(sin(PI * batidas)) * 0.07
-	boi.rotation.y = -volta + 0.35 * sin(PI * batidas / 2)
+	boi.rotation.y = tempo * 0.9 + 0.35 * sin(PI * batidas / 2)
 	boi.pescoco.rotation.x = 0.3 * sin(PI * batidas / 2)
 	# Numa perseguição, os músicos param de tocar até ela acabar.
 	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)

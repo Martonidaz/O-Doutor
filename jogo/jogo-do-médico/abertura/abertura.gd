@@ -9,7 +9,7 @@ signal avancou
 
 var textos: Dictionary
 var camera := Camera3D.new()
-var andando: Array = []  # quem está andando nesta cena, e a velocidade de cada um
+var andando: Array = []  # quem está andando nesta cena, a velocidade e quantos metros ainda anda
 var pessoas: Array[Node3D] = []
 var objetos: Array[Node3D] = []
 var chama: OmniLight3D
@@ -42,8 +42,11 @@ func _process(delta: float) -> void:
 	tempo += delta
 	for item: Array in andando:
 		var quem: Node3D = item[0]
-		quem.animar(item[1], delta)
-		quem.position += quem.basis.z * item[1] * delta
+		# O narrador pode falar por mais tempo que a caminhada: quem chegou espera parado.
+		var passo: float = minf(item[1] * delta, item[2])
+		item[2] -= passo
+		quem.animar(passo / delta, delta)
+		quem.position += quem.basis.z * passo
 	if chama:
 		# A luz do fogo treme: duas ondas que não combinam.
 		chama.light_energy = 2.6 + 0.5 * sin(tempo * 11.0) + 0.3 * sin(tempo * 17.3)
@@ -143,7 +146,7 @@ func estrada() -> void:
 	Som.fundo("ambiente_dia", -6.0)
 	var doutor := ator(Vector3(0.5, 0, -1.2), PI, palco.DOUTOR)
 	var bento := ator(Vector3(-0.4, 0, 0.8), PI, palco.BENTO)
-	andando = [[doutor, 1.3], [bento, 1.3]]
+	andando = [[doutor, 1.3, INF], [bento, 1.3, INF]]
 	filmar(Vector3(4.4, 1.3, -3), Vector3(3.8, 1.7, -17), Vector3(0, 1.2, -8), 16.0)
 	await escurecer(0.0)
 	await dizer_todas("estrada")
@@ -281,7 +284,8 @@ func chegada() -> void:
 	inacia.scale = Vector3.ONE * 0.9
 	ator(Vector3(1.6, 0, -10.2), -0.2, {"cor_roupa": Color("5d7664"), "cor_chapeu": Color("c8ab73")})
 	ator(Vector3(-2.2, 0, -10.0), 0.3, {"cor_roupa": Color("5c4a61"), "cor_calca": Color("5c4a61"), "usa_chapeu": false, "usa_saia": true, "cor_pele": Color("6b452e")})
-	andando = [[bento, 1.2], [tonho, 0.35], [inacia, 0.35]]
+	# Os três param com um metro e meio entre eles, seja qual for o tamanho da fala.
+	andando = [[bento, 1.2, 4.6], [tonho, 0.35, 1.4], [inacia, 0.35, 1.4]]
 	filmar(Vector3(2.6, 1.7, 1.2), Vector3(1.8, 1.6, -3.4), Vector3(-0.3, 1.2, -8), 14.0)
 	await escurecer(0.0)
 	await dizer(textos.vila[0])

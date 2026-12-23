@@ -31,8 +31,10 @@ func comecar(dona: Node3D) -> void:
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
 	for i in Cidades.LISTA.size():
+		var pontos := caminhos(i)
+		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
 		for n in PASSANTES[i]:
-			var alguem := chamar("passante", caminhos(i).pick_random(), i)
+			var alguem := chamar("passante", pontos[n], i)
 			var saia := randf() < 0.45
 			var cor := Color(ROUPAS.pick_random())
 			alguem.vestir({"cor_roupa": cor, "cor_calca": cor if saia else Color("3a3128"), "usa_saia": saia,

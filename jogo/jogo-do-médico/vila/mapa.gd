@@ -197,6 +197,7 @@ func porteira(i: int) -> void:
 	guarda.position = Vector3(-3.5, 0, z - 0.7)
 	guarda.rotation.y = PI
 	add_child(guarda)
+	guarda.ficar_na_rua("o guarda")
 	cerca(Vector3(-Cidades.LARGURA, 0, z), Vector3(-2.9, 0, z))
 	cerca(Vector3(2.9, 0, z), Vector3(Cidades.LARGURA, 0, z))
 
