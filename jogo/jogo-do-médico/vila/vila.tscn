@@ -1,10 +1,15 @@
-[gd_scene load_steps=66 format=3]
+[gd_scene load_steps=71 format=3]
 
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
 [ext_resource type="Script" path="res://vila/gestos.gd" id="gestos"]
 [ext_resource type="Script" path="res://vila/bicho.gd" id="bicho"]
 [ext_resource type="Script" path="res://vila/mapa.gd" id="mapa"]
 [ext_resource type="Script" path="res://vila/perigo.gd" id="perigo"]
+[ext_resource type="Script" path="res://vila/ceu.gd" id="ceu"]
+[ext_resource type="Script" path="res://vila/cultura.gd" id="cultura"]
+[ext_resource type="Script" path="res://vila/cena.gd" id="historia"]
+[ext_resource type="Script" path="res://vila/forro.gd" id="forro"]
+[ext_resource type="Script" path="res://vila/tiroteio.gd" id="tiroteio"]
 [ext_resource type="Script" path="res://vila/cavalo.gd" id="cavalo"]
 [ext_resource type="Script" path="res://vila/minimapa.gd" id="minimapa"]
 [ext_resource type="PackedScene" path="res://vila/jogador.tscn" id="2"]
@@ -704,6 +709,24 @@ script = ExtResource("cavalo")
 [node name="Perigo" type="Node3D" parent="."]
 script = ExtResource("perigo")
 
+[node name="Ceu" type="Node3D" parent="."]
+script = ExtResource("ceu")
+
+[node name="Cena" type="Node3D" parent="."]
+script = ExtResource("historia")
+
+[node name="Forro" type="Node3D" parent="."]
+script = ExtResource("forro")
+
+[node name="Tiroteio" type="Node3D" parent="."]
+script = ExtResource("tiroteio")
+
+[node name="Cultura" type="Node3D" parent="."]
+script = ExtResource("cultura")
+
+[node name="LugarDoCordel" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, -3.2)
+
 [node name="Gestos" type="Node3D" parent="."]
 script = ExtResource("gestos")
 
@@ -825,6 +848,23 @@ horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.984, 0.941, 0.851, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 1)
 theme_override_constants/outline_size = 6
+
+[node name="Legenda" type="Label" parent="Interface"]
+unique_name_in_owner = true
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 200.0
+offset_top = -210.0
+offset_right = -200.0
+offset_bottom = -140.0
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 1)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
 
 [node name="Minimapa" type="Control" parent="Interface"]
 unique_name_in_owner = true

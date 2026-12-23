@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 const Movimento = preload("res://regras/movimento.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
 
 # "andar" e "correr" em metros por segundo. O médico anda a 3 e corre a 6.
@@ -24,7 +25,8 @@ signal viu
 
 var papel := "passante"
 var quem := ""  # o nome do paciente, quando é alguém conhecido
-var frase := ""
+var frases: Array = []  # o que comenta quando o médico passa perto
+var calado := randf_range(0.0, 10.0)  # segundos até poder falar de novo
 var medico: CharacterBody3D
 var caminhos: Array[Vector3] = []  # os pontos da cidade por onde passa
 var boneco := Pessoa.instantiate()
@@ -57,6 +59,7 @@ func _ready() -> void:
 	fala.font_size = 46
 	fala.outline_size = 14
 	fala.hide()
+	fala.visibility_range_begin = 2.5  # colada na câmera, a fala taparia a tela
 	add_child(fala)
 
 
@@ -66,6 +69,7 @@ func vestir(aparencia: Dictionary) -> void:
 
 
 func dizer(texto: String, segundos := 2.5) -> void:
+	texto = Tempo.saudar(texto, medico.get_parent().ceu.hora if medico else 12.0)
 	fala.text = texto
 	fala.show()
 	await get_tree().create_timer(segundos).timeout
@@ -90,6 +94,7 @@ func _physics_process(delta: float) -> void:
 	elif medico:
 		match papel:
 			"passante":
+				comentar(delta)
 				rapidez = decidir_passante()
 			"soldado":
 				rapidez = decidir_soldado(delta)
@@ -98,6 +103,13 @@ func _physics_process(delta: float) -> void:
 			"devoto":
 				rapidez = decidir_devoto()
 	andar(rapidez, delta)
+
+
+func comentar(delta: float) -> void:
+	calado -= delta
+	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0:
+		calado = randf_range(14.0, 30.0)
+		dizer(["Vixe, o doutor tá é melado.", "Doutor, a rua é por ali."].pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
 
 
 func decidir_passante() -> float:

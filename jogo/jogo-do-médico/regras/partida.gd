@@ -46,6 +46,12 @@ const EFEITOS := {
 	},
 }
 
+# Às vezes alguém sara sem explicação: o remédio estava errado, ou nem era remédio.
+# De cada cem casos perdidos, uns oito. O jogo não diz por quê, e ninguém na vila sabe.
+const CHANCE_DE_MILAGRE := 0.08
+const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
+const MILAGRE := {"dinheiro": 0, "honra": 0, "fama": 6}
+
 # Pacientes que não esquecem. As fichas dão a pista para quem lê com atenção.
 const PERIGOSOS := {
 	"Luzia": "policia", "Januario": "policia", "Ambrosio": "policia",
@@ -73,7 +79,8 @@ const LOJA := {
 const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
 	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
-	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade"]
+	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
+	"ano", "marcas", "recados", "ultima_cena"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -95,6 +102,12 @@ var suspeita: int  # de 0 a 100: quanto a polícia desconfia
 var inimigos: Array[String]  # pacientes enganados que mandaram alguém atrás do doutor
 var fieis: Array[String]  # pacientes que viraram devotos
 var avisos: Array[String]  # chaves dos avisos da manhã, em textos/vila.json
+var ano: int
+var marcas: Array[String]  # o que já aconteceu na história e o que você escolheu
+var recados: Array[String]  # o que a vila vai contar amanhã sobre a história
+var ultima_cena: int  # o dia da última cena, para não haver duas no mesmo dia
+var historia_ligada := true  # os testes desligam para jogar só a rotina
+var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
 var vendas_ontem: int
@@ -133,7 +146,12 @@ func comecar() -> void:
 	inimigos = []
 	fieis = []
 	avisos = []
+	embriaguez = 0.0
 	promessa = ""
+	ano = 1878
+	marcas = []
+	recados = []
+	ultima_cena = 0
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -262,7 +280,8 @@ func vender_tonico() -> int:
 
 # Medicina ensina a perguntar melhor: 2 perguntas no nível 1, até as 4 no nível 3.
 func perguntas_por_consulta() -> int:
-	return mini(1 + nivel("medicina"), Doencas.PERGUNTAS.size())
+	var perguntas := mini(1 + nivel("medicina"), Doencas.PERGUNTAS.size())
+	return maxi(1, perguntas - 1) if embriaguez > 0.35 else perguntas
 
 
 func exames_disponiveis() -> Array[String]:
@@ -287,19 +306,24 @@ func pagamento(moedas: int, onde: int) -> int:
 
 # Passa a noite: o que venceu vira notícia, e o resto continua esperando.
 func dormir() -> void:
+	embriaguez = 0.0
 	dia += 1
 	feito_hoje = []
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)
 	for caso in noticias:
-		var efeito: Dictionary = EFEITOS[caso.acao][caso.desfecho].duplicate()
+		if caso.desfecho in ["errado", "doente"] and dado.randf() < CHANCE_DE_MILAGRE:
+			caso.desfecho = "milagre"
+			caso.descoberto = false
+		var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
 		efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
 		aplicar(efeito)
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
 		reagir(caso)
-	avisos = []
+	avisos = recados.duplicate()
+	recados.clear()
 	cobrar_promessa()
 	suspeita = maxi(0, suspeita - 10)
 	vida = mini(100, vida + 50)
@@ -324,7 +348,7 @@ func reagir(caso: Dictionary) -> void:
 			caso.reacao = "vinganca"
 	elif jeito == "devoto" and not caso.paciente in fieis:
 		# Quem melhorou acredita, tenha sido o remédio ou a sorte.
-		var melhorou: bool = caso.desfecho == "certo" or caso.acao == "tonico" and caso.desfecho == "outra"
+		var melhorou: bool = caso.desfecho in ["certo", "milagre"] or caso.acao == "tonico" and caso.desfecho == "outra"
 		if melhorou and dado.randf() * 100 < fama:
 			fieis.append(caso.paciente)
 			caso.reacao = "devocao"
@@ -371,6 +395,14 @@ func foi_preso() -> void:
 	dormir()
 
 
+# Bebeu até cair.
+func apagou() -> void:
+	dinheiro = maxi(0, dinheiro - 5)
+	aplicar({"dinheiro": 0, "honra": -2, "fama": -4})
+	embriaguez = 0.0
+	dormir()
+
+
 # Quem bateu se dá por satisfeito.
 func apanhou() -> void:
 	dinheiro = floori(dinheiro / 2.0)
@@ -379,6 +411,40 @@ func apanhou() -> void:
 	inimigos = []
 	dormir()
 	vida = 100
+
+
+# --- História ----------------------------------------------------------------
+
+func chance_na_cena(tipo: Variant) -> int:
+	if tipo is String and tipo == "medicina":
+		return mini(20 + 15 * nivel("medicina"), 90)
+	return chance_de_convencer()
+
+
+func tentar(tipo: Variant) -> bool:
+	var chance := chance_na_cena(tipo)
+	praticar("medicina" if tipo is String else "oratoria", PONTOS_POR_USO)
+	return dado.randf() * 100 < chance
+
+
+# Guarda a escolha. "resultado" é a escolha ou, se a tentativa não deu certo, a falha dela.
+func viver(cena: Dictionary, resultado: Dictionary) -> void:
+	var efeitos: Dictionary = resultado.efeitos
+	aplicar({"dinheiro": int(efeitos.get("dinheiro", 0)), "honra": int(efeitos.get("honra", 0)), "fama": int(efeitos.get("fama", 0))})
+	levantar_suspeita(int(efeitos.get("suspeita", 0)))
+	# Uma cena machuca, mas não derruba: quem derruba é a rua.
+	vida = clampi(vida + int(efeitos.get("vida", 0)), 10, 100)
+	if efeitos.has("garrafas"):
+		vender_tonico()
+	for chave: String in ["marca", "marca2"]:
+		if resultado.has(chave):
+			marcas.append(resultado[chave])
+	if resultado.has("inimigo"):
+		inimigos.append(resultado.inimigo)
+	if resultado.get("recado", "") != "":
+		recados.append(resultado.recado)
+	marcas.append("cena_" + String(cena.id))
+	ultima_cena = dia
 
 
 # --- Tratos do dia -----------------------------------------------------------
@@ -476,6 +542,8 @@ func responder(quem: String, resposta: Dictionary) -> String:
 
 func chance_de_convencer() -> int:
 	var chance := 35 + 10 * (nivel("oratoria") - 1) + roundi(0.2 * fama)
+	if embriaguez > 0.2:
+		chance += 10  # a cachaça solta a língua
 	return chance + 10 if "paleto" in itens else chance
 
 

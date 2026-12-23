@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://vila/pessoa.gd" id="1"]
 
@@ -126,6 +126,78 @@ roughness = 0.95
 albedo_color = Color(0.92, 0.9, 0.85, 1)
 roughness = 0.95
 
+[sub_resource type="CylinderMesh" id="aba_virada"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.025
+
+[sub_resource type="CylinderMesh" id="estrela"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.035
+radial_segments = 5
+
+[sub_resource type="TorusMesh" id="bandoleira"]
+inner_radius = 0.235
+outer_radius = 0.285
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="couro"]
+albedo_color = Color(0.36, 0.22, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.85, 0.72, 0.42, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="SphereMesh" id="branco"]
+radius = 0.034
+height = 0.05
+radial_segments = 14
+rings = 7
+
+[sub_resource type="StandardMaterial3D" id="olho_branco"]
+albedo_color = Color(0.93, 0.9, 0.85, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="sobrancelha"]
+size = Vector3(0.062, 0.013, 0.02)
+
+[sub_resource type="CapsuleMesh" id="boca"]
+radius = 0.011
+height = 0.075
+radial_segments = 10
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="labio"]
+albedo_color = Color(0.42, 0.19, 0.15, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="orelha"]
+radius = 0.036
+height = 0.085
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="pescoco"]
+top_radius = 0.068
+bottom_radius = 0.085
+height = 0.14
+radial_segments = 14
+
+[sub_resource type="SphereMesh" id="ombro"]
+radius = 0.076
+height = 0.152
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="cinto"]
+top_radius = 0.206
+bottom_radius = 0.212
+height = 0.05
+radial_segments = 16
+
 [node name="Pessoa" type="Node3D"]
 script = ExtResource("1")
 
@@ -248,12 +320,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.175)
 mesh = SubResource("SphereMesh_14")
 
 [node name="OlhoE" type="MeshInstance3D" parent="Tronco/Pescoco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.065, 0.19, 0.152)
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.5, 0.065, 0.19, 0.162)
 mesh = SubResource("SphereMesh_15")
 material_override = SubResource("StandardMaterial3D_16")
 
 [node name="OlhoD" type="MeshInstance3D" parent="Tronco/Pescoco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065, 0.19, 0.152)
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.5, -0.065, 0.19, 0.162)
 mesh = SubResource("SphereMesh_15")
 material_override = SubResource("StandardMaterial3D_16")
 
@@ -291,3 +363,87 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.9, 0, -0.03, 0)
 mesh = SubResource("gola")
 material_override = SubResource("tecido_claro")
+
+[node name="Quebrado" type="Node3D" parent="Tronco/Pescoco/Chapeu"]
+unique_name_in_owner = true
+visible = false
+
+[node name="AbaDaFrente" type="MeshInstance3D" parent="Tronco/Pescoco/Chapeu/Quebrado"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.17365, -0.98481, 0, 0.98481, 0.17365, 0, 0.075, 0.13)
+mesh = SubResource("aba_virada")
+
+[node name="Estrela" type="MeshInstance3D" parent="Tronco/Pescoco/Chapeu/Quebrado"]
+transform = Transform3D(1, 0, 0, 0, 0.17365, -0.98481, 0, 0.98481, 0.17365, 0, 0.17, 0.163)
+mesh = SubResource("estrela")
+material_override = SubResource("metal")
+
+[node name="Cangaco" type="Node3D" parent="Tronco"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Faixa1" type="MeshInstance3D" parent="Tronco/Cangaco"]
+transform = Transform3D(0.68, -0.6, 0, 0.73, 0.55, 0, 0, 0, 0.8, 0, 0.3, 0)
+mesh = SubResource("bandoleira")
+material_override = SubResource("couro")
+
+[node name="Faixa2" type="MeshInstance3D" parent="Tronco/Cangaco"]
+transform = Transform3D(0.68, 0.6, 0, -0.73, 0.55, 0, 0, 0, 0.8, 0, 0.3, 0)
+mesh = SubResource("bandoleira")
+material_override = SubResource("couro")
+
+[node name="BrancoE" type="MeshInstance3D" parent="Tronco/Pescoco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.065, 0.19, 0.137)
+mesh = SubResource("branco")
+material_override = SubResource("olho_branco")
+
+[node name="SobrancelhaE" type="MeshInstance3D" parent="Tronco/Pescoco"]
+transform = Transform3D(0.985, 0.12, 0, -0.12, 0.985, 0, 0, 0, 1, 0.065, 0.232, 0.148)
+mesh = SubResource("sobrancelha")
+material_override = SubResource("StandardMaterial3D_18")
+
+[node name="OrelhaE" type="MeshInstance3D" parent="Tronco/Pescoco"]
+unique_name_in_owner = true
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0.168, 0.165, 0)
+mesh = SubResource("orelha")
+
+[node name="BrancoD" type="MeshInstance3D" parent="Tronco/Pescoco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065, 0.19, 0.137)
+mesh = SubResource("branco")
+material_override = SubResource("olho_branco")
+
+[node name="SobrancelhaD" type="MeshInstance3D" parent="Tronco/Pescoco"]
+transform = Transform3D(0.985, -0.12, 0, 0.12, 0.985, 0, 0, 0, 1, -0.065, 0.232, 0.148)
+mesh = SubResource("sobrancelha")
+material_override = SubResource("StandardMaterial3D_18")
+
+[node name="OrelhaD" type="MeshInstance3D" parent="Tronco/Pescoco"]
+unique_name_in_owner = true
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, -0.168, 0.165, 0)
+mesh = SubResource("orelha")
+
+[node name="Boca" type="MeshInstance3D" parent="Tronco/Pescoco"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 0.8, 0, 0.085, 0.15)
+mesh = SubResource("boca")
+material_override = SubResource("labio")
+
+[node name="Garganta" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("pescoco")
+
+[node name="OmbroE" type="MeshInstance3D" parent="Tronco/BracoE"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("ombro")
+
+[node name="OmbroD" type="MeshInstance3D" parent="Tronco/BracoD"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("ombro")
+
+[node name="Cinto" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1.16, 0, 0, 0, 1, 0, 0, 0, 0.82, 0, 0.0, 0)
+mesh = SubResource("cinto")
+material_override = SubResource("couro")

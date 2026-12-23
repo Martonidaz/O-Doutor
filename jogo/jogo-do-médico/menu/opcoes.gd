@@ -29,6 +29,12 @@ func _ready() -> void:
 	chave(coluna, "Falas com a voz do computador", Som.falar_de_verdade,
 		func(valor: bool) -> void: Som.falar_de_verdade = valor)
 	chave(coluna, "Tela cheia", Som.tela_cheia, Som.mudar_tela_cheia)
+	if not OS.has_feature("mobile"):
+		var minhas := Button.new()
+		minhas.text = "Abrir a pasta das minhas músicas"
+		minhas.tooltip_text = "Os arquivos .mp3 e .ogg desta pasta entram no sorteio do forró."
+		minhas.pressed.connect(Som.abrir_minhas_musicas)
+		coluna.add_child(minhas)
 	var voltar := Button.new()
 	voltar.text = "Voltar"
 	voltar.pressed.connect(fechar)

@@ -1,0 +1,125 @@
+{
+ "beber": "E   Tomar uma com Zé Meia-Garrafa (1 moeda)",
+ "fiado": "Zé olha para o fundo do copo. \"Fiado só amanhã, doutor.\" Amanhã ele diz a mesma coisa.",
+ "doses": [
+  "\"A primeira é para o santo, a segunda é para o senhor. Essa foi a do santo.\"",
+  "A rua ficou mais simpática. Você também. Convencer ficou mais fácil, perguntar ficou mais difícil.",
+  "\"Doutor, o senhor já me disse isso. Três vezes. Mas diga de novo, que é bonito.\"",
+  "O chão chega perto para contar um segredo."
+ ],
+ "ler_cordel": "E   Ler o cordel",
+ "ler_folhas": "E   Ler as folhas do cordão",
+ "virar": "Virar a página",
+ "fechar": "Pendurar de volta",
+ "pegar_recado": "E   Pedir um serviço a Faísca",
+ "nenhum": "Hoje, nenhum",
+ "faisca": "Tenho dois serviços, doutor. Um deixa a pessoa dormir. O outro paga.",
+ "correndo": "{titulo}: {falta} segundos",
+ "atrasou": "Tarde demais. O recado que chega tarde já é outro recado.",
+ "recados": [
+  {
+   "titulo": "Remédio para Dona Belmira",
+   "texto": "Levar o remédio de Dona Belmira antes que a febre suba",
+   "segundos": 45,
+   "x": 20,
+   "z": -15,
+   "dinheiro": 1,
+   "honra": 5,
+   "fama": 1,
+   "fim": "A neta abre a porta antes de você bater. \"Ela ainda está falando. Reclamando, mas falando.\""
+  },
+  {
+   "titulo": "A carta de Juca",
+   "texto": "Levar uma carta de amor que Seu Juca não teve coragem de entregar",
+   "segundos": 40,
+   "x": -20,
+   "z": 8,
+   "dinheiro": 0,
+   "honra": 3,
+   "fama": 2,
+   "fim": "Das Neves lê, dobra e guarda no peito. \"Diga a ele que está tudo escrito errado. E que venha.\""
+  },
+  {
+   "titulo": "Água para o juazeiro",
+   "texto": "Levar água a quem dorme debaixo do juazeiro da estrada",
+   "segundos": 35,
+   "x": -5.6,
+   "z": -26,
+   "dinheiro": 0,
+   "honra": 6,
+   "fama": 0,
+   "fim": "Beberam as crianças, depois as mulheres, depois os homens. Sobrou um gole, e quiseram que fosse seu."
+  },
+  {
+   "titulo": "O parto na rua de trás",
+   "texto": "Avisar Dona Zefa que a menina da rua de trás entrou em trabalho de parto",
+   "segundos": 38,
+   "x": 20,
+   "z": 6,
+   "dinheiro": 0,
+   "honra": 5,
+   "fama": 2,
+   "fim": "Dona Zefa já estava na porta, de mangas arregaçadas. \"Eu sabia. Mas gostei de o senhor vir correndo.\""
+  },
+  {
+   "titulo": "O pacote fechado",
+   "texto": "Levar um pacote que ninguém pode abrir ao guarda da porteira",
+   "segundos": 35,
+   "x": -3.4,
+   "z": 39,
+   "dinheiro": 12,
+   "honra": -6,
+   "fama": 0,
+   "suspeita": 15,
+   "fim": "O guarda pesa o pacote na mão e sorri. Era pesado demais para ser rapadura."
+  },
+  {
+   "titulo": "A dívida de Osório",
+   "texto": "Cobrar de Seu Osório uma dívida de jogo, com cara feia",
+   "segundos": 45,
+   "x": -20,
+   "z": -15,
+   "dinheiro": 14,
+   "honra": -7,
+   "fama": -1,
+   "fim": "Ele paga com a aliança. Você diz que não é nada pessoal. Ele diz que esse é que é o problema."
+  },
+  {
+   "titulo": "A lista do coronel",
+   "texto": "Buscar para o coronel a lista de quem não votou nele",
+   "segundos": 45,
+   "x": 20,
+   "z": -20,
+   "dinheiro": 15,
+   "honra": -9,
+   "fama": 2,
+   "fim": "São onze nomes. Você conhece a garganta de todos eles."
+  }
+ ],
+ "cordel": {
+  "titulo": "O Doutor que Veio a Pé, folheto de Gravura",
+  "a_mao": "Versos de mestre Venâncio, copiados à mão por Gravura",
+  "abertura": "Peço licença ao leitor\ne ao vento desta calçada\npra contar de um tal doutor\nque chegou pela estrada:\na mala vinha pesada,\na verdade, mal guardada.",
+  "fim": "Se foi santo ou foi bandido,\nleitor, não vou lhe dizer.\nRemédio é coisa que cura\nou que ajuda a morrer:\no frasco é sempre igualzinho,\nquem muda é o seu querer.",
+  "estrofes": {
+   "defunto_verdade": "Zé Garrafa, já defunto,\nespirrou no seu caixão.\nO doutor disse: \"É cachaça!\"\nAcabou-se a procissão,\ne a viúva, revoltada,\nquis a devolução.",
+   "defunto_milagre": "Zé Garrafa, já defunto,\nespirrou no seu caixão.\nO doutor gritou: \"Milagre!\",\nfez pose de Salomão.\nSão Pedro ficou olhando,\ncom a chave e o queixo na mão.",
+   "defunto_cobrou": "Nove moedas contadas\npagou a pobre viúva\npra ter de volta um marido\nque não vale um pé de luva.\nQuem cobra por ressuscitar\ndepois não reclame da chuva.",
+   "bode_agua": "O bode do coronel\ntinha água de nobreza.\nO doutor, na lábia fina,\nreceitou dieta e pobreza:\nmetade pro povo da rua,\nmetade pra Sua Alteza.",
+   "bode_tonico": "Deram tônico pro bode,\no bode ficou poeta.\nRecitou a noite inteira,\nderrubou a porta e a meta,\ne amanheceu no telhado\nensinando a dar pirueta.",
+   "pipa_defendeu": "Cravina subiu na telha,\na rua inteira parou.\nO doutor disse a verdade,\no coronel engasgou:\nquem conta a história da moça\né quem nunca se arriscou.",
+   "pipa_subiu": "Cravina subiu na telha\ne o doutor subiu atrás.\nA telha disse: \"Um eu levo,\nmas dois já é desaforo demais!\"\nFicou o homem pendurado\nfeito roupa nos varais.",
+   "retirantes_acolhidos": "Chegou gente de tão longe\nque a sombra vinha cansada.\nO doutor abriu a porta,\ndividiu o quase nada:\nquem reparte a rapadura\nadoça mais a jornada.",
+   "bexiga_isolou": "Quando a bexiga chegou,\nteve gente que correu.\nO doutor fechou a porta,\nmas do lado que doeu:\nficou dentro com os doentes,\ne foi assim que venceu.",
+   "bexiga_vendeu": "Vendeu saquinho de cheiro\npra espantar a doença.\nDezenove acreditaram,\ndezenove, sem licença.\nCânfora não cura a morte,\nsó perfuma a indiferença.",
+   "sereno_vive": "No mato, Capitão Sereno\ncom chumbo dentro da perna.\nO doutor, que nunca abrira,\nabriu à luz da lanterna:\na coragem, quando treme,\né que se mostra mais terna.",
+   "sereno_traido": "Trinta moedas de prata\ntêm peso conhecido.\nJá pagaram outra vez\no preço de um traído.\nLeitor, conte o seu dinheiro\ne veja de onde é vindo.",
+   "navalha_poco": "A corda estava trançada,\no povo já de chapéu.\nO doutor trocou a forca\npor um buraco no léu:\nquem ia subir pra cima\nfez a água olhar pro céu.",
+   "salvou_menino": "De um lado um menino mudo,\ndo outro um dono de açude.\nUma dose, duas febres,\nque Deus, se puder, ajude.\nDeu a dose pro pequeno.\nQue o tempo não me desnude.",
+   "salvou_rico": "De um lado um menino mudo,\ndo outro um dono de açude.\nUma dose, duas febres,\nque Deus, se puder, ajude.\nDeu a dose pro mais rico.\nQue o menino não lhe estude.",
+   "iria_saiu": "Dona Iria não caiu\nda escada que não havia.\nO doutor leu no seu braço\no que a vila não dizia:\nporta fechada por dentro\nse abre à luz do dia.",
+   "politica_denunciou": "Subiu na urna o doutor\ne botou a boca no mundo:\n\"O voto que se vendeu\nnão paga nem o defunto!\"\nPerdeu, mas foi por três votos,\ne o coronel dorme fundo.",
+   "politica_aceitou": "Doutor virou deputado,\nhospital virou vitrine.\nTem cama pra quem votou,\npros outros tem quem opine.\nQuem engole o primeiro sapo\nque não reclame do time."
+  }
+ }
+}

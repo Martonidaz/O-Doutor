@@ -37,6 +37,10 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 	set(valor):
 		usa_veu = valor
 		vestir()
+@export var cangaco := false:
+	set(valor):
+		cangaco = valor
+		vestir()
 @export var tem_maleta := false:
 	set(valor):
 		tem_maleta = valor
@@ -96,15 +100,20 @@ func animar(velocidade: float, delta: float) -> void:
 func vestir() -> void:
 	if not is_node_ready():
 		return
-	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %PunhoE, %PunhoD, %Saia])
+	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %PunhoE, %PunhoD, %Saia, %OmbroE, %OmbroD])
 	pintar(cor_calca, [%CalcaE, %CalcaD])
-	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD])
-	pintar(cor_chapeu, [%Aba, %Copa])
+	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD, %OrelhaE, %OrelhaD, %Garganta])
+	pintar(cor_chapeu, [%Aba, %Copa, %AbaDaFrente])
 	%Chapeu.visible = usa_chapeu
-	%Cabelo.visible = not usa_chapeu and not usa_veu
+	%Cabelo.visible = not usa_veu
 	%Veu.visible = usa_veu
 	%Gola.visible = usa_veu
+	%Cangaco.visible = cangaco
+	%Quebrado.visible = cangaco
 	%Saia.visible = usa_saia
+	%Cinto.visible = not usa_saia
+	for orelha: Node3D in [%OrelhaE, %OrelhaD]:
+		orelha.visible = not usa_veu
 	%Maleta.visible = tem_maleta
 
 

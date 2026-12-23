@@ -1,22 +1,22 @@
 {
-  "objetivo": "{cidade}, dia {dia}. {nome} espera no alpendre do consultório.",
+  "objetivo": "{cidade}, {ano}, dia {dia}. {nome} espera no alpendre do consultório.",
   "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",
   "controles": "W A S D: andar     Shift: correr     Mouse ou Q e R: câmera     E: agir     F ou clique: arremessar ou bater     M ou Esc: menu",
   "moradores": {
     "Juca": {
-      "alta": "Bom dia, doutor! Minha casa é sua.",
-      "media": "Dia, doutor.",
+      "alta": "Bom dia, doutor! Se achegue, que a casa é sua e o café é novo!",
+      "media": "Dia, doutor. Calor da bexiga, né não?",
       "baixa": "(Seu Juca vira o rosto.)"
     },
     "Zefa": {
-      "alta": "No meu quintal tem planta que o senhor precisa conhecer.",
-      "media": "Estou de olho no senhor.",
-      "baixa": "Eu vejo o que o senhor faz quando ninguém olha."
+      "alta": "Se avexe não, meu fi. No meu quintal tem planta que você precisa conhecer.",
+      "media": "Tô de olho no senhor, visse?",
+      "baixa": "Quem planta vento, doutor... o senhor sabe o resto."
     },
     "Inacia": {
-      "alta": "Um dia eu vou cuidar de gente como o senhor.",
+      "alta": "Oxe, doutor! Um dia eu ainda vou cuidar de gente assim que nem o senhor.",
       "media": "Boa tarde, doutor.",
       "baixa": "(Inácia finge que não viu você.)"
     },
@@ -26,13 +26,13 @@
       "baixa": "Rezo pelo senhor. Alguém precisa."
     },
     "Honorio": {
-      "alta": "Doutor! Um homem do seu nome merece a minha mesa.",
+      "alta": "Doutor! Um cabra do seu nome merece a minha mesa.",
       "media": "Doutor.",
-      "baixa": "Ainda por aqui?"
+      "baixa": "Ainda por aqui? Homem teimoso da gota."
     },
     "Nicolau": {
-      "alta": "Para o senhor, só o melhor!",
-      "media": "Olha a mercadoria!",
+      "alta": "Pro senhor, só o que há de mais arretado!",
+      "media": "Olha a mercadoria! Barato que só a peste!",
       "baixa": "Moeda na mão primeiro, doutor."
     },
     "Celeste": {
@@ -41,9 +41,9 @@
       "baixa": "Ainda dá tempo de parar, doutor."
     },
     "Salustiano": {
-      "alta": "Colega! Com o seu nome e o meu tônico, ninguém segura a gente!",
+      "alta": "Colega! Com o seu nome e o meu tônico, ninguém segura nós dois!",
       "media": "Psiu. Doutor. Venha cá.",
-      "baixa": "Ninguém confia? Isso se conserta com um sorriso."
+      "baixa": "Ninguém confia? Oxente, isso se conserta com um sorriso."
     }
   },
   "visitar": "E   Visitar {nome}",
@@ -103,9 +103,9 @@
     "gato": "O gato deixa. Por pouco tempo."
   },
   "de_dentro": {
-    "alta": "Lá de dentro: \"Entre, doutor! Tem café!\"",
-    "media": "Lá de dentro: \"Quem é? Ah, o doutor. Está tudo bem aqui.\"",
-    "baixa": "Lá de dentro: \"Aqui ninguém está doente. Passe bem.\""
+    "alta": "Lá de dentro: \"Oxe, é o doutor! Entre, meu fi, que tem cuscuz no fogo!\"",
+    "media": "Lá de dentro: \"Quem é? Ah, o doutor. Tá tudo bem por aqui, viu?\"",
+    "baixa": "Lá de dentro: \"Aqui ninguém tá doente, não. Passe bem. E passe longe.\""
   },
   "chegou_na_cidade": "Você chegou a %s.",
   "porteira": "E   Falar com o guarda da porteira",
@@ -138,7 +138,7 @@
       "promessa": "verdade",
       "falas": {
         "primeiro": "Doutor, quem está doente acredita em qualquer coisa. Por isso mesmo merece a verdade.",
-        "vendeu": "Vi quem saiu ontem com uma garrafa na mão. Aquela moeda ia comprar farinha, doutor. O senhor dormiu bem?",
+        "vendeu": "Vi quem saiu ontem com uma garrafa na mão. Aquela moeda ia comprar farinha, meu filho. Você dormiu bem?",
         "nao_vendeu": "Ontem o senhor não enganou ninguém. Custou caro, eu sei. Amanhã vai custar de novo, e é por isso que vale."
       },
       "pedido": "Ela pede um trato: hoje, nenhum tônico. Atenda quem vier e diga a verdade.",
@@ -158,5 +158,85 @@
       "recusar": "Deixar a mão dele no ar",
       "selado": "Sorria, olhe nos olhos e fale baixo. O resto a garrafa faz."
     }
+  },
+  "dancar": "E   Arrastar o pé",
+  "dancou": "Você dança mal. Ninguém repara, porque todo mundo dança bem demais para olhar.",
+  "tiroteio": {
+    "comeca": "Três feridos no meio da praça. Chegue perto e aperte E. Barris e paredes seguram bala.",
+    "socorrer": "E   Estancar o sangue: {nome}",
+    "fim": [
+      "Ninguém resistiu. A sanfona ainda está no chão, aberta.",
+      "Uma pessoa viva. Dos dois lados perguntam quem.",
+      "Duas pessoas vivas, e nenhuma pergunta de que lado eram.",
+      "As três vivas. Os dois lados abaixaram as armas para ver."
+    ]
+  },
+  "passantes": {
+    "alta": [
+      "Doutor, Deus lhe abençoe!",
+      "Arretado, esse doutor!",
+      "Minha sogra sarou. Precisava caprichar tanto?",
+      "O senhor é porreta, viu?",
+      "Lá vem o homem que não erra uma!"
+    ],
+    "media": [
+      "Oxente, que mormaço.",
+      "Vixe, doutor, que cara de sono.",
+      "Dia, doutor.",
+      "Eu, hein.",
+      "Tá com a bexiga, essa quentura.",
+      "Doutor, soluço é grave?",
+      "Bora, que a feira não espera."
+    ],
+    "baixa": [
+      "Esse aí? Deus me livre.",
+      "Fale baixo, que é o do tônico.",
+      "Cabra safado.",
+      "Esconda a bolsa, mulher.",
+      "Vote! Vamos pelo outro lado."
+    ],
+    "seca": [
+      "Nem calango tá aguentando esse sol.",
+      "O açude virou lama.",
+      "Hoje a janta é conversa.",
+      "Será que chove no dia de São José?"
+    ],
+    "verde": [
+      "Olhe o mandacaru, tá é florido!",
+      "Esse ano tem milho, se Deus quiser!",
+      "Chuva boa da peste, sô!"
+    ],
+    "bebado": [
+      "Vixe, o doutor tá é melado.",
+      "Doutor, a rua é por ali.",
+      "Tá mais pra lá do que pra cá."
+    ]
+  },
+  "milagre": {
+    "titulo": "Sem explicação",
+    "texto": "{nome} está de pé, varrendo o terreiro. Você confere o caderno duas vezes: o que você fez não curava aquilo. {Parente} segura as suas mãos. \"A quem a gente agradece, doutor?\"",
+    "respostas": [
+      {
+        "texto": "\"Eu não sei o que aconteceu.\"",
+        "fim": "O silêncio é comprido. \"Então agradeço pelo senhor não mentir\", diz a pessoa mais velha da casa.",
+        "dinheiro": 0,
+        "honra": 6,
+        "fama": -2
+      },
+      {
+        "texto": "\"A Deus. Eu só estava por perto.\"",
+        "fim": "Acendem uma vela, e guardam um lugar para você perto dela.",
+        "dinheiro": 0,
+        "honra": 3,
+        "fama": 2
+      },
+      {
+        "texto": "\"Ao meu tratamento. São dez moedas.\"",
+        "fim": "Pagam, e beijam a sua mão. Você lava a mão três vezes naquela noite.",
+        "dinheiro": 10,
+        "honra": -8,
+        "fama": 6
+      }
+    ]
   }
 }

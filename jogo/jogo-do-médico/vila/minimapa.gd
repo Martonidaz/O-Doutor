@@ -48,6 +48,10 @@ func _draw() -> void:
 	ponto(vila.get_node("PortaDoBento").global_position, Color("6fb4e0"), 4.0, true)
 	if Partida.tem_paciente():
 		ponto(vila.tonho.global_position, Color("ffd76a"), 4.5, true)
+	if vila.cultura.entrega:
+		ponto(vila.cultura.destino.global_position, Color("8fe0ff"), 5.5, true)
+	if vila.cena.espera_na_rua():
+		ponto(vila.cena.palco.global_position, Color("ff9a3c"), 5.5, true)
 	if vila.cavalo.get_parent() == vila:
 		ponto(vila.cavalo.global_position, Color("d9a066"), 3.5, true)
 	for alguem in vila.get_node("Gente").get_children():

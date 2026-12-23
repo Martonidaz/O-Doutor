@@ -4,7 +4,7 @@ extends Node3D
 const Cidades = preload("res://regras/cidades.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Casa = preload("res://vila/casa.tscn")
-const Cacto = preload("res://vila/cacto.tscn")
+const Caatinga = preload("res://vila/caatinga.gd")
 const Bicho = preload("res://vila/bicho.gd")
 const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
@@ -12,9 +12,12 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069", "d8c3a5", "c9b7a0", "e8cfc0"]
 const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
 
+const ACAMPAMENTO := Vector3(22, 0, 82)
+
 var vila: Node3D
 var cancelas: Array[Node3D] = []  # uma por porteira, com a parede que fecha a passagem
 var dado := RandomNumberGenerator.new()
+var caatinga := Caatinga.new()
 
 
 func montar(dona: Node3D) -> void:
@@ -31,6 +34,7 @@ func montar(dona: Node3D) -> void:
 		porteira(i)
 	limites()
 	mato()
+	acampamento()
 	soltos()
 	atualizar_porteiras()
 
@@ -205,7 +209,7 @@ func limites() -> void:
 		cerca(Vector3(-Cidades.LARGURA, 0, z), Vector3(Cidades.LARGURA, 0, z))
 
 
-# Capim seco e cactos fora das ruas.
+# Capim seco no chão. As plantas grandes ficam em caatinga.gd.
 func mato() -> void:
 	var folha := PrismMesh.new()
 	folha.size = Vector3(0.05, 0.42, 0.02)
@@ -217,6 +221,8 @@ func mato() -> void:
 	var n := 0
 	while n < capim.instance_count:
 		var moita := fora_da_rua()
+		if moita == Vector3.INF:
+			moita = Vector3(30, 0, 60)
 		for k in 8:
 			var inclinada := Basis(Vector3(dado.randf_range(-1, 1), 0, dado.randf_range(-1, 1)).normalized(), dado.randf_range(0.1, 0.55))
 			var lugar := moita + Vector3(dado.randf_range(-0.16, 0.16), 0.17, dado.randf_range(-0.16, 0.16))
@@ -226,12 +232,33 @@ func mato() -> void:
 	todo.multimesh = capim
 	todo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(todo)
-	for i in 34:
-		var cacto := Cacto.instantiate()
-		cacto.position = fora_da_rua()
-		cacto.rotation.y = dado.randf() * TAU
-		cacto.scale = Vector3.ONE * dado.randf_range(0.8, 1.6)
-		add_child(cacto)
+	add_child(caatinga)
+	caatinga.plantar(ponto_na_faixa, dado)
+	# Os cactos que já estavam na vila viram mandacarus e coroas-de-frade.
+	for i in vila.get_node("Plantas").get_child_count():
+		var antigo: Node3D = vila.get_node("Plantas").get_child(i)
+		if antigo.name.begins_with("Cacto"):
+			antigo.hide()
+			caatinga.plantar_uma(["mandacaru", "xiquexique", "coroa"][i % 3], antigo.global_position)
+	for i in Cidades.LISTA.size():
+		caatinga.plantar_uma("juazeiro", Cidades.LISTA[i].centro + Vector3(-5.6, 0, 11.6), 0.9)
+
+
+# O pouso dos cangaceiros, escondido no mato entre a primeira porteira e Pedra Branca.
+func acampamento() -> void:
+	vila.fogueira(self, ACAMPAMENTO + Vector3(0, 0, -2.6))
+	var couro := Materiais.pano(Color("8a6a45"))
+	for item: Array in [[-4.6, -4.4, 0.5], [0.4, -6.8, 0.0], [4.9, -4.2, -0.5]]:
+		var barraca := Node3D.new()
+		barraca.position = ACAMPAMENTO + Vector3(item[0], 0, item[1])
+		barraca.rotation.y = item[2]
+		add_child(barraca)
+		for lado: float in [-1.0, 1.0]:
+			var pano := bloco(Vector3(0.05, 2.3, 2.6), Vector3(0.72 * lado, 0.85, 0), couro, false, barraca)
+			pano.rotation.z = 0.68 * lado
+		bloco(Vector3(0.08, 0.08, 2.9), Vector3(0, 1.72, 0), Materiais.madeira(Color("5a3f2a")), false, barraca)
+	for x: float in [-2.6, 2.6]:
+		bloco(Vector3(1.5, 0.3, 0.32), ACAMPAMENTO + Vector3(x, 0.15, -1.9), Materiais.madeira(Color("6b4a30")), true)
 
 
 # Objetos da física, encostados nas casas. Os de barro quebram.
@@ -253,13 +280,19 @@ func soltos() -> void:
 
 # Sorteia até achar um ponto longe da estrada e das casas.
 func fora_da_rua() -> Vector3:
-	while true:
-		var ponto := Vector3(dado.randf_range(-34, 34), 0, dado.randf_range(-42, 306))
+	return ponto_na_faixa(-42, 306)
+
+
+# Depois de 200 tentativas desiste, e quem chamou recebe INF.
+func ponto_na_faixa(de: float, ate: float) -> Vector3:
+	for tentativa in 200:
+		var ponto := Vector3(dado.randf_range(-34, 34), 0, dado.randf_range(de, ate))
 		var cidade_perto: Vector3 = Cidades.LISTA[Cidades.onde_estou(ponto.z)].centro
 		var perto_de_casa := absf(ponto.z - cidade_perto.z + 3) < 28 and absf(ponto.x) < (31.0 if cidade_perto == Vector3.ZERO else 12.0)
-		if absf(ponto.x) > 4 and not perto_de_casa:
+		var no_palco := ponto.distance_to(ACAMPAMENTO) < 9 or ponto.distance_to(Vector3(-14, 0, -34)) < 8 or ponto.distance_to(Vector3(0, 0, 30)) < 6 or ponto.distance_to(Vector3(13, 0, 30)) < 9 or ponto.distance_to(Vector3(-14, 0, 28)) < 9
+		if absf(ponto.x) > 4 and not perto_de_casa and not no_palco:
 			return ponto
-	return Vector3.ZERO
+	return Vector3.INF
 
 
 # --- O que cada cidade tem de seu ------------------------------------------

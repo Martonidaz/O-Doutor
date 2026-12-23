@@ -6,6 +6,7 @@ const PASTA := "res://som/arquivos/%s.ogg"
 const ARQUIVO_DE_OPCOES := "user://opcoes.cfg"
 const CANAIS: Array[String] = ["Musica", "Efeitos", "Voz"]
 const SILABAS := 5
+const PASTA_DAS_MINHAS := "user://musicas"
 
 var volumes := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}
 var falar_de_verdade := true  # usa a voz do sistema, se houver uma em português
@@ -33,7 +34,7 @@ func _ready() -> void:
 func carregar(nome: String, repete := false) -> AudioStream:
 	if not guardados.has(nome):
 		guardados[nome] = load(PASTA % nome)
-	var som: AudioStreamOggVorbis = guardados[nome]
+	var som: AudioStream = guardados[nome]
 	som.loop = repete
 	return som
 
@@ -84,6 +85,35 @@ func fundo(nome: String, volume := 0.0) -> void:
 	elif ambiente.stream != carregar(nome, true) or not ambiente.playing:
 		ambiente.stream = carregar(nome, true)
 		ambiente.play()
+
+
+# --- Forró -------------------------------------------------------------------
+
+# Os forrós do jogo foram compostos para ele. As letras ficam em textos/forro.json.
+# Quem quiser ouvir as próprias músicas põe arquivos .mp3 ou .ogg na pasta "musicas":
+# elas entram no sorteio, tocam só neste computador e nunca saem dele.
+func sortear_forro() -> Dictionary:
+	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/forro.json"))
+	var minhas := DirAccess.get_files_at(PASTA_DAS_MINHAS) if DirAccess.dir_exists_absolute(PASTA_DAS_MINHAS) else PackedStringArray()
+	for nome in minhas:
+		if nome.get_extension().to_lower() in ["mp3", "ogg"]:
+			lista.append({"arquivo": PASTA_DAS_MINHAS.path_join(nome), "bpm": 100, "letra": [], "batidas_por_verso": 8})
+	var escolhida: Dictionary = lista.pick_random()
+	if escolhida.arquivo.begins_with("user://"):
+		var minha: AudioStream = AudioStreamMP3.load_from_file(escolhida.arquivo) if escolhida.arquivo.to_lower().ends_with("mp3") else AudioStreamOggVorbis.load_from_file(escolhida.arquivo)
+		if minha == null:
+			escolhida = lista[0]
+			minha = load(PASTA % escolhida.arquivo)
+		guardados["musica_forro"] = minha
+	else:
+		guardados["musica_forro"] = load(PASTA % escolhida.arquivo)
+	musica("forro")
+	return escolhida
+
+
+func abrir_minhas_musicas() -> void:
+	DirAccess.make_dir_recursive_absolute(PASTA_DAS_MINHAS)
+	OS.shell_open(ProjectSettings.globalize_path(PASTA_DAS_MINHAS))
 
 
 # --- Fala --------------------------------------------------------------------

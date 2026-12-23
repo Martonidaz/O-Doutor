@@ -8,6 +8,9 @@ const Movimento = preload("res://regras/movimento.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
 const Diario = preload("res://registro/diario.gd")
 const RegrasPartida = preload("res://regras/partida.gd")
+const Tempo = preload("res://regras/tempo.gd")
+const Vista = preload("res://regras/vista.gd")
+const Historia = preload("res://regras/historia.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -26,6 +29,13 @@ func _init() -> void:
 	testar_descoberta()
 	testar_evento()
 	testar_gravacao()
+	testar_rua()
+	testar_milagre()
+	testar_tempo()
+	testar_saudacao()
+	testar_vista()
+	testar_historia()
+	testar_partida_guardada()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -266,3 +276,111 @@ func testar_gravacao() -> void:
 		Diario.caminho_a_partir_de(""), Diario.DIARIO_DO_JOGADOR)
 	conferir("pasta sem .git acima também usa a pasta do jogador",
 		Diario.caminho_a_partir_de("/pasta/que/nao/existe"), Diario.DIARIO_DO_JOGADOR)
+
+
+func nova_partida() -> RegrasPartida:
+	var partida: RegrasPartida = RegrasPartida.new()
+	partida.arquivo = "user://teste_partida.save"
+	partida.dado.seed = 7
+	return partida
+
+
+func testar_rua() -> void:
+	var partida := nova_partida()
+	conferir("sem suspeita, nenhuma estrela", partida.procurado(), 0)
+	for par: Array in [[24, 0], [25, 1], [49, 1], [50, 2], [75, 3], [100, 3]]:
+		partida.suspeita = par[0]
+		conferir("suspeita %d vale %d estrelas" % par, partida.procurado(), par[1])
+	partida.levantar_suspeita(500)
+	conferir("a suspeita para em 100", partida.suspeita, 100)
+	partida.dinheiro = 31
+	partida.foi_preso()
+	conferir("a prisão leva metade do dinheiro e zera a suspeita", [partida.dinheiro, partida.suspeita, partida.dia], [15, 0, 2])
+	partida.inimigos.append("Firmino")
+	partida.apanhou()
+	conferir("quem apanhou perde os inimigos e as garrafas", [partida.inimigos.size(), partida.mala.garrafas], [0, 0])
+
+	partida = nova_partida()
+	partida.promessa = "verdade"
+	partida.atendidos_hoje = 2
+	partida.dormir()
+	conferir("um dia sem vender tônico cumpre a promessa da freira", partida.avisos, ["verdade_sim"] as Array[String])
+	partida.promessa = "venda"
+	partida.vendas_hoje = 1
+	partida.dormir()
+	conferir("uma venda só não cumpre o trato do charlatão", partida.avisos, ["venda_nao"] as Array[String])
+
+
+func testar_milagre() -> void:
+	# Cinco mil remédios errados numa noite só: uns 8% devem sarar.
+	var partida := nova_partida()
+	for i in 5000:
+		partida.pendentes.append({"paciente": "Tonho", "acao": "tratar", "desfecho": "errado",
+			"descoberto": false, "dia": 1, "cidade": 0, "visitado": false})
+	partida.dormir()
+	var milagres := partida.noticias.filter(func(caso: Dictionary) -> bool: return caso.desfecho == "milagre")
+	conferir("perto de 8%% dos casos perdidos saram (%d de 5000)" % milagres.size(),
+		absf(milagres.size() / 5000.0 - RegrasPartida.CHANCE_DE_MILAGRE) < 0.015, true)
+	partida.free()
+
+
+func testar_tempo() -> void:
+	conferir("o dia começa às 7h30 e acaba às 17h24",
+		[Tempo.hora_do_dia(0, 2), Tempo.hora_do_dia(2, 2)], [7.5, 17.4])
+	conferir("às 10h o sol está no meio do caminho entre 40 e 72 graus", is_equal_approx(Tempo.ceu(10.0).altura, 56.0), true)
+	conferir("24 horas é igual a zero hora", Tempo.ceu(24.0).alto, Tempo.ceu(0.0).alto)
+	conferir("na seca não chove, e em 1880 chove",
+		[Tempo.tempo_do_dia(8, 1878), Tempo.tempo_do_dia(5, 1880)], ["seca", "chuva"])
+
+
+func testar_saudacao() -> void:
+	conferir("de noite, bom dia vira boa noite",
+		[Tempo.saudar("Bom dia, doutor!", 9.0), Tempo.saudar("Bom dia, doutor!", 20.0), Tempo.saudar("Dia, doutor.", 20.0)],
+		["Bom dia, doutor!", "Boa noite, doutor!", "Noite, doutor."])
+
+
+func testar_vista() -> void:
+	var frente := Vector3(0, 0, -1)
+	conferir("vê quem está na frente", Vista.no_cone(Vector3(0, 0, -5), frente, 10, 60), true)
+	conferir("não vê quem está atrás", Vista.no_cone(Vector3(0, 0, 5), frente, 10, 60), false)
+	conferir("não vê quem está longe", Vista.no_cone(Vector3(0, 0, -11), frente, 10, 60), false)
+	conferir("não vê quem está a 90 graus", Vista.no_cone(Vector3(5, 0, 0), frente, 10, 60), false)
+
+
+func testar_historia() -> void:
+	var partida := nova_partida()
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	conferir("no primeiro dia não há cena", Historia.proxima(historia.cenas, partida), {})
+	partida.dia = 40
+	var ordem: Array[String] = []
+	while ordem.size() < 99:
+		var cena: Dictionary = Historia.proxima(historia.cenas, partida)
+		if cena.is_empty():
+			break
+		ordem.append(cena.id)
+		partida.viver(cena, {"efeitos": {}})
+		if ordem.size() == 1:
+			conferir("só uma cena por dia", Historia.proxima(historia.cenas, partida), {})
+		partida.dia += 1
+	conferir("as %d cenas saem na ordem, sem repetir" % historia.cenas.size(), ordem,
+		historia.cenas.map(func(cena: Dictionary) -> String: return cena.id))
+	conferir("uma fala com condição só vale com a marca",
+		[Historia.vale({"se": "x"}, []), Historia.vale({"se": "x"}, ["x"]), Historia.vale({}, [])], [false, true, true])
+	partida.free()
+
+
+func testar_partida_guardada() -> void:
+	var partida := nova_partida()
+	partida.dia = 9
+	partida.suspeita = 33
+	partida.marcas.append("salvou_menino")
+	partida.fieis.append("Filo")
+	partida.guardar()
+	var outra := nova_partida()
+	conferir("a partida guardada abre", outra.carregar(), true)
+	conferir("e volta igual", RegrasPartida.GUARDADOS.map(func(campo: String) -> Variant: return outra.get(campo)),
+		RegrasPartida.GUARDADOS.map(func(campo: String) -> Variant: return partida.get(campo)))
+	DirAccess.remove_absolute(partida.arquivo)
+	conferir("sem arquivo, não abre", outra.carregar(), false)
+	partida.free()
+	outra.free()

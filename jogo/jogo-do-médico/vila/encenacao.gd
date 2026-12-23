@@ -108,8 +108,7 @@ func roteiro_admitir(chapeu: Node3D, lugar_do_chapeu: Transform3D) -> void:
 	pausa(1.6)
 	braco(medico, "E", "chapeu", 0.6)
 	roteiro.tween_callback(func() -> void:
-		chapeu.reparent(medico.get_node("%CotoveloE"))
-		medico.get_node("%Cabelo").show())
+		chapeu.reparent(medico.get_node("%CotoveloE")))
 	braco(medico, "E", "peito", 0.8)
 	cabeca(medico, Vector3(22, 0, 0), 0.6, true)
 	pausa(0.4)
@@ -124,8 +123,7 @@ func roteiro_admitir(chapeu: Node3D, lugar_do_chapeu: Transform3D) -> void:
 	cabeca(medico, Vector3.ZERO, 0.6, true)
 	roteiro.tween_callback(func() -> void:
 		chapeu.reparent(medico.get_node("%Pescoco"), false)
-		chapeu.transform = lugar_do_chapeu
-		medico.get_node("%Cabelo").hide())
+		chapeu.transform = lugar_do_chapeu)
 
 
 func roteiro_tonico() -> void:

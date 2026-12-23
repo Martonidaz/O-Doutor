@@ -10,6 +10,7 @@ var rabo := Node3D.new()
 var fase := 0.0
 var tempo := 0.0
 var cor := Color("6b4226")
+var de_sela := true
 
 
 func _ready() -> void:
@@ -28,7 +29,8 @@ func _ready() -> void:
 	peca(Bicho.capsula(0.06, 0.8), cor.darkened(0.6), Vector3(0, -0.36, -0.08), Vector3(12, 0, 0), rabo)
 	var sela := BoxMesh.new()
 	sela.size = Vector3(0.5, 0.09, 0.55)
-	peca(sela, Color("3b2417"), Vector3(0, 1.36, 0))
+	if de_sela:
+		peca(sela, Color("3b2417"), Vector3(0, 1.36, 0))
 	for z: float in [0.5, -0.5]:
 		for lado: float in [1.0, -1.0]:
 			var pata := Node3D.new()
