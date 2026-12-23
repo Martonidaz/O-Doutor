@@ -1,0 +1,12 @@
+venv/
+.venv/
+.godot/
+transformacao/target/
+transformacao/logs/
+transformacao/.user.yml
+dados/*.duckdb
+dados/*.duckdb.wal
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
