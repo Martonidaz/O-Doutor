@@ -20,6 +20,7 @@ run/max_fps.mobile=60
 
 Partida="*res://regras/partida.gd"
 Som="*res://som/som.gd"
+Preferencias="*res://menu/preferencias.gd"
 Toque="*res://toque/toque.tscn"
 
 [display]

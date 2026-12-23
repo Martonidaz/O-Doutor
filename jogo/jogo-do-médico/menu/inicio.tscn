@@ -1,69 +1,165 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://menu/inicio.gd" id="1"]
-[ext_resource type="Script" path="res://abertura/palco.gd" id="2"]
+[ext_resource type="Script" path="res://menu/capa.gd" id="2"]
 [ext_resource type="Script" path="res://menu/opcoes.gd" id="3"]
-[ext_resource type="Theme" path="res://menu/tema.tres" id="4"]
+[ext_resource type="Script" path="res://menu/folheto.gd" id="4"]
+[ext_resource type="FontFile" path="res://varal/alfa_slab_one.woff2" id="5"]
+[ext_resource type="Theme" path="res://menu/tema_cordel.tres" id="6"]
 
-[node name="Inicio" type="Node3D"]
+[sub_resource type="StyleBoxEmpty" id="vazio"]
+
+[node name="Inicio" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("6")
 script = ExtResource("1")
 
-[node name="Palco" type="Node3D" parent="."]
+[node name="Capa" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 script = ExtResource("2")
 
-[node name="Interface" type="CanvasLayer" parent="."]
-
-[node name="Coluna" type="VBoxContainer" parent="Interface"]
+[node name="Coluna" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 90.0
-offset_top = -210.0
-offset_right = 550.0
+offset_left = 64.0
+offset_top = -330.0
+offset_right = 640.0
+offset_bottom = 110.0
+mouse_filter = 2
+
+[node name="Titulo" type="Label" parent="Coluna"]
+offset_right = 640.0
 offset_bottom = 210.0
-theme = ExtResource("4")
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_colors/font_color = Color(0.114, 0.082, 0.071, 1)
+theme_override_constants/line_spacing = -34
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 98
+text = "O DOUTOR
+DA VILA"
 
-[node name="Titulo" type="Label" parent="Interface/Coluna"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 58
-theme_override_colors/font_color = Color(0.98, 0.9, 0.72, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 0.8)
-theme_override_constants/outline_size = 10
-text = "O Doutor da Vila"
+[node name="Barbante" type="Control" parent="Coluna"]
+unique_name_in_owner = true
+offset_top = 246.0
+offset_right = 40.0
+offset_bottom = 286.0
+mouse_filter = 2
 
-[node name="Lugar" type="Label" parent="Interface/Coluna"]
+[node name="Botoes" type="HBoxContainer" parent="Coluna"]
+unique_name_in_owner = true
+offset_top = 250.0
+offset_right = 40.0
+offset_bottom = 426.0
+theme_override_constants/separation = 13
+
+[node name="Continuar" type="Button" parent="Coluna/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 176)
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.05, 0.8)
-theme_override_constants/outline_size = 6
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 0)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 0)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("vazio")
+theme_override_styles/hover = SubResource("vazio")
+theme_override_styles/pressed = SubResource("vazio")
+theme_override_styles/focus = SubResource("vazio")
+text = "Continuar"
+script = ExtResource("4")
+gravura = 0
+papel = Color(0.612, 0.776, 0.812, 1)
+
+[node name="Novo" type="Button" parent="Coluna/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 176)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 0)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 0)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("vazio")
+theme_override_styles/hover = SubResource("vazio")
+theme_override_styles/pressed = SubResource("vazio")
+theme_override_styles/focus = SubResource("vazio")
+text = "Novo jogo"
+script = ExtResource("4")
+gravura = 1
+papel = Color(0.914, 0.6, 0.545, 1)
+
+[node name="AbrirOpcoes" type="Button" parent="Coluna/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 176)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 0)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 0)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("vazio")
+theme_override_styles/hover = SubResource("vazio")
+theme_override_styles/pressed = SubResource("vazio")
+theme_override_styles/focus = SubResource("vazio")
+text = "Opções"
+script = ExtResource("4")
+gravura = 2
+papel = Color(0.663, 0.788, 0.561, 1)
+
+[node name="Sair" type="Button" parent="Coluna/Botoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 176)
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 0)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 0)
+theme_override_colors/font_hover_pressed_color = Color(0, 0, 0, 0)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("vazio")
+theme_override_styles/hover = SubResource("vazio")
+theme_override_styles/pressed = SubResource("vazio")
+theme_override_styles/focus = SubResource("vazio")
+text = "Sair"
+script = ExtResource("4")
+gravura = 3
+papel = Color(0.937, 0.886, 0.753, 1)
+
+[node name="Lugar" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 64.0
+offset_top = -40.0
+offset_right = 500.0
+offset_bottom = -10.0
+theme_override_colors/font_color = Color(0.91, 0.682, 0.227, 1)
+theme_override_colors/font_outline_color = Color(0.114, 0.082, 0.071, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("5")
+theme_override_font_sizes/font_size = 20
 text = "Olho d'Água, sertão, 1878"
 
-[node name="Botoes" type="VBoxContainer" parent="Interface/Coluna"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 10
+[node name="CentroDasOpcoes" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_right = 728.0
+mouse_filter = 2
 
-[node name="Continuar" type="Button" parent="Interface/Coluna/Botoes"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Continuar"
-
-[node name="Novo" type="Button" parent="Interface/Coluna/Botoes"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Novo jogo"
-
-[node name="AbrirOpcoes" type="Button" parent="Interface/Coluna/Botoes"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Opções"
-
-[node name="Sair" type="Button" parent="Interface/Coluna/Botoes"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Sair do jogo"
-
-[node name="Opcoes" type="PanelContainer" parent="Interface/Coluna"]
+[node name="Opcoes" type="PanelContainer" parent="CentroDasOpcoes"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

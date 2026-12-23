@@ -250,24 +250,24 @@ ICONES = [data, sol, lua, dinheiro, vida, fama, honra, medicina, oratoria, plant
 
 # --- Do desenho para o arquivo -----------------------------------------------
 
-def tremer(anel):
-    """Refaz a borda com pontos a cada 2,2 unidades, cada um um pouco fora do lugar: é madeira, não régua."""
+def tremer(anel, passo=2.2, mao=0.16):
+    """Refaz a borda com um ponto a cada "passo", cada um um pouco fora do lugar: é madeira, não régua."""
     linha = LineString(anel.simplify(0.15).coords)
-    passos = max(8, int(linha.length / 2.2))
+    passos = max(8, int(linha.length / passo))
     distancias = set(np.linspace(0, linha.length, passos, endpoint=False))
     # As quinas ficam: sem elas, a ponta da goiva sai redonda.
     distancias |= {linha.project(Point(p)) for p in linha.coords[:-1]}
     pontos = [linha.interpolate(d).coords[0] for d in sorted(distancias)]
-    return [(x + acaso.normal(0, 0.16), y + acaso.normal(0, 0.16)) for x, y in pontos]
+    return [(x + acaso.normal(0, mao), y + acaso.normal(0, mao)) for x, y in pontos]
 
 
-def caminho(desenho):
+def caminho(desenho, passo=2.2, mao=0.16):
     pedacos = []
     for parte in getattr(desenho, "geoms", [desenho]):
         if parte.area < 0.6:
             continue  # lasca pequena demais para aparecer
         for anel in [parte.exterior, *parte.interiors]:
-            pedacos.append("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in tremer(anel)) + "z")
+            pedacos.append("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in tremer(anel, passo, mao)) + "z")
     return "".join(pedacos)
 
 

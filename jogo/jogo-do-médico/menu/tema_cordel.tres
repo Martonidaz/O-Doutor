@@ -1,0 +1,133 @@
+[gd_resource type="Theme" load_steps=16 format=3]
+
+[ext_resource type="Texture2D" path="res://menu/papeis.svg" id="1"]
+[ext_resource type="FontFile" path="res://varal/alfa_slab_one.woff2" id="2"]
+
+[sub_resource type="StyleBoxTexture" id="painel"]
+content_margin_left = 34.0
+content_margin_top = 26.0
+content_margin_right = 34.0
+content_margin_bottom = 26.0
+texture = ExtResource("1")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+region_rect = Rect2(0, 0, 64, 64)
+
+[sub_resource type="StyleBoxTexture" id="botao"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+texture = ExtResource("1")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+region_rect = Rect2(64, 0, 64, 64)
+
+[sub_resource type="StyleBoxTexture" id="escolhido"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+texture = ExtResource("1")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+region_rect = Rect2(128, 0, 64, 64)
+
+[sub_resource type="StyleBoxTexture" id="parado"]
+content_margin_left = 18.0
+content_margin_top = 9.0
+content_margin_right = 18.0
+content_margin_bottom = 9.0
+texture = ExtResource("1")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+region_rect = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="desligado"]
+atlas = ExtResource("1")
+region = Rect2(264, 8, 48, 48)
+
+[sub_resource type="AtlasTexture" id="ligado"]
+atlas = ExtResource("1")
+region = Rect2(328, 8, 48, 48)
+
+[sub_resource type="AtlasTexture" id="puxador"]
+atlas = ExtResource("1")
+region = Rect2(392, 8, 48, 48)
+
+[sub_resource type="StyleBoxFlat" id="foco"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.56, 0.11, 0.08, 1)
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxEmpty" id="vazio"]
+
+[sub_resource type="StyleBoxFlat" id="trilho"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.114, 0.082, 0.071, 0.28)
+
+[sub_resource type="StyleBoxFlat" id="cheio"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.114, 0.082, 0.071, 1)
+
+[resource]
+default_font_size = 20
+Button/colors/font_color = Color(0.114, 0.082, 0.071, 1)
+Button/colors/font_focus_color = Color(0.114, 0.082, 0.071, 1)
+Button/colors/font_hover_color = Color(0.937, 0.886, 0.753, 1)
+Button/colors/font_pressed_color = Color(0.937, 0.886, 0.753, 1)
+Button/colors/font_hover_pressed_color = Color(0.937, 0.886, 0.753, 1)
+Button/colors/font_disabled_color = Color(0.114, 0.082, 0.071, 0.6)
+Button/fonts/font = ExtResource("2")
+Button/font_sizes/font_size = 18
+Button/styles/normal = SubResource("botao")
+Button/styles/hover = SubResource("escolhido")
+Button/styles/pressed = SubResource("escolhido")
+Button/styles/hover_pressed = SubResource("escolhido")
+Button/styles/disabled = SubResource("parado")
+Button/styles/focus = SubResource("foco")
+CheckBox/colors/font_color = Color(0.114, 0.082, 0.071, 1)
+CheckBox/colors/font_focus_color = Color(0.114, 0.082, 0.071, 1)
+CheckBox/colors/font_hover_color = Color(0.114, 0.082, 0.071, 1)
+CheckBox/colors/font_pressed_color = Color(0.114, 0.082, 0.071, 1)
+CheckBox/colors/font_hover_pressed_color = Color(0.114, 0.082, 0.071, 1)
+CheckBox/icons/checked = SubResource("ligado")
+CheckBox/icons/unchecked = SubResource("desligado")
+CheckBox/styles/normal = SubResource("vazio")
+CheckBox/styles/hover = SubResource("vazio")
+CheckBox/styles/pressed = SubResource("vazio")
+CheckBox/styles/hover_pressed = SubResource("vazio")
+CheckBox/styles/focus = SubResource("foco")
+HSlider/icons/grabber = SubResource("puxador")
+HSlider/icons/grabber_highlight = SubResource("puxador")
+HSlider/styles/slider = SubResource("trilho")
+HSlider/styles/grabber_area = SubResource("cheio")
+HSlider/styles/grabber_area_highlight = SubResource("cheio")
+HSlider/styles/focus = SubResource("foco")
+Label/colors/font_color = Color(0.114, 0.082, 0.071, 1)
+PanelContainer/styles/panel = SubResource("painel")
