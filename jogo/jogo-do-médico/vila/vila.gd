@@ -269,8 +269,7 @@ func dancar() -> void:
 
 # A hora anda conforme os doentes são atendidos. Quando acaba o último, começa a noite.
 func andar_o_dia(de_uma_vez := false) -> void:
-	var total: int = Partida.PACIENTES_POR_DIA + Partida.cidades_abertas - 1
-	var hora := Tempo.hora_do_dia(Partida.atendidos_hoje, total)
+	var hora := Tempo.hora_do_dia(Partida.atendidos_hoje, Partida.vagas)
 	if not Partida.tem_paciente():
 		hora = 19.2
 	ceu.marcar(hora, tempo_de_hoje(), de_uma_vez)
