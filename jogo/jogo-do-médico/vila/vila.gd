@@ -430,7 +430,7 @@ func dormir() -> void:
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao
 		return
-	if cena.espera_a_noite():
+	while cena.espera_a_noite():  # uma cena pode emendar na outra
 		await cena.tocar()
 		if perigo.encerrado:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
