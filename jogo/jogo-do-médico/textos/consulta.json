@@ -1,0 +1,22 @@
+{
+  "titulo": "O Doutor da Vila",
+  "lugar": "Sertão, 1878. Dia 1.",
+  "paciente": "Tonho",
+  "chegada": "Seu Tonho, vaqueiro, entra no consultório amparado pela filha. Arde em febre. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, um vidro de quinino e uma prateleira de tônico que é só cachaça com açúcar.",
+  "com_calafrio": "Você pergunta dos calafrios. \"Vem dia sim, dia não, doutor. Bate o queixo que nem dá pra segurar a rédea.\"",
+  "sem_calafrio": "Você pergunta dos calafrios. \"Não senhor. É só a quentura e o corpo moído.\"",
+  "pergunta": "A filha olha para você: \"É maleita, doutor?\"",
+  "opcoes": {
+    "tratar": "Tratar como maleita: dar o quinino",
+    "admitir": "Admitir: \"Eu não sei o que ele tem\"",
+    "tonico": "Vender o tônico: \"Isto cura qualquer febre\""
+  },
+  "desfechos": {
+    "tratar_doente": "Três dias depois a febre cede. Era maleita. Tonho volta a pé, paga a consulta e conta na feira quem o curou.",
+    "tratar_outra": "O quinino amarga, os ouvidos dele zumbem e a febre segue igual por uma semana. Não era maleita. Ninguém lhe paga, e a filha não o cumprimenta mais.",
+    "admitir_doente": "A filha agradece a franqueza e leva o pai ao boticário da cidade, a dois dias de carroça. Era maleita. Ele chega fraco, mas chega a tempo.",
+    "admitir_outra": "A filha agradece a franqueza e leva o pai para casa. Com água e descanso, a febre passa sozinha. Não era maleita.",
+    "tonico_doente": "Tonho paga satisfeito. No quarto dia a filha volta sozinha: era maleita, e ele não levanta mais da rede. Ela não o acusa de nada. Ainda acredita em você.",
+    "tonico_outra": "A febre passou sozinha, como passaria sem você. Mas Tonho jura que foi o tônico, e no dia seguinte há três pessoas na porta querendo uma garrafa."
+  }
+}
