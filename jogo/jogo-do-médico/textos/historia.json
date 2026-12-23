@@ -113,7 +113,7 @@
     {
      "quem": "Ze",
      "fala": "Atchim!",
-     "plano": "Ze",
+     "plano": "geral",
      "som": "golpe",
      "sentar": "Ze"
     },
@@ -349,6 +349,8 @@
   },
   {
    "id": "pipa",
+   "longe": 9.0,
+   "alto": 2.1,
    "capitulo": "Entre um capítulo e outro",
    "titulo": "A moça no telhado",
    "quando": "rua",
@@ -1095,9 +1097,9 @@
      "x": 0,
      "z": 0,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "6b452e"
      },
@@ -1113,9 +1115,9 @@
      "x": -1.5,
      "z": -0.4,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "8f5d3d"
      },
@@ -1130,9 +1132,9 @@
      "x": 1.6,
      "z": -0.3,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "a9744f"
      },
@@ -1148,9 +1150,9 @@
      "x": 2.7,
      "z": -1.3,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "7a4c33"
      },
@@ -2189,6 +2191,7 @@
   },
   {
    "id": "sao_joao",
+   "longe": 7.0,
    "capitulo": "Capítulo 8",
    "titulo": "Noite de São João",
    "quando": "noite",
@@ -2499,9 +2502,9 @@
      "x": 0,
      "z": 0,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "8f5d3d"
      },
@@ -2534,9 +2537,9 @@
      "x": 1.7,
      "z": -0.4,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "a9744f"
      },
@@ -2552,9 +2555,9 @@
      "x": -1.8,
      "z": -0.8,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "7a4c33"
      },
@@ -2745,9 +2748,9 @@
      "x": 0,
      "z": 0,
      "veste": {
-      "cor_roupa": "6a4428",
-      "cor_calca": "3d2b1d",
-      "cor_chapeu": "5b3820",
+      "cor_roupa": "9a6a40",
+      "cor_calca": "6a4e36",
+      "cor_chapeu": "8a5a34",
       "cangaco": true,
       "cor_pele": "9a5a45"
      },

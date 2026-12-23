@@ -23,6 +23,7 @@ func _ready() -> void:
 	fala.width = 700
 	fala.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	fala.hide()
+	fala.visibility_range_begin = 2.5  # colada na câmera, a fala taparia a tela
 	add_child(fala)
 
 

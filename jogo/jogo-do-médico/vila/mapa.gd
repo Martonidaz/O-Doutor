@@ -289,7 +289,7 @@ func ponto_na_faixa(de: float, ate: float) -> Vector3:
 		var ponto := Vector3(dado.randf_range(-34, 34), 0, dado.randf_range(de, ate))
 		var cidade_perto: Vector3 = Cidades.LISTA[Cidades.onde_estou(ponto.z)].centro
 		var perto_de_casa := absf(ponto.z - cidade_perto.z + 3) < 28 and absf(ponto.x) < (31.0 if cidade_perto == Vector3.ZERO else 12.0)
-		var no_palco := ponto.distance_to(ACAMPAMENTO) < 9 or ponto.distance_to(Vector3(0, 0, -34)) < 7 or ponto.distance_to(Vector3(0, 0, 30)) < 6 or ponto.distance_to(Vector3(13, 0, 30)) < 9 or ponto.distance_to(Vector3(-14, 0, 28)) < 9
+		var no_palco := ponto.distance_to(ACAMPAMENTO) < 9 or ponto.distance_to(Vector3(-14, 0, -34)) < 8 or ponto.distance_to(Vector3(0, 0, 30)) < 6 or ponto.distance_to(Vector3(13, 0, 30)) < 9 or ponto.distance_to(Vector3(-14, 0, 28)) < 9
 		if absf(ponto.x) > 4 and not perto_de_casa and not no_palco:
 			return ponto
 	return Vector3.INF

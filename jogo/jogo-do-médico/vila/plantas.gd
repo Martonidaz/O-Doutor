@@ -157,6 +157,18 @@ static func especie(nome: String, versao: int) -> Dictionary:
 				var ponta := fora * (0.62 - 0.012 * i) + Vector3.UP * alto * 0.75
 				quadro(corpo, [-lado, lado, joelho + lado * 0.8, joelho - lado * 0.8], [cor.darkened(0.4), cor.darkened(0.4), cor, cor])
 				quadro(corpo, [joelho - lado * 0.8, joelho + lado * 0.8, ponta, ponta], [cor, cor, cor, cor])
+		"erva":
+			# Uma roseta de folhas largas, como o boldo e a malva do sertão.
+			tem_folhas = false
+			for i in 16:
+				var giro := i * 2.4
+				var fora := Vector3(cos(giro), 0, sin(giro))
+				var lado := fora.cross(Vector3.UP) * 0.075
+				var alto := 0.12 + 0.022 * i
+				var cor := Color("5f9a48").lightened(0.02 * i)
+				var meio := fora * (0.2 - 0.004 * i) + Vector3.UP * alto
+				var ponta := fora * (0.4 - 0.012 * i) + Vector3.UP * (alto * 1.05)
+				quadro(corpo, [Vector3.UP * alto * 0.4, meio + lado, ponta, meio - lado], [cor.darkened(0.4), cor, cor.lightened(0.15), cor])
 		"juazeiro":
 			# Fica verde a seca inteira, porque a raiz vai buscar água no fundo.
 			sempre_verde = true

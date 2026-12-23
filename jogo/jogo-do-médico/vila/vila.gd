@@ -9,6 +9,7 @@ const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Vista = preload("res://regras/vista.gd")
+const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
 # Cada pessoa tem o seu tom de voz: 0.8 é grave, 1.3 é agudo. "true" é voz de mulher.
@@ -68,6 +69,9 @@ func _ready() -> void:
 	arrumar_prateleira()
 	for erva: Node3D in $Ervas.get_children():
 		erva.visible = not String(erva.name) in Partida.feito_hoje
+		erva.mesh = Plantas.especie("erva", 0).corpo
+		erva.material_override = $Mapa.caatinga.casca
+		erva.position.y = 0.0
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
 	controles.text = textos.controles
@@ -154,7 +158,7 @@ func alvos() -> Array[Dictionary]:
 	if na_mao == null:
 		for solto in $Soltos.get_children():
 			if solto is RigidBody3D and solto.has_method("leve") and solto.leve():
-				lista.append({"no": solto, "dica": textos.pegar[solto.tipo], "acao": pegar.bind(solto), "alcance": 1.6})
+				lista.append({"no": solto, "dica": textos.pegar[solto.tipo], "acao": pegar.bind(solto), "alcance": 1.6, "cede": 0.6})
 	if Partida.tem_paciente():
 		lista.append({"no": tonho, "dica": textos.falar.format(ficha), "acao": abrir_consulta})
 	for visita in visitas:
@@ -167,7 +171,7 @@ func alvos() -> Array[Dictionary]:
 				"dica": textos.fechar_porta if folha.esta_aberta() else textos.bater})
 	for bicho in $Bichos.get_children():
 		if bicho.manso():
-			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho)})
+			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 0.6})
 	for erva: Node3D in $Ervas.get_children():
 		if erva.visible:
 			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
@@ -196,7 +200,11 @@ func alvo_perto() -> Dictionary:
 	var menor := INF
 	for alvo in alvos():
 		var metros := distancia(alvo.no)
-		if metros <= alvo.get("alcance", ALCANCE) and metros < menor:
+		if metros > alvo.get("alcance", ALCANCE):
+			continue
+		# Um gato no caminho não rouba a conversa: bichos e objetos contam como se estivessem 60 cm mais longe.
+		metros += alvo.get("cede", 0.0)
+		if metros < menor:
 			menor = metros
 			melhor = alvo
 	return melhor
@@ -577,7 +585,8 @@ func preparar(receita: String) -> void:
 	var garrafa: Node3D = $Encenacao/Tonico.duplicate()
 	var folha := MeshInstance3D.new()
 	folha.mesh = $Ervas/Erva1.mesh
-	folha.scale = Vector3.ONE * 0.18
+	folha.material_override = $Mapa.caatinga.casca
+	folha.scale = Vector3.ONE * 0.3
 	gestos.add_child(garrafa)
 	gestos.add_child(folha)
 	await gestos.misturar(garrafa, folha, Partida.RECEITAS[receita].ervas > 0)

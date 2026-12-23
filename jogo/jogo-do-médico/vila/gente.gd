@@ -58,6 +58,7 @@ func _ready() -> void:
 	fala.font_size = 46
 	fala.outline_size = 14
 	fala.hide()
+	fala.visibility_range_begin = 2.5  # colada na câmera, a fala taparia a tela
 	add_child(fala)
 
 

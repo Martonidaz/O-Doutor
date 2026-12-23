@@ -307,6 +307,7 @@ func calar(quem: Node3D) -> void:
 func soltar_camera() -> void:
 	for quem: Node3D in gesticulando.keys():
 		calar(quem)
+	camera.v_offset = 0.0
 	jogador.get_node("BracoDaCamera/Camera").make_current()
 
 

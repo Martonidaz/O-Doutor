@@ -3,6 +3,7 @@ extends Node3D
 # vez só (MultiMesh), em faixas de 60 metros: a placa pula as faixas fora da tela.
 
 const Plantas = preload("res://vila/plantas.gd")
+const Materiais = preload("res://vila/materiais.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
 # Quantas em cada faixa, e a grossura do tronco que barra o caminho (0 deixa passar).
@@ -97,4 +98,7 @@ func verdejar(quanto: float) -> void:
 		copa.visible = quanto >= 0.3
 	folha_que_cai.albedo_color = Color(1.15, 0.85, 0.5).lerp(Color.WHITE, quanto)
 	folha_que_fica.albedo_color = Color(0.95, 0.85, 0.65).lerp(Color.WHITE, quanto)
+	# O capim volta primeiro, e o chão vai ganhando uma penugem verde.
+	Materiais.planta(Color("b59a55")).albedo_color = Color("b59a55").lerp(Color("6f9440"), quanto)
+	Materiais.areia().albedo_color = Color("c79a63").lerp(Color("8f8f50"), quanto * 0.8)
 	casca.albedo_color = Color(1.0, 0.93, 0.82).lerp(Color.WHITE, quanto)

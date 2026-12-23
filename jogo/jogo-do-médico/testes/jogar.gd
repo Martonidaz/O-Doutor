@@ -141,6 +141,12 @@ func dormir() -> void:
 	await esperar(func() -> bool: return current_scene != null and current_scene.get_instance_id() != antiga)
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
+	# Polícia e vingança têm o teste delas, em jogar_rua.gd. Aqui prenderiam o médico no meio.
+	partida.suspeita = 0
+	partida.inimigos.clear()
+	for alguem in vila.get_node("Gente").get_children():
+		if alguem.papel != "passante":
+			alguem.queue_free()
 
 
 func testar_menu() -> void:
@@ -243,14 +249,34 @@ func testar_portas_e_bichos() -> void:
 		await esperar(livre)
 		conferir("E abre a porta" if aberta else "E fecha a porta", casa.get_node("%Porta").esta_aberta() == aberta)
 	var cachorro: Node3D = vila.get_node("Bichos/Baleia")
+	cachorro.global_position = lugar_vazio(cachorro)
 	await usar(cachorro)
 	await esperar(livre)
+	if not cachorro.amigo():
+		print("  em ", jogador.global_position, " a dica era: ", vila.dica.text, " | painel: ", vila.painel.visible)
 	conferir("o carinho faz um amigo", cachorro.amigo() and jogador.boneco.agachado == 0.0)
-	jogador.global_position = Vector3(0, 0, -6)
+	jogador.global_position += Vector3(0, 0, -8)
 	conferir("o cachorro amigo vem atrás", await esperar(func() -> bool: return cachorro.global_position.distance_to(jogador.global_position) < 2.0))
 	var calango: Node3D = vila.get_node("Bichos/Calango3")
 	jogador.global_position = calango.global_position + Vector3(1.5, 0, 0)
 	conferir("o calango foge", await esperar(func() -> bool: return calango.global_position.distance_to(jogador.global_position) > 3.0))
+
+
+# O ponto da rua mais folgado: aquele em que o alvo mais próximo está o mais longe possível.
+func lugar_vazio(menos: Node3D) -> Vector3:
+	var melhor := Vector3.ZERO
+	var maior := 0.0
+	for x in range(-2, 3):
+		for z in range(12, -16, -1):
+			var ponto := Vector3(x, 0, z)
+			var folga := INF
+			for alvo: Dictionary in vila.alvos():
+				if alvo.no != menos:
+					folga = minf(folga, alvo.no.global_position.distance_to(ponto) - alvo.get("alcance", 0.0))
+			if folga > maior:
+				maior = folga
+				melhor = ponto
+	return melhor
 
 
 func testar_casa() -> void:
@@ -307,7 +333,7 @@ func testar_cenas() -> void:
 			var no_lugar: bool = (medico.position.is_equal_approx(lugar)
 				and vila.camera_da_conversa.position.is_equal_approx(lugar_da_camera)
 				and medico.get_node("%Chapeu").get_parent().name == "Pescoco"
-				and not medico.get_node("%Cabelo").visible
+				and medico.get_node("%Cabelo").visible
 				and palco.quinino.get_parent() == palco and palco.tonico.get_parent() == palco
 				and palco.moeda.get_parent() == palco and not medico.posando)
 			var nome := acao + (" pulada" if pular else " inteira")
@@ -327,7 +353,7 @@ func testar_dias() -> void:
 			partida.atender("Tonho", "tonico", "maleita")
 		await dormir()
 	conferir("as notícias aparecem de manhã", contou)
-	conferir("os dias continuam depois do sétimo", partida.dia == 8 and partida.tem_paciente())
+	conferir("os dias continuam depois do sétimo (dia %d, honra %d, vida %d)" % [partida.dia, partida.honra, partida.vida], partida.dia == 8 and partida.tem_paciente())
 	conferir("muitos tônicos a doentes levam a honra ao mínimo", partida.honra == -100)
 	var zefa: Node3D = vila.get_node("Moradores/Zefa")
 	jogador.global_position = zefa.global_position + Vector3(-2, 0, 0)

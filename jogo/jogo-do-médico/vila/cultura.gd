@@ -16,6 +16,7 @@ var faisca: Node3D
 var entrega: Dictionary = {}  # o recado que o médico está levando
 var falta := 0.0
 var destino := Node3D.new()
+var pessoas: Array[Node3D] = []  # somem da rua durante as cenas da história
 
 
 func comecar(dona: Node3D) -> void:
@@ -40,6 +41,7 @@ func comecar(dona: Node3D) -> void:
 func boneco(lugar: Vector3, veste: Dictionary, escala := 1.0) -> Node3D:
 	var novo := Pessoa.instantiate()
 	add_child(novo)
+	pessoas.append(novo)
 	novo.position = lugar
 	novo.scale = Vector3.ONE * escala
 	for campo: String in veste:
@@ -109,7 +111,7 @@ func alvos() -> Array[Dictionary]:
 		{"no": ze, "dica": textos.beber, "acao": beber, "alcance": 2.2},
 	]
 	if vila.has_node("LugarDoCordel"):
-		lista.append({"no": vila.get_node("LugarDoCordel"), "dica": textos.ler_cordel, "acao": ler_cordel, "alcance": 1.8})
+		lista.append({"no": vila.get_node("LugarDoCordel"), "dica": textos.ler_cordel if Partida.ano >= 1885 else textos.ler_folhas, "acao": ler_cordel, "alcance": 1.8})
 	if faisca and entrega.is_empty() and Partida.feito_hoje.count("recado") < 2:
 		lista.append({"no": faisca, "dica": textos.pegar_recado, "acao": oferecer_recado})
 	return lista
@@ -141,7 +143,7 @@ func ler_cordel(pagina := 0) -> void:
 	var opcoes: Array[Dictionary] = [{"texto": textos.fechar if ultima else textos.virar,
 		"acao": vila.fechar_painel if ultima else ler_cordel.bind(pagina + 1)}]
 	Som.tocar("folhas")
-	vila.painel.mostrar(textos.cordel.titulo, versos[pagina], opcoes)
+	vila.painel.mostrar(textos.cordel.titulo if Partida.ano >= 1885 else textos.cordel.a_mao, versos[pagina], opcoes)
 
 
 # --- Recados: uma corrida contra o tempo, com uma escolha antes ---------------

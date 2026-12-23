@@ -115,7 +115,7 @@ func pintar() -> void:
 	# O sol nasce de um lado e se põe do outro.
 	sol.rotation_degrees = Vector3(-agora.altura, 130.0 - (hora - 6.0) * 9.0, 0)
 	ambiente.ambient_light_color = agora.ambiente * tinge
-	ambiente.ambient_light_energy = 0.42 + clarao * 0.5
+	ambiente.ambient_light_energy = 0.38 + clarao * 0.5
 	# De noite a névoa escurece junto com o céu.
 	ambiente.fog_light_color = Color(jeito.nevoa) * clampf(agora.horizonte.v * 1.05, 0.18, 1.0) if Tempo.de_noite(hora) else Color(jeito.nevoa).lerp(agora.horizonte, 0.4)
 	ambiente.fog_depth_end = jeito.longe

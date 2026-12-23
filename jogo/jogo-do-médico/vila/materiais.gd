@@ -102,7 +102,7 @@ static func madeira(cor: Color) -> StandardMaterial3D:
 
 
 static func pano(cor: Color) -> StandardMaterial3D:
-	return superficie("pano", cor, 5.0, 0.35, 0.25)
+	return superficie("pano", cor, 9.0, 0.2, 0.13)
 
 
 static func pele(cor: Color) -> StandardMaterial3D:

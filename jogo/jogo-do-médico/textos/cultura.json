@@ -8,6 +8,7 @@
   "O chão chega perto para contar um segredo."
  ],
  "ler_cordel": "E   Ler o cordel",
+ "ler_folhas": "E   Ler as folhas do cordão",
  "virar": "Virar a página",
  "fechar": "Pendurar de volta",
  "pegar_recado": "E   Pedir um serviço a Faísca",
@@ -97,6 +98,7 @@
  ],
  "cordel": {
   "titulo": "O Doutor que Veio a Pé, folheto de Gravura",
+  "a_mao": "Versos de mestre Venâncio, copiados à mão por Gravura",
   "abertura": "Peço licença ao leitor\ne ao vento desta calçada\npra contar de um tal doutor\nque chegou pela estrada:\na mala vinha pesada,\na verdade, mal guardada.",
   "fim": "Se foi santo ou foi bandido,\nleitor, não vou lhe dizer.\nRemédio é coisa que cura\nou que ajuda a morrer:\no frasco é sempre igualzinho,\nquem muda é o seu querer.",
   "estrofes": {

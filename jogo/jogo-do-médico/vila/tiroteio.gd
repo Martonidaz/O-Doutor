@@ -23,7 +23,7 @@ func _ready() -> void:
 func comecar(lugar: Vector3) -> void:
 	arena.global_position = lugar
 	salvos = 0
-	var couro := {"cor_roupa": Color("6a4428"), "cor_calca": Color("3d2b1d"), "cor_chapeu": Color("5b3820"), "cangaco": true}
+	var couro := {"cor_roupa": Color("9a6a40"), "cor_calca": Color("6a4e36"), "cor_chapeu": Color("8a5a34"), "cangaco": true}
 	var farda := {"cor_roupa": Color("2f4468"), "cor_calca": Color("2a3148"), "cor_chapeu": Color("1f2a44")}
 	for x: float in [-3.0, 0.3, 3.2]:
 		atirador(Vector3(x, 0, -13), couro, 0.0)

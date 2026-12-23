@@ -7,7 +7,7 @@ const Cavalo = preload("res://vila/cavalo.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
-	"entrada": Vector3(0, 0, -34),
+	"entrada": Vector3(-14, 0, -36),
 	"estrada": Vector3(0, 0, 30),
 	"acampamento": Vector3(22, 0, 82),
 	"venda": Vector3(13, 0, 32),
@@ -184,6 +184,14 @@ func tocar() -> void:
 		Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
 		montar()
 	esconder_a_rua(true)
+	if cena.quando == "noite" or cena.get("tempo", "") == "sangue":
+		# De noite, uma luz fraca do lado da plateia, como a ribalta de um teatro.
+		var ribalta := OmniLight3D.new()
+		ribalta.light_color = Color("ffd9a8")
+		ribalta.light_energy = 0.9
+		ribalta.omni_range = 9.0
+		ribalta.position = Vector3(-1.2, 2.6, 4.2)
+		palco.add_child(ribalta)
 	if palco.has_node("Sinal"):
 		palco.get_node("Sinal").hide()
 	jogador.velocity = Vector3.ZERO
@@ -194,6 +202,7 @@ func tocar() -> void:
 	Som.musica(cena.get("musica", "tensao" if cena.quando == "noite" else "vila"))
 	if cena.get("forro", false):
 		vila.forro.comecar(palco.global_position + Vector3(0, 0, -4.5))
+	vila.painel.deitar(true)
 	filmar({"quem": "", "plano": "geral"}, 0.0)
 	await vila.cartao(cena.capitulo, cena.titulo, cena.get("epigrafe", ""), 2.6 if cena.has("epigrafe") else 1.6)
 	await vila.escurecer(0.0)
@@ -211,9 +220,13 @@ func tocar() -> void:
 		vila.gestos.calar(ator)
 	if cena.has("depois") and not resultado.get("sem_depois", false):
 		vila.fechar_painel()
+		vila.forro.parar()  # os pares correm, e a praça fica para as balas
+		vila.painel.deitar(false)
 		await vila.tiroteio.comecar(palco.global_position)
 		vila.abrir_painel()
 	await vila.escurecer(1.0)
+	vila.painel.deitar(false)
+	vila.gestos.camera.v_offset = 0.0
 	jogador.boneco.show()
 	vila.forro.parar()
 	palco.queue_free()
@@ -232,6 +245,8 @@ func esconder_a_rua(escondida: bool) -> void:
 		var no: Node = vila.get_node(nome)
 		no.visible = not escondida
 		no.process_mode = PROCESS_MODE_DISABLED if escondida else PROCESS_MODE_INHERIT
+	for alguem: Node3D in vila.cultura.pessoas:
+		alguem.visible = not escondida
 	if is_instance_valid(vila.pacientes):
 		vila.pacientes.visible = not escondida
 	if not escondida:
@@ -280,11 +295,11 @@ func escolher() -> Dictionary:
 	return escolhida
 
 
-# A câmera fica do lado da plateia. O painel cobre a direita, então o assunto vai para a esquerda.
+# A câmera fica do lado da plateia, como num palco.
 func filmar(passo: Dictionary, tempo: float) -> void:
 	var plano: String = passo.get("plano", passo.quem)
-	var alvo := palco.global_position + Vector3(0, 1.0, 0)
-	var de := alvo + Vector3(0.6, 1.3, 6.2)
+	var alvo := palco.global_position + Vector3(0, float(cena.get("alto", 1.0)), 0)
+	var de := alvo + Vector3(0.6, 1.1, float(cena.get("longe", 5.2)))
 	if plano == "medico" or plano == "Bento":
 		alvo = vila.jogador.global_position + Vector3.UP * 1.55
 		de = alvo + Vector3(1.5, 0.1, -1.3)
@@ -293,7 +308,9 @@ func filmar(passo: Dictionary, tempo: float) -> void:
 		alvo = ator.get_node("%Pescoco").global_position + ator.global_basis.y.normalized() * 0.12
 		de = alvo + (Vector3(0.9, 1.1, 1.3) if absf(ator.rotation.x) > 0.5 else Vector3(0.35, 0.12, 2.0))
 	var fim := Transform3D(Basis.IDENTITY, de).looking_at(alvo)
-	vila.gestos.filmar(fim, 0.48 * de.distance_to(alvo), tempo)
+	# A legenda cobre a parte de baixo, então a câmera desce e o assunto sobe na tela.
+	vila.gestos.camera.v_offset = -0.15 * de.distance_to(alvo)
+	vila.gestos.filmar(fim, 0.0, tempo)
 
 
 func levantar(ator: Node3D) -> void:
