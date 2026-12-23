@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	if tonto > 0.1:
 		direcao = direcao.rotated(Vector3.UP, sin(tempo * 1.7) * tonto * 0.9)
 	braco.rotation.z = sin(tempo * 1.1) * tonto * 0.12
-	camera.fov = 65.0 + sin(tempo * 1.9) * tonto * 7.0
+	braco.get_node("Camera").fov = 65.0 + sin(tempo * 1.9) * tonto * 7.0
 	if destino != Vector3.INF:
 		var falta := destino - global_position
 		direcao = Vector3(falta.x, 0, falta.z).normalized()

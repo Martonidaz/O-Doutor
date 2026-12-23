@@ -35,7 +35,11 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_historia/partida.save"
+	# Um nome depois de "--" joga só aquele caminho.
+	var pedidos := OS.get_cmdline_user_args()
 	for caminho: String in CAMINHOS:
+		if not pedidos.is_empty() and not caminho in pedidos:
+			continue
 		await percorrer(caminho)
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)

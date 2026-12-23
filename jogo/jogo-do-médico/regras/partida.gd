@@ -46,6 +46,12 @@ const EFEITOS := {
 	},
 }
 
+# Às vezes alguém sara sem explicação: o remédio estava errado, ou nem era remédio.
+# De cada cem casos perdidos, uns oito. O jogo não diz por quê, e ninguém na vila sabe.
+const CHANCE_DE_MILAGRE := 0.08
+const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
+const MILAGRE := {"dinheiro": 0, "honra": 0, "fama": 6}
+
 # Pacientes que não esquecem. As fichas dão a pista para quem lê com atenção.
 const PERIGOSOS := {
 	"Luzia": "policia", "Januario": "policia", "Ambrosio": "policia",
@@ -306,7 +312,10 @@ func dormir() -> void:
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)
 	for caso in noticias:
-		var efeito: Dictionary = EFEITOS[caso.acao][caso.desfecho].duplicate()
+		if caso.desfecho in ["errado", "doente"] and dado.randf() < CHANCE_DE_MILAGRE:
+			caso.desfecho = "milagre"
+			caso.descoberto = false
+		var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
 		efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
 		aplicar(efeito)
 		if caso.descoberto:
@@ -339,7 +348,7 @@ func reagir(caso: Dictionary) -> void:
 			caso.reacao = "vinganca"
 	elif jeito == "devoto" and not caso.paciente in fieis:
 		# Quem melhorou acredita, tenha sido o remédio ou a sorte.
-		var melhorou: bool = caso.desfecho == "certo" or caso.acao == "tonico" and caso.desfecho == "outra"
+		var melhorou: bool = caso.desfecho in ["certo", "milagre"] or caso.acao == "tonico" and caso.desfecho == "outra"
 		if melhorou and dado.randf() * 100 < fama:
 			fieis.append(caso.paciente)
 			caso.reacao = "devocao"

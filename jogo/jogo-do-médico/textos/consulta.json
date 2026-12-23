@@ -364,7 +364,8 @@
     "admitir_outra": "{nome} melhorou em casa, com descanso: era {doenca}.",
     "tonico_doente": "{nome} piorou e não sai da rede: era {doenca}, e o tônico não fez nada.",
     "tonico_outra": "{nome} melhorou, como melhoraria sem você. {Parente} jura que foi o tônico.",
-    "descoberto": "Alguém provou a garrafa e espalhou que é só cachaça com açúcar. A vila inteira comenta."
+    "descoberto": "Alguém provou a garrafa e espalhou que é só cachaça com açúcar. A vila inteira comenta.",
+    "milagre": "{nome} está de pé, e cantando. Pelos livros, não era para estar. Ninguém sabe explicar, nem você."
   },
   "sinais": {
     "calafrio": {

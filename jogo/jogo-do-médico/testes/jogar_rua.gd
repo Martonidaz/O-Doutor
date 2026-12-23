@@ -265,7 +265,7 @@ func testar_devoto() -> void:
 	jogador.global_position = Vector3(0, 0, 5)
 	conferir("o devoto vem atrás", await esperar(func() -> bool: return devoto.ate_o_medico().length() < 3.0))
 	var soldado: Node3D = do_papel("soldado")[0]
-	soldado.global_position = Vector3(0, 0, -4)
+	soldado.global_position = Vector3(0, 0, -8)
 	soldado.boneco.rotation.y = 0.0
 	soldado.falta = 5.0
 	soldado.destino = Vector3.INF

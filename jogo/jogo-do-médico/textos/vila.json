@@ -211,5 +211,32 @@
       "Doutor, a rua é por ali.",
       "Tá mais pra lá do que pra cá."
     ]
+  },
+  "milagre": {
+    "titulo": "Sem explicação",
+    "texto": "{nome} está de pé, varrendo o terreiro. Você confere o caderno duas vezes: o que você fez não curava aquilo. {Parente} segura as suas mãos. \"A quem a gente agradece, doutor?\"",
+    "respostas": [
+      {
+        "texto": "\"Eu não sei o que aconteceu.\"",
+        "fim": "O silêncio é comprido. \"Então agradeço pelo senhor não mentir\", diz a pessoa mais velha da casa.",
+        "dinheiro": 0,
+        "honra": 6,
+        "fama": -2
+      },
+      {
+        "texto": "\"A Deus. Eu só estava por perto.\"",
+        "fim": "Acendem uma vela, e guardam um lugar para você perto dela.",
+        "dinheiro": 0,
+        "honra": 3,
+        "fama": 2
+      },
+      {
+        "texto": "\"Ao meu tratamento. São dez moedas.\"",
+        "fim": "Pagam, e beijam a sua mão. Você lava a mão três vezes naquela noite.",
+        "dinheiro": 10,
+        "honra": -8,
+        "fama": 6
+      }
+    ]
   }
 }

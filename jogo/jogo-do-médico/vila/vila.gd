@@ -317,6 +317,21 @@ func visitar(visita: Dictionary) -> void:
 		gestos.calar(pessoa)
 		pessoa.queue_free()
 		await gestos.mexer_na_porta(folha, visita.casa.get_node("Frente").global_position, false))
+	if visita.caso.desfecho == "milagre":
+		explicar_milagre(visita.ficha)
+
+
+# A família quer saber quem agradecer. A resposta certa é "não sei", e é a que ninguém quer.
+func explicar_milagre(quem: Dictionary) -> void:
+	abrir_painel()
+	var frases: Dictionary = textos.milagre
+	var opcoes: Array[Dictionary] = []
+	for resposta: Dictionary in frases.respostas:
+		opcoes.append({"texto": resposta.texto, "acao": func() -> void:
+			Partida.aplicar({"dinheiro": int(resposta.dinheiro), "honra": int(resposta.honra), "fama": int(resposta.fama)})
+			var fim: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
+			painel.mostrar(frases.titulo, resposta.fim, fim)})
+	painel.mostrar(frases.titulo, frases.texto.format(quem), opcoes)
 
 
 # Quem atende responde conforme a fama. A porta fica aberta até você fechar.
@@ -342,7 +357,8 @@ func afagar(bicho: Node3D) -> void:
 func contar(caso: Dictionary) -> String:
 	var quem := ficha_de(caso.paciente)
 	var frases: Dictionary = textos_da_consulta.noticias
-	var frase: String = frases[caso.acao + "_" + caso.desfecho].format(quem).format(
+	var chave: String = "milagre" if caso.desfecho == "milagre" else caso.acao + "_" + caso.desfecho
+	var frase: String = frases[chave].format(quem).format(
 		{"doenca": Doencas.DOENCAS[caso.doenca].nome})
 	if caso.descoberto:
 		frase += " " + frases.descoberto

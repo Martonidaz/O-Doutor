@@ -148,7 +148,7 @@ func atirar(quem: Node3D) -> void:
 			vila.jogador.tremer()
 			Som.tocar("golpe")
 			if Partida.vida == 0:
-				vila.perigo.encerrar("caiu")
+				vila.perigo.cair_ou_levantar()
 		elif batida.collider is RigidBody3D:
 			# O empurrão da bala. Um pote atingido quebra.
 			batida.collider.apply_impulse(frente * 6.0, batida.position - batida.collider.global_position)

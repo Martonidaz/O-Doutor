@@ -94,7 +94,8 @@ func fundo(nome: String, volume := 0.0) -> void:
 # elas entram no sorteio, tocam só neste computador e nunca saem dele.
 func sortear_forro() -> Dictionary:
 	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/forro.json"))
-	for nome in DirAccess.get_files_at(PASTA_DAS_MINHAS):
+	var minhas := DirAccess.get_files_at(PASTA_DAS_MINHAS) if DirAccess.dir_exists_absolute(PASTA_DAS_MINHAS) else PackedStringArray()
+	for nome in minhas:
 		if nome.get_extension().to_lower() in ["mp3", "ogg"]:
 			lista.append({"arquivo": PASTA_DAS_MINHAS.path_join(nome), "bpm": 100, "letra": [], "batidas_por_verso": 8})
 	var escolhida: Dictionary = lista.pick_random()

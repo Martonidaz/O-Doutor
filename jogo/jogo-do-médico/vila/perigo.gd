@@ -127,7 +127,22 @@ func sofrer(dano: int) -> void:
 	Som.tocar("golpe")
 	vila.jogador.tremer()
 	if Partida.vida == 0:
+		cair_ou_levantar()
+
+
+# Quase sempre, zero é o fim do dia. Às vezes, sem explicação, ele levanta.
+func cair_ou_levantar() -> void:
+	if Partida.dado.randf() >= Partida.CHANCE_DE_LEVANTAR:
 		encerrar("caiu")
+		return
+	Partida.vida = 40
+	Som.tocar("sino", null, 1.5)
+	vila.noticias.text = textos.levantou
+	vila.ceu.clarao = 1.5
+	for alguem in rua.get_children():
+		alguem.segurar(4.0)
+		if alguem.papel == "capanga":
+			alguem.falta = 4.0  # até o capanga para, com medo
 
 
 # O médico acertou alguém, com a mão ou com um objeto.

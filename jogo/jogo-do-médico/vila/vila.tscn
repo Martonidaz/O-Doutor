@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://vila/perigo.gd" id="perigo"]
 [ext_resource type="Script" path="res://vila/ceu.gd" id="ceu"]
 [ext_resource type="Script" path="res://vila/cultura.gd" id="cultura"]
-[ext_resource type="Script" path="res://vila/cena.gd" id="cena"]
+[ext_resource type="Script" path="res://vila/cena.gd" id="historia"]
 [ext_resource type="Script" path="res://vila/forro.gd" id="forro"]
 [ext_resource type="Script" path="res://vila/tiroteio.gd" id="tiroteio"]
 [ext_resource type="Script" path="res://vila/cavalo.gd" id="cavalo"]
@@ -713,7 +713,7 @@ script = ExtResource("perigo")
 script = ExtResource("ceu")
 
 [node name="Cena" type="Node3D" parent="."]
-script = ExtResource("cena")
+script = ExtResource("historia")
 
 [node name="Forro" type="Node3D" parent="."]
 script = ExtResource("forro")
