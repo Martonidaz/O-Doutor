@@ -170,7 +170,7 @@ A ordem importa: primeiro a verdade, depois a pista. O jogador vê na ordem cont
 
 JSONL é isso: um JSON por linha. Acrescentar uma linha não exige reler o arquivo, e é por isso que o formato aparece tanto na camada bronze.
 
-### `caminho_padrao`
+### `caminho_padrao` e `caminho_a_partir_de`
 
 | Código | O que faz |
 |---|---|
@@ -178,6 +178,13 @@ JSONL é isso: um JSON por linha. Acrescentar uma linha não exige reler o arqui
 | `while pasta != "" and pasta != pasta.get_base_dir():` | Repete até acabar o caminho. `get_base_dir()` é "a pasta de cima", e a pasta de cima de `C:/` é ela mesma. |
 | `if ...exists(git):` | A pasta que contém `.git` é a raiz do repositório. |
 | `pasta = pasta.get_base_dir()` | Não achou? Sobe um nível e tenta de novo. |
+| `return DIARIO_DO_JOGADOR` | Acabaram as pastas e não havia repositório: é o caso de um amigo com o jogo exportado. Grava em `user://consultas.jsonl`. |
+
+`user://` é o apelido da pasta de dados que o Godot reserva para cada jogo. No Windows, ela fica em `%APPDATA%\Godot\app_userdata\Jogo do Médico`. O arquivo fica só no computador de quem jogou: nada é enviado.
+
+A busca ficou separada em `caminho_a_partir_de(inicio)` para o teste poder passar uma pasta sem repositório.
+
+**Para juntar as decisões de um amigo às suas:** peça o `consultas.jsonl` dele, copie as linhas para o fim de `dados/bronze/consultas.jsonl` e rode `dbt build`. O `id_evento` é sorteado, então as linhas dele não se confundem com as suas, e a camada prata descarta uma linha copiada duas vezes.
 
 ## `telas/consulta.gd`
 
