@@ -3,6 +3,7 @@ extends Node3D
 
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Cavalo = preload("res://vila/cavalo.gd")
+const Plantas = preload("res://vila/plantas.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const VOLUME := 8.0  # decibéis a mais que a trilha: na praça, a festa ganha do vento e dos grilos
 const CORES: Array[String] = ["c8503c", "e0a03a", "4f8a7a", "8a4a72", "3f6f9a", "d07a8a", "6f8a3f", "b8643a"]
@@ -186,18 +187,27 @@ func bumba_meu_boi() -> void:
 
 
 # Um varal de bandeirinhas. A corda pendurada faz uma curva: o meio é o ponto mais baixo.
+# São 68 iguais, então a placa recebe um pedido só, com o lugar e a cor de cada uma (MultiMesh).
 func bandeirinhas() -> void:
+	var forma := PrismMesh.new()
+	forma.size = Vector3(0.2, 0.24, 0.01)
+	var todas := MultiMesh.new()
+	todas.transform_format = MultiMesh.TRANSFORM_3D
+	todas.use_colors = true
+	todas.mesh = forma
+	todas.instance_count = 4 * 17
 	for linha in 4:
 		for i in 17:
 			var t := i / 16.0
-			var bandeira := MeshInstance3D.new()
-			bandeira.mesh = PrismMesh.new()
-			bandeira.mesh.size = Vector3(0.2, 0.24, 0.01)
-			bandeira.material_override = Materiais.pano(Color(CORES[(i + linha) % CORES.size()]))
 			var barriga := 0.7 * (1.0 - pow(2.0 * t - 1.0, 2.0))
-			bandeira.position = Vector3(lerpf(-4.4, 4.4, t), 3.9 - barriga, -4.0 + linha * 2.4)
-			bandeira.rotation.z = PI
-			salao.add_child(bandeira)
+			var lugar := Vector3(lerpf(-4.4, 4.4, t), 3.9 - barriga, -4.0 + linha * 2.4)
+			todas.set_instance_transform(linha * 17 + i, Transform3D(Basis(Vector3.BACK, PI), lugar))
+			todas.set_instance_color(linha * 17 + i, Color(CORES[(i + linha) % CORES.size()]))
+	var varal := MultiMeshInstance3D.new()
+	varal.multimesh = todas
+	varal.material_override = Plantas.tinta(Color.WHITE)
+	varal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	salao.add_child(varal)
 
 
 func _process(delta: float) -> void:
