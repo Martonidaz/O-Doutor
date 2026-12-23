@@ -22,6 +22,7 @@ var descanso := Timer.new()  # o silêncio entre duas músicas
 var fala_atual := 0  # muda a cada fala, para a anterior saber que acabou
 var fila: Array[AudioStream] = []  # as falas que esperam a vez
 var boca := AudioStreamPlayer.new()
+var boca_da_rua: AudioStreamPlayer3D  # a de quem fala sozinho na rua, uma pessoa por vez
 var ambiente := AudioStreamPlayer.new()
 var musicos: Array[AudioStreamPlayer] = [AudioStreamPlayer.new(), AudioStreamPlayer.new()]
 
@@ -190,6 +191,27 @@ func falar_em_fila(quem: String, textos: Array) -> float:
 	return segundos
 
 
+# Quem passa na rua fala de onde está: longe é baixo, e de lado soa num ouvido só.
+func falar_na_rua(lugar: Node3D, quem: String, texto: String) -> float:
+	var arquivo := arquivo_da_fala(quem, texto)
+	if alguem_fala() or not ResourceLoader.exists(arquivo):
+		return 0.0
+	boca_da_rua = AudioStreamPlayer3D.new()
+	boca_da_rua.stream = load(arquivo)
+	boca_da_rua.bus = "Voz"
+	boca_da_rua.unit_size = 6.0
+	boca_da_rua.max_distance = 25.0
+	boca_da_rua.position.y = 1.6
+	boca_da_rua.finished.connect(boca_da_rua.queue_free)
+	lugar.add_child(boca_da_rua)
+	boca_da_rua.play()
+	return boca_da_rua.stream.get_length()
+
+
+func alguem_fala() -> bool:
+	return boca.playing or (is_instance_valid(boca_da_rua) and boca_da_rua.playing)
+
+
 # O nome do arquivo é uma conta feita com quem fala e o texto. O gerador faz a mesma.
 static func arquivo_da_fala(quem: String, texto: String) -> String:
 	return FALAS % (quem + "|" + texto).md5_text()
@@ -223,6 +245,9 @@ func calar() -> void:
 	fala_atual += 1
 	fila.clear()
 	boca.stop()
+	if is_instance_valid(boca_da_rua):
+		boca_da_rua.stop()
+		boca_da_rua.queue_free()  # uma conversa cala a rua
 
 
 # --- Opções ------------------------------------------------------------------

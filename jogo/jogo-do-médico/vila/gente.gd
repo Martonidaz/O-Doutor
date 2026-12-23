@@ -26,6 +26,7 @@ signal viu
 var papel := "passante"
 var quem := ""  # o nome do paciente, quando é alguém conhecido
 var frases: Array = []  # o que comenta quando o médico passa perto
+var voz := ""  # quem não tem nome fala com uma das vozes de passante
 var calado := randf_range(0.0, 10.0)  # segundos até poder falar de novo
 var medico: CharacterBody3D
 var caminhos: Array[Vector3] = []  # os pontos da cidade por onde passa
@@ -71,11 +72,18 @@ func vestir(aparencia: Dictionary) -> void:
 		boneco.set(campo, aparencia[campo])
 
 
+# Sorteada na primeira fala, e a mesma dali em diante.
+func minha_voz() -> String:
+	if voz == "":
+		voz = papel if papel != "passante" else "passante %s %d" % ["mulher" if boneco.usa_saia else "homem", randi_range(1, 3)]
+	return voz
+
+
 func dizer(texto: String, segundos := 2.5) -> void:
 	texto = Tempo.saudar(texto, medico.get_parent().ceu.hora if medico else 12.0)
 	fala.text = texto
 	fala.show()
-	await get_tree().create_timer(segundos).timeout
+	await get_tree().create_timer(maxf(segundos, Som.falar_na_rua(self, minha_voz(), texto))).timeout
 	if fala.text == texto:
 		fala.hide()
 
@@ -110,9 +118,9 @@ func _physics_process(delta: float) -> void:
 
 func comentar(delta: float) -> void:
 	calado -= delta
-	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0:
+	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0 and not Som.alguem_fala():
 		calado = randf_range(14.0, 30.0)
-		dizer(["Vixe, o doutor tá é melado.", "Doutor, a rua é por ali."].pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
+		dizer(medico.get_parent().textos.passantes.bebado.pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
 
 
 func decidir_passante() -> float:
@@ -162,7 +170,7 @@ func decidir_soldado(delta: float) -> float:
 		if estado != "perseguir":
 			estado = "perseguir"
 			viu.emit()
-			dizer("Alto lá, doutor!")
+			dizer(medico.get_parent().textos.gritos.soldado)
 			Som.tocar("apito", self)
 		sem_ver = 0.0
 	elif estado == "perseguir":
@@ -213,7 +221,7 @@ func decidir_devoto() -> float:
 			var junto: bool = global_position.distance_to(outro.global_position) < 1.3
 			if junto and not outro.preso:
 				outro.segurar(3.0)
-				dizer("Ninguém encosta no doutor!")
+				dizer(medico.get_parent().textos.gritos.devoto)
 			return 0.0 if junto else PAPEIS[papel].correr
 	var longe := ate_o_medico().length()
 	if longe > 40.0:

@@ -9,6 +9,8 @@ Agora as falas já vêm gravadas dentro do jogo. Funcionam sem internet e soam i
 As vozes saem do [Kokoro](https://github.com/hexgrad/kokoro), um programa de código aberto que transforma texto em fala, com licença Apache 2.0. Ele roda no computador de quem faz o jogo. O jogador recebe só os arquivos `.ogg`.
 
 - **Narrador:** é Bento mais velho, contando a própria história. Fala devagar e mais grave. Lê a abertura, os finais, o que está entre parênteses nas cenas e o que está fora das aspas nas conversas.
+- **Na consulta:** o narrador conta a chegada, o parente pergunta, e cada paciente responde às suas perguntas com a própria voz. O que o exame mostra é o narrador quem conta.
+- **Na rua:** os moradores cumprimentam com a própria voz, e quem passa usa uma entre seis. O som vem de onde a pessoa está. O texto fica na tela só enquanto ela fala.
 - **Bento em cena:** tem outra voz, mais nova.
 - **Sotaque:** quem é do sertão diz "leite quente" com o t de "tatu". Clara, Anselmo e o tenente, que vêm da capital, dizem "leitchi quentchi".
 - **Mesma pessoa, outra idade:** Ismael e Das Dores têm voz de criança e voz de adulto.
@@ -90,6 +92,7 @@ O narrador deve falar em 0,85 do ritmo normal. Como a esticada já deixa a fala 
 | `(quem + "\|" + texto).md5_text()` | A mesma conta do gerador. Por isso o jogo acha o arquivo sem tabela nenhuma. |
 | `ResourceLoader.exists(arquivo)` | Confere se a gravação existe antes de abrir. |
 | `falar_em_fila(quem, textos)` | Vários textos seguidos, como os do final. |
+| `falar_na_rua(lugar, quem, texto)` | Usa `AudioStreamPlayer3D`, que enfraquece com a distância. Fala uma pessoa por vez. |
 | `boca.finished.connect(falar_o_proximo)` | Quando uma gravação acaba, começa a próxima da fila. |
 | `balbuciar(quem, texto)` | Fala sem gravação: sílabas sem sentido. |
 | `quem.hash() % 70` | Um número entre 0 e 69 que depende só do nome. Dá a cada pessoa um tom fixo de balbucio. |

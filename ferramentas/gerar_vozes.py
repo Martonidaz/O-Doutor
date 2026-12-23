@@ -64,6 +64,12 @@ def contado(texto, voz):
             for parte in re.findall(r'"[^"]*"|[^"]+', texto)]
 
 
+def de_noite(frase):
+    """A mesma troca de Tempo.saudar, em regras/tempo.gd."""
+    frase = re.sub("^Dia, ", "Noite, ", frase)
+    return frase.replace("Bom dia", "Boa noite").replace("Boa tarde", "Boa noite")
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -120,6 +126,30 @@ def falas_do_jogo():
             por(vila["nomes"][quem], texto, em_cena)
     por("Faísca", ler("cultura")["faisca"], em_cena)
 
+    # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
+    for quem, frases in vila["moradores"].items():
+        for frase in frases.values():
+            for dita in {frase, de_noite(frase)} if not frase.startswith("(") else ():
+                por(vila["nomes"][quem], dita, em_cena)
+    for frases in vila["passantes"].values():
+        for frase in frases:
+            for dita in {frase, de_noite(frase)}:
+                for voz in FICHAS["vozes"]:
+                    if voz.startswith("passante"):
+                        por(voz, dita, em_cena)
+    convites = vila["chamar_para_dancar"].items()
+    conversas = [*vila["prosa"].items(), *((quem, convite[resposta]) for quem, convite in convites
+                                           for resposta in ("aceita", "recusa", "bebado"))]
+    for quem, frases in conversas:
+        for frase in frases:
+            for dita in {frase, de_noite(frase)}:
+                por(vila["nomes"].get(quem, quem), dita, em_cena)
+    for papel, grito in vila["gritos"].items():
+        por(papel, grito, em_cena)
+    for texto in vila["de_dentro"].values():
+        # "Lá de dentro:" fica só no texto. Do outro lado da porta vem a voz.
+        todas["de dentro", texto] = [parte for parte in contado(texto, voz_de("de dentro")) if '"' in parte[1]]
+
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
     for papel, encontro in ler("perigo")["encontros"].items():
@@ -128,6 +158,17 @@ def falas_do_jogo():
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
+
+    for paciente in pacientes:
+        nome = paciente["nome"]
+        # Os mesmos dois textos que abrem a consulta: a chegada e a pergunta do parente.
+        pergunta = consulta["pergunta"].replace("{Parente}", paciente["Parente"])
+        abre = paciente["chegada"] + "\n\n" + pergunta
+        todas["Narrador", abre] = contado(abre, voz_de("parente de " + nome))
+        for sinal in consulta["sinais"].values():
+            for texto in (sinal["sim"], sinal["nao"]):
+                # Entre aspas, o paciente responde. Sem aspas, é o que o exame mostra.
+                por(nome if '"' in texto else "Narrador", texto, contado)
 
     remedios = [remedio["fala"] for remedio in consulta["remedios"].values()]
     for falas in (fila for fila in ler("cenas").values() if isinstance(fila, list)):
@@ -174,7 +215,8 @@ def trecho(voz, texto):
     ficha = FICHAS["vozes"][voz]
     for escrito, dito in FICHAS["pronuncia"].items():
         texto = re.sub(rf"\b{escrito}\b", dito, texto)
-    sons = kokoro.tokenizer.phonemize(texto.replace('"', "").strip(" ,"), "pt-br")
+    texto = " ".join(texto.replace('"', "").split()).strip(" ,")
+    sons = kokoro.tokenizer.phonemize(texto, "pt-br")
     if ficha.get("sotaque") != "capital":
         # No sertão, "leite quente" se diz com t de "tatu", e "sede" com d de "dado".
         sons = sons.replace("tʃ", "t").replace("dʒ", "d")

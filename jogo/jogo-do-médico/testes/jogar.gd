@@ -363,6 +363,11 @@ func testar_dias() -> void:
 	jogador.global_position = zefa.global_position + Vector3(-2, 0, 0)
 	for i in 90:
 		await process_frame
+	# Aqui os quadros correm mais que o som: cala quem estiver falando e pede a ela.
+	root.get_node("Som").calar()
+	zefa.cumprimentar()
+	await process_frame
+	conferir("Zefa fala de onde ela está", zefa.get_children().any(func(no: Node) -> bool: return no is AudioStreamPlayer3D))
 	# basis.z aponta para a frente do boneco; produto escalar negativo = de costas.
 	var ate_medico := (jogador.global_position - zefa.global_position).normalized()
 	conferir("Zefa dá as costas a quem tem pouca honra", zefa.fala.visible and zefa.global_basis.z.normalized().dot(ate_medico) < -0.8)
