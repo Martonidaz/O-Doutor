@@ -9,6 +9,8 @@ const GRAVIDADE := 9.8
 const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
+const NADAR := 1.7
+const FUNDO := 0.95  # metros de água: daqui para baixo o pé não alcança
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
 const GIRO_TECLADO := 2.0  # radianos por segundo
 const CAMERA_BAIXO := -0.9  # limites para a câmera não dar cambalhota
@@ -22,6 +24,9 @@ var ativo := true
 var destino := Vector3.INF
 var cavalo: Node3D  # quando montado, o cavalo que leva o médico
 var tremida := 0.0
+var arredores: Node3D  # quem sabe onde há água
+var nadando := false
+var fase_do_nado := 0.0
 var tempo := 0.0
 
 @onready var boneco: Node3D = $Boneco
@@ -60,6 +65,14 @@ func _physics_process(delta: float) -> void:
 		rapidez = ANDAR
 	if cavalo:
 		rapidez *= CAVALO
+	var agua: float = arredores.fundura(global_position) if arredores else 0.0
+	# A água pela cintura já pesa: cada metro tira metade da pressa.
+	rapidez *= 1.0 - 0.5 * minf(agua, 1.0)
+	# Entra a nado com 95 cm e só volta a pisar com 80: sem a folga, ele ficaria trocando toda hora.
+	if (agua > (FUNDO - 0.15 if nadando else FUNDO)) != nadando and cavalo == null:
+		mergulhar(not nadando)
+	if nadando:
+		rapidez = NADAR * (1.5 if Input.is_action_pressed("correr") else 1.0)
 	var no_chao := Vector3(velocity.x, 0, velocity.z)
 	no_chao = no_chao.move_toward(direcao * rapidez, (ACELERACAO if cavalo == null else 9.0) * delta)
 	velocity = Vector3(no_chao.x, velocity.y - GRAVIDADE * delta, no_chao.z)
@@ -75,8 +88,13 @@ func _physics_process(delta: float) -> void:
 	if cavalo:
 		cavalo.rotation.y = boneco.rotation.y
 		cavalo.animar(andou, delta)
+		cavalo.position.y -= minf(agua, 0.7)
 		boneco.position.y = cavalo.GARUPA - 0.42 + cavalo.position.y
+	elif nadando:
+		nadar(andou, delta)
 	else:
+		if agua > 0.0 or boneco.position.y < 0.0:
+			boneco.position.y = -agua
 		var antes := floori(boneco.fase / PI)
 		boneco.animar(andou, delta)
 		if floori(boneco.fase / PI) != antes and is_on_floor():
@@ -97,6 +115,31 @@ func empurrar(delta: float) -> void:
 			corpo.apply_impulse(contra * FORCA * delta, batida.get_position() - corpo.global_position)
 
 
+# O chão continua plano: quem desce é o boneco. A água não é transparente e esconde o resto.
+func mergulhar(entra: bool) -> void:
+	nadando = entra
+	boneco.posando = entra
+	boneco.curvatura = 0.0
+	boneco.rotation.z = 0.0
+	for nome: String in ["PernaE", "PernaD", "BracoE", "BracoD"]:
+		boneco.get_node("%" + nome).rotation = Vector3.ZERO
+	Som.tocar("liquido", null, 0.7)
+
+
+# Nado de peito aberto: um braço puxa a água enquanto o outro vai buscar mais à frente.
+func nadar(andou: float, delta: float) -> void:
+	fase_do_nado += delta * (2.2 + andou * 1.6)
+	var anda := clampf(andou / NADAR, 0.0, 1.0)
+	boneco.position.y = lerpf(-1.25, -0.78, anda) + 0.05 * sin(fase_do_nado * 2.0)  # parado, ele boia em pé
+	boneco.curvatura = lerpf(0.1, 1.25, anda)
+	boneco.get_node("%PernaE").rotation.x = 1.3 * anda + 0.3 * sin(fase_do_nado * 3.0)
+	boneco.get_node("%PernaD").rotation.x = 1.3 * anda - 0.3 * sin(fase_do_nado * 3.0)
+	boneco.get_node("%BracoE").rotation.x = lerpf(-1.2 + 0.4 * sin(fase_do_nado * 2.0), -fase_do_nado * 2.0, anda)
+	boneco.get_node("%BracoD").rotation.x = lerpf(-1.2 - 0.4 * sin(fase_do_nado * 2.0), -fase_do_nado * 2.0 + PI, anda)
+	# Água fria cura bebedeira mais depressa que café.
+	Partida.embriaguez = move_toward(Partida.embriaguez, 0.0, delta * 0.08)
+
+
 func tremer() -> void:
 	tremida = 0.4
 
@@ -109,6 +152,8 @@ func cair() -> void:
 
 
 func montar(animal: Node3D) -> void:
+	if nadando:
+		mergulhar(false)
 	cavalo = animal
 	animal.corpo.process_mode = PROCESS_MODE_DISABLED  # senão o cavalo empurra quem está em cima dele
 	animal.reparent(self)

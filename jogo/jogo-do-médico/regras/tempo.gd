@@ -49,11 +49,14 @@ static func hora_do_dia(atendidos: int, total: int) -> float:
 	return lerpf(7.5, 17.4, clampf(float(atendidos) / total, 0.0, 1.0))
 
 
-# A Grande Seca foi de 1877 a 1880. Antes de o ano virar, chuva é notícia rara.
+# A Grande Seca foi de 1877 a 1880. Antes de o ano virar, chuva é notícia rara:
+# uma trovoada por semana, que não salva a roça. O dia seguinte ainda amanhece com alguma folha.
 static func tempo_do_dia(dia: int, ano: int) -> String:
 	if ano >= 1880:
 		return ["verde", "verde", "chuva"][dia % 3]
-	return "estio" if dia <= 3 else "seca"
+	if dia % 7 == 6:
+		return "chuva"
+	return "estio" if dia <= 3 or dia % 7 == 0 else "seca"
 
 
 static func de_noite(hora: float) -> bool:

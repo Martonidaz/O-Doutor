@@ -146,11 +146,78 @@ Ele também anota, a cada dois segundos, a cena, os quadros por segundo e a mem�
 
 1. **Project > Setup Android Build:** baixa o Java e as ferramentas do Android. Só uma vez.
 2. **Editor > Manage Export Templates:** instala os modelos de exportação do Godot 4.8. Só uma vez por versão.
-3. **Project > Export > Android > Export Project:** salve como `JogoDoMedico.apk`, fora do repositório.
+3. **Project > Export > Android > Export Project:** salve como `ODoutorDaVila-versao.apk`, fora do repositório.
+   Troque `versao` pelo valor de `version/name` em `export_presets.cfg`: `ODoutorDaVila-0.13.apk`, por exemplo.
    Deixe **Export With Debug** ligado enquanto for teste.
 
 O Android só atualiza um app se a versão nova tiver a **mesma assinatura** da antiga. Se aparecer
 "App não instalado", desinstale o jogo e instale de novo. Isso apaga as decisões gravadas no celular.
+
+## O ícone
+
+O ícone é a maleta do doutor na frente do sol, no mesmo estilo de xilogravura da capa. Ele não foi desenhado à mão:
+`ferramentas/gerar_capa.py` cria os arquivos, na função `icone()`.
+
+O Android não usa uma imagem só. Cada celular corta o ícone de um jeito (círculo, gota, quadrado), então ele pede camadas:
+
+| Arquivo em `icone/` | Para que serve |
+|---|---|
+| `fundo.svg` | a cor de trás, que vai até a borda e pode ser cortada |
+| `frente.svg` | a maleta e o sol, dentro do círculo do meio, que nenhum celular corta |
+| `uma_cor.svg` | só a silhueta, para os ícones que mudam de cor com o papel de parede (Android 13 ou mais novo) |
+| `inteiro.svg` | tudo junto, para celulares antigos |
+
+`export_presets.cfg` diz ao Godot onde está cada um, nas linhas que começam com `launcher_icons/`. O arquivo `.gdignore`
+deixa a pasta fora do jogo, porque só quem monta o .apk precisa dela. No computador, a janela usa `icon.svg`.
+
+## Gerar o pacote da Play Store no seu Windows
+
+A loja não aceita o `.apk`. Ela pede um `.aab`, assinado com uma chave que só você tem. A receita "Play Store",
+em `export_presets.cfg`, já vem pronta para isso.
+
+**1. Criar a chave de envio, uma vez só.** O `keytool` fica na pasta `bin` do Java que o Godot instalou
+(o caminho está em **Editor > Editor Settings > Export > Android > Java SDK Path**):
+
+```powershell
+keytool -genkeypair -v -keystore C:\Chaves\doutor-da-vila.keystore -alias envio -keyalg RSA -keysize 4096 -validity 10000
+```
+
+- **`-genkeypair`** cria um par de chaves. A privada assina; a pública, que qualquer um pode ver, confere a assinatura.
+- **`-keystore`** é o arquivo onde o par fica guardado, trancado por uma senha. Crie a pasta antes, fora do repositório.
+- **`-alias envio`** é o nome da chave dentro do arquivo, porque ele pode guardar várias.
+- **`-keyalg RSA -keysize 4096`** é o tipo e o tamanho. O Google exige RSA com 2048 bits ou mais.
+- **`-validity 10000`** são os dias de validade, uns 27 anos.
+
+Guarde uma cópia do arquivo e da senha num lugar seguro. Não ponha nenhum dos dois no GitHub nem na pasta do projeto.
+
+**2. Copiar o jogo para um caminho sem acento.** O Gradle, que monta o `.aab`, pode falhar por causa do "é" de
+`jogo-do-médico`. Na pasta do repositório:
+
+```powershell
+robocopy "jogo\jogo-do-médico" C:\odoutor /MIR /XD android .godot
+```
+
+- **`robocopy`** é o copiador de pastas do Windows.
+- **`/MIR`** deixa `C:\odoutor` igual à origem, e por isso **apaga** o que só existe lá. Use essa pasta só para isto.
+- **`/XD android .godot`** pula essas duas pastas, que guardam o modelo do Gradle e a configuração da chave.
+
+Abra `C:\odoutor` no Godot e faça os próximos passos nela. Rode a cópia de novo a cada versão.
+
+**3. Instalar o modelo do Gradle, uma vez por versão do Godot.** **Project > Install Android Build Template**.
+Ele cria a pasta `android/`, que o `.gitignore` já deixa de fora.
+
+**4. Exportar.** Em **Project > Export > Play Store**, preencha **Keystore**: **Release** com o arquivo,
+**Release User** com `envio` e **Release Password** com a senha. O Godot guarda isso em `.godot/`, que também não vai
+para o GitHub. Depois, **Export Project**, com **Export With Debug desligado**, e salve como `ODoutorDaVila-versao.aab`.
+
+**A cada envio**, suba `version/code` em um. A loja recusa um número repetido. Mude nas duas receitas, para não se perder.
+
+| Receita | Arquivo | Identificador | Para quê |
+|---|---|---|---|
+| Android | `.apk` | `com.martonidaz.jogodomedico` | testar no seu celular |
+| Play Store | `.aab` | `com.martonidaz.odoutordavila` | enviar para a loja |
+
+Como os identificadores são diferentes, o celular trata os dois como jogos separados, e a partida de um não aparece no outro.
 
 ## Testar
 

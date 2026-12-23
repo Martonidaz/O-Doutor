@@ -46,6 +46,8 @@ func _init() -> void:
 	testar_partida_guardada()
 	testar_vagas()
 	testar_guarda_roupa()
+	testar_chuva()
+	testar_sertao()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -256,6 +258,47 @@ func testar_falas() -> void:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
 		Som.arquivo_da_fala("Seu Juca", "Bom dia") != Som.arquivo_da_fala("Dona Zefa", "Bom dia"), true)
+
+
+# Bayes com a chuva: a mesma pergunta, com outro ponto de partida.
+func testar_chuva() -> void:
+	var soma := 0.0
+	for parte: float in Doencas.de_saida(true).values():
+		soma += parte
+	conferir("na chuva as chances ainda somam 1", is_equal_approx(soma, 1.0), true)
+	# Pesos na chuva: maleita 0,50 e as outras 0,75. Então 0,50 / 1,25 = 0,40.
+	conferir("na chuva a maleita sobe de 25% para 40%",
+		[is_equal_approx(Doencas.chances({}).maleita, 0.25), is_equal_approx(Doencas.chances({}, true).maleita, 0.4)], [true, true])
+	var dado := RandomNumberGenerator.new()
+	dado.seed = 7
+	var com_maleita := 0
+	for i in 4000:
+		com_maleita += int(Doencas.sortear(dado, true).doenca == "maleita")
+	conferir("em 4 mil doentes da chuva, perto de 40% têm maleita", absf(com_maleita / 4000.0 - 0.4) < 0.03, true)
+	conferir("na Grande Seca chove um dia por semana", range(1, 29).filter(func(dia: int) -> bool:
+		return Tempo.tempo_do_dia(dia, 1878) == "chuva"), [6, 13, 20, 27])
+
+
+func testar_sertao() -> void:
+	const Lugares = preload("res://regras/lugares.gd")
+	const Plantas = preload("res://vila/plantas.gd")
+	var sertao: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/sertao.json"))
+	conferir("cada achado tem lugar e texto", sertao.achados.keys(), Lugares.ACHADOS.keys())
+	var sabidos := ["texto", "fim", "dinheiro", "honra", "fama", "ervas", "doses", "especiais", "vida", "suspeita", "plantas"]
+	for id: String in sertao.achados:
+		var achado: Dictionary = sertao.achados[id]
+		conferir("%s dá três caminhos, com efeitos que a Partida entende" % id, achado.respostas.size() == 3
+			and achado.respostas.all(func(resposta: Dictionary) -> bool:
+				return resposta.keys().all(func(chave: String) -> bool: return chave in sabidos)), true)
+		if not achado.has("veste"):
+			conferir("%s tem forma, e a dúvida não entrega o nome" % id, Plantas.especie(id, 0).corpo.get_surface_count() > 0
+				and not achado.duvida.to_lower().contains(id), true)
+	var partida := RegrasPartida.new()
+	partida.vida = 50
+	partida.responder("aroeira", {"fim": "ok", "vida": 15, "plantas": 2, "doses": 1, "suspeita": 12})
+	conferir("a escolha mexe em vida, saber, mala e suspeita",
+		[partida.vida, partida.pontos.plantas, partida.mala.doses, partida.suspeita], [65, 2, 1, 12])
+	partida.free()
 
 
 func testar_textos() -> void:

@@ -43,6 +43,7 @@ func montar(dona: Node3D) -> void:
 	arredores.montar(self)
 	afastar_morros()
 	mato()
+	bichos_do_mato()
 	acampamento()
 	soltos()
 	atualizar_porteiras()
@@ -116,18 +117,34 @@ func cidade(i: int) -> void:
 		if absf(z + 8.0) > 5.0:
 			casa(centro + Vector3(8.4, 0, z), -1.0, dado.randf_range(1.0, 1.15))
 	arco(centro + Vector3(0, 0, -29), Cidades.LISTA[i].nome)
-	if i == 1:
-		pedra_branca(centro + Vector3(-22, 0, 0))
-	else:
-		mina(centro + Vector3(22, 0, 4))
-	for item: Array in [["cachorro", Color("4a3628")], ["gato", Color("d8c9a8")], ["calango", Color("66703a")], ["calango", Color("7a6a45")]]:
-		var bicho := Bicho.new()
-		bicho.name = "%s_%s" % [item[0], Cidades.LISTA[i].id]
-		bicho.tipo = item[0]
-		bicho.cor = item[1]
-		bicho.centro = centro
-		bicho.position = centro + Vector3(dado.randf_range(-3, 3), 0, dado.randf_range(-12, 12))
-		vila.get_node("Bichos").add_child(bicho, true)
+	for item: Array in [["galinha", Color("b5652f")], ["galinha", Color("e8e0cc")], ["cachorro", Color("4a3628")], ["gato", Color("d8c9a8")], ["calango", Color("66703a")], ["calango", Color("7a6a45")]]:
+		soltar_bicho(item[0], item[1], centro, 0.0, "%s_%s" % [item[0], Cidades.LISTA[i].id])
+
+
+# "cercado" é até onde ele se afasta do centro, em metros. Com zero, ele anda pela rua da cidade.
+func soltar_bicho(tipo: String, cor: Color, centro: Vector3, cercado: float, nome: String) -> void:
+	var bicho := Bicho.new()
+	bicho.name = nome
+	bicho.tipo = tipo
+	bicho.cor = cor
+	bicho.centro = centro
+	bicho.cercado = cercado
+	var longe := Vector2(3, 12) if cercado == 0 else Vector2.ONE * cercado * 0.7
+	bicho.position = centro + Vector3(dado.randf_range(-longe.x, longe.x), 0, dado.randf_range(-longe.y, longe.y))
+	vila.get_node("Bichos").add_child(bicho, true)
+
+
+# Os que moram fora da rua: [tipo, cor, onde, cercado].
+func bichos_do_mato() -> void:
+	for item: Array in [
+			["galinha", "b5652f", Vector3(-8.5, 0, 17), 2.0], ["galinha", "3a3230", Vector3(-8.5, 0, 17), 2.0],
+			["galinha", "e8e0cc", Vector3(34, 0, 212), 4.0], ["galinha", "b5652f", Vector3(34, 0, 212), 4.0],
+			["jumento", "8a8078", Vector3(46, 0, 30), 3.0], ["jumento", "6b5a4a", Vector3(36, 0, 220), 3.0],
+			["caititu", "4a423a", Vector3(-26, 0, 64), 7.0], ["caititu", "5a5046", Vector3(-26, 0, 64), 7.0],
+			["asa_branca", "9aa0a8", Vector3(-35.5, 0, -8), 2.5], ["asa_branca", "8d949c", Vector3(-35.5, 0, -8), 2.5],
+			["asa_branca", "a4a9b0", Vector3(-35.5, 0, -8), 2.5],
+			["urubu", "1d1a1a", Vector3(-46, 0, -32), 9.0], ["urubu", "1d1a1a", Vector3(-46, 0, -32), 6.0]]:
+		soltar_bicho(item[0], Color(item[1]), item[2], item[3], "%s_do_mato" % item[0])
 
 
 func bloco(tamanho: Vector3, lugar: Vector3, material: Material, solido := false, pai: Node3D = self) -> MeshInstance3D:

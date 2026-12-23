@@ -3,6 +3,7 @@ extends Node3D
 
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
+const Cidades = preload("res://regras/cidades.gd")
 
 var hora := 7.5
 var hora_certa := 7.5  # para onde a hora caminha, devagar
@@ -13,6 +14,7 @@ var caatinga: Node3D
 var jogador: Node3D
 var chuva := CPUParticles3D.new()
 var poeira := CPUParticles3D.new()
+var pocas := MultiMeshInstance3D.new()
 var proximo_raio := 6.0
 var clarao := 0.0
 
@@ -26,6 +28,7 @@ func comecar(vila: Node3D) -> void:
 	gota.size = Vector3(0.012, 0.55, 0.012)
 	gota.material = tinta(Color(0.8, 0.87, 0.95, 0.35))
 	particulas(chuva, gota, 900, 0.7, Vector3.DOWN, 20.0)
+	empocar()
 	var areia := tinta(Color(0.95, 0.78, 0.52, 0.8))
 	areia.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	areia.vertex_color_use_as_albedo = true
@@ -58,6 +61,35 @@ func particulas(quais: CPUParticles3D, forma: Mesh, quantas: int, vida: float, r
 	add_child(quais)
 
 
+# Poças nas três ruas principais: uma forma só, desenhada 60 vezes de uma vez.
+func empocar() -> void:
+	var forma := CylinderMesh.new()
+	forma.top_radius = 1.0
+	forma.bottom_radius = 1.0
+	forma.height = 0.004
+	forma.radial_segments = 14
+	forma.rings = 0
+	var agua := StandardMaterial3D.new()
+	agua.albedo_color = Color("5d6a70")
+	agua.roughness = 0.08
+	agua.metallic = 0.4
+	forma.material = agua
+	var todas := MultiMesh.new()
+	todas.transform_format = MultiMesh.TRANSFORM_3D
+	todas.mesh = forma
+	todas.instance_count = 60
+	var dado := RandomNumberGenerator.new()
+	dado.seed = 1880
+	for i in todas.instance_count:
+		var tamanho := Vector3(dado.randf_range(0.25, 0.9), 1, dado.randf_range(0.2, 0.6))
+		var centro: Vector3 = Cidades.LISTA[i % 3].centro
+		todas.set_instance_transform(i, Transform3D(Basis(Vector3.UP, dado.randf() * TAU).scaled_local(tamanho),
+			centro + Vector3(dado.randf_range(-3.5, 3.5), 0.014, dado.randf_range(-22, 16))))
+	pocas.multimesh = todas
+	pocas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(pocas)
+
+
 # Vai aos poucos até a hora pedida, ou de uma vez.
 func marcar(nova_hora: float, novo_tempo: String, de_uma_vez := false) -> void:
 	hora_certa = nova_hora
@@ -68,6 +100,7 @@ func marcar(nova_hora: float, novo_tempo: String, de_uma_vez := false) -> void:
 	caatinga.get_parent().arredores.encher(Tempo.TEMPOS[tempo].verde)
 	chuva.emitting = tempo == "chuva"
 	chuva.visible = chuva.emitting
+	pocas.visible = chuva.emitting
 	poeira.emitting = tempo in ["seca", "estio"]
 	poeira.visible = poeira.emitting
 	som_do_lugar()
