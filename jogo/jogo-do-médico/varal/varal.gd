@@ -29,6 +29,7 @@ const TITULOS := {
 const GRUPOS := [["data", "hora", "dinheiro"], ["vida", "fama", "honra"], ["medicina", "oratoria", "plantas", "alquimia"]]
 const MALA := ["ervas", "garrafas", "doses"]
 
+const ESCALA := 0.8  # o tamanho do varal inteiro: 1.0 é o desenho original
 const FOLHETO := Vector2(72, 84)
 const LARGURA_DA_DATA := 124.0
 const VAO := 3.0
@@ -116,7 +117,7 @@ static func largura_total() -> float:
 	var soma := LARGURA_DA_DATA - FOLHETO.x + VAO_DE_GRUPO * (GRUPOS.size() - 1)
 	for grupo: Array in GRUPOS:
 		soma += FOLHETO.x * grupo.size() + VAO * (grupo.size() - 1)
-	return soma
+	return soma * ESCALA
 
 
 # No meio da tela, se couber. Senão, encosta no medidor ou no botão de menu.
@@ -136,12 +137,12 @@ func lugares() -> Dictionary:
 	var x := comeco()
 	for grupo: Array in GRUPOS:
 		for nome: String in grupo:
-			var meio := x + tamanho(nome).x / 2
+			var meio := x + tamanho(nome).x * ESCALA / 2
 			onde[nome] = Vector2(meio, altura_do_barbante(meio))
-			x += tamanho(nome).x + VAO
-		x += VAO_DE_GRUPO - VAO
+			x += (tamanho(nome).x + VAO) * ESCALA
+		x += (VAO_DE_GRUPO - VAO) * ESCALA
 	for i in MALA.size():
-		onde[MALA[i]] = Vector2(size.x - 54, TOPO_DA_MALA + i * (FOLHETO.y + 5))
+		onde[MALA[i]] = Vector2(size.x - 46, TOPO_DA_MALA + i * (FOLHETO.y + 5) * ESCALA)
 	return onde
 
 
@@ -157,7 +158,7 @@ func _draw() -> void:
 		var x := lerpf(comeco() - 14, comeco() + largura_total() + 14, i / 24.0)
 		barbante.append(Vector2(x, altura_do_barbante(x)))
 	draw_polyline(barbante, Color("d9c49a"), 2.0, true)
-	draw_line(Vector2(size.x - 54, TOPO_DA_MALA - 14), onde[MALA[-1]], Color("d9c49a"), 2.0, true)
+	draw_line(Vector2(size.x - 46, TOPO_DA_MALA - 14), onde[MALA[-1]], Color("d9c49a"), 2.0, true)
 	for nome: String in onde:
 		girar(nome, onde[nome])
 		desenhar_figuras(nome)
@@ -172,7 +173,7 @@ func girar(nome: String, lugar: Vector2) -> void:
 	if mudou.has(nome):
 		var falta: float = mudou[nome].falta / BALANCO
 		giro = sin((1.0 - falta) * 22.0) * 0.16 * falta
-	draw_set_transform(lugar, giro)
+	draw_set_transform(lugar, giro, Vector2.ONE * ESCALA)
 
 
 func desenhar_figuras(nome: String) -> void:
@@ -184,7 +185,7 @@ func desenhar_figuras(nome: String) -> void:
 	figura(self, "papel", Rect2(papel.position + Vector2(2, 3), medida), Color(0, 0, 0, 0.35))
 	figura(self, "papel", papel, cor)
 	if not mudou.has(nome):
-		figura(self, icone(nome), Rect2(-20, 20, 40, 40))
+		figura(self, icone(nome), Rect2(-18, 21, 36, 36))
 	figura(self, "prendedor", Rect2(-9, -8, 18, 18))
 	if nome in Partida.HABILIDADES:
 		# O fio de baixo enche conforme a prática chega perto do próximo nível.
@@ -204,12 +205,12 @@ static func caminho_andado(pontos: int) -> float:
 
 
 func desenhar_letras(nome: String) -> void:
-	var largura := tamanho(nome).x - (26 if nome == "data" else 17)
-	linha(TITULOS[nome], 18, 11, largura)
+	var largura := tamanho(nome).x - (28 if nome == "data" else 14)
+	linha(TITULOS[nome], 19, 12, largura)
 	if mudou.has(nome):
 		# Enquanto balança, "+3" ou "-5" toma o lugar da figura.
 		linha("%+d" % mudou[nome].quanto, 49, 24, largura, GANHO if mudou[nome].quanto > 0 else PERDA)
-	linha(escrito(nome), 73, 13 if nome in Partida.HABILIDADES else 17, largura)
+	linha(escrito(nome), 73, 14 if nome in Partida.HABILIDADES else 20, largura)
 
 
 # Escreve no meio do folheto. Se não couber, a letra encolhe na mesma proporção.
