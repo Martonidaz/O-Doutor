@@ -242,12 +242,7 @@ func testar_portas_e_bichos() -> void:
 	partida.suspeita = 0
 	for alguem in vila.get_node("Gente").get_children():
 		alguem.queue_free()
-	var casa: Node3D = vila.get_node("Casas/Casa6")
 	var livre := func() -> bool: return jogador.ativo and not vila.conversando
-	for aberta: bool in [true, false]:
-		await usar(casa.get_node("Frente"), Vector3.ZERO)
-		await esperar(livre)
-		conferir("E abre a porta" if aberta else "E fecha a porta", casa.get_node("%Porta").esta_aberta() == aberta)
 	var cachorro: Node3D = vila.get_node("Bichos/Baleia")
 	cachorro.global_position = lugar_vazio(cachorro)
 	await usar(cachorro)
@@ -301,7 +296,7 @@ func testar_visita() -> void:
 	var visita: Dictionary = vila.visitas[0]
 	var porta: Node3D = visita.porta
 	# Um passo para dentro da rua, onde o médico alcança a pé.
-	jogador.global_position = Vector3(signf(porta.global_position.x) * 3.0, 0, porta.global_position.z)
+	jogador.global_position = visita.casa.to_global(Vector3(0, 0, 4.6))
 	for i in 3:
 		await process_frame
 	conferir("a porta convida a visitar", "Visitar" in vila.dica.text and vila.dica.visible)

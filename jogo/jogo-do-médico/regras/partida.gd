@@ -56,6 +56,8 @@ const EFEITOS := {
 # Às vezes alguém sara sem explicação: o remédio estava errado, ou nem era remédio.
 # De cada cem casos perdidos, uns oito. O jogo não diz por quê, e ninguém na vila sabe.
 const CHANCE_DE_MILAGRE := 0.08
+# Quem foi seu paciente lembra disso quando você bate na porta.
+const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8, "serviu": 18, "veneno": -30}
 const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
 const SUSPEITA_DO_VENENO := 40
 const MILAGRE := {"dinheiro": 0, "honra": 0, "fama": 6}
@@ -86,6 +88,7 @@ const LOJA := {
 # O que vai para o arquivo quando a partida é guardada.
 const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "receitas", "itens", "fila",
 	"pendentes", "noticias", "atendidos_hoje", "vagas", "conversas", "amigos", "feito_hoje",
+	"intimidade", "vividas", "favor", "favores",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
@@ -120,6 +123,10 @@ var recados: Array[String]  # o que a vila vai contar amanhã sobre a história
 var ultima_cena: int  # o dia da última cena, para não haver duas no mesmo dia
 var historia_ligada := true  # os testes desligam para jogar só a rotina
 var consultas: Dictionary  # quantas vezes tratou, admitiu e vendeu tônico, desde o começo
+var intimidade: Dictionary  # o que cada morador sente pelo médico, de -100 a 100
+var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
+var favor: String  # o favor que o médico está levando agora, ou ""
+var favores: Array[String]  # os favores já resolvidos
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -171,6 +178,10 @@ func comecar() -> void:
 	recados = []
 	ultima_cena = 0
 	consultas = {"tratar": 0, "admitir": 0, "tonico": 0}
+	intimidade = {}
+	vividas = []
+	favor = ""
+	favores = []
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -373,6 +384,7 @@ func dormir() -> void:
 		var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
 		efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
 		aplicar(efeito)
+		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
@@ -661,7 +673,36 @@ func responder(quem: String, resposta: Dictionary) -> String:
 	levantar_suspeita(int(efeito.get("suspeita", 0)))
 	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
 	praticar("plantas", int(efeito.get("plantas", 0)))
+	aproximar(quem, 6 if int(efeito.get("honra", 0)) >= 0 else -6)
 	return efeito.fim
+
+
+# --- Convivência: o que acontece dentro das casas ----------------------------
+
+func aproximar(quem: String, quanto: int) -> void:
+	intimidade[quem] = clampi(intimidade.get(quem, 0) + quanto, -100, 100)
+
+
+# Só dá para escolher o que se pode pagar, com moeda, erva ou garrafa.
+func pode_viver(resposta: Dictionary) -> bool:
+	var custo := maxi(int(resposta.get("custo", 0)), maxi(-int(resposta.get("dinheiro", 0)), -int(resposta.get("falha", {}).get("dinheiro", 0))))
+	return dinheiro >= custo and mala.ervas >= -int(resposta.get("ervas", 0)) and (tem_tonico() or not resposta.has("garrafas"))
+
+
+# Tudo o que uma escolha dentro de uma casa pode mudar.
+func conviver(quem: String, efeito: Dictionary) -> void:
+	aplicar({"dinheiro": int(efeito.get("dinheiro", 0)), "honra": int(efeito.get("honra", 0)), "fama": int(efeito.get("fama", 0))})
+	levantar_suspeita(int(efeito.get("suspeita", 0)))
+	aproximar(quem, int(efeito.get("intimidade", 0)))
+	mala.ervas += int(efeito.get("ervas", 0))
+	if efeito.has("vida"):
+		# Uma visita cansa ou machuca, mas não derruba.
+		vida = clampi(vida + int(efeito.vida), mini(vida, 10), 100)
+	if efeito.has("garrafas"):
+		vender_tonico()
+		vendas_hoje += 1  # Irmã Celeste conta esta também
+	if efeito.has("pratica"):
+		praticar(efeito.pratica, PONTOS_POR_USO)
 
 
 func chance_de_convencer() -> int:

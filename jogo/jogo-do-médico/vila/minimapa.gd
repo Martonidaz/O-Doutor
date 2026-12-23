@@ -90,6 +90,11 @@ func _draw() -> void:
 		icone("paciente", vila.tonho.global_position, 20.0, true)
 	if vila.cultura.entrega:
 		icone("entrega", vila.cultura.destino.global_position, 20.0, true)
+	if vila.moradas.destino():
+		icone("entrega", vila.moradas.destino().global_position, 20.0, true)
+	for visita: Dictionary in vila.visitas:
+		if not visita.caso.visitado:
+			ponto(visita.porta.global_position, Color("ffe08a"), 3.5, true)
 	if vila.cena.espera_na_rua():
 		icone("historia", vila.cena.palco.global_position, 22.0, true)
 	for alguem in vila.get_node("Gente").get_children():

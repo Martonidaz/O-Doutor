@@ -1,0 +1,2395 @@
+{
+  "textos": {
+    "chamar": "E   Chamar na casa de {nome}",
+    "sair": "E   Sair para a rua",
+    "falar": "E   Falar com {nome}",
+    "cafe": "E   Sentar e tomar café",
+    "cachaca": "E   Sentar e virar um copo",
+    "vazia": "Ninguém responde. A porta está só encostada, como quase todas por aqui.",
+    "ocupado": "Ninguém responde. Mas há barulho lá dentro, e a porta está só encostada.",
+    "intimidade": {
+      "inimigo": "não quer ver você",
+      "estranho": "mal conhece você",
+      "conhecido": "conhece você",
+      "amigo": "é seu amigo"
+    },
+    "mudou": {
+      "inimigo": "{nome} não quer mais ver você.",
+      "estranho": "{nome} se afastou de você.",
+      "conhecido": "{nome} já conhece o seu jeito de bater na porta.",
+      "amigo": "{nome} agora chama você de amigo."
+    },
+    "opcoes": {
+      "entrar": "Entrar",
+      "saude": "Perguntar pela saúde da casa",
+      "pedir": "Pedir para entrar",
+      "desculpa": "Pedir desculpa pelo incômodo",
+      "errou": "Dizer que errou de casa",
+      "forcar": "Pôr o pé na porta e entrar à força",
+      "embora": "Ir embora",
+      "sem_licenca": "Entrar mesmo assim",
+      "recado": "Deixar um bom-dia escrito debaixo da porta",
+      "voltar": "Voltar",
+      "prosa": "Só conversar",
+      "favor": "Perguntar se precisa de alguma coisa",
+      "assunto": "Puxar um assunto sério",
+      "loja": "Comprar alguma coisa",
+      "seguir": "Voltar"
+    },
+    "saude": [
+      "A saúde vai indo. Quem não vai é o dinheiro. Mas obrigado por perguntar.",
+      "Todo mundo de pé, graças a Deus. Uns mais tortos que outros.",
+      "O menino tossiu, mas foi de propósito.",
+      "Melhor agora que alguém perguntou."
+    ],
+    "pediu": {
+      "sim": "\"Está bem. Mas é só um instante, e o senhor não repara.\"",
+      "nao": "\"Hoje não, doutor. Casa da gente é que nem pensamento: não se mostra a qualquer um.\""
+    },
+    "desculpou": "\"Desculpa eu aceito. Visita, não.\" A porta fecha mais devagar do que abriu.",
+    "errou": {
+      "sim": "\"Errou de casa? Com esse passo? Vá dormir, doutor.\" Quase um sorriso.",
+      "nao": "\"O senhor não errou de casa. Errou de hora, de rua e de conversa.\" Um cachorro late, e depois todos."
+    },
+    "forcou": "O seu ombro abre a porta. A rua inteira ouve a madeira.",
+    "recado": "Você escreve \"bom dia\" e assina. É pouco. Quase ninguém nesta rua recebe carta.",
+    "entrou": {
+      "convidado": "Você entra. A casa cheira a lenha e a gente.",
+      "invadiu": "Você entra. O silêncio repara.",
+      "vazia": "Você entra na casa vazia. Tudo aqui tem dono, menos o silêncio."
+    },
+    "flagra": {
+      "amigo": "{nome} aparece na porta com um feixe de lenha. \"Doutor! Já que entrou, ajude com a lenha.\"",
+      "outro": "A porta range. {nome} espera na entrada, com um feixe de lenha nos braços e nenhuma pressa. \"O senhor perdeu alguma coisa aqui dentro?\"",
+      "respostas": [
+        {
+          "texto": "Dizer a verdade: a porta estava aberta e você entrou",
+          "fim": "\"Podia ter esperado.\" Podia. {nome} larga a lenha devagar. \"Da próxima vez, espere.\"",
+          "honra": 2,
+          "intimidade": -4,
+          "depois": "sai"
+        },
+        {
+          "texto": "Dizer que ouviu alguém gemer aqui dentro",
+          "fim": "{nome} procura o doente com você, cômodo por cômodo. São dois cômodos. Acham um gato.",
+          "convencer": true,
+          "honra": -3,
+          "intimidade": 3,
+          "depois": "sai",
+          "falha": {
+            "fim": "\"Gemer vai o senhor.\"",
+            "honra": -3,
+            "intimidade": -14,
+            "depois": "briga"
+          }
+        },
+        {
+          "texto": "Oferecer uma consulta de graça pelo susto",
+          "fim": "\"O susto foi seu ou meu?\" Mas {nome} estende o pulso.",
+          "honra": 2,
+          "intimidade": 5,
+          "pratica": "medicina",
+          "depois": "sai"
+        },
+        {
+          "texto": "Empurrar e correr",
+          "fim": "A lenha se espalha pela sala. Um pedaço acha você.",
+          "honra": -6,
+          "fama": -4,
+          "suspeita": 15,
+          "intimidade": -20,
+          "vida": -8,
+          "depois": "sai"
+        }
+      ]
+    },
+    "vassoura": "{nome} não briga com doutor. Pega a vassoura. Você descobre que preferia a briga.",
+    "briga": {
+      "dica": "E   Pedir calma",
+      "fugir": "E   Sair correndo",
+      "aviso": "{nome} vem para cima. Esquive-se, revide, peça calma ou corra para a porta.",
+      "acalmou": "\"Está bem. Está bem.\" {nome} abaixa os punhos e parece mais cansado que bravo.",
+      "nao_acalmou": "\"Calma é o que eu tinha antes de o senhor entrar!\"",
+      "perdeu": "Você sai pela porta sem tocar no chão. {nome} joga o chapéu depois. A rua inteira finge que não viu.",
+      "fugiu": "Você corre. Atrás, um tamanco acerta a porta na altura da sua cabeça.",
+      "venceu": "{nome} está sentado no chão, com o nariz sangrando e o orgulho pior. A casa ficou muito quieta.",
+      "respostas": [
+        {
+          "texto": "Estender a mão",
+          "fim": "{nome} olha a mão por um tempo. Aceita. \"O senhor bate bem, para doutor.\"",
+          "honra": 4,
+          "intimidade": 14
+        },
+        {
+          "texto": "Abrir a mala e cuidar do nariz",
+          "fim": "\"O senhor quebra e conserta?\" É um bom resumo da profissão.",
+          "honra": 6,
+          "intimidade": 10,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Levar as moedas da mesa",
+          "fim": "São seis. Ninguém impede. É isso que incomoda.",
+          "dinheiro": 6,
+          "honra": -14,
+          "suspeita": 25,
+          "intimidade": -40
+        },
+        {
+          "texto": "Sair sem olhar para trás",
+          "fim": "Na feira contam a história de três jeitos. Em nenhum deles você ganha.",
+          "fama": 2,
+          "honra": -3,
+          "intimidade": -10
+        }
+      ]
+    },
+    "favor": {
+      "leva": "Leve até {nome}. O lugar está marcado no mapa.",
+      "ausente": "Não há ninguém em casa. A encomenda espera.",
+      "nada": [
+        "Hoje não, doutor. Mas guardei a pergunta.",
+        "Só que chova. O senhor resolve?",
+        "Se o senhor lavar a louça, eu não conto a ninguém."
+      ],
+      "ocupado": "Uma coisa de cada vez, doutor. O senhor ainda deve um favor a {nome}."
+    },
+    "bebado": "\"Doutor, o senhor está segurando a parede ou a parede está segurando o senhor? Volte quando os dois estiverem sóbrios.\"",
+    "dormir_nao": "Dormir na casa dos outros, só com convite. E a cama desta casa já tem dono.",
+    "favores_titulo": "Um favor"
+  },
+  "moradores": {
+    "Juca": {
+      "casa": 1,
+      "jeito": 38,
+      "em_casa": [
+        "noite",
+        "madrugada"
+      ],
+      "enfeites": [
+        "sela"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Se achegue, doutor! O café acabou de passar, e a cadeira boa é a sua.",
+        "porta": "Diga, doutor. Só não repare na bagunça, que a mula morava melhor do que eu.",
+        "frio": "Hoje não, doutor. Tô ocupado sem fazer nada.",
+        "sono": "Doutor? A essa hora ou é parto ou é cobrança. Qual dos dois?"
+      },
+      "cafe": [
+        "Esse café eu torro com rapadura. O senhor ficou calado. É de bom ou de ruim?",
+        "Minha mula entrava aqui e deitava bem aí, onde o senhor está. Ela tinha mais modos que muita visita."
+      ]
+    },
+    "Zefa": {
+      "casa": 5,
+      "jeito": 8,
+      "em_casa": [
+        "tarde",
+        "noite",
+        "madrugada"
+      ],
+      "enfeites": [
+        "ervas",
+        "ervas"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, meu fi, e limpe os pés. Tem café e tem chá. O café é por gosto, o chá é porque eu mandei.",
+        "porta": "Fale daí mesmo. Tenho panela no fogo e gente deitada.",
+        "frio": "O senhor de novo? Eu não chamei doutor nenhum.",
+        "sono": "Quem nasce de madrugada eu atendo. Quem só tem saudade espera amanhecer."
+      },
+      "cafe": [
+        "Cada erva dessa cura uma coisa e mata outra. Quem decide é a mão, doutor.",
+        "Beba devagar. A pressa é que enche cemitério."
+      ]
+    },
+    "Honorio": {
+      "casa": 2,
+      "jeito": -14,
+      "em_casa": [
+        "tarde",
+        "noite",
+        "madrugada"
+      ],
+      "enfeites": [
+        "livros",
+        "retrato",
+        "papeis"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre, doutor. Sente ali. Não, ali não. Ali.",
+        "porta": "Diga da porta mesmo. O tapete é novo.",
+        "frio": "Tenho capanga pago para não precisar ter esta conversa.",
+        "sono": "O senhor sabe quanto custa me acordar? Nem eu, porque ninguém nunca teve coragem."
+      },
+      "cafe": [
+        "Café de primeira. Vem da minha terra, passa pela minha cozinha e o senhor me deve só a gratidão.",
+        "Repare no relógio, doutor. Está parado há seis anos. Aqui a hora é a que eu digo."
+      ]
+    },
+    "Nicolau": {
+      "casa": 3,
+      "jeito": 12,
+      "em_casa": [
+        "madrugada"
+      ],
+      "enfeites": [
+        "caixotes",
+        "caixotes"
+      ],
+      "falas": {
+        "convida": "Entre, freguês! Em casa eu não vendo. Só mostro o preço.",
+        "porta": "Doutor! Aqui é casa, não é banca. Mas se o senhor insistir, vira banca.",
+        "frio": "Fechado para balanço. Eu balanço e o senhor vai embora.",
+        "sono": "Se for para comprar, eu acordo. Se for para devolver, eu estou dormindo."
+      },
+      "cafe": [
+        "O pó é da capital. O pote é da capital. A água, infelizmente, é daqui.",
+        "Se gostar da xícara, são duas moedas. Se quebrar, são quatro."
+      ]
+    },
+    "Tonho": {
+      "casa": 0,
+      "jeito": 24,
+      "junto": [
+        "Inacia"
+      ],
+      "enfeites": [
+        "sela",
+        "livros"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Doutor! A casa é de quem me levantou da rede. Inácia, traga o banco!",
+        "porta": "Se chegue. Eu só não me levanto porque o senhor mesmo mandou descansar.",
+        "frio": "Minha filha diz que eu devia agradecer. Eu ainda estou pensando.",
+        "sono": "Eita, doutor! Pensei que fosse a onça."
+      },
+      "cafe": [
+        "Inácia leu seu livro inteiro, até a capa. Agora ela me receita até o café.",
+        "Vaqueiro não adoece, doutor. Vaqueiro apeia um pouquinho."
+      ]
+    },
+    "Celeste": {
+      "casa": 25,
+      "jeito": 0,
+      "em_casa": [
+        "noite",
+        "madrugada"
+      ],
+      "enfeites": [
+        "santo"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, doutor. Pode tirar o chapéu e, se quiser, o peso.",
+        "porta": "Pois não, doutor. É caso de remédio ou de consciência?",
+        "frio": "Hoje eu rezo pelo senhor daqui de dentro, com a porta fechada.",
+        "sono": "Eu estava acordada. Quem cuida de doente dorme em prestações."
+      },
+      "cafe": [
+        "O café é fraco porque o pó é de esmola. A conversa eu faço forte para compensar.",
+        "Já perdoei muita gente nesta mesa. Nenhuma pediu açúcar."
+      ]
+    },
+    "Elias": {
+      "casa": 13,
+      "jeito": 10,
+      "em_casa": [
+        "madrugada"
+      ],
+      "enfeites": [
+        "santo",
+        "livros"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, meu filho. A casa é de Deus, mas a goteira é minha.",
+        "porta": "A paz. Se for confissão, me dê um minuto para lavar o rosto.",
+        "frio": "A paz. E, com ela, uma boa tarde para o senhor também. Tarde comprida, longe daqui.",
+        "sono": "Meu filho, até Deus descansou. Diga depressa."
+      },
+      "cafe": [
+        "Este café eu guardo para o bispo. O bispo nunca veio, e o café está com oito anos.",
+        "O senhor cura o corpo e eu cuido do resto. A diferença é que o meu doente não volta para reclamar."
+      ]
+    },
+    "Salustiano": {
+      "casa": 4,
+      "jeito": 18,
+      "em_casa": [
+        "noite",
+        "madrugada"
+      ],
+      "enfeites": [
+        "garrafas",
+        "garrafas"
+      ],
+      "falas": {
+        "convida": "Colega! Entre, entre! Não encoste em nada, que está tudo secando.",
+        "porta": "Fale baixo, colega. As paredes têm ouvido, e eu devo dinheiro para duas delas.",
+        "frio": "Salustiano não está. Quem fala é o primo dele. Também de bigode.",
+        "sono": "Se for a polícia, eu sou surdo. Se for freguês, um momentinho."
+      },
+      "cafe": [
+        "Beba, colega! É café mesmo. Hoje é.",
+        "Já fui padre em duas vilas e viúvo em três. Doutor eu nunca tive coragem."
+      ]
+    },
+    "Ze": {
+      "casa": 29,
+      "jeito": 30,
+      "nome": "Zé Meia-Garrafa",
+      "em_casa": [
+        "madrugada"
+      ],
+      "enfeites": [
+        "garrafas"
+      ],
+      "cachaca": true,
+      "veste": {
+        "roupa": "8a7a52",
+        "chapeu": false,
+        "saia": false
+      },
+      "falas": {
+        "convida": "Doutor! Chegou na hora: eu ia começar a beber sozinho, que é a parte triste.",
+        "porta": "Se achegue, que a porta não tem tranca. Vendi a tranca.",
+        "frio": "Hoje eu estou de mal com o senhor. Amanhã eu esqueço por quê.",
+        "sono": "Doutor, eu estava sonhando que eu era sóbrio. Obrigado por me acordar."
+      },
+      "cafe": [
+        "Café não tem. Tem um café que passarinho não bebe. Vire de uma vez.",
+        "Já fui dado por morto uma vez. O velório foi ótimo, eu fui."
+      ]
+    },
+    "Neves": {
+      "casa": 7,
+      "jeito": 2,
+      "nome": "Das Neves",
+      "enfeites": [
+        "santo",
+        "retrato"
+      ],
+      "veste": {
+        "roupa": "24222a",
+        "chapeu": false,
+        "saia": true
+      },
+      "falas": {
+        "convida": "Entre, doutor. Faz tempo que esta mesa não tem dois copos.",
+        "porta": "Diga, doutor. A porta fica aberta, que a rua conta quem entra em casa de viúva.",
+        "frio": "Não estou recebendo. Diga isso à rua, que ela gosta de saber.",
+        "sono": "Doutor, a essa hora? Amanhã eu acordo casada de novo, na boca do povo."
+      },
+      "cafe": [
+        "Eu ainda ponho a xícara dele. É costume, não é tristeza. Bom, é tristeza também.",
+        "O senhor é a primeira visita que não me pergunta se eu vou casar outra vez."
+      ]
+    },
+    "Rita": {
+      "casa": 8,
+      "jeito": 14,
+      "sai": [
+        "tarde"
+      ],
+      "enfeites": [
+        "panos",
+        "panos"
+      ],
+      "falas": {
+        "convida": "Entre, doutor, e se abaixe, que hoje tem varal na sala.",
+        "porta": "Pode falar enquanto eu torço. Lençol não espera.",
+        "frio": "A roupa do senhor está limpa. Já o resto que contam por aí, eu não lavo.",
+        "sono": "Doutor, a roupa só fica pronta quinta!"
+      },
+      "cafe": [
+        "A vila inteira passa pela minha bacia. Eu sei quem sua frio e quem finge que é rico.",
+        "Esse guardanapo é do coronel. Limpe a boca com gosto."
+      ]
+    },
+    "Firmino": {
+      "casa": 9,
+      "jeito": -16,
+      "enfeites": [
+        "ferro"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre. Se a mão ficar preta, é ferro. Sai com o tempo.",
+        "porta": "Fale. Eu escuto com a mão ocupada.",
+        "frio": "Não confio em médico. Não é com o senhor. É também com o senhor.",
+        "sono": "O senhor bateu na minha porta com a forja fria. Diga que é incêndio."
+      },
+      "cafe": [
+        "Café de ferreiro é assim: se a colher cair, está fraco.",
+        "Faca é igual ao senhor, doutor. O corte é o mesmo no pão e na garganta."
+      ]
+    },
+    "Belmira": {
+      "casa": 10,
+      "jeito": 36,
+      "sai": [
+        "manha"
+      ],
+      "enfeites": [
+        "caixotes"
+      ],
+      "falas": {
+        "convida": "Entre, meu bem, que o doce está no ponto e a notícia também!",
+        "porta": "Fale da porta, mas fale alto, que a vizinha está sem novidade hoje.",
+        "frio": "Ah, é o senhor. Eu estava justamente falando mal do senhor. Quer que eu recomece?",
+        "sono": "Doutor! Alguém morreu? Não? Então quem fugiu com quem?"
+      },
+      "cafe": [
+        "Esse é de caju. Coma. Quem come do meu doce me conta um segredo, é a lei da casa.",
+        "Eu não faço fofoca, doutor. Eu distribuo."
+      ]
+    },
+    "Chico": {
+      "casa": 11,
+      "jeito": 20,
+      "enfeites": [
+        "trouxas"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, doutor. A gente tem pouco, mas tem onde sentar.",
+        "porta": "O senhor quer falar com a gente? Mesmo?",
+        "frio": "Mãe disse para não abrir. Eu já abri, então finja que não.",
+        "sono": "A gente já ia embora, moço! Ah, é o doutor."
+      },
+      "cafe": [
+        "O café é de caroço de feijão torrado. A gente chama de café, e ele obedece.",
+        "Lá de onde a gente veio tinha rio. Eu conto e ninguém acredita."
+      ]
+    },
+    "Quiteria": {
+      "casa": 24,
+      "jeito": 10,
+      "enfeites": [
+        "santo",
+        "ervas"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre com o pé direito, doutor. Esse é o esquerdo. Volte.",
+        "porta": "Deus lhe acompanhe. Ele está cansado, mas acompanha.",
+        "frio": "Eu já rezei contra e a favor do senhor. Deu empate.",
+        "sono": "Se é quebranto, eu benzo da janela mesmo."
+      },
+      "cafe": [
+        "Três goles, pelo Pai, pelo Filho e porque o pó acabou.",
+        "Reza e remédio são que nem duas canoas, doutor. O doente é que não pode cair no meio."
+      ]
+    },
+    "Bastiao": {
+      "casa": 14,
+      "jeito": 12,
+      "sai": [
+        "manha",
+        "tarde"
+      ],
+      "enfeites": [
+        "ferro"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre, doutor. Água aqui não falta. É a única vila do mundo onde o rico inveja o cavador.",
+        "porta": "Estou com barro até a alma, mas pode falar.",
+        "frio": "Tem buraco para cavar e tem conversa para evitar. Hoje eu faço os dois.",
+        "sono": "Se secou o poço, eu vou. Se não secou, boa noite."
+      },
+      "cafe": [
+        "Eu sei onde tem água só pelo cheiro. Gente falsa também tem cheiro. O senhor tomou banho?",
+        "Lá embaixo no poço, de dia, dá para ver estrela. Ninguém acredita, e eu cobro para mostrar."
+      ]
+    },
+    "Luzia": {
+      "casa": 15,
+      "jeito": -4,
+      "sai": [
+        "manha"
+      ],
+      "enfeites": [
+        "livros",
+        "livros"
+      ],
+      "falas": {
+        "convida": "Entre, doutor. Pode olhar os livros. Eu também olhei os seus.",
+        "porta": "Pois não. Seja breve e, se possível, exato.",
+        "frio": "Estou corrigindo provas. As suas respostas eu corrijo depois.",
+        "sono": "Doutor, esta hora não é hora nem na gramática."
+      },
+      "cafe": [
+        "O senhor segura a xícara com as duas mãos. Na capital seguram com dois dedos. Só reparei.",
+        "Ensinar a ler é perigoso, doutor. Depois ninguém controla o que eles leem."
+      ]
+    },
+    "Januario": {
+      "casa": 16,
+      "jeito": -10,
+      "sai": [
+        "tarde"
+      ],
+      "enfeites": [
+        "sela"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre logo e feche a porta. Não é nada. É o vento.",
+        "porta": "Fale. Mas, se perguntarem, o senhor veio ver a perna.",
+        "frio": "O patrão não gosta que eu converse. Eu também não.",
+        "sono": "Quem mandou o senhor aqui? O coronel? Não? Então boa noite."
+      },
+      "cafe": [
+        "Trinta anos contando boi dos outros. Eu durmo e continuo contando.",
+        "O senhor sabe guardar segredo? Não responda. Quem responde não sabe."
+      ]
+    },
+    "Nazinha": {
+      "casa": 17,
+      "jeito": 30,
+      "enfeites": [
+        "santo",
+        "panos"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, menino. Na minha idade eu não fecho a porta: pode ser a morte, e eu quero ver a cara dela.",
+        "porta": "Chegue mais perto que eu escuto pouco. Escuto o que quero.",
+        "frio": "Já enterrei dois médicos. O senhor está com pressa?",
+        "sono": "Eu não durmo desde 1840. Entre ou saia, mas decida."
+      },
+      "cafe": [
+        "Quando eu nasci esta rua era um pé de juá. Eu preferia o juá.",
+        "Eu sei o dia em que eu vou morrer, doutor. É depois do café."
+      ]
+    },
+    "Zulmira": {
+      "casa": 18,
+      "jeito": 16,
+      "enfeites": [
+        "panos",
+        "panos"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, doutor, e cuidado onde senta. Já perdi três agulhas e um compadre.",
+        "porta": "Fale, que eu vou costurando. O ouvido não segura agulha.",
+        "frio": "O senhor está com a bainha solta. É tudo o que eu tenho para lhe dizer.",
+        "sono": "Doutor, se rasgou, amanhã eu remendo. Se foi a alma, é com o padre."
+      },
+      "cafe": [
+        "Esse seu paletó foi feito para outro homem. Os ombros sobram. Não precisa explicar.",
+        "Eu costurei o vestido e a mortalha da mesma pessoa. O pano era quase igual."
+      ]
+    },
+    "Tiao": {
+      "casa": 19,
+      "jeito": 14,
+      "sai": [
+        "manha",
+        "tarde"
+      ],
+      "enfeites": [
+        "ferro"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre, doutor! Se o patrão perguntar, eu estou morrendo.",
+        "porta": "Pode falar, mas ligeiro, que eu estou descansando escondido.",
+        "frio": "Se foi o patrão que mandou ver se eu presto, eu não presto.",
+        "sono": "Já é hora do corte? Não? Então por que o senhor me odeia?"
+      },
+      "cafe": [
+        "Isso é caldo de cana, doutor. Café é coisa de quem não corta.",
+        "Desde menino que eu corto cana. A cana cresce de novo. É uma falta de respeito."
+      ]
+    },
+    "Perpetua": {
+      "casa": 20,
+      "jeito": 6,
+      "enfeites": [
+        "santo",
+        "retrato"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "Entre, meu filho. A casa é longe de tudo, até de mim.",
+        "porta": "Fale. Aqui só passa vento, e ele não conversa.",
+        "frio": "Viúva não recebe homem. Nem doutor. Nem retrato.",
+        "sono": "Se for alma penada, a vaga já está ocupada."
+      },
+      "cafe": [
+        "Ouvi falar do senhor a oito horas daqui. Falavam mais alto do que o senhor é.",
+        "Meu finado também dizia que era só um instantinho. Foi há onze anos."
+      ]
+    },
+    "Osorio": {
+      "casa": 21,
+      "jeito": 10,
+      "enfeites": [
+        "garrafas"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre, doutor! Tem café, tem baralho e tem uma cadeira que ainda não perdi.",
+        "porta": "O senhor veio cobrar? Ah, então pode ficar aí, à vontade.",
+        "frio": "Osório viajou. Eu sou a voz dele, que ficou.",
+        "sono": "Doutor, a mão estava boa! O senhor me tirou do sonho com quatro ases!"
+      },
+      "cafe": [
+        "A xícara é do senhor até a próxima rodada.",
+        "Sorte existe, doutor. Eu devo para ela."
+      ]
+    },
+    "Filo": {
+      "casa": 22,
+      "jeito": 18,
+      "enfeites": [
+        "panos"
+      ],
+      "falas": {
+        "convida": "Entre, doutor! Diga a verdade: a barra está torta ou é o chão?",
+        "porta": "Estou sem um minuto! Fale andando atrás de mim.",
+        "frio": "Se for notícia ruim, conte ao noivo. Eu só aceito depois do casamento.",
+        "sono": "Doutor! Quem viu a noiva de touca vai ter que ficar calado para sempre."
+      },
+      "cafe": [
+        "Beba, mas longe do vestido. Eu mato e o padre me absolve.",
+        "Todo mundo me dá conselho de casamento. Só quem é infeliz dá de graça."
+      ]
+    },
+    "Damasio": {
+      "casa": 23,
+      "jeito": -8,
+      "sai": [
+        "manha"
+      ],
+      "enfeites": [
+        "sela"
+      ],
+      "briga": true,
+      "falas": {
+        "convida": "Entre, doutor. Apague o cigarro: guardo pólvora debaixo da cama. Por saúde.",
+        "porta": "Diga. Se for conselho, pule para o fim.",
+        "frio": "Eu me trato sozinho. O senhor também devia.",
+        "sono": "Tenho uma espingarda e pouca vista, doutor. Fale o nome antes de bater."
+      },
+      "cafe": [
+        "Pólvora na ferida, cachaça na pólvora. Estou vivo, não estou? Não olhe assim.",
+        "Boi estoura com qualquer barulho. Gente também, só que avisa menos."
+      ]
+    },
+    "Iria": {
+      "casa": 12,
+      "jeito": -6,
+      "enfeites": [
+        "berco"
+      ],
+      "caseiro": true,
+      "falas": {
+        "convida": "(Dona Iria abre a porta inteira pela primeira vez.) Entre, doutor. Ele saiu.",
+        "porta": "(O marido responde do fundo.) Ela está bem. Diga o que quer.",
+        "frio": "(A porta abre um dedo. Do outro lado, um olho olha para o chão.)",
+        "sono": "(Uma vela se acende e se apaga. Alguém manda alguém ficar quieta.)"
+      },
+      "cafe": [
+        "Eu fazia café para três. Ainda erro a conta.",
+        "O senhor é a primeira pessoa que pergunta e espera a resposta."
+      ]
+    },
+    "Venancio": {
+      "casa": 26,
+      "jeito": 26,
+      "sai": [
+        "noite"
+      ],
+      "enfeites": [
+        "rabeca"
+      ],
+      "falas": {
+        "convida": "Entre, doutor! Sente e bata o pé, que está faltando zabumba!",
+        "porta": "Espere acabar a música. São só mais onze minutos.",
+        "frio": "Hoje a rabeca não quer visita. Eu até quero, mas quem manda é ela.",
+        "sono": "Eu estava compondo. O senhor é o segundo verso, e não rimou."
+      },
+      "cafe": [
+        "Ouviu? Não? É o silêncio entre as notas. É a parte mais difícil de tocar.",
+        "Rabeca é madeira morta que canta, doutor. Todo mundo aqui queria acabar assim."
+      ]
+    },
+    "Socorro": {
+      "casa": 27,
+      "jeito": 20,
+      "sai": [
+        "manha"
+      ],
+      "enfeites": [
+        "potes"
+      ],
+      "falas": {
+        "convida": "Entre, doutor! Senta aí que eu nunca sento, mas eu olho.",
+        "porta": "Fale enquanto eu encho os potes.",
+        "frio": "Tenho seis viagens até o poço, doutor. O senhor não cabe em nenhuma.",
+        "sono": "Já é hora da água? Ai. Não é. Que susto bom."
+      },
+      "cafe": [
+        "Carrego água para três famílias. A minha é a quarta, por isso o café é grosso.",
+        "Minha avó diz que eu nunca me queixo. Eu me queixo para o pote. Ele guarda."
+      ]
+    },
+    "Ambrosio": {
+      "casa": 28,
+      "jeito": 4,
+      "enfeites": [
+        "santo",
+        "garrafas"
+      ],
+      "falas": {
+        "convida": "Entre, doutor. Pise macio, que sacristão é obrigado a ouvir sino até em casa.",
+        "porta": "A paz. Eu estava só conferindo o vinho da missa. Conferindo muito.",
+        "frio": "O padre diz para receber todos. O padre não mora aqui.",
+        "sono": "Eu já toquei o sino? Que dia é hoje? Quem é o senhor?"
+      },
+      "cafe": [
+        "O café é do padre. A xícara é do padre. Eu sou só o guarda.",
+        "Toco o sino de nascimento e de enterro. É a mesma corda, doutor."
+      ]
+    }
+  },
+  "vizinhos": [
+    {
+      "nomes": [
+        "Dona Mundica",
+        "Dona Bibiana",
+        "Dona Tertulina"
+      ],
+      "saia": true,
+      "voz": "passante mulher 1",
+      "jeito": 14,
+      "falas": {
+        "convida": "Entre, doutor, que visita é bênção e eu já varri.",
+        "porta": "Diga, doutor. Se demorar, eu trago um banco para fora.",
+        "frio": "O senhor bateu na casa errada. Todas são erradas, para o senhor.",
+        "sono": "Doutor, o galo ainda nem se deitou!"
+      },
+      "cafe": [
+        "O açúcar acabou em março. Eu ponho um sorriso.",
+        "Beba, que café requentado cura até orgulho."
+      ],
+      "enfeites": [
+        "panos"
+      ]
+    },
+    {
+      "nomes": [
+        "Seu Tomé",
+        "Seu Quincas",
+        "Seu Eleutério"
+      ],
+      "saia": false,
+      "briga": true,
+      "voz": "passante homem 1",
+      "jeito": 6,
+      "falas": {
+        "convida": "Entre, doutor. O cachorro não morde. Eu, só às vezes.",
+        "porta": "Estou ouvindo, doutor. É doença ou é política?",
+        "frio": "Aqui ninguém está doente, e se estivesse não dizia.",
+        "sono": "Quem é? Eu tenho uma foice e nenhuma paciência!"
+      },
+      "cafe": [
+        "Eu falo pouco, doutor. Já falei muito.",
+        "Esta mesa foi do meu avô. A perna torta também."
+      ],
+      "enfeites": [
+        "ferro"
+      ]
+    },
+    {
+      "nomes": [
+        "Dona Januária",
+        "Dona Eufrásia",
+        "Dona Leocádia"
+      ],
+      "saia": true,
+      "voz": "passante mulher 2",
+      "jeito": 2,
+      "falas": {
+        "convida": "Entre, meu filho. Você está magro. Médico magro não inspira confiança.",
+        "porta": "Fale daí, que eu estou de cabelo molhado.",
+        "frio": "Meu santo não bateu com o do senhor. Nem com o do outro médico.",
+        "sono": "Se é para vender alguma coisa, venda baixinho."
+      },
+      "cafe": [
+        "Coma mais um. Eu contei: o senhor só comeu quatro.",
+        "Tive nove filhos, doutor. Sei mais de febre que o seu livro."
+      ],
+      "enfeites": [
+        "santo",
+        "ervas"
+      ]
+    },
+    {
+      "nomes": [
+        "Seu Gonçalo",
+        "Seu Nicácio",
+        "Seu Hermógenes"
+      ],
+      "saia": false,
+      "briga": true,
+      "voz": "passante homem 2",
+      "jeito": 20,
+      "falas": {
+        "convida": "Doutor! Entre e me ajude a ganhar uma discussão com a parede.",
+        "porta": "Eu estava aqui consertando esta porta. Agora ela abre sozinha. Era para fechar.",
+        "frio": "O senhor não vai entrar. E, se entrar, não vai gostar.",
+        "sono": "Doutor, eu estava quase entendendo a vida."
+      },
+      "cafe": [
+        "O banco fui eu que fiz. Não se mexa muito.",
+        "Eu conserto tudo. Só não digo quando."
+      ],
+      "enfeites": [
+        "caixotes"
+      ]
+    },
+    {
+      "nomes": [
+        "Dona Generosa",
+        "Dona Clemência",
+        "Dona Prudência"
+      ],
+      "saia": true,
+      "voz": "passante mulher 3",
+      "jeito": -8,
+      "falas": {
+        "convida": "Entre, doutor. Esqueça o que eu disse do senhor ontem.",
+        "porta": "Meu nome é de santa, mas eu não sou. Diga logo.",
+        "frio": "Eu já dei o que tinha para dar hoje. Foi um bom dia, e acabou.",
+        "sono": "Quem chama a essa hora ou ama ou deve."
+      },
+      "cafe": [
+        "Eu não sou de falar da vida alheia. Então chegue mais perto.",
+        "A senhora do lado tosse de noite. Tosse com sotaque de homem."
+      ],
+      "enfeites": [
+        "panos",
+        "santo"
+      ]
+    },
+    {
+      "nomes": [
+        "Seu Cazuza",
+        "Seu Bonifácio",
+        "Seu Fulgêncio"
+      ],
+      "saia": false,
+      "briga": true,
+      "voz": "passante homem 3",
+      "jeito": 12,
+      "falas": {
+        "convida": "Entre, doutor! Hoje tem carne. Não pergunte de quê.",
+        "porta": "Diga, doutor. Minha mulher diz que eu não estou em casa.",
+        "frio": "O último doutor que entrou aqui saiu pela janela. A janela é pequena.",
+        "sono": "Valha-me! Pensei que o senhor era o finado meu sogro!"
+      },
+      "cafe": [
+        "Eu canto quando bebo café. Quando bebo cachaça, eu canto e danço.",
+        "O senhor joga dominó? Então me deixe ganhar."
+      ],
+      "enfeites": [
+        "sela"
+      ]
+    },
+    {
+      "nomes": [
+        "Dona Aurora",
+        "Dona Serafina",
+        "Dona Vitalina"
+      ],
+      "saia": true,
+      "voz": "passante mulher 1",
+      "jeito": 26,
+      "falas": {
+        "convida": "Entre, doutor, que eu estava rezando por uma visita. Pedi um padre, mas serve.",
+        "porta": "Eu abro só um pedacinho, que o gato foge.",
+        "frio": "O gato não gostou do senhor. Eu confio no gato.",
+        "sono": "O gato já dormiu, doutor. Eu ia agora."
+      },
+      "cafe": [
+        "Esse lugar é do gato, mas ele deixou.",
+        "Eu falo com o gato. Ele é que não responde, por educação."
+      ],
+      "enfeites": [
+        "ervas"
+      ]
+    }
+  ],
+  "cenas": [
+    {
+      "id": "doutor_de_panela",
+      "como": "invadiu",
+      "fala": "{nome} está de costas, com um funil no ouvido e uma colher na mão, examinando um travesseiro. \"Hum. Hum! É grave. São dez moedas.\" É uma imitação do senhor. É uma ótima imitação.",
+      "respostas": [
+        {
+          "texto": "Tossir, sentar e pedir uma consulta",
+          "fim": "{nome} fica da cor da telha, ausculta o seu chapéu e receita repouso. Vocês dois riem até doer.",
+          "intimidade": 14,
+          "fama": 2,
+          "honra": 1
+        },
+        {
+          "texto": "Corrigir a postura, a voz e o jeito de cobrar",
+          "fim": "{nome} aprende depressa. Depressa demais. Na feira já perguntam qual dos dois é o de verdade.",
+          "intimidade": 8,
+          "fama": 3,
+          "pratica": "oratoria"
+        },
+        {
+          "texto": "Perguntar friamente quanto lucrou com isso",
+          "fim": "\"Nada, doutor. Era só para o travesseiro.\" O travesseiro também parece ofendido.",
+          "intimidade": -10
+        }
+      ]
+    },
+    {
+      "id": "banho_de_cuia",
+      "como": "invadiu",
+      "fala": "Atrás de um lençol estendido, alguém canta desafinado e joga água de cuia na cabeça. A canção para. \"Quem está aí? Eu estou de chapéu e mais nada!\"",
+      "respostas": [
+        {
+          "texto": "Tapar os olhos e sair de costas",
+          "fim": "Você derruba um banco, um pote e a sua dignidade, nessa ordem. Do lençol vem uma gargalhada.",
+          "intimidade": 5,
+          "depois": "sai"
+        },
+        {
+          "texto": "Cantar a segunda voz",
+          "fim": "Silêncio. Depois a canção volta, mais alta, em duas vozes. Ninguém falará disto na feira.",
+          "intimidade": 12
+        },
+        {
+          "texto": "Dizer com voz grossa que é a polícia",
+          "fim": "{nome} pula a janela dos fundos enrolado no lençol. Meia rua aplaude. Quando descobrem quem foi, a outra metade ri do senhor.",
+          "honra": -4,
+          "fama": 4,
+          "intimidade": -15,
+          "depois": "sai"
+        }
+      ]
+    },
+    {
+      "id": "reza_escondida",
+      "como": "invadiu",
+      "fala": "Só uma vela acesa. {nome} está de joelhos diante de um par de sapatinhos de criança. Ninguém na vila sabe que houve uma criança.",
+      "respostas": [
+        {
+          "texto": "Ajoelhar ao lado, sem dizer nada",
+          "fim": "A vela gasta dois dedos. \"Obrigado por não perguntar\", você ouve, já na porta.",
+          "honra": 6,
+          "intimidade": 18
+        },
+        {
+          "texto": "Perguntar o nome",
+          "fim": "{nome} demora, mas diz. Era a primeira vez em anos que alguém dizia aquele nome em voz alta.",
+          "convencer": true,
+          "honra": 4,
+          "intimidade": 22,
+          "falha": {
+            "fim": "\"Isso não é do senhor.\" A vela é soprada, e a conversa também.",
+            "intimidade": -10,
+            "depois": "sai"
+          }
+        },
+        {
+          "texto": "Oferecer uma garrafa que ajuda a esquecer",
+          "fim": "{nome} segura a garrafa e paga sem contar as moedas. Hoje vai dormir. Amanhã vai querer outra.",
+          "garrafas": -1,
+          "dinheiro": 12,
+          "honra": -6,
+          "intimidade": 4
+        },
+        {
+          "texto": "Sair sem fazer barulho",
+          "fim": "A tábua do chão range. {nome} não vira o rosto, mas sabe que era alguém.",
+          "intimidade": -2,
+          "depois": "sai"
+        }
+      ]
+    },
+    {
+      "id": "faca_na_mesa",
+      "como": "invadiu",
+      "fala": "{nome} amola uma peixeira comprida e conversa com alguém que não está ali. Levanta os olhos. A pedra para. \"Quem deixou o senhor entrar?\"",
+      "respostas": [
+        {
+          "texto": "Mostrar as mãos vazias e perguntar para quem é a faca",
+          "fim": "\"Para ninguém. Agora para ninguém.\" {nome} crava a faca na mesa e chora com o rosto seco. O senhor fica até a raiva cansar.",
+          "convencer": true,
+          "honra": 8,
+          "intimidade": 16,
+          "falha": {
+            "fim": "\"Para quem entra sem bater.\" A cadeira cai para trás.",
+            "intimidade": -8,
+            "depois": "briga"
+          }
+        },
+        {
+          "texto": "Dizer onde o corte sangra menos",
+          "fim": "Você explica a anatomia do braço como quem ensina caminho. {nome} ouve tudo. O que vai fazer com isso, só {nome} sabe.",
+          "honra": -3,
+          "intimidade": 6,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Pegar a cadeira antes que a faca venha",
+          "fim": "Dois sustos do mesmo tamanho, numa sala pequena.",
+          "depois": "briga"
+        },
+        {
+          "texto": "Recuar até a porta, devagar",
+          "fim": "Um passo, outro passo, a maçaneta. A pedra volta a chiar.",
+          "intimidade": -4,
+          "depois": "sai"
+        }
+      ]
+    },
+    {
+      "id": "ladrao",
+      "como": "invadiu",
+      "quando": [
+        "madrugada"
+      ],
+      "fala": "Escuro. Você tropeça num pote. \"Ladrão!\" Alguma coisa passa zunindo pela sua orelha e se quebra na parede. Era a sopa.",
+      "respostas": [
+        {
+          "texto": "Gritar que é o doutor",
+          "fim": "\"O doutor? E doutor agora entra pela porta dos outros de noite?\" É uma boa pergunta. A panela baixa.",
+          "convencer": true,
+          "intimidade": -4,
+          "falha": {
+            "fim": "\"É o que todo ladrão diz!\" A segunda panela é maior.",
+            "fama": -3,
+            "depois": "briga"
+          }
+        },
+        {
+          "texto": "Miar",
+          "fim": "Silêncio comprido. \"Bichano?\" Você mia de novo, com sentimento, e sai de quatro pela porta.",
+          "intimidade": 0,
+          "depois": "sai"
+        },
+        {
+          "texto": "Deixar duas moedas pelo pote e correr",
+          "fim": "No outro dia a rua discute que ladrão é esse que paga.",
+          "dinheiro": -2,
+          "honra": 2,
+          "fama": 1,
+          "depois": "sai"
+        }
+      ]
+    },
+    {
+      "id": "mala_pronta",
+      "como": "invadiu",
+      "fala": "Uma trouxa amarrada, um bilhete na mesa e {nome} com a mão na tranca da janela. \"O senhor não me viu. Pelo amor de Deus. Eu vou antes que cobrem o que eu não devo.\"",
+      "respostas": [
+        {
+          "texto": "Dar cinco moedas para a estrada",
+          "fim": "{nome} aperta a sua mão com força e, no fim, não vai. \"Eu só precisava que alguém achasse que eu conseguia.\"",
+          "dinheiro": -5,
+          "honra": 8,
+          "intimidade": 24
+        },
+        {
+          "texto": "Convencer a ficar e enfrentar",
+          "fim": "A trouxa é desfeita devagar, peça por peça. Você ajuda a dobrar.",
+          "convencer": true,
+          "honra": 5,
+          "intimidade": 16,
+          "falha": {
+            "fim": "\"O senhor fala bonito porque não é com o senhor.\" {nome} senta em cima da trouxa e espera você sair.",
+            "intimidade": -4
+          }
+        },
+        {
+          "texto": "Avisar quem está cobrando",
+          "fim": "Pagam pela notícia. Na manhã seguinte há dois homens encostados naquela janela.",
+          "dinheiro": 10,
+          "honra": -14,
+          "intimidade": -30
+        }
+      ]
+    },
+    {
+      "id": "contando_moedas",
+      "como": "invadiu",
+      "fala": "O chão da sala está aberto. {nome} conta moedas de ouro com os lábios e quase morre quando vê você. São muitas. Mais do que qualquer um nesta rua devia ter.",
+      "respostas": [
+        {
+          "texto": "Tampar o buraco com o próprio pé e falar da seca",
+          "fim": "{nome} entende. No dia seguinte aparece um saco de farinha na casa de cada retirante, sem nome.",
+          "honra": 6,
+          "intimidade": 18
+        },
+        {
+          "texto": "Perguntar se dali sai o conserto do poço",
+          "fim": "\"E se eu disser de onde veio?\" \"Eu não perguntei.\" O poço ganha corda nova, e a vila agradece a você.",
+          "convencer": true,
+          "honra": 4,
+          "fama": 5,
+          "intimidade": 6,
+          "falha": {
+            "fim": "{nome} fecha o buraco com as duas mãos. \"Que poço? Que ouro?\"",
+            "intimidade": -8
+          }
+        },
+        {
+          "texto": "Cobrar oito moedas pelo esquecimento",
+          "fim": "Você esquece na hora. {nome}, não.",
+          "dinheiro": 8,
+          "honra": -10,
+          "intimidade": -20
+        }
+      ]
+    },
+    {
+      "id": "bode_na_mesa",
+      "como": "vazia",
+      "bicho": true,
+      "fala": "A casa está vazia, menos por um bode. Ele está em cima da mesa, com o chapéu do dono na cabeça, mastigando um papel que parece importante.",
+      "respostas": [
+        {
+          "texto": "Negociar com o bode",
+          "fim": "Você oferece uma erva. Ele aceita a erva, o cordão da sua mala e metade do papel. Era a conta da venda. O dono da casa vai lhe agradecer.",
+          "honra": 2,
+          "intimidade": 8
+        },
+        {
+          "texto": "Montar guarda até alguém chegar",
+          "fim": "Você e o bode se olham por um tempo. Quando {nome} volta, os dois parecem culpados.",
+          "intimidade": 6,
+          "fama": 1
+        },
+        {
+          "texto": "Soltar o bode na rua do coronel",
+          "fim": "O bode sabe o que fazer. O jardim do coronel, não.",
+          "honra": -1,
+          "fama": 3
+        }
+      ]
+    },
+    {
+      "id": "pes_na_rede",
+      "como": "vazia",
+      "fala": "Ninguém responde. Mas debaixo da cama há dois pés. Os pés percebem que foram percebidos e se encolhem, um de cada vez.",
+      "respostas": [
+        {
+          "texto": "Conversar com os pés sobre o tempo",
+          "fim": "\"É, está quente\", diz a cama. Vocês se despedem com respeito. Você nunca saberá de quem eram.",
+          "honra": 2
+        },
+        {
+          "texto": "Examinar os pés",
+          "fim": "\"Unha encravada\", você diz. \"Obrigado\", diz a cama. No outro dia há uma moeda na sua porta.",
+          "dinheiro": 1,
+          "honra": 2,
+          "fama": 1,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Contar o caso na feira",
+          "fim": "Até de noite, a vila já decidiu de quem são os pés, e decidiu errado. Há um casamento a menos.",
+          "honra": -8,
+          "fama": 5,
+          "intimidade": -12
+        }
+      ]
+    },
+    {
+      "id": "cafe_salgado",
+      "como": "convidado",
+      "fala": "{nome} serve o café com um orgulho enorme e não tira os olhos da sua boca. Você bebe. É sal. Alguém trocou os potes.",
+      "respostas": [
+        {
+          "texto": "Beber até o fim e pedir mais",
+          "fim": "{nome} enche a segunda xícara. E a terceira. Você sai dali com sede e com um amigo.",
+          "vida": -5,
+          "intimidade": 16
+        },
+        {
+          "texto": "Dizer a verdade com delicadeza",
+          "fim": "{nome} prova, cospe na parede e ri até sentar no chão. \"Todo mundo bebeu isso hoje! O padre pediu a receita!\"",
+          "honra": 2,
+          "intimidade": 12
+        },
+        {
+          "texto": "Dizer que é um remédio caro e cobrar pela descoberta",
+          "fim": "Cinco moedas e uma nova moda na rua. Durante uma semana, a vila inteira bebe café com sal.",
+          "dinheiro": 5,
+          "fama": 4,
+          "honra": -5
+        }
+      ]
+    },
+    {
+      "id": "vizinha_ouvindo",
+      "como": "convidado",
+      "fala": "No meio da conversa, a parede espirra. {nome} põe o dedo nos lábios e aponta: do outro lado há um ouvido encostado.",
+      "respostas": [
+        {
+          "texto": "Elogiar a parede em voz alta",
+          "fim": "\"Que parede honesta. Parede assim não se encontra mais.\" Do outro lado, alguém soluça de emoção.",
+          "fama": 2,
+          "intimidade": 8
+        },
+        {
+          "texto": "Inventar uma notícia absurda e esperar",
+          "fim": "Antes do anoitecer a vila inteira sabe que o bispo vem visitar o bode. Prepararam até o andor.",
+          "fama": 3,
+          "honra": -1,
+          "intimidade": 10
+        },
+        {
+          "texto": "Receitar, bem alto, óleo de rícino para quem escuta",
+          "fim": "A parede nunca mais adoeceu.",
+          "honra": 1,
+          "intimidade": 5
+        }
+      ]
+    },
+    {
+      "id": "moca_escondida",
+      "como": "convidado",
+      "quem": "Zefa",
+      "falante": "narrador",
+      "fala": "Atrás da cortina de Dona Zefa, uma moça segura a barriga e a respiração. Lá fora passa um cavalo, devagar. Dona Zefa olha para você, e não para a janela.",
+      "respostas": [
+        {
+          "texto": "Sentar na frente da cortina e continuar o café",
+          "fim": "O cavalo para, espera e segue. \"O senhor bebe bem\", diz Dona Zefa. É o maior elogio que ela já fez.",
+          "honra": 8,
+          "intimidade": 22,
+          "suspeita": 4
+        },
+        {
+          "texto": "Examinar a moça",
+          "fim": "A criança está virada. Você e Dona Zefa trabalham em silêncio, quatro mãos e dois saberes, até ela virar.",
+          "honra": 5,
+          "intimidade": 16,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Ir até a janela e chamar o cavaleiro",
+          "fim": "Doze moedas caem na sua mão. Dona Zefa não grita. Ela só guarda a sua xícara longe das outras.",
+          "dinheiro": 12,
+          "honra": -20,
+          "fama": 2,
+          "intimidade": -60,
+          "depois": "sai"
+        }
+      ]
+    },
+    {
+      "id": "coronel_vassoura",
+      "como": "invadiu",
+      "quem": "Honorio",
+      "quando": [
+        "noite",
+        "madrugada",
+        "tarde"
+      ],
+      "fala": "O Coronel Honório, de pantufa e ceroula, ensaia um passo de forró com uma vassoura. \"Dois para lá, meu bem.\" Ele gira e dá de cara com você. A vassoura não cai. Ele a segura pela cintura.",
+      "respostas": [
+        {
+          "texto": "Pedir licença à dama e corrigir o passo",
+          "fim": "Vocês ensaiam por meia hora, os três. \"Se isto sair daqui, doutor, o senhor não sai.\" Mas ele sorri.",
+          "intimidade": 24,
+          "fama": 1
+        },
+        {
+          "texto": "Prometer silêncio em troca do poço aberto por um dia",
+          "fim": "O poço amanhece sem cadeado. Ninguém entende. O coronel dança pior quando está com raiva.",
+          "convencer": true,
+          "honra": 7,
+          "fama": 5,
+          "intimidade": -6,
+          "falha": {
+            "fim": "\"O senhor está me ameaçando na frente dela?\"",
+            "intimidade": -15,
+            "suspeita": 15,
+            "depois": "briga"
+          }
+        },
+        {
+          "texto": "Rir",
+          "fim": "Foi mais forte que o senhor. Também foi mais forte que ele.",
+          "intimidade": -15,
+          "depois": "briga"
+        }
+      ]
+    },
+    {
+      "id": "oleo_de_cobra",
+      "como": "invadiu",
+      "quem": "Salustiano",
+      "fala": "Salustiano mexe um tacho de banha, corante e hortelã. Na mesa há quarenta rótulos: \"Legítimo Óleo de Cobra\". A única cobra da sala é de pano, para a vitrine.",
+      "respostas": [
+        {
+          "texto": "Pedir para aprender",
+          "fim": "\"Finalmente, colega!\" Você aprende a ferver, coar e dar cor. A mesma mão serve para xarope.",
+          "pratica": "alquimia",
+          "intimidade": 14
+        },
+        {
+          "texto": "Sugerir que ele venda como pomada de massagem, que ao menos funciona",
+          "fim": "Ele olha o tacho como se fosse a primeira vez. \"E se eu ganhar dinheiro honesto, doutor? Como eu explico?\"",
+          "convencer": true,
+          "honra": 7,
+          "intimidade": 12,
+          "falha": {
+            "fim": "\"Honesto? Na minha casa?\"",
+            "intimidade": -4
+          }
+        },
+        {
+          "texto": "Exigir metade do lucro para não contar",
+          "fim": "Ele paga na hora, quase com carinho. \"Eu sabia que o senhor era dos meus.\"",
+          "dinheiro": 9,
+          "honra": -10,
+          "intimidade": 6
+        }
+      ]
+    },
+    {
+      "id": "rotulos_da_capital",
+      "como": "invadiu",
+      "quem": "Nicolau",
+      "fala": "Nicolau escreve com capricho, língua de fora: \"Produto da Capital\". O produto é sabão. A capital é a cozinha dele.",
+      "respostas": [
+        {
+          "texto": "Elogiar a letra e perguntar pela receita",
+          "fim": "É sabão de verdade, e dos bons. \"Se eu disser que é daqui, ninguém compra, doutor.\" Você pensa no seu diploma e concorda.",
+          "intimidade": 14,
+          "pratica": "alquimia"
+        },
+        {
+          "texto": "Convencer Nicolau a escrever \"feito em Olho d'Água\"",
+          "fim": "Vende menos na primeira semana. Na segunda, a vila tem orgulho de se lavar.",
+          "convencer": true,
+          "honra": 6,
+          "fama": 4,
+          "intimidade": 8,
+          "falha": {
+            "fim": "\"O senhor quer me ver rico ou quer me ver certo?\"",
+            "intimidade": -3
+          }
+        },
+        {
+          "texto": "Pedir seis moedas pelo silêncio",
+          "fim": "\"Seis? Pela amizade eu faço cinco.\" E faz cinco.",
+          "dinheiro": 5,
+          "honra": -7,
+          "intimidade": -10
+        }
+      ]
+    },
+    {
+      "id": "padre_ensaia",
+      "como": "invadiu",
+      "quem": "Elias",
+      "fala": "Padre Elias, de camisola, faz o sermão para uma galinha. \"E tu, pecadora, que comeste o milho do próximo!\" A galinha não parece arrependida.",
+      "respostas": [
+        {
+          "texto": "Sentar ao lado da galinha",
+          "fim": "Ele recomeça do início. É o melhor sermão da vida dele. A galinha chora, ou cisca. No escuro não dá para saber.",
+          "intimidade": 18,
+          "honra": 2
+        },
+        {
+          "texto": "Sugerir falar menos do pecado e mais da fome",
+          "fim": "No domingo ninguém tosse durante a missa. É assim que se sabe.",
+          "convencer": true,
+          "honra": 6,
+          "fama": 3,
+          "intimidade": 10,
+          "falha": {
+            "fim": "\"Do senhor eu aceito xarope, meu filho. Sermão, não.\"",
+            "intimidade": -5
+          }
+        },
+        {
+          "texto": "Pedir que ele elogie o senhor no domingo",
+          "fim": "Ele elogia. Deus ouve, e a fila do consultório também.",
+          "fama": 8,
+          "honra": -5,
+          "intimidade": -4
+        }
+      ]
+    },
+    {
+      "id": "marido_de_iria",
+      "como": "convidado",
+      "quem": "Iria",
+      "senao": "iria_saiu",
+      "falante": "narrador",
+      "fala": "Você pergunta como Dona Iria dorme. \"Dorme bem\", responde o marido. Pergunta se ela come. \"Come.\" Ela olha o próprio colo. No canto há um berço com pó e um chocalho limpo.",
+      "respostas": [
+        {
+          "texto": "Pedir ao marido um copo d'água e esperar ele sair",
+          "fim": "A água fica longe. Em dois minutos, Dona Iria fala mais do que no ano inteiro. Quase tudo é o nome do menino.",
+          "convencer": true,
+          "honra": 7,
+          "intimidade": 26,
+          "falha": {
+            "fim": "\"Tem água aí na sua frente, doutor.\" Tem mesmo.",
+            "intimidade": -4
+          }
+        },
+        {
+          "texto": "Perguntar ao marido como ele dorme",
+          "fim": "Ele abre a boca e não sai nada. É ela quem responde: \"Ele não dorme, doutor.\" Eles se olham.",
+          "honra": 6,
+          "intimidade": 18
+        },
+        {
+          "texto": "Vender uma garrafa ao marido, para ela ficar calma",
+          "fim": "\"Ela já é calma demais\", ele diz, e paga. Ela leva a garrafa para perto do berço.",
+          "garrafas": -1,
+          "dinheiro": 12,
+          "honra": -12,
+          "intimidade": -20
+        }
+      ]
+    },
+    {
+      "id": "bezerros_do_coronel",
+      "como": "invadiu",
+      "quem": "Januario",
+      "fala": "Seu Januário marca a ferro dois bezerros dentro da própria sala. A marca não é a do coronel. \"De cada cem, dois se perdem\", ele diz. \"Eu só ajudo os dois a se perderem.\"",
+      "respostas": [
+        {
+          "texto": "Segurar o bezerro",
+          "fim": "São trinta anos de serviço e dois bezerros. Você faz a conta e segura firme.",
+          "honra": -2,
+          "intimidade": 26
+        },
+        {
+          "texto": "Perguntar por que ele não pede aumento",
+          "fim": "Ele ri tanto que o bezerro foge. Vocês correm atrás dele pela casa inteira, que é um cômodo só.",
+          "intimidade": 16,
+          "honra": 1
+        },
+        {
+          "texto": "Contar ao coronel",
+          "fim": "O coronel paga dez moedas e tira a casa dele. A filha de Januário não baixa mais os olhos. Ela olha direto para você.",
+          "dinheiro": 10,
+          "honra": -14,
+          "fama": 2,
+          "intimidade": -60
+        }
+      ]
+    },
+    {
+      "id": "carteado",
+      "como": "invadiu",
+      "quem": "Osorio",
+      "fala": "Quatro homens, um baralho e um soldado que jura que não está ali. Seu Osório puxa uma cadeira com o pé. \"Ou o senhor joga, ou o senhor viu. Escolha.\"",
+      "respostas": [
+        {
+          "texto": "Apostar cinco moedas",
+          "fim": "Você blefa com cara de diagnóstico. Ninguém paga para ver.",
+          "custo": 5,
+          "convencer": true,
+          "dinheiro": 8,
+          "intimidade": 12,
+          "pratica": "oratoria",
+          "falha": {
+            "fim": "Três ases na mão de Seu Osório. E um quarto, na manga, que você educadamente não viu.",
+            "dinheiro": -5,
+            "intimidade": 14
+          }
+        },
+        {
+          "texto": "Avisar baixinho que ele está sendo roubado",
+          "fim": "Na manga do vizinho moram três ases. O vizinho sai pela janela, e os ases ficam. Seu Osório nunca esteve tão grato, nem tão pobre.",
+          "honra": 5,
+          "intimidade": 22
+        },
+        {
+          "texto": "Mandar o soldado cobrar uma multa e dividir",
+          "fim": "O soldado se lembra de que está ali. Metade da mesa fica com ele, a outra com o senhor.",
+          "dinheiro": 12,
+          "honra": -9,
+          "suspeita": -15,
+          "intimidade": -25
+        }
+      ]
+    },
+    {
+      "id": "noiva_em_duvida",
+      "como": "convidado",
+      "quem": "Filo",
+      "fala": "Filó está com o vestido até os joelhos e o resto na mão. \"Doutor, coração disparado, mão gelada, vontade de correr. É amor ou é doença?\"",
+      "respostas": [
+        {
+          "texto": "Tomar o pulso com seriedade e dizer que só ela sabe",
+          "fim": "Ela pensa, com o pulso ainda na sua mão. \"Então é amor. Doença eu perguntava à minha mãe.\"",
+          "honra": 4,
+          "intimidade": 18,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Contar que a pergunta certa é para onde ela quer correr",
+          "fim": "\"Para a casa dele\", ela diz, espantada. E corre, com alfinete e tudo.",
+          "honra": 3,
+          "intimidade": 20,
+          "fama": 1
+        },
+        {
+          "texto": "Vender um elixir contra a dúvida",
+          "fim": "Oito moedas. Ela para de duvidar. Você começa.",
+          "garrafas": -1,
+          "dinheiro": 8,
+          "honra": -7,
+          "intimidade": 5
+        }
+      ]
+    },
+    {
+      "id": "tapete_de_livros",
+      "como": "convidado",
+      "quem": "Luzia",
+      "fala": "Luzia puxa da estante um livro igual ao seu, só que inteiro. O seu acaba na página cem. Ela pergunta, sem levantar a voz: \"O senhor quer saber como termina?\"",
+      "respostas": [
+        {
+          "texto": "Dizer a verdade: que o seu está pela metade",
+          "fim": "\"Eu sei. Eu queria saber se o senhor sabia.\" Ela empresta o livro.",
+          "honra": 8,
+          "intimidade": 24,
+          "fama": -2,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Dizer que já sabe o final de cor",
+          "fim": "\"Então me conte.\" Você conta. É um final lindo. Não é o do livro, mas ela anota.",
+          "convencer": true,
+          "fama": 3,
+          "honra": -3,
+          "pratica": "oratoria",
+          "falha": {
+            "fim": "\"O senhor acaba de matar o paciente\", ela diz, virando a página.",
+            "fama": -5,
+            "suspeita": 12,
+            "intimidade": -8
+          }
+        },
+        {
+          "texto": "Pegar o livro quando ela for buscar o café",
+          "fim": "A estante ganha um buraco do tamanho exato da sua letra.",
+          "honra": -9,
+          "intimidade": -25,
+          "suspeita": 15,
+          "pratica": "medicina"
+        }
+      ]
+    }
+  ],
+  "objetos": [
+    {
+      "id": "pote",
+      "dica": "E   Olhar dentro do pote",
+      "fala": "No fundo do pote de farinha há nove moedas embrulhadas num pano. Ninguém esconde nove moedas por gosto.",
+      "respostas": [
+        {
+          "texto": "Deixar como estava",
+          "fim": "Você limpa a farinha da mão. Ninguém vai saber, e é isso que pesa a favor."
+        },
+        {
+          "texto": "Pôr mais duas moedas no embrulho",
+          "fim": "Alguém nesta casa vai achar que contou errado e vai dormir melhor.",
+          "dinheiro": -2,
+          "honra": 5
+        },
+        {
+          "texto": "Levar o embrulho",
+          "fim": "O pano ainda está morno do sol. O pote fica mais leve, e você também.",
+          "dinheiro": 9,
+          "honra": -12,
+          "suspeita": 12,
+          "intimidade": -12
+        }
+      ]
+    },
+    {
+      "id": "carta",
+      "dica": "E   Olhar a carta na mesa",
+      "fala": "Uma carta aberta, dobrada muitas vezes. Quem escreveu pede desculpa. Quem recebeu nunca aprendeu a ler e guarda a carta como se fosse um retrato.",
+      "respostas": [
+        {
+          "texto": "Pôr a carta de volta na dobra",
+          "fim": "A letra some no papel. O segredo continua onde estava."
+        },
+        {
+          "texto": "Escrever embaixo, com letras grandes, um convite para a aula de Luzia",
+          "fim": "Semanas depois, Luzia ganha uma aluna ou um aluno que traz uma carta no bolso.",
+          "honra": 5,
+          "intimidade": 6
+        },
+        {
+          "texto": "Guardar a carta. Um dia ela pode valer alguma coisa",
+          "fim": "Papel não pesa quase nada. Este pesa.",
+          "honra": -8,
+          "fama": 2,
+          "intimidade": -8
+        }
+      ]
+    },
+    {
+      "id": "tonico",
+      "dica": "E   Olhar a garrafa no canto",
+      "fala": "É uma garrafa do seu tônico, com um risco a carvão em cada dose tomada. Ao lado, uma lista do que deixaram de comprar para pagar por ela.",
+      "respostas": [
+        {
+          "texto": "Trocar o líquido por chá de erva de verdade",
+          "fim": "O gosto piora e a pessoa melhora. É mais comum do que parece.",
+          "ervas": -1,
+          "honra": 6,
+          "pratica": "plantas"
+        },
+        {
+          "texto": "Deixar três moedas debaixo da garrafa",
+          "fim": "Não paga tudo. Paga a farinha.",
+          "dinheiro": -3,
+          "honra": 5
+        },
+        {
+          "texto": "Riscar mais uma dose, para acabar mais cedo",
+          "fim": "Um risco de carvão, e a próxima garrafa sai antes do domingo.",
+          "honra": -9,
+          "fama": 1,
+          "dinheiro": 6
+        }
+      ]
+    },
+    {
+      "id": "santo",
+      "dica": "E   Olhar o santo de madeira",
+      "fala": "O santo é oco. Dentro dele há um punhado de sementes e um bilhete: \"Para quando chover\".",
+      "respostas": [
+        {
+          "texto": "Fechar o santo e pedir desculpa a ele",
+          "fim": "O santo não responde, mas também não reclama.",
+          "honra": 2
+        },
+        {
+          "texto": "Aprender que semente é essa",
+          "fim": "Você cheira, morde uma e guarda o nome na cabeça. As outras voltam para o santo.",
+          "pratica": "plantas"
+        },
+        {
+          "texto": "Levar as sementes. Algumas são remédio",
+          "fim": "Na sua bancada elas viram remédio. No ano da chuva, esta roça nasce menor.",
+          "ervas": 2,
+          "honra": -7,
+          "intimidade": -8
+        }
+      ]
+    }
+  ],
+  "favores": [
+    {
+      "id": "faca_do_firmino",
+      "quem": "Firmino",
+      "pede": "Fiz esta faca para o Damásio. Está paga. O senhor leva? Eu não quero saber para que ele quer.",
+      "aceitar": {
+        "texto": "Levar a faca",
+        "fim": "O aço está embrulhado em pano. Pesa mais do que parece."
+      },
+      "recusar": {
+        "texto": "Dizer que não carrega faca",
+        "fim": "\"Carrega remédio, que também corta.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Damasio",
+      "dica": "E   Entregar a faca",
+      "chega": "Seu Damásio desembrulha a faca e experimenta o fio no polegar. \"Agora o meu vizinho vai aprender a não mexer na minha cerca.\"",
+      "respostas": [
+        {
+          "texto": "Entregar e ir embora",
+          "fim": "\"Diga ao Firmino que ficou uma beleza.\" Na manhã seguinte a cerca está consertada. A faca cortou corda, e só corda. Desta vez.",
+          "honra": -1,
+          "intimidade": 12,
+          "intimidade_la": 8
+        },
+        {
+          "texto": "Entregar e ficar para consertar a cerca com ele",
+          "fim": "A primeira coisa que a faca corta é o pão que o vizinho trouxe.",
+          "convencer": true,
+          "honra": 8,
+          "fama": 3,
+          "intimidade": 14,
+          "intimidade_la": 16,
+          "falha": {
+            "fim": "\"Eu pedi uma faca, não um padre.\"",
+            "intimidade": 6,
+            "intimidade_la": -4
+          }
+        },
+        {
+          "texto": "Dizer que Firmino não terminou, e ficar com a faca",
+          "fim": "Você vende o aço na feira. Os dois homens passam um mês sem se falar, por culpa um do outro.",
+          "dinheiro": 8,
+          "honra": -9,
+          "intimidade": -14
+        }
+      ]
+    },
+    {
+      "id": "vestido_da_filo",
+      "quem": "Zulmira",
+      "pede": "Terminei o vestido da Filó, mas a vista já não acha a rua. O senhor leva? E não deixe arrastar!",
+      "aceitar": {
+        "texto": "Levar o vestido",
+        "fim": "Você atravessa a vila com um vestido de noiva nos braços. Três pessoas lhe dão os parabéns."
+      },
+      "recusar": {
+        "texto": "Dizer que médico não carrega vestido",
+        "fim": "\"Carrega defunto e não carrega noiva. Está certo.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Filo",
+      "dica": "E   Entregar o vestido",
+      "chega": "Filó abre o embrulho e a respiração dela para. Na barra há uma mancha de terra do tamanho de um polegar. É do seu polegar.",
+      "respostas": [
+        {
+          "texto": "Confessar a mancha",
+          "fim": "\"Doutor, eu caso no sertão. Se não tivesse terra, eu desconfiava.\"",
+          "honra": 4,
+          "intimidade": 10,
+          "intimidade_la": 12
+        },
+        {
+          "texto": "Dizer que a mancha é bênção antiga, da capital",
+          "fim": "Agora todas as noivas da vila querem uma. Dona Zulmira cobra dois vinténs por polegar.",
+          "convencer": true,
+          "fama": 4,
+          "honra": -2,
+          "intimidade": 10,
+          "intimidade_la": 8,
+          "falha": {
+            "fim": "\"Bênção com unha, doutor?\" Mas ela ri.",
+            "intimidade": 6,
+            "intimidade_la": 4
+          }
+        },
+        {
+          "texto": "Pôr a culpa em Dona Zulmira",
+          "fim": "Filó não diz nada à costureira. A vila diz.",
+          "honra": -8,
+          "intimidade": -16,
+          "intimidade_la": 4
+        }
+      ]
+    },
+    {
+      "id": "carta_da_luzia",
+      "quem": "Luzia",
+      "senao": "iria_saiu",
+      "pede": "Esta carta é para Dona Iria. Entregue na mão dela. Na dela, doutor. Não na mão de quem responde por ela.",
+      "aceitar": {
+        "texto": "Levar a carta",
+        "fim": "O envelope não tem nome. Luzia repara que você reparou."
+      },
+      "recusar": {
+        "texto": "Recusar",
+        "fim": "\"Compreendo. É mais fácil não saber.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Iria",
+      "dica": "E   Entregar a carta",
+      "chega": "Quem abre é o marido. Ele vê o envelope antes de ver você. \"Carta de quem?\" Atrás dele, Dona Iria não respira.",
+      "respostas": [
+        {
+          "texto": "Dizer que é uma receita, e só ela pode ler a dose",
+          "fim": "Ele tenta ler, não consegue e entrega. Uma mentira pequena passa por uma porta estreita.",
+          "convencer": true,
+          "honra": 6,
+          "intimidade": 16,
+          "intimidade_la": 20,
+          "falha": {
+            "fim": "\"Então eu leio primeiro.\" Ele não sabe ler. Mas agora ninguém nesta casa vai pedir ajuda.",
+            "intimidade": -6,
+            "intimidade_la": -4
+          }
+        },
+        {
+          "texto": "Entregar ao marido",
+          "fim": "É mais fácil. A porta fecha com cuidado, o que é pior do que bater.",
+          "honra": -8,
+          "intimidade": -18,
+          "intimidade_la": -10
+        },
+        {
+          "texto": "Ler a carta em voz alta, para os dois",
+          "fim": "É um convite para as aulas da noite. Para os dois. O marido senta. \"Tem vaga para homem velho?\"",
+          "honra": 5,
+          "fama": 2,
+          "intimidade": 8,
+          "intimidade_la": 16
+        }
+      ]
+    },
+    {
+      "id": "divida_do_osorio",
+      "quem": "Osorio",
+      "pede": "Doutor, diga ao Bastião que eu morri. Só até sexta. É uma dívida pequena e um poço grande.",
+      "aceitar": {
+        "texto": "Dar a notícia",
+        "fim": "Seu Osório já se deitou, para ir treinando."
+      },
+      "recusar": {
+        "texto": "Dizer que não anuncia vivos",
+        "fim": "\"O senhor nunca me ajuda a morrer.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Bastiao",
+      "dica": "E   Dar a notícia da morte",
+      "chega": "Seu Bastião tira o chapéu. \"Morreu? O Osório?\" Ele olha o chão por um tempo. \"E eu que ia perdoar a dívida hoje.\"",
+      "respostas": [
+        {
+          "texto": "Contar a verdade",
+          "fim": "Os dois vão juntos à casa do morto. O morto oferece café. A dívida vira uma aposta, e a aposta vira uma amizade.",
+          "honra": 6,
+          "intimidade": 8,
+          "intimidade_la": 14
+        },
+        {
+          "texto": "Manter a mentira e recolher dinheiro para a coroa",
+          "fim": "Dez moedas de gente boa. Na sexta, o morto passa pela feira. Ninguém pede as moedas de volta: pedem explicação.",
+          "dinheiro": 10,
+          "honra": -12,
+          "fama": -4,
+          "intimidade": 12,
+          "intimidade_la": -20
+        },
+        {
+          "texto": "Dizer que foi milagre: morreu e voltou",
+          "fim": "Seu Bastião corre para ver. Seu Osório, assustado, paga metade ali mesmo.",
+          "convencer": true,
+          "fama": 6,
+          "honra": -3,
+          "intimidade": 8,
+          "intimidade_la": 4,
+          "falha": {
+            "fim": "\"Se ele voltou, voltou devendo.\"",
+            "fama": -2,
+            "intimidade": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "vinho_da_missa",
+      "quem": "Ambrosio",
+      "pede": "Doutor, o vinho da missa evaporou. Evaporou muito. O senhor põe umas ervas nesta água, para dar cor? É só até o bispo mandar outro.",
+      "aceitar": {
+        "texto": "Ajudar com a cor",
+        "fim": "Ele entrega a garrafa com as duas mãos, como quem batiza."
+      },
+      "recusar": {
+        "texto": "Mandar ele confessar ao padre",
+        "fim": "\"Eu ia. Depois do vinho novo.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Elias",
+      "dica": "E   Levar a garrafa ao padre",
+      "chega": "Padre Elias cheira a garrafa. Olha para você. Olha para o céu. \"Este vinho está com uma saúde, meu filho.\"",
+      "respostas": [
+        {
+          "texto": "Contar o que aconteceu",
+          "fim": "O padre suspira. \"Eu sei. Eu também conferi umas vezes.\"",
+          "honra": 5,
+          "intimidade": -2,
+          "intimidade_la": 14
+        },
+        {
+          "texto": "Dizer que é um vinho medicinal",
+          "fim": "No domingo a missa enche. Ninguém melhora, mas todos voltam.",
+          "convencer": true,
+          "fama": 5,
+          "honra": -3,
+          "intimidade": 16,
+          "falha": {
+            "fim": "\"Medicinal é a verdade, meu filho. Tome uma dose.\"",
+            "intimidade": 6,
+            "honra": 1
+          }
+        },
+        {
+          "texto": "Oferecer um vinho melhor, por dez moedas",
+          "fim": "Ele paga com o dinheiro das velas. Naquela semana a capela reza no escuro.",
+          "dinheiro": 10,
+          "honra": -10,
+          "intimidade_la": -10
+        }
+      ]
+    },
+    {
+      "id": "doce_da_belmira",
+      "quem": "Belmira",
+      "pede": "Leve este doce para a Nazinha e pergunte, assim como quem não quer nada, com quem ela deixou o testamento. Quem não quer nada sou eu.",
+      "aceitar": {
+        "texto": "Levar o doce",
+        "fim": "O doce é de caju. A pergunta é de faca."
+      },
+      "recusar": {
+        "texto": "Dizer que a pergunta é dela",
+        "fim": "\"Então o doce também é.\" E ela come o doce na sua frente.",
+        "intimidade": -3
+      },
+      "leva_a": "Nazinha",
+      "dica": "E   Entregar o doce",
+      "chega": "Dona Nazinha morde, mastiga e fecha os olhos. \"Belmira quer saber do testamento, não é? O doce dela sempre tem gosto de pergunta.\"",
+      "respostas": [
+        {
+          "texto": "Admitir, rindo",
+          "fim": "\"Diga que deixei tudo para ela: as dívidas, o reumatismo e o galo.\" As duas passam a semana trocando doces e ofensas.",
+          "honra": 3,
+          "intimidade": 14,
+          "intimidade_la": 14
+        },
+        {
+          "texto": "Negar com cara séria",
+          "fim": "\"O senhor mente mal, menino. Isso é bom.\" Ela lhe dá um pedaço.",
+          "honra": -1,
+          "intimidade": 6,
+          "intimidade_la": 8
+        },
+        {
+          "texto": "Oferecer-se para guardar o testamento",
+          "fim": "Ela ri até tossir, e depois para de rir. O papel fica com o senhor. Belmira nunca esteve tão gentil.",
+          "convencer": true,
+          "fama": 4,
+          "honra": -6,
+          "dinheiro": 6,
+          "intimidade_la": -4,
+          "falha": {
+            "fim": "\"Já enterrei dois médicos. Quer ser o terceiro?\"",
+            "intimidade_la": -8
+          }
+        }
+      ]
+    },
+    {
+      "id": "corda_da_rabeca",
+      "quem": "Venancio",
+      "pede": "Arrebentou a corda da rabeca. O Tonho tem tripa de carneiro curtida, da boa. Sem corda eu sou só um velho com uma caixa.",
+      "aceitar": {
+        "texto": "Buscar a corda",
+        "fim": "Ele fica com o arco na mão, tocando o ar. Mesmo assim é bonito."
+      },
+      "recusar": {
+        "texto": "Dizer que tem doentes esperando",
+        "fim": "\"Eu também estou, doutor. É só outra doença.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Tonho",
+      "dica": "E   Pedir a corda",
+      "chega": "\"Corda para o Venâncio?\" Tonho coça a barba. \"Ele tocou no enterro da minha mulher e não cobrou. Mas esta tripa eu ia vender.\"",
+      "respostas": [
+        {
+          "texto": "Pagar quatro moedas pela corda",
+          "fim": "Naquela noite a rua ouve uma valsa sem dono. Tonho escuta da porta.",
+          "dinheiro": -4,
+          "honra": 6,
+          "fama": 2,
+          "intimidade": 20,
+          "intimidade_la": 8
+        },
+        {
+          "texto": "Lembrar a Tonho aquela música",
+          "fim": "Ele tira a tripa da parede e não diz mais nada. Alguns favores já nasceram pagos.",
+          "convencer": true,
+          "honra": 3,
+          "intimidade": 18,
+          "intimidade_la": 6,
+          "falha": {
+            "fim": "\"O senhor sabe onde aperta\", ele diz. E vende por duas.",
+            "dinheiro": -2,
+            "intimidade": 12
+          }
+        },
+        {
+          "texto": "Comprar, e revender a Venâncio pelo dobro",
+          "fim": "Ele paga. A valsa daquela noite tem um pedaço faltando, e só o senhor sabe qual.",
+          "dinheiro": 5,
+          "honra": -8,
+          "intimidade": -8
+        }
+      ]
+    },
+    {
+      "id": "lista_do_coronel",
+      "quem": "Honorio",
+      "pede": "Um favor simples, doutor. O senhor entra em toda casa. Descubra quem anda falando mal de mim. Belmira sabe. Belmira sempre sabe.",
+      "aceitar": {
+        "texto": "Aceitar a tarefa",
+        "fim": "\"Não é espionagem. É medicina preventiva.\""
+      },
+      "recusar": {
+        "texto": "Dizer que ouvido de médico não se aluga",
+        "fim": "\"Tudo se aluga, doutor. O senhor é que está caro.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Belmira",
+      "dica": "E   Perguntar quem fala do coronel",
+      "chega": "\"Quem fala mal do coronel?\" Dona Belmira se ajeita na cadeira. \"Ih, meu bem. É mais ligeiro dizer quem fala bem.\"",
+      "respostas": [
+        {
+          "texto": "Levar ao coronel uma lista só com o nome dele",
+          "fim": "Ele lê o próprio nome três vezes. Dobra o papel. Na semana seguinte o aluguel baixa dois tostões, e ninguém sabe por quê.",
+          "convencer": true,
+          "honra": 8,
+          "fama": 4,
+          "intimidade": 4,
+          "falha": {
+            "fim": "\"Muito engraçado, doutor.\" Ele não ri. Um soldado também não.",
+            "honra": 5,
+            "suspeita": 20,
+            "intimidade": -14
+          }
+        },
+        {
+          "texto": "Entregar os nomes",
+          "fim": "Doze moedas, sete nomes. Na segunda-feira há sete famílias sem trabalho.",
+          "dinheiro": 12,
+          "honra": -18,
+          "fama": -3,
+          "intimidade": 16,
+          "intimidade_la": -25
+        },
+        {
+          "texto": "Avisar todo mundo antes",
+          "fim": "A vila inteira passa a elogiar o coronel em voz muito alta. Ele fica preocupadíssimo.",
+          "honra": 5,
+          "fama": 5,
+          "intimidade": -6,
+          "intimidade_la": 10
+        }
+      ]
+    },
+    {
+      "id": "remedio_da_perpetua",
+      "quem": "Quiteria",
+      "pede": "A Perpétua está de cama e não aceita remédio, só reza. O senhor leva este rosário e, no caminho, faz o que achar certo. Eu não vi nada.",
+      "aceitar": {
+        "texto": "Levar o rosário",
+        "fim": "As contas são de lágrima-de-nossa-senhora. Também é planta, também serve de chá."
+      },
+      "recusar": {
+        "texto": "Dizer que reza não é com ele",
+        "fim": "\"Com quem o senhor acha que é, quando o remédio acaba?\"",
+        "intimidade": -3
+      },
+      "leva_a": "Perpetua",
+      "dica": "E   Entregar o rosário",
+      "chega": "Dona Perpétua beija o rosário e olha a sua mala como se ela mordesse. \"Remédio, não. Quem me cura é a fé.\"",
+      "respostas": [
+        {
+          "texto": "Dar o remédio e dizer que é remédio",
+          "fim": "\"O senhor podia ter mentido.\" \"Podia.\" Ela pensa. E toma, com um pai-nosso em cima, por garantia.",
+          "convencer": true,
+          "honra": 9,
+          "intimidade": 10,
+          "intimidade_la": 16,
+          "pratica": "medicina",
+          "falha": {
+            "fim": "Ela fecha a boca e reza mais alto. Pelo menos bebeu água.",
+            "honra": 4,
+            "intimidade_la": 2
+          }
+        },
+        {
+          "texto": "Pôr o remédio na água benta",
+          "fim": "Ela sara e conta a todos que foi o rosário. Dona Quitéria sabe. O senhor sabe. O rosário não diz nada.",
+          "honra": -2,
+          "fama": 2,
+          "intimidade": 14,
+          "intimidade_la": 10
+        },
+        {
+          "texto": "Vender o rosário como milagroso, por sete moedas",
+          "fim": "Ela já era dona do que comprou. Só não sabia o preço.",
+          "dinheiro": 7,
+          "honra": -11,
+          "intimidade": -12
+        }
+      ]
+    },
+    {
+      "id": "agua_da_socorro",
+      "quem": "Socorro",
+      "pede": "Doutor, a corda do poço comeu a minha mão. Falta um pote só, o do Chico. O senhor leva?",
+      "aceitar": {
+        "texto": "Levar o pote",
+        "fim": "O pote tem vinte quilos. No meio da rua, você entende Socorro inteira."
+      },
+      "recusar": {
+        "texto": "Olhar a mão dela e recusar o pote",
+        "fim": "\"Pois é. A mão o senhor cura. A sede é que é mais ligeira.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Chico",
+      "dica": "E   Entregar a água",
+      "chega": "Chico recebe o pote com os olhos. A mãe conta os goles em voz baixa: um para cada um, dois para o menino.",
+      "respostas": [
+        {
+          "texto": "Entregar a água",
+          "fim": "Eles bebem devagar, para durar. Ninguém agradece. Ninguém tem boca sobrando.",
+          "honra": 5,
+          "intimidade": 14,
+          "intimidade_la": 12
+        },
+        {
+          "texto": "Entregar e pagar um aguadeiro por uma semana",
+          "fim": "Seis moedas. Durante sete dias, Socorro senta. Ela não sabia como era.",
+          "dinheiro": -6,
+          "honra": 10,
+          "fama": 4,
+          "intimidade": 22,
+          "intimidade_la": 16
+        },
+        {
+          "texto": "Cobrar duas moedas pelo carreto",
+          "fim": "A mãe desfaz o nó de um lenço. Eram as duas.",
+          "dinheiro": 2,
+          "honra": -14,
+          "intimidade": -14,
+          "intimidade_la": -20
+        }
+      ]
+    },
+    {
+      "id": "mula_do_juca",
+      "quem": "Juca",
+      "pede": "Doutor, o Januário me vendeu uma mula nova. Só que ela não anda, não come e não pisca. Pergunte a ele, com jeito, se ela já veio assim.",
+      "aceitar": {
+        "texto": "Perguntar pela mula",
+        "fim": "A mula está encostada na parede. Pensando bem, a parede é que está segurando a mula."
+      },
+      "recusar": {
+        "texto": "Dizer que não é veterinário",
+        "fim": "\"Nem ela é mula, doutor, pelo visto.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Januario",
+      "dica": "E   Perguntar pela mula",
+      "chega": "\"A mula?\" Januário coça a nuca. \"Ela é calma.\" \"Ela está morta.\" \"Então. Calma.\"",
+      "respostas": [
+        {
+          "texto": "Pedir o dinheiro de volta, com paciência",
+          "fim": "Volta quase tudo. O que falta, Januário diz que foi o enterro.",
+          "convencer": true,
+          "honra": 5,
+          "intimidade": 18,
+          "intimidade_la": -2,
+          "falha": {
+            "fim": "\"Mula vendida é mula crescida, doutor.\" Não quer dizer nada, mas ele diz com firmeza.",
+            "intimidade": 5
+          }
+        },
+        {
+          "texto": "Assinar um laudo: morreu de saudade do antigo dono",
+          "fim": "Januário chora. Juca chora. Os dois dividem o prejuízo abraçados. É o pior laudo da sua vida, e o mais útil.",
+          "honra": 1,
+          "fama": 4,
+          "intimidade": 14,
+          "intimidade_la": 14
+        },
+        {
+          "texto": "Combinar com Januário e rachar o lucro",
+          "fim": "Quatro moedas. Juca continua levando milho para a mula, todas as manhãs.",
+          "dinheiro": 4,
+          "honra": -12,
+          "intimidade": -10,
+          "intimidade_la": 12
+        }
+      ]
+    },
+    {
+      "id": "atestado_do_tiao",
+      "quem": "Tiao",
+      "pede": "Doutor, o patrão só me dá folga com papel de médico. Eu não estou doente. Eu estou cansado. O senhor tem papel para isso?",
+      "aceitar": {
+        "texto": "",
+        "fim": ""
+      },
+      "recusar": {
+        "texto": "Dizer que só assina o que examina",
+        "fim": "\"Então examine. Comece pelo ombro e vá até 1860.\"",
+        "intimidade": -3
+      },
+      "leva_a": null,
+      "dica": "",
+      "chega": "",
+      "respostas": [
+        {
+          "texto": "Escrever: \"precisa de três dias de descanso\"",
+          "fim": "É a coisa mais verdadeira que você já assinou com um diploma que não é seu.",
+          "honra": 4,
+          "intimidade": 22,
+          "suspeita": 5
+        },
+        {
+          "texto": "Escrever: \"febre contagiosa\"",
+          "fim": "O patrão dá quinze dias e não chega perto. Dois colegas de Tião também querem a febre.",
+          "honra": -2,
+          "fama": 3,
+          "intimidade": 26,
+          "suspeita": 12
+        },
+        {
+          "texto": "Cobrar seis moedas pelo papel",
+          "fim": "Tião trabalha dois dias a mais para pagar os três de folga.",
+          "dinheiro": 6,
+          "honra": -9,
+          "intimidade": 2
+        }
+      ]
+    },
+    {
+      "id": "verdade_da_nazinha",
+      "quem": "Nazinha",
+      "pede": "Ninguém nesta casa me diz a verdade, menino. Olhe para mim, escute este peito e diga: eu chego até a chuva?",
+      "aceitar": {
+        "texto": "",
+        "fim": ""
+      },
+      "recusar": {
+        "texto": "Dizer que não sabe",
+        "fim": "\"Essa é a primeira resposta decente que um médico me dá.\"",
+        "intimidade": -3
+      },
+      "leva_a": null,
+      "dica": "",
+      "chega": "",
+      "respostas": [
+        {
+          "texto": "Dizer que acha que não",
+          "fim": "Ela segura a sua mão. \"Então vou plantar flor em vez de milho.\" A janela dela fica bonita antes de todas.",
+          "honra": 8,
+          "intimidade": 24,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Dizer que sim, com certeza",
+          "fim": "\"Mentiroso\", ela diz, satisfeita. E no dia seguinte compra um guarda-chuva.",
+          "honra": -2,
+          "intimidade": 16
+        },
+        {
+          "texto": "Dizer que sim, com o tônico certo",
+          "fim": "Doze moedas. Ela paga olhando nos seus olhos. Ela sabia. Quis ver se o senhor também.",
+          "dinheiro": 12,
+          "garrafas": -1,
+          "honra": -14,
+          "intimidade": -20
+        }
+      ]
+    },
+    {
+      "id": "quarto_da_celeste",
+      "quem": "Celeste",
+      "pede": "Preciso de cinco moedas para as esteiras dos doentes. Não vou dizer que Deus lhe paga. Deus está devendo a muita gente.",
+      "aceitar": {
+        "texto": "",
+        "fim": ""
+      },
+      "recusar": {
+        "texto": "Dizer que hoje não dá",
+        "fim": "\"Hoje quase nunca dá, doutor. Por isso eu peço todo dia.\"",
+        "intimidade": -3
+      },
+      "leva_a": null,
+      "dica": "",
+      "chega": "",
+      "respostas": [
+        {
+          "texto": "Dar as cinco moedas",
+          "fim": "Cinco esteiras novas. Numa delas, sem o senhor saber, dorme alguém que o senhor enganou.",
+          "dinheiro": -5,
+          "honra": 9,
+          "intimidade": 18
+        },
+        {
+          "texto": "Dar, e pedir que ela conte quem deu",
+          "fim": "Ela conta. A vila aplaude o senhor. As esteiras são as mesmas.",
+          "dinheiro": -5,
+          "honra": 3,
+          "fama": 6,
+          "intimidade": 6
+        },
+        {
+          "texto": "Oferecer trabalho no lugar das moedas",
+          "fim": "Você passa a noite trocando pano molhado. De manhã, a Irmã lhe serve o café sem perguntar se quer açúcar.",
+          "honra": 8,
+          "intimidade": 22,
+          "vida": -10,
+          "pratica": "medicina"
+        }
+      ]
+    },
+    {
+      "id": "velorio_das_neves",
+      "quem": "Neves",
+      "pede": "Hoje faz um ano. Ninguém lembrou. O senhor me ajuda a pôr a cadeira dele na calçada? É só até a lua subir.",
+      "aceitar": {
+        "texto": "",
+        "fim": ""
+      },
+      "recusar": {
+        "texto": "Dizer que está com pressa",
+        "fim": "\"Ele também estava.\"",
+        "intimidade": -3
+      },
+      "leva_a": null,
+      "dica": "",
+      "chega": "",
+      "respostas": [
+        {
+          "texto": "Pôr a cadeira e sentar ao lado dela",
+          "fim": "A rua passa, vê e vai diminuindo o passo. No fim há onze cadeiras na calçada.",
+          "honra": 6,
+          "fama": 3,
+          "intimidade": 26
+        },
+        {
+          "texto": "Contar uma história do finado, inventada na hora",
+          "fim": "\"Ele nunca fez isso\", ela diz, chorando de rir. \"Mas era bem capaz.\"",
+          "convencer": true,
+          "intimidade": 22,
+          "honra": 1,
+          "pratica": "oratoria",
+          "falha": {
+            "fim": "\"Esse não era ele\", ela diz. E recolhe a cadeira.",
+            "intimidade": -4
+          }
+        },
+        {
+          "texto": "Oferecer uma garrafa contra a saudade",
+          "fim": "Ela compra duas. A cadeira fica na calçada até de manhã, sozinha.",
+          "dinheiro": 12,
+          "garrafas": -1,
+          "honra": -9,
+          "intimidade": -6
+        }
+      ]
+    }
+  ]
+}
