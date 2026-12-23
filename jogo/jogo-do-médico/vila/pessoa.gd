@@ -93,7 +93,8 @@ func _ready() -> void:
 	# De longe o rosto não se vê: cada peça a menos é um desenho a menos para a placa.
 	for peca: MeshInstance3D in find_children("*", "MeshInstance3D"):
 		var miudo := peca.name in MIUDOS
-		peca.visibility_range_end = 20.0 if miudo else 70.0
+		# Mão e sapato somem antes do tronco: 141 metros para cada metro de tamanho dá uns 4 pontos na tela.
+		peca.visibility_range_end = 20.0 if miudo else clampf(141.0 * peca.get_aabb().size.length(), 25.0, 70.0)
 		if miudo or peca.name in SEM_SOMBRA:
 			peca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

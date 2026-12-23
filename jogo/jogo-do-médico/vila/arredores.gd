@@ -1,5 +1,5 @@
 extends Node3D
-# Constrói os lugares abertos em volta da vila: açude, roça, cemitério, feira e curral.
+# Constrói os lugares abertos em volta da vila: açude, roça, cemitério, feira, curral, lajedo, arraial e mina.
 
 const Lugares = preload("res://regras/lugares.gd")
 const Materiais = preload("res://vila/materiais.gd")
@@ -10,6 +10,7 @@ const Aparencia = preload("res://vila/aparencia.gd")
 
 var mapa: Node3D
 var agua: MeshInstance3D
+var canoa := Node3D.new()
 
 
 func montar(dono: Node3D) -> void:
@@ -56,7 +57,6 @@ func acude(lugar: Node3D) -> void:
 	agua = disco(8.4, 0.02, Vector3(0, 0.035, 0), espelho, lugar)
 	# Uma canoa. Na seca, ela descansa no barro.
 	var madeira := Materiais.madeira(Color("6b4a30"))
-	var canoa := Node3D.new()
 	canoa.position = Vector3(4.6, 0.1, 2.4)
 	canoa.rotation.y = 0.7
 	lugar.add_child(canoa)
@@ -69,6 +69,16 @@ func acude(lugar: Node3D) -> void:
 # De 0 (seca) a 1 (depois da chuva): a água cresce do meio para a beira.
 func encher(verde: float) -> void:
 	agua.scale = Vector3(lerpf(0.28, 1.0, verde), 1, lerpf(0.22, 1.0, verde))
+	canoa.position.y = 0.1 if verde < 0.9 else 0.16
+	canoa.rotation.z = 0.12 if verde < 0.9 else 0.0  # sem água, ela tomba no barro
+
+
+# Quantos metros de água há neste ponto. O fundo desce 40 centímetros a cada metro, até 1,30.
+func fundura(ponto: Vector3) -> float:
+	var reta := ponto - agua.global_position
+	# Dividir pelo tamanho desfaz o achatado: a poça vira um círculo de raio 8,4.
+	var longe := Vector2(reta.x / agua.scale.x, reta.z / agua.scale.z).length()
+	return clampf((8.4 - longe) * agua.scale.z * 0.4, 0.0, 1.3)
 
 
 # --- Roça --------------------------------------------------------------------
@@ -176,3 +186,28 @@ func curral(lugar: Node3D) -> void:
 		bode.position = Vector3(item[0], 0, item[1])
 		bode.rotation.y = item[2]
 		lugar.add_child(bode)
+
+
+# --- Fora da primeira vila ---------------------------------------------------
+
+func lajedo(lugar: Node3D) -> void:
+	mapa.pedra_branca(lugar.position)
+
+
+func mina(lugar: Node3D) -> void:
+	mapa.mina(lugar.position)
+
+
+# Um povoado sem médico, sem porteira e sem placa: quatro casas, um cruzeiro e um umbuzeiro.
+func arraial(lugar: Node3D) -> void:
+	var c := lugar.position
+	mapa.estrada(c + Vector3(-18, 0.005, 0), Vector2(31, 2.6))
+	disco(9.0, 0.02, Vector3(0, 0.01, 0), Materiais.areia(Color("d8ae78")), lugar)
+	for item: Array in [[-3.0, -9.0, 0.0], [5.0, -9.0, 0.0], [-3.0, 9.0, 2.0], [5.0, 9.0, 2.0]]:
+		# 0 olha para o sul e 2 para o norte: as quatro portas dão para o terreiro.
+		mapa.casa(c + Vector3(item[0], 0, item[1]), item[2], 0.9)
+	var madeira := Materiais.madeira(Color("5a4636"))
+	bloco(Vector3(1.4, 0.4, 1.4), Vector3(9, 0.2, 0), Materiais.cal(Color("e6dfcd")), lugar, true)
+	bloco(Vector3(0.18, 3.4, 0.18), Vector3(9, 2.0, 0), madeira, lugar)
+	bloco(Vector3(0.18, 0.18, 1.6), Vector3(9, 2.9, 0), madeira, lugar)
+	mapa.caatinga.plantar_uma("umbuzeiro", c + Vector3(-1.5, 0, 0), 0.9)

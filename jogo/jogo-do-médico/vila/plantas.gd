@@ -171,6 +171,52 @@ static func especie(nome: String, versao: int) -> Dictionary:
 				var meio := fora * (0.2 - 0.004 * i) + Vector3.UP * alto
 				var ponta := fora * (0.4 - 0.012 * i) + Vector3.UP * (alto * 1.05)
 				quadro(corpo, [Vector3.UP * alto * 0.4, meio + lado, ponta, meio - lado], [cor.darkened(0.4), cor, cor.lightened(0.15), cor])
+		"aroeira":
+			# Tronco reto e escuro. O pedaço claro é onde já tiraram a casca.
+			sempre_verde = true
+			var pontas := []
+			tubo(corpo, [Vector3(0, 0.5, 0), Vector3(0, 1.3, 0)], [0.212, 0.2], Color("b5714a"))
+			galhos(corpo, dado, Vector3.ZERO, Vector3.UP, 2.1, 0.2, 3, Color("4a3f38"), pontas, 0.65)
+			for ponta: Vector3 in pontas:
+				copa(folhas, dado, ponta, Vector3(0.8, 0.6, 0.8), 45, 0.13, Color("5f8240"))
+		"cumaru":
+			# A casca é lisa, avermelhada, e solta em lâminas.
+			sempre_verde = true
+			var pontas := []
+			galhos(corpo, dado, Vector3.ZERO, Vector3(0.1, 1, 0).normalized(), 1.6, 0.17, 3, Color("a8603f"), pontas, 0.75)
+			for ponta: Vector3 in pontas:
+				copa(folhas, dado, ponta, Vector3(0.65, 0.5, 0.65), 34, 0.11, Color("86a052"))
+		"mamona":
+			# A folha é uma mão aberta, e o cacho de frutos tem espinhos moles.
+			tem_folhas = false
+			for i in 9:
+				var giro := i * 2.4
+				var mao := Vector3(cos(giro) * 0.55, 0.7 + 0.13 * i, sin(giro) * 0.55)
+				tubo(corpo, [Vector3(0, 0.45 + 0.12 * i, 0), mao], [0.014, 0.01], Color("9a4a3a"))
+				for k in 7:
+					var rumo := Vector3(cos(giro + (k - 3) * 0.42), -0.25, sin(giro + (k - 3) * 0.42)) * 0.34
+					var lado := rumo.cross(Vector3.UP).normalized() * 0.055
+					var verde := Color("4f7f3a").lightened(0.02 * i)
+					quadro(corpo, [mao, mao + rumo * 0.55 + lado, mao + rumo, mao + rumo * 0.55 - lado], [verde.darkened(0.3), verde, verde, verde])
+			tubo(corpo, [Vector3.ZERO, Vector3(0.03, 0.9, 0), Vector3(0, 1.75, 0)], [0.05, 0.04, 0.02], Color("8a5a48"))
+			for i in 9:
+				var onde := Vector3(cos(i * 2.4) * 0.07, 1.62 + 0.05 * i, sin(i * 2.4) * 0.07)
+				tubo(corpo, [onde, onde + Vector3.UP * 0.04, onde + Vector3.UP * 0.08], [0.012, 0.045, 0.008], Color("a83a34"))
+		"trombeta":
+			tem_folhas = false
+			for i in 12:
+				var giro := i * 2.4
+				var fora := Vector3(cos(giro), 0, sin(giro))
+				var lado := fora.cross(Vector3.UP) * 0.09
+				var de := Vector3.UP * (0.2 + 0.05 * i)
+				var verde := Color("4a6e40")
+				quadro(corpo, [de, de + fora * 0.25 + lado, de + fora * 0.5 + Vector3.DOWN * 0.04, de + fora * 0.25 - lado], [verde.darkened(0.3), verde, verde, verde])
+			tubo(corpo, [Vector3.ZERO, Vector3.UP * 0.8], [0.045, 0.02], Color("6a7a4a"))
+			for i in 5:
+				# A flor é um tubo que abre na boca, como a corneta que lhe dá o nome.
+				var rumo := Vector3(cos(i * 1.26) * 0.7, 1, sin(i * 1.26) * 0.7).normalized()
+				var base := Vector3.UP * (0.5 + 0.07 * i) + rumo * 0.08
+				tubo(corpo, [base, base + rumo * 0.2, base + rumo * 0.3], [0.041, 0.055, 0.13], Color("f1ece0"))
 		"juazeiro":
 			# Fica verde a seca inteira, porque a raiz vai buscar água no fundo.
 			sempre_verde = true
