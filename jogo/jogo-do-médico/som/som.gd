@@ -5,15 +5,17 @@ extends Node
 const PASTA := "res://som/arquivos/%s.ogg"
 const ARQUIVO_DE_OPCOES := "user://opcoes.cfg"
 const CANAIS: Array[String] = ["Musica", "Efeitos", "Voz"]
+const FALAS := "res://som/falas/%s.ogg"
 const SILABAS := 5
 const PASTA_DAS_MINHAS := "user://musicas"
 
 var volumes := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}
-var falar_de_verdade := true  # usa a voz do sistema, se houver uma em português
 var tela_cheia := false
 var guardados := {}  # cada som lido do disco uma vez só
 var musica_atual := ""
 var fala_atual := 0  # muda a cada fala, para a anterior saber que acabou
+var fila: Array[AudioStream] = []  # as falas que esperam a vez
+var boca := AudioStreamPlayer.new()
 var ambiente := AudioStreamPlayer.new()
 var musicos: Array[AudioStreamPlayer] = [AudioStreamPlayer.new(), AudioStreamPlayer.new()]
 
@@ -25,6 +27,9 @@ func _ready() -> void:
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, canal)
 	ambiente.bus = "Efeitos"
 	add_child(ambiente)
+	boca.bus = "Voz"
+	boca.finished.connect(falar_o_proximo)
+	add_child(boca)
 	for musico in musicos:
 		musico.bus = "Musica"
 		add_child(musico)
@@ -118,57 +123,62 @@ func abrir_minhas_musicas() -> void:
 
 # --- Fala --------------------------------------------------------------------
 
-# "tom" muda a voz: 0.8 é grave, 1.3 é aguda.
-func falar(texto: String, tom := 1.0, feminina := false) -> void:
+# Cada fala já vem gravada, com a voz de quem fala, por ferramentas/gerar_vozes.py.
+# Devolve quantos segundos a fala dura.
+func falar(quem: String, texto: String) -> float:
+	return falar_em_fila(quem, [texto])
+
+
+# Vários textos, um depois do outro.
+func falar_em_fila(quem: String, textos: Array) -> float:
 	calar()
+	var segundos := 0.0
+	for texto: String in textos:
+		var arquivo := arquivo_da_fala(quem, texto)
+		if ResourceLoader.exists(arquivo):
+			var gravacao: AudioStream = load(arquivo)
+			fila.append(gravacao)
+			segundos += gravacao.get_length()
+	if not fila.is_empty():
+		falar_o_proximo()
+	elif textos[0] != "...":  # reticências são silêncio
+		balbuciar(quem, textos[0])
+	return segundos
+
+
+# O nome do arquivo é uma conta feita com quem fala e o texto. O gerador faz a mesma.
+static func arquivo_da_fala(quem: String, texto: String) -> String:
+	return FALAS % (quem + "|" + texto).md5_text()
+
+
+func falar_o_proximo() -> void:
+	if not fila.is_empty():
+		boca.stream = fila.pop_front()
+		boca.play()
+
+
+# Fala nova, ainda sem gravação: sílabas sem sentido, no ritmo do texto.
+func balbuciar(quem: String, texto: String) -> void:
 	var minha := fala_atual
-	var voz := voz_do_sistema(feminina)
-	if voz != "":
-		var alto := int(100 * volumes.Voz)
-		DisplayServer.tts_speak(limpar(texto), voz, alto, clampf(tom, 0.5, 1.6), 1.05)
-		return
-	# Sem voz em português: sílabas sem sentido, no ritmo do texto.
-	for i in mini(ceili(limpar(texto).length() / 3.0), 45):
+	var tom := 0.8 + (quem.hash() % 70) / 100.0  # sempre o mesmo para a mesma pessoa
+	for i in mini(ceili(texto.length() / 3.0), 45):
 		if minha != fala_atual:
 			return
-		var boca := AudioStreamPlayer.new()
-		boca.stream = carregar("silaba%d" % randi_range(0, SILABAS - 1))
-		boca.bus = "Voz"
-		boca.volume_db = -8.0
-		boca.pitch_scale = tom * (1.45 if feminina else 1.0) * randf_range(0.9, 1.12)
-		add_child(boca)
-		boca.finished.connect(boca.queue_free)
-		boca.play()
+		var silaba := AudioStreamPlayer.new()
+		silaba.stream = carregar("silaba%d" % randi_range(0, SILABAS - 1))
+		silaba.bus = "Voz"
+		silaba.volume_db = -8.0
+		silaba.pitch_scale = tom * randf_range(0.9, 1.12)
+		add_child(silaba)
+		silaba.finished.connect(silaba.queue_free)
+		silaba.play()
 		await get_tree().create_timer(randf_range(0.09, 0.14)).timeout
 
 
 func calar() -> void:
 	fala_atual += 1
-	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH) and DisplayServer.tts_is_speaking():
-		DisplayServer.tts_stop()
-
-
-# Tira aspas e o que está entre parênteses, que não se lê em voz alta.
-static func limpar(texto: String) -> String:
-	var entre_parenteses := RegEx.create_from_string("\\([^)]*\\)")
-	return entre_parenteses.sub(texto, "", true).replace("\"", "").strip_edges()
-
-
-func voz_do_sistema(feminina: bool) -> String:
-	if not falar_de_verdade or not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		return ""
-	var vozes := DisplayServer.tts_get_voices().filter(func(voz: Dictionary) -> bool:
-		return String(voz.language).to_lower().begins_with("pt"))
-	if vozes.is_empty():
-		return ""
-	# No Windows, Daniel é a voz masculina e Maria e Francisca são femininas.
-	for voz: Dictionary in vozes:
-		var mulher := false
-		for nome: String in ["Maria", "Francisca", "Helia", "Luciana", "Joana"]:
-			mulher = mulher or nome in String(voz.name)
-		if mulher == feminina:
-			return voz.id
-	return vozes[0].id
+	fila.clear()
+	boca.stop()
 
 
 # --- Opções ------------------------------------------------------------------
@@ -193,7 +203,6 @@ func ler_opcoes() -> void:
 	arquivo.load(ARQUIVO_DE_OPCOES)  # se não existir, ficam os valores de cima
 	for canal in CANAIS:
 		mudar_volume(canal, arquivo.get_value("som", canal, volumes[canal]))
-	falar_de_verdade = arquivo.get_value("som", "voz_do_sistema", true)
 	if arquivo.get_value("tela", "cheia", false):
 		mudar_tela_cheia(true)
 
@@ -202,6 +211,5 @@ func guardar_opcoes() -> void:
 	var arquivo := ConfigFile.new()
 	for canal in CANAIS:
 		arquivo.set_value("som", canal, volumes[canal])
-	arquivo.set_value("som", "voz_do_sistema", falar_de_verdade)
 	arquivo.set_value("tela", "cheia", tela_cheia)
 	arquivo.save(ARQUIVO_DE_OPCOES)

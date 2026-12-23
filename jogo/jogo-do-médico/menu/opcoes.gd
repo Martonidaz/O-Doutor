@@ -26,8 +26,6 @@ func _ready() -> void:
 			if canal == "Efeitos":
 				Som.tocar("vidro"))
 		coluna.add_child(barra)
-	chave(coluna, "Falas com a voz do computador", Som.falar_de_verdade,
-		func(valor: bool) -> void: Som.falar_de_verdade = valor)
 	chave(coluna, "Tela cheia", Som.tela_cheia, Som.mudar_tela_cheia)
 	if not OS.has_feature("mobile"):
 		var minhas := Button.new()

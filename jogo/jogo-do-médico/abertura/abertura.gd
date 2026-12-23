@@ -65,13 +65,14 @@ func terminar() -> void:
 
 # --- Ajudantes ---------------------------------------------------------------
 
-func dizer(texto: String, mulher := false) -> void:
+func dizer(texto: String) -> void:
 	if acabou:
 		return
 	%Fala.text = texto
-	Som.falar(texto, 1.0 if mulher else 0.88, mulher)
+	var fala := Som.falar("Narrador", texto)
 	# Tempo para ler: cerca de 14 letras por segundo, e nunca menos de 3 segundos.
-	var espera := get_tree().create_timer(maxf(3.0, texto.length() / 14.0 + 1.0))
+	# O narrador fala com calma: a cena espera ele terminar.
+	var espera := get_tree().create_timer(maxf(fala + 0.8, maxf(3.0, texto.length() / 14.0 + 1.0)))
 	espera.timeout.connect(avancou.emit)
 	await avancou
 	# Se o jogador avançou antes, o relógio velho não pode avançar a próxima fala.
@@ -286,7 +287,7 @@ func chegada() -> void:
 	for quem: Node3D in [bento, tonho, inacia]:
 		quem.animar(0.0, 0.0)
 	gestos.falar(inacia)
-	await dizer(textos.vila[1], true)
+	await dizer(textos.vila[1])
 	gestos.calar(inacia)
 	filmar(Vector3(0.9, 1.55, -7.4), Vector3(0.6, 1.6, -6.9), bento.position + Vector3(0.55, 1.35, 0), 6.0)
 	await dizer(textos.vila[2])

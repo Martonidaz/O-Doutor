@@ -138,8 +138,7 @@ Para refazer todos os sons, na raiz do repositório: `python ferramentas/gerar_s
 | Código | O que faz |
 |---|---|
 | `linear_to_db(valor)` | O ouvido percebe volume em **decibéis**: o botão na metade são −6 dB. |
-| `DisplayServer.tts_speak(...)` | Usa a voz em português do Windows, se houver uma instalada. |
-| `carregar("silaba%d" ...)` | Sem voz em português, toca sílabas sem sentido no ritmo do texto. |
+| `carregar("silaba%d" ...)` | Fala ainda sem gravação: toca sílabas sem sentido no ritmo do texto. As vozes estão no [passo 10](passo-10-as-vozes.md). |
 
 ## Para experimentar
 

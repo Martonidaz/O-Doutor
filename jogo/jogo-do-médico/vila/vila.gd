@@ -12,9 +12,6 @@ const Vista = preload("res://regras/vista.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
-# Cada pessoa tem o seu tom de voz: 0.8 é grave, 1.3 é agudo. "true" é voz de mulher.
-const VOZES := {"Juca": [0.95, false], "Zefa": [0.8, true], "Inacia": [1.25, true], "Elias": [0.85, false],
-	"Honorio": [0.75, false], "Celeste": [1.0, true], "Salustiano": [1.15, false]}
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 
 var textos: Dictionary
@@ -547,8 +544,7 @@ func aceitar(quem: String) -> void:
 
 
 func dizer(quem: String, texto: String) -> void:
-	var voz: Array = VOZES[quem]
-	Som.falar(texto, voz[0], voz[1])
+	Som.falar(textos.nomes[quem], texto)
 
 
 func responder(quem: String, resposta: Dictionary) -> void:
