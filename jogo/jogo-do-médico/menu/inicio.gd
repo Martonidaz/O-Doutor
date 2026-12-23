@@ -46,6 +46,13 @@ func desenhar_barbante() -> void:
 func continuar() -> void:
 	if Partida.carregar():
 		get_tree().change_scene_to_file(VILA)
+		return
+	# O arquivo existe, mas está estragado. O folheto diz isso, em vez de não fazer nada.
+	%Continuar.aviso = "Esta partida não abre mais"
+	%Continuar.disabled = true
+	%Continuar.focus_mode = FOCUS_NONE
+	%Continuar.queue_redraw()
+	%Novo.grab_focus()
 
 
 # Um jogo guardado só é apagado no segundo clique.

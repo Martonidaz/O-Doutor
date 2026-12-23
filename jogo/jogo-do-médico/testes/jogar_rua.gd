@@ -107,6 +107,10 @@ func testar_inicio() -> void:
 	conferir("Novo jogo pergunta antes de apagar", inicio.get_node("%Novo").aviso != "" and current_scene == inicio)
 	inicio.get_node("%Novo").focus_exited.emit()
 	conferir("sair do folheto desfaz a pergunta", inicio.get_node("%Novo").aviso == "")
+	FileAccess.open(partida.arquivo, FileAccess.WRITE).store_string("isto não é uma partida")
+	inicio.continuar()
+	conferir("uma partida estragada avisa em vez de não fazer nada", current_scene == inicio
+		and inicio.get_node("%Continuar").aviso != "" and inicio.get_node("%Continuar").disabled)
 	DirAccess.remove_absolute(partida.arquivo)
 	inicio.get_node("%Novo").pressed.emit()
 	await scene_changed
