@@ -11,6 +11,17 @@ var fase := 0.0
 var tempo := 0.0
 var cor := Color("6b4226")
 var de_sela := true
+var chifres := false
+
+
+# O mesmo corpo, em tamanho de bode, com chifres.
+static func bode(pelo: Color) -> Node3D:
+	var novo: Node3D = new()
+	novo.cor = pelo
+	novo.de_sela = false
+	novo.chifres = true
+	novo.scale = Vector3(0.5, 0.48, 0.42)
+	return novo
 
 
 func _ready() -> void:
@@ -24,6 +35,8 @@ func _ready() -> void:
 	for lado: float in [1.0, -1.0]:
 		peca(Bicho.cone(0.045, 0.16), cor, Vector3(0.07 * lado, 0.75, 0.32), Vector3.ZERO, pescoco)
 		peca(Bicho.bola(0.022), Color.BLACK, Vector3(0.105 * lado, 0.6, 0.48), Vector3.ZERO, pescoco)
+		if chifres:
+			peca(Bicho.cone(0.05, 0.42), Color("4a4036"), Vector3(0.08 * lado, 0.88, 0.2), Vector3(-45, 0, -18 * lado), pescoco)
 	rabo.position = Vector3(0, 1.15, -0.72)
 	add_child(rabo)
 	peca(Bicho.capsula(0.06, 0.8), cor.darkened(0.6), Vector3(0, -0.36, -0.08), Vector3(12, 0, 0), rabo)

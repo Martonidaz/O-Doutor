@@ -238,5 +238,32 @@
         "fama": 6
       }
     ]
+  },
+  "lugares": {
+    "acude": {
+      "dica": "E   Olhar o açude",
+      "seca": "O açude virou barro rachado, com uma poça no meio. Uma canoa espera deitada, como quem não perdeu a fé.",
+      "verde": "O açude encheu. A canoa boia, e ninguém lembra de quem ela era."
+    },
+    "roca": {
+      "dica": "E   Olhar a roça",
+      "seca": "O milho secou em pé. O espantalho usa um paletó velho de doutor. Os passarinhos também não acreditam nele.",
+      "verde": "O milho está mais alto que o espantalho. Dá até para esquecer que faltou."
+    },
+    "cemiterio": {
+      "dica": "E   Ler as cruzes",
+      "seca": "Mais da metade das cruzes é pequena. Ninguém escreveu a causa. O senhor sabe quais são suas.",
+      "verde": "Nasceu capim entre as cruzes. Alguém deixou flor nas pequenas."
+    },
+    "feira": {
+      "dica": "E   Andar pela feira",
+      "seca": "Cinco barracas e pouca coisa para vender. O que mais se troca aqui é notícia, e hoje a notícia é o senhor.",
+      "verde": "Tem melancia, tem farinha, tem briga por causa do troco. A vila está viva."
+    },
+    "curral": {
+      "dica": "E   Olhar os bodes",
+      "seca": "Os bodes comem o que tem. Um deles já começou a cerca.",
+      "verde": "Os bodes engordaram. O coronel conta todos os dias, para ver se algum virou eleitor."
+    }
   }
 }

@@ -173,23 +173,10 @@ func por(tipo: String, lugar: Vector3) -> void:
 		"fogueira":
 			vila.fogueira(palco, lugar)
 		"bode":
-			# O mesmo corpo do cavalo, em tamanho de bode, com chifres.
-			var bode := Cavalo.new()
-			bode.cor = Color("d8cfc0")
-			bode.de_sela = false
-			palco.add_child(bode)
+			var bode := Cavalo.bode(Color("d8cfc0"))
 			bode.position = lugar
-			bode.scale = Vector3(0.5, 0.48, 0.42)
 			bode.rotation.y = 0.5
-			for lado: float in [-1.0, 1.0]:
-				var chifre := CylinderMesh.new()
-				chifre.top_radius = 0.01
-				chifre.bottom_radius = 0.05
-				chifre.height = 0.42
-				var osso := forma(chifre, Materiais.madeira(Color("4a4036")), Vector3.ZERO)
-				osso.reparent(bode.pescoco, false)
-				osso.position = Vector3(0.08 * lado, 0.88, 0.2)
-				osso.rotation_degrees = Vector3(-45, 0, -18 * lado)
+			palco.add_child(bode)
 
 
 func forma(malha: Mesh, material: Material, lugar: Vector3) -> MeshInstance3D:

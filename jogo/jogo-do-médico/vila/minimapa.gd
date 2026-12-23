@@ -2,17 +2,28 @@ extends Control
 # O mapa redondo do canto. O médico fica no meio e o que ele vê na frente fica em cima.
 
 const RAIO := 78.0  # pontos na tela
-const METROS := 38.0  # quantos metros cabem do meio até a borda
+const METROS := 46.0  # quantos metros cabem do meio até a borda
+const Cidades = preload("res://regras/cidades.gd")
+const Lugares = preload("res://regras/lugares.gd")
+# Uma imagem só, com 16 quadrados de 64 pontos. A ordem é da esquerda para a direita, linha a linha.
+const FOLHA = preload("res://vila/icones.svg")
+const ICONES: Array[String] = ["consultorio", "bento", "capela", "poco", "loja", "acude", "roca", "cemiterio",
+	"feira", "curral", "cavalo", "paciente", "historia", "entrega", "porteira", "fogueira"]
 
 var vila: Node3D
+var espera := 0.0
 
 
 func _ready() -> void:
 	custom_minimum_size = Vector2.ONE * RAIO * 2
 
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+# Vinte desenhos por segundo bastam para um mapa, e poupam o celular.
+func _process(delta: float) -> void:
+	espera -= delta
+	if espera <= 0.0:
+		espera = 0.05
+		queue_redraw()
 
 
 # Do chão da vila para a tela: tira a posição do médico e gira junto com a câmera.
@@ -30,6 +41,18 @@ func ponto(lugar: Vector3, cor: Color, raio: float, prende := false) -> void:
 	draw_circle(Vector2.ONE * RAIO + onde, raio, cor)
 
 
+# "prende" segura na borda o que importa agora, para servir de bússola.
+func icone(nome: String, lugar: Vector3, tamanho := 17.0, prende := false) -> void:
+	var onde := na_tela(lugar)
+	var borda := RAIO - tamanho / 2
+	if onde.length() > borda:
+		if not prende:
+			return
+		onde = onde.normalized() * borda
+	var i := ICONES.find(nome)
+	draw_texture_rect_region(FOLHA, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
+
+
 func _draw() -> void:
 	if vila == null or vila.jogador.global_position.x > 60:
 		return
@@ -45,15 +68,27 @@ func _draw() -> void:
 	for erva: Node3D in vila.get_node("Ervas").get_children():
 		if erva.visible:
 			ponto(erva.global_position, Color("7fc05a"), 2.5)
-	ponto(vila.get_node("PortaDoBento").global_position, Color("6fb4e0"), 4.0, true)
-	if Partida.tem_paciente():
-		ponto(vila.tonho.global_position, Color("ffd76a"), 4.5, true)
-	if vila.cultura.entrega:
-		ponto(vila.cultura.destino.global_position, Color("8fe0ff"), 5.5, true)
-	if vila.cena.espera_na_rua():
-		ponto(vila.cena.palco.global_position, Color("ff9a3c"), 5.5, true)
+	# Primeiro o que não sai do lugar, depois o que importa agora, para ficar por cima.
+	for cidade: Dictionary in Cidades.LISTA:
+		icone("consultorio", cidade.centro + vila.get_node("Consultorio").position)
+		icone("poco", cidade.centro + vila.get_node("Poco").position, 13.0)
+	for z: float in Cidades.PORTEIRAS:
+		icone("porteira", Vector3(0, 0, z))
+	for id: String in Lugares.LISTA:
+		icone(id, Lugares.LISTA[id].centro, 19.0)
+	icone("capela", vila.get_node("Capela").global_position, 19.0)
+	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
+	icone("bento", vila.get_node("PortaDoBento").global_position, 17.0, true)
+	if vila.forro.ligado:
+		icone("fogueira", vila.forro.salao.global_position, 19.0, true)
 	if vila.cavalo.get_parent() == vila:
-		ponto(vila.cavalo.global_position, Color("d9a066"), 3.5, true)
+		icone("cavalo", vila.cavalo.global_position, 15.0, true)
+	if Partida.tem_paciente():
+		icone("paciente", vila.tonho.global_position, 20.0, true)
+	if vila.cultura.entrega:
+		icone("entrega", vila.cultura.destino.global_position, 20.0, true)
+	if vila.cena.espera_na_rua():
+		icone("historia", vila.cena.palco.global_position, 22.0, true)
 	for alguem in vila.get_node("Gente").get_children():
 		match alguem.papel:
 			"soldado":
