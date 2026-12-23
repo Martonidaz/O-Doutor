@@ -5,6 +5,7 @@ extends Node
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const Receitas = preload("res://regras/receitas.gd")
 const Tempo = preload("res://regras/tempo.gd")
 
 const DINHEIRO_INICIAL := 10
@@ -33,6 +34,7 @@ const EFEITOS := {
 		"agora": {"honra": 0, "fama": 0},
 		"certo": {"dinheiro": PAGAMENTO, "honra": 10, "fama": 5},
 		"errado": {"dinheiro": 0, "honra": -5, "fama": -3},
+		"veneno": {"dinheiro": 0, "honra": -20, "fama": -12},
 	},
 	"admitir": {
 		"habilidade": "oratoria",
@@ -45,6 +47,8 @@ const EFEITOS := {
 		"agora": {"honra": -10, "fama": 3},
 		"doente": {"dinheiro": 0, "honra": -10, "fama": 0},
 		"outra": {"dinheiro": 0, "honra": 0, "fama": 5},
+		"serviu": {"dinheiro": 0, "honra": 0, "fama": 5},  # a mentira levava remédio de verdade dentro
+		"veneno": {"dinheiro": 0, "honra": -20, "fama": -12},
 	},
 }
 
@@ -52,6 +56,7 @@ const EFEITOS := {
 # De cada cem casos perdidos, uns oito. O jogo não diz por quê, e ninguém na vila sabe.
 const CHANCE_DE_MILAGRE := 0.08
 const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
+const SUSPEITA_DO_VENENO := 40
 const MILAGRE := {"dinheiro": 0, "honra": 0, "fama": 6}
 
 # Pacientes que não esquecem. As fichas dão a pista para quem lê com atenção.
@@ -82,7 +87,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"pendentes", "noticias", "atendidos_hoje", "vagas", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
-	"ano", "data", "marcas", "recados", "ultima_cena", "consultas"]
+	"ano", "data", "marcas", "recados", "ultima_cena", "consultas", "receitas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -92,6 +97,7 @@ var honra: int
 var fama: int
 var pontos: Dictionary
 var mala: Dictionary  # ervas, garrafas, especiais e doses
+var receitas: Array[Dictionary]  # as inventadas pelo jogador, como em regras/receitas.gd
 var itens: Array[String]
 var fila: Array[int]  # a ordem em que as fichas aparecem
 var pendentes: Array[Dictionary]
@@ -136,6 +142,7 @@ func comecar() -> void:
 	for habilidade in HABILIDADES:
 		pontos[habilidade] = 0
 	mala = {"ervas": 0, "garrafas": GARRAFAS_INICIAIS, "especiais": 0, "doses": 0}
+	receitas = []
 	itens = []
 	fila = [0]  # Seu Tonho é sempre o primeiro
 	fila.append_array(embaralhar(range(1, TOTAL_DE_FICHAS)))
@@ -216,13 +223,20 @@ func carregar() -> bool:
 # --- Consulta ----------------------------------------------------------------
 
 # Aplica o efeito imediato e guarda o resto para um dos três dias seguintes.
+# "receita" é uma do caderno do jogador: aí quem decide o remédio são os ingredientes dela.
 # Devolve "agora", as moedas que mudaram de mão, e o total que vai para o diário.
-func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false) -> Dictionary:
+func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false, receita := {}) -> Dictionary:
+	if receita:
+		remedio = Receitas.efeito(receita.ingredientes)
 	var efeito: Dictionary = EFEITOS[acao]
 	var certo: bool = remedio == Doencas.DOENCAS[doenca].remedio
 	var desfecho := "doente" if Doencas.e_grave(doenca) else "outra"
 	if acao == "tratar":
 		desfecho = "certo" if certo else "errado"
+	elif acao == "tonico" and certo and desfecho == "doente":
+		desfecho = "serviu"
+	if remedio == Receitas.VENENO:
+		desfecho = Receitas.VENENO
 	# O risco vale o da hora da mentira, antes de ela render prática.
 	var risco := risco_de_descoberta(nivel("oratoria")) if acao == "tonico" else 0.0
 	if PERIGOSOS.get(paciente, "devoto") != "devoto":
@@ -230,10 +244,12 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 
 	var moedas := 0
 	if acao == "tratar":
-		moedas = -usar_remedio(remedio)
+		moedas = 0 if receita else -usar_remedio(remedio)
 	elif acao == "tonico":
-		moedas = vender_tonico()
+		moedas = preco_da_receita(receita) if receita else vender_tonico()
 		vendas_hoje += 1
+	if receita:
+		receita.garrafas -= 1
 	aplicar({"dinheiro": moedas, "honra": efeito.agora.honra, "fama": efeito.agora.fama})
 	praticar(efeito.habilidade, PONTOS_POR_USO)
 	# O exame também é medicina, mas cada habilidade conta uma vez por paciente.
@@ -246,7 +262,8 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		"doenca": doenca,
 		"desfecho": desfecho,
 		"cidade": cidade,
-		"descoberto": dado.randf() < risco,
+		"descoberto": dado.randf() < risco and desfecho != "serviu",
+		"receita": receita.get("nome", ""),
 		"visitado": false,
 	})
 	atendidos_hoje += 1
@@ -346,12 +363,15 @@ func dormir() -> void:
 		if caso.desfecho in ["errado", "doente"] and dado.randf() < CHANCE_DE_MILAGRE:
 			caso.desfecho = "milagre"
 			caso.descoberto = false
+		anotar_uso(caso)
 		var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
 		efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
 		aplicar(efeito)
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
+		if caso.desfecho == Receitas.VENENO:
+			levantar_suspeita(SUSPEITA_DO_VENENO)
 		reagir(caso)
 	avisos = recados.duplicate()
 	recados.clear()
@@ -371,6 +391,9 @@ func dormir() -> void:
 func reagir(caso: Dictionary) -> void:
 	var jeito: String = PERIGOSOS.get(caso.paciente, "")
 	caso["reacao"] = ""
+	if caso.desfecho == Receitas.VENENO and jeito == "vinganca" and not caso.paciente in inimigos:
+		inimigos.append(caso.paciente)
+		caso.reacao = "vinganca"
 	if caso.descoberto:
 		levantar_suspeita(45 if jeito == "policia" else 20)
 		if jeito == "policia":
@@ -380,7 +403,7 @@ func reagir(caso: Dictionary) -> void:
 			caso.reacao = "vinganca"
 	elif jeito == "devoto" and not caso.paciente in fieis:
 		# Quem melhorou acredita, tenha sido o remédio ou a sorte.
-		var melhorou: bool = caso.desfecho in ["certo", "milagre"] or caso.acao == "tonico" and caso.desfecho == "outra"
+		var melhorou: bool = caso.desfecho in ["certo", "milagre", "serviu"] or caso.acao == "tonico" and caso.desfecho == "outra"
 		if melhorou and dado.randf() * 100 < fama:
 			fieis.append(caso.paciente)
 			caso.reacao = "devocao"
@@ -440,6 +463,8 @@ func apanhou() -> void:
 	dinheiro = floori(dinheiro / 2.0)
 	mala.garrafas = 0
 	mala.especiais = 0
+	for receita in receitas:
+		receita.garrafas = 0
 	inimigos = []
 	dormir()
 	vida = 100
@@ -528,6 +553,63 @@ func preparar(receita: String) -> void:
 	mala.ervas -= RECEITAS[receita].ervas
 	mala[RECEITAS[receita].rende] += rendimento()
 	praticar("alquimia", PONTOS_POR_USO)
+
+
+# --- Receitas do jogador -----------------------------------------------------
+
+# As plantas do sertão só entram na bancada depois que o jogador encontrou cada uma.
+func ingredientes_a_mao() -> Array:
+	return Receitas.INGREDIENTES.keys().filter(func(id: String) -> bool:
+		return not Receitas.INGREDIENTES[id].get("planta", false) or conversas.has(id))
+
+
+func pode_misturar(ingredientes: Array) -> bool:
+	var custo := Receitas.custo(ingredientes)
+	return Receitas.vale(ingredientes) and dinheiro >= custo.moedas and mala.ervas >= custo.ervas
+
+
+# Escreve no caderno. Devolve a receita, ou vazio se não couber ou faltar o nome.
+func criar_receita(nome: String, ingredientes: Array) -> Dictionary:
+	var limpo := Receitas.acertar_nome(nome, receitas.map(func(outra: Dictionary) -> String: return outra.nome))
+	if limpo == "" or not Receitas.vale(ingredientes) or receitas.size() >= Receitas.NO_CADERNO:
+		return {}
+	receitas.append(Receitas.nova(limpo, ingredientes))
+	return receitas[-1]
+
+
+func preparar_receita(receita: Dictionary) -> void:
+	if not pode_misturar(receita.ingredientes):
+		return
+	var custo := Receitas.custo(receita.ingredientes)
+	dinheiro -= custo.moedas
+	mala.ervas -= custo.ervas
+	receita.garrafas += rendimento()
+	praticar("alquimia", PONTOS_POR_USO)
+
+
+# As receitas com garrafa cheia: as que dá para usar numa consulta.
+func receitas_prontas() -> Array[Dictionary]:
+	return receitas.filter(func(receita: Dictionary) -> bool: return receita.garrafas > 0)
+
+
+func preco_da_receita(receita: Dictionary) -> int:
+	return Receitas.preco(receita.ingredientes) + TONICO_POR_NIVEL * (nivel("plantas") - 1)
+
+
+# Bento sabe o que a garrafa faz quando já estudou alquimia ou quando um doente mostrou.
+func conhece(receita: Dictionary) -> bool:
+	return receita.sabida or nivel("alquimia") >= 2
+
+
+# O caderno conta quem tomou e melhorou. Melhorar depois de tomar não prova que foi por causa.
+func anotar_uso(caso: Dictionary) -> void:
+	for receita in receitas:
+		if receita.nome == caso.get("receita", ""):
+			receita.usos += 1
+			if caso.desfecho in ["certo", "serviu", "outra", "milagre"]:
+				receita.melhoras += 1
+			if caso.desfecho in ["certo", "serviu", Receitas.VENENO]:
+				receita.sabida = true
 
 
 func pode_comprar(item: String) -> bool:

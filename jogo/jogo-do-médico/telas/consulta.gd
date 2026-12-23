@@ -40,7 +40,7 @@ func _ready() -> void:
 	%Admitir.text = textos.opcoes.admitir
 	%Tratar.pressed.connect(mostrar_remedios)
 	%Admitir.pressed.connect(escolher.bind("admitir"))
-	%Tonico.pressed.connect(escolher.bind("tonico"))
+	%Tonico.pressed.connect(vender)
 	if na_vila:
 		anchor_left = 0.42
 		%Margem.add_theme_constant_override("margin_left", 32)
@@ -63,6 +63,9 @@ func comecar() -> void:
 	Som.falar("Narrador", historia.text)
 	%Tonico.text = textos.opcoes.tonico % Partida.preco_do_tonico() if Partida.tem_tonico() else textos.opcoes.sem_tonico
 	%Tonico.disabled = not Partida.tem_tonico()
+	if Partida.receitas_prontas():
+		%Tonico.text = textos.opcoes.tonico_qual
+		%Tonico.disabled = false
 	resultado.hide()
 	aviso.hide()
 	recomecar.hide()
@@ -72,6 +75,8 @@ func comecar() -> void:
 func mostrar_opcoes() -> void:
 	caderno.text = texto_do_caderno()
 	remedios.hide()
+	historia.show()
+	lugar.show()
 	perguntas.show()
 	opcoes.show()
 	esvaziar(perguntas)
@@ -113,6 +118,37 @@ func mostrar_remedios() -> void:
 			preco = "usa uma dose caseira"
 		var novo := botao(remedios, "%s     (%s)" % [textos.remedios[remedio].nome, preco], escolher.bind("tratar", remedio))
 		novo.disabled = not Partida.pode_usar(remedio)
+	if Partida.receitas_prontas():
+		botao(remedios, textos.opcoes.receitas, mostrar_receitas.bind("tratar"))
+	abrir_remedios()
+
+
+# Sem receita própria com garrafa cheia, vende o tônico de sempre. Com ela, pergunta qual.
+func vender() -> void:
+	if Partida.receitas_prontas():
+		mostrar_receitas("tonico")
+	else:
+		escolher("tonico")
+
+
+# A mesma garrafa serve às duas coisas: ser dada como remédio ou vendida como milagre.
+func mostrar_receitas(acao: String) -> void:
+	perguntas.hide()
+	opcoes.hide()
+	esvaziar(remedios)
+	if acao == "tonico" and Partida.tem_tonico():
+		botao(remedios, textos.opcoes.tonico_de_sempre.format({"preco": Partida.preco_do_tonico()}), escolher.bind("tonico"))
+	var frase: String = textos.opcoes.dar_receita if acao == "tratar" else textos.opcoes.vender_receita
+	for receita in Partida.receitas_prontas():
+		botao(remedios, frase.format({"garrafas": receita.garrafas, "preco": Partida.preco_da_receita(receita)})
+			.replace("{nome}", receita.nome), escolher.bind(acao, "", receita))
+	abrir_remedios()
+
+
+# A história sai de cena para a lista inteira caber na tela. O caderno fica, que é ele que ajuda a escolher.
+func abrir_remedios() -> void:
+	historia.hide()
+	lugar.hide()
 	botao(remedios, textos.opcoes.pensar, mostrar_opcoes)
 	remedios.show()
 	# Repouso e "pensar mais" não custam nada: sempre há um botão ligado.
@@ -138,12 +174,14 @@ func esvaziar(onde: Container) -> void:
 		filho.queue_free()
 
 
-func escolher(acao: String, remedio := "") -> void:
+func escolher(acao: String, remedio := "", receita := {}) -> void:
 	var doenca: String = paciente.doenca
 	if acao == "tratar":
-		ficha.fala = textos.remedios[remedio].fala
-	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou)
+		ficha.fala = textos.fala_da_receita.replace("{receita}", receita.nome) if receita else textos.remedios[remedio].fala
+	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou, receita)
 	historia.text = textos.agora[acao].format(ficha)
+	historia.show()
+	lugar.show()
 	# Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
 	# %+d escreve o número sempre com sinal: +12 ou -4.
 	resultado.text = "%+d moedas" % efeito.agora
@@ -153,7 +191,7 @@ func escolher(acao: String, remedio := "") -> void:
 	remedios.hide()
 	recomecar.show()
 	# Grava antes da cena: fechar o jogo no meio dela não perde a decisão.
-	registrar(acao, efeito, doenca, remedio)
+	registrar(acao, efeito, doenca, "receita" if receita else remedio)
 	if encenar.is_valid():
 		hide()
 		await encenar.call(acao, ficha)
