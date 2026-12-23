@@ -80,6 +80,10 @@ func jogar() -> void:
 	DirAccess.remove_absolute(partida.arquivo)
 	await testar_inicio()
 	await abrir_vila()
+	await testar_corpos()
+	await testar_conversas_de_rua()
+	await testar_danca()
+	await abrir_vila()
 	await testar_arredores()
 	await testar_fisica()
 	await testar_cavalo()
@@ -105,6 +109,8 @@ func testar_inicio() -> void:
 	conferir("a abertura mostra a primeira frase", "1878" in current_scene.get_node("%Fala").text)
 	# scene_changed só vale para a próxima troca, então espera pelo nome.
 	for i in 11:
+		if current_scene.pessoas.size() == 5:  # a chegada: aqui a cena corre no tempo dela
+			break
 		current_scene.avancou.emit()
 		for espera in 260:
 			await process_frame
@@ -112,12 +118,116 @@ func testar_inicio() -> void:
 				break
 		if current_scene == null or current_scene.name != "Abertura":
 			break
+	var mais_perto := INF
+	while current_scene != null and current_scene.name == "Abertura":
+		var elenco: Array = current_scene.pessoas
+		for outro: Node3D in elenco.slice(1):
+			mais_perto = minf(mais_perto, elenco[0].global_position.distance_to(outro.global_position))
+		await process_frame
+	conferir("na chegada, Bento não atravessa ninguém (%.2f m)" % mais_perto, mais_perto > 1.2 and mais_perto < 2.5)
 	conferir("a abertura termina na vila", await esperar(func() -> bool: return current_scene != null and current_scene.name == "Vila"))
 	partida.dinheiro = 77
 	partida.pontos.medicina = 12
 	partida.guardar()
 	partida.comecar()
 	conferir("carregar devolve a partida guardada", partida.carregar() and partida.dinheiro == 77 and partida.nivel("medicina") == 2)
+	partida.comecar()
+
+
+# Ninguém passa por dentro de ninguém: nem quem anda, nem quem está parado, nem o cavalo.
+func testar_corpos() -> void:
+	var gente := do_papel("passante")
+	var um: Node3D = gente[0]
+	var outro: Node3D = gente[1]
+	um.global_position = Vector3(0, 0, 0)
+	outro.global_position = Vector3(0, 0, 4)
+	for alguem: Node3D in [um, outro]:
+		alguem.falta = 0.0
+		alguem.frases = []
+	um.destino = Vector3(0, 0, 8)
+	outro.destino = Vector3(0, 0, -4)
+	for alguem: Node3D in gente.slice(2):
+		alguem.queue_free()
+	jogador.global_position = Vector3(3, 0, 9)
+	var menor := INF
+	for i in 300:
+		await physics_frame
+		menor = minf(menor, um.global_position.distance_to(outro.global_position))
+	conferir("dois que se cruzam desviam (%.2f m)" % menor, menor > 0.5 and menor < 1.5 and um.global_position.z > outro.global_position.z)
+	um.queue_free()
+	outro.queue_free()
+	for alvo: Node3D in [vila.get_node("Moradores/Juca"), vila.get_node("Moradores/Zefa"), vila.tonho, vila.cultura.ze, vila.cavalo]:
+		jogador.global_position = alvo.global_position * Vector3(1, 0, 1) + Vector3(0, 0, 2)
+		jogador.braco.rotation.y = 0.0
+		await quadros(2)
+		menor = INF
+		Input.action_press("frente")
+		for i in 70:
+			await physics_frame
+			menor = minf(menor, vila.distancia(alvo))
+		Input.action_release("frente")
+		conferir("o médico não atravessa %s (%.2f m)" % [alvo.name, menor], menor > 0.5)
+	await abrir_vila()
+
+
+# Chega perto de cada pessoa da vila e confere se a tecla E serve para ela.
+func testar_conversas_de_rua() -> void:
+	partida.conversas = {"Juca": 99, "Zefa": 99, "Elias": 99, "Honorio": 99}
+	var pessoas: Array = vila.get_node("Moradores").get_children() + get_nodes_in_group("prosa") + do_papel("passante")
+	var mudos: Array[String] = []
+	for alguem: Node3D in pessoas:
+		if not alguem.is_visible_in_tree():
+			continue
+		var responde := false
+		for alvo: Dictionary in vila.alvos():
+			responde = responde or alvo.no == alguem
+		if not responde:
+			mudos.append(alguem.name)
+	conferir("ninguém é mudo entre %d pessoas %s" % [pessoas.size(), mudos], mudos.is_empty() and pessoas.size() > 25)
+	for alguem: Node3D in do_papel("passante").slice(1):
+		alguem.queue_free()
+	do_papel("passante")[0].global_position = Vector3(0, 0, 1)  # no meio da rua, longe de tudo
+	do_papel("passante")[0].falta = INF
+	for bicho in vila.get_node("Bichos").get_children():
+		bicho.queue_free()
+	for alguem: Node3D in [vila.get_node("Moradores/Juca"), do_papel("passante")[0], get_nodes_in_group("prosa").filter(func(p: Node3D) -> bool: return p.prosa == "um feirante")[0]]:
+		vila.noticias.text = ""
+		jogador.global_position = alguem.global_position * Vector3(1, 0, 1) + Vector3(0.9, 0.05, 0)
+		await quadros(2)
+		await tocar("falar")
+		conferir("E conversa com %s: %s" % [alguem.name, vila.noticias.text], vila.conversando and "\"" in vila.noticias.text)
+		conferir("e a conversa acaba", await esperar(livre) and alguem.get("estado") in [null, "passear"])
+	for alguem: Node3D in do_papel("passante"):
+		alguem.queue_free()
+	await quadros(2)
+	var frente: Vector3 = vila.get_node("Casas/Casa1/Frente").global_position
+	jogador.global_position = frente
+	await quadros(3)
+	conferir("na frente da porta dá para chamar", vila.dica.visible and "Chamar" in vila.dica.text)
+	jogador.global_position = frente + Vector3(1.6, 0, 0)
+	await quadros(3)
+	conferir("no meio da rua, não", not vila.dica.visible or not "Chamar" in vila.dica.text)
+
+
+func testar_danca() -> void:
+	vila.forro.comecar(Vector3(0, 0, 3.5))
+	await quadros(3)
+	conferir("no forró há uma moça e um vaqueiro sem par", vila.forro.convidados.size() == 2)
+	var honra: int = partida.honra
+	for caso: Array in [[0, 1.0, true], [1, 0.0, false], [1, 1.0, true]]:
+		var par: Node3D = vila.forro.convidados[caso[0]]
+		vila.textos.chamar_para_dancar[par.prosa].chance = caso[1]
+		jogador.global_position = par.global_position + Vector3(0, 0, 0.9)
+		await quadros(3)
+		conferir("a dica convida %s" % par.prosa, "para dançar" in vila.dica.text)
+		var lugar := par.global_position
+		await tocar("falar")
+		var dancou := false
+		while not livre():
+			dancou = dancou or par.global_position.distance_to(lugar) > 0.3
+			await process_frame
+		conferir("%s %s" % [par.prosa, "dança" if caso[2] else "recusa"], dancou == caso[2] and par.global_position.is_equal_approx(lugar) and jogador.collision_mask == 5)
+	conferir("dançar rende honra uma vez por noite", partida.honra == honra + 1)
 	partida.comecar()
 
 
@@ -146,6 +256,8 @@ func testar_arredores() -> void:
 
 
 func testar_fisica() -> void:
+	for alguem in do_papel("passante"):
+		alguem.queue_free()  # quem passa pode parar na frente do que se quer empurrar ou pegar
 	# Perto dos barris, longe de paredes: empurra com o corpo.
 	var barril: RigidBody3D = null
 	for solto in vila.get_node("Soltos").get_children():

@@ -138,9 +138,15 @@ func beber(companheiro: Vector3) -> void:
 	boneco.posando = false
 
 
-# Dois para lá, dois para cá, oito vezes.
-func dancar(meio: Vector3) -> void:
+# Dois para lá, dois para cá, oito vezes. Com um par, ele acompanha de frente e espelhado.
+func dancar(meio: Vector3, par: Node3D = null) -> void:
 	var boneco: Node3D = jogador.boneco
+	if par:
+		await chegar(meio, 0.75)
+		virar(par, jogador.global_position)
+		par.posando = true
+		braco(par, "E", "peito", 0.3)
+		braco(par, "D", "peito", 0.3)
 	await virar(boneco, meio)
 	boneco.posando = true
 	braco(boneco, "E", "peito", 0.3)
@@ -152,9 +158,19 @@ func dancar(meio: Vector3) -> void:
 		boneco.position = de + boneco.basis.x * 0.3 * sin(PI * t) + Vector3.UP * 0.03 * absf(sin(TAU * t))
 		boneco.rotation.y = giro + TAU * t / 8.0
 		boneco.get_node("%PernaE").rotation.x = 0.35 * sin(TAU * t)
-		boneco.get_node("%PernaD").rotation.x = -0.35 * sin(TAU * t), 0.0, 8.0, 6.0)
+		boneco.get_node("%PernaD").rotation.x = -0.35 * sin(TAU * t)
+		if par:
+			par.global_position = boneco.global_position + boneco.global_basis.z.normalized() * 0.6
+			par.global_rotation.y = boneco.global_rotation.y + PI
+			par.get_node("%PernaE").rotation.x = -0.35 * sin(TAU * t)
+			par.get_node("%PernaD").rotation.x = 0.35 * sin(TAU * t), 0.0, 8.0, 6.0)
 	await danca.finished
 	boneco.position = de
+	if par:
+		par.global_position = meio
+		braco(par, "E", "solto", 0.3)
+		braco(par, "D", "solto", 0.3)
+		par.posando = false
 	braco(boneco, "E", "solto", 0.3)
 	await braco(boneco, "D", "solto", 0.3)
 	boneco.posando = false
