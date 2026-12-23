@@ -289,7 +289,7 @@ func palavra(botao: String) -> String:
 		return primeira_palavra(da_cena("%Dica").text)
 	if botao == "bater" and da_cena(".").get("na_mao") != null:
 		return "Lançar"
-	return {"usar": "Pular", "bater": "Bater", "dormir": "Dormir", "pular": "Pular"}[botao]
+	return {"usar": "Pular", "bater": "Soco", "dormir": "Dormir", "pular": "Pular"}[botao]
 
 
 # As dicas são escritas para o teclado: "E   Montar no cavalo".

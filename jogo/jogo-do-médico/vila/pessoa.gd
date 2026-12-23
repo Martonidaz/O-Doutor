@@ -61,6 +61,7 @@ var agachado := 0.0
 var posando := false
 var fase := 0.0
 var tempo := 0.0
+var prosa := ""  # quem é, na lista "prosa" de vila.json: o que diz quando o médico puxa conversa
 
 
 func _ready() -> void:
@@ -102,6 +103,37 @@ func animar(velocidade: float, delta: float) -> void:
 	%PernaD.rotation.x = -balanco
 	%BracoE.rotation.x = -balanco * 0.7
 	%BracoD.rotation.x = balanco * 0.7 * (0.3 if tem_maleta else 1.0)
+
+
+# Quem fica parado na rua tem corpo, para ninguém passar por dentro, e assunto, para conversar.
+func ficar_na_rua(quem := "") -> void:
+	var capsula := CapsuleShape3D.new()
+	capsula.radius = 0.25
+	capsula.height = 1.7 * scale.y
+	dar_corpo(self, capsula, 0.85)
+	if quem != "":
+		prosa = quem
+		add_to_group("prosa")
+
+
+# Um corpo parado na camada 4, a das pessoas: segura quem anda, mas a câmera passa.
+static func dar_corpo(dono: Node3D, forma: Shape3D, altura: float) -> StaticBody3D:
+	var corpo := StaticBody3D.new()
+	corpo.collision_layer = 4
+	corpo.collision_mask = 0
+	var colisao := CollisionShape3D.new()
+	colisao.shape = forma
+	corpo.add_child(colisao)
+	corpo.position.y = altura
+	# A física não gosta de formas esticadas: desfaz o tamanho do dono.
+	corpo.scale = Vector3.ONE / dono.scale
+	dono.add_child(corpo)
+	# Quem some da rua também sai do caminho.
+	var ligar := func() -> void:
+		corpo.process_mode = PROCESS_MODE_INHERIT if dono.is_visible_in_tree() else PROCESS_MODE_DISABLED
+	dono.visibility_changed.connect(ligar)
+	ligar.call()
+	return corpo
 
 
 func vestir() -> void:

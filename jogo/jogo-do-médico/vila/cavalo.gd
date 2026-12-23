@@ -2,6 +2,7 @@ extends Node3D
 # O cavalo. Parado, espera na rua. Montado, vira filho do médico e galopa com ele.
 
 const Bicho = preload("res://vila/bicho.gd")
+const Pessoa = preload("res://vila/pessoa.gd")
 const GARUPA := 1.02  # a altura em que o médico senta
 
 var patas: Array[Node3D] = []
@@ -12,6 +13,7 @@ var tempo := 0.0
 var cor := Color("6b4226")
 var de_sela := true
 var chifres := false
+var corpo: StaticBody3D
 
 
 # O mesmo corpo, em tamanho de bode, com chifres.
@@ -25,6 +27,10 @@ static func bode(pelo: Color) -> Node3D:
 
 
 func _ready() -> void:
+	if de_sela or chifres:  # o boi do bumba meu boi não tem corpo: ele se mete entre os pares
+		var caixa := BoxShape3D.new()
+		caixa.size = Vector3(0.6, 1.6, 1.9) * scale
+		corpo = Pessoa.dar_corpo(self, caixa, 0.8)
 	peca(Bicho.capsula(0.3, 1.5), cor, Vector3(0, 1.05, 0), Vector3(90, 0, 0))
 	pescoco.position = Vector3(0, 1.2, 0.62)
 	add_child(pescoco)

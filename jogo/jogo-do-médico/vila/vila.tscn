@@ -328,8 +328,8 @@ cor_detalhe = Color(0.541, 0.247, 0.200, 1)
 
 [node name="Casa7" parent="Casas" instance=ExtResource("4")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.7, 0, -16.5)
-cor_parede = Color(0.851, 0.647, 0.541, 1)
-cor_detalhe = Color(0.247, 0.435, 0.561, 1)
+cor_parede = Color(0.33, 0.52, 0.70, 1)
+cor_detalhe = Color(0.95, 0.90, 0.80, 1)
 
 [node name="Consultorio" type="Node3D" parent="."]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.5, 0, -8)
@@ -677,9 +677,12 @@ mesh = SubResource("erva")
 
 [node name="PortaDoBento" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.6, -16.5)
-pixel_size = 0.004
+pixel_size = 0.012
+no_depth_test = true
+modulate = Color(1, 0.843, 0.416, 1)
 billboard = 1
-text = "Casa de Bento"
+text = "Sua casa
+▼"
 font_size = 52
 outline_size = 14
 

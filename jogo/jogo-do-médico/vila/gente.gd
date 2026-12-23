@@ -39,12 +39,15 @@ var sem_ver := 0.0
 var vida := 1
 var preso := false  # alguém está segurando
 var travado := 0.0
+var parede := Vector3.ZERO  # para onde aponta o último obstáculo tocado
+var lado := 0.0  # por que lado dá a volta nele: 1, -1, ou 0 se ainda não escolheu
+var solto := INF  # segundos desde que encostou nele
 
 
 func _ready() -> void:
 	vida = PAPEIS[papel].vida
 	collision_layer = 4
-	collision_mask = 1
+	collision_mask = 7  # 1 é o mundo, 2 é o médico, 4 são as outras pessoas: 1 + 2 + 4
 	add_child(boneco)
 	var colisao := CollisionShape3D.new()
 	var capsula := CapsuleShape3D.new()
@@ -235,11 +238,18 @@ func andar(rapidez: float, delta: float) -> void:
 		direcao = destino - global_position
 		direcao.y = 0
 		direcao = direcao.normalized()
-		# Contra uma parede, anda ao longo dela em vez de empurrar.
+		# Contra um obstáculo, anda ao longo dele em vez de empurrar. Escolhe um lado e não troca,
+		# senão ficaria indo e voltando na frente de um cavalo atravessado na rua.
+		solto += delta
 		if is_on_wall():
-			var parede := get_wall_normal()
-			var ao_longo := parede.cross(Vector3.UP)
-			direcao = ao_longo * (1.0 if ao_longo.dot(direcao) >= 0 else -1.0) + parede * 0.2
+			solto = 0.0
+			parede = get_wall_normal()
+			if lado == 0.0:
+				lado = 1.0 if parede.cross(Vector3.UP).dot(direcao) >= 0 else -1.0
+		elif solto > 1.0:
+			lado = 0.0
+		if solto < 0.3:
+			direcao = parede.cross(Vector3.UP) * lado + parede * (0.2 if solto == 0.0 else 0.0)
 			travado += delta
 			if travado > 2.5 and estado == "passear":
 				travado = 0.0
