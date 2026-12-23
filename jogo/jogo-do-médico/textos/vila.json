@@ -3,7 +3,7 @@
   "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",
-  "controles": "W A S D ou setas: andar     Shift: correr     Mouse ou Q e R: girar a câmera     M: menu     Esc: soltar o mouse",
+  "controles": "W A S D ou setas: andar     Shift: correr     Mouse ou Q e R: girar a câmera     M ou Esc: menu e sair",
   "moradores": {
     "Juca": {
       "alta": "Bom dia, doutor! Minha casa é sua.",

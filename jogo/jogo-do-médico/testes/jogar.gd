@@ -49,6 +49,7 @@ func jogar() -> void:
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
+	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	for i in 30:
 		await physics_frame
 	conferir("o médico fica em pé no chão", absf(jogador.position.y) < 0.05)

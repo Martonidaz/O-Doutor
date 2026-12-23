@@ -39,6 +39,10 @@ func _ready() -> void:
 	for bicho in $Bichos.get_children():
 		bicho.medico = jogador
 	arrumar_prateleira()
+	for erva: Node3D in $Ervas.get_children():
+		erva.visible = not String(erva.name) in Partida.feito_hoje
+	Som.musica("vila")
+	Som.fundo("ambiente_dia")
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
 	controles.text = textos.controles
@@ -180,7 +184,7 @@ func bater(casa_da_rua: Node3D) -> void:
 
 func colher(erva: Node3D) -> void:
 	await agir(gestos.colher.bind(erva))  # amanhã ela está de volta, porque a cena recomeça
-	Partida.colher()
+	Partida.colher(erva.name)
 	noticias.text = textos.colheu
 
 
@@ -223,11 +227,18 @@ func _unhandled_input(evento: InputEvent) -> void:
 		dormir()
 
 
+# Fechar a janela pelo X também guarda a partida.
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_WM_CLOSE_REQUEST:
+		Partida.guardar()
+
+
 func dormir() -> void:
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao
 		return
 	Partida.dormir()
+	Partida.guardar()
 	get_tree().reload_current_scene()
 
 

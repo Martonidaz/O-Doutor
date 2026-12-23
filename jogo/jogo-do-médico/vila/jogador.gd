@@ -27,8 +27,6 @@ func _unhandled_input(evento: InputEvent) -> void:
 		girar_camera(-evento.relative.x * MOUSE, -evento.relative.y * MOUSE)
 	elif evento is InputEventMouseButton and evento.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif evento.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _physics_process(delta: float) -> void:

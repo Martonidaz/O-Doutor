@@ -61,6 +61,11 @@ const LOJA := {
 	"comida": 10,
 }
 
+# O que vai para o arquivo quando a partida é guardada.
+const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
+	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje"]
+
+var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
 var dia: int
 var dinheiro: int
@@ -100,6 +105,40 @@ func comecar() -> void:
 	conversas = {}
 	amigos = []
 	feito_hoje = []
+
+
+# --- Guardar -----------------------------------------------------------------
+
+func tem_guardada() -> bool:
+	return FileAccess.file_exists(arquivo)
+
+
+func guardar() -> void:
+	var tudo := {}
+	for campo in GUARDADOS:
+		tudo[campo] = get(campo)
+	DirAccess.make_dir_recursive_absolute(arquivo.get_base_dir())
+	var saida := FileAccess.open(arquivo, FileAccess.WRITE)
+	if saida == null:
+		push_warning("A partida não foi guardada: " + error_string(FileAccess.get_open_error()))
+		return
+	saida.store_var(tudo)
+
+
+# Devolve falso se o arquivo não existe ou está estragado, e a partida fica como estava.
+func carregar() -> bool:
+	var entrada := FileAccess.open(arquivo, FileAccess.READ)
+	if entrada == null:
+		return false
+	var tudo: Variant = entrada.get_var()
+	if not tudo is Dictionary:
+		return false
+	comecar()
+	for campo in GUARDADOS:
+		# Um arquivo de uma versão antiga pode não ter todos os campos.
+		if tudo.has(campo):
+			set(campo, tudo[campo])
+	return true
 
 
 # --- Consulta ----------------------------------------------------------------
@@ -225,8 +264,10 @@ func visitar(caso: Dictionary) -> void:
 	praticar(EFEITOS[caso.acao].habilidade, PONTOS_POR_VOLTAR)
 
 
-func colher() -> void:
+# O nome da moita fica na lista do dia, para ela não crescer de novo antes de amanhã.
+func colher(moita := "") -> void:
 	mala.ervas += 1
+	feito_hoje.append(moita)
 	praticar("plantas", PONTOS_POR_USO)
 
 

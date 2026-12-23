@@ -10,14 +10,19 @@ config_version=5
 
 [application]
 
-config/name="Jogo do Médico"
-run/main_scene="res://vila/vila.tscn"
+config/name="O Doutor da Vila"
+run/main_scene="res://menu/inicio.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Partida="*res://regras/partida.gd"
+Som="*res://som/som.gd"
+
+[audio]
+
+general/text_to_speech=true
 
 [display]
 
