@@ -130,7 +130,8 @@ func _process(_delta: float) -> void:
 
 # O médico levou um golpe.
 func sofrer(dano: int) -> void:
-	if encerrado or vila.jogador.global_position.x > 60:
+	# Numa conversa ou consulta o médico não pode se defender, então ninguém bate.
+	if encerrado or vila.conversando or vila.jogador.global_position.x > 60:
 		return
 	Partida.vida = maxi(0, Partida.vida - dano)
 	Som.tocar("golpe")
@@ -183,7 +184,8 @@ func encerrar(como: String) -> void:
 	%Encerramento.modulate.a = 0.0
 	var entra := create_tween()
 	entra.tween_property(%Encerramento, "modulate:a", 1.0, 0.8)
-	await get_tree().create_timer(4.5).timeout
+	# "false": com o menu aberto o relógio também para. Senão, o dia novo começaria parado.
+	await get_tree().create_timer(4.5, false).timeout
 	match como:
 		"caiu":
 			Partida.apanhou()
@@ -220,14 +222,24 @@ func abordar(alguem: Node) -> void:
 		var texto: String = resposta.texto
 		if resposta.get("convencer", false):
 			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
-		opcoes.append({"texto": texto, "ativa": Partida.dinheiro >= custo,
+		var ja_pediu: bool = pedido(alguem, resposta) in Partida.feito_hoje
+		if ja_pediu:
+			texto += "     (só amanhã)"
+		opcoes.append({"texto": texto, "ativa": Partida.dinheiro >= custo and not ja_pediu,
 			"acao": responder.bind(alguem, resposta, nome, volta)})
 	vila.painel.mostrar(nome, fala, opcoes)
+
+
+# O nome do que só se pede uma vez por dia a cada devoto.
+func pedido(alguem: Node, resposta: Dictionary) -> String:
+	return "pedido: %s: %s" % [alguem.quem, resposta.texto]
 
 
 func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) -> void:
 	var deu_certo: bool = not resposta.get("convencer", false) or Partida.convencer()
 	var resultado: Dictionary = resposta if deu_certo else resposta.falha
+	if resposta.get("uma_vez", false):
+		Partida.feito_hoje.append(pedido(alguem, resposta))
 	Partida.resolver_encontro(resultado, alguem.quem)
 	if int(resultado.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
