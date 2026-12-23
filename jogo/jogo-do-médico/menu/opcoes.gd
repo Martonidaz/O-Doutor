@@ -1,13 +1,19 @@
 extends PanelContainer
-# As opções, em quatro páginas. Serve no menu inicial e no menu da tecla M.
+# As opções, em cinco páginas. Serve no menu inicial e no menu da tecla M.
 
 signal fechou
 
-const PAGINAS: Array[String] = ["Som", "Tela", "Textos", "Controles"]
+const PAGINAS: Array[String] = ["Som", "Tela", "Textos", "Controles", "Sobre"]
 const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
 const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E", "Falar e usar"],
 	["F ou clique", "Bater ou arremessar"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu"]]
 const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado direito da tela", "Girar a câmera"], ["Botões", "O que está escrito neles"]]
+# A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
+const SOBRE: Array[String] = [
+	"Privacidade: este jogo não coleta nem envia nenhum dado seu. Não tem anúncios, compras, cadastro nem acesso à internet.",
+	"A partida, as opções e o caderno de decisões ficam só neste aparelho. Desinstalar o jogo apaga tudo.",
+	"Esta é uma obra de ficção, passada no sertão de 1878. Os remédios, as doses e as plantas do jogo não servem para a vida real. Se você está doente, procure um profissional de saúde.",
+	"Vozes criadas com o Kokoro, de licença Apache 2.0. Letra dos cartazes: Alfa Slab One, de licença OFL. Feito com o Godot."]
 const LARGURA := 600.0
 const VOLUMES := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}  # os mesmos com que som.gd começa
 
@@ -78,6 +84,9 @@ func mostrar(nome: String) -> void:
 			chave("Inverter a câmera para cima e para baixo", Preferencias.valores.inverter, func(sim: bool) -> void: Preferencias.mudar("inverter", sim))
 			for par: Array in DEDOS if Toque.get_node("Controles").ligado else TECLAS:
 				legenda(par[0], par[1])
+		"Sobre":
+			for texto in SOBRE:
+				explicar(texto)
 
 
 # --- As peças de cada página -------------------------------------------------
