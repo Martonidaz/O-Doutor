@@ -6,6 +6,12 @@ const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
 const DIA := 1
 
+# Avisa quem abriu a tela que a consulta acabou.
+signal terminou
+
+# A vila liga isto antes de abrir a tela, que então ocupa só o lado direito.
+var na_vila := false
+var caminho_do_diario := Diario.caminho_padrao()
 var dado := RandomNumberGenerator.new()
 var textos: Dictionary
 var paciente: Dictionary
@@ -30,7 +36,14 @@ func _ready() -> void:
 	%Tratar.pressed.connect(escolher.bind("tratar"))
 	%Admitir.pressed.connect(escolher.bind("admitir"))
 	%Tonico.pressed.connect(escolher.bind("tonico"))
-	recomecar.pressed.connect(comecar)
+	if na_vila:
+		anchor_left = 0.42
+		%Margem.add_theme_constant_override("margin_left", 32)
+		%Margem.add_theme_constant_override("margin_right", 32)
+		recomecar.text = textos.voltar
+		recomecar.pressed.connect(terminou.emit, CONNECT_ONE_SHOT)
+	else:
+		recomecar.pressed.connect(comecar)
 	comecar()
 
 
@@ -60,10 +73,9 @@ func escolher(acao: String) -> void:
 
 
 func registrar(acao: String, efeito: Dictionary) -> void:
-	var caminho := Diario.caminho_padrao()
 	var erro := ERR_FILE_NOT_FOUND
-	if caminho != "":
-		erro = Diario.gravar(Diario.criar_evento(DIA, textos.paciente, acao, efeito), caminho)
+	if caminho_do_diario != "":
+		erro = Diario.gravar(Diario.criar_evento(DIA, textos.paciente, acao, efeito), caminho_do_diario)
 	if erro != OK:
 		aviso.text = "Esta decisão não foi gravada em consultas.jsonl (%s)." % error_string(erro)
 		aviso.show()

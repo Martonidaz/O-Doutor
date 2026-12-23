@@ -6,7 +6,7 @@ Os números foram inventados para o jogo e não servem como informação médica
 ## Como rodar
 
 1. No Godot 4.8, abra o projeto que está em `jogo/`.
-2. Aperte **F5**. Dá para jogar com o mouse ou com as setas e Enter.
+2. Abra `telas/consulta.tscn` e aperte **F6** (o F5 agora abre a [vila em 3D](passo-2-vila.md)). Dá para jogar com o mouse ou com as setas e Enter.
 3. Cada escolha acrescenta uma linha em `dados/bronze/consultas.jsonl`, na raiz do repositório.
 
 Para rodar os testes sem abrir janela, use o terminal na pasta onde está o `project.godot`
@@ -193,7 +193,7 @@ JSONL é isso: um JSON por linha. Acrescentar uma linha não exige reler o arqui
 | `_ready` | O Godot a chama uma vez, quando a tela abre. Lê o JSON de textos, preenche os títulos e botões e liga cada botão à sua função. `escolher.bind("tratar")` quer dizer "quando clicar, chame `escolher` com a palavra tratar". No fim, chama `comecar`. |
 | `comecar` | Sorteia um paciente, escolhe a fala que combina com a pista, junta os três textos com uma linha em branco, mostra os botões e esconde o resultado. `grab_focus` põe a seleção no primeiro botão, para o teclado funcionar. |
 | `escolher` | Pede o efeito às regras e monta a chave do texto (`"tratar"` + `"_doente"`). `%+d` escreve o número com sinal. Troca os botões pelo resultado e manda gravar. |
-| `registrar` | Descobre o caminho e grava. Se algo falhar, mostra um aviso na tela, para nenhum dado sumir em silêncio. |
+| `registrar` | Grava no arquivo de `caminho_do_diario`. Se algo falhar, mostra um aviso na tela, para nenhum dado sumir em silêncio. |
 | `texto_do_caderno` | Refaz a tabela das 100 pessoas com as constantes das regras. `roundi` arredonda para inteiro, e `%%` escreve um `%` de verdade. |
 
 ## `testes/testar.gd`

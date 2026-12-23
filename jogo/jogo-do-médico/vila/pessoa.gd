@@ -1,0 +1,88 @@
+@tool
+extends Node3D
+# Um boneco feito de formas simples. Serve para o médico, o Tonho e a filha.
+# @tool faz as cores aparecerem também dentro do editor.
+
+const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
+const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
+const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
+
+@export var cor_roupa := Color("3b3f4a"):
+	set(valor):
+		cor_roupa = valor
+		vestir()
+@export var cor_calca := Color("2b2622"):
+	set(valor):
+		cor_calca = valor
+		vestir()
+@export var cor_pele := Color("a9744f"):
+	set(valor):
+		cor_pele = valor
+		vestir()
+@export var cor_chapeu := Color("2a2320"):
+	set(valor):
+		cor_chapeu = valor
+		vestir()
+@export var usa_chapeu := true:
+	set(valor):
+		usa_chapeu = valor
+		vestir()
+@export var usa_saia := false:
+	set(valor):
+		usa_saia = valor
+		vestir()
+@export var tem_maleta := false:
+	set(valor):
+		tem_maleta = valor
+		vestir()
+@export var tem_febre := false
+
+var fase := 0.0
+var tempo := 0.0
+
+
+func _ready() -> void:
+	vestir()
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	tempo += delta
+	# Respirar: o tronco sobe e desce 1 cm, devagar.
+	%Tronco.position.y = QUADRIL + 0.01 * sin(tempo * 2.0)
+	if tem_febre:
+		# Curvado e tremendo: uma onda rápida e pequena.
+		%Tronco.rotation.x = 0.28
+		%Tronco.rotation.z = 0.012 * sin(tempo * 38.0)
+
+
+# Balança pernas e braços conforme a velocidade, em metros por segundo.
+func animar(velocidade: float, delta: float) -> void:
+	fase += velocidade * PASSOS_POR_METRO * delta
+	var balanco := sin(fase) * ABERTURA * clampf(velocidade / 3.0, 0.0, 1.3)
+	%PernaE.rotation.x = balanco
+	%PernaD.rotation.x = -balanco
+	%BracoE.rotation.x = -balanco * 0.7
+	%BracoD.rotation.x = balanco * 0.7 * (0.3 if tem_maleta else 1.0)
+
+
+func vestir() -> void:
+	if not is_node_ready():
+		return
+	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %Saia])
+	pintar(cor_calca, [%CalcaE, %CalcaD])
+	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD])
+	pintar(cor_chapeu, [%Aba, %Copa])
+	%Chapeu.visible = usa_chapeu
+	%Cabelo.visible = not usa_chapeu
+	%Saia.visible = usa_saia
+	%Maleta.visible = tem_maleta
+
+
+func pintar(cor: Color, pecas: Array) -> void:
+	var tinta := StandardMaterial3D.new()
+	tinta.albedo_color = cor
+	tinta.roughness = 0.9
+	for peca: MeshInstance3D in pecas:
+		peca.material_override = tinta

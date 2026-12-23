@@ -4,6 +4,7 @@ extends SceneTree
 # Sai com código 0 se tudo passou e 1 se algo falhou.
 
 const Consulta = preload("res://regras/consulta.gd")
+const Movimento = preload("res://regras/movimento.gd")
 const Diario = preload("res://registro/diario.gd")
 const PASTA_TESTE := "user://teste_diario"
 
@@ -14,6 +15,7 @@ func _init() -> void:
 	testar_bayes()
 	testar_sorteio()
 	testar_escolhas()
+	testar_movimento()
 	testar_evento()
 	testar_gravacao()
 	print("Falhas: %d" % falhas)
@@ -71,6 +73,23 @@ func testar_escolhas() -> void:
 		{"acertou": false, "dinheiro": 12, "honra": -20})
 	conferir("tônico para quem ia sarar sozinho", Consulta.resolver("tonico", false),
 		{"acertou": false, "dinheiro": 12, "honra": -10})
+
+
+func testar_movimento() -> void:
+	var frente := Vector2(0, -1)
+	conferir("com a câmera reta, frente é -Z",
+		Movimento.direcao_no_chao(frente, 0).is_equal_approx(Vector3(0, 0, -1)), true)
+	conferir("com a câmera girada 90 graus à esquerda, frente é -X",
+		Movimento.direcao_no_chao(frente, PI / 2).is_equal_approx(Vector3(-1, 0, 0)), true)
+	conferir("girar a câmera não muda a velocidade",
+		is_equal_approx(Movimento.direcao_no_chao(Vector2(0.6, -0.8), 0.7).length(), 1.0), true)
+	conferir("olhar para +X é girar 90 graus",
+		is_equal_approx(Movimento.giro_para(Vector3(1, 0, 0)), PI / 2), true)
+	# Dois quadros de 1/60 precisam andar o mesmo que um de 1/30.
+	var falta_a_60 := pow(1.0 - Movimento.suavizar(12.0, 1.0 / 60), 2)
+	var falta_a_30 := 1.0 - Movimento.suavizar(12.0, 1.0 / 30)
+	conferir("a suavização não depende dos quadros por segundo",
+		is_equal_approx(falta_a_60, falta_a_30), true)
 
 
 func testar_evento() -> void:
