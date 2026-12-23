@@ -1,5 +1,5 @@
 extends SceneTree
-# Joga sozinho: anda até o Tonho, abre a consulta, escolhe e volta para a rua.
+# Joga sozinho: anda até o Tonho, abre a consulta, escolhe e vive o resto da semana.
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar.gd
 # Grava num arquivo de teste, nunca em dados/bronze.
 
@@ -9,6 +9,7 @@ const LIMITE := 1200  # quadros: 20 segundos de jogo
 var falhas := 0
 var vila: Node3D
 var jogador: CharacterBody3D
+var partida: Node
 
 
 func _init() -> void:
@@ -47,6 +48,7 @@ func jogar() -> void:
 	await scene_changed
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
+	partida = root.get_node("Partida")
 	for i in 30:
 		await physics_frame
 	conferir("o médico fica em pé no chão", absf(jogador.position.y) < 0.05)
@@ -95,7 +97,9 @@ func jogar() -> void:
 
 	await tocar("ui_down")
 	await tocar("ui_accept")
-	conferir("a escolha pelo teclado mostra o resultado", tela.resultado.visible)
+	conferir("a escolha pelo teclado mostra o que acontece na hora",
+		tela.recomecar.visible and tela.historia.text.contains("sem remédio"))
+	conferir("a tela não entrega a honra", not tela.resultado.visible)
 	var linha: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIARIO_DE_TESTE))
 	conferir("grava a decisão de admitir",
 		linha is Dictionary and linha.acao == "admitir" and linha.paciente == "Tonho")
@@ -105,8 +109,52 @@ func jogar() -> void:
 	conferir("volta para a rua", voltou and jogador.get_viewport().get_camera_3d().name == "Camera")
 	conferir("não dá para atender o Tonho duas vezes", not vila.pode_falar())
 
-	await tocar("novo_dia")
-	await esperar(func() -> bool: return current_scene != null and current_scene != vila)
-	conferir("N começa o dia de novo", current_scene != null and not current_scene.atendido)
+	await testar_menu()
+	await dormir()
+	conferir("N leva ao dia 2, com outro paciente", partida.dia == 2 and vila.ficha.id == "Rita")
+	await testar_semana()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
+
+
+func dormir() -> void:
+	var antiga := vila.get_instance_id()  # o número continua valendo depois que a cena some
+	await tocar("novo_dia")
+	await esperar(func() -> bool: return current_scene != null and current_scene.get_instance_id() != antiga)
+	vila = current_scene
+	jogador = vila.get_node("Jogador")
+
+
+func testar_menu() -> void:
+	var menu: Control = vila.get_node("Interface/Menu")
+	conferir("honra e fama não aparecem na rua", not menu.visible)
+	await tocar("menu")
+	conferir("M abre o menu e para o jogo", menu.visible and paused)
+	conferir("o menu mostra a honra de admitir", menu.get_node("%Honra").text.begins_with("Honra: 3 "))
+	conferir("o menu mostra a prática de oratória", "2 de 10 pontos" in menu.get_node("%Habilidades").text)
+	await tocar("menu")
+	conferir("M de novo fecha e o jogo continua", not menu.visible and not paused)
+
+
+# Vende tônico até o fim da semana, sem caminhar, e confere a reação da vila.
+func testar_semana() -> void:
+	var contou := false
+	for i in 12:
+		contou = contou or vila.noticias.text != ""
+		if partida.semana_acabou():
+			break
+		if partida.tem_paciente():
+			partida.atender(vila.ficha.id, "tonico", true)
+		await dormir()
+	conferir("as notícias aparecem de manhã", contou)
+	conferir("a semana termina sem nada pendente", partida.semana_acabou() and partida.pendentes.is_empty())
+	conferir("quatro tônicos a doentes: honra 3 - 80", partida.honra == -77)
+	var zefa: Node3D = vila.get_node("Moradores/Zefa")
+	jogador.global_position = zefa.global_position + Vector3(-2, 0, 0)
+	for i in 90:
+		await process_frame
+	# basis.z aponta para a frente do boneco; produto escalar negativo = de costas.
+	var ate_medico := (jogador.global_position - zefa.global_position).normalized()
+	conferir("Zefa dá as costas a quem tem pouca honra", zefa.fala.visible and zefa.global_basis.z.normalized().dot(ate_medico) < -0.8)
+	await dormir()
+	conferir("N depois do fim começa outra semana", partida.dia == 1 and partida.honra == 0)

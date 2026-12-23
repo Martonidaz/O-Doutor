@@ -1,6 +1,20 @@
 {
-  "objetivo": "Um homem com febre espera no alpendre do consultório.",
-  "depois": "Seu Tonho foi embora. Aperte N para começar o dia de novo.",
-  "falar": "E   Falar com Seu Tonho",
-  "controles": "W A S D ou setas: andar     Shift: correr     Mouse ou Q e R: girar a câmera     Esc: soltar o mouse"
+  "objetivo": "Dia {dia}. {nome} espera no alpendre do consultório.",
+  "depois": "{nome} foi embora. Aperte N para dormir até o dia seguinte.",
+  "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
+  "fim": "A semana acabou. Aperte M para ver o que ficou dela, ou N para começar outra.",
+  "falar": "E   Falar com {nome}",
+  "controles": "W A S D ou setas: andar     Shift: correr     Mouse ou Q e R: girar a câmera     M: menu     Esc: soltar o mouse",
+  "moradores": {
+    "Juca": {
+      "alta": "Bom dia, doutor! Minha casa é sua.",
+      "media": "Dia, doutor.",
+      "baixa": "(Seu Juca vira o rosto.)"
+    },
+    "Zefa": {
+      "alta": "No meu quintal tem planta que o senhor precisa conhecer.",
+      "media": "Estou de olho no senhor.",
+      "baixa": "Eu vejo o que o senhor faz quando ninguém olha."
+    }
+  }
 }

@@ -12,8 +12,9 @@ Abra o projeto no Godot 4.8 e aperte **F5**.
 | W A S D ou setas | Andar |
 | Shift | Correr |
 | Mouse, ou Q e R | Girar a câmera |
-| E | Falar com Seu Tonho |
-| N | Começar o dia de novo, depois da consulta |
+| E | Falar com o paciente do dia |
+| N | Dormir até o dia seguinte, depois da consulta ([passo 3](passo-3-consequencias.md)) |
+| M | Abrir ou fechar o menu |
 | Esc | Soltar o mouse (clique no jogo para prender de novo) |
 | F3 | Esconder ou mostrar o medidor |
 
@@ -227,7 +228,7 @@ O `BracoDaCamera` é um `SpringArm3D`: um braço de 4,2 metros que encolhe quand
 |---|---|
 | `const ALCANCE := 2.6` | A distância máxima para conversar, em metros. |
 | `dica.visible = pode_falar()` | A cada quadro, mostra ou esconde "E Falar com Seu Tonho". |
-| `if conversando or atendido: return false` | Uma consulta por dia. |
+| `if conversando or not Partida.tem_paciente(): return false` | Uma consulta por dia. |
 | `jogador.global_position.distance_to(tonho.global_position) <= ALCANCE` | O Pitágoras da distância, pronto. |
 
 ### `abrir_consulta`

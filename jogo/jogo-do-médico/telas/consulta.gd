@@ -4,7 +4,6 @@ extends Control
 const Consulta = preload("res://regras/consulta.gd")
 const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
-const DIA := 1
 
 # Avisa quem abriu a tela que a consulta acabou.
 signal terminou
@@ -14,6 +13,7 @@ var na_vila := false
 var caminho_do_diario := Diario.caminho_padrao()
 var dado := RandomNumberGenerator.new()
 var textos: Dictionary
+var ficha: Dictionary  # quem é o paciente: nome, parente e chegada
 var paciente: Dictionary
 
 @onready var titulo: Label = %Titulo
@@ -29,7 +29,8 @@ var paciente: Dictionary
 func _ready() -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	titulo.text = textos.titulo
-	lugar.text = textos.lugar
+	lugar.text = textos.lugar.format({"dia": Partida.dia})
+	ficha = textos.pacientes[(Partida.dia - 1) % textos.pacientes.size()]
 	%Tratar.text = textos.opcoes.tratar
 	%Admitir.text = textos.opcoes.admitir
 	%Tonico.text = textos.opcoes.tonico
@@ -50,7 +51,7 @@ func _ready() -> void:
 func comecar() -> void:
 	paciente = Consulta.sortear_paciente(dado)
 	var resposta: String = textos.com_calafrio if paciente.calafrio else textos.sem_calafrio
-	historia.text = "\n\n".join([textos.chegada, resposta, textos.pergunta])
+	historia.text = "\n\n".join([ficha.chegada, resposta, textos.pergunta.format(ficha)])
 	caderno.text = texto_do_caderno(paciente.calafrio)
 	opcoes.show()
 	resultado.hide()
@@ -61,12 +62,14 @@ func comecar() -> void:
 
 func escolher(acao: String) -> void:
 	var efeito: Dictionary = Consulta.resolver(acao, paciente.doente)
-	var desfecho: String = acao + ("_doente" if paciente.doente else "_outra")
-	historia.text = textos.desfechos[desfecho]
-	# %+d escreve o número sempre com sinal: +6 ou -4.
-	resultado.text = "Dinheiro %+d     Honra %+d" % [efeito.dinheiro, efeito.honra]
+	Partida.atender(ficha.id, acao, paciente.doente)
+	historia.text = textos.agora[acao].format(ficha)
+	# Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
+	var moedas: int = Partida.EFEITOS[acao].agora.dinheiro
+	# %+d escreve o número sempre com sinal: +12 ou -4.
+	resultado.text = "%+d moedas" % moedas
+	resultado.visible = moedas != 0
 	opcoes.hide()
-	resultado.show()
 	recomecar.show()
 	recomecar.grab_focus()
 	registrar(acao, efeito)
@@ -75,7 +78,7 @@ func escolher(acao: String) -> void:
 func registrar(acao: String, efeito: Dictionary) -> void:
 	var erro := ERR_FILE_NOT_FOUND
 	if caminho_do_diario != "":
-		erro = Diario.gravar(Diario.criar_evento(DIA, textos.paciente, acao, efeito), caminho_do_diario)
+		erro = Diario.gravar(Diario.criar_evento(Partida.dia, ficha.id, acao, efeito), caminho_do_diario)
 	if erro != OK:
 		aviso.text = "Esta decisão não foi gravada em consultas.jsonl (%s)." % error_string(erro)
 		aviso.show()
