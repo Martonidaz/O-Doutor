@@ -83,8 +83,8 @@ A saída é a **programação dinâmica**: para cada sílaba e cada lugar, guard
 Se dois caminhos chegam ao mesmo lugar, o pior nunca mais precisa ser olhado.
 
 **Como conferi se dá para entender:** outro programa ouviu os 32 versos e escreveu o que entendeu. Só com a voz,
-o texto ficou de 87% a 100% igual à letra. Com os instrumentos junto ele erra mais, principalmente em "Mesmo Fogo",
-que é mais agudo. A letra continua na tela.
+o texto ficou em média 95% igual à letra. Com os instrumentos junto, 83%: ele erra mais, como nós numa festa.
+A letra continua na tela.
 
 ## `regras/trilha.gd`
 

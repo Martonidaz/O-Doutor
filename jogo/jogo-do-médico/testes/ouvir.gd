@@ -22,6 +22,17 @@ func quadros(quantos: int) -> void:
 		await process_frame
 
 
+# O som anda no relógio de verdade, e os quadros do teste correm mais que ele. Por isso, o que
+# depende do fim de uma gravação espera pela resposta, por até 10 segundos.
+func esperar(condicao: Callable) -> bool:
+	var limite := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < limite:
+		if condicao.call():
+			return true
+		await process_frame
+	return false
+
+
 # Os arquivos que estão soando na trilha, com o volume acima do quase silêncio.
 func soando() -> Array:
 	return som.musicos.filter(func(m: AudioStreamPlayer) -> bool: return m.playing and m.volume_db > -30.0).map(
@@ -52,11 +63,7 @@ func jogar() -> void:
 
 	# Pula para o fim da música: vem um silêncio, e depois outra.
 	som.musicos[0].seek(som.musicos[0].stream.get_length() - 0.2)
-	var parou := false
-	for i in 200:
-		await process_frame
-		parou = parou or soando().is_empty()
-	conferir("no fim da música há um silêncio", parou and not som.descanso.is_stopped())
+	conferir("no fim da música há um silêncio", await esperar(func() -> bool: return soando().is_empty() and not som.descanso.is_stopped()))
 	som.descanso.start(0.1)
 	await quadros(100)
 	conferir("depois vem outra música: %s" % [soando()], soando().size() == 1 and soando() != primeira)
@@ -85,8 +92,7 @@ func jogar() -> void:
 	conferir("com a voz aparece o primeiro verso", vila.legenda.text == "♪ " + forro.musica.letra[0])
 	var tocada: String = forro.musica.arquivo
 	forro.som.seek(forro.som.stream.get_length() - 0.2)
-	await quadros(300)
-	conferir("depois vem outro forró", forro.som.playing and forro.musica.arquivo != tocada)
+	conferir("depois vem outro forró", await esperar(func() -> bool: return forro.musica.arquivo != tocada and forro.som.playing))
 
 	partida.inimigos.append("Firmino")
 	vila = await abrir("res://vila/vila.tscn")
