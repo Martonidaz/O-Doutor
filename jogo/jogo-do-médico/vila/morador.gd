@@ -5,8 +5,12 @@ extends "res://vila/pessoa.gd"
 const Movimento = preload("res://regras/movimento.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const PERTO := 5.0  # metros
+const DESCANSO := 25.0  # segundos até cumprimentar de novo
 
+var nome := ""
 var frase := ""
+var calado := 0.0  # segundos até poder falar de novo
+var legenda := 0.0  # segundos que o texto ainda fica na tela
 var evita := false
 var atento := false  # numa conversa: quem manda no corpo são os gestos
 var medico: Node3D
@@ -29,7 +33,8 @@ func _ready() -> void:
 
 
 # A vila chama uma vez por dia, com a faixa da fama ou da honra.
-func preparar(frases: Dictionary, faixa: String, quem: Node3D) -> void:
+func preparar(chamado: String, frases: Dictionary, faixa: String, quem: Node3D) -> void:
+	nome = chamado
 	frase = frases[faixa]
 	evita = faixa == "baixa"
 	medico = quem
@@ -37,14 +42,23 @@ func preparar(frases: Dictionary, faixa: String, quem: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	fala.visible = fala.visible and not atento
+	calado -= delta
+	legenda -= delta
+	fala.visible = legenda > 0 and not atento
 	if medico == null or atento:
 		return
 	var ate_ele := medico.global_position - global_position
 	var perto := ate_ele.length() < PERTO
-	fala.visible = perto
-	fala.text = Tempo.saudar(frase, medico.get_parent().ceu.hora)
+	if perto and calado <= 0 and is_visible_in_tree() and not Som.alguem_fala():
+		cumprimentar()
 	if perto:
 		# Quem confia olha para o médico. Quem não confia dá as costas.
 		var direcao := -ate_ele if evita else ate_ele
 		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(direcao), Movimento.suavizar(5.0, delta))
+
+
+# O texto aparece só enquanto a pessoa fala.
+func cumprimentar() -> void:
+	calado = DESCANSO
+	fala.text = Tempo.saudar(frase, medico.get_parent().ceu.hora)
+	legenda = maxf(3.0, Som.falar_na_rua(self, nome, fala.text))

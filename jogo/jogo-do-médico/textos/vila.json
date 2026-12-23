@@ -102,6 +102,10 @@
     "cachorro": "O cachorro cheira a sua mão e decide ir junto.",
     "gato": "O gato deixa. Por pouco tempo."
   },
+  "gritos": {
+    "soldado": "Alto lá, doutor!",
+    "devoto": "Ninguém encosta no doutor!"
+  },
   "de_dentro": {
     "alta": "Lá de dentro: \"Oxe, é o doutor! Entre, meu fi, que tem cuscuz no fogo!\"",
     "media": "Lá de dentro: \"Quem é? Ah, o doutor. Tá tudo bem por aqui, viu?\"",

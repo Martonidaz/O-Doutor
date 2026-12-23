@@ -1,6 +1,7 @@
 {
- "pronuncia": {"Vixe": "Viche", "vixe": "viche", "lhe": "lhi", "Lhe": "Lhi", "Ô": "Oh", "É. Foi": "É foi"},
+ "pronuncia": {"Vixe": "Viche", "vixe": "viche", "lhe": "lhi", "Lhe": "Lhi", "Ô": "Oh", "É. Foi": "É foi", "hein": "em"},
  "mesma_voz": {
+  "de dentro": "passante mulher 2",
   "Um tropeiro": "Damião",
   "O menino": "Ismael, menino",
   "Doutora Inácia": "Inácia",
@@ -93,6 +94,13 @@
   "parente de Socorro": {"mistura": {"bf_isabella": 1.0}, "tom": 0.9, "ritmo": 0.86},
   "parente de Seu Ambrósio": {"mistura": {"af_jessica": 1.0}, "tom": 0.9, "ritmo": 0.98},
   "Ismael, menino": {"mistura": {"bf_lily": 1.0}, "tom": 1.22, "ritmo": 1.02},
-  "Das Dores, menina": {"mistura": {"af_bella": 1.0}, "tom": 1.1, "ritmo": 1.02}
+  "Das Dores, menina": {"mistura": {"af_bella": 1.0}, "tom": 1.1, "ritmo": 1.02},
+  "Nicolau": {"mistura": {"bm_george": 1.0}, "tom": 0.88, "ritmo": 1.05},
+  "passante homem 1": {"mistura": {"am_puck": 0.4, "pm_santa": 0.6}, "tom": 0.88, "ritmo": 0.92},
+  "passante mulher 1": {"mistura": {"af_sarah": 0.4, "pf_dora": 0.6}, "tom": 1.0, "ritmo": 0.93},
+  "passante homem 2": {"mistura": {"em_santa": 0.4, "pm_alex": 0.6}, "tom": 1.0, "ritmo": 0.94},
+  "passante mulher 2": {"mistura": {"af_alloy": 0.3, "pf_dora": 0.7}, "tom": 0.9, "ritmo": 0.9},
+  "passante homem 3": {"mistura": {"am_adam": 0.3, "pm_alex": 0.7}, "tom": 1.1, "ritmo": 0.92},
+  "passante mulher 3": {"mistura": {"ff_siwis": 0.4, "pf_dora": 0.6}, "tom": 1.1, "ritmo": 0.94}
  }
 }

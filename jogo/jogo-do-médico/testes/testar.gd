@@ -218,6 +218,30 @@ func testar_falas() -> void:
 	var falas: Array = abertura.estrada + abertura.fogueira + abertura.cova + abertura.vila
 	conferir("toda fala da abertura tem gravação", falas.filter(func(texto: String) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala("Narrador", texto))), [])
+	var consulta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/consulta.json"))
+	var mudos: Array = []
+	for ficha: Dictionary in consulta.pacientes:
+		var ditas: Array = [["Narrador", ficha.chegada + "\n\n" + consulta.pergunta.format(ficha)]]
+		for sinal: Dictionary in consulta.sinais.values():
+			for texto: String in [sinal.sim, sinal.nao]:
+				ditas.append([ficha.nome if texto.begins_with("\"") else "Narrador", texto])
+		mudos += ditas.filter(func(dita: Array) -> bool:
+			return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1])))
+	conferir("todo paciente tem voz na consulta", mudos, [])
+	var vila: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
+	var na_rua: Array = [["soldado", vila.gritos.soldado], ["devoto", vila.gritos.devoto]]
+	for quem: String in vila.moradores:
+		for frase: String in vila.moradores[quem].values():
+			if not frase.begins_with("("):
+				na_rua += [[vila.nomes[quem], frase], [vila.nomes[quem], Tempo.saudar(frase, 22.0)]]
+	for frases: Array in vila.passantes.values():
+		for frase: String in frases:
+			for i in [1, 2, 3]:
+				na_rua += [["passante homem %d" % i, frase], ["passante mulher %d" % i, Tempo.saudar(frase, 22.0)]]
+	for frase: String in vila.de_dentro.values():
+		na_rua.append(["de dentro", frase])
+	conferir("todo mundo na rua tem voz, de dia e de noite", na_rua.filter(func(dita: Array) -> bool:
+		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
 		Som.arquivo_da_fala("Seu Juca", "Bom dia") != Som.arquivo_da_fala("Dona Zefa", "Bom dia"), true)
 
