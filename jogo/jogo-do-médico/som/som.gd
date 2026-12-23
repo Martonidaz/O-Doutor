@@ -8,11 +8,17 @@ const CANAIS: Array[String] = ["Musica", "Efeitos", "Voz"]
 const FALAS := "res://som/falas/%s.ogg"
 const SILABAS := 5
 const PASTA_DAS_MINHAS := "user://musicas"
+const Trilha = preload("res://regras/trilha.gd")
 
 var volumes := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}
 var tela_cheia := false
 var guardados := {}  # cada som lido do disco uma vez só
-var musica_atual := ""
+var musicas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/musicas.json"))
+var musica_atual := ""  # o lugar, e não o arquivo
+var ultima_musica := ""
+var ultimo_forro := ""
+var troca: Tween
+var descanso := Timer.new()  # o silêncio entre duas músicas
 var fala_atual := 0  # muda a cada fala, para a anterior saber que acabou
 var fila: Array[AudioStream] = []  # as falas que esperam a vez
 var boca := AudioStreamPlayer.new()
@@ -30,9 +36,15 @@ func _ready() -> void:
 	boca.bus = "Voz"
 	boca.finished.connect(falar_o_proximo)
 	add_child(boca)
+	canal_que_cede("Trilha")
+	canal_que_cede("Forro")
 	for musico in musicos:
-		musico.bus = "Musica"
+		musico.bus = "Trilha"
+		musico.finished.connect(acabou_a_musica.bind(musico))
 		add_child(musico)
+	descanso.one_shot = true
+	descanso.timeout.connect(trocar)
+	add_child(descanso)
 	ler_opcoes()
 
 
@@ -65,22 +77,54 @@ func tocar(nome: String, lugar: Node3D = null, tom := 1.0, volume := 0.0) -> voi
 	tocador.play()
 
 
-# Troca de música sem corte: uma desce enquanto a outra sobe.
-func musica(nome: String) -> void:
-	if nome == musica_atual:
+# Diz onde o jogo está: "menu", "noite", "consulta"... As músicas de cada lugar estão em
+# textos/musicas.json. Quem tem uma só a repete. Quem tem várias alterna, com um silêncio no meio.
+func musica(lugar: String) -> void:
+	if lugar == musica_atual:
 		return
-	musica_atual = nome
+	musica_atual = lugar
+	descanso.stop()
+	trocar()
+
+
+# Troca sem corte: uma música desce enquanto a outra sobe.
+func trocar() -> void:
+	if troca:
+		troca.kill()  # senão a troca anterior, ao acabar, calaria a música nova
 	musicos.reverse()
 	var entra := musicos[0]
 	var sai := musicos[1]
-	var troca := create_tween().set_parallel()
+	entra.stop()
+	troca = create_tween().set_parallel()
 	troca.tween_property(sai, "volume_db", -50.0, 1.2)
-	if nome != "":
-		entra.stream = carregar("musica_" + nome, true)
+	var lista: Array = musicas.lugares.get(musica_atual, [])
+	if not lista.is_empty():
+		ultima_musica = Trilha.sortear(lista, ultima_musica)
+		entra.stream = carregar("musica_" + ultima_musica, lista.size() == 1)
 		entra.volume_db = -30.0
 		entra.play()
 		troca.tween_property(entra, "volume_db", 0.0, 1.2)
 	troca.chain().tween_callback(sai.stop)
+
+
+func acabou_a_musica(musico: AudioStreamPlayer) -> void:
+	if musico == musicos[0]:
+		descanso.start(randf_range(6.0, 14.0))  # só o vento e os bichos, para o ouvido descansar
+
+
+# Quando alguém fala, a música abaixa sozinha. O compressor escuta o canal Voz e, se ele
+# passa do limite, diminui este canal. Os dois continuam obedecendo ao volume da Música.
+func canal_que_cede(nome: String) -> void:
+	AudioServer.add_bus()
+	var numero := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(numero, nome)
+	AudioServer.set_bus_send(numero, "Musica")
+	var compressor := AudioEffectCompressor.new()
+	compressor.sidechain = "Voz"
+	compressor.threshold = -18.0
+	compressor.ratio = 2.0
+	compressor.release_ms = 600.0
+	AudioServer.add_bus_effect(numero, compressor)
 
 
 func fundo(nome: String, volume := 0.0) -> void:
@@ -97,22 +141,22 @@ func fundo(nome: String, volume := 0.0) -> void:
 # Os forrós do jogo foram compostos para ele. As letras ficam em textos/forro.json.
 # Quem quiser ouvir as próprias músicas põe arquivos .mp3 ou .ogg na pasta "musicas":
 # elas entram no sorteio, tocam só neste computador e nunca saem dele.
+# Devolve a ficha da música, com a gravação em "som". Quem toca é vila/forro.gd.
 func sortear_forro() -> Dictionary:
 	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/forro.json"))
 	var minhas := DirAccess.get_files_at(PASTA_DAS_MINHAS) if DirAccess.dir_exists_absolute(PASTA_DAS_MINHAS) else PackedStringArray()
 	for nome in minhas:
 		if nome.get_extension().to_lower() in ["mp3", "ogg"]:
-			lista.append({"arquivo": PASTA_DAS_MINHAS.path_join(nome), "bpm": 100, "letra": [], "batidas_por_verso": 8})
-	var escolhida: Dictionary = lista.pick_random()
-	if escolhida.arquivo.begins_with("user://"):
-		var minha: AudioStream = AudioStreamMP3.load_from_file(escolhida.arquivo) if escolhida.arquivo.to_lower().ends_with("mp3") else AudioStreamOggVorbis.load_from_file(escolhida.arquivo)
-		if minha == null:
+			lista.append({"arquivo": PASTA_DAS_MINHAS.path_join(nome), "bpm": 100, "letra": []})
+	var arquivo: String = Trilha.sortear(lista.map(func(ficha: Dictionary) -> String: return ficha.arquivo), ultimo_forro)
+	ultimo_forro = arquivo
+	var escolhida: Dictionary = lista.filter(func(ficha: Dictionary) -> bool: return ficha.arquivo == arquivo)[0]
+	if arquivo.begins_with("user://"):
+		escolhida.som = AudioStreamMP3.load_from_file(arquivo) if arquivo.to_lower().ends_with("mp3") else AudioStreamOggVorbis.load_from_file(arquivo)
+		if escolhida.som == null:  # arquivo estragado
 			escolhida = lista[0]
-			minha = load(PASTA % escolhida.arquivo)
-		guardados["musica_forro"] = minha
-	else:
-		guardados["musica_forro"] = load(PASTA % escolhida.arquivo)
-	musica("forro")
+	if not escolhida.has("som"):
+		escolhida.som = carregar(escolhida.arquivo)
 	return escolhida
 
 

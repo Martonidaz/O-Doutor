@@ -27,10 +27,12 @@ func _ready() -> void:
 	camera.fov = 42.0
 	add_child(camera)
 	camera.make_current()
-	Som.musica("tema")
+	Som.musica("estrada")
 	await estrada()
+	Som.musica("luto")
 	await fogueira()
 	await cova()
+	Som.musica("olho_dagua")  # a mesma da vila, que continua quando o jogo começa
 	await chegada()
 	await escurecer(1.0)
 	terminar()

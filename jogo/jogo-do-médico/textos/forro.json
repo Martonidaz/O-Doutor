@@ -1,5 +1,5 @@
 [
-  {"arquivo": "forro_moeda", "titulo": "Xote da Lata", "bpm": 84, "batidas_por_verso": 8, "letra": [
+  {"arquivo": "forro_moeda", "titulo": "Xote da Lata", "bpm": 84, "batidas_por_verso": 8, "entrada": 16, "canta": {"mistura": {"pm_alex": 0.7, "pm_santa": 0.3}, "oitava": -1}, "letra": [
     "Juntei moeda na lata pra quando a chuva faltar",
     "A lata ficou pesada, e eu me esqueci de gastar",
     "Meu vizinho gastou tudo na festa de São João",
@@ -9,7 +9,7 @@
     "Metade fica na lata, metade vai pro salão",
     "Que dinheiro é feito água: parado, cria limão"
   ]},
-  {"arquivo": "forro_cerca", "titulo": "Baião da Cerca", "bpm": 108, "batidas_por_verso": 8, "letra": [
+  {"arquivo": "forro_cerca", "titulo": "Baião da Cerca", "bpm": 108, "batidas_por_verso": 8, "entrada": 16, "canta": {"mistura": {"pm_santa": 1.0}, "oitava": -1}, "letra": [
     "Ele cercou o riacho, depois cercou o caminho",
     "Cercou a sombra da árvore e o canto do passarinho",
     "Comprou a terra do primo, comprou a casa do irmão",
@@ -19,7 +19,7 @@
     "Moeda que vem com choro não esquenta na algibeira",
     "Rico assim morre de sede sentado na cachoeira"
   ]},
-  {"arquivo": "forro_barao", "titulo": "Arrasta-pé do Barão", "bpm": 150, "batidas_por_verso": 8, "letra": [
+  {"arquivo": "forro_barao", "titulo": "Arrasta-pé do Barão", "bpm": 150, "batidas_por_verso": 8, "entrada": 16, "canta": {"mistura": {"pm_alex": 1.0}, "oitava": -1}, "letra": [
     "O bode do coronel tem colchão e cobertor",
     "Come milho na colher e só atende por doutor",
     "Comeu o chapéu da praça, comeu a lei e o carimbo",
@@ -29,7 +29,7 @@
     "Quem quiser subir na vida não precisa de brasão",
     "Basta ter barba comprida e ser bode do patrão"
   ]},
-  {"arquivo": "forro_fogo", "titulo": "Mesmo Fogo", "bpm": 76, "batidas_por_verso": 8, "letra": [
+  {"arquivo": "forro_fogo", "titulo": "Mesmo Fogo", "bpm": 76, "batidas_por_verso": 8, "entrada": 16, "canta": {"mistura": {"pf_dora": 1.0}, "oitava": 0}, "letra": [
     "O fogo que assa o pão é o que queima o roçado",
     "A mão que dá o remédio já deu veneno trocado",
     "A faca não tem maldade, quem tem é a precisão",

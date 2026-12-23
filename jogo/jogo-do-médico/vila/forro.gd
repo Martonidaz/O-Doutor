@@ -4,6 +4,7 @@ extends Node3D
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Materiais = preload("res://vila/materiais.gd")
+const VOLUME := 8.0  # decibéis a mais que a trilha: na praça, a festa ganha do vento e dos grilos
 const CORES: Array[String] = ["c8503c", "e0a03a", "4f8a7a", "8a4a72", "3f6f9a", "d07a8a", "6f8a3f", "b8643a"]
 
 var vila: Node3D
@@ -12,7 +13,9 @@ var pares: Array[Node3D] = []
 var ligado := false
 var tempo := 0.0
 var musica: Dictionary
-var verso := -1
+var som: AudioStreamPlayer3D  # a música sai do lugar dos músicos
+var silencio := 0.0  # segundos até a próxima música
+var cantor: Node3D
 var boi: Node3D
 
 
@@ -35,7 +38,23 @@ func comecar(lugar: Vector3) -> void:
 	musico(Vector3(1.2, 0, -4.4), Color("e0a03a"), "triangulo")
 	bandeirinhas()
 	bumba_meu_boi()
+	som = AudioStreamPlayer3D.new()
+	som.bus = "Forro"
+	som.volume_db = VOLUME
+	som.max_db = VOLUME + 3.0
+	som.unit_size = 10.0  # a 10 metros, volume cheio; a 20, metade
+	som.max_distance = 60.0  # daí em diante não se ouve
+	som.position = Vector3(0, 1.4, -4.4)
+	salao.add_child(som)
+	proxima_musica()
+
+
+func proxima_musica() -> void:
 	musica = Som.sortear_forro()
+	som.stream = musica.som
+	som.play()
+	tempo = 0.0
+	silencio = 3.0
 
 
 func parar() -> void:
@@ -43,6 +62,8 @@ func parar() -> void:
 		return
 	ligado = false
 	pares.clear()
+	if vila.legenda.text.begins_with("♪"):
+		vila.legenda.text = ""
 	salao.queue_free()
 	salao = Node3D.new()
 	add_child(salao)
@@ -84,6 +105,8 @@ func musico(lugar: Vector3, cor: Color, instrumento: String) -> void:
 		tocador.get_node("%Braco" + lado).rotation_degrees = Vector3(-38, 0, 12 if lado == "E" else -12)
 		tocador.get_node("%Cotovelo" + lado).rotation_degrees.x = -72
 	tocador.set_meta("instrumento", instrumento)
+	if instrumento == "sanfona":
+		cantor = tocador
 	var malha: Mesh
 	var material: Material
 	match instrumento:
@@ -185,10 +208,30 @@ func _process(delta: float) -> void:
 	boi.position = Vector3(cos(volta), 0, sin(volta)) * raio + Vector3.UP * absf(sin(PI * batidas)) * 0.07
 	boi.rotation.y = -volta + 0.35 * sin(PI * batidas / 2)
 	boi.pescoco.rotation.x = 0.3 * sin(PI * batidas / 2)
-	# A letra aparece verso por verso, no ritmo da música.
-	if musica.letra.is_empty() or vila.conversando:
+	# Numa perseguição, os músicos param de tocar até ela acabar.
+	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)
+	if not som.playing:
+		silencio -= delta
+		if silencio <= 0:
+			proxima_musica()
+	legendar()
+
+
+# A letra aparece junto com a voz. Quem manda é a posição da gravação, e não um relógio à parte.
+func legendar() -> void:
+	if musica.letra.is_empty():
 		return
-	var agora := int(batidas / musica.batidas_por_verso) % int(musica.letra.size() + 1)
-	if agora != verso:
-		verso = agora
-		vila.legenda.text = "♪ " + musica.letra[verso] if verso < musica.letra.size() else ""
+	var batida: float = som.get_playback_position() * musica.bpm / 60.0
+	var numero := floori((batida - musica.entrada) / musica.batidas_por_verso)
+	var cantando: bool = som.playing and numero >= 0
+	# A boca abre e fecha a cada meia batida, que é o tempo de uma sílaba.
+	cantor.get_node("%Pescoco").rotation.x = -0.12 if cantando else 0.05
+	cantor.get_node("Tronco/Pescoco/Boca").scale.x = 1.0 + 2.5 * absf(sin(TAU * batida)) if cantando else 1.0
+	var na_tela: String = vila.legenda.text
+	if vila.conversando or not (na_tela == "" or na_tela.begins_with("♪")):
+		return  # um recado com hora marcada é mais importante que a letra
+	var frase := ""
+	if som.playing:
+		frase = "♪ " + (musica.titulo if numero < 0 else musica.letra[mini(numero, musica.letra.size() - 1)])
+	if na_tela != frase:
+		vila.legenda.text = frase

@@ -19,7 +19,7 @@ func _ready() -> void:
 	camera.fov = 45.0
 	add_child(camera)
 	camera.make_current()
-	Som.musica("tema")
+	Som.musica("menu")
 	Som.fundo("ambiente_dia", -10.0)
 	%Continuar.visible = Partida.tem_guardada()
 	%Continuar.pressed.connect(continuar)

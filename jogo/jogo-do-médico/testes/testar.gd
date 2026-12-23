@@ -12,6 +12,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
 const Som = preload("res://som/som.gd")
+const Trilha = preload("res://regras/trilha.gd")
 const Calendario = preload("res://regras/calendario.gd")
 const PASTA_TESTE := "user://teste_diario"
 
@@ -28,6 +29,7 @@ func _init() -> void:
 	testar_conversas()
 	testar_textos()
 	testar_falas()
+	testar_trilha()
 	testar_pratica()
 	testar_descoberta()
 	testar_evento()
@@ -465,3 +467,29 @@ func testar_partida_guardada() -> void:
 	conferir("sem arquivo, não abre", outra.carregar(), false)
 	partida.free()
 	outra.free()
+
+
+func testar_trilha() -> void:
+	var musicas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/musicas.json"))
+	var cenas: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json")).cenas
+	conferir("toda cena da história tem música escolhida, ou silêncio de propósito", cenas.filter(func(cena: Dictionary) -> bool:
+		return not musicas.cenas.has(cena.id) or (musicas.cenas[cena.id] == "") != cena.get("forro", false)), [])
+	conferir("e o lugar dela existe", musicas.cenas.values().filter(func(lugar: String) -> bool:
+		return lugar != "" and not musicas.lugares.has(lugar)), [])
+	var com_tema: Array = musicas.lugares.keys().filter(func(lugar: String) -> bool: return "tema" in musicas.lugares[lugar])
+	conferir("o tema só toca no menu", com_tema, ["menu"])
+	var sem_arquivo: Array = []
+	for lista: Array in musicas.lugares.values():
+		sem_arquivo += lista.filter(func(nome: String) -> bool: return not ResourceLoader.exists("res://som/arquivos/musica_%s.ogg" % nome))
+	conferir("todas as músicas existem", sem_arquivo, [])
+	var dia := {"consulta": false, "perseguido": false, "em_casa": false, "forro": false, "noite": false, "tempo": "estio", "cidade": 0}
+	for caso: Array in [[{}, "olho_dagua"], [{"cidade": 1}, "pedra_branca"], [{"cidade": 2}, "serra_dourada"], [{"tempo": "verde"}, "verde"],
+			[{"noite": true}, "noite"], [{"noite": true, "forro": true}, ""], [{"forro": true, "perseguido": true}, "perseguicao"],
+			[{"em_casa": true, "forro": true}, "casa"], [{"consulta": true}, "consulta"]]:
+		var agora := dia.merged(caso[0], true)
+		conferir("trilha com %s" % [caso[0]], Trilha.do_momento(agora), caso[1])
+		conferir("há música para esse momento", caso[1] == "" or musicas.lugares.has(caso[1]), true)
+	for i in 20:
+		if Trilha.sortear(["a", "b", "c"], "a") == "a":
+			conferir("a música não repete em seguida", false, true)
+	conferir("lista de uma só repete", Trilha.sortear(["a"], "a"), "a")

@@ -33,7 +33,7 @@ func comecar(lugar: Vector3) -> void:
 	ferido("Filó", Vector3(0.4, 0, -1.0), {"cor_roupa": Color("d0607a"), "cor_calca": Color("d0607a"), "usa_saia": true, "usa_chapeu": false}, Color.WHITE)
 	Partida.vida = maxi(Partida.vida, 60)
 	vila.legenda.text = vila.textos.tiroteio.comeca
-	Som.musica("perseguicao")
+	Som.musica("tiroteio")
 	ligado = true
 	await acabou
 	ligado = false
