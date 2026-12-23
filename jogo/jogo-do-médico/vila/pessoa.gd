@@ -5,6 +5,7 @@ extends Node3D
 
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
+const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
 const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 
 @export var cor_roupa := Color("3b3f4a"):
@@ -44,6 +45,8 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 # As cenas mudam estes dois aos poucos: 0.28 é curvado, 0 é ereto.
 var curvatura := 0.0
 var tremor := 0.0
+# De 0 (em pé) a 1 (um joelho quase no chão).
+var agachado := 0.0
 # Quando verdadeiro, uma cena manda nos braços, e andar não mexe neles.
 var posando := false
 var fase := 0.0
@@ -59,7 +62,15 @@ func _process(delta: float) -> void:
 		return
 	tempo += delta
 	# Respirar: o tronco sobe e desce 1 cm, devagar.
-	%Tronco.position.y = QUADRIL + 0.01 * sin(tempo * 2.0)
+	var quadril := QUADRIL - DESCIDA * agachado
+	%Tronco.position.y = quadril + 0.01 * sin(tempo * 2.0)
+	%PernaE.position.y = quadril
+	%PernaD.position.y = quadril
+	if agachado > 0:
+		# Uma perna para a frente e outra para trás. O cosseno mantém os pés no chão.
+		var giro := acos(quadril / QUADRIL)
+		%PernaE.rotation.x = -giro
+		%PernaD.rotation.x = giro
 	%Tronco.rotation.x = curvatura
 	# O tremor da febre: uma onda rápida e pequena.
 	%Tronco.rotation.z = 0.012 * tremor * sin(tempo * 38.0)

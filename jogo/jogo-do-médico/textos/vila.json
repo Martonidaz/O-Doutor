@@ -79,5 +79,20 @@
     "comprado": "já é seu",
     "hoje": "só amanhã",
     "fechar": "Ir embora"
+  },
+  "bater": "E   Bater na porta",
+  "fechar_porta": "E   Fechar a porta",
+  "afagar": {
+    "cachorro": "E   Fazer carinho no cachorro",
+    "gato": "E   Fazer carinho no gato"
+  },
+  "afagou": {
+    "cachorro": "O cachorro cheira a sua mão e decide ir junto.",
+    "gato": "O gato deixa. Por pouco tempo."
+  },
+  "de_dentro": {
+    "alta": "Lá de dentro: \"Entre, doutor! Tem café!\"",
+    "media": "Lá de dentro: \"Quem é? Ah, o doutor. Está tudo bem aqui.\"",
+    "baixa": "Lá de dentro: \"Aqui ninguém está doente. Passe bem.\""
   }
 }

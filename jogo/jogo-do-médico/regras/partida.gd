@@ -74,6 +74,7 @@ var pendentes: Array[Dictionary]
 var noticias: Array[Dictionary]  # o que chegou na última noite
 var atendidos_hoje: int
 var conversas: Dictionary  # quantas conversas já teve com cada morador
+var amigos: Array[String]  # os bichos que já ganharam carinho
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
 
 
@@ -97,6 +98,7 @@ func comecar() -> void:
 	noticias = []
 	atendidos_hoje = 0
 	conversas = {}
+	amigos = []
 	feito_hoje = []
 
 

@@ -126,6 +126,7 @@ func jogar() -> void:
 	await testar_cenas()
 	await testar_loja()
 	await testar_conversa()
+	await testar_portas_e_bichos()
 	await testar_casa()
 	await testar_dias()
 	print("Falhas: %d" % falhas)
@@ -159,6 +160,7 @@ func testar_ervas() -> void:
 	await process_frame
 	conferir("perto da erva a dica muda", "Colher" in vila.dica.text and vila.dica.visible)
 	await tocar("falar")
+	await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
 	conferir("E colhe, e a erva some", partida.mala.ervas == 1 and not erva.visible)
 
 
@@ -216,6 +218,8 @@ func testar_loja() -> void:
 func testar_conversa() -> void:
 	var honra: int = partida.honra
 	await usar(vila.get_node("Moradores/Juca"))
+	await esperar(func() -> bool: return vila.painel.visible)
+	conferir("a câmera chega perto dos dois", vila.gestos.camera.current)
 	conferir("E abre a conversa com Seu Juca", vila.painel.visible and vila.painel.get_node("%Titulo").text == "Seu Juca")
 	botoes()[0].pressed.emit()
 	conferir("dar as moedas custa 5 e rende honra", partida.dinheiro == 20 and partida.honra == honra + 4)
@@ -223,6 +227,24 @@ func testar_conversa() -> void:
 	botoes()[0].pressed.emit()
 	await process_frame
 	conferir("Seu Juca só conversa de novo amanhã", not "Conversar" in vila.dica.text or not vila.dica.visible)
+
+
+func testar_portas_e_bichos() -> void:
+	var casa: Node3D = vila.get_node("Casas/Casa6")
+	var livre := func() -> bool: return jogador.ativo and not vila.conversando
+	for aberta: bool in [true, false]:
+		await usar(casa.get_node("Frente"), Vector3.ZERO)
+		await esperar(livre)
+		conferir("E abre a porta" if aberta else "E fecha a porta", casa.get_node("%Porta").esta_aberta() == aberta)
+	var cachorro: Node3D = vila.get_node("Bichos/Baleia")
+	await usar(cachorro)
+	await esperar(livre)
+	conferir("o carinho faz um amigo", cachorro.amigo() and jogador.boneco.agachado == 0.0)
+	jogador.global_position = Vector3(0, 0, -6)
+	conferir("o cachorro amigo vem atrás", await esperar(func() -> bool: return cachorro.global_position.distance_to(jogador.global_position) < 2.0))
+	var calango: Node3D = vila.get_node("Bichos/Calango3")
+	jogador.global_position = calango.global_position + Vector3(1.5, 0, 0)
+	conferir("o calango foge", await esperar(func() -> bool: return calango.global_position.distance_to(jogador.global_position) > 3.0))
 
 
 func testar_casa() -> void:
@@ -235,6 +257,8 @@ func testar_casa() -> void:
 	await usar(vila.casa.get_node("Bancada"), Vector3.ZERO)
 	conferir("E abre a bancada", vila.painel.visible)
 	botoes()[0].pressed.emit()
+	await esperar(func() -> bool: return partida.mala.garrafas == 1 and vila.painel.visible)
+	conferir("a garrafa aparece na prateleira", vila.casa.get_node("Vidro0").visible and not vila.casa.get_node("Vidro1").visible)
 	conferir("preparar gasta 2 moedas e enche uma garrafa", partida.dinheiro == 18 and partida.mala.garrafas == 1)
 	botoes()[3].pressed.emit()
 	await usar(vila.casa.get_node("Saida"), Vector3.ZERO)
@@ -250,6 +274,7 @@ func testar_visita() -> void:
 		await process_frame
 	conferir("a porta convida a visitar", "Visitar" in vila.dica.text and vila.dica.visible)
 	await tocar("falar")
+	await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
 	conferir("visitar ensina e fecha a porta", visita.caso.visitado and not porta.visible)
 
 
