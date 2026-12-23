@@ -1,58 +1,178 @@
 extends PanelContainer
-# As opções de som e de tela. Serve no menu inicial e no menu da tecla M.
+# As opções, em quatro páginas. Serve no menu inicial e no menu da tecla M.
 
 signal fechou
 
-const NOMES := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
+const PAGINAS: Array[String] = ["Som", "Tela", "Textos", "Controles"]
+const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
+const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E", "Falar e usar"],
+	["F ou clique", "Bater ou arremessar"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu"]]
+const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado direito da tela", "Girar a câmera"], ["Botões", "O que está escrito neles"]]
+const LARGURA := 600.0
+const VOLUMES := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}  # os mesmos com que som.gd começa
+
+var conteudo := VBoxContainer.new()
+var abas := {}
+var pagina := "Som"
 
 
 func _ready() -> void:
-	theme = preload("res://menu/tema.tres")
-	custom_minimum_size = Vector2(460, 0)
+	theme = preload("res://menu/tema_cordel.tres")
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 14)
+	coluna.add_theme_constant_override("separation", 16)
+	coluna.custom_minimum_size.x = LARGURA
 	add_child(coluna)
-	for canal: String in Som.CANAIS:
-		var nome := Label.new()
-		nome.text = NOMES[canal]
-		coluna.add_child(nome)
-		var barra := HSlider.new()
-		barra.max_value = 1.0
-		barra.step = 0.05
-		barra.value = Som.volumes[canal]
-		barra.custom_minimum_size.y = 28
-		barra.value_changed.connect(func(valor: float) -> void:
-			Som.mudar_volume(canal, valor)
-			if canal == "Efeitos":
-				Som.tocar("vidro"))
-		coluna.add_child(barra)
-	chave(coluna, "Tela cheia", Som.tela_cheia, Som.mudar_tela_cheia)
-	if not OS.has_feature("mobile"):
-		var minhas := Button.new()
-		minhas.text = "Abrir a pasta das minhas músicas"
-		minhas.tooltip_text = "Os arquivos .mp3 e .ogg desta pasta entram no sorteio do forró."
-		minhas.pressed.connect(Som.abrir_minhas_musicas)
-		coluna.add_child(minhas)
-	var voltar := Button.new()
-	voltar.text = "Voltar"
-	voltar.pressed.connect(fechar)
-	coluna.add_child(voltar)
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 8)
+	coluna.add_child(linha)
+	for nome in PAGINAS:
+		var aba := botao(linha, nome, mostrar.bind(nome))
+		aba.toggle_mode = true
+		aba.size_flags_horizontal = SIZE_EXPAND_FILL
+		abas[nome] = aba
+	conteudo.add_theme_constant_override("separation", 6)
+	conteudo.custom_minimum_size.y = 372  # a página mais alta; assim o painel não muda de tamanho
+	coluna.add_child(conteudo)
+	var rodape := HBoxContainer.new()
+	rodape.add_theme_constant_override("separation", 8)
+	coluna.add_child(rodape)
+	botao(rodape, "Voltar", fechar).size_flags_horizontal = SIZE_EXPAND_FILL
+	botao(rodape, "Restaurar o original", restaurar)
+	mostrar(pagina)
 
 
-func chave(coluna: VBoxContainer, texto: String, valor: bool, acao: Callable) -> void:
-	var nova := CheckButton.new()
+# --- As páginas --------------------------------------------------------------
+
+func mostrar(nome: String) -> void:
+	pagina = nome
+	for aba: String in abas:
+		abas[aba].set_pressed_no_signal(aba == nome)
+	for antigo in conteudo.get_children():
+		conteudo.remove_child(antigo)
+		antigo.queue_free()
+	match nome:
+		"Som":
+			barra("Volume geral", Preferencias.valores.volume, 0.0, 1.0, func(v: float) -> void: Preferencias.mudar("volume", v))
+			for canal: String in CANAIS:
+				barra(CANAIS[canal], Som.volumes[canal], 0.0, 1.0, func(v: float) -> void:
+					Som.mudar_volume(canal, v)
+					if canal == "Efeitos":
+						Som.tocar("vidro"))
+			if not OS.has_feature("mobile"):
+				botao(conteudo, "Abrir a pasta das minhas músicas", Som.abrir_minhas_musicas).tooltip_text = \
+					"Os arquivos .mp3 e .ogg desta pasta entram no sorteio do forró."
+		"Tela":
+			if not OS.has_feature("mobile"):
+				chave("Tela cheia", Som.tela_cheia, Som.mudar_tela_cheia)
+			lista("Nitidez da imagem", "qualidade")
+			lista("Limite de quadros", "quadros")
+			chave("Sombras do sol", Preferencias.valores.sombras, func(sim: bool) -> void: Preferencias.mudar("sombras", sim))
+			chave("Mostrar quadros por segundo", Preferencias.valores.medidor, func(sim: bool) -> void: Preferencias.mudar("medidor", sim))
+		"Textos":
+			lista("Avisos na tela", "textos")
+			lista("Letra das falas", "letras")
+			lista("Tamanho do varal", "varal")
+			explicar("Na hora certa, cada aviso aparece, espera você ler e some. O menu do jogo guarda os últimos.")
+		"Controles":
+			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))
+			chave("Inverter a câmera para cima e para baixo", Preferencias.valores.inverter, func(sim: bool) -> void: Preferencias.mudar("inverter", sim))
+			for par: Array in DEDOS if Toque.get_node("Controles").ligado else TECLAS:
+				legenda(par[0], par[1])
+
+
+# --- As peças de cada página -------------------------------------------------
+
+func botao(pai: Node, texto: String, acao: Callable) -> Button:
+	var novo := Button.new()
+	novo.text = texto
+	novo.pressed.connect(acao)
+	pai.add_child(novo)
+	return novo
+
+
+# O nome à esquerda e o controle à direita.
+func linha_de(texto: String, controle: Control) -> void:
+	var linha := HBoxContainer.new()
+	linha.custom_minimum_size.y = 46
+	var nome := Label.new()
+	nome.text = texto
+	nome.size_flags_horizontal = SIZE_EXPAND_FILL
+	linha.add_child(nome)
+	controle.custom_minimum_size.x = 290
+	controle.size_flags_vertical = SIZE_SHRINK_CENTER
+	linha.add_child(controle)
+	conteudo.add_child(linha)
+
+
+func barra(texto: String, valor: float, minimo: float, maximo: float, acao: Callable) -> void:
+	var nova := HSlider.new()
+	nova.min_value = minimo
+	nova.max_value = maximo
+	nova.step = 0.05
+	nova.value = valor
+	nova.custom_minimum_size.y = 44
+	nova.value_changed.connect(acao)
+	linha_de(texto, nova)
+
+
+func chave(texto: String, valor: bool, acao: Callable) -> void:
+	var nova := CheckBox.new()
 	nova.text = texto
 	nova.button_pressed = valor
 	nova.toggled.connect(acao)
-	coluna.add_child(nova)
+	conteudo.add_child(nova)
 
+
+# Um toque passa para o próximo valor da lista.
+func lista(texto: String, nome: String) -> void:
+	var novo := Button.new()
+	novo.text = Preferencias.escrito(nome)
+	novo.pressed.connect(func() -> void:
+		Preferencias.proximo(nome)
+		novo.text = Preferencias.escrito(nome))
+	linha_de(texto, novo)
+
+
+func explicar(texto: String) -> void:
+	var nova := Label.new()
+	nova.text = texto
+	nova.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nova.custom_minimum_size.x = LARGURA
+	nova.add_theme_font_size_override("font_size", 18)
+	conteudo.add_child(nova)
+
+
+func legenda(tecla: String, faz: String) -> void:
+	var linha := HBoxContainer.new()
+	for texto: String in [tecla, faz]:
+		var nova := Label.new()
+		nova.text = texto
+		nova.size_flags_horizontal = SIZE_EXPAND_FILL
+		nova.custom_minimum_size.x = 260
+		nova.add_theme_font_size_override("font_size", 18)
+		if texto == tecla:
+			nova.add_theme_font_override("font", preload("res://varal/alfa_slab_one.woff2"))
+		linha.add_child(nova)
+	conteudo.add_child(linha)
+
+
+# --- Abrir e fechar ----------------------------------------------------------
 
 func abrir() -> void:
 	show()
-	find_next_valid_focus().grab_focus()
+	mostrar(pagina)
+	abas[pagina].grab_focus()
+
+
+func restaurar() -> void:
+	Preferencias.restaurar()
+	for canal: String in CANAIS:
+		Som.mudar_volume(canal, VOLUMES[canal])
+	mostrar(pagina)
 
 
 func fechar() -> void:
 	Som.guardar_opcoes()
+	Preferencias.guardar()
 	hide()
 	fechou.emit()

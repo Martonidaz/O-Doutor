@@ -1,5 +1,5 @@
 extends Label
-# Conta quantos quadros o computador desenha por segundo. F3 esconde e mostra.
+# Conta quantos quadros o computador desenha por segundo. Começa escondido: F3 ou as opções mostram.
 
 const AQUECIMENTO := 3  # segundos ignorados no começo, enquanto o jogo carrega
 
@@ -7,6 +7,11 @@ var quadros := 0
 var tempo := 0.0
 var segundos := 0
 var pior := INF
+
+
+func _ready() -> void:
+	visible = Preferencias.valores.medidor
+	Preferencias.mudou.connect(func(_nome: String) -> void: visible = Preferencias.valores.medidor)
 
 
 func _process(delta: float) -> void:
@@ -33,4 +38,4 @@ func mostrar(por_segundo: float) -> void:
 
 func _unhandled_key_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("medidor"):
-		visible = not visible
+		Preferencias.mudar("medidor", not visible)

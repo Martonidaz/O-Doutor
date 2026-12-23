@@ -62,8 +62,16 @@ func por_selos(texto: Label, nomes: Array[String]) -> void:
 			Varal.selo(texto, nomes[i], Vector2(0, altura * i + (altura - 29) / 2), 29))
 
 
+# O que passou depressa na tela fica guardado aqui, para ler com calma.
+func agora() -> String:
+	var vila := get_tree().current_scene
+	var objetivo := vila.get_node_or_null("%Objetivo") as Label
+	return (objetivo.text + "\n" + vila.get_node("%Noticias").text).strip_edges() if objetivo else ""
+
+
 func preencher() -> void:
 	%Situacao.text = "%s, dia %d da história     %d moedas" % [Calendario.escrever(Partida.data), Partida.dia, Partida.dinheiro]
+	%Agora.text = agora()
 	%Honra.text = "Honra: %d     (de -100 a 100)" % Partida.honra
 	%Fama.text = "Fama: %d     (de 0 a 100)" % Partida.fama
 	var linhas: Array[String] = []
