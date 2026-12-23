@@ -68,6 +68,7 @@ func percorrer(caminho: String) -> void:
 			var acabou := await esperar(func() -> bool: return not cena.tocando)
 			conferir("%s: %s" % [caminho, ultima], acabou and "cena_" + ultima in partida.marcas)
 	conferir("%s chega ao fim, em %d" % [caminho, partida.ano], ultima == "epilogo" and partida.ano == 1885)
+	conferir("e a folhinha acompanha", Time.get_date_dict_from_unix_time(partida.data * 86400).year == 1885)
 	conferir("%s lembra quem foi salvo" % caminho, ("salvou_menino" in partida.marcas) == (caminho == "menino") and ("salvou_rico" in partida.marcas) == (caminho != "menino"))
 
 

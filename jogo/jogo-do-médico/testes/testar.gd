@@ -12,6 +12,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
 const Som = preload("res://som/som.gd")
+const Calendario = preload("res://regras/calendario.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -34,6 +35,7 @@ func _init() -> void:
 	testar_rua()
 	testar_milagre()
 	testar_tempo()
+	testar_calendario()
 	testar_saudacao()
 	testar_vista()
 	testar_historia()
@@ -345,6 +347,32 @@ func testar_tempo() -> void:
 	conferir("24 horas é igual a zero hora", Tempo.ceu(24.0).alto, Tempo.ceu(0.0).alto)
 	conferir("na seca não chove, e em 1880 chove",
 		[Tempo.tempo_do_dia(8, 1878), Tempo.tempo_do_dia(5, 1880)], ["seca", "chuva"])
+
+
+func testar_calendario() -> void:
+	conferir("a história começa em 20/03/1878", Calendario.escrever(Calendario.INICIO), "20/03/1878")
+	conferir("ler e escrever dão a mesma data", Calendario.escrever(Calendario.ler("1880-06-23")), "23/06/1880")
+	conferir("12 dias depois já é abril", Calendario.escrever(Calendario.INICIO + 12), "01/04/1878")
+	conferir("1880 é bissexto", Calendario.escrever(Calendario.ler("1880-02-28") + 1), "29/02/1880")
+	conferir("7,5 horas são 07:30", Calendario.escrever_hora(7.5), "07:30")
+	conferir("meia-noite é 00:00", Calendario.escrever_hora(24.0), "00:00")
+	var partida := nova_partida()
+	partida.dormir()
+	conferir("dormir vira a folhinha", Calendario.escrever(partida.data), "21/03/1878")
+	partida.data = Calendario.ler("1878-12-31")
+	partida.dormir()
+	conferir("e o ano vira junto", partida.ano, 1879)
+	partida.free()
+	var cenas: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json")).cenas
+	conferir("partida antiga, antes da chuva", Calendario.escrever(Calendario.recontar(cenas, [], 5)), "24/03/1878")
+	conferir("partida antiga, depois da chuva", Calendario.escrever(Calendario.recontar(cenas, ["cena_chuva"], 17)), "21/03/1880")
+	var antes := Calendario.INICIO
+	var em_ordem := true
+	for cena: Dictionary in cenas:
+		if cena.has("data"):
+			em_ordem = em_ordem and Calendario.ler(cena.data) >= antes and (not cena.has("ano") or Calendario.partes(Calendario.ler(cena.data)).year == int(cena.ano))
+			antes = Calendario.ler(cena.data)
+	conferir("as datas das cenas andam para a frente e batem com o ano", em_ordem, true)
 
 
 func testar_saudacao() -> void:

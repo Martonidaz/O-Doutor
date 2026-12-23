@@ -2,6 +2,7 @@ extends Node3D
 # Conta a história: monta o elenco, move a câmera, mostra as falas e guarda a escolha.
 
 const Historia = preload("res://regras/historia.gd")
+const Calendario = preload("res://regras/calendario.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Materiais = preload("res://vila/materiais.gd")
@@ -41,9 +42,14 @@ func _ready() -> void:
 func comecar(dona: Node3D) -> void:
 	vila = dona
 	historia = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	if Partida.data == Calendario.SEM_DATA:
+		Partida.data = Calendario.recontar(historia.cenas, Partida.marcas, Partida.dia)
 	cena = Historia.proxima(historia.cenas, Partida)
 	if cena.is_empty():
 		return
+	# Entre um capítulo e outro passam meses ou anos: a folhinha pula, mas nunca volta.
+	if cena.has("data"):
+		Partida.data = maxi(Partida.data, Calendario.ler(cena.data))
 	if cena.quando == "rua":
 		Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
 		montar()

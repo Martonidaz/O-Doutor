@@ -1,6 +1,8 @@
 extends Control
 # O menu das teclas M e Esc: habilidades, reputação, opções e saída. Enquanto está aberto, o jogo para.
 
+const Calendario = preload("res://regras/calendario.gd")
+const Varal = preload("res://varal/varal.gd")
 const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Plantas", "alquimia": "Alquimia"}
 const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique"}
 
@@ -9,6 +11,9 @@ var mouse_antes := Input.MOUSE_MODE_CAPTURED
 
 
 func _ready() -> void:
+	por_selos(%Honra, ["honra"])
+	por_selos(%Fama, ["fama"])
+	por_selos(%Habilidades, Partida.HABILIDADES)
 	%Continuar.pressed.connect(alternar)
 	%AbrirOpcoes.pressed.connect(func() -> void:
 		%Centro.hide()
@@ -45,8 +50,20 @@ func alternar() -> void:
 		Input.mouse_mode = mouse_antes
 
 
+# Põe na frente de cada linha o ícone que ela tem no varal, para o menu explicar os folhetos.
+func por_selos(texto: Label, nomes: Array[String]) -> void:
+	var recuo := StyleBoxEmpty.new()
+	recuo.content_margin_left = 38
+	texto.add_theme_stylebox_override("normal", recuo)
+	texto.add_theme_constant_override("line_spacing", 5)
+	texto.draw.connect(func() -> void:
+		var altura := texto.size.y / nomes.size()
+		for i in nomes.size():
+			Varal.selo(texto, nomes[i], Vector2(0, altura * i + (altura - 29) / 2), 29))
+
+
 func preencher() -> void:
-	%Situacao.text = "Dia %d     %d moedas" % [Partida.dia, Partida.dinheiro]
+	%Situacao.text = "%s, dia %d da história     %d moedas" % [Calendario.escrever(Partida.data), Partida.dia, Partida.dinheiro]
 	%Honra.text = "Honra: %d     (de -100 a 100)" % Partida.honra
 	%Fama.text = "Fama: %d     (de 0 a 100)" % Partida.fama
 	var linhas: Array[String] = []
