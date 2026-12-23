@@ -94,6 +94,9 @@ func bater(outro: Node) -> void:
 	if arremessado and outro.has_method("apanhar"):
 		acertou.emit(outro)
 	arremessado = false
+	# Errou o alvo: quem esperava este arremesso não espera o próximo.
+	for ligacao in acertou.get_connections():
+		acertou.disconnect(ligacao.callable)
 	if rapidez_antes >= TIPOS[tipo].quebra:
 		quebrar.call_deferred()
 	elif rapidez_antes > 1.2:

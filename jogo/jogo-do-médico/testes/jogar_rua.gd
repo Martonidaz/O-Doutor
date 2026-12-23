@@ -86,6 +86,7 @@ func jogar() -> void:
 	await testar_cavalo()
 	await testar_cidades()
 	await testar_policia()
+	await testar_pedra()
 	await testar_capanga()
 	await testar_devoto()
 	await testar_trato()
@@ -341,6 +342,23 @@ func testar_policia() -> void:
 	conferir("entregar-se custa um dia e metade das moedas", partida.dia == dia + 1 and partida.dinheiro == 10 and partida.suspeita == 0)
 
 
+# Errar o alvo não pode fazer a próxima pedra valer por duas.
+func testar_pedra() -> void:
+	partida.suspeita = 0
+	await abrir_vila()
+	for alguem in do_papel("passante"):
+		alguem.queue_free()
+	var pedra: RigidBody3D = vila.get_node("Soltos").get_children().filter(func(solto: Node) -> bool: return solto.tipo == "pedra")[0]
+	jogador.global_position = Vector3(0, 0, 9)
+	for vez in 2:
+		vila.na_mao = pedra
+		pedra.reparent(vila)
+		pedra.freeze = true
+		await vila.atacar()
+		await quadros(120)
+	conferir("a pedra que errou não guarda alvo", pedra.acertou.get_connections().is_empty())
+
+
 func testar_capanga() -> void:
 	partida.inimigos.append("Firmino")
 	await abrir_vila()
@@ -350,6 +368,10 @@ func testar_capanga() -> void:
 		alguem.queue_free()
 	jogador.global_position = Vector3(0, 0, 4)
 	capanga.global_position = Vector3(0, 0, 0)
+	vila.abrir_loja()
+	vila.perigo.sofrer(25)
+	conferir("ninguém bate em quem está conversando", partida.vida == 100)
+	vila.fechar_painel()
 	conferir("o golpe tira vida", await esperar(func() -> bool: return partida.vida == 75))
 	jogador.boneco.rotation.y = atan2(capanga.global_position.x - jogador.global_position.x, capanga.global_position.z - jogador.global_position.z)
 	for i in 3:
@@ -364,7 +386,13 @@ func testar_capanga() -> void:
 	capanga.levantar()
 	partida.dinheiro = 30
 	var dia: int = partida.dia
+	await esperar(func() -> bool: return vila.perigo.encerrado)
+	await tocar("menu")
+	await quadros(320)  # mais que os 4,5 segundos do cartão
+	conferir("com o menu aberto, o dia novo espera", paused and partida.dia == dia)
+	await tocar("menu")
 	await esperar_outro_dia()
+	conferir("e o dia novo não começa parado", not paused)
 	conferir("cair custa um dia e metade das moedas", partida.dia == dia + 1 and partida.dinheiro == 15 and partida.vida == 100)
 	conferir("depois disso ele se dá por satisfeito", partida.inimigos.is_empty())
 
@@ -388,8 +416,16 @@ func testar_devoto() -> void:
 	soldado.queue_free()
 	partida.suspeita = 0
 	await esperar(func() -> bool: return not vila.painel.visible)
-	vila.perigo.abordar(devoto)
-	await esperar(func() -> bool: return vila.painel.visible)
+	var moedas: int = partida.dinheiro
+	for vez in 2:
+		vila.perigo.abordar(devoto)
+		await esperar(func() -> bool: return vila.painel.visible)
+		if vez == 0:
+			botoes()[1].pressed.emit()
+			await process_frame
+			botoes()[0].pressed.emit()
+			await process_frame
+	conferir("a oferenda é uma por dia", partida.dinheiro == moedas + 8 and botoes()[1].disabled)
 	botoes()[0].pressed.emit()
 	await process_frame
 	botoes()[0].pressed.emit()

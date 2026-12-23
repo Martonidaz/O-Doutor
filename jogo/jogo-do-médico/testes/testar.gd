@@ -41,6 +41,7 @@ func _init() -> void:
 	testar_historia()
 	testar_finais()
 	testar_partida_guardada()
+	testar_vagas()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -463,5 +464,35 @@ func testar_partida_guardada() -> void:
 		RegrasPartida.GUARDADOS.map(func(campo: String) -> Variant: return partida.get(campo)))
 	DirAccess.remove_absolute(partida.arquivo)
 	conferir("sem arquivo, não abre", outra.carregar(), false)
+	partida.free()
+	outra.free()
+
+
+# A fama que abre uma cidade depois do último doente não pode trazer outro no meio da noite.
+func testar_vagas() -> void:
+	var partida := nova_partida()
+	partida.fama = 64
+	partida.atendidos_hoje = 2
+	partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 1})
+	conferir("a cidade abre à noite, mas o doente só vem de manhã", [partida.cidades_abertas, partida.tem_paciente()], [2, false])
+	partida.dormir()
+	conferir("no outro dia vêm três", partida.vagas, 3)
+
+	partida.vida = 0
+	partida.guardar()
+	conferir("guardar não deixa arquivo pela metade", FileAccess.file_exists(partida.arquivo + ".novo"), false)
+	partida.guardar()
+	var outra := nova_partida()
+	conferir("guardar por cima da partida antiga funciona", outra.carregar(), true)
+	conferir("quem fechou o jogo caído volta de pé", outra.vida, 10)
+
+	# Uma partida da versão anterior, sem o campo novo.
+	var antiga := {"dia": 5, "cidades_abertas": 3}
+	var arquivo := FileAccess.open(partida.arquivo, FileAccess.WRITE)
+	arquivo.store_var(antiga)
+	arquivo.close()
+	outra.carregar()
+	conferir("partida antiga recebe a conta de doentes certa", outra.vagas, 4)
+	DirAccess.remove_absolute(partida.arquivo)
 	partida.free()
 	outra.free()
