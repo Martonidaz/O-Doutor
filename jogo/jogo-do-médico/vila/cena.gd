@@ -319,6 +319,7 @@ func esconder_a_rua(escondida: bool) -> void:
 	if not escondida:
 		for morador in vila.get_node("Moradores").get_children():
 			morador.visible = morador.name != "Inacia" or Partida.dia > 1
+		vila.moradas.recolher()
 
 
 func falas(passos: Array) -> void:

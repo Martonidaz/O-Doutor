@@ -269,10 +269,16 @@ func enquadrar(medico: Vector3, outro: Vector3) -> void:
 	var espaco := get_world_3d().direct_space_state
 	var ponto := meio
 	for sinal: float in [1.0, -1.0]:
-		ponto = meio + lado * sinal * 3.2 - frente * 0.7 + Vector3.UP * 0.2
-		var raio := PhysicsRayQueryParameters3D.create(meio, ponto, 1)
-		if espaco.intersect_ray(raio).is_empty():
+		var longe := meio + lado * sinal * 3.2 - frente * 0.7 + Vector3.UP * 0.2
+		var raio := PhysicsRayQueryParameters3D.create(meio, longe, 1)
+		var batida := espaco.intersect_ray(raio)
+		if batida.is_empty():
+			ponto = longe
 			break  # nenhuma parede no caminho: este lado serve
+		# Numa sala pequena, os dois lados têm parede: fica com o mais folgado, um palmo antes dela.
+		var antes: Vector3 = batida.position + (meio - longe).normalized() * 0.3
+		if meio.distance_to(antes) > meio.distance_to(ponto):
+			ponto = antes
 	var fim := Transform3D(Basis.IDENTITY, ponto).looking_at(meio)
 	camera.h_offset = 0.0
 	filmar(fim, 1.55)

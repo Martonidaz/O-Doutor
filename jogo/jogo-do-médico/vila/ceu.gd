@@ -89,6 +89,7 @@ func _process(delta: float) -> void:
 	if hora != antes or clarao > 0:
 		pintar()
 	for nuvem in [chuva, poeira]:
+		nuvem.visible = nuvem.emitting and jogador.global_position.x < 60  # não chove dentro de casa
 		nuvem.global_position = jogador.global_position + Vector3.UP * (9.0 if nuvem == chuva else 2.0)
 	if tempo == "chuva":
 		proximo_raio -= delta

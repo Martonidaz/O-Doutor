@@ -146,9 +146,6 @@ def falas_do_jogo():
                 por(vila["nomes"].get(quem, quem), dita, em_cena)
     for papel, grito in vila["gritos"].items():
         por(papel, grito, em_cena)
-    for texto in vila["de_dentro"].values():
-        # "Lá de dentro:" fica só no texto. Do outro lado da porta vem a voz.
-        todas["de dentro", texto] = [parte for parte in contado(texto, voz_de("de dentro")) if '"' in parte[1]]
 
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]

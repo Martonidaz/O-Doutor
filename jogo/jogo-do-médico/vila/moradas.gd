@@ -1,0 +1,743 @@
+extends Node3D
+# Chamar na porta, entrar, tomar café, viver uma cena errada, brigar e levar favores.
+# As contas estão em regras/convivio.gd, os textos em textos/moradas.json e a sala em vila/interior.gd.
+
+const Convivio = preload("res://regras/convivio.gd")
+const Gente = preload("res://vila/gente.gd")
+const Pessoa = preload("res://vila/pessoa.tscn")
+const Interior = preload("res://vila/interior.gd")
+const LONGE := Vector3(80, 0, -45)  # a sala fica fora do mapa, como a casa do Bento
+const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
+const CASA_DO_BENTO := 6  # a posição dela na lista de casas
+const COM_A_ROTINA_DO_PAI := {"Inacia": "Tonho"}
+const VIDA_NO_FIM_DA_BRIGA := 30  # abaixo disso, o médico é posto para fora
+
+var vila: Node3D
+var textos: Dictionary
+var tudo: Dictionary  # o arquivo inteiro: moradores, cenas, objetos e favores
+var fichas := {}  # o id de cada morador e o que se sabe dele
+var portas := {}  # a casa de cada id
+var dentro := ""  # o id de quem mora na casa onde o médico está
+var sala: Node3D
+var dono: Node3D  # o boneco de quem mora aqui, se está em casa
+var bem_vindo := false
+var brigao: CharacterBody3D
+var pediu_calma := false
+var objeto := {}
+var emprestados: Array[Node3D] = []  # quem veio da rua para a sala. O lugar de onde veio fica na marca "rua"
+
+
+func comecar(dona: Node3D) -> void:
+	vila = dona
+	tudo = JSON.parse_string(FileAccess.get_file_as_string("res://textos/moradas.json"))
+	textos = tudo.textos
+	var casas := vila.get_node("Casas").get_children()
+	for id: String in tudo.moradores:
+		var ficha: Dictionary = tudo.moradores[id]
+		var paciente: Dictionary = vila.ficha_de(id)
+		ficha.nome = ficha.get("nome", vila.textos.nomes.get(id, paciente.get("nome", id)))
+		ficha.apelido = ficha.nome.split(",")[0]  # "Nicolau, o mascate" é Nicolau
+		ficha.veste = ficha.get("veste", paciente.get("veste", {}))
+		ficha.voz = ficha.nome
+		instalar(id, ficha, casas[int(ficha.casa)])
+	# As outras casas são de gente que não aparece na história, mas também abre a porta.
+	var n := 0
+	for i in casas.size():
+		if i == CASA_DO_BENTO or casas[i] in portas.values():
+			continue
+		var modelo: Dictionary = tudo.vizinhos[n % tudo.vizinhos.size()]
+		var ficha := modelo.duplicate()
+		ficha.nome = modelo.nomes[n / tudo.vizinhos.size() % modelo.nomes.size()]
+		ficha.apelido = ficha.nome
+		ficha.veste = {"roupa": vila.perigo.ROUPAS[n % vila.perigo.ROUPAS.size()], "chapeu": not modelo.saia, "saia": modelo.saia}
+		instalar("vizinho_%d" % i, ficha, casas[i])
+		n += 1
+
+
+func instalar(id: String, ficha: Dictionary, casa: Node3D) -> void:
+	ficha.dica = textos.chamar.format({"nome": ficha.apelido})
+	fichas[id] = ficha
+	portas[id] = casa
+
+
+func casa_de(id: String) -> Node3D:
+	return portas[id]
+
+
+# --- Quem está em casa -------------------------------------------------------
+
+# Quem tem um boneco na rua: os oito moradores, Inácia e Zé.
+func na_rua(id: String) -> Node3D:
+	return vila.cultura.ze if id == "Ze" else vila.get_node("Moradores").get_node_or_null(id)
+
+
+func quando() -> String:
+	return Convivio.periodo(vila.hora_de_agora())
+
+
+func em_casa(id: String) -> bool:
+	var ficha: Dictionary = fichas[id]
+	var hora := quando()
+	if em_cena(id):
+		return false  # está na cena da história que espera na rua
+	if Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(id):
+		return false  # está no alpendre do consultório
+	if hora == "noite" and vila.forro.ligado and not ficha.get("caseiro", false):
+		return false  # está no forró
+	if ficha.has("em_casa"):
+		return hora in ficha.em_casa
+	return not hora in ficha.get("sai", [])
+
+
+# Numa cena da história, tocando agora ou à espera na rua.
+func em_cena(id: String) -> bool:
+	return (vila.cena.tocando or vila.cena.espera_na_rua()) and vila.cena.atores.has(id)
+
+
+func posicao_na_fila(id: String) -> int:
+	return vila.textos_da_consulta.pacientes.find_custom(func(p: Dictionary) -> bool: return p.id == id)
+
+
+# Quem está em casa não está na rua. A marca "recolhido" evita trazer de volta quem sumiu por outro motivo.
+func recolher() -> void:
+	var todos := COM_A_ROTINA_DO_PAI.keys() + fichas.keys().filter(func(id: String) -> bool: return na_rua(id) != null)
+	for id: String in todos:
+		var boneco := na_rua(id)
+		var foi: bool = em_casa(id) if fichas.has(id) else filha_em_casa()
+		if foi:
+			boneco.hide()
+			boneco.set_meta("recolhido", true)
+		elif boneco.has_meta("recolhido"):
+			boneco.show()
+			boneco.remove_meta("recolhido")
+
+
+func filha_em_casa() -> bool:
+	return quando() in ["noite", "madrugada"] and not vila.forro.ligado and not em_cena("Inacia")
+
+
+func boneco_de(id: String) -> Node3D:
+	var novo := Pessoa.instantiate()
+	var modelo := na_rua(id)
+	if modelo:
+		for campo: String in ["cor_roupa", "cor_calca", "cor_pele", "cor_chapeu", "usa_chapeu", "usa_saia", "usa_veu"]:
+			novo.set(campo, modelo.get(campo))
+		novo.scale = modelo.scale
+	else:
+		vila.vestir(novo, fichas[id].veste)
+		novo.cor_pele = Color(vila.perigo.PELES[absi(id.hash()) % vila.perigo.PELES.size()])
+	return novo
+
+
+# --- O que E faz -------------------------------------------------------------
+
+func alvos_da_rua() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	var favor := favor_na_mao()
+	if favor:
+		lista.append({"no": destino(), "dica": favor.dica, "acao": entregar.bind(favor), "alcance": 1.8, "cede": 0.0 if destino() != casa_de(favor.leva_a).get_node("Frente") else 0.5})
+	for id: String in portas:
+		var casa: Node3D = portas[id]
+		if not vila.tem_visita(casa):
+			lista.append({"no": casa.get_node("Frente"), "dica": fichas[id].dica,
+				"acao": chamar.bind(id), "alcance": DIANTE_DA_PORTA,
+				# Bem na soleira a porta ganha. De longe, ela cede a vez a quem está na rua.
+				"cede": 0.0 if vila.distancia(casa.get_node("Frente")) < 0.6 else 1.0})
+	return lista
+
+
+func alvos_de_dentro() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	if brigao:
+		if not pediu_calma:
+			lista.append({"no": brigao, "dica": textos.briga.dica, "acao": pedir_calma, "alcance": 2.2})
+		lista.append({"no": sala.saida, "dica": textos.briga.fugir, "acao": fugir, "alcance": 1.6})
+		return lista
+	lista.append({"no": sala.saida, "dica": textos.sair, "acao": sair, "alcance": 1.6})
+	if dono:
+		lista.append({"no": dono, "dica": textos.falar.format({"nome": fichas[dentro].apelido}), "acao": falar})
+		if bem_vindo and not "cafe:" + dentro in Partida.feito_hoje:
+			lista.append({"no": sala.mesa, "dica": textos.cachaca if fichas[dentro].get("cachaca", false) else textos.cafe, "acao": tomar_cafe, "alcance": 1.6})
+	elif objeto and not "objeto:" + dentro in Partida.feito_hoje:
+		lista.append({"no": sala.objeto, "dica": objeto.dica, "acao": mexer, "alcance": 1.6})
+	return lista
+
+
+# --- Uma escolha com consequência --------------------------------------------
+
+func opcao(texto: String, acao: Callable, ativa := true) -> Dictionary:
+	return {"texto": texto, "acao": acao, "ativa": ativa}
+
+
+func escrever(texto: String, id: String) -> String:
+	return texto.format({"nome": fichas[id].apelido})
+
+
+# Mostra um texto e as respostas dele. "depois" recebe a resposta que valeu: a escolhida ou a falha dela.
+func perguntar(id: String, fala: String, respostas: Array, depois: Callable) -> void:
+	var opcoes: Array[Dictionary] = []
+	for resposta: Dictionary in respostas:
+		var texto: String = resposta.texto
+		if resposta.get("convencer", false):
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+		opcoes.append(opcao(texto, resolver.bind(id, resposta, depois), Partida.pode_viver(resposta)))
+	if opcoes.all(func(item: Dictionary) -> bool: return not item.ativa):
+		opcoes.append(opcao(textos.opcoes.embora, depois.bind({})))
+	vila.painel.mostrar(fichas[id].nome, escrever(fala, id), opcoes)
+
+
+func resolver(id: String, resposta: Dictionary, depois: Callable) -> void:
+	var valeu := resposta
+	if resposta.get("convencer", false) and not Partida.convencer():
+		valeu = resposta.falha
+	mudar(id, valeu)
+	if int(valeu.get("dinheiro", 0)) != 0:
+		Som.tocar("moeda")
+	var fim := escrever(valeu.fim, id)
+	Som.falar(fichas[id].voz, fim)
+	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.seguir, depois.bind(valeu))]
+	vila.painel.mostrar(fichas[id].nome, fim, opcoes)
+
+
+# Aplica o efeito e avisa quando a pessoa passa a ver o médico de outro jeito.
+func mudar(id: String, efeito: Dictionary) -> void:
+	var antes := Convivio.nivel(Partida.intimidade.get(id, 0))
+	Partida.conviver(id, efeito)
+	var agora := Convivio.nivel(Partida.intimidade.get(id, 0))
+	if agora != antes:
+		vila.noticias.text = escrever(textos.mudou[agora], id)
+	vila.perigo.policiar()
+
+
+func uma_vez_por_dia(chave: String, id: String, efeito: Dictionary) -> void:
+	if not chave + id in Partida.feito_hoje:
+		Partida.feito_hoje.append(chave + id)
+		mudar(id, efeito)
+
+
+# --- Na porta ----------------------------------------------------------------
+
+func chamar(id: String) -> void:
+	var folha: Node3D = casa_de(id).get_node("%Porta")
+	await vila.agir(func() -> void:
+		await vila.jogador.caminhar_ate(casa_de(id).get_node("Frente").global_position)
+		await vila.gestos.virar(vila.jogador.boneco, folha.global_position)
+		for i in 3:
+			Som.tocar("madeira", folha, 1.3)
+			await vila.gestos.esperar(0.18)
+		await vila.gestos.esperar(0.5))
+	vila.abrir_painel()
+	if not em_casa(id):
+		ninguem_responde(id, "vazia")
+	elif Convivio.ocupado(id, Partida.dia, quando()):
+		ninguem_responde(id, "invadiu")
+	else:
+		await abrir_a_porta(id)
+		receber(id)
+
+
+func ninguem_responde(id: String, como: String) -> void:
+	vila.gestos.enquadrar(vila.jogador.global_position, casa_de(id).global_position)
+	var opcoes: Array[Dictionary] = [
+		opcao(textos.opcoes.sem_licenca, entrar.bind(id, como)),
+		opcao(textos.opcoes.recado, func() -> void:
+			uma_vez_por_dia("recado:", id, {"intimidade": 3})
+			dizer_na_porta(id, textos.recado)),
+		opcao(textos.opcoes.embora, despedir.bind(id))]
+	vila.painel.mostrar(fichas[id].nome, textos.vazia if como == "vazia" else textos.ocupado, opcoes)
+
+
+# A folha abre, e quem mora ali aparece na soleira.
+func abrir_a_porta(id: String) -> void:
+	var casa := casa_de(id)
+	Som.tocar("porta_abre", casa)
+	await casa.get_node("%Porta").mover(1.6, 0.5)
+	dono = boneco_de(id)
+	casa.add_child(dono)
+	dono.position = Vector3(0, 0, 2.2)
+	await vila.gestos.aproximar(dono)
+	vila.gestos.falar(dono)
+
+
+func acolhida(id: String) -> int:
+	return Convivio.acolhida(Partida.intimidade.get(id, 0), int(fichas[id].jeito), Partida.fama, Partida.honra, quando(), Partida.embriaguez > 0.5)
+
+
+func receber(id: String) -> void:
+	var jeito := Convivio.reacao(acolhida(id))
+	var de_madrugada := quando() == "madrugada"
+	var fala: String = fichas[id].falas["sono" if de_madrugada else jeito]
+	if Partida.embriaguez > 0.5 and jeito != "convida":
+		fala = textos.bebado
+	Som.falar(fichas[id].voz, fala)
+	var opcoes: Array[Dictionary] = []
+	if de_madrugada and jeito != "convida":
+		uma_vez_por_dia("acordou:", id, {"fama": -1, "intimidade": -4})
+	match jeito:
+		"convida":
+			opcoes.append(opcao(textos.opcoes.entrar, entrar.bind(id, "convidado")))
+		"porta":
+			opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.pedir, Partida.chance_de_convencer()], pedir_para_entrar.bind(id)))
+		"frio":
+			if de_madrugada:
+				opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.errou, Partida.chance_de_convencer()], errar_de_casa.bind(id)))
+			else:
+				opcoes.append(opcao(textos.opcoes.desculpa, func() -> void:
+					uma_vez_por_dia("saude:", id, {"intimidade": 3})
+					dizer_na_porta(id, textos.desculpou)))
+			opcoes.append(opcao(textos.opcoes.forcar, forcar.bind(id)))
+	if jeito != "frio":
+		opcoes.append(opcao(textos.opcoes.saude, func() -> void:
+			uma_vez_por_dia("saude:", id, {"intimidade": 5})
+			dizer_na_porta(id, "\"%s\"" % textos.saude.pick_random())))
+	opcoes.append(opcao(textos.opcoes.embora, despedir.bind(id)))
+	vila.painel.mostrar(fichas[id].nome, fala + "\n\n" + como_vai(id), opcoes)
+
+
+# Uma linha para o jogador saber em que pé está a amizade.
+func como_vai(id: String) -> String:
+	return "(%s %s.)" % [fichas[id].apelido, textos.intimidade[Convivio.nivel(Partida.intimidade.get(id, 0))]]
+
+
+func dizer_na_porta(id: String, texto: String) -> void:
+	Som.falar(fichas[id].voz, texto)
+	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.embora, despedir.bind(id))]
+	vila.painel.mostrar(fichas[id].nome, escrever(texto, id), opcoes)
+
+
+func pedir_para_entrar(id: String) -> void:
+	# Uma tentativa por dia: insistir até dar certo não é conversa, é sorteio.
+	if "pediu:" + id in Partida.feito_hoje or not Partida.convencer():
+		if not "pediu:" + id in Partida.feito_hoje:
+			Partida.feito_hoje.append("pediu:" + id)
+		dizer_na_porta(id, textos.pediu.nao)
+		return
+	Som.falar(fichas[id].voz, textos.pediu.sim)
+	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.entrar, entrar.bind(id, "convidado"))]
+	vila.painel.mostrar(fichas[id].nome, textos.pediu.sim, opcoes)
+
+
+func errar_de_casa(id: String) -> void:
+	var colou: bool = Partida.convencer()
+	uma_vez_por_dia("errou:", id, {"intimidade": 4 if colou else -4})
+	dizer_na_porta(id, textos.errou.sim if colou else textos.errou.nao)
+
+
+func forcar(id: String) -> void:
+	mudar(id, {"honra": -6, "fama": -2, "suspeita": 20, "intimidade": -20})
+	vila.noticias.text = textos.forcou
+	entrar(id, "forcou")
+
+
+func despedir(id: String) -> void:
+	vila.fechar_painel()
+	fechar_a_porta(id)
+
+
+func fechar_a_porta(id: String) -> void:
+	soltar_dono()
+	var folha: Node3D = casa_de(id).get_node("%Porta")
+	if folha.esta_aberta():
+		Som.tocar("porta_fecha", folha)
+		folha.mover(0.0)
+
+
+func soltar_dono() -> void:
+	if dono and not dono in emprestados:
+		vila.gestos.calar(dono)
+		dono.queue_free()
+	dono = null
+
+
+# --- Entrar e sair -----------------------------------------------------------
+
+func entrar(id: String, como: String) -> void:
+	vila.fechar_painel()
+	var folha: Node3D = casa_de(id).get_node("%Porta")
+	await vila.agir(func() -> void:
+		if not folha.esta_aberta():
+			Som.tocar("porta_abre", folha)
+			await folha.mover(folha.ABERTA, 0.4)
+		await vila.escurecer(1.0))
+	folha.abertura = 0.0
+	soltar_dono()
+	dentro = id
+	bem_vindo = como == "convidado"
+	if not Partida.tem_paciente():
+		Partida.feito_hoje.append("serao")  # de noite, cada visita gasta um pedaço da hora
+	montar_sala(como)
+	await vila.levar_para(sala.entrada.global_position, 0.0, comecar_visita.bind(como))
+
+
+func comecar_visita(como: String) -> void:
+	vila.ceu.marcar(vila.hora_de_agora(), vila.tempo_de_hoje(), true)
+	if como == "forcou":
+		expulsar()
+		return
+	vila.noticias.text = textos.entrou[como]
+	var cenas := Convivio.cenas_para(tudo.cenas, dentro, como, quando(), Partida.marcas, Partida.vividas)
+	# A cena da própria pessoa vem sempre. As outras, conforme a sorte: ninguém vive um susto por porta.
+	var chance: float = {"convidado": 0.3, "vazia": 0.5, "invadiu": 1.0}[como]
+	if not cenas.is_empty() and (cenas[0].has("quem") or Partida.dado.randf() < chance):
+		viver(cenas[Partida.dado.randi() % cenas.size()])
+
+
+func montar_sala(como: String) -> void:
+	var casa := casa_de(dentro)
+	sala = Interior.new()
+	add_child(sala)
+	sala.global_position = LONGE
+	sala.montar(vila.get_node("Mapa"), casa.cor_parede, casa.cor_detalhe, fichas[dentro].get("enfeites", []), vila.hora_de_agora())
+	objeto = {}
+	if como == "vazia":
+		objeto = tudo.objetos[absi(dentro.hash()) % tudo.objetos.size()]
+		sala.mostrar_objeto(objeto.id)
+	else:
+		dono = trazer(dentro, Interior.DONO)
+	for id: String in fichas[dentro].get("junto", []):
+		if filha_em_casa():
+			trazer(id, Interior.JUNTO)
+
+
+# Os oito moradores vêm da rua com tudo o que já sabem conversar. Os outros são bonecos novos.
+func trazer(id: String, lugar: Vector3) -> Node3D:
+	var boneco := na_rua(id)
+	if boneco and boneco.get_parent().name == "Moradores":
+		boneco.set_meta("rua", boneco.global_transform)
+		boneco.show()
+		emprestados.append(boneco)
+	else:
+		boneco = boneco_de(id)
+		sala.add_child(boneco)
+		boneco.ficar_na_rua()
+	boneco.global_position = sala.global_position + lugar
+	boneco.rotation.y = 0.0
+	return boneco
+
+
+func sair() -> void:
+	var casa := casa_de(dentro)
+	await vila.agir(vila.gestos.mexer_na_porta.bind(sala.porta, sala.entrada.global_position, true))
+	await por_na_rua(casa)
+
+
+func por_na_rua(casa: Node3D) -> void:
+	# A câmera sai olhando para a rua: meia-volta em relação à frente da casa.
+	var folha: Node3D = casa.get_node("%Porta")
+	folha.abertura = folha.ABERTA
+	await vila.levar_para(casa.get_node("Frente").global_position, casa.global_rotation.y + PI, func() -> void:
+		desmontar()
+		folha.mover(0.0))
+
+
+func desmontar() -> void:
+	soltar_dono()
+	encerrar_briga()
+	for boneco in emprestados:
+		boneco.global_transform = boneco.get_meta("rua")
+		boneco.remove_meta("rua")
+	emprestados.clear()
+	if sala:
+		sala.queue_free()
+	sala = null
+	dentro = ""
+	recolher()
+
+
+func _process(_delta: float) -> void:
+	# Se outra coisa levou o médico embora, a sala não fica para trás.
+	if dentro != "" and vila and not vila.conversando and vila.jogador.global_position.x < 60:
+		desmontar()
+
+
+# --- Lá dentro ---------------------------------------------------------------
+
+func viver(cena: Dictionary) -> void:
+	Partida.vividas.append(cena.id)
+	if cena.get("bicho", false):
+		sala.por_bode()
+	vila.abrir_painel()
+	if dono:
+		await vila.gestos.aproximar(dono)
+	else:
+		vila.gestos.enquadrar(vila.jogador.global_position, sala.mesa.global_position + Vector3(0, 0, -1.0))
+	var fala := escrever(cena.fala, dentro)
+	Som.falar("Narrador", fala)
+	perguntar(dentro, cena.fala, cena.respostas, depois_da_escolha)
+
+
+func depois_da_escolha(resultado: Dictionary) -> void:
+	vila.fechar_painel()
+	match resultado.get("depois", ""):
+		"sai":
+			await sair()
+		"briga":
+			expulsar()
+		_:
+			bem_vindo = Partida.intimidade.get(dentro, 0) > -15
+
+
+func falar() -> void:
+	vila.abrir_painel()
+	await vila.gestos.aproximar(dono)
+	vila.gestos.falar(dono)
+	var id := dentro
+	var fala: String = fichas[id].falas[Convivio.reacao(acolhida(id))]
+	var opcoes: Array[Dictionary] = []
+	if vila.conversas.has(id) and Partida.pode_conversar(id, vila.conversas[id].size()):
+		opcoes.append(opcao(textos.opcoes.assunto, func() -> void:
+			vila.fechar_painel()
+			vila.conversar(id)))
+	if id == "Nicolau":
+		opcoes.append(opcao(textos.opcoes.loja, vila.abrir_loja))
+	opcoes.append(opcao(textos.opcoes.prosa, func() -> void:
+		uma_vez_por_dia("prosa:", id, {"intimidade": 3})
+		responder(fichas[id].cafe.pick_random())))
+	opcoes.append(opcao(textos.opcoes.favor, oferecer_ajuda))
+	opcoes.append(opcao(textos.opcoes.voltar, vila.fechar_painel))
+	Som.falar(fichas[id].voz, fala)
+	vila.painel.mostrar(fichas[id].nome, fala + "\n\n" + como_vai(id), opcoes)
+
+
+func responder(texto: String) -> void:
+	Som.falar(fichas[dentro].voz, texto)
+	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.voltar, vila.fechar_painel)]
+	vila.painel.mostrar(fichas[dentro].nome, texto, opcoes)
+
+
+# Café descansa e aproxima. Na casa de Zé não há café.
+func tomar_cafe() -> void:
+	var id := dentro
+	await vila.agir(func() -> void:
+		await vila.jogador.caminhar_ate(sala.mesa.global_position)
+		await vila.gestos.beber(dono.global_position))
+	uma_vez_por_dia("cafe:", id, {"intimidade": 9, "vida": 0 if fichas[id].get("cachaca", false) else 10})
+	if fichas[id].get("cachaca", false):
+		Partida.embriaguez = minf(Partida.embriaguez + vila.cultura.DOSE, 0.95)
+	vila.abrir_painel()
+	await vila.gestos.aproximar(dono)
+	vila.gestos.falar(dono)
+	var favor := favor_daqui()
+	var seguir := func() -> void:
+		if favor and Partida.favor == "":
+			pedir(favor)
+		else:
+			vila.fechar_painel()
+	var fala: String = fichas[id].cafe[Partida.dia % 2]
+	Som.falar(fichas[id].voz, fala)
+	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.seguir, seguir)]
+	vila.painel.mostrar(fichas[id].nome, fala, opcoes)
+
+
+# Sozinho na casa dos outros. Quem demora pode ser visto.
+func mexer() -> void:
+	Partida.feito_hoje.append("objeto:" + dentro)
+	await vila.agir(vila.gestos.chegar.bind(sala.objeto.global_position + Vector3(0.8, 0, 0.4), 0.95))
+	vila.abrir_painel()
+	perguntar(dentro, objeto.fala, objeto.respostas, func(_resultado: Dictionary) -> void:
+		vila.fechar_painel()
+		if Partida.dado.randf() < 0.45:
+			flagrar())
+
+
+func flagrar() -> void:
+	vila.abrir_painel()
+	Som.tocar("porta_abre", sala.porta)
+	await sala.porta.mover(sala.porta.ABERTA, 0.5)
+	dono = trazer(dentro, Vector3(0, 0, 3.0))
+	dono.rotation.y = PI
+	await vila.gestos.aproximar(dono)
+	sala.porta.mover(0.0)
+	if Partida.intimidade.get(dentro, 0) >= 45:
+		mudar(dentro, {"intimidade": 4})
+		bem_vindo = true
+		responder(escrever(textos.flagra.amigo, dentro))
+	else:
+		perguntar(dentro, textos.flagra.outro, textos.flagra.respostas, depois_da_escolha)
+
+
+# --- Briga -------------------------------------------------------------------
+
+# Nem todo mundo briga com as mãos. Quem não briga tem uma vassoura.
+func expulsar() -> void:
+	if not dono:
+		dono = trazer(dentro, Interior.DONO)
+	if fichas[dentro].get("briga", false):
+		brigar()
+		return
+	vila.abrir_painel()
+	await vila.gestos.aproximar(dono)
+	Partida.conviver(dentro, {"vida": -8})
+	Som.tocar("golpe")
+	vila.jogador.tremer()
+	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.seguir, func() -> void:
+		vila.fechar_painel()
+		sair())]
+	vila.painel.mostrar(fichas[dentro].nome, escrever(textos.vassoura, dentro), opcoes)
+
+
+func brigar() -> void:
+	brigao = Gente.new()
+	brigao.papel = "brigao"
+	brigao.medico = vila.jogador
+	brigao.falta = 1.0
+	vila.get_node("Gente").add_child(brigao)
+	brigao.global_position = dono.global_position
+	for campo: String in ["cor_roupa", "cor_calca", "cor_pele", "cor_chapeu", "usa_chapeu", "usa_saia"]:
+		brigao.boneco.set(campo, dono.get(campo))
+	dono.hide()
+	brigao.golpeou.connect(levar_golpe)
+	brigao.foi_atingido.connect(func(_quem: Node) -> void:
+		if brigao.vida <= 0:
+			vencer())
+	pediu_calma = false
+	vila.noticias.text = escrever(textos.briga.aviso, dentro)
+
+
+func levar_golpe(dano: int) -> void:
+	if vila.conversando or not brigao:
+		return
+	Som.tocar("golpe")
+	vila.jogador.tremer()
+	Partida.conviver(dentro, {"vida": -dano})
+	if Partida.vida <= VIDA_NO_FIM_DA_BRIGA:
+		mudar(dentro, {"fama": -3, "intimidade": -8})
+		escapar(textos.briga.perdeu)
+
+
+func fugir() -> void:
+	mudar(dentro, {"fama": -2})
+	escapar(textos.briga.fugiu)
+
+
+func escapar(texto: String) -> void:
+	var frase := escrever(texto, dentro)
+	encerrar_briga()
+	await por_na_rua(casa_de(dentro))
+	vila.noticias.text = frase
+
+
+func pedir_calma() -> void:
+	pediu_calma = true
+	if Partida.convencer():
+		mudar(dentro, {"honra": 2, "intimidade": 6})
+		encerrar_briga()
+		vila.noticias.text = escrever(textos.briga.acalmou, dentro)
+	else:
+		vila.noticias.text = escrever(textos.briga.nao_acalmou, dentro)
+
+
+func vencer() -> void:
+	vila.conversando = true
+	vila.jogador.ativo = false
+	await get_tree().create_timer(1.4).timeout
+	vila.abrir_painel()
+	perguntar(dentro, textos.briga.venceu, textos.briga.respostas, func(_resultado: Dictionary) -> void:
+		vila.fechar_painel()
+		encerrar_briga()
+		sair())
+
+
+func encerrar_briga() -> void:
+	if brigao:
+		brigao.queue_free()
+	brigao = null
+	if dono:
+		dono.show()
+
+
+# --- Favores -----------------------------------------------------------------
+
+func favor_na_mao() -> Dictionary:
+	if Partida.favor == "":
+		return {}
+	return tudo.favores.filter(func(favor: Dictionary) -> bool: return favor.id == Partida.favor)[0]
+
+
+func favor_daqui() -> Dictionary:
+	if "favor:" + dentro in Partida.feito_hoje:
+		return {}
+	return Convivio.favor_de(tudo.favores, dentro, Partida.intimidade.get(dentro, 0), Partida.marcas, Partida.favores)
+
+
+# Aonde levar: até a pessoa, se ela está na rua, ou até a porta dela. O minimapa também pergunta.
+func destino() -> Node3D:
+	var favor := favor_na_mao()
+	if favor.is_empty():
+		return null
+	var pessoa := na_rua(favor.leva_a)
+	if pessoa and pessoa.is_visible_in_tree():
+		return pessoa
+	return casa_de(favor.leva_a).get_node("Frente")
+
+
+func oferecer_ajuda() -> void:
+	var favor := favor_daqui()
+	if favor.is_empty():
+		responder(textos.favor.nada.pick_random())
+	elif Partida.favor != "":
+		responder(textos.favor.ocupado.format({"nome": fichas[favor_na_mao().quem].apelido}))
+	else:
+		pedir(favor)
+
+
+func pedir(favor: Dictionary) -> void:
+	var id: String = favor.quem
+	Som.falar(fichas[id].voz, favor.pede)
+	var recusar := func() -> void:
+		Partida.feito_hoje.append("favor:" + id)
+		mudar(id, favor.recusar)
+		responder(favor.recusar.fim)
+	if favor.leva_a == null:
+		# Resolve ali mesmo: as respostas do favor e, no fim, a recusa.
+		var respostas: Array = favor.respostas + [favor.recusar.merged({"recusa": true})]
+		perguntar(id, favor.pede, respostas, func(resultado: Dictionary) -> void:
+			if resultado.is_empty() or resultado.get("recusa", false):
+				Partida.feito_hoje.append("favor:" + id)
+			else:
+				Partida.favores.append(favor.id)
+			vila.fechar_painel())
+		return
+	var opcoes: Array[Dictionary] = [
+		opcao(favor.aceitar.texto, func() -> void:
+			Partida.favor = favor.id
+			responder(favor.aceitar.fim + "\n\n" + textos.favor.leva.format({"nome": fichas[favor.leva_a].apelido}))),
+		opcao(favor.recusar.texto, recusar)]
+	vila.painel.mostrar(fichas[id].nome, favor.pede, opcoes)
+
+
+# Num favor há duas pessoas: "intimidade" é a de quem pediu, e "intimidade_la" é a de quem recebe.
+func para_quem_recebe(resposta: Dictionary) -> Dictionary:
+	var nova := resposta.duplicate()
+	nova.de_quem_pediu = int(resposta.get("intimidade", 0))
+	nova.intimidade = int(resposta.get("intimidade_la", 0))
+	if resposta.has("falha"):
+		nova.falha = para_quem_recebe(resposta.falha)
+	return nova
+
+
+func entregar(favor: Dictionary) -> void:
+	var id: String = favor.leva_a
+	var pessoa := destino()
+	var na_porta: bool = pessoa == casa_de(id).get_node("Frente")
+	if na_porta and not em_casa(id):
+		vila.noticias.text = textos.favor.ausente
+		return
+	vila.abrir_painel()
+	if na_porta:
+		await abrir_a_porta(id)
+	else:
+		vila.interlocutor = pessoa if "atento" in pessoa else null
+		if vila.interlocutor:
+			pessoa.atento = true
+		await vila.gestos.aproximar(pessoa)
+		vila.gestos.falar(pessoa)
+	Som.falar(fichas[id].voz, favor.chega)
+	perguntar(id, favor.chega, favor.respostas.map(para_quem_recebe), func(resultado: Dictionary) -> void:
+		if not resultado.is_empty():
+			mudar(favor.quem, {"intimidade": resultado.de_quem_pediu})
+			Partida.favores.append(favor.id)
+			Partida.favor = ""
+		vila.fechar_painel()
+		if na_porta:
+			fechar_a_porta(id))

@@ -248,8 +248,6 @@ func testar_falas() -> void:
 	for quem: String in conversas:
 		for frase: String in conversas[quem]:
 			na_rua.append([vila.nomes.get(quem, quem), frase])
-	for frase: String in vila.de_dentro.values():
-		na_rua.append(["de dentro", frase])
 	conferir("todo mundo na rua tem voz, de dia e de noite", na_rua.filter(func(dita: Array) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
