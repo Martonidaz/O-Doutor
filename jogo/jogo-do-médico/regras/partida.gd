@@ -5,6 +5,7 @@ extends Node
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -81,7 +82,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"pendentes", "noticias", "atendidos_hoje", "vagas", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
-	"ano", "data", "marcas", "recados", "ultima_cena", "consultas"]
+	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
+	"aparencia", "pecas_vistas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -120,6 +122,8 @@ var cidades_abertas: int
 var cidades_vistas: int  # quantas já foram anunciadas nas notícias
 var cidade := 0  # onde o médico está agora
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
+var aparencia: Dictionary  # o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
+var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
 
 
 func _init() -> void:
@@ -164,6 +168,8 @@ func comecar() -> void:
 	atendidos_ontem = 0
 	cidade = 0
 	feito_hoje = []
+	aparencia = GuardaRoupa.NO_COMECO.duplicate()
+	pecas_vistas = []
 
 
 # --- Guardar -----------------------------------------------------------------

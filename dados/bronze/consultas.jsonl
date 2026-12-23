@@ -2,3 +2,8 @@
 {"id_evento":"e2","dia":1,"paciente":"Bento","acao":"tonico","acertou":false,"dinheiro":12,"honra":-3}
 {"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
 {"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
+{"id_evento":"38eec5572dfad724de8716f954c28bf4","dia":6,"paciente":"Tonho","acao":"tratar","acertou":true,"dinheiro":16,"honra":10,"doenca":"maleita","remedio":"quinino"}
+{"id_evento":"b5c1930ac2f29682d850ba94121f83f8","dia":6,"paciente":"Januario","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"escorbuto","remedio":null}
+{"id_evento":"e7e80eb0be056aa8fb33c974e57f5725","dia":21,"paciente":"Tonho","acao":"tratar","acertou":false,"dinheiro":-2,"honra":-5,"doenca":"disenteria","remedio":"xarope"}
+{"id_evento":"6d56fd7b390e4bc5dc065af96b4cc0cd","dia":17,"paciente":"Tonho","acao":"tratar","acertou":false,"dinheiro":-2,"honra":-5,"doenca":"resfriado","remedio":"limao"}
+{"id_evento":"b38bb3783d28905beb37e003d94e57e4","dia":10,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"disenteria","remedio":null}

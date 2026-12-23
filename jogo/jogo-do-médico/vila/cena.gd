@@ -7,6 +7,8 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Cenario = preload("res://vila/cenario.gd")
+const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Figurino = preload("res://vila/figurino.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
 	"entrada": Vector3(-14, 0, -36),
@@ -224,7 +226,7 @@ func tocar() -> void:
 	jogador.velocity = Vector3.ZERO
 	jogador.collision_mask = 1  # em cena, o roteiro diz onde cada um fica, e ninguém empurra ninguém
 	var lugar := lugar_do_medico()
-	var roupa: Color = jogador.boneco.cor_roupa
+	Figurino.arrumar(jogador.boneco, GuardaRoupa.para_a_cena(Partida.aparencia, cena.id))
 	jogador.global_position = palco.global_transform * lugar
 	jogador.boneco.rotation.y = atan2(-lugar.x, -lugar.z) + palco.rotation.y
 	jogador.boneco.visible = not cena.get("sem_medico", false)
@@ -271,7 +273,7 @@ func tocar() -> void:
 	vila.painel.deitar(false)
 	vila.gestos.camera.v_offset = 0.0
 	jogador.boneco.show()
-	jogador.boneco.cor_roupa = roupa
+	Figurino.arrumar(jogador.boneco, Partida.aparencia)
 	jogador.boneco.posando = false
 	jogador.boneco.agachado = 0.0
 	jogador.boneco.curvatura = 0.0
