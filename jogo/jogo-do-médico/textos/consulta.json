@@ -1,23 +1,114 @@
 {
   "titulo": "O Doutor da Vila",
-  "lugar": "Sertão, 1878. Dia 1.",
-  "paciente": "Tonho",
-  "chegada": "Seu Tonho, vaqueiro, espera no alpendre do consultório, amparado pela filha. Arde em febre. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, um vidro de quinino e uma prateleira de tônico que é só cachaça com açúcar.",
-  "com_calafrio": "Você pergunta dos calafrios. \"Vem dia sim, dia não, doutor. Bate o queixo que nem dá pra segurar a rédea.\"",
-  "sem_calafrio": "Você pergunta dos calafrios. \"Não senhor. É só a quentura e o corpo moído.\"",
-  "pergunta": "A filha olha para você: \"É maleita, doutor?\"",
+  "lugar": "Sertão, 1878. Dia {dia}.",
   "voltar": "Voltar para a rua",
+  "pacientes": [
+    {
+      "id": "Tonho",
+      "nome": "Seu Tonho",
+      "parente": "a filha",
+      "Parente": "A filha",
+      "chegada": "Seu Tonho, vaqueiro, espera no alpendre, amparado pela filha. Arde em febre. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, um vidro de quinino e uma prateleira de tônico que é só cachaça com açúcar.",
+      "veste": {
+        "roupa": "a57140",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "b5533f",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Rita",
+      "nome": "Dona Rita",
+      "parente": "o irmão",
+      "Parente": "O irmão",
+      "chegada": "Dona Rita lava a roupa de meia vila. Faz dois dias que não desce ao poço. O irmão trouxe dinheiro contado na mão fechada, e não é muito.",
+      "veste": {
+        "roupa": "6b7f94",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "7d6a4a",
+        "chapeu": true,
+        "saia": false
+      }
+    },
+    {
+      "id": "Firmino",
+      "nome": "Mestre Firmino",
+      "parente": "a esposa",
+      "Parente": "A esposa",
+      "chegada": "Mestre Firmino, ferreiro, nunca faltou um dia ao trabalho. Hoje a forja está apagada. A esposa conta que ele não queria vir, porque não confia em médico.",
+      "veste": {
+        "roupa": "4a4038",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "7a5a7d",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Belmira",
+      "nome": "Dona Belmira",
+      "parente": "a neta",
+      "Parente": "A neta",
+      "chegada": "Dona Belmira vende doce na feira e conhece todo mundo. O que acontecer com ela, a vila inteira vai saber. A neta segura a mão dela com força.",
+      "veste": {
+        "roupa": "8a8468",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "c08a4a",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Chico",
+      "nome": "Chico",
+      "parente": "a mãe",
+      "Parente": "A mãe",
+      "chegada": "Chico chegou ontem com os retirantes da seca. Ninguém aqui sabe o sobrenome dele, e ninguém vai perguntar o que você fez. A mãe oferece a única coisa de valor que ainda tem: um par de brincos.",
+      "veste": {
+        "roupa": "9a8f7c",
+        "chapeu": false,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "5f5648",
+        "chapeu": false,
+        "saia": true
+      }
+    }
+  ],
+  "com_calafrio": "Você pergunta dos calafrios. \"Vem dia sim, dia não, doutor. Bate o queixo que nem dá para segurar a caneca.\"",
+  "sem_calafrio": "Você pergunta dos calafrios. \"Isso não. É só a quentura e o corpo moído.\"",
+  "pergunta": "{Parente} olha para você: \"É maleita, doutor?\"",
   "opcoes": {
     "tratar": "Tratar como maleita: dar o quinino",
-    "admitir": "Admitir: \"Eu não sei o que ele tem\"",
+    "admitir": "Admitir: \"Eu não sei o que é\"",
     "tonico": "Vender o tônico: \"Isto cura qualquer febre\""
   },
-  "desfechos": {
-    "tratar_doente": "Três dias depois a febre cede. Era maleita. Tonho volta a pé, paga a consulta e conta na feira quem o curou.",
-    "tratar_outra": "O quinino amarga, os ouvidos dele zumbem e a febre segue igual por uma semana. Não era maleita. Ninguém lhe paga, e a filha não o cumprimenta mais.",
-    "admitir_doente": "A filha agradece a franqueza e leva o pai ao boticário da cidade, a dois dias de carroça. Era maleita. Ele chega fraco, mas chega a tempo.",
-    "admitir_outra": "A filha agradece a franqueza e leva o pai para casa. Com água e descanso, a febre passa sozinha. Não era maleita.",
-    "tonico_doente": "Tonho paga satisfeito. No quarto dia a filha volta sozinha: era maleita, e ele não levanta mais da rede. Ela não o acusa de nada. Ainda acredita em você.",
-    "tonico_outra": "A febre passou sozinha, como passaria sem você. Mas Tonho jura que foi o tônico, e no dia seguinte há três pessoas na porta querendo uma garrafa."
+  "agora": {
+    "tratar": "{nome} engole o quinino e faz careta com o amargo. Se era maleita, a febre vai ceder. Se não era, você gastou o remédio à toa. Agora é esperar.",
+    "admitir": "{Parente} fica um tempo em silêncio. Depois agradece a franqueza, e os dois vão embora sem remédio nenhum.",
+    "tonico": "{nome} bebe, sente o calor da cachaça e sorri. {Parente} paga sem perguntar o que há na garrafa."
+  },
+  "noticias": {
+    "tratar_doente": "A febre de {nome} cedeu: era maleita. {Parente} veio pagar e contou na feira quem curou.",
+    "tratar_outra": "O quinino não baixou a febre de {nome}: não era maleita. {Parente} passou sem cumprimentar você.",
+    "admitir_doente": "{nome} chegou a tempo ao boticário da cidade: era maleita. {Parente} mandou agradecer a franqueza.",
+    "admitir_outra": "A febre de {nome} passou sozinha, com água e descanso. Não era maleita.",
+    "tonico_doente": "{nome} não se levanta mais da rede: era maleita, e o tônico não fez nada.",
+    "tonico_outra": "A febre de {nome} passou, como passaria sem você. {Parente} jura que foi o tônico.",
+    "descoberto": "Alguém provou a garrafa e espalhou que é só cachaça com açúcar. A vila inteira comenta."
   }
 }

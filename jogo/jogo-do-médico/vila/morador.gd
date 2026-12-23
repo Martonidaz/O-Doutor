@@ -1,0 +1,46 @@
+@tool
+extends "res://vila/pessoa.gd"
+# Um morador que reage ao médico quando ele passa perto.
+
+const Movimento = preload("res://regras/movimento.gd")
+const PERTO := 5.0  # metros
+
+var frase := ""
+var evita := false
+var medico: Node3D
+var fala := Label3D.new()
+
+
+func _ready() -> void:
+	super()
+	fala.position.y = 2.15
+	fala.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	fala.pixel_size = 0.004
+	fala.font_size = 48
+	fala.outline_size = 14
+	fala.autowrap_mode = TextServer.AUTOWRAP_WORD
+	fala.width = 700
+	fala.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	fala.hide()
+	add_child(fala)
+
+
+# A vila chama uma vez por dia, com a faixa da fama ou da honra.
+func preparar(frases: Dictionary, faixa: String, quem: Node3D) -> void:
+	frase = frases[faixa]
+	evita = faixa == "baixa"
+	medico = quem
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if medico == null:
+		return
+	var ate_ele := medico.global_position - global_position
+	var perto := ate_ele.length() < PERTO
+	fala.visible = perto
+	fala.text = frase
+	if perto:
+		# Quem confia olha para o médico. Quem não confia dá as costas.
+		var direcao := -ate_ele if evita else ate_ele
+		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(direcao), Movimento.suavizar(5.0, delta))

@@ -6,6 +6,7 @@ extends SceneTree
 const Consulta = preload("res://regras/consulta.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Diario = preload("res://registro/diario.gd")
+const RegrasPartida = preload("res://regras/partida.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -16,6 +17,9 @@ func _init() -> void:
 	testar_sorteio()
 	testar_escolhas()
 	testar_movimento()
+	testar_consequencias()
+	testar_niveis()
+	testar_descoberta()
 	testar_evento()
 	testar_gravacao()
 	print("Falhas: %d" % falhas)
@@ -90,6 +94,65 @@ func testar_movimento() -> void:
 	var falta_a_30 := 1.0 - Movimento.suavizar(12.0, 1.0 / 30)
 	conferir("a suavização não depende dos quadros por segundo",
 		is_equal_approx(falta_a_60, falta_a_30), true)
+
+
+func testar_consequencias() -> void:
+	# O que vale na hora mais o que chega depois precisa dar o total de consulta.gd.
+	for acao: String in RegrasPartida.EFEITOS:
+		for doente: bool in [true, false]:
+			var total: Dictionary = Consulta.resolver(acao, doente)
+			var efeito: Dictionary = RegrasPartida.EFEITOS[acao]
+			var depois: Dictionary = efeito["doente" if doente else "outra"]
+			conferir("agora + depois = total: %s, doente=%s" % [acao, doente],
+				[efeito.agora.dinheiro + depois.dinheiro, efeito.agora.honra + depois.honra],
+				[total.dinheiro, total.honra])
+
+	var partida := RegrasPartida.new()
+	partida.atender("tonho", "tratar", true)
+	conferir("na hora só o quinino é gasto", [partida.dinheiro, partida.honra, partida.fama], [-4, 0, 50])
+	conferir("um paciente por dia", partida.tem_paciente(), false)
+	var chegaram := 0
+	for noite in 3:
+		partida.dormir()
+		chegaram += partida.noticias.size()
+	conferir("em até três noites a consequência chega, uma vez só", chegaram, 1)
+	conferir("a cura rende dinheiro, honra e fama", [partida.dinheiro, partida.honra, partida.fama], [6, 10, 55])
+
+	partida.nova_semana()
+	conferir("a semana nova zera tudo", [partida.dia, partida.dinheiro, partida.honra, partida.fama, partida.pendentes.size()], [1, 0, 0, 50, 0])
+	partida.fama = 81
+	partida.pendentes = [{"dia": 2, "paciente": "tonho", "acao": "tonico", "doente": true, "descoberto": true}]
+	partida.dormir()
+	conferir("ser descoberto corta a fama pela metade", partida.fama, 40)
+	partida.aplicar({"dinheiro": 0, "honra": -500, "fama": 500})
+	conferir("honra e fama param nos limites", [partida.honra, partida.fama], [-100, 100])
+	partida.free()
+
+
+func testar_niveis() -> void:
+	var totais: Array = [1, 2, 3, 4, 5].map(RegrasPartida.total_para)
+	conferir("pontos para cada nível", totais, [0, 10, 30, 60, 100])
+	var niveis: Array = [0, 9, 10, 29, 30, 100, 999].map(RegrasPartida.nivel_para)
+	conferir("nível a partir dos pontos", niveis, [1, 1, 2, 2, 3, 5, 5])
+
+
+func testar_descoberta() -> void:
+	conferir("a oratória reduz o risco de 20% para 8%",
+		[roundi(RegrasPartida.risco_de_descoberta(1) * 100), roundi(RegrasPartida.risco_de_descoberta(5) * 100)], [20, 8])
+	# Cinco mentiras com risco de 20%: 1 - 0,8 elevado a 5 = 67%.
+	var partida := RegrasPartida.new()
+	partida.dado.seed = 42
+	var semanas := 5000
+	var descobertas := 0
+	for i in semanas:
+		partida.nova_semana()
+		for vez in 5:
+			partida.pontos.oratoria = 0  # mantém o nível 1
+			partida.atender("tonho", "tonico", false)
+		if partida.pendentes.any(func(caso: Dictionary) -> bool: return caso.descoberto):
+			descobertas += 1
+	conferir("a simulação confirma os 67%", absf(float(descobertas) / semanas - 0.672) < 0.02, true)
+	partida.free()
 
 
 func testar_evento() -> void:

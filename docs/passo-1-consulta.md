@@ -192,7 +192,7 @@ JSONL é isso: um JSON por linha. Acrescentar uma linha não exige reler o arqui
 |---|---|
 | `_ready` | O Godot a chama uma vez, quando a tela abre. Lê o JSON de textos, preenche os títulos e botões e liga cada botão à sua função. `escolher.bind("tratar")` quer dizer "quando clicar, chame `escolher` com a palavra tratar". No fim, chama `comecar`. |
 | `comecar` | Sorteia um paciente, escolhe a fala que combina com a pista, junta os três textos com uma linha em branco, mostra os botões e esconde o resultado. `grab_focus` põe a seleção no primeiro botão, para o teclado funcionar. |
-| `escolher` | Pede o efeito às regras e monta a chave do texto (`"tratar"` + `"_doente"`). `%+d` escreve o número com sinal. Troca os botões pelo resultado e manda gravar. |
+| `escolher` | Pede o efeito às regras, avisa a `Partida` ([passo 3](passo-3-consequencias.md)) e mostra só o que acontece na hora. `%+d` escreve o número com sinal. Troca os botões pelo resultado e manda gravar. |
 | `registrar` | Grava no arquivo de `caminho_do_diario`. Se algo falhar, mostra um aviso na tela, para nenhum dado sumir em silêncio. |
 | `texto_do_caderno` | Refaz a tabela das 100 pessoas com as constantes das regras. `roundi` arredonda para inteiro, e `%%` escreve um `%` de verdade. |
 
