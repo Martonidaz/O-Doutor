@@ -56,6 +56,7 @@ func particulas(quais: CPUParticles3D, forma: Mesh, quantas: int, vida: float, r
 	quais.gravity = Vector3.ZERO
 	quais.initial_velocity_min = rapidez * 0.8
 	quais.initial_velocity_max = rapidez
+	quais.preprocess = vida  # começa com todas no ar: as que ainda não nasceram apareciam juntas, num ponto preto
 	quais.emitting = false
 	add_child(quais)
 
@@ -123,6 +124,8 @@ func _process(delta: float) -> void:
 		pintar()
 	for nuvem in [chuva, poeira]:
 		nuvem.global_position = jogador.global_position + Vector3.UP * (9.0 if nuvem == chuva else 2.0)
+	# As salas ficam longe da vila, para o lado, e têm teto: lá dentro a chuva só se ouve.
+	chuva.visible = chuva.emitting and jogador.global_position.x < 60
 	if tempo == "chuva":
 		proximo_raio -= delta
 		if proximo_raio <= 0:

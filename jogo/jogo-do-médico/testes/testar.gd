@@ -14,6 +14,7 @@ const Historia = preload("res://regras/historia.gd")
 const Som = preload("res://som/som.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -44,6 +45,7 @@ func _init() -> void:
 	testar_finais()
 	testar_partida_guardada()
 	testar_vagas()
+	testar_guarda_roupa()
 	testar_chuva()
 	testar_sertao()
 	print("Falhas: %d" % falhas)
@@ -595,6 +597,58 @@ func testar_vagas() -> void:
 	arquivo.close()
 	outra.carregar()
 	conferir("partida antiga recebe a conta de doentes certa", outra.vagas, 4)
+	conferir("e a roupa do começo", outra.aparencia, GuardaRoupa.NO_COMECO)
+	DirAccess.remove_absolute(partida.arquivo)
+	partida.free()
+	outra.free()
+
+
+func testar_guarda_roupa() -> void:
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/guarda_roupa.json"))
+	var vila: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	# Toda marca que dá uma peça precisa existir mesmo na história: um erro de letra daria uma peça impossível.
+	var marcas: Array = historia.cenas.map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	for cena: Dictionary in historia.cenas:
+		for escolha: Dictionary in cena.escolhas:
+			for resultado: Dictionary in [escolha, escolha.get("falha", {})]:
+				marcas += [resultado.get("marca", ""), resultado.get("marca2", "")]
+	var pecas: Array = []
+	var marcas_erradas: Array = []
+	for lugar: String in GuardaRoupa.PECAS:
+		conferir("o baú sabe o nome de " + lugar, textos.lugares.has(lugar), true)
+		for peca: String in GuardaRoupa.PECAS[lugar]:
+			pecas.append(peca)
+			marcas_erradas += GuardaRoupa.PECAS[lugar][peca].get("marcas", []).filter(func(marca: String) -> bool: return not marca in marcas)
+	conferir("toda marca do baú existe na história", marcas_erradas, [])
+	conferir("cada peça tem o seu texto, e nenhum texto sobra", textos.pecas.keys(), pecas)
+	conferir("as cenas do paletó existem", GuardaRoupa.CENAS_DO_PALETO.all(func(id: String) -> bool: return "cena_" + id in marcas), true)
+	var mudos: Array = []
+	for peca: String in textos.comentarios:
+		conferir("há comentário só sobre peça que existe: " + peca, peca in pecas, true)
+		for quem: String in textos.comentarios[peca]:
+			if not ResourceLoader.exists(Som.arquivo_da_fala(vila.nomes[quem], textos.comentarios[peca][quem])):
+				mudos.append([quem, peca])
+	conferir("todo comentário sobre roupa tem gravação", mudos, [])
+
+	var partida := nova_partida()
+	conferir("no primeiro dia há dois chapéus: com e sem", GuardaRoupa.no_bau("chapeu", partida), ["preto", "sem_chapeu"])
+	conferir("o que já era seu não vira notícia", GuardaRoupa.novas(partida), [])
+	GuardaRoupa.usar("roupa", "gibao", partida)
+	conferir("não dá para vestir o que não ganhou", partida.aparencia.roupa, "anselmo")
+	partida.dia = 11
+	partida.marcas.append("sereno_vive")
+	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia"])
+	conferir("cada uma é anunciada uma vez só", GuardaRoupa.novas(partida), [])
+	GuardaRoupa.usar("roupa", "gibao", partida)
+	conferir("agora veste", partida.aparencia.roupa, "gibao")
+	conferir("na cena que fala do paletó, vai de paletó", GuardaRoupa.para_a_cena(partida.aparencia, "porta").roupa, "anselmo")
+	conferir("e nas outras, com a roupa do dia", GuardaRoupa.para_a_cena(partida.aparencia, "bando").roupa, "gibao")
+	conferir("sem mudar a escolha do jogador", partida.aparencia.roupa, "gibao")
+	partida.guardar()
+	var outra := nova_partida()
+	outra.carregar()
+	conferir("a roupa fica guardada com a partida", [outra.aparencia, outra.pecas_vistas], [partida.aparencia, partida.pecas_vistas])
 	DirAccess.remove_absolute(partida.arquivo)
 	partida.free()
 	outra.free()

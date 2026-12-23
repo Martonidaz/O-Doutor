@@ -9,6 +9,7 @@ const DESCANSO := 25.0  # segundos até cumprimentar de novo
 
 var nome := ""
 var frase := ""
+var novidade := ""  # um comentário sobre a roupa do médico, dito uma vez só
 var calado := 0.0  # segundos até poder falar de novo
 var legenda := 0.0  # segundos que o texto ainda fica na tela
 var evita := false
@@ -62,5 +63,6 @@ func _process(delta: float) -> void:
 # O texto aparece só enquanto a pessoa fala.
 func cumprimentar() -> void:
 	calado = DESCANSO
-	fala.text = Tempo.saudar(frase, medico.get_parent().ceu.hora)
+	fala.text = novidade if novidade else Tempo.saudar(frase, medico.get_parent().ceu.hora)
+	novidade = ""
 	legenda = maxf(3.0, Som.falar_na_rua(self, nome, fala.text))

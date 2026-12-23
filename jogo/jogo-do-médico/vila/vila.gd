@@ -12,6 +12,7 @@ const Vista = preload("res://regras/vista.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
+const Bau = preload("res://vila/bau.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 
@@ -50,6 +51,7 @@ var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
 var lugares_do_atendimento := {}  # onde cada coisa fica na primeira vila
 var interlocutor: Node3D  # com quem o médico está conversando
+var bau := Bau.new()  # as roupas do Bento
 
 
 func _ready() -> void:
@@ -94,6 +96,7 @@ func _ready() -> void:
 	$Pacientes/Filha.ficar_na_rua()
 	preparar_visitas()
 	cultura.comecar(self)
+	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
 	ceu.comecar(self)
@@ -105,6 +108,7 @@ func _ready() -> void:
 	if cena.espera_na_rua():
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
+	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	if Partida.atendidos_ontem > 0:
@@ -217,6 +221,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
 	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
 	lista.append({"no": casa.get_node("CamaLugar"), "dica": textos.deitar, "acao": dormir})
+	lista.append({"no": casa.get_node("Bau"), "dica": bau.textos.abrir, "acao": bau.abrir})
 	return lista
 
 
@@ -707,6 +712,8 @@ func abrir_loja() -> void:
 		opcoes.append({"texto": "%s     (%s)" % [frases[item], preco], "ativa": Partida.pode_comprar(item),
 			"acao": func() -> void:
 				Partida.comprar(item)
+				if item == "paleto":
+					bau.usar("roupa", "linho")  # sai da banca vestido
 				Som.tocar("moeda")
 				abrir_loja()})
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})

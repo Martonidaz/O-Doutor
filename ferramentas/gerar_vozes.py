@@ -125,6 +125,9 @@ def falas_do_jogo():
         for texto in [*trato["falas"].values(), trato["selado"]]:
             por(vila["nomes"][quem], texto, em_cena)
     por("Faísca", ler("cultura")["faisca"], em_cena)
+    for comentarios in ler("guarda_roupa")["comentarios"].values():
+        for quem, texto in comentarios.items():
+            por(vila["nomes"][quem], texto, em_cena)
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
