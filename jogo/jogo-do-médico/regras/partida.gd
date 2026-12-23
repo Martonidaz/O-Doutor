@@ -5,6 +5,7 @@ extends Node
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const Tempo = preload("res://regras/tempo.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -322,6 +323,10 @@ func doentes_por_dia() -> int:
 	return PACIENTES_POR_DIA + cidades_abertas - 1
 
 
+func chove() -> bool:
+	return Tempo.tempo_do_dia(dia, ano) == "chuva"
+
+
 func tem_paciente() -> bool:
 	return atendidos_hoje < vagas
 
@@ -576,7 +581,11 @@ func responder(quem: String, resposta: Dictionary) -> String:
 		"honra": int(efeito.get("honra", 0)),
 		"fama": int(efeito.get("fama", 0)),
 	})
-	mala.ervas += int(efeito.get("ervas", 0))
+	for item: String in ["ervas", "doses", "especiais"]:
+		mala[item] += int(efeito.get(item, 0))
+	levantar_suspeita(int(efeito.get("suspeita", 0)))
+	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
+	praticar("plantas", int(efeito.get("plantas", 0)))
 	return efeito.fim
 
 

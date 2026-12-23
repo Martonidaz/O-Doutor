@@ -2,3 +2,9 @@
 {"id_evento":"e2","dia":1,"paciente":"Bento","acao":"tonico","acertou":false,"dinheiro":12,"honra":-3}
 {"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
 {"id_evento":"e3","dia":2,"paciente":"Inácio","acao":"admitir","acertou":null,"dinheiro":0,"honra":1}
+{"id_evento":"6a481ab35c93876c23526e094a1b95cd","dia":9,"paciente":"Tonho","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"resfriado","remedio":null}
+{"id_evento":"95e206decf0f4b38d4b892abdd0f8e6e","dia":9,"paciente":"Bastiao","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"maleita","remedio":null}
+{"id_evento":"2135d6ad5facc84d771f581b6c5676b4","dia":1,"paciente":"Tonho","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"maleita","remedio":null}
+{"id_evento":"441a61460e7ac7f0aa5855315a346918","dia":16,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-10,"doenca":"resfriado","remedio":null}
+{"id_evento":"22630ca44cbd0e52d1ca46839027fe51","dia":17,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-10,"doenca":"resfriado","remedio":null}
+{"id_evento":"6c9bd0e6a699e7b7bfa76bd82975c31e","dia":17,"paciente":"Iria","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"pneumonia","remedio":null}

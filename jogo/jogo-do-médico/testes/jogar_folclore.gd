@@ -1,7 +1,9 @@
 extends SceneTree
 # Vive os oito encontros com os seres do folclore, do causo ao caderno.
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar_folclore.gd
-# Com janela e a variável FOTOS apontando para uma pasta, guarda uma imagem de cada um.
+# Com a variável SO, vive só uma parte: SO=mula. Com janela e a variável FOTOS apontando para uma pasta, guarda uma imagem de cada um.
+
+const PARTES: Array[String] = ["causos", "saci", "caipora", "fulozinha", "mula", "lobisomem", "fogo", "mae_dagua", "botija", "caderno"]
 
 var falhas := 0
 var partida: Node
@@ -87,22 +89,16 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_folclore/partida.save"
-	await causos()
-	await saci()
-	await caipora()
-	await fulozinha()
-	await mula()
-	await lobisomem()
-	await fogo()
-	await mae_dagua()
-	await botija()
-	await caderno()
+	for parte: String in PARTES:
+		if OS.get_environment("SO") in ["", parte]:
+			await call(parte)
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
 
 func causos() -> void:
 	await abrir("1878-03-24", false)
+	conferir("sem lenda nenhuma, o caderno está em branco", vila.folclore.paginas() == [vila.folclore.textos.caderno.vazio])
 	partida.feito_hoje.append("Zefa")  # a conversa do dia já acabou
 	await perto(vila.get_node("Moradores/Zefa").global_position + Vector3(-1.2, 0, 0))
 	conferir("depois da conversa do dia, Dona Zefa tem um causo", "causo" in vila.alvo_perto().dica)
@@ -115,8 +111,9 @@ func causos() -> void:
 	conferir("ouvir o causo põe o fumo à venda", livre() and vila.folclore.a_venda("fumo"))
 	conferir("e ela não repete a história", not vila.folclore.tem_assunto("Zefa"))
 	vila.abrir_loja()
-	conferir("Nicolau também conta um", vila.painel.get_node("%Opcoes").get_child(0).text == vila.folclore.textos.loja_ouvir)
-	await escolher(0)
+	var convite: int = vila.painel.get_node("%Opcoes").get_child_count() - 2  # o último botão é o de ir embora
+	conferir("Nicolau também conta um", vila.painel.get_node("%Opcoes").get_child(convite).text == vila.folclore.textos.loja_ouvir)
+	await escolher(convite)
 	await escolher(0)
 	await escolher(0)
 	conferir("e volta a vender", "ouviu_saci" in partida.marcas and vila.folclore.a_venda("peneira") and livre())
@@ -226,6 +223,16 @@ func mae_dagua() -> void:
 	conferir("na seca há um pente no barro", vila.alvo_perto().dica == vila.folclore.textos.seres.mae_dagua.achar)
 	vila.alvo_perto().acao.call()
 	conferir("o pente vai para a mala", "pente" in partida.itens and not vila.folclore.tem_pente())
+	await abrir("1880-04-04", true, ["pente"], ["achou_pente"], 1880)
+	var ela: Node3D = vila.folclore.seres.mae_dagua
+	var fundo: float = vila.get_node("Mapa").arredores.fundura(ela.global_position)
+	conferir("a água dá na cintura dela", fundo > 0.4 and fundo < 0.95)
+	await perto(ela.global_position.lerp(vila.folclore.Seres.ACUDE, 0.4))
+	conferir("no meio do açude, Bento nada", await esperar(func() -> bool: return vila.jogador.nadando, 60))
+	vila.folclore.encontrar("mae_dagua")
+	await escolher(1)
+	await escolher(0)
+	conferir("quem vem a nado também conversa com ela", await esperar(livre))
 	await abrir("1880-04-04", true, ["pente"], ["achou_pente"], 1880)
 	conferir("devolver o pente rende a concha", await viver("mae_dagua", 0, "mae_pente") and "concha" in partida.itens)
 

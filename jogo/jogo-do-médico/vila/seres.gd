@@ -9,7 +9,7 @@ const Cavalo = preload("res://vila/cavalo.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Materiais = preload("res://vila/materiais.gd")
 
-const TOCO := Vector3(-32, 0, 37)
+const TOCO := Vector3(-22, 0, 45)
 const CEMITERIO := Vector3(-46, 0, -32)
 const CRUZ := Vector3(-46, 0, -33.8)  # uma das pequenas
 const ACUDE := Vector3(-46, 0, -5)
@@ -59,6 +59,9 @@ var fogo: Chama
 
 func _ready() -> void:
 	position = LUGARES[id]
+	if id == "mae_dagua":
+		# O açude encolhe na seca. Ela fica sempre à mesma distância da margem, contada em tamanho de açude.
+		position = ACUDE + (position - ACUDE) * folclore.vila.get_node("Mapa").arredores.agua.scale
 	match id:
 		"saci":
 			position += folclore.centro()
@@ -277,20 +280,14 @@ func montar_saci() -> void:
 
 
 func montar_caipora() -> void:
-	var caititu := Node3D.new()
+	var caititu := Bicho.new()  # o mesmo porco-do-mato que anda na caatinga, maior e quieto
+	caititu.tipo = "caititu"
+	caititu.cor = Color("4a423a")
+	caititu.scale = Vector3.ONE * 1.45
+	caititu.process_mode = PROCESS_MODE_DISABLED
 	add_child(caititu)
-	var pelo := Color("4a423c")
-	peca(Bicho.capsula(0.27, 1.0), pelo, Vector3(0, 0.52, 0), caititu, Vector3(90, 0, 0))
-	peca(Bicho.capsula(0.2, 0.55), pelo.lightened(0.08), Vector3(0, 0.55, 0.55), caititu, Vector3(78, 0, 0))
-	peca(Bicho.capsula(0.1, 0.34), pelo.darkened(0.25), Vector3(0, 0.46, 0.84), caititu, Vector3(84, 0, 0))
-	peca(Bicho.capsula(0.24, 0.5), Color("c9bfae"), Vector3(0, 0.57, 0.3), caititu)  # a coleira clara que dá nome ao bicho
-	for lado: float in [1.0, -1.0]:
-		peca(Bicho.cone(0.06, 0.13), pelo, Vector3(0.11 * lado, 0.76, 0.52), caititu)
-		peca(Bicho.bola(0.022), Color.BLACK, Vector3(0.13 * lado, 0.6, 0.72), caititu)
-		for z: float in [0.32, -0.32]:
-			peca(Bicho.capsula(0.055, 0.42), pelo.darkened(0.2), Vector3(0.14 * lado, 0.2, z), caititu)
 	corpo = pessoa({"cor_roupa": Color("3f5a34"), "cor_calca": Color("5c3a26"), "usa_chapeu": false, "cor_pele": Color("5c3a26")}, 0.62)
-	corpo.position = Vector3(0, 0.33, -0.05)
+	corpo.position = Vector3(0, 0.22, -0.05)
 	corpo.posando = true
 	corpo.get_node("%PernaE").rotation = Vector3(-0.7, 0, 0.6)
 	corpo.get_node("%PernaD").rotation = Vector3(-0.7, 0, -0.6)

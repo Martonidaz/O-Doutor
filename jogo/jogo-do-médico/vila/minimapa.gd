@@ -5,10 +5,11 @@ const RAIO := 78.0  # pontos na tela
 const METROS := 46.0  # quantos metros cabem do meio até a borda
 const Cidades = preload("res://regras/cidades.gd")
 const Lugares = preload("res://regras/lugares.gd")
-# Uma imagem só, com 16 quadrados de 64 pontos. A ordem é da esquerda para a direita, linha a linha.
+# Uma imagem só, com quatro quadrados de 64 pontos por linha. A ordem é da esquerda para a direita, linha a linha.
 const FOLHA = preload("res://vila/icones.svg")
 const ICONES: Array[String] = ["consultorio", "bento", "capela", "poco", "loja", "acude", "roca", "cemiterio",
-	"feira", "curral", "cavalo", "paciente", "historia", "entrega", "porteira", "fogueira"]
+	"feira", "curral", "cavalo", "paciente", "historia", "entrega", "porteira", "fogueira",
+	"lajedo", "arraial", "mina"]
 
 var vila: Node3D
 var espera := 0.0
@@ -68,6 +69,8 @@ func _draw() -> void:
 	for erva: Node3D in vila.get_node("Ervas").get_children():
 		if erva.visible:
 			ponto(erva.global_position, Color("7fc05a"), 2.5)
+	for planta: Node3D in vila.sertao.plantas:
+		ponto(planta.global_position, Color("ffd76a"), 3.0)
 	# Primeiro o que não sai do lugar, depois o que importa agora, para ficar por cima.
 	for cidade: Dictionary in Cidades.LISTA:
 		icone("consultorio", cidade.centro + vila.get_node("Consultorio").position)

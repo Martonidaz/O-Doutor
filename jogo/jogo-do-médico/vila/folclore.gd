@@ -8,7 +8,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Bicho = preload("res://vila/bicho.gd")
-const PENTE := Seres.ACUDE + Vector3(3.4, 0, -1.4)
+const PENTE := Seres.ACUDE + Vector3(4.7, 0, -1.8)
 const ESTANTE := Vector3(-3.78, 1.35, 1.3)  # na parede esquerda da casa do Bento
 const PERTO_DO_CAVALO := 14.0  # metros: basta ter vindo com ele
 const CURIOSO := 5.0  # metros: perto assim, a botija não aparece
@@ -355,7 +355,9 @@ func paginas() -> Array[String]:
 			folhas.append("%s\n\n%s\n\n%s" % [ficha.titulo, textos.caderno.ouviu, ficha.pista])
 	if vistos == Regras.IDS.size():
 		folhas.append(textos.caderno.fim)
-	return folhas if not folhas.is_empty() else [textos.caderno.vazio] as Array[String]
+	if folhas.is_empty():
+		folhas.append(textos.caderno.vazio)
+	return folhas
 
 
 func abrir_caderno(pagina := 0) -> void:

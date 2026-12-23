@@ -3,9 +3,11 @@ extends SceneTree
 #   godot --path . --script res://testes/medir.gd
 # Para medir como celular, crie override.cfg ao lado de project.godot com esta linha, e apague depois:
 #   _custom_features="mobile"
+# Com a variável CHUVA, mede tudo debaixo de chuva.
 # Com a variável FOTOS apontando para uma pasta, guarda também uma imagem de cada lugar.
 
-const LUGARES := {"praça": Vector3(0, 0, 0), "estrada": Vector3(0, 0, 50), "Pedra Branca": Vector3(0, 0, 120)}
+const LUGARES := {"praça": Vector3(0, 0, 0), "estrada": Vector3(0, 0, 50), "Pedra Branca": Vector3(0, 0, 120),
+	"açude": Vector3(-37, 0, 5), "arraial": Vector3(20, 0, 215), "Serra Dourada": Vector3(0, 0, 285)}
 
 
 func _init() -> void:
@@ -19,6 +21,8 @@ func medir() -> void:
 	var vila := current_scene
 	for i in 10:
 		await process_frame
+	if OS.has_environment("CHUVA"):
+		vila.ceu.marcar(12, "chuva", true)
 	for nome: String in LUGARES:
 		vila.jogador.global_position = LUGARES[nome] + Vector3.UP * 0.1
 		for giro: float in [0.0, PI]:

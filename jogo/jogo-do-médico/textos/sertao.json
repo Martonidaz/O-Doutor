@@ -1,0 +1,77 @@
+{
+  "ja_foi": "Por hoje chega. Amanhã {nome} ainda vai estar aqui.",
+  "voltar": "Deixar como está",
+  "fechar": "Seguir caminho",
+  "achados": {
+    "aroeira": {
+      "nome": "a aroeira", "dica": "E   Olhar a aroeira",
+      "duvida": "Uma árvore de casca escura, toda cortada de faca. Muita gente já passou por aqui antes de você. Dona Zefa saberia dizer o que é.",
+      "texto": "Aroeira-do-sertão. O povo usa a casca em ferida e inflamação, e por isso esta aqui já perdeu a casca até a altura do ombro. Árvore sem casca em toda a volta seca em pé.",
+      "respostas": [
+        {"texto": "Tirar só uma lasca, do lado que ainda está inteiro", "fim": "Você tira pouco e cobre o corte com barro. A árvore não agradece. Também não morre.", "ervas": 1, "honra": 2, "plantas": 2},
+        {"texto": "Descascar o tronco todo e vender na feira", "fim": "Pagam bem. Na volta, um menino pergunta por que a árvore está pelada. Você responde que é o calor.", "dinheiro": 9, "honra": -7, "plantas": 1},
+        {"texto": "Cuidar do seu próprio arranhão e deixar o resto", "fim": "Arde, e depois para de arder. Metade da medicina é essa segunda parte.", "vida": 15, "plantas": 1}
+      ]
+    },
+    "cumaru": {
+      "nome": "o cumaru", "dica": "E   Olhar o cumaru",
+      "duvida": "O tronco solta uma casca fina, vermelha, e cheira a doce de festa. Cheiro bom não é diploma. Você também cheira bem, aos domingos.",
+      "texto": "Cumaru, a umburana-de-cheiro. Aqui é usado para tosse, asma e peito cheio. O cheiro doce está na casca e na semente, e é o mesmo que os fabricantes de rapé pagam caro para ter.",
+      "respostas": [
+        {"texto": "Colher um pouco para os doentes do peito", "fim": "Você guarda a casca num pano limpo. A mala inteira passa a cheirar a festa.", "doses": 1, "honra": 1, "plantas": 2},
+        {"texto": "Perfumar os seus tônicos com ele", "fim": "O tônico continua sendo cachaça com açúcar. Agora, cheira a verdade.", "especiais": 1, "honra": -4, "plantas": 2},
+        {"texto": "Plantar as sementes que caíram", "fim": "Ela vai dar sombra daqui a vinte anos. Alguém que ainda não nasceu lhe deve um favor.", "honra": 4, "plantas": 2}
+      ]
+    },
+    "mamona": {
+      "nome": "o pé de mamona", "dica": "E   Olhar a mamona",
+      "duvida": "Folhas em forma de mão aberta e umas sementes pintadas, bonitas como besouro. As crianças da rua de trás estão fazendo colar com elas.",
+      "texto": "Mamona. O óleo acende a lamparina da vila inteira. A semente crua é veneno, e as crianças da rua de trás estão fazendo colar com ela, porque é bonita. A mesma planta ilumina a casa e enche o cemitério.",
+      "respostas": [
+        {"texto": "Trocar os colares por miçangas e avisar as mães", "fim": "Três mães agradecem, uma se ofende. Nenhuma criança adoece, e por isso ninguém vai lembrar que você evitou alguma coisa.", "dinheiro": -2, "honra": 7, "fama": 1, "plantas": 2},
+        {"texto": "Vender a carga para o fabricante de óleo e não dizer nada", "fim": "É um negócio limpo. Você só não olha para os colares quando passa.", "dinheiro": 6, "honra": -4, "plantas": 1},
+        {"texto": "Mandar arrancar todos os pés da vila", "fim": "O perigo acabou. A luz das casas também. À noite a vila fica escura, e segura, e zangada com você.", "honra": 1, "fama": -6}
+      ]
+    },
+    "trombeta": {
+      "nome": "a trombeta", "dica": "E   Olhar a flor branca",
+      "duvida": "Uma flor branca, comprida, de boca para o céu. Cresceu do lado do cemitério, e nem os bodes chegam perto. Bode come até cerca.",
+      "texto": "Trombeta. Quem se envenena com ela delira, fala com quem não está e não reconhece quem está. Na capital é doença. Aqui, já houve quem chamasse de visão, e quem cobrasse entrada.",
+      "respostas": [
+        {"texto": "Cercar o pé e pintar uma cruz na tábua", "fim": "Ninguém mais encosta. Dona Zefa olha a tábua e aprova: \"Letra feia, mas todo mundo entende.\"", "honra": 5, "plantas": 2},
+        {"texto": "Contar a Salustiano onde ela cresce", "fim": "Ele paga adiantado e não pergunta nada. Você também não pergunta. É a conversa mais honesta que vocês já tiveram.", "dinheiro": 10, "honra": -9, "suspeita": 15},
+        {"texto": "Dizer ao povo que a flor é amaldiçoada", "fim": "Funciona melhor que a verdade, e mais depressa. Você salvou alguém com uma mentira, e fica sem saber em que coluna anotar.", "honra": -1, "fama": 4, "plantas": 1}
+      ]
+    },
+    "quirino": {
+      "nome": "Mestre Quirino", "dica": "E   Falar com Mestre Quirino",
+      "veste": {"cor_roupa": "d8d2c4", "cor_calca": "8a8272", "usa_chapeu": true},
+      "texto": "\"Trinta anos quebrando pedra branca, doutor. A pedra está ganhando: hoje eu tusso cal. O patrão diz que é gripe. Se eu parar, meus filhos não comem. Se eu não parar, meus filhos ficam sem pai. O senhor estudou. Qual das duas contas dá certo?\"",
+      "respostas": [
+        {"texto": "\"É a pedra. Pare enquanto pode.\"", "fim": "\"Então eu sabia\", ele diz. Senta na pedra, aliviado e desempregado. A verdade cura a dúvida. A fome, não.", "honra": 5, "fama": -1},
+        {"texto": "\"Trabalhe com um pano molhado no rosto, e só até o meio-dia.\"", "fim": "Meia verdade, meio dia, meio salário. Ele aperta a sua mão com as duas dele.", "honra": 3, "fama": 2},
+        {"texto": "\"É gripe.\" O patrão paga o senhor por fora", "fim": "Quirino volta para a pedreira. Ele tosse, e você conta as moedas. Os dois sons são parecidos.", "dinheiro": 12, "honra": -10}
+      ]
+    },
+    "bernarda": {
+      "nome": "Tia Bernarda", "dica": "E   Falar com Tia Bernarda",
+      "veste": {"cor_roupa": "a8483a", "cor_calca": "a8483a", "cor_pele": "5a3a26", "usa_chapeu": false, "usa_saia": true},
+      "texto": "\"Eu comprei a minha liberdade grão por grão, doutor. Agora junto a do meu filho. A lei de setenta e um diz que o pecúlio é dele. O dono diz que a balança é dele. Falta o preço de dez moedas, e na balança do homem falta todo mês.\"",
+      "respostas": [
+        {"texto": "Dar as dez moedas", "fim": "Ela conta duas vezes, na sua frente, sem pedir desculpa por contar. \"Quando ele chegar, o senhor vai ver uma mãe correr.\"", "dinheiro": -10, "honra": 12, "fama": 2},
+        {"texto": "Levar a balança do boticário e pesar na frente de todo mundo", "fim": "Não faltava nada. Nunca tinha faltado. O dono da mina aprende o seu nome, e não é para agradecer.", "honra": 8, "fama": 3, "suspeita": 12},
+        {"texto": "\"A lei é complicada, minha senhora.\"", "fim": "\"Não é, não\", ela diz. \"Complicado é quem lê.\"", "honra": -5}
+      ]
+    },
+    "anselmo": {
+      "nome": "Seu Anselmo", "dica": "E   Falar com Seu Anselmo",
+      "veste": {"cor_roupa": "6a5a3e", "cor_calca": "3f372c", "usa_chapeu": true},
+      "texto": "\"Esta rabeca foi do meu avô. Meu pai trocou o braço. Eu troquei o tampo, as cordas e o arco. Não sobrou lasca da antiga. Aí eu lhe pergunto, doutor: ainda é a rabeca do meu avô? E o senhor, que trocou de nome, de roupa e de ofício... ainda é quem?\"",
+      "respostas": [
+        {"texto": "\"É a mesma, porque a música passou de mão em mão.\"", "fim": "\"Então cuide do que o senhor anda tocando\", ele diz, e toca uma que o avô não conheceu.", "honra": 3},
+        {"texto": "\"É outra. E eu também sou.\"", "fim": "\"Bonito. Mas a dívida do antigo, quem é que paga?\" Ele não espera a resposta. Você, sim.", "honra": 4, "fama": -1},
+        {"texto": "\"Quanto o senhor quer por ela?\"", "fim": "Ele ri até perder o tom. \"Viu? A pergunta era sobre o senhor, e o senhor respondeu.\"", "honra": -2, "fama": 1}
+      ]
+    }
+  }
+}
