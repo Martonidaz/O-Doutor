@@ -19,7 +19,7 @@ const BOTOES := {
 }
 # O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão M.
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 14)}
-const ALTURA_PARA_O_DEDO := 60.0  # altura mínima dos botões dos menus
+const ALTURA_PARA_O_DEDO := 52.0  # altura mínima dos botões; com mais, a consulta não cabe na tela
 
 var ligado := false
 var dedo_de_andar := NENHUM

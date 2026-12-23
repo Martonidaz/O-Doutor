@@ -10,11 +10,15 @@ regras e textos são os mesmos. Só duas coisas mudam: **como o jogador comanda*
 | Arrastar na metade esquerda | anda; até a borda do círculo, corre | W A S D e Shift |
 | Arrastar na metade direita | gira a câmera | mouse, Q e R |
 | Botão **E** | fala, visita, colhe, pula a cena | E |
+| Botão **F** | arremessa o que está na mão ou dá um soco | F ou clique |
 | Botão **M**, ou Voltar do Android | abre e fecha o menu | M |
 | Botão **N** | passa o dia, quando ninguém mais espera | N |
 
 Os botões têm a mesma letra do teclado para que as frases do jogo ("Aperte N para dormir") sirvam nos dois.
 Vale o que foi usado por último: tocar na tela mostra os controles, e apertar uma tecla os esconde.
+
+No toque, o mapa sobe para o canto de cima, porque ficaria debaixo do direcional, e os botões dos menus
+ficam mais altos, para caberem num dedo. Isso é feito em `arrumar_a_tela` e `engrossar`, em `toque/toque.gd`.
 
 ## Onde fica cada coisa
 
