@@ -52,7 +52,7 @@ const EFEITOS := {
 # De cada cem casos perdidos, uns oito. O jogo não diz por quê, e ninguém na vila sabe.
 const CHANCE_DE_MILAGRE := 0.08
 # Quem foi seu paciente lembra disso quando você bate na porta.
-const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8}
+const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8, "serviu": 18, "veneno": -30}
 const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
 const MILAGRE := {"dinheiro": 0, "honra": 0, "fama": 6}
 
@@ -82,10 +82,10 @@ const LOJA := {
 # O que vai para o arquivo quando a partida é guardada.
 const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
 	"pendentes", "noticias", "atendidos_hoje", "vagas", "conversas", "amigos", "feito_hoje",
+	"intimidade", "vividas", "favor", "favores",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
-	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
-	"intimidade", "vividas", "favor", "favores"]
+	"ano", "data", "marcas", "recados", "ultima_cena", "consultas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -360,10 +360,10 @@ func dormir() -> void:
 		var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
 		efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
 		aplicar(efeito)
+		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
-		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
 		reagir(caso)
 	avisos = recados.duplicate()
 	recados.clear()

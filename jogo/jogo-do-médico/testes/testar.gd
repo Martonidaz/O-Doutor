@@ -23,6 +23,8 @@ var falhas := 0
 func _init() -> void:
 	testar_bayes()
 	testar_sorteio()
+	testar_convivio()
+	testar_moradas()
 	testar_movimento()
 	testar_consequencias()
 	testar_niveis()
@@ -45,8 +47,6 @@ func _init() -> void:
 	testar_finais()
 	testar_partida_guardada()
 	testar_vagas()
-	testar_convivio()
-	testar_moradas()
 	testar_chuva()
 	testar_sertao()
 	print("Falhas: %d" % falhas)

@@ -1,6 +1,7 @@
 extends Node3D
 # A vila: descobre o que há perto do médico e o que a tecla E faz ali.
 
+const Convivio = preload("res://regras/convivio.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const TelaConsulta = preload("res://telas/consulta.tscn")
 const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
@@ -12,7 +13,6 @@ const Vista = preload("res://regras/vista.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
-const Convivio = preload("res://regras/convivio.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 
 var textos: Dictionary
