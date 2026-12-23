@@ -205,7 +205,7 @@ func abordar(alguem: Node) -> void:
 	var ficha: Dictionary = vila.ficha_de(alguem.quem)
 	var nome: String = ficha.get("nome", alguem.quem if alguem.quem != "" else cena.nome)
 	var fala: String = cena.fala.format({"nome": nome})
-	Som.falar(fala, 0.8 if alguem.papel != "devoto" else 1.1)
+	Som.falar(alguem.papel, fala)
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in cena.respostas:
 		var custo: int = resposta.get("custo", 0)
@@ -223,7 +223,7 @@ func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) 
 	Partida.resolver_encontro(resultado, alguem.quem)
 	if int(resultado.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
-	Som.falar(resultado.fim, 0.8 if alguem.papel != "devoto" else 1.1)
+	Som.falar(alguem.papel, resultado.fim)
 	var fechar := func() -> void:
 		vila.fechar_painel()
 		vila.gestos.calar(alguem.boneco)

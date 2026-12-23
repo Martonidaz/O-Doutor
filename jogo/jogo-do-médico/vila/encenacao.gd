@@ -189,12 +189,14 @@ func dizer(numero: int) -> void:
 		%Fala.text = falas[numero]
 		# Lê sem o nome de quem fala, que vem antes dos dois-pontos.
 		var dono: String = falas[numero].get_slice(": ", 0)
-		get_node("/root/Som").falar(falas[numero].trim_prefix(dono + ": "), 0.9 if dono == "Você" else 1.05, dono != "Você" and quem_fala_e_mulher(dono)))
+		get_node("/root/Som").falar(quem_fala(dono), falas[numero].trim_prefix(dono + ": ")))
 
 
-# As fichas dizem quem veste saia, e o jogo usa isso para escolher a voz.
-func quem_fala_e_mulher(dono: String) -> bool:
-	return ficha_da_cena.veste.saia if dono == ficha_da_cena.nome else ficha_da_cena.veste_parente.saia
+# "A filha" há em mais de uma casa: a voz é a da filha desta pessoa.
+func quem_fala(dono: String) -> String:
+	if dono == "Você":
+		return "Bento"
+	return dono if dono == ficha_da_cena.nome else "parente de " + ficha_da_cena.nome
 
 
 func pausa(tempo: float) -> void:

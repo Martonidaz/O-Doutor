@@ -11,6 +11,7 @@ const RegrasPartida = preload("res://regras/partida.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
+const Som = preload("res://som/som.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -25,6 +26,7 @@ func _init() -> void:
 	testar_compras_e_bancada()
 	testar_conversas()
 	testar_textos()
+	testar_falas()
 	testar_pratica()
 	testar_descoberta()
 	testar_evento()
@@ -208,6 +210,16 @@ func testar_conversas() -> void:
 
 
 # Os textos e as regras precisam falar dos mesmos nomes.
+# O jogo e o gerador precisam fazer a mesma conta para o nome do arquivo.
+func testar_falas() -> void:
+	var abertura: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/abertura.json"))
+	var falas: Array = abertura.estrada + abertura.fogueira + abertura.cova + abertura.vila
+	conferir("toda fala da abertura tem gravação", falas.filter(func(texto: String) -> bool:
+		return not ResourceLoader.exists(Som.arquivo_da_fala("Narrador", texto))), [])
+	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
+		Som.arquivo_da_fala("Seu Juca", "Bom dia") != Som.arquivo_da_fala("Dona Zefa", "Bom dia"), true)
+
+
 func testar_textos() -> void:
 	var consulta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/consulta.json"))
 	conferir("20 fichas de paciente", consulta.pacientes.size(), RegrasPartida.TOTAL_DE_FICHAS)

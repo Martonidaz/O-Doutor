@@ -239,9 +239,10 @@ func tocar() -> void:
 		await vila.escurecer(1.0)
 		# Dois nomes: um pelo que você fez dentro da casa, outro pelo que fez na porta.
 		var dentro: String = historia.casa.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas).front()
-		await vila.cartao(historia.casa[dentro].nome + ", " + resultado.final, historia.casa[dentro].texto + "\n\n" + resultado.epilogo[dentro], "", 11.0)
+		var segundos: float = Som.falar_em_fila("Narrador", [historia.casa[dentro].texto, resultado.epilogo[dentro]])
+		await vila.cartao(historia.casa[dentro].nome + ", " + resultado.final, historia.casa[dentro].texto + "\n\n" + resultado.epilogo[dentro], "", maxf(11.0, segundos))
 		if "cravina_nome" in Partida.marcas:
-			await vila.cartao("", resultado.romance, "", 5.0)
+			await vila.cartao("", resultado.romance, "", maxf(5.0, Som.falar("Narrador", resultado.romance)))
 	if resultado.get("ultima", false):
 		await despedida()
 	Partida.viver(cena, resultado)
@@ -287,8 +288,9 @@ func despedida() -> void:
 	var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas)
 	var linhas: Array = lembrados.map(func(marca: String) -> String: return historia.epilogos[marca])
 	for i in range(0, linhas.size(), 7):
-		await vila.cartao("", "\n".join(linhas.slice(i, i + 7)), "", 9.0)
-	await vila.cartao("FIM", historia.fim, "", 5.0)
+		var cartao: Array = linhas.slice(i, i + 7)
+		await vila.cartao("", "\n".join(cartao), "", maxf(9.0, Som.falar_em_fila("Narrador", cartao)))
+	await vila.cartao("FIM", historia.fim, "", maxf(5.0, Som.falar("Narrador", historia.fim)))
 
 
 func esconder_a_rua(escondida: bool) -> void:
@@ -324,8 +326,7 @@ func falas(passos: Array) -> void:
 			levantar(atores[passo.sentar])
 		if not ator.posando and ator != vila.jogador.boneco:
 			vila.gestos.falar(ator)
-		var voz: Array = ficha.get("voz", vila.VOZES.get(ficha.get("como", ""), [0.95, false]))
-		Som.falar(passo.fala, voz[0], voz[1])
+		Som.falar(ficha.nome, passo.fala)
 		var opcoes: Array[Dictionary] = [{"texto": historia.seguir, "acao": avancou.emit}]
 		vila.painel.mostrar(ficha.nome, passo.fala, opcoes)
 		await avancou

@@ -2,7 +2,7 @@ extends SceneTree
 # Joga a história inteira pelos dois caminhos: quem salva o menino e quem salva o ricaço.
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar_historia.gd
 
-const LIMITE := 2500
+const LIMITE := 4000
 # Que botão apertar em cada cena, contando do zero.
 const CAMINHOS := {
 	"menino": {"defunto": 0, "bode": 0, "pipa": 0, "meninos": 0, "cadeia": 0, "iria": 0, "eleicao": 1, "retirantes": 0, "bexiga": 0, "bando": 1, "dose": 0, "chuva": 0, "sao_joao": 1, "sete_anos": 0, "fim_leoncio": 0, "porta": 0, "cozinha": 0, "damiao": 0, "mapa": 0, "manha": 2, "chuva_potes": 1, "danca": 0, "irma": 0, "capela": 0, "telhado": 0, "casa_grande": 0},

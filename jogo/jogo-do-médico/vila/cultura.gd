@@ -162,7 +162,7 @@ func oferecer_recado() -> void:
 	for recado: Dictionary in [limpo, sujo]:
 		opcoes.append({"texto": "%s     (%d segundos)" % [recado.texto, recado.segundos], "acao": levar.bind(recado)})
 	opcoes.append({"texto": textos.nenhum, "acao": vila.fechar_painel})
-	Som.falar(textos.faisca, 1.15)
+	Som.falar("Faísca", textos.faisca)
 	vila.painel.mostrar("Faísca", textos.faisca, opcoes)
 
 

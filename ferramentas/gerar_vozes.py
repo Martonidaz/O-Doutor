@@ -1,0 +1,235 @@
+"""Grava as falas do jogo, cada personagem com a sua voz, sem gravar ninguém.
+
+    pip install kokoro-onnx==0.6.1
+    python ferramentas/gerar_vozes.py            # grava só o que falta
+    python ferramentas/gerar_vozes.py --conferir # só diz o que falta
+    python ferramentas/gerar_vozes.py --refazer "Seu Juca" "Narrador"
+
+Precisa também do ffmpeg. Na primeira vez, baixa o modelo Kokoro (350 MB, licença
+Apache 2.0) para ~/.cache/kokoro. O jogo leva só os .ogg prontos, não o modelo.
+
+Cada arquivo se chama md5("quem|texto"). O jogo faz a mesma conta em som/som.gd e
+acha o arquivo sem tabela nenhuma. Se uma fala muda, o nome muda, e a antiga é apagada.
+"""
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import urllib.request
+from fractions import Fraction
+from multiprocessing import Pool
+from os import cpu_count
+from pathlib import Path
+
+RAIZ = Path(__file__).parent.parent
+JOGO = next((RAIZ / "jogo").glob("jogo-do-m*"))
+FALAS = JOGO / "som" / "falas"
+FICHAS = json.loads((RAIZ / "ferramentas" / "vozes.json").read_text("utf-8"))
+MODELO = Path.home() / ".cache" / "kokoro"
+ENDERECO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+VOLUME = 0.1  # o mesmo para todos: 0,1 do máximo são -20 decibéis
+kokoro = None  # cada processo carrega o seu
+
+
+# --- O que se fala no jogo ---------------------------------------------------
+
+def ler(nome):
+    return json.loads((JOGO / "textos" / f"{nome}.json").read_text("utf-8"))
+
+
+def voz_de(nome, escala=1.0):
+    """O nome da ficha em vozes.json, ou None se ninguém escolheu a voz ainda."""
+    vozes, iguais = FICHAS["vozes"], FICHAS["mesma_voz"]
+    sem_oficio = nome.split(",")[0]  # "Luzia, a professora" é Luzia
+    tentativas = [nome, sem_oficio]
+    if escala < 0.9:  # boneco pequeno é criança
+        tentativas = [sem_oficio + ", menino", sem_oficio + ", menina"] + tentativas
+    for tentativa in tentativas:
+        tentativa = iguais.get(tentativa, tentativa)
+        if tentativa in vozes:
+            return tentativa
+    return None
+
+
+def em_cena(texto, voz):
+    """A pessoa fala. O que está entre parênteses é o narrador."""
+    return [("Narrador" if parte.startswith("(") else voz, parte.strip("()"))
+            for parte in re.findall(r"\([^)]*\)|[^(]+", texto)]
+
+
+def contado(texto, voz):
+    """O narrador conta. O que está entre aspas é a pessoa."""
+    return [(voz if parte.startswith('"') else "Narrador", parte)
+            for parte in re.findall(r'"[^"]*"|[^"]+', texto)]
+
+
+def falas_do_jogo():
+    """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
+    todas = {}
+
+    def por(quem, texto, modo, escala=1.0):
+        if re.search(r"\w", texto):  # "..." não tem o que dizer
+            todas[quem, texto] = modo(texto, voz_de(quem, escala))
+
+    abertura = ler("abertura")
+    for cena in ("estrada", "fogueira", "cova", "vila"):
+        for texto in abertura[cena]:
+            # Quem grita que o doutor chegou é Inácia.
+            todas["Narrador", texto] = contado(texto, "Inácia")
+
+    historia = ler("historia")
+
+    def passos(no, elenco):
+        if isinstance(no, list):
+            for item in no:
+                passos(item, elenco)
+        elif isinstance(no, dict):
+            if "fala" in no:
+                ficha = elenco.get(no["quem"], no if "nome" in no else {"nome": "Bento"})
+                por(ficha["nome"], no["fala"], em_cena, ficha.get("escala", 1.0))
+            for item in no.values():
+                passos(item, elenco)
+
+    def narrar(texto):
+        por("Narrador", texto, em_cena)
+
+    for cena in historia["cenas"]:
+        # A mesma pessoa pode ter duas fichas, para dois caminhos da história.
+        passos(cena, {ficha["id"]: ficha for ficha in reversed(cena["elenco"])})
+        for escolha in cena["escolhas"]:
+            for texto in escolha.get("epilogo", {}).values() if "final" in escolha else []:
+                narrar(texto)
+            if "romance" in escolha:
+                narrar(escolha["romance"])
+    for final in historia["casa"].values():
+        narrar(final["texto"])
+    for texto in [*historia["epilogos"].values(), historia["fim"]]:
+        narrar(texto)
+
+    vila = ler("vila")
+    for quem, conversas in ler("conversas").items():
+        nome = vila["nomes"][quem]
+        for conversa in conversas:
+            por(nome, conversa["fala"], em_cena)
+            for resposta in conversa["respostas"]:
+                for fim in (resposta, resposta.get("falha", {})):
+                    por(nome, fim.get("fim", ""), contado)
+    for quem, trato in vila["tratos"].items():
+        for texto in [*trato["falas"].values(), trato["selado"]]:
+            por(vila["nomes"][quem], texto, em_cena)
+    por("Faísca", ler("cultura")["faisca"], em_cena)
+
+    consulta = ler("consulta")
+    pacientes = consulta["pacientes"]
+    for papel, encontro in ler("perigo")["encontros"].items():
+        for paciente in pacientes:
+            por(papel, encontro["fala"].replace("{nome}", paciente["nome"]), em_cena)
+        for resposta in encontro["respostas"]:
+            for fim in (resposta, resposta.get("falha", {})):
+                por(papel, fim.get("fim", ""), contado)
+
+    remedios = [remedio["fala"] for remedio in consulta["remedios"].values()]
+    for falas in (fila for fila in ler("cenas").values() if isinstance(fila, list)):
+        for dono, texto in (fala.split(": ", 1) for fala in falas):
+            if dono == "Você":
+                for remedio in remedios if texto == "{fala}" else [texto]:
+                    por("Bento", remedio, em_cena)
+                continue
+            for paciente in pacientes:
+                nome = paciente["nome"]
+                por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
+    return todas
+
+
+# --- Gravar ------------------------------------------------------------------
+
+def arquivo(quem, texto):
+    return FALAS / (hashlib.md5(f"{quem}|{texto}".encode()).hexdigest() + ".ogg")
+
+
+def baixar_modelo():
+    MODELO.mkdir(parents=True, exist_ok=True)
+    for nome in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+        if not (MODELO / nome).exists():
+            print("baixando", nome)
+            urllib.request.urlretrieve(ENDERECO + nome, MODELO / "parcial")
+            (MODELO / "parcial").rename(MODELO / nome)
+
+
+def acordar():
+    global kokoro
+    import onnxruntime
+    from kokoro_onnx import Kokoro
+    opcoes = onnxruntime.SessionOptions()
+    opcoes.intra_op_num_threads = 1  # um núcleo por processo
+    sessao = onnxruntime.InferenceSession(str(MODELO / "kokoro-v1.0.onnx"), opcoes)
+    kokoro = Kokoro.from_session(sessao, str(MODELO / "voices-v1.0.bin"))
+
+
+def trecho(voz, texto):
+    """Um pedaço de fala numa voz só, como lista de números entre -1 e 1."""
+    import numpy as np
+    from scipy.signal import resample_poly
+    ficha = FICHAS["vozes"][voz]
+    for escrito, dito in FICHAS["pronuncia"].items():
+        texto = re.sub(rf"\b{escrito}\b", dito, texto)
+    sons = kokoro.tokenizer.phonemize(texto.replace('"', "").strip(" ,"), "pt-br")
+    if ficha.get("sotaque") != "capital":
+        # No sertão, "leite quente" se diz com t de "tatu", e "sede" com d de "dado".
+        sons = sons.replace("tʃ", "t").replace("dʒ", "d")
+    # A voz é uma lista de números. A média de duas listas é uma voz no meio do caminho.
+    estilo = sum(kokoro.get_voice_style(nome) * peso for nome, peso in ficha["mistura"].items())
+    # Esticar o som o deixa mais grave e mais lento. O ritmo compensa a lentidão antes.
+    som, taxa = kokoro.create(sons, voice=estilo, speed=ficha["ritmo"] / ficha["tom"], is_phonemes=True)
+    razao = Fraction(1 / ficha["tom"]).limit_denominator(100)
+    som = resample_poly(som, razao.numerator, razao.denominator)
+    # Todos no mesmo volume: mede a média de energia só onde há voz.
+    alto = np.abs(som) > 0.05 * np.abs(som).max()
+    som = som * VOLUME / np.sqrt(np.mean(som[alto] ** 2))
+    return np.tanh(som), taxa  # tanh amacia os picos em vez de cortar
+
+
+def gravar(tarefa):
+    import numpy as np
+    (quem, texto), partes = tarefa
+    sons = []
+    for voz, pedaco in partes:
+        if re.search(r"\w", pedaco):
+            som, taxa = trecho(voz, pedaco)
+            sons += [som, np.zeros(int(0.25 * taxa))]  # um respiro entre as vozes
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(taxa), "-ac", "1", "-i", "-",
+         "-c:a", "libvorbis", "-q:a", "1", str(arquivo(quem, texto))],
+        input=np.concatenate(sons[:-1]).astype("<f4").tobytes(), check=True)
+    return quem
+
+
+def main():
+    pedido = sys.argv[1:]
+    todas = falas_do_jogo()
+    sem_voz = sorted({quem for (quem, _), partes in todas.items() if any(voz is None for voz, _ in partes)})
+    if sem_voz:
+        sys.exit("Escolha uma voz em ferramentas/vozes.json para: " + ", ".join(sem_voz))
+    refazer = pedido[1:] if pedido[:1] == ["--refazer"] else []
+    faltam = [(chave, partes) for chave, partes in todas.items()
+              if not arquivo(*chave).exists() or any(voz in refazer for voz, _ in partes)]
+    certos = {arquivo(*chave).name for chave in todas}
+    sobram = [velho for velho in FALAS.glob("*.ogg") if velho.name not in certos]
+    print(f"{len(todas)} falas, {len(faltam)} para gravar, {len(sobram)} sem uso")
+    if pedido == ["--conferir"]:
+        sys.exit(1 if faltam or sobram else 0)
+    for velho in sobram:
+        velho.unlink()
+        Path(f"{velho}.import").unlink(missing_ok=True)
+    if not faltam:
+        return
+    baixar_modelo()
+    FALAS.mkdir(parents=True, exist_ok=True)
+    with Pool(cpu_count(), acordar) as equipe:
+        for numero, quem in enumerate(equipe.imap_unordered(gravar, faltam), 1):
+            print(f"{numero}/{len(faltam)} {quem}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

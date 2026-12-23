@@ -22,10 +22,6 @@ Partida="*res://regras/partida.gd"
 Som="*res://som/som.gd"
 Toque="*res://toque/toque.tscn"
 
-[audio]
-
-general/text_to_speech=true
-
 [display]
 
 window/size/viewport_width=1280
