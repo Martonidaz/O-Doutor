@@ -1,0 +1,232 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://vila/pessoa.gd" id="1"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
+radius = 0.085
+height = 0.8
+radial_segments = 12
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(0.15, 0.12, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+albedo_color = Color(0.122, 0.094, 0.078, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
+top_radius = 0.17
+bottom_radius = 0.21
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.2
+bottom_radius = 0.4
+height = 0.85
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_6"]
+radius = 0.065
+height = 0.58
+radial_segments = 12
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_7"]
+radius = 0.065
+height = 0.13
+radial_segments = 16
+rings = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(0.13, 0.24, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+albedo_color = Color(0.353, 0.204, 0.125, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+size = Vector3(0.14, 0.04, 0.41)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_11"]
+albedo_color = Color(0.690, 0.553, 0.290, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_12"]
+radius = 0.17
+height = 0.34
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_13"]
+radius = 0.035
+height = 0.07
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_14"]
+radius = 0.022
+height = 0.044
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_15"]
+albedo_color = Color(0.082, 0.063, 0.051, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_16"]
+radius = 0.185
+height = 0.37
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_17"]
+albedo_color = Color(0.106, 0.078, 0.067, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_18"]
+top_radius = 0.31
+bottom_radius = 0.31
+height = 0.025
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_19"]
+top_radius = 0.14
+bottom_radius = 0.18
+height = 0.18
+radial_segments = 16
+rings = 1
+
+[node name="Pessoa" type="Node3D"]
+script = ExtResource("1")
+
+[node name="PernaE" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.82, 0)
+
+[node name="CalcaE" type="MeshInstance3D" parent="PernaE"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+mesh = SubResource("CapsuleMesh_1")
+
+[node name="BotaE" type="MeshInstance3D" parent="PernaE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.76, 0.05)
+mesh = SubResource("BoxMesh_2")
+material_override = SubResource("StandardMaterial3D_3")
+
+[node name="PernaD" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.82, 0)
+
+[node name="CalcaD" type="MeshInstance3D" parent="PernaD"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+mesh = SubResource("CapsuleMesh_1")
+
+[node name="BotaD" type="MeshInstance3D" parent="PernaD"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.76, 0.05)
+mesh = SubResource("BoxMesh_2")
+material_override = SubResource("StandardMaterial3D_3")
+
+[node name="Tronco" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="Peito" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1.15, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0.28, 0)
+mesh = SubResource("CylinderMesh_4")
+
+[node name="Saia" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+mesh = SubResource("CylinderMesh_5")
+visible = false
+
+[node name="BracoE" type="Node3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(0.99452, -0.10453, 0, 0.10453, 0.99452, 0, 0, 0, 1, 0.27, 0.52, 0)
+
+[node name="MangaE" type="MeshInstance3D" parent="Tronco/BracoE"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("CapsuleMesh_6")
+
+[node name="MaoE" type="MeshInstance3D" parent="Tronco/BracoE"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.57, 0)
+mesh = SubResource("SphereMesh_7")
+
+[node name="BracoD" type="Node3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(0.99452, 0.10453, 0, -0.10453, 0.99452, 0, 0, 0, 1, -0.27, 0.52, 0)
+
+[node name="MangaD" type="MeshInstance3D" parent="Tronco/BracoD"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("CapsuleMesh_6")
+
+[node name="MaoD" type="MeshInstance3D" parent="Tronco/BracoD"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.57, 0)
+mesh = SubResource("SphereMesh_7")
+
+[node name="Maleta" type="Node3D" parent="Tronco/BracoD"]
+unique_name_in_owner = true
+transform = Transform3D(0.99452, -0.10453, 0, 0.10453, 0.99452, 0, 0, 0, 1, 0, -0.77, 0)
+visible = false
+
+[node name="Couro" type="MeshInstance3D" parent="Tronco/BracoD/Maleta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_8")
+material_override = SubResource("StandardMaterial3D_9")
+
+[node name="Fecho" type="MeshInstance3D" parent="Tronco/BracoD/Maleta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_10")
+material_override = SubResource("StandardMaterial3D_11")
+
+[node name="Cabeca" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1.12, 0, 0, 0, 1, 0, 0.78, 0)
+mesh = SubResource("SphereMesh_12")
+
+[node name="Nariz" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0.175)
+mesh = SubResource("SphereMesh_13")
+
+[node name="OlhoE" type="MeshInstance3D" parent="Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.065, 0.81, 0.152)
+mesh = SubResource("SphereMesh_14")
+material_override = SubResource("StandardMaterial3D_15")
+
+[node name="OlhoD" type="MeshInstance3D" parent="Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065, 0.81, 0.152)
+mesh = SubResource("SphereMesh_14")
+material_override = SubResource("StandardMaterial3D_15")
+
+[node name="Cabelo" type="MeshInstance3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, -0.035)
+mesh = SubResource("SphereMesh_16")
+visible = false
+material_override = SubResource("StandardMaterial3D_17")
+
+[node name="Chapeu" type="Node3D" parent="Tronco"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0)
+
+[node name="Aba" type="MeshInstance3D" parent="Tronco/Chapeu"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_18")
+
+[node name="Copa" type="MeshInstance3D" parent="Tronco/Chapeu"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+mesh = SubResource("CylinderMesh_19")

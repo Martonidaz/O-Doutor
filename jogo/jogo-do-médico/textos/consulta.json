@@ -2,10 +2,11 @@
   "titulo": "O Doutor da Vila",
   "lugar": "Sertão, 1878. Dia 1.",
   "paciente": "Tonho",
-  "chegada": "Seu Tonho, vaqueiro, entra no consultório amparado pela filha. Arde em febre. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, um vidro de quinino e uma prateleira de tônico que é só cachaça com açúcar.",
+  "chegada": "Seu Tonho, vaqueiro, espera no alpendre do consultório, amparado pela filha. Arde em febre. A vila inteira acha que você é médico. Você tem um livro de medicina lido pela metade, um vidro de quinino e uma prateleira de tônico que é só cachaça com açúcar.",
   "com_calafrio": "Você pergunta dos calafrios. \"Vem dia sim, dia não, doutor. Bate o queixo que nem dá pra segurar a rédea.\"",
   "sem_calafrio": "Você pergunta dos calafrios. \"Não senhor. É só a quentura e o corpo moído.\"",
   "pergunta": "A filha olha para você: \"É maleita, doutor?\"",
+  "voltar": "Voltar para a rua",
   "opcoes": {
     "tratar": "Tratar como maleita: dar o quinino",
     "admitir": "Admitir: \"Eu não sei o que ele tem\"",
