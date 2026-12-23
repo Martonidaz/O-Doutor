@@ -2,10 +2,10 @@ extends Node
 # A memória do jogo: dinheiro, honra, fama, habilidades, a mala e o que ainda vai acontecer.
 # O Godot cria um só, com o nome Partida, e ele continua vivo quando a cena recomeça.
 
+const Receitas = preload("res://regras/receitas.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
-const Receitas = preload("res://regras/receitas.gd")
 const Tempo = preload("res://regras/tempo.gd")
 
 const DINHEIRO_INICIAL := 10
@@ -83,11 +83,11 @@ const LOJA := {
 }
 
 # O que vai para o arquivo quando a partida é guardada.
-const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
+const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "receitas", "itens", "fila",
 	"pendentes", "noticias", "atendidos_hoje", "vagas", "conversas", "amigos", "feito_hoje",
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
-	"ano", "data", "marcas", "recados", "ultima_cena", "consultas", "receitas"]
+	"ano", "data", "marcas", "recados", "ultima_cena", "consultas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
