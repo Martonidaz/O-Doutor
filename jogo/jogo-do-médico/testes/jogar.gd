@@ -50,6 +50,7 @@ func jogar() -> void:
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
+	partida.historia_ligada = false
 	for i in 30:
 		await physics_frame
 	conferir("o médico fica em pé no chão", absf(jogador.position.y) < 0.05)
@@ -231,6 +232,10 @@ func testar_conversa() -> void:
 
 
 func testar_portas_e_bichos() -> void:
+	# Os tônicos vendidos antes podem ter chamado um soldado, que prenderia o médico no meio do teste.
+	partida.suspeita = 0
+	for alguem in vila.get_node("Gente").get_children():
+		alguem.queue_free()
 	var casa: Node3D = vila.get_node("Casas/Casa6")
 	var livre := func() -> bool: return jogador.ativo and not vila.conversando
 	for aberta: bool in [true, false]:

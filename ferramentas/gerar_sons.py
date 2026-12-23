@@ -305,6 +305,147 @@ def musicas():
     guardar("musica_perseguicao", musica(["Dm", "Dm", "C", "Dm"] * 2, 138, corrida, [1, 2, 3, 2, 1, 3, 4, 3], 1.0, 0.5), 0.6)
 
 
+# --- Forró -------------------------------------------------------------------
+# Composições originais deste jogo. O xote é lento, o baião anda, o arrasta-pé corre,
+# e a toada quase não tem ritmo. As letras estão em textos/forro.json.
+
+def sanfona(nota, segundos, volume=1.0):
+    """Duas palhetas quase iguais por nota. A pequena diferença faz o som ondular."""
+    f = 440 * 2 ** ((nota - 69) / 12)
+    som = np.zeros(int(segundos * TAXA))
+    for desvio in (1.0, 1.0045):
+        for k in range(1, 9):
+            if f * k < TAXA / 2.2:
+                som += onda(f * k * desvio, segundos) * (0.9 if k % 2 else 0.6) / k ** 1.1
+    t = np.linspace(0, 1, len(som))
+    fole = np.minimum(1, t * segundos / 0.035) * np.minimum(1, (1 - t) * segundos / 0.06)
+    return som * fole * volume * 0.35
+
+
+# Em que ponto de cada compasso (de 4 batidas) entram o grave, o estalo e o triângulo aberto.
+LEVADAS = {
+    "xote": {"grave": [0, 1.5, 2, 3.5], "estalo": [1, 3], "aberto": [0.5, 1.5, 2.5, 3.5], "resfolego": [0.5, 1.5, 2.5, 3.5]},
+    "baiao": {"grave": [0, 0.75, 2, 2.75], "estalo": [1.5, 3.5], "aberto": [0.5, 1.5, 2.5, 3.5], "resfolego": [0.75, 1.5, 2.75, 3.5]},
+    "arrasta": {"grave": [0, 1, 2, 3], "estalo": [0.5, 1.5, 2.5, 3.5], "aberto": [0.5, 1.5, 2.5, 3.5], "resfolego": [0.5, 1.5, 2.5, 3.5]},
+    "toada": {"grave": [], "estalo": [], "aberto": [], "resfolego": []},
+}
+ACORDES.update({"Em": [40, 55, 59, 64, 67], "E7": [52, 56, 59, 62, 64, 68], "A": [45, 57, 61, 64, 69], "A7": [45, 55, 61, 64, 69], "F": [41, 53, 57, 60, 65], "E": [40, 52, 56, 59, 64], "G7": [43, 53, 59, 62, 67], "Gm": [43, 55, 58, 62, 67], "Bb": [46, 53, 58, 62, 65]})
+
+
+def forro(levada, acordes, bpm, frases):
+    """acordes: um por compasso. frases: a melodia, uma lista de (nota, batidas)."""
+    batida = 60 / bpm
+    total = len(acordes) * 4 * batida
+    som = np.zeros(int((total + 3) * TAXA))
+    jeito = LEVADAS[levada]
+    for compasso, nome in enumerate(acordes):
+        notas = ACORDES[nome]
+        inicio = compasso * 4 * batida
+        somar(som, corda(notas[0] - (12 if notas[0] > 45 else 0), 2.0, 0.25), inicio, 1.0)
+        somar(som, corda(notas[1] - 12, 1.6, 0.25), inicio + 2 * batida, 0.8)
+        for quando in jeito["grave"]:
+            somar(som, zabumba(), inicio + quando * batida, 0.95 if quando in (0, 2) else 0.6)
+        for quando in jeito["estalo"]:
+            somar(som, zabumba(False), inicio + quando * batida, 0.9)
+        for i in range(8 if levada != "toada" else 0):
+            somar(som, triangulo(i / 2 in jeito["aberto"]), inicio + i * batida / 2, 0.05)
+        for quando in jeito["resfolego"]:  # a mão esquerda da sanfona: acordes curtos
+            for nota in notas[2:]:
+                somar(som, sanfona(nota, 0.3 * batida, 0.16), inicio + quando * batida)
+        if levada == "toada":
+            for i, dedo in enumerate([0, 2, 3, 4, 3, 2, 3, 2]):
+                somar(som, corda(notas[dedo], 2.4, 0.45), inicio + i * batida / 2, 0.35)
+    quando = 0
+    while quando < len(acordes) * 4 - 0.01:
+        for nota, dura in frases:
+            if nota is not None and quando < len(acordes) * 4:
+                somar(som, sanfona(nota, dura * batida * 0.95, 0.75), quando * batida + acaso.uniform(0, 0.012))
+                if dura >= 1:  # nota longa ganha a terça ou a sexta por baixo
+                    acorde = ACORDES[acordes[int(quando // 4)]]
+                    baixo = max((n + 12 * k for n in acorde for k in (0, 1, 2) if n + 12 * k <= nota - 3))
+                    somar(som, sanfona(baixo, dura * batida * 0.95, 0.35), quando * batida)
+            quando += dura
+    corpo = som[: int(total * TAXA)].copy()
+    resto = som[int(total * TAXA):]
+    corpo[: len(resto)] += resto
+    for atraso, volume in [(0.09, 0.18), (0.21, 0.1)]:
+        corpo += volume * np.roll(corpo, int(atraso * TAXA))
+    return corpo
+
+
+def conferir(nome, acordes, frases):
+    """No tempo forte de cada compasso a melodia tem de pisar numa nota do acorde."""
+    quando, fora = 0, []
+    while quando < len(acordes) * 4 - 0.01:
+        for nota, dura in frases:
+            if nota is not None and quando % 4 == 0 and quando < len(acordes) * 4:
+                if nota % 12 not in {n % 12 for n in ACORDES[acordes[int(quando // 4)]]}:
+                    fora.append((quando // 4, nota))
+            quando += dura
+    assert quando == len(acordes) * 4, f"{nome}: a melodia tem {quando} batidas e a base {len(acordes) * 4}"
+    assert not fora, f"{nome}: notas fora do acorde {fora}"
+
+
+FORROS = {
+    # Juntar e gastar: um xote que não decide.
+    "forro_moeda": ("xote", 84, ["G", "C", "D", "G", "G", "C", "D", "G", "Em", "Am", "D", "G", "C", "G", "D", "G"], [
+        (67, 1), (71, .5), (69, .5), (67, 1), (62, 1), (64, 1), (67, .5), (69, .5), (72, 2),
+        (74, .5), (72, .5), (69, 1), (66, 1), (69, 1), (71, 3), (None, 1),
+        (74, 1), (71, .5), (74, .5), (71, 1), (67, 1), (72, 1), (71, .5), (69, .5), (67, 2),
+        (66, .5), (69, .5), (72, 1), (69, 1), (66, 1), (67, 3), (None, 1),
+        (71, 1.5), (69, .5), (67, 1), (64, 1), (69, 1.5), (67, .5), (64, 2),
+        (66, 1), (69, 1), (74, 1), (72, 1), (71, 3), (69, 1),
+        (72, 1), (76, 1), (74, .5), (72, .5), (71, 1), (74, 1.5), (71, .5), (67, 2),
+        (69, .5), (72, .5), (69, 1), (66, 1), (62, 1), (67, 3), (None, 1)]),
+    # Enriquecer a qualquer custo: baião com a sétima abaixada, que puxa para o sertão.
+    "forro_cerca": ("baiao", 108, ["D", "D", "C", "D", "D", "G", "C", "D", "Bm", "G", "Am", "D", "G", "C", "Am", "D"], [
+        (62, .5), (66, .5), (69, 1), (69, .5), (71, .5), (72, 1), (69, 1.5), (66, .5), (62, 2),
+        (64, .5), (67, .5), (72, 1), (71, .5), (67, .5), (64, 1), (66, 1.5), (64, .5), (62, 2),
+        (74, 1), (72, .5), (71, .5), (69, 1), (66, 1), (67, 1.5), (71, .5), (74, 2),
+        (72, .5), (71, .5), (67, 1), (64, 1), (60, 1), (62, 3), (None, 1),
+        (71, 1), (74, 1), (78, 1), (74, 1), (74, 1.5), (71, .5), (67, 2),
+        (72, .5), (71, .5), (69, 1), (64, 1), (60, 1), (66, 1.5), (67, .5), (69, 2),
+        (71, 1), (74, 1), (71, 1), (67, 1), (67, .5), (72, .5), (76, 1), (72, 2),
+        (69, .5), (67, .5), (64, 1), (60, 1), (64, 1), (62, 3), (None, 1)]),
+    # O bode do coronel: arrasta-pé para rir.
+    "forro_barao": ("arrasta", 150, ["A", "A", "E7", "A", "A", "D", "E7", "A"] * 2, [
+        (69, .5), (73, .5), (76, .5), (73, .5), (69, 1), (76, 1), (73, .5), (76, .5), (81, .5), (76, .5), (73, 2),
+        (74, .5), (71, .5), (68, .5), (71, .5), (74, 1), (76, 1), (73, 1), (69, 1), (69, 2),
+        (81, .5), (80, .5), (81, .5), (76, .5), (73, 1), (76, 1), (78, .5), (74, .5), (69, .5), (74, .5), (78, 2),
+        (76, .5), (74, .5), (71, .5), (68, .5), (71, 1), (68, 1), (69, 1), (76, 1), (69, 2)]),
+    # O mesmo fogo assa o pão e queima o roçado: xote em tom menor.
+    "forro_fogo": ("xote", 76, ["Am", "Dm", "G", "C", "F", "Dm", "E7", "Am"] * 2, [
+        (69, 1.5), (71, .5), (72, 1), (76, 1), (74, 1.5), (72, .5), (69, 2),
+        (71, 1), (74, .5), (72, .5), (71, 1), (67, 1), (72, 2), (67, 1), (None, 1),
+        (69, 1), (72, 1), (77, 1), (76, 1), (74, 1.5), (77, .5), (74, 1), (69, 1),
+        (71, .5), (74, .5), (71, 1), (68, 1), (64, 1), (69, 3), (None, 1)]),
+}
+
+
+def forros():
+    for nome, (levada, bpm, acordes, frases) in FORROS.items():
+        conferir(nome, acordes, frases)
+        guardar(nome, forro(levada, acordes, bpm, frases), 0.6)
+    toada = ["Dm", "C", "Bb", "A7", "Dm", "Gm", "A7", "Dm"]
+    aboio = [(69, 3), (67, .5), (65, .5), (64, 3), (None, 1), (62, 2), (65, 2), (64, 3), (None, 1),
+             (74, 3), (72, .5), (69, .5), (70, 3), (None, 1), (67, 1), (64, 1), (61, 2), (62, 3), (None, 1)]
+    conferir("musica_tensao", toada, aboio)
+    guardar("musica_tensao", forro("toada", toada, 60, aboio), 0.5)
+
+
+def tempestade():
+    chuva = filtro(ruido(14), 900, 7000) * 0.6 + filtro(ruido(14), 100, 500) * 0.5
+    for _ in range(260):  # gotas grossas na telha
+        somar(chuva, cair(filtro(ruido(0.04), 1200, 5000), 0.005), acaso.uniform(0, 13.9), acaso.uniform(0.3, 1.2))
+    guardar("ambiente_chuva", emendar(chuva, 2), 0.5)
+    trovao = filtro(ruido(5), 25, 160) * np.minimum(1, tempo(5) * 12) * (0.6 + 0.4 * filtro(ruido(5), 0, 3) * 20)
+    guardar("trovao", cair(trovao, 0.9) + 0.4 * np.pad(cair(filtro(ruido(1), 200, 2500), 0.06), (0, 4 * TAXA)), 0.9)
+    estouro = cair(filtro(ruido(0.9), 60, 6000), 0.03) + 0.5 * cair(filtro(ruido(0.9), 60, 700), 0.16)
+    guardar("tiro", estouro, 0.9)
+    berro = garganta(330 + 26 * np.sign(onda(19, 0.8)), [(700, 250, 1), (1500, 400, 0.6), (2600, 600, 0.35)], 0.8, 0.3)
+    guardar("bode", berro * np.hanning(len(berro)) ** 0.4, 0.7)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, musicas]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, musicas, forros, tempestade]:
         fabrica()

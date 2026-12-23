@@ -22,6 +22,7 @@ var ativo := true
 var destino := Vector3.INF
 var cavalo: Node3D  # quando montado, o cavalo que leva o médico
 var tremida := 0.0
+var tempo := 0.0
 
 @onready var boneco: Node3D = $Boneco
 @onready var braco: SpringArm3D = $BracoDaCamera
@@ -46,6 +47,13 @@ func _physics_process(delta: float) -> void:
 
 	var direcao: Vector3 = Movimento.direcao_no_chao(entrada, braco.rotation.y)
 	var rapidez := CORRER if Input.is_action_pressed("correr") else ANDAR
+	# Bêbado, o rumo balança: a direção gira para um lado e para o outro.
+	var tonto: float = Partida.embriaguez
+	tempo += delta
+	if tonto > 0.1:
+		direcao = direcao.rotated(Vector3.UP, sin(tempo * 1.7) * tonto * 0.9)
+	braco.rotation.z = sin(tempo * 1.1) * tonto * 0.12
+	camera.fov = 65.0 + sin(tempo * 1.9) * tonto * 7.0
 	if destino != Vector3.INF:
 		var falta := destino - global_position
 		direcao = Vector3(falta.x, 0, falta.z).normalized()

@@ -14,6 +14,7 @@ const BRANCO := {"cor_roupa": Color("e9e4d6"), "cor_calca": Color("d9d3c3"), "us
 var vila: Node3D
 var textos: Dictionary
 var rua: Node3D  # o nó Gente, onde todos ficam
+var frases_da_rua: Array = []
 var encerrado := false  # preso ou caído: nada mais acontece hoje
 
 @onready var estrelas: Label = %Estrelas
@@ -25,6 +26,9 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	rua = vila.get_node("Gente")
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
+	# O que a rua comenta depende da fama e do tempo que faz.
+	var humor: String = vila.faixa(Partida.fama, 40, 60)
+	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
 	for i in Cidades.LISTA.size():
 		for n in PASSANTES[i]:
 			var alguem := chamar("passante", caminhos(i).pick_random(), i)
@@ -33,6 +37,7 @@ func comecar(dona: Node3D) -> void:
 			alguem.vestir({"cor_roupa": cor, "cor_calca": cor if saia else Color("3a3128"), "usa_saia": saia,
 				"usa_chapeu": not saia, "cor_pele": Color(PELES.pick_random()), "cor_chapeu": Color("8a6a45")})
 			alguem.falta = randf_range(0.0, 4.0)
+			alguem.frases = frases_da_rua
 	for nome in Partida.fieis:
 		var devoto := chamar("devoto", vila.jogador.global_position + Vector3(randf_range(-3, 3), 0, 3), Partida.cidade)
 		devoto.quem = nome
@@ -107,7 +112,9 @@ func _process(_delta: float) -> void:
 	estrelas.text = "★".repeat(nivel) + "☆".repeat(3 - nivel)
 	barra.visible = Partida.vida < 100
 	barra.value = Partida.vida
-	Som.musica("perseguicao" if perseguido() else "vila")
+	if vila.cena.tocando or vila.tiroteio.ligado:
+		return
+	Som.musica("perseguicao" if perseguido() else "forro" if vila.forro.ligado else "vila")
 
 
 # --- Golpes ------------------------------------------------------------------
@@ -142,7 +149,7 @@ func encerrar(como: String) -> void:
 	encerrado = true
 	vila.conversando = true
 	vila.jogador.ativo = false
-	if como == "caiu":
+	if como != "preso":
 		vila.jogador.cair()
 	Som.musica("")
 	Som.tocar("sino")
@@ -153,10 +160,13 @@ func encerrar(como: String) -> void:
 	var entra := create_tween()
 	entra.tween_property(%Encerramento, "modulate:a", 1.0, 0.8)
 	await get_tree().create_timer(4.5).timeout
-	if como == "caiu":
-		Partida.apanhou()
-	else:
-		Partida.foi_preso()
+	match como:
+		"caiu":
+			Partida.apanhou()
+		"preso":
+			Partida.foi_preso()
+		"bebeu":
+			Partida.apagou()
 	Partida.guardar()
 	get_tree().reload_current_scene()
 
@@ -177,7 +187,7 @@ func abordar(alguem: Node) -> void:
 	vila.gestos.falar(alguem.boneco)
 	var cena: Dictionary = textos.encontros[alguem.papel]
 	var ficha: Dictionary = vila.ficha_de(alguem.quem)
-	var nome: String = ficha.get("nome", cena.nome)
+	var nome: String = ficha.get("nome", alguem.quem if alguem.quem != "" else cena.nome)
 	var fala: String = cena.fala.format({"nome": nome})
 	Som.falar(fala, 0.8 if alguem.papel != "devoto" else 1.1)
 	var opcoes: Array[Dictionary] = []

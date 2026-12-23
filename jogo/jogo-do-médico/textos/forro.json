@@ -1,0 +1,42 @@
+[
+  {"arquivo": "forro_moeda", "titulo": "Xote da Lata", "bpm": 84, "batidas_por_verso": 8, "letra": [
+    "Juntei moeda na lata pra quando a chuva faltar",
+    "A lata ficou pesada, e eu me esqueci de gastar",
+    "Meu vizinho gastou tudo na festa de São João",
+    "Dormiu rindo e sem farinha, com a sanfona na mão",
+    "Quem só guarda não tem festa, quem só gasta não tem pão",
+    "Meu amor, me dê a conta: quanto pesa um coração?",
+    "Metade fica na lata, metade vai pro salão",
+    "Que dinheiro é feito água: parado, cria limão"
+  ]},
+  {"arquivo": "forro_cerca", "titulo": "Baião da Cerca", "bpm": 108, "batidas_por_verso": 8, "letra": [
+    "Ele cercou o riacho, depois cercou o caminho",
+    "Cercou a sombra da árvore e o canto do passarinho",
+    "Comprou a terra do primo, comprou a casa do irmão",
+    "Só não comprou quem carregue a alça do seu caixão",
+    "Ê, cerca, cerca, cercado, me diga quem se prendeu",
+    "Se é o povo do lado de fora ou se o de dentro é que é o seu",
+    "Moeda que vem com choro não esquenta na algibeira",
+    "Rico assim morre de sede sentado na cachoeira"
+  ]},
+  {"arquivo": "forro_barao", "titulo": "Arrasta-pé do Barão", "bpm": 150, "batidas_por_verso": 8, "letra": [
+    "O bode do coronel tem colchão e cobertor",
+    "Come milho na colher e só atende por doutor",
+    "Comeu o chapéu da praça, comeu a lei e o carimbo",
+    "Se deixar mais uma noite, come a vila e fica limpo",
+    "Pula, Barão! Segura esse animal!",
+    "Que hoje tem bode na festa e delegado no quintal",
+    "Quem quiser subir na vida não precisa de brasão",
+    "Basta ter barba comprida e ser bode do patrão"
+  ]},
+  {"arquivo": "forro_fogo", "titulo": "Mesmo Fogo", "bpm": 76, "batidas_por_verso": 8, "letra": [
+    "O fogo que assa o pão é o que queima o roçado",
+    "A mão que dá o remédio já deu veneno trocado",
+    "A faca não tem maldade, quem tem é a precisão",
+    "Pergunte ao cabo da faca de quem era aquela mão",
+    "Tem dois homens no meu peito, comendo do mesmo prato",
+    "Um reza de madrugada, o outro assina contrato",
+    "E se um dia eles brigarem, me diga quem vai ganhar",
+    "É aquele, meu benzinho, que eu der mais de jantar"
+  ]}
+]

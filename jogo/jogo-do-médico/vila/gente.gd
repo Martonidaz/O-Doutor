@@ -24,7 +24,8 @@ signal viu
 
 var papel := "passante"
 var quem := ""  # o nome do paciente, quando é alguém conhecido
-var frase := ""
+var frases: Array = []  # o que comenta quando o médico passa perto
+var calado := randf_range(0.0, 10.0)  # segundos até poder falar de novo
 var medico: CharacterBody3D
 var caminhos: Array[Vector3] = []  # os pontos da cidade por onde passa
 var boneco := Pessoa.instantiate()
@@ -90,6 +91,7 @@ func _physics_process(delta: float) -> void:
 	elif medico:
 		match papel:
 			"passante":
+				comentar(delta)
 				rapidez = decidir_passante()
 			"soldado":
 				rapidez = decidir_soldado(delta)
@@ -98,6 +100,13 @@ func _physics_process(delta: float) -> void:
 			"devoto":
 				rapidez = decidir_devoto()
 	andar(rapidez, delta)
+
+
+func comentar(delta: float) -> void:
+	calado -= delta
+	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0:
+		calado = randf_range(14.0, 30.0)
+		dizer(["Vixe, o doutor tá é melado.", "Doutor, a rua é por ali."].pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
 
 
 func decidir_passante() -> float:

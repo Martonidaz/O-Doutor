@@ -14,31 +14,120 @@
       "nome": "Soldado",
       "fala": "Doutor, há queixa contra o senhor. Dizem que o seu remédio é cachaça. O senhor vem comigo.",
       "respostas": [
-        {"texto": "Entregar-se", "fim": "\"Assim é melhor para todo mundo.\"", "honra": 3, "depois": "preso"},
-        {"texto": "Pôr 15 moedas na mão dele", "custo": 15, "dinheiro": -15, "honra": -6, "suspeita": -60, "fim": "Ele conta as moedas sem baixar os olhos. \"Deve ter sido engano.\"", "depois": "some"},
-        {"texto": "Explicar que foi um mal-entendido", "convencer": true, "honra": -2, "suspeita": -40, "fim": "\"Está certo. Mas eu estou de olho.\"", "depois": "some", "falha": {"honra": -2, "fim": "\"Isso o senhor conta ao delegado.\"", "depois": "preso"}},
-        {"texto": "Correr", "suspeita": 15, "fim": "Você empurra o braço dele. \"Volte aqui!\"", "depois": "foge"}
+        {
+          "texto": "Entregar-se",
+          "fim": "\"Assim é melhor para todo mundo.\"",
+          "honra": 3,
+          "depois": "preso"
+        },
+        {
+          "texto": "Pôr 15 moedas na mão dele",
+          "custo": 15,
+          "dinheiro": -15,
+          "honra": -6,
+          "suspeita": -60,
+          "fim": "Ele conta as moedas sem baixar os olhos. \"Deve ter sido engano.\"",
+          "depois": "some"
+        },
+        {
+          "texto": "Explicar que foi um mal-entendido",
+          "convencer": true,
+          "honra": -2,
+          "suspeita": -40,
+          "fim": "\"Está certo. Mas eu estou de olho.\"",
+          "depois": "some",
+          "falha": {
+            "honra": -2,
+            "fim": "\"Isso o senhor conta ao delegado.\"",
+            "depois": "preso"
+          }
+        },
+        {
+          "texto": "Correr",
+          "suspeita": 15,
+          "fim": "Você empurra o braço dele. \"Volte aqui!\"",
+          "depois": "foge"
+        }
       ]
     },
     "capanga": {
       "nome": "Homem de {nome}",
       "fala": "{nome} manda lembranças. Quem vende cachaça como remédio paga de um jeito ou de outro.",
       "respostas": [
-        {"texto": "Confessar e devolver 12 moedas", "custo": 12, "dinheiro": -12, "honra": 10, "perdoa": true, "fim": "Ele não esperava por isso. \"Vou dizer que o senhor teve coragem.\"", "depois": "some"},
-        {"texto": "Oferecer tratamento de verdade, sem cobrar", "convencer": true, "honra": 6, "perdoa": true, "fim": "\"Se for mentira de novo, eu volto.\"", "depois": "some", "falha": {"fim": "\"Mais uma promessa.\" Ele fecha a mão.", "depois": "briga"}},
-        {"texto": "Pôr a culpa no fornecedor do tônico", "convencer": true, "honra": -8, "perdoa": true, "fim": "Ele guarda o nome de um inocente e vai embora.", "depois": "some", "falha": {"honra": -8, "fim": "\"O senhor não sabe nem mentir.\"", "depois": "briga"}},
-        {"texto": "Não dizer nada e se preparar", "fim": "Ele também se prepara.", "depois": "briga"}
+        {
+          "texto": "Confessar e devolver 12 moedas",
+          "custo": 12,
+          "dinheiro": -12,
+          "honra": 10,
+          "perdoa": true,
+          "fim": "Ele não esperava por isso. \"Vou dizer que o senhor teve coragem.\"",
+          "depois": "some"
+        },
+        {
+          "texto": "Oferecer tratamento de verdade, sem cobrar",
+          "convencer": true,
+          "honra": 6,
+          "perdoa": true,
+          "fim": "\"Se for mentira de novo, eu volto.\"",
+          "depois": "some",
+          "falha": {
+            "fim": "\"Mais uma promessa.\" Ele fecha a mão.",
+            "depois": "briga"
+          }
+        },
+        {
+          "texto": "Pôr a culpa no fornecedor do tônico",
+          "convencer": true,
+          "honra": -8,
+          "perdoa": true,
+          "fim": "Ele guarda o nome de um inocente e vai embora.",
+          "depois": "some",
+          "falha": {
+            "honra": -8,
+            "fim": "\"O senhor não sabe nem mentir.\"",
+            "depois": "briga"
+          }
+        },
+        {
+          "texto": "Não dizer nada e se preparar",
+          "fim": "Ele também se prepara.",
+          "depois": "briga"
+        }
       ]
     },
     "devoto": {
       "nome": "Devoto",
       "fala": "Santo doutor! {nome} vive porque o senhor pôs a mão. Peça, e eu faço.",
       "respostas": [
-        {"texto": "Dizer que você é só um homem, e mandar para casa", "honra": 6, "fama": -2, "larga": true, "fim": "Demora, mas os olhos mudam. \"Então eu vou cuidar da minha roça.\"", "depois": "some"},
-        {"texto": "Pedir uma oferenda", "dinheiro": 8, "honra": -8, "fim": "Vem tudo o que havia no pote de barro da cozinha."},
-        {"texto": "Pedir que cale quem fala mal de você", "honra": -12, "suspeita": -25, "fim": "No dia seguinte ninguém comenta mais nada. Alguém tem uma janela quebrada."},
-        {"texto": "Deixar que siga você", "fim": "\"Eu ando dois passos atrás, para não atrapalhar.\""}
+        {
+          "texto": "Dizer que você é só um homem, e mandar para casa",
+          "honra": 6,
+          "fama": -2,
+          "larga": true,
+          "fim": "Demora, mas os olhos mudam. \"Então eu vou cuidar da minha roça.\"",
+          "depois": "some"
+        },
+        {
+          "texto": "Pedir uma oferenda",
+          "dinheiro": 8,
+          "honra": -8,
+          "fim": "Vem tudo o que havia no pote de barro da cozinha."
+        },
+        {
+          "texto": "Pedir que cale quem fala mal de você",
+          "honra": -12,
+          "suspeita": -25,
+          "fim": "No dia seguinte ninguém comenta mais nada. Alguém tem uma janela quebrada."
+        },
+        {
+          "texto": "Deixar que siga você",
+          "fim": "\"Eu ando dois passos atrás, para não atrapalhar.\""
+        }
       ]
     }
+  },
+  "bebeu": {
+    "titulo": "APAGOU",
+    "texto": "Você acorda na calçada, com um cachorro dormindo na sua barriga, sem cinco moedas e com uma tatuagem de carvão que diz \"viva o Barão\"."
   }
 }

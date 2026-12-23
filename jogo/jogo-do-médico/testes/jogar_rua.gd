@@ -76,6 +76,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_rua/partida.save"
+	partida.historia_ligada = false
 	DirAccess.remove_absolute(partida.arquivo)
 	await testar_inicio()
 	await abrir_vila()

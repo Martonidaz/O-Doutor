@@ -104,6 +104,62 @@ func afagar(bicho: Node3D) -> void:
 	boneco.posando = false
 
 
+# Ajoelha, abre a mala e faz pressão na ferida.
+func socorrer(lugar: Vector3) -> void:
+	var boneco: Node3D = jogador.boneco
+	await chegar(lugar, 0.8)
+	boneco.posando = true
+	braco(boneco, "E", "estender", 0.3)
+	braco(boneco, "D", "estender", 0.3)
+	await abaixar(1.0, 0.35)
+	for i in 4:
+		await abaixar(0.85, 0.22)
+		await abaixar(1.0, 0.22)
+	braco(boneco, "E", "solto", 0.3)
+	braco(boneco, "D", "solto", 0.3)
+	await abaixar(0.0, 0.35)
+	boneco.posando = false
+
+
+# Vira o copo de uma vez.
+func beber(companheiro: Vector3) -> void:
+	var boneco: Node3D = jogador.boneco
+	await virar(boneco, companheiro)
+	boneco.posando = true
+	Som.tocar("vidro")
+	await braco(boneco, "E", "peito", 0.35)
+	var gole := animacao().set_parallel()
+	gole.tween_property(boneco.get_node("%CotoveloE"), "rotation_degrees:x", -140.0, 0.25)
+	gole.tween_property(boneco.get_node("%Pescoco"), "rotation_degrees:x", -28.0, 0.25)
+	Som.tocar("liquido", null, 1.4)
+	await esperar(0.6)
+	animacao().tween_property(boneco.get_node("%Pescoco"), "rotation_degrees:x", 0.0, 0.3)
+	await braco(boneco, "E", "solto", 0.35)
+	boneco.posando = false
+
+
+# Dois para lá, dois para cá, oito vezes.
+func dancar(meio: Vector3) -> void:
+	var boneco: Node3D = jogador.boneco
+	await virar(boneco, meio)
+	boneco.posando = true
+	braco(boneco, "E", "peito", 0.3)
+	braco(boneco, "D", "peito", 0.3)
+	var de := boneco.position
+	var giro := boneco.rotation.y
+	var danca := create_tween()
+	danca.tween_method(func(t: float) -> void:
+		boneco.position = de + boneco.basis.x * 0.3 * sin(PI * t) + Vector3.UP * 0.03 * absf(sin(TAU * t))
+		boneco.rotation.y = giro + TAU * t / 8.0
+		boneco.get_node("%PernaE").rotation.x = 0.35 * sin(TAU * t)
+		boneco.get_node("%PernaD").rotation.x = -0.35 * sin(TAU * t), 0.0, 8.0, 6.0)
+	await danca.finished
+	boneco.position = de
+	braco(boneco, "E", "solto", 0.3)
+	await braco(boneco, "D", "solto", 0.3)
+	boneco.posando = false
+
+
 # Um objeto leve vai para a mão. "congelado" para, enquanto isso, de obedecer à física.
 func pegar(objeto: RigidBody3D) -> void:
 	var boneco: Node3D = jogador.boneco
@@ -204,12 +260,17 @@ func enquadrar(medico: Vector3, outro: Vector3) -> void:
 
 
 # Sai de onde está a câmera atual, sem corte.
-func filmar(fim: Transform3D, deslocamento: float) -> void:
+func filmar(fim: Transform3D, deslocamento: float, tempo := 0.45) -> void:
+	if tempo <= 0.0:
+		camera.global_transform = fim
+		camera.h_offset = deslocamento
+		camera.make_current()
+		return
 	camera.global_transform = get_viewport().get_camera_3d().global_transform
 	camera.make_current()
 	var viagem := animacao().set_parallel()
-	viagem.tween_property(camera, "global_transform", fim, 0.45)
-	viagem.tween_property(camera, "h_offset", deslocamento, 0.45)
+	viagem.tween_property(camera, "global_transform", fim, tempo)
+	viagem.tween_property(camera, "h_offset", deslocamento, tempo)
 
 
 # Mãos e cabeça de quem fala. Repete até alguém chamar calar().
