@@ -1,0 +1,184 @@
+extends SceneTree
+# Joga só com toques simulados: anda, gira a câmera, conversa e usa o menu.
+#   godot --headless --path . --fixed-fps 60 --script res://testes/tocar.gd
+# Com "-- pasta" no fim, e sem --headless, guarda imagens nessa pasta.
+
+const LIMITE := 1200
+
+var falhas := 0
+var vila: Node3D
+var jogador: CharacterBody3D
+var toque: Control
+var pasta := ""
+
+
+func _init() -> void:
+	if not OS.get_cmdline_user_args().is_empty():
+		pasta = OS.get_cmdline_user_args()[0]
+	jogar()
+
+
+func conferir(nome: String, passou: bool) -> void:
+	print("ok     " if passou else "FALHOU ", nome)
+	if not passou:
+		falhas += 1
+
+
+func esperar(condicao: Callable) -> bool:
+	for i in LIMITE:
+		if condicao.call():
+			return true
+		await process_frame
+	return false
+
+
+func quadros(quantos: int) -> void:
+	for i in quantos:
+		await physics_frame
+
+
+func foto(nome: String) -> void:
+	if pasta == "":
+		return
+	await quadros(5)
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
+
+
+# Os eventos chegam em pontos da janela; a tela do jogo pode ter outra escala.
+func na_janela(lugar: Vector2) -> Vector2:
+	return root.get_final_transform() * lugar
+
+
+func dedo(numero: int, lugar: Vector2, encosta: bool) -> void:
+	var evento := InputEventScreenTouch.new()
+	evento.index = numero
+	evento.position = na_janela(lugar)
+	evento.pressed = encosta
+	Input.parse_input_event(evento)
+	await quadros(2)
+
+
+func arrastar(numero: int, de: Vector2, ate: Vector2) -> void:
+	var evento := InputEventScreenDrag.new()
+	evento.index = numero
+	evento.position = na_janela(ate)
+	evento.relative = root.get_final_transform().basis_xform(ate - de)
+	Input.parse_input_event(evento)
+	await quadros(2)
+
+
+func tocar_em(lugar: Vector2) -> void:
+	await dedo(0, lugar, true)
+	await dedo(0, lugar, false)
+
+
+func botao(letra: String) -> void:
+	conferir("o botão %s está na tela" % letra, letra in toque.botoes_visiveis())
+	await tocar_em(toque.lugar_do_botao(letra))
+
+
+func velocidade() -> float:
+	return Vector2(jogador.velocity.x, jogador.velocity.z).length()
+
+
+func jogar() -> void:
+	await process_frame
+	change_scene_to_file("res://vila/vila.tscn")
+	await scene_changed
+	vila = current_scene
+	jogador = vila.get_node("Jogador")
+	toque = root.get_node("Toque/Controles")
+	await quadros(30)
+	conferir("no computador os controles de toque ficam escondidos", not toque.visible)
+
+	# Um dedo na esquerda anda. Meio caminho é meia velocidade; a borda corre.
+	var apoio := Vector2(200, toque.size.y - 200)
+	var frente := Vector2(0, -toque.RAIO)
+	await dedo(0, apoio, true)
+	conferir("tocar mostra os controles", toque.visible)
+	conferir("e esconde a legenda do teclado", vila.controles.modulate.a == 0.0)
+	await arrastar(0, apoio, apoio + frente * 0.1)
+	await quadros(30)
+	conferir("tremor do dedo não anda", velocidade() < 0.01)
+	await arrastar(0, apoio, apoio + frente * 0.6)
+	await quadros(30)
+	conferir("meio caminho anda devagar (%.1f m/s)" % velocidade(), velocidade() > 1.0 and velocidade() < 2.9)
+	await arrastar(0, apoio, apoio + frente * 1.5)
+	await quadros(30)
+	conferir("na borda corre a 6 m/s (%.1f)" % velocidade(), absf(velocidade() - 6.0) < 0.1)
+
+	# Outro dedo, na direita, gira a câmera sem atrapalhar o primeiro.
+	var giro: float = jogador.braco.rotation.y
+	await dedo(1, Vector2(900, 300), true)
+	conferir("o segundo dedo não muda a câmera só de encostar", is_equal_approx(jogador.braco.rotation.y, giro))
+	await arrastar(1, Vector2(900, 300), Vector2(1000, 300))
+	conferir("arrastar 100 pontos gira 0,5 radiano (%.2f)" % (giro - jogador.braco.rotation.y),
+		absf(giro - jogador.braco.rotation.y - 0.5) < 0.02)
+	await foto("rua")
+	conferir("e o médico continua correndo", velocidade() > 5.0)
+	await dedo(1, Vector2(1000, 300), false)
+	await dedo(0, apoio, false)
+	await quadros(30)
+	conferir("soltar o dedo para o médico", velocidade() < 0.01)
+
+	await botao("M")
+	conferir("o botão M abre o menu", vila.get_node("Interface/Menu").visible and paused)
+	await foto("menu")
+	await botao("M")
+	conferir("e fecha", not paused)
+
+	# Conversa inteira por toque, com o dedo de andar ainda na tela.
+	jogador.global_position = vila.tonho.global_position + Vector3(-1.5, 0, 0)
+	jogador.velocity = Vector3.ZERO
+	await quadros(5)
+	await foto("perto")
+	await dedo(3, apoio, true)
+	await arrastar(3, apoio, apoio + frente * 0.3)
+	await botao("E")
+	await esperar(func() -> bool: return vila.lugar_da_consulta.get_child_count() > 0)
+	var tela: Control = vila.lugar_da_consulta.get_child(0)
+	tela.caminho_do_diario = "user://teste_toque/consultas.jsonl"
+	await quadros(30)
+	conferir("a conversa solta o direcional", toque.alavanca == Vector2.ZERO and not Input.is_action_pressed("frente"))
+	await dedo(3, apoio, false)
+	conferir("na consulta não há botões por cima", toque.botoes_visiveis().is_empty())
+	await foto("consulta")
+	var admitir: Button = tela.get_node("%Admitir")
+	await tocar_em(admitir.get_global_rect().get_center())
+	conferir("tocar na resposta escolhe", vila.get_node("Encenacao").roteiro != null)
+	await quadros(60)
+	await foto("cena")
+	await botao("E")
+	await esperar(func() -> bool: return tela.visible)
+	await quadros(5)
+	await foto("resultado")
+	await tocar_em(tela.recomecar.get_global_rect().get_center())
+	conferir("tocar em voltar devolve a rua", await esperar(func() -> bool: return toque.andando()))
+	await quadros(30)
+
+	var partida: Node = root.get_node("Partida")
+	partida.atendidos_hoje = partida.PACIENTES_POR_DIA
+	await quadros(3)
+	await foto("noite")
+	var dia: int = partida.dia
+	await botao("N")
+	await quadros(30)
+	conferir("o botão N passa o dia", partida.dia == dia + 1)
+
+	# Voltar do Android abre o menu em vez de fechar o jogo.
+	vila = current_scene
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await quadros(3)
+	conferir("o botão Voltar abre o menu", paused)
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await quadros(3)
+
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = KEY_W
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	await quadros(3)
+	conferir("usar o teclado esconde os controles de toque", not toque.visible and vila.controles.modulate.a == 1.0)
+	print("Falhas: %d" % falhas)
+	quit(1 if falhas > 0 else 0)
