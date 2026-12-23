@@ -69,6 +69,8 @@ func na_rua(ponto: Vector3) -> Vector3:
 # --- Decidir -----------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	if medico and global_position.distance_to(medico.global_position) > 45.0:
+		return  # daqui para longe ele não é desenhado
 	tempo += delta
 	falta -= delta
 	contente -= delta
@@ -166,6 +168,9 @@ func peca(forma: Mesh, tinta: Color, lugar: Vector3, graus := Vector3.ZERO, pai:
 	nova.material_override = material
 	nova.position = lugar
 	nova.rotation_degrees = graus
+	nova.visibility_range_end = 15.0 if tipo == "calango" else 45.0
+	if tipo == "calango":
+		nova.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(nova)
 
 

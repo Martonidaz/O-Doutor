@@ -24,7 +24,8 @@ static func tinta(cor: Color, dos_dois_lados := false) -> StandardMaterial3D:
 # "linha" são os pontos do meio, "raios" a grossura em cada um.
 # gomos = 0 faz um galho liso; gomos = 8 faz as oito quinas do mandacaru.
 static func tubo(malha: SurfaceTool, linha: Array, raios: Array, cor: Color, gomos := 0) -> void:
-	var lados := 7 if gomos == 0 else gomos * 2
+	# Galho com menos de 4 cm de raio fica com três lados: de longe ninguém conta.
+	var lados := gomos * 2 if gomos > 0 else (7 if raios[0] > 0.04 else 3)
 	var aneis: Array[PackedVector3Array] = []
 	for i in linha.size():
 		var rumo: Vector3 = (linha[mini(i + 1, linha.size() - 1)] - linha[maxi(i - 1, 0)]).normalized()
@@ -58,11 +59,11 @@ static func braco_de_cacto(malha: SurfaceTool, de: Vector3, giro: float, afasta:
 	var fora := Vector3(cos(giro), 0, sin(giro))
 	var linha := []
 	var raios := []
-	for i in 6:
-		var angulo := PI / 2 * i / 5
+	for i in 4:
+		var angulo := PI / 2 * i / 3
 		linha.append(de + fora * afasta * sin(angulo) + Vector3.UP * afasta * 0.7 * (1 - cos(angulo)))
 		raios.append(raio * 0.8)
-	var canto: Vector3 = linha[5]
+	var canto: Vector3 = linha[3]
 	linha.append(canto + Vector3.UP * sobe * 0.85)
 	raios.append(raio)
 	linha.append(canto + Vector3.UP * sobe)
@@ -79,7 +80,7 @@ static func copa(malha: SurfaceTool, dado: RandomNumberGenerator, meio: Vector3,
 		var base := Basis.from_euler(Vector3(dado.randf() * TAU, dado.randf() * TAU, dado.randf() * TAU))
 		var a := base.x * folha
 		var b := base.y * folha * 0.6
-		for n: Vector3 in [-a, b, a, a, -b, -a]:
+		for n: Vector3 in [-a, a + b, a - b]:  # um triângulo com a mesma área de um losango
 			malha.set_color(claro)
 			malha.set_normal((rumo + Vector3.UP * 0.4).normalized())
 			malha.add_vertex(lugar + n)
@@ -89,10 +90,11 @@ static func copa(malha: SurfaceTool, dado: RandomNumberGenerator, meio: Vector3,
 static func galhos(malha: SurfaceTool, dado: RandomNumberGenerator, de: Vector3, rumo: Vector3, comprimento: float, raio: float, vezes: int, cor: Color, pontas: Array, abre := 0.6) -> void:
 	var meio := de + rumo * comprimento * 0.5 + Vector3(dado.randfn(), 0, dado.randfn()) * comprimento * 0.05
 	var fim := de + rumo * comprimento
-	tubo(malha, [de, meio, fim], [raio, raio * 0.8, raio * 0.6], cor)
 	if vezes == 0:
+		tubo(malha, [de, fim], [raio, raio * 0.6], cor)
 		pontas.append(fim)
 		return
+	tubo(malha, [de, meio, fim], [raio, raio * 0.8, raio * 0.6], cor)
 	var filhos := 3 if vezes > 2 else 2
 	var sorte := dado.randf() * TAU
 	for i in filhos:
