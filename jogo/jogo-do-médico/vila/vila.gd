@@ -287,7 +287,8 @@ func prosear(alguem: Node3D, quem: String, frases: Array) -> void:
 	elif "atento" in alguem:
 		alguem.atento = true
 	var frase: String = Tempo.saudar(frases.pick_random(), ceu.hora)
-	noticias.text = textos.disse.format({"nome": quem.left(1).to_upper() + quem.substr(1), "frase": frase})
+	# A legenda dura o tempo da fala. Quem passa na rua não diz o nome.
+	legenda.text = "\"%s\"" % frase if anda else textos.disse.format({"nome": quem.left(1).to_upper() + quem.substr(1), "frase": frase})
 	await agir(func() -> void:
 		var fala := Som.falar(quem, frase)
 		gestos.virar(jogador.boneco, alguem.global_position)
@@ -299,6 +300,7 @@ func prosear(alguem: Node3D, quem: String, frases: Array) -> void:
 		await gestos.esperar(maxf(fala, 1.6))
 		if de_maos_livres:
 			gestos.calar(pessoa))
+	legenda.text = ""
 	if anda and alguem.estado == "conversa":
 		alguem.estado = "passear"
 	elif "atento" in alguem:
