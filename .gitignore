@@ -10,3 +10,4 @@ dados/*.duckdb.wal
 *.tfstate
 *.tfstate.*
 *.tfvars
+__pycache__/

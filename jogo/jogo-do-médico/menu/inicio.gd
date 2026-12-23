@@ -10,7 +10,7 @@ const ABERTURA := "res://abertura/abertura.tscn"
 func _ready() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Som.musica("tema")
+	Som.musica("menu")
 	Som.fundo("ambiente_dia", -10.0)
 	%Continuar.visible = Partida.tem_guardada()
 	%Continuar.pressed.connect(continuar)

@@ -235,7 +235,7 @@ func tocar() -> void:
 		sentar(jogador.boneco)
 		jogador.boneco.rotation.y = 0.0
 	vila.ceu.marcar(cena.hora, cena.get("tempo", vila.tempo_de_hoje()), true)
-	Som.musica(cena.get("musica", "tensao" if cena.quando == "noite" else "vila"))
+	Som.musica(Som.musicas.cenas[cena.id])
 	if cena.get("forro", false):
 		vila.forro.comecar(palco.global_position + Vector3(0, 0, -4.5))
 	vila.painel.deitar(true)

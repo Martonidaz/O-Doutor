@@ -127,11 +127,18 @@ O xote do jogo tem 84 batidas por minuto e 16 compassos de 4 batidas:
 | `np.fft.rfft(som)` | A **transformada de Fourier**: separa o som nas frequências que o formam. |
 | `ganho = 1 / (1 + (hertz / agudo) ** 6)` | Perto de 1 nas frequências baixas e perto de 0 nas altas. O filtro é multiplicar por isso. |
 | `som * 0.5 ** (t / meia_vida)` | O volume cai pela metade a cada `meia_vida` segundos. É a mesma conta de um remédio saindo do corpo. |
+
+Para refazer os efeitos, na raiz do repositório: `python ferramentas/gerar_sons.py`. Ele precisa do numpy e do ffmpeg.
+
+## `ferramentas/gerar_musicas.py`
+
+As músicas e o canto estão explicados no [passo 13](passo-13-a-trilha.md).
+
+| Código | O que faz |
+|---|---|
 | `def sanfona(...)` | Duas notas quase iguais, a 0,45% uma da outra. As duas se somam e se cancelam em ondas, e o som balança. |
 | `LEVADAS` | Em que batida do compasso entram o grave da zabumba, o estalo e o triângulo. É o que separa o xote do baião. |
 | `def conferir(...)` | Para o programa se a melodia pisa fora do acorde no tempo forte, ou se sobra batida no fim. |
-
-Para refazer todos os sons, na raiz do repositório: `python ferramentas/gerar_sons.py`. Ele precisa do numpy e do ffmpeg.
 
 ## `som/som.gd`
 
@@ -144,4 +151,4 @@ Para refazer todos os sons, na raiz do repositório: `python ferramentas/gerar_s
 
 1. No papel: que altura o sol tem às 9 horas? E às 11?
 2. Em `plantas.gd`, no mandacaru, troque o número de gomos por 5.
-3. Em `gerar_sons.py`, mude o 84 de `forro_moeda` para 100 e gere de novo. Calcule antes quantos segundos ele passa a durar.
+3. Em `gerar_musicas.py`, mude o 84 de `moeda` para 100 e gere de novo. Calcule antes quantos segundos ele passa a durar.

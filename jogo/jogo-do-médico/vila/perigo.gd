@@ -4,6 +4,8 @@ extends Node3D
 
 const Gente = preload("res://vila/gente.gd")
 const Cidades = preload("res://regras/cidades.gd")
+const Tempo = preload("res://regras/tempo.gd")
+const Trilha = preload("res://regras/trilha.gd")
 const PASSANTES := {0: 9, 1: 5, 2: 5}
 const ROUPAS: Array[String] = ["6b7f94", "8a5a44", "5d7664", "a5713f", "7d6a4a", "5c4a61", "93805f", "4f6a78"]
 const PELES: Array[String] = ["a9744f", "8f5d3d", "6b452e", "c08d66", "7a4c33"]
@@ -114,7 +116,14 @@ func _process(_delta: float) -> void:
 	estrelas.text = "★".repeat(nivel) + "☆".repeat(3 - nivel)
 	if vila.cena.tocando or vila.tiroteio.ligado:
 		return
-	Som.musica("perseguicao" if perseguido() else "forro" if vila.forro.ligado else "vila")
+	Som.musica(Trilha.do_momento({
+		"consulta": vila.lugar_da_consulta.get_child_count() > 0,
+		"perseguido": perseguido(),
+		"em_casa": vila.jogador.global_position.x > 60,
+		"forro": vila.forro.ligado,
+		"noite": Tempo.de_noite(vila.ceu.hora_certa),
+		"tempo": vila.ceu.tempo,
+		"cidade": Partida.cidade}))
 
 
 # --- Golpes ------------------------------------------------------------------
