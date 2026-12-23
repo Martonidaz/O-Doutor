@@ -3,6 +3,7 @@ extends Node
 # O Godot cria um só, com o nome Partida, e ele continua vivo quando a cena recomeça.
 
 const Doencas = preload("res://regras/doencas.gd")
+const Cidades = preload("res://regras/cidades.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -63,7 +64,8 @@ const LOJA := {
 
 # O que vai para o arquivo quando a partida é guardada.
 const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
-	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje"]
+	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje",
+	"cidades_abertas", "cidades_vistas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -80,6 +82,9 @@ var noticias: Array[Dictionary]  # o que chegou na última noite
 var atendidos_hoje: int
 var conversas: Dictionary  # quantas conversas já teve com cada morador
 var amigos: Array[String]  # os bichos que já ganharam carinho
+var cidades_abertas: int
+var cidades_vistas: int  # quantas já foram anunciadas nas notícias
+var cidade := 0  # onde o médico está agora
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
 
 
@@ -104,6 +109,9 @@ func comecar() -> void:
 	atendidos_hoje = 0
 	conversas = {}
 	amigos = []
+	cidades_abertas = 1
+	cidades_vistas = 1
+	cidade = 0
 	feito_hoje = []
 
 
@@ -170,6 +178,7 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		"acao": acao,
 		"doenca": doenca,
 		"desfecho": desfecho,
+		"cidade": cidade,
 		"descoberto": dado.randf() < risco,
 		"visitado": false,
 	})
@@ -180,7 +189,7 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 	return {
 		"agora": moedas,
 		"acertou": null if acao == "admitir" else certo,
-		"dinheiro": moedas + efeito[desfecho].dinheiro,
+		"dinheiro": moedas + pagamento(efeito[desfecho].dinheiro, cidade),
 		"honra": efeito.agora.honra + efeito[desfecho].honra,
 	}
 
@@ -236,8 +245,13 @@ func exames_disponiveis() -> Array[String]:
 	return exames
 
 
+# Cada cidade aberta traz mais um doente por dia.
 func tem_paciente() -> bool:
-	return atendidos_hoje < PACIENTES_POR_DIA
+	return atendidos_hoje < PACIENTES_POR_DIA + cidades_abertas - 1
+
+
+func pagamento(moedas: int, onde: int) -> int:
+	return roundi(moedas * Cidades.LISTA[onde].paga)
 
 
 # --- Passagem do tempo -------------------------------------------------------
@@ -250,7 +264,9 @@ func dormir() -> void:
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)
 	for caso in noticias:
-		aplicar(EFEITOS[caso.acao][caso.desfecho])
+		var efeito: Dictionary = EFEITOS[caso.acao][caso.desfecho].duplicate()
+		efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
+		aplicar(efeito)
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
@@ -343,6 +359,7 @@ func aplicar(mudanca: Dictionary) -> void:
 	dinheiro += mudanca.dinheiro
 	honra = clampi(honra + mudanca.honra, -100, 100)
 	fama = clampi(fama + mudanca.fama, 0, 100)
+	cidades_abertas = Cidades.abertas_com(fama, cidades_abertas)
 
 
 func praticar(habilidade: String, quanto: int) -> void:

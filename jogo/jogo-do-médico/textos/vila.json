@@ -1,5 +1,5 @@
 {
-  "objetivo": "Dia {dia}. {nome} espera no alpendre do consultório.",
+  "objetivo": "{cidade}, dia {dia}. {nome} espera no alpendre do consultório.",
   "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",
@@ -94,5 +94,9 @@
     "alta": "Lá de dentro: \"Entre, doutor! Tem café!\"",
     "media": "Lá de dentro: \"Quem é? Ah, o doutor. Está tudo bem aqui.\"",
     "baixa": "Lá de dentro: \"Aqui ninguém está doente. Passe bem.\""
-  }
+  },
+  "chegou_na_cidade": "Você chegou a %s.",
+  "porteira": "E   Falar com o guarda da porteira",
+  "porteira_fechada": "O guarda não levanta a cancela. \"Doutor? Em {nome} ninguém ouviu falar do senhor ainda.\"",
+  "cidade_nova": "A fama anda mais que o homem: em {nome} já perguntam por você. A porteira da estrada do sul está aberta."
 }

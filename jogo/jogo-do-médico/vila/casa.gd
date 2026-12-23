@@ -2,6 +2,8 @@
 extends StaticBody3D
 # Uma casa caiada. Mude as cores no Inspetor para variar a rua.
 
+const Materiais = preload("res://vila/materiais.gd")
+
 @export var cor_parede := Color("efe6d2"):
 	set(valor):
 		cor_parede = valor
@@ -19,10 +21,8 @@ func _ready() -> void:
 func pintar() -> void:
 	if not is_node_ready():
 		return
-	var cal := StandardMaterial3D.new()
-	cal.albedo_color = cor_parede
-	%Parede.material_override = cal
-	var tinta := StandardMaterial3D.new()
-	tinta.albedo_color = cor_detalhe
-	for peca: MeshInstance3D in [%Barra, %Porta, %JanelaE, %JanelaD]:
-		peca.material_override = tinta
+	%Parede.material_override = Materiais.cal(cor_parede)
+	%Barra.material_override = Materiais.cal(cor_detalhe)
+	%Telhado.material_override = Materiais.telha()
+	for peca: MeshInstance3D in [%Porta, %JanelaE, %JanelaD]:
+		peca.material_override = Materiais.madeira(cor_detalhe)

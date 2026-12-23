@@ -3,6 +3,7 @@ extends Node3D
 # Um boneco feito de formas simples. Serve para o médico, o Tonho e a filha.
 # @tool faz as cores aparecerem também dentro do editor.
 
+const Materiais = preload("res://vila/materiais.gd")
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
 const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
@@ -102,8 +103,6 @@ func vestir() -> void:
 
 
 func pintar(cor: Color, pecas: Array) -> void:
-	var tinta := StandardMaterial3D.new()
-	tinta.albedo_color = cor
-	tinta.roughness = 0.9
+	var tinta: Material = Materiais.pele(cor) if cor == cor_pele else Materiais.pano(cor)
 	for peca: MeshInstance3D in pecas:
 		peca.material_override = tinta

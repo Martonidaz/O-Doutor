@@ -49,7 +49,7 @@ func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dicti
 	var lugar_do_chapeu := chapeu.transform
 
 	roteiro = create_tween().set_trans(Tween.TRANS_SINE)
-	roteiro.tween_property(camera, "position", CAMERA_DA_CENA, 0.7)
+	roteiro.tween_property(camera, "position", CAMERA_DA_CENA + position, 0.7)
 	match acao:
 		"tratar":
 			roteiro_tratar()

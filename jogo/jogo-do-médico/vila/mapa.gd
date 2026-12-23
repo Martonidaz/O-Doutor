@@ -1,0 +1,285 @@
+extends Node3D
+# Tudo o que o mapa tem além da rua principal: ruas novas, estrada, porteiras e cidades.
+
+const Cidades = preload("res://regras/cidades.gd")
+const Materiais = preload("res://vila/materiais.gd")
+const Casa = preload("res://vila/casa.tscn")
+const Cacto = preload("res://vila/cacto.tscn")
+const Bicho = preload("res://vila/bicho.gd")
+const Porta = preload("res://vila/porta.gd")
+
+const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069", "d8c3a5", "c9b7a0", "e8cfc0"]
+const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
+
+var vila: Node3D
+var cancelas: Array[Node3D] = []  # uma por porteira, com a parede que fecha a passagem
+var dado := RandomNumberGenerator.new()
+
+
+func montar(dona: Node3D) -> void:
+	vila = dona
+	dado.seed = 1878  # o mapa sorteado é sempre o mesmo
+	vila.get_node("Chao/Terra").material_override = Materiais.areia()
+	vila.get_node("Chao/Terra").position.z = 130
+	vila.get_node("Chao/Rua").material_override = Materiais.areia(Color("d8ae78"))
+	estrada(Vector3(0, 0.008, 167), Vector2(5, 300))
+	ruas_de_tras()
+	for i in range(1, Cidades.LISTA.size()):
+		cidade(i)
+	for i in Cidades.PORTEIRAS.size():
+		porteira(i)
+	limites()
+	mato()
+	atualizar_porteiras()
+
+
+func estrada(lugar: Vector3, tamanho: Vector2) -> void:
+	var forma := PlaneMesh.new()
+	forma.size = tamanho
+	var faixa := MeshInstance3D.new()
+	faixa.mesh = forma
+	faixa.material_override = Materiais.areia(Color("d8ae78"))
+	faixa.position = lugar
+	add_child(faixa)
+
+
+# "para" é o lado da frente: 1 olha para leste, -1 para oeste.
+func casa(lugar: Vector3, para: float, tamanho := 1.0) -> void:
+	var nova := Casa.instantiate()
+	nova.position = lugar + Vector3(dado.randf_range(-0.4, 0.4), 0, dado.randf_range(-0.3, 0.3))
+	nova.rotation.y = para * PI / 2 + dado.randf_range(-0.04, 0.04)
+	nova.scale = Vector3.ONE * tamanho
+	nova.cor_parede = Color(PAREDES[dado.randi() % PAREDES.size()])
+	nova.cor_detalhe = Color(DETALHES[dado.randi() % DETALHES.size()])
+	nova.name = "CasaNova"
+	vila.get_node("Casas").add_child(nova, true)
+
+
+# Duas ruas novas, uma de cada lado da principal.
+func ruas_de_tras() -> void:
+	for lado: float in [-1.0, 1.0]:
+		estrada(Vector3(20 * lado, 0.006, -4), Vector2(5, 50))
+		for z: float in [-24.0, -15.5, -7.0, 1.5, 10.0, 18.5]:
+			casa(Vector3(27 * lado, 0, z), -lado, dado.randf_range(0.95, 1.1))
+		for z: float in [-20.0, -11.0, -1.5, 7.0, 15.5]:
+			casa(Vector3(14 * lado, 0, z), lado, dado.randf_range(0.9, 1.05))
+	for z: float in [-0.7, 14.5]:
+		var travessa := Vector3(0, 0.005, z)
+		estrada(travessa, Vector2(44, 2.6))
+
+
+# As outras cidades repetem o consultório e o poço, para o jogador saber aonde ir.
+func cidade(i: int) -> void:
+	var centro: Vector3 = Cidades.LISTA[i].centro
+	for nome: String in ["Consultorio", "Poco"]:
+		var copia: Node3D = vila.get_node(nome).duplicate()
+		copia.position += centro
+		add_child(copia)
+	for z: float in [-20.0, -12.5, -5.0, 2.5, 10.0, 17.5]:
+		casa(centro + Vector3(-8.2, 0, z), 1.0, dado.randf_range(1.0, 1.15))
+		if absf(z + 8.0) > 5.0:
+			casa(centro + Vector3(8.4, 0, z), -1.0, dado.randf_range(1.0, 1.15))
+	arco(centro + Vector3(0, 0, -29), Cidades.LISTA[i].nome)
+	if i == 1:
+		pedra_branca(centro + Vector3(-22, 0, 0))
+	else:
+		mina(centro + Vector3(22, 0, 4))
+	for item: Array in [["cachorro", Color("4a3628")], ["gato", Color("d8c9a8")], ["calango", Color("66703a")], ["calango", Color("7a6a45")]]:
+		var bicho := Bicho.new()
+		bicho.name = "%s_%s" % [item[0], Cidades.LISTA[i].id]
+		bicho.tipo = item[0]
+		bicho.cor = item[1]
+		bicho.centro = centro
+		bicho.position = centro + Vector3(dado.randf_range(-3, 3), 0, dado.randf_range(-12, 12))
+		vila.get_node("Bichos").add_child(bicho, true)
+
+
+func bloco(tamanho: Vector3, lugar: Vector3, material: Material, solido := false, pai: Node3D = self) -> MeshInstance3D:
+	var forma := BoxMesh.new()
+	forma.size = tamanho
+	var novo := MeshInstance3D.new()
+	novo.mesh = forma
+	novo.material_override = material
+	novo.position = lugar
+	pai.add_child(novo)
+	if solido:
+		parede(tamanho, lugar, pai)
+	return novo
+
+
+func parede(tamanho: Vector3, lugar: Vector3, pai: Node3D = self) -> StaticBody3D:
+	var corpo := StaticBody3D.new()
+	var colisao := CollisionShape3D.new()
+	var forma := BoxShape3D.new()
+	forma.size = tamanho
+	colisao.shape = forma
+	corpo.add_child(colisao)
+	corpo.position = lugar
+	pai.add_child(corpo)
+	return corpo
+
+
+func letreiro(texto: String, lugar: Vector3, tamanho := 72) -> void:
+	for lado: float in [0.0, PI]:
+		var placa := Label3D.new()
+		placa.text = texto
+		placa.font_size = tamanho
+		placa.pixel_size = 0.006
+		placa.outline_size = 0
+		placa.modulate = Color("f3dfb4")
+		placa.position = lugar + Vector3(0, 0, 0.09 if lado == 0.0 else -0.09)
+		placa.rotation.y = lado
+		add_child(placa)
+
+
+# O portal com o nome, na entrada de cada cidade.
+func arco(lugar: Vector3, nome: String) -> void:
+	var madeira := Materiais.madeira(Color("6b4a30"))
+	for x: float in [-3.4, 3.4]:
+		bloco(Vector3(0.3, 4.4, 0.3), lugar + Vector3(x, 2.2, 0), madeira, true)
+	bloco(Vector3(7.4, 0.8, 0.14), lugar + Vector3(0, 4.1, 0), madeira)
+	letreiro(nome, lugar + Vector3(0, 4.1, 0), 96)
+
+
+# A cancela gira para cima quando a fama chega.
+func porteira(i: int) -> void:
+	var z: float = Cidades.PORTEIRAS[i]
+	var madeira := Materiais.madeira(Color("6b4a30"))
+	for x: float in [-2.8, 2.8]:
+		bloco(Vector3(0.28, 1.6, 0.28), Vector3(x, 0.8, z), madeira, true)
+	var eixo := Node3D.new()
+	eixo.position = Vector3(-2.8, 1.1, z)
+	add_child(eixo)
+	bloco(Vector3(5.6, 0.14, 0.14), Vector3(2.8, 0, 0), madeira, false, eixo)
+	bloco(Vector3(5.6, 0.1, 0.1), Vector3(2.8, -0.45, 0), madeira, false, eixo)
+	eixo.set_meta("parede", parede(Vector3(5.6, 6, 0.4), Vector3(0, 3, z)))
+	cancelas.append(eixo)
+	cerca(Vector3(-Cidades.LARGURA, 0, z), Vector3(-2.9, 0, z))
+	cerca(Vector3(2.9, 0, z), Vector3(Cidades.LARGURA, 0, z))
+
+
+func atualizar_porteiras() -> void:
+	for i in cancelas.size():
+		var aberta: bool = Partida.cidades_abertas > i + 1
+		cancelas[i].rotation.z = 1.35 if aberta else 0.0
+		cancelas[i].get_meta("parede").process_mode = PROCESS_MODE_DISABLED if aberta else PROCESS_MODE_INHERIT
+
+
+# Uma cerca de varas. As estacas são uma forma só, desenhada muitas vezes de uma vez.
+func cerca(de: Vector3, ate: Vector3) -> void:
+	var comprimento := de.distance_to(ate)
+	var estaca := BoxMesh.new()
+	estaca.size = Vector3(0.09, 1.2, 0.09)
+	estaca.material = Materiais.madeira(Color("6b4a30"))
+	var varas := MultiMesh.new()
+	varas.transform_format = MultiMesh.TRANSFORM_3D
+	varas.mesh = estaca
+	varas.instance_count = int(comprimento / 0.8) + 1
+	for n in varas.instance_count:
+		var torta := Basis(Vector3.FORWARD, dado.randf_range(-0.09, 0.09)).scaled(Vector3(1, dado.randf_range(0.85, 1.1), 1))
+		varas.set_instance_transform(n, Transform3D(torta, de.lerp(ate, 0.8 * n / comprimento) + Vector3.UP * 0.55))
+	var todas := MultiMeshInstance3D.new()
+	todas.multimesh = varas
+	add_child(todas)
+	var meio := (de + ate) / 2
+	var direcao := ate - de
+	var tamanho := Vector3(absf(direcao.x) + 0.2, 6, absf(direcao.z) + 0.2)
+	parede(tamanho, meio + Vector3.UP * 3)
+	for altura: float in [0.45, 0.9]:
+		bloco(Vector3(maxf(tamanho.x - 0.1, 0.06), 0.06, maxf(tamanho.z - 0.1, 0.06)), meio + Vector3.UP * altura, estaca.material)
+
+
+func limites() -> void:
+	var norte := -44.0
+	for lado: float in [-1.0, 1.0]:
+		cerca(Vector3(Cidades.LARGURA * lado, 0, norte), Vector3(Cidades.LARGURA * lado, 0, Cidades.FIM_DO_MUNDO))
+	for z: float in [norte, Cidades.FIM_DO_MUNDO]:
+		cerca(Vector3(-Cidades.LARGURA, 0, z), Vector3(Cidades.LARGURA, 0, z))
+
+
+# Capim seco e cactos fora das ruas.
+func mato() -> void:
+	var folha := PrismMesh.new()
+	folha.size = Vector3(0.05, 0.42, 0.02)
+	folha.material = Materiais.planta(Color("b59a55"))
+	var capim := MultiMesh.new()
+	capim.transform_format = MultiMesh.TRANSFORM_3D
+	capim.mesh = folha
+	capim.instance_count = 2400
+	var n := 0
+	while n < capim.instance_count:
+		var moita := fora_da_rua()
+		for k in 8:
+			var inclinada := Basis(Vector3(dado.randf_range(-1, 1), 0, dado.randf_range(-1, 1)).normalized(), dado.randf_range(0.1, 0.55))
+			var lugar := moita + Vector3(dado.randf_range(-0.16, 0.16), 0.17, dado.randf_range(-0.16, 0.16))
+			capim.set_instance_transform(n, Transform3D(inclinada, lugar))
+			n += 1
+	var todo := MultiMeshInstance3D.new()
+	todo.multimesh = capim
+	todo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(todo)
+	for i in 34:
+		var cacto := Cacto.instantiate()
+		cacto.position = fora_da_rua()
+		cacto.rotation.y = dado.randf() * TAU
+		cacto.scale = Vector3.ONE * dado.randf_range(0.8, 1.6)
+		add_child(cacto)
+
+
+# Sorteia até achar um ponto longe da estrada e das casas.
+func fora_da_rua() -> Vector3:
+	while true:
+		var ponto := Vector3(dado.randf_range(-34, 34), 0, dado.randf_range(-42, 306))
+		var cidade_perto: Vector3 = Cidades.LISTA[Cidades.onde_estou(ponto.z)].centro
+		var perto_de_casa := absf(ponto.z - cidade_perto.z + 3) < 28 and absf(ponto.x) < (31.0 if cidade_perto == Vector3.ZERO else 12.0)
+		if absf(ponto.x) > 4 and not perto_de_casa:
+			return ponto
+	return Vector3.ZERO
+
+
+# --- O que cada cidade tem de seu ------------------------------------------
+
+func pedra_branca(lugar: Vector3) -> void:
+	for item: Array in [[Vector3(0, 1, 0), Vector3(9, 13, 8)], [Vector3(5, 0, 5), Vector3(5, 6, 5)], [Vector3(-3, 0, -6), Vector3(6, 7, 6)]]:
+		var forma := SphereMesh.new()
+		forma.radius = 0.5
+		forma.height = 1.0
+		forma.radial_segments = 9
+		forma.rings = 5
+		var rocha := MeshInstance3D.new()
+		rocha.mesh = forma
+		rocha.material_override = Materiais.cal(Color("ece8df"))
+		rocha.position = lugar + item[0]
+		rocha.scale = item[1]
+		rocha.rotation.y = item[1].x
+		add_child(rocha)
+		parede(item[1] * 0.75, rocha.position)
+
+
+func mina(lugar: Vector3) -> void:
+	var madeira := Materiais.madeira(Color("5a3f2a"))
+	for x: float in [-1.6, 1.6]:
+		for z: float in [-1.6, 1.6]:
+			bloco(Vector3(0.24, 8, 0.24), lugar + Vector3(x, 4, z), madeira, true)
+	for y: float in [2.5, 5.0, 7.8]:
+		bloco(Vector3(3.6, 0.16, 0.16), lugar + Vector3(0, y, 1.6), madeira)
+		bloco(Vector3(3.6, 0.16, 0.16), lugar + Vector3(0, y, -1.6), madeira)
+	var roda := CylinderMesh.new()
+	roda.top_radius = 1.0
+	roda.bottom_radius = 1.0
+	roda.height = 0.2
+	var no_alto := MeshInstance3D.new()
+	no_alto.mesh = roda
+	no_alto.material_override = Materiais.madeira(Color("3a3430"))
+	no_alto.position = lugar + Vector3(0, 8.4, 0)
+	no_alto.rotation.x = PI / 2
+	add_child(no_alto)
+	for i in 3:
+		var monte := SphereMesh.new()
+		monte.radius = 2.2 - 0.4 * i
+		monte.height = 2.4 - 0.4 * i
+		var terra := MeshInstance3D.new()
+		terra.mesh = monte
+		terra.material_override = Materiais.areia(Color("d8a03c"))
+		terra.position = lugar + Vector3(-4, 0, 5.0 - 4 * i)
+		add_child(terra)

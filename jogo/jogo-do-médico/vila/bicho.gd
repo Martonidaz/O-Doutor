@@ -16,6 +16,7 @@ const SUSTO := 4.0  # o gato só foge de quem chega mais rápido que isto
 @export_enum("calango", "cachorro", "gato") var tipo := "calango"
 @export var cor := Color("7a6a45")
 
+var centro := Vector3.ZERO  # o meio da cidade onde ele mora
 var medico: CharacterBody3D
 var estado := "parado"
 var destino := Vector3.ZERO
@@ -58,6 +59,13 @@ func amigo() -> bool:
 	return String(name) in Partida.amigos
 
 
+func na_rua(ponto: Vector3) -> Vector3:
+	# O cachorro amigo larga a rua dele e vai aonde você for.
+	if tipo == "cachorro" and amigo():
+		return ponto
+	return centro + Movimento.dentro_da_rua(ponto - centro)
+
+
 # --- Decidir -----------------------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -83,16 +91,16 @@ func decidir() -> void:
 			falta = 0.8
 			# Foge para o lado oposto, com um desvio sorteado.
 			var fuga := -ate_ele.normalized().rotated(Vector3.UP, randf_range(-0.7, 0.7))
-			destino = Movimento.dentro_da_rua(global_position + fuga * 5.0)
+			destino = na_rua(global_position + fuga * 5.0)
 	elif tipo == "cachorro" and amigo() and longe < 25.0:
 		estado = "seguindo" if longe > PERTO_DO_DONO else "parado"
-		destino = Movimento.dentro_da_rua(medico.global_position)
+		destino = na_rua(medico.global_position)
 		falta = 1.0
 	elif falta <= 0:
 		if estado == "parado":
 			estado = "andando"
 			var passeio: Vector3 = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * jeito.passeio
-			destino = Movimento.dentro_da_rua(global_position + passeio)
+			destino = na_rua(global_position + passeio)
 			falta = 6.0
 		else:
 			estado = "parado"
@@ -116,7 +124,7 @@ func mover(delta: float) -> void:
 	if velocidade > 0.01 and caminho.length() > 0.02:
 		# minf: nunca passa do ponto.
 		global_position += caminho.normalized() * minf(velocidade * delta, caminho.length())
-		global_position = Movimento.dentro_da_rua(global_position)
+		global_position = na_rua(global_position)
 		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(caminho), Movimento.suavizar(10.0, delta))
 	elif estado == "carinho":
 		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(medico.global_position - global_position),

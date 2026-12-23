@@ -7,6 +7,7 @@ const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
 const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
 const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
+const Cidades = preload("res://regras/cidades.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 
 var textos: Dictionary
@@ -31,11 +32,15 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var casa: Node3D = $CasaDoBento
 @onready var cortina: ColorRect = %Cortina
 @onready var gestos: Node3D = $Gestos
+var lugares_do_atendimento := {}  # onde cada coisa fica na primeira vila
 var interlocutor: Node3D  # com quem o médico está conversando
 
 
 func _ready() -> void:
 	gestos.jogador = jogador
+	$Mapa.montar(self)
+	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
+		lugares_do_atendimento[no] = no.position
 	for bicho in $Bichos.get_children():
 		bicho.medico = jogador
 	arrumar_prateleira()
@@ -55,6 +60,9 @@ func _ready() -> void:
 	# No primeiro dia, Inácia está com o pai no consultório.
 	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
+	if Partida.cidades_abertas > Partida.cidades_vistas:
+		Partida.cidades_vistas = Partida.cidades_abertas
+		noticias.text += "\n" + textos.cidade_nova.format(Cidades.LISTA[Partida.cidades_abertas - 1])
 	preparar_visitas()
 	receber_paciente()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -64,7 +72,7 @@ func receber_paciente() -> void:
 	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	vestir(tonho, ficha.veste)
 	vestir($Pacientes/Filha, ficha.veste_parente)
-	objetivo.text = textos.objetivo.format({"dia": Partida.dia, "nome": ficha.nome})
+	objetivo.text = textos.objetivo.format({"dia": Partida.dia, "nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 
 
 func vestir(boneco: Node3D, veste: Dictionary) -> void:
@@ -117,6 +125,10 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": morador, "dica": textos.comprar, "acao": abrir_loja})
 		elif morador.visible and Partida.pode_conversar(quem, conversas[quem].size()):
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)})
+	for i in $Mapa.cancelas.size():
+		if Partida.cidades_abertas <= i + 1:
+			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
+				"acao": func() -> void: noticias.text = textos.porteira_fechada.format(Cidades.LISTA[i + 1])})
 	lista.append({"no": $PortaDoBento, "dica": textos.entrar, "acao": entrar})
 	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
 	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
@@ -127,10 +139,10 @@ func alvos() -> Array[Dictionary]:
 # O alvo mais próximo dentro do alcance, ou um dicionário vazio.
 func alvo_perto() -> Dictionary:
 	var melhor := {}
-	var menor := ALCANCE
+	var menor := INF
 	for alvo in alvos():
 		var metros := distancia(alvo.no)
-		if metros <= menor:
+		if metros <= alvo.get("alcance", ALCANCE) and metros < menor:
 			menor = metros
 			melhor = alvo
 	return melhor
@@ -209,7 +221,25 @@ static func faixa(valor: int, limite_baixo: int, limite_alto: int) -> String:
 	return "alta" if valor >= limite_alto else "media"
 
 
+# O doente espera no consultório da cidade onde o médico está.
+func mudar_de_cidade(nova: int) -> void:
+	Partida.cidade = nova
+	var centro: Vector3 = Cidades.LISTA[nova].centro
+	for no: Node3D in lugares_do_atendimento:
+		if is_instance_valid(no):
+			no.position = lugares_do_atendimento[no] + centro
+	$Encenacao.position = centro
+	if Partida.tem_paciente():
+		receber_paciente()
+	noticias.text = textos.chegou_na_cidade % Cidades.LISTA[nova].nome
+
+
 func _process(_delta: float) -> void:
+	# A casa do Bento fica fora do mapa, longe para o lado. Lá dentro a cidade não muda.
+	if not conversando and jogador.global_position.x < 60:
+		var aqui := Cidades.onde_estou(jogador.global_position.z)
+		if aqui != Partida.cidade:
+			mudar_de_cidade(aqui)
 	var alvo := {} if conversando else alvo_perto()
 	dica.visible = not alvo.is_empty()
 	if alvo:

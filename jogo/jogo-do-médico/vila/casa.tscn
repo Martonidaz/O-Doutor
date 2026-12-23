@@ -53,6 +53,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_3")
 
 [node name="Telhado" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 3.7, 0)
 mesh = SubResource("PrismMesh_4")
 material_override = SubResource("StandardMaterial3D_5")

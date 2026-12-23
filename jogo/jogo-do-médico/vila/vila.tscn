@@ -1,8 +1,9 @@
-[gd_scene load_steps=64 format=3]
+[gd_scene load_steps=63 format=3]
 
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
 [ext_resource type="Script" path="res://vila/gestos.gd" id="gestos"]
 [ext_resource type="Script" path="res://vila/bicho.gd" id="bicho"]
+[ext_resource type="Script" path="res://vila/mapa.gd" id="mapa"]
 [ext_resource type="PackedScene" path="res://vila/jogador.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://vila/pessoa.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://vila/casa.tscn" id="4"]
@@ -59,7 +60,7 @@ color_ramp = SubResource("Gradient_5")
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_7"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_8"]
-size = Vector2(200, 200)
+size = Vector2(500, 900)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
 albedo_color = Color(0.635, 0.478, 0.333, 1)
@@ -239,12 +240,6 @@ bottom_radius = 40
 height = 16
 radial_segments = 9
 rings = 1
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_47"]
-size = Vector3(0.4, 6, 60)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_48"]
-size = Vector3(30, 6, 0.4)
 
 [sub_resource type="StandardMaterial3D" id="folha"]
 albedo_color = Color(0.45, 0.62, 0.25, 1)
@@ -516,24 +511,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 7.7, 75)
 mesh = SubResource("CylinderMesh_46")
 material_override = SubResource("StandardMaterial3D_40")
 
-[node name="Limites" type="StaticBody3D" parent="."]
-
-[node name="Oeste" type="CollisionShape3D" parent="Limites"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2, -3)
-shape = SubResource("BoxShape3D_47")
-
-[node name="Leste" type="CollisionShape3D" parent="Limites"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 2, -3)
-shape = SubResource("BoxShape3D_47")
-
-[node name="Sul" type="CollisionShape3D" parent="Limites"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 17)
-shape = SubResource("BoxShape3D_48")
-
-[node name="Norte" type="CollisionShape3D" parent="Limites"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -24.7)
-shape = SubResource("BoxShape3D_48")
-
 [node name="Pacientes" type="Node3D" parent="."]
 
 [node name="Tonho" parent="Pacientes" instance=ExtResource("3")]
@@ -691,6 +668,9 @@ far = 150.0
 
 [node name="Jogador" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+
+[node name="Mapa" type="Node3D" parent="."]
+script = ExtResource("mapa")
 
 [node name="Gestos" type="Node3D" parent="."]
 script = ExtResource("gestos")
