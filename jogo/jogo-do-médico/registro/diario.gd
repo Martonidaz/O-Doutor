@@ -1,6 +1,9 @@
 extends RefCounted
 # Grava cada decisão como uma linha JSON (formato JSONL), a camada bronze dos dados.
 
+# Para quem joga sem o repositório. "user://" é a pasta de dados que o Godot dá ao jogo.
+const DIARIO_DO_JOGADOR := "user://consultas.jsonl"
+
 
 static func criar_evento(dia: int, paciente: String, acao: String, resultado: Dictionary) -> Dictionary:
 	return {
@@ -39,13 +42,17 @@ static func gravar(evento: Dictionary, caminho: String) -> Error:
 	return arquivo.get_error()
 
 
-# Sobe de pasta em pasta, a partir do projeto Godot, até achar a que tem .git.
-# Devolve "" se não achar (por exemplo, no jogo exportado).
+# Dentro do repositório, grava onde o dbt lê; fora dele, na pasta do jogador.
 static func caminho_padrao() -> String:
-	var pasta := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	return caminho_a_partir_de(ProjectSettings.globalize_path("res://"))
+
+
+# Sobe de pasta em pasta até achar a que tem .git, a raiz do repositório.
+static func caminho_a_partir_de(inicio: String) -> String:
+	var pasta := inicio.trim_suffix("/")
 	while pasta != "" and pasta != pasta.get_base_dir():
 		var git := pasta.path_join(".git")
 		if DirAccess.dir_exists_absolute(git) or FileAccess.file_exists(git):
 			return pasta.path_join("dados/bronze/consultas.jsonl")
 		pasta = pasta.get_base_dir()
-	return ""
+	return DIARIO_DO_JOGADOR

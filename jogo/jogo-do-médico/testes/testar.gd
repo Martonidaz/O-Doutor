@@ -122,3 +122,9 @@ func testar_gravacao() -> void:
 	conferir("o destino é dados/bronze na raiz do repositório",
 		Diario.caminho_padrao().ends_with("/dados/bronze/consultas.jsonl")
 		and FileAccess.file_exists(Diario.caminho_padrao().trim_suffix("dados/bronze/consultas.jsonl") + "requirements.txt"), true)
+
+	# "" é o que o jogo exportado recebe: ele não tem pasta de projeto.
+	conferir("fora do repositório, o destino é a pasta de dados do jogador",
+		Diario.caminho_a_partir_de(""), Diario.DIARIO_DO_JOGADOR)
+	conferir("pasta sem .git acima também usa a pasta do jogador",
+		Diario.caminho_a_partir_de("/pasta/que/nao/existe"), Diario.DIARIO_DO_JOGADOR)
