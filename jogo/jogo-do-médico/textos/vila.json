@@ -3,7 +3,7 @@
   "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",
-  "controles": "W A S D ou setas: andar     Shift: correr     Mouse ou Q e R: girar a câmera     M ou Esc: menu e sair",
+  "controles": "W A S D: andar     Shift: correr     Mouse ou Q e R: câmera     E: agir     F ou clique: arremessar ou bater     M ou Esc: menu",
   "moradores": {
     "Juca": {
       "alta": "Bom dia, doutor! Minha casa é sua.",
@@ -34,6 +34,16 @@
       "alta": "Para o senhor, só o melhor!",
       "media": "Olha a mercadoria!",
       "baixa": "Moeda na mão primeiro, doutor."
+    },
+    "Celeste": {
+      "alta": "Que bom ver o senhor trabalhar às claras.",
+      "media": "Doutor, um minuto do seu tempo?",
+      "baixa": "Ainda dá tempo de parar, doutor."
+    },
+    "Salustiano": {
+      "alta": "Colega! Com o seu nome e o meu tônico, ninguém segura a gente!",
+      "media": "Psiu. Doutor. Venha cá.",
+      "baixa": "Ninguém confia? Isso se conserta com um sorriso."
     }
   },
   "visitar": "E   Visitar {nome}",
@@ -47,7 +57,9 @@
     "Inacia": "Inácia",
     "Elias": "Padre Elias",
     "Honorio": "Coronel Honório",
-    "Nicolau": "Nicolau, o mascate"
+    "Nicolau": "Nicolau, o mascate",
+    "Celeste": "Irmã Celeste",
+    "Salustiano": "Salustiano, o curandeiro de feira"
   },
   "conversar": "E   Conversar com {nome}",
   "comprar": "E   Comprar de Nicolau",
@@ -98,5 +110,53 @@
   "chegou_na_cidade": "Você chegou a %s.",
   "porteira": "E   Falar com o guarda da porteira",
   "porteira_fechada": "O guarda não levanta a cancela. \"Doutor? Em {nome} ninguém ouviu falar do senhor ainda.\"",
-  "cidade_nova": "A fama anda mais que o homem: em {nome} já perguntam por você. A porteira da estrada do sul está aberta."
+  "cidade_nova": "A fama anda mais que o homem: em {nome} já perguntam por você. A porteira da estrada do sul está aberta.",
+  "montar": "E   Montar no cavalo",
+  "apear": "E   Apear",
+  "abordar": {
+    "capanga": "E   Falar antes que ele bata",
+    "devoto": "E   Falar com o devoto"
+  },
+  "pegar": {
+    "pote": "E   Pegar o pote",
+    "pedra": "E   Pegar a pedra"
+  },
+  "na_mao": "Aperte F ou clique para arremessar.",
+  "reacoes": {
+    "denuncia": "{nome} foi ao delegado, e há soldados na rua.",
+    "vinganca": "{nome} jurou acertar as contas com você.",
+    "devocao": "{nome} acendeu uma vela com o seu nome e agora anda atrás de você."
+  },
+  "avisos": {
+    "verdade_sim": "Você cumpriu o trato com Irmã Celeste. Ela deixou duas ervas na sua porta.",
+    "verdade_nao": "Irmã Celeste soube do tônico. Não disse nada, e isso foi pior.",
+    "venda_sim": "Salustiano pagou as doze moedas do trato. \"Eu não disse?\"",
+    "venda_nao": "Salustiano espalhou que você não tem jeito para o negócio."
+  },
+  "tratos": {
+    "Celeste": {
+      "promessa": "verdade",
+      "falas": {
+        "primeiro": "Doutor, quem está doente acredita em qualquer coisa. Por isso mesmo merece a verdade.",
+        "vendeu": "Vi quem saiu ontem com uma garrafa na mão. Aquela moeda ia comprar farinha, doutor. O senhor dormiu bem?",
+        "nao_vendeu": "Ontem o senhor não enganou ninguém. Custou caro, eu sei. Amanhã vai custar de novo, e é por isso que vale."
+      },
+      "pedido": "Ela pede um trato: hoje, nenhum tônico. Atenda quem vier e diga a verdade.",
+      "aceitar": "Prometer um dia sem tônico",
+      "recusar": "Não prometer nada",
+      "selado": "Então eu rezo pelos seus doentes, e o senhor cuida deles."
+    },
+    "Salustiano": {
+      "promessa": "venda",
+      "falas": {
+        "primeiro": "Eu vendi óleo de cobra em sete vilas, doutor. Sabe quantas cobras eu vi? Nenhuma. O povo não compra remédio, compra esperança.",
+        "vendeu": "Vi o movimento de ontem. Bonito! E ninguém morreu na sua frente, morreu? Então. Agora é não parar.",
+        "nao_vendeu": "Remédio de verdade, a preço de custo? O senhor vai morrer pobre e ninguém vai lembrar. Metade sara sozinha, doutor. Cobre por isso."
+      },
+      "pedido": "Ele propõe um trato: venda dois tônicos hoje e ele paga doze moedas por fora.",
+      "aceitar": "Apertar a mão dele",
+      "recusar": "Deixar a mão dele no ar",
+      "selado": "Sorria, olhe nos olhos e fale baixo. O resto a garrafa faz."
+    }
+  }
 }

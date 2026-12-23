@@ -33,6 +33,10 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 	set(valor):
 		usa_saia = valor
 		vestir()
+@export var usa_veu := false:
+	set(valor):
+		usa_veu = valor
+		vestir()
 @export var tem_maleta := false:
 	set(valor):
 		tem_maleta = valor
@@ -97,7 +101,9 @@ func vestir() -> void:
 	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD])
 	pintar(cor_chapeu, [%Aba, %Copa])
 	%Chapeu.visible = usa_chapeu
-	%Cabelo.visible = not usa_chapeu
+	%Cabelo.visible = not usa_chapeu and not usa_veu
+	%Veu.visible = usa_veu
+	%Gola.visible = usa_veu
 	%Saia.visible = usa_saia
 	%Maleta.visible = tem_maleta
 

@@ -73,6 +73,7 @@ func colher(planta: Node3D) -> void:
 	var puxao := animacao()
 	for graus: float in [14.0, -14.0, 10.0, 0.0]:
 		puxao.tween_property(planta, "rotation_degrees:z", graus, 0.11)
+	Som.tocar("folhas", planta)
 	await puxao.finished
 	planta.reparent(boneco.get_node("%CotoveloE"))
 	var na_mao := animacao().set_parallel()
@@ -93,12 +94,66 @@ func afagar(bicho: Node3D) -> void:
 	boneco.posando = true
 	braco(boneco, "E", "estender", 0.5)
 	await abaixar(1.0, 0.5)
+	Som.tocar("latido" if bicho.tipo == "cachorro" else "miado", bicho)
 	var carinho := animacao()
 	for graus: float in [-18.0, 8.0, -18.0, 8.0, -7.0]:
 		carinho.tween_property(boneco.get_node("%BracoE"), "rotation_degrees:y", graus, 0.25)
 	await carinho.finished
 	braco(boneco, "E", "solto", 0.5)
 	await abaixar(0.0, 0.5)
+	boneco.posando = false
+
+
+# Um objeto leve vai para a mão. "congelado" para, enquanto isso, de obedecer à física.
+func pegar(objeto: RigidBody3D) -> void:
+	var boneco: Node3D = jogador.boneco
+	await chegar(objeto.global_position, 0.7)
+	boneco.posando = true
+	braco(boneco, "E", "estender", 0.35)
+	await abaixar(1.0, 0.35)
+	objeto.freeze = true
+	objeto.collision_layer = 0
+	objeto.collision_mask = 0
+	objeto.reparent(boneco.get_node("%CotoveloE"))
+	create_tween().tween_property(objeto, "position", Vector3(0, -0.4, 0.06), 0.15)
+	braco(boneco, "E", "peito", 0.35)
+	await abaixar(0.0, 0.35)
+	boneco.posando = false
+
+
+# O braço vai atrás e volta. Na metade da volta, a mão solta o objeto.
+func arremessar(objeto: RigidBody3D, rua: Node3D, frente: Vector3) -> void:
+	var boneco: Node3D = jogador.boneco
+	boneco.posando = true
+	var gesto := animacao()
+	gesto.tween_property(boneco.get_node("%BracoE"), "rotation_degrees:x", -190.0, 0.18)
+	gesto.tween_property(boneco.get_node("%BracoE"), "rotation_degrees:x", -80.0, 0.09)
+	await gesto.finished
+	objeto.reparent(rua)
+	objeto.add_collision_exception_with(jogador)
+	objeto.collision_layer = 1
+	objeto.collision_mask = 5
+	objeto.freeze = false
+	objeto.arremessado = true
+	# Um pouco para cima: o objeto faz uma parábola, como todo corpo solto no ar.
+	objeto.linear_velocity = frente * 11.0 + Vector3.UP * 2.6 + jogador.velocity
+	objeto.angular_velocity = Vector3(6, 2, 3)
+	Som.tocar("folhas", null, 0.6)
+	await braco(boneco, "E", "solto", 0.25)
+	boneco.posando = false
+
+
+func socar() -> void:
+	var boneco: Node3D = jogador.boneco
+	boneco.posando = true
+	var gesto := animacao()
+	gesto.tween_property(boneco.get_node("%BracoE"), "rotation_degrees:x", -95.0, 0.1)
+	gesto.parallel().tween_property(boneco.get_node("%Tronco"), "rotation:y", -0.35, 0.1)
+	await gesto.finished
+	var volta := animacao().set_parallel()
+	volta.tween_property(boneco.get_node("%Tronco"), "rotation:y", 0.0, 0.2)
+	braco(boneco, "E", "solto", 0.2)
+	await volta.finished
 	boneco.posando = false
 
 
@@ -111,6 +166,7 @@ func mexer_na_porta(porta: Node3D, frente: Vector3, abrir: bool) -> void:
 	await virar(boneco, porta.global_position)
 	boneco.posando = true
 	await braco(boneco, "E", "estender", 0.3)
+	Som.tocar("porta_abre" if abrir else "porta_fecha", porta)
 	if abrir:
 		await porta.mover(porta.ABERTA)
 	else:
@@ -204,7 +260,9 @@ func misturar(garrafa: Node3D, erva: Node3D, com_erva: bool) -> void:
 	garrafa.position = Vector3(0, -0.31, 0.05)
 	garrafa.rotation_degrees = Vector3(90, 0, 0)
 	garrafa.show()
+	Som.tocar("vidro")
 	await braco(boneco, "E", "peito", 0.4)
+	Som.tocar("liquido")
 	if com_erva:
 		erva.reparent(boneco.get_node("%CotoveloD"), false)
 		erva.position = Vector3(0, -0.34, 0.03)
@@ -220,6 +278,7 @@ func misturar(garrafa: Node3D, erva: Node3D, com_erva: bool) -> void:
 		erva.hide()
 	# Tampa com a outra mão e sacode.
 	await braco(boneco, "D", "peito", 0.25)
+	Som.tocar("liquido", null, 1.3)
 	var sacudir := animacao()
 	for i in 4:
 		sacudir.tween_property(boneco.get_node("%CotoveloE"), "rotation_degrees:x", -118.0, 0.1)

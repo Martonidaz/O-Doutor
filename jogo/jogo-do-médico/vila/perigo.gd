@@ -1,0 +1,219 @@
+extends Node3D
+# A rua viva: quem passa, a polícia, quem quer vingança e quem virou devoto.
+# As contas ficam em Partida. Aqui fica quem aparece e o que acontece no encontro.
+
+const Gente = preload("res://vila/gente.gd")
+const Cidades = preload("res://regras/cidades.gd")
+const PASSANTES := {0: 9, 1: 5, 2: 5}
+const ROUPAS: Array[String] = ["6b7f94", "8a5a44", "5d7664", "a5713f", "7d6a4a", "5c4a61", "93805f", "4f6a78"]
+const PELES: Array[String] = ["a9744f", "8f5d3d", "6b452e", "c08d66", "7a4c33"]
+const FARDA := {"cor_roupa": Color("2f4468"), "cor_calca": Color("2a3148"), "cor_chapeu": Color("1f2a44")}
+const COURO := {"cor_roupa": Color("5a3a22"), "cor_calca": Color("3a2a1e"), "cor_chapeu": Color("4a2f1c"), "cor_pele": Color("8f5d3d")}
+const BRANCO := {"cor_roupa": Color("e9e4d6"), "cor_calca": Color("d9d3c3"), "usa_chapeu": false}
+
+var vila: Node3D
+var textos: Dictionary
+var rua: Node3D  # o nó Gente, onde todos ficam
+var encerrado := false  # preso ou caído: nada mais acontece hoje
+
+@onready var estrelas: Label = %Estrelas
+@onready var barra: ProgressBar = %Vida
+@onready var aviso: Label = %Aviso
+
+
+func comecar(dona: Node3D) -> void:
+	vila = dona
+	rua = vila.get_node("Gente")
+	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
+	for i in Cidades.LISTA.size():
+		for n in PASSANTES[i]:
+			var alguem := chamar("passante", caminhos(i).pick_random(), i)
+			var saia := randf() < 0.45
+			var cor := Color(ROUPAS.pick_random())
+			alguem.vestir({"cor_roupa": cor, "cor_calca": cor if saia else Color("3a3128"), "usa_saia": saia,
+				"usa_chapeu": not saia, "cor_pele": Color(PELES.pick_random()), "cor_chapeu": Color("8a6a45")})
+			alguem.falta = randf_range(0.0, 4.0)
+	for nome in Partida.fieis:
+		var devoto := chamar("devoto", vila.jogador.global_position + Vector3(randf_range(-3, 3), 0, 3), Partida.cidade)
+		devoto.quem = nome
+		devoto.vestir(BRANCO)
+	for nome in Partida.inimigos:
+		var capanga := chamar("capanga", centro() + Vector3(randf_range(-2, 2), 0, -21), Partida.cidade)
+		capanga.quem = nome
+		capanga.vestir(COURO)
+		capanga.golpeou.connect(sofrer)
+	policiar()
+
+
+func centro() -> Vector3:
+	return Cidades.LISTA[Partida.cidade].centro
+
+
+func caminhos(i: int) -> Array[Vector3]:
+	var pontos: Array[Vector3] = []
+	for z: float in [12.0, 6.0, -0.8, -7.0, -13.0, -21.0]:
+		for x: float in [-2.2, 2.2]:
+			pontos.append(Cidades.LISTA[i].centro + Vector3(x, 0, z))
+	if i == 0:
+		for lado: float in [-1.0, 1.0]:
+			for z: float in [-0.8, 14.5]:
+				for x: float in [8.0, 13.5, 19.5]:
+					pontos.append(Vector3(x * lado, 0, z))
+			for z: float in [6.0, -8.0, -16.0, -23.0]:
+				pontos.append(Vector3(19.5 * lado, 0, z))
+	return pontos
+
+
+func chamar(papel: String, lugar: Vector3, cidade: int) -> CharacterBody3D:
+	var novo := Gente.new()
+	novo.papel = papel
+	novo.medico = vila.jogador
+	novo.caminhos = caminhos(cidade)
+	rua.add_child(novo)
+	novo.global_position = lugar
+	novo.foi_atingido.connect(atingir)
+	return novo
+
+
+# Põe na rua um soldado para cada nível de procurado, e tira os que sobram.
+func policiar() -> void:
+	var soldados := do_papel("soldado")
+	var precisa: int = [0, 1, 2, 4][Partida.procurado()]
+	for i in range(soldados.size(), precisa):
+		var soldado := chamar("soldado", centro() + Vector3(-3 + 2 * i, 0, -22), Partida.cidade)
+		soldado.vestir(FARDA)
+		soldado.prendeu.connect(encontrar_soldado.bind(soldado))
+	for i in range(precisa, soldados.size()):
+		soldados[i].queue_free()
+
+
+func do_papel(papel: String) -> Array:
+	return rua.get_children().filter(func(alguem: Node) -> bool:
+		return alguem.papel == papel and not alguem.is_queued_for_deletion())
+
+
+func perseguido() -> bool:
+	return rua.get_children().any(func(alguem: Node) -> bool:
+		if alguem.papel == "soldado":
+			return alguem.estado == "perseguir"
+		return alguem.papel == "capanga" and alguem.estado != "caido" and alguem.ate_o_medico().length() < 12.0)
+
+
+func _process(_delta: float) -> void:
+	if vila == null or encerrado:
+		return
+	var nivel: int = Partida.procurado()
+	estrelas.visible = nivel > 0
+	estrelas.text = "★".repeat(nivel) + "☆".repeat(3 - nivel)
+	barra.visible = Partida.vida < 100
+	barra.value = Partida.vida
+	Som.musica("perseguicao" if perseguido() else "vila")
+
+
+# --- Golpes ------------------------------------------------------------------
+
+# O médico levou um golpe.
+func sofrer(dano: int) -> void:
+	if encerrado or vila.jogador.global_position.x > 60:
+		return
+	Partida.vida = maxi(0, Partida.vida - dano)
+	Som.tocar("golpe")
+	vila.jogador.tremer()
+	if Partida.vida == 0:
+		encerrar("caiu")
+
+
+# O médico acertou alguém, com a mão ou com um objeto.
+func atingir(quem: Node) -> void:
+	if quem.papel == "passante" or quem.papel == "devoto":
+		Partida.agredir()
+		vila.noticias.text = textos.agrediu
+	elif quem.papel == "soldado":
+		Partida.levantar_suspeita(20)
+	for outro in rua.get_children():
+		if outro != quem and outro.global_position.distance_to(quem.global_position) < 10.0:
+			outro.assustar()
+	policiar()
+
+
+func encerrar(como: String) -> void:
+	if encerrado:
+		return
+	encerrado = true
+	vila.conversando = true
+	vila.jogador.ativo = false
+	if como == "caiu":
+		vila.jogador.cair()
+	Som.musica("")
+	Som.tocar("sino")
+	aviso.text = textos[como].titulo
+	%Explicacao.text = textos[como].texto
+	%Encerramento.show()
+	%Encerramento.modulate.a = 0.0
+	var entra := create_tween()
+	entra.tween_property(%Encerramento, "modulate:a", 1.0, 0.8)
+	await get_tree().create_timer(4.5).timeout
+	if como == "caiu":
+		Partida.apanhou()
+	else:
+		Partida.foi_preso()
+	Partida.guardar()
+	get_tree().reload_current_scene()
+
+
+# --- Encontros: ninguém é só um inimigo, sempre dá para conversar -------------
+
+func encontrar_soldado(soldado: Node) -> void:
+	if vila.conversando or encerrado:
+		return
+	abordar(soldado)
+
+
+func abordar(alguem: Node) -> void:
+	var volta: String = "passear"
+	alguem.estado = "conversa"
+	vila.abrir_painel()
+	await vila.gestos.aproximar(alguem.boneco)
+	vila.gestos.falar(alguem.boneco)
+	var cena: Dictionary = textos.encontros[alguem.papel]
+	var ficha: Dictionary = vila.ficha_de(alguem.quem)
+	var nome: String = ficha.get("nome", cena.nome)
+	var fala: String = cena.fala.format({"nome": nome})
+	Som.falar(fala, 0.8 if alguem.papel != "devoto" else 1.1)
+	var opcoes: Array[Dictionary] = []
+	for resposta: Dictionary in cena.respostas:
+		var custo: int = resposta.get("custo", 0)
+		var texto: String = resposta.texto
+		if resposta.get("convencer", false):
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+		opcoes.append({"texto": texto, "ativa": Partida.dinheiro >= custo,
+			"acao": responder.bind(alguem, resposta, nome, volta)})
+	vila.painel.mostrar(nome, fala, opcoes)
+
+
+func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) -> void:
+	var deu_certo: bool = not resposta.get("convencer", false) or Partida.convencer()
+	var resultado: Dictionary = resposta if deu_certo else resposta.falha
+	Partida.resolver_encontro(resultado, alguem.quem)
+	if int(resultado.get("dinheiro", 0)) != 0:
+		Som.tocar("moeda")
+	Som.falar(resultado.fim, 0.8 if alguem.papel != "devoto" else 1.1)
+	var fechar := func() -> void:
+		vila.fechar_painel()
+		vila.gestos.calar(alguem.boneco)
+		alguem.estado = volta
+		alguem.destino = Vector3.INF
+		match resultado.get("depois", ""):
+			"preso":
+				encerrar("preso")
+			"some":
+				alguem.queue_free()
+			"foge":
+				# O médico ganha alguns segundos de vantagem.
+				alguem.segurar(3.0)
+				alguem.estado = "perseguir" if alguem.papel == "soldado" else volta
+			"briga":
+				alguem.falta = 1.0
+		policiar()
+	var opcoes: Array[Dictionary] = [{"texto": textos.seguir, "acao": fechar}]
+	vila.painel.mostrar(nome, resultado.fim.format({"nome": nome}), opcoes)

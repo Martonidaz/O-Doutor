@@ -46,6 +46,13 @@ const EFEITOS := {
 	},
 }
 
+# Pacientes que não esquecem. As fichas dão a pista para quem lê com atenção.
+const PERIGOSOS := {
+	"Luzia": "policia", "Januario": "policia", "Ambrosio": "policia",
+	"Firmino": "vinganca", "Osorio": "vinganca", "Damasio": "vinganca",
+	"Quiteria": "devoto", "Filo": "devoto", "Perpetua": "devoto", "Venancio": "devoto",
+}
+
 # A bancada: o que cada receita gasta e onde guarda o resultado.
 const RECEITAS := {
 	"tonico": {"moedas": 2, "ervas": 0, "rende": "garrafas"},
@@ -65,7 +72,8 @@ const LOJA := {
 # O que vai para o arquivo quando a partida é guardada.
 const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", "mala", "itens", "fila",
 	"pendentes", "noticias", "atendidos_hoje", "conversas", "amigos", "feito_hoje",
-	"cidades_abertas", "cidades_vistas"]
+	"cidades_abertas", "cidades_vistas",
+	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -82,6 +90,15 @@ var noticias: Array[Dictionary]  # o que chegou na última noite
 var atendidos_hoje: int
 var conversas: Dictionary  # quantas conversas já teve com cada morador
 var amigos: Array[String]  # os bichos que já ganharam carinho
+var vida: int  # de 0 a 100
+var suspeita: int  # de 0 a 100: quanto a polícia desconfia
+var inimigos: Array[String]  # pacientes enganados que mandaram alguém atrás do doutor
+var fieis: Array[String]  # pacientes que viraram devotos
+var avisos: Array[String]  # chaves dos avisos da manhã, em textos/vila.json
+var promessa: String  # "verdade", "venda" ou "": o trato de hoje
+var vendas_hoje: int
+var vendas_ontem: int
+var atendidos_ontem: int
 var cidades_abertas: int
 var cidades_vistas: int  # quantas já foram anunciadas nas notícias
 var cidade := 0  # onde o médico está agora
@@ -111,6 +128,15 @@ func comecar() -> void:
 	amigos = []
 	cidades_abertas = 1
 	cidades_vistas = 1
+	vida = 100
+	suspeita = 0
+	inimigos = []
+	fieis = []
+	avisos = []
+	promessa = ""
+	vendas_hoje = 0
+	vendas_ontem = 0
+	atendidos_ontem = 0
 	cidade = 0
 	feito_hoje = []
 
@@ -161,12 +187,15 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		desfecho = "certo" if certo else "errado"
 	# O risco vale o da hora da mentira, antes de ela render prática.
 	var risco := risco_de_descoberta(nivel("oratoria")) if acao == "tonico" else 0.0
+	if PERIGOSOS.get(paciente, "devoto") != "devoto":
+		risco *= 2  # essa gente prova a garrafa
 
 	var moedas := 0
 	if acao == "tratar":
 		moedas = -usar_remedio(remedio)
 	elif acao == "tonico":
 		moedas = vender_tonico()
+		vendas_hoje += 1
 	aplicar({"dinheiro": moedas, "honra": efeito.agora.honra, "fama": efeito.agora.fama})
 	praticar(efeito.habilidade, PONTOS_POR_USO)
 	# O exame também é medicina, mas cada habilidade conta uma vez por paciente.
@@ -259,7 +288,6 @@ func pagamento(moedas: int, onde: int) -> int:
 # Passa a noite: o que venceu vira notícia, e o resto continua esperando.
 func dormir() -> void:
 	dia += 1
-	atendidos_hoje = 0
 	feito_hoje = []
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)
@@ -270,6 +298,104 @@ func dormir() -> void:
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama / 2.0)
+		reagir(caso)
+	avisos = []
+	cobrar_promessa()
+	suspeita = maxi(0, suspeita - 10)
+	vida = mini(100, vida + 50)
+	# Cada devoto deixa uma moeda na porta e fala de você na feira.
+	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
+	vendas_ontem = vendas_hoje
+	atendidos_ontem = atendidos_hoje
+	vendas_hoje = 0
+	atendidos_hoje = 0
+
+
+# Gente comum só comenta. Gente perigosa faz alguma coisa.
+func reagir(caso: Dictionary) -> void:
+	var jeito: String = PERIGOSOS.get(caso.paciente, "")
+	caso["reacao"] = ""
+	if caso.descoberto:
+		levantar_suspeita(45 if jeito == "policia" else 20)
+		if jeito == "policia":
+			caso.reacao = "denuncia"
+		elif jeito == "vinganca" and not caso.paciente in inimigos:
+			inimigos.append(caso.paciente)
+			caso.reacao = "vinganca"
+	elif jeito == "devoto" and not caso.paciente in fieis:
+		# Quem melhorou acredita, tenha sido o remédio ou a sorte.
+		var melhorou: bool = caso.desfecho == "certo" or caso.acao == "tonico" and caso.desfecho == "outra"
+		if melhorou and dado.randf() * 100 < fama:
+			fieis.append(caso.paciente)
+			caso.reacao = "devocao"
+
+
+# --- Polícia, vingança e devoção ---------------------------------------------
+
+func levantar_suspeita(quanto: int) -> void:
+	suspeita = clampi(suspeita + quanto, 0, 100)
+
+
+# De 0 a 3 estrelas.
+func procurado() -> int:
+	return clampi(ceili((suspeita - 24) / 25.0), 0, 3)
+
+
+func agredir() -> void:
+	aplicar({"dinheiro": 0, "honra": -5, "fama": -3})
+	levantar_suspeita(30)
+
+
+func convencer() -> bool:
+	praticar("oratoria", PONTOS_POR_USO)
+	return dado.randf() * 100 < chance_de_convencer()
+
+
+func resolver_encontro(resultado: Dictionary, quem: String) -> void:
+	aplicar({
+		"dinheiro": int(resultado.get("dinheiro", 0)),
+		"honra": int(resultado.get("honra", 0)),
+		"fama": int(resultado.get("fama", 0)),
+	})
+	levantar_suspeita(int(resultado.get("suspeita", 0)))
+	if resultado.get("perdoa", false):
+		inimigos.erase(quem)
+	if resultado.get("larga", false):
+		fieis.erase(quem)
+
+
+func foi_preso() -> void:
+	dinheiro = floori(dinheiro / 2.0)
+	aplicar({"dinheiro": 0, "honra": 0, "fama": -10})
+	suspeita = 0
+	dormir()
+
+
+# Quem bateu se dá por satisfeito.
+func apanhou() -> void:
+	dinheiro = floori(dinheiro / 2.0)
+	mala.garrafas = 0
+	mala.especiais = 0
+	inimigos = []
+	dormir()
+	vida = 100
+
+
+# --- Tratos do dia -----------------------------------------------------------
+
+# "verdade" é com a Irmã Celeste: um dia inteiro sem vender tônico.
+# "venda" é com Salustiano: pelo menos dois tônicos vendidos.
+func cobrar_promessa() -> void:
+	if promessa == "verdade":
+		var cumpriu := vendas_hoje == 0 and atendidos_hoje > 0
+		aplicar({"dinheiro": 0, "honra": 6 if cumpriu else -6, "fama": 1 if cumpriu else 0})
+		mala.ervas += 2 if cumpriu else 0
+		avisos.append("verdade_sim" if cumpriu else "verdade_nao")
+	elif promessa == "venda":
+		var cumpriu := vendas_hoje >= 2
+		aplicar({"dinheiro": 12 if cumpriu else 0, "honra": -4 if cumpriu else 0, "fama": 0 if cumpriu else -4})
+		avisos.append("venda_sim" if cumpriu else "venda_nao")
+	promessa = ""
 
 
 # Voltar para ver o resultado ensina, seja para saber se curou ou se a mentira colou.

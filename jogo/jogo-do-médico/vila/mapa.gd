@@ -6,7 +6,8 @@ const Materiais = preload("res://vila/materiais.gd")
 const Casa = preload("res://vila/casa.tscn")
 const Cacto = preload("res://vila/cacto.tscn")
 const Bicho = preload("res://vila/bicho.gd")
-const Porta = preload("res://vila/porta.gd")
+const ObjetoSolto = preload("res://vila/objeto_solto.gd")
+const Pessoa = preload("res://vila/pessoa.tscn")
 
 const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069", "d8c3a5", "c9b7a0", "e8cfc0"]
 const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
@@ -30,6 +31,7 @@ func montar(dona: Node3D) -> void:
 		porteira(i)
 	limites()
 	mato()
+	soltos()
 	atualizar_porteiras()
 
 
@@ -61,11 +63,10 @@ func ruas_de_tras() -> void:
 		estrada(Vector3(20 * lado, 0.006, -4), Vector2(5, 50))
 		for z: float in [-24.0, -15.5, -7.0, 1.5, 10.0, 18.5]:
 			casa(Vector3(27 * lado, 0, z), -lado, dado.randf_range(0.95, 1.1))
-		for z: float in [-20.0, -11.0, -1.5, 7.0, 15.5]:
+		for z: float in [-21.0, -13.0, -5.5, 4.5, 10.3, 19.0]:
 			casa(Vector3(14 * lado, 0, z), lado, dado.randf_range(0.9, 1.05))
-	for z: float in [-0.7, 14.5]:
-		var travessa := Vector3(0, 0.005, z)
-		estrada(travessa, Vector2(44, 2.6))
+	for z: float in [-0.8, 14.5]:
+		estrada(Vector3(0, 0.005, z), Vector2(44, 2.2))
 
 
 # As outras cidades repetem o consultório e o poço, para o jogador saber aonde ir.
@@ -154,6 +155,13 @@ func porteira(i: int) -> void:
 	bloco(Vector3(5.6, 0.1, 0.1), Vector3(2.8, -0.45, 0), madeira, false, eixo)
 	eixo.set_meta("parede", parede(Vector3(5.6, 6, 0.4), Vector3(0, 3, z)))
 	cancelas.append(eixo)
+	var guarda := Pessoa.instantiate()
+	guarda.cor_roupa = Color("2f4468")
+	guarda.cor_calca = Color("2a3148")
+	guarda.cor_chapeu = Color("1f2a44")
+	guarda.position = Vector3(-3.5, 0, z - 0.7)
+	guarda.rotation.y = PI
+	add_child(guarda)
 	cerca(Vector3(-Cidades.LARGURA, 0, z), Vector3(-2.9, 0, z))
 	cerca(Vector3(2.9, 0, z), Vector3(Cidades.LARGURA, 0, z))
 
@@ -224,6 +232,23 @@ func mato() -> void:
 		cacto.rotation.y = dado.randf() * TAU
 		cacto.scale = Vector3.ONE * dado.randf_range(0.8, 1.6)
 		add_child(cacto)
+
+
+# Objetos da física, encostados nas casas. Os de barro quebram.
+func soltos() -> void:
+	for i in Cidades.LISTA.size():
+		for item: Array in [["barril", -4.9, 6.6], ["barril", -4.6, 7.4], ["caixote", 4.6, 5.9], ["caixote", 4.6, 6.5], ["pote", 4.2, 7.3],
+				["pote", 3.9, 7.7], ["pote", -4.7, -0.6], ["pote", -4.4, -8.0], ["pedra", 1.2, 3.2], ["pedra", -2.6, -11.0], ["caixote", -4.6, -15.6], ["pote", -4.6, -15.0]]:
+			var solto := ObjetoSolto.new()
+			solto.tipo = item[0]
+			var altura: float = ObjetoSolto.TIPOS[item[0]].altura / 2
+			solto.position = Cidades.LISTA[i].centro + Vector3(item[1], altura + 0.01, item[2])
+			vila.get_node("Soltos").add_child(solto)
+		# Um caixote em cima dos outros dois: empurre e veja cair.
+		var de_cima := ObjetoSolto.new()
+		de_cima.tipo = "caixote"
+		de_cima.position = Cidades.LISTA[i].centro + Vector3(4.6, 0.77, 6.2)
+		vila.get_node("Soltos").add_child(de_cima)
 
 
 # Sorteia até achar um ponto longe da estrada e das casas.
