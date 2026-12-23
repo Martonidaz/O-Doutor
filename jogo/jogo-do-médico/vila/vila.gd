@@ -12,6 +12,7 @@ const Vista = preload("res://regras/vista.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 
@@ -79,6 +80,7 @@ func _ready() -> void:
 	for morador in $Moradores.get_children():
 		var pela_honra: bool = morador.name in ["Zefa", "Inacia", "Elias", "Celeste"]
 		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
+		Aparencia.vestir(morador, "Inácia, moça" if morador.name == "Inacia" and Partida.ano >= 1885 else String(morador.name))
 		morador.preparar(textos.nomes[morador.name], textos.moradores[morador.name], humor, jogador)
 	# No primeiro dia, Inácia está com o pai no consultório.
 	$Moradores/Inacia.visible = Partida.dia > 1
@@ -113,17 +115,17 @@ func _ready() -> void:
 
 func receber_paciente() -> void:
 	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
-	vestir(tonho, ficha.veste)
-	vestir($Pacientes/Filha, ficha.veste_parente)
+	Aparencia.vestir(tonho, ficha.nome)
+	Aparencia.vestir($Pacientes/Filha, "parente de " + ficha.nome, roupa_de(ficha.veste_parente))
 	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 
 
-func vestir(boneco: Node3D, veste: Dictionary) -> void:
-	boneco.cor_roupa = Color(veste.roupa)
+# A roupa escrita em consulta.json, com os nomes que o boneco usa.
+static func roupa_de(veste: Dictionary) -> Dictionary:
+	var roupa := {"cor_roupa": veste.roupa, "usa_saia": veste.saia}
 	if veste.saia:
-		boneco.cor_calca = Color(veste.roupa)
-	boneco.usa_chapeu = veste.chapeu
-	boneco.usa_saia = veste.saia
+		roupa.cor_calca = veste.roupa
+	return roupa
 
 
 func ficha_de(id: String) -> Dictionary:
@@ -392,7 +394,7 @@ func visitar(visita: Dictionary) -> void:
 		await gestos.mexer_na_porta(folha, visita.casa.get_node("Frente").global_position, true)
 		visita.casa.add_child(pessoa)
 		pessoa.position = Vector3(0, 0, 2.3)
-		vestir(pessoa, visita.ficha.veste)
+		Aparencia.vestir(pessoa, visita.ficha.nome)
 		noticias.text = textos.visita.format(visita.ficha)
 		gestos.falar(pessoa)
 		await gestos.esperar(2.5)

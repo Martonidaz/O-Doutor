@@ -6,6 +6,7 @@ const Movimento = preload("res://regras/movimento.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
 
 # "andar" e "correr" em metros por segundo. O médico anda a 3 e corre a 6.
 const PAPEIS := {
@@ -68,8 +69,7 @@ func _ready() -> void:
 
 
 func vestir(aparencia: Dictionary) -> void:
-	for campo: String in aparencia:
-		boneco.set(campo, aparencia[campo])
+	Aparencia.por(boneco, aparencia)
 
 
 # Sorteada na primeira fala, e a mesma dali em diante.

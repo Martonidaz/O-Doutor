@@ -2,6 +2,7 @@ extends Node3D
 # O que faz a vila ser do Nordeste: o boteco, o varal de cordel, a olaria dos meninos e os recados.
 
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Aparencia = preload("res://vila/aparencia.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Historia = preload("res://regras/historia.gd")
 const OLARIA := Vector3(-14, 0, 31)
@@ -39,16 +40,15 @@ func comecar(dona: Node3D) -> void:
 	forno()
 
 
-func boneco(lugar: Vector3, veste: Dictionary, quem: String, escala := 1.0) -> Node3D:
+# "quem" é a ficha, e "assunto", a lista de frases em vila.json: um menino sem nome na rua pode ser o Vintém.
+func boneco(lugar: Vector3, quem: String, assunto: String) -> Node3D:
 	var novo := Pessoa.instantiate()
 	add_child(novo)
 	vila.get_node("Mapa").so_de_perto(novo)
 	pessoas.append(novo)
 	novo.position = lugar
-	novo.scale = Vector3.ONE * escala
-	for campo: String in veste:
-		novo.set(campo, veste[campo])
-	novo.ficar_na_rua(quem)
+	Aparencia.vestir(novo, quem)
+	novo.ficar_na_rua(assunto)
 	return novo
 
 
@@ -66,7 +66,7 @@ func boteco() -> void:
 		copo.material_override = Materiais.cal(Color("d8e4e4"))
 		copo.position = BOTECO + Vector3(x, 0.83, 0.1)
 		add_child(copo)
-	ze = boneco(BOTECO + Vector3(-0.2, 0, -0.75), {"cor_roupa": Color("8a7a52"), "cor_calca": Color("4a3b2a"), "usa_chapeu": false}, "")
+	ze = boneco(BOTECO + Vector3(-0.2, 0, -0.75), "Zé Meia-Garrafa", "")
 	ze.curvatura = 0.12
 
 
@@ -102,9 +102,9 @@ func forno() -> void:
 	for i in 9:
 		mapa.bloco(Vector3(0.5, 0.22, 0.26), OLARIA + Vector3(3.6 + 0.55 * (i % 3), 0.11 + 0.23 * floorf(i / 3.0), -2.4), barro, i < 3, self)
 	if "meninos_amigos" in Partida.marcas or "meninos_usados" in Partida.marcas:
-		faisca = boneco(OLARIA + Vector3(-1.2, 0, -1.6), {"cor_roupa": Color("8a3f33"), "cor_calca": Color("4a3b2a"), "usa_chapeu": false, "cor_pele": Color("c08d66")}, "Faísca", 0.8)
-		boneco(OLARIA + Vector3(0.4, 0, -1.9), {"cor_roupa": Color("7a8a5a"), "cor_calca": Color("5a4a38"), "usa_chapeu": false, "cor_pele": Color("6b452e")}, "um menino", 0.66)
-		boneco(OLARIA + Vector3(1.7, 0, -1.2), {"cor_roupa": Color("5a6a7a"), "cor_calca": Color("3a3128"), "usa_chapeu": false, "cor_pele": Color("8f5d3d")}, "um menino", 0.72)
+		faisca = boneco(OLARIA + Vector3(-1.2, 0, -1.6), "Faísca", "Faísca")
+		boneco(OLARIA + Vector3(0.4, 0, -1.9), "Vintém", "um menino")
+		boneco(OLARIA + Vector3(1.7, 0, -1.2), "Gravura", "um menino")
 
 
 # --- O que E faz aqui --------------------------------------------------------

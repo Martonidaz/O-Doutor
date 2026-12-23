@@ -10,6 +10,7 @@ const Lugares = preload("res://regras/lugares.gd")
 const Bicho = preload("res://vila/bicho.gd")
 const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Aparencia = preload("res://vila/aparencia.gd")
 
 const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069", "d8c3a5", "c9b7a0", "e8cfc0"]
 const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
@@ -191,9 +192,7 @@ func porteira(i: int) -> void:
 	eixo.set_meta("parede", parede(Vector3(5.6, 6, 0.4), Vector3(0, 3, z)))
 	cancelas.append(eixo)
 	var guarda := Pessoa.instantiate()
-	guarda.cor_roupa = Color("2f4468")
-	guarda.cor_calca = Color("2a3148")
-	guarda.cor_chapeu = Color("1f2a44")
+	Aparencia.vestir(guarda, "o guarda", {}, 50 + i)
 	guarda.position = Vector3(-3.5, 0, z - 0.7)
 	guarda.rotation.y = PI
 	add_child(guarda)

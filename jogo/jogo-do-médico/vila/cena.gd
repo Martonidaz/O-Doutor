@@ -7,6 +7,7 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Cenario = preload("res://vila/cenario.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
 	"entrada": Vector3(-14, 0, -36),
@@ -90,15 +91,14 @@ func montar() -> void:
 		var ator := Pessoa.instantiate()
 		palco.add_child(ator)
 		if ficha.has("como"):
-			# Quem já mora na vila empresta a roupa, e some da rua enquanto está aqui.
-			var morador: Node3D = vila.get_node("Moradores").get_node(ficha.como)
-			for campo: String in ["cor_roupa", "cor_calca", "cor_pele", "cor_chapeu", "usa_chapeu", "usa_saia", "usa_veu"]:
-				ator.set(campo, morador.get(campo))
-			morador.visible = false
+			# Quem já mora na vila some da rua enquanto está aqui.
+			vila.get_node("Moradores").get_node(ficha.como).visible = false
+		# O corpo vem da ficha da pessoa. Da cena vem só a roupa daquele dia.
+		var roupa := {}
 		for campo: String in ficha.get("veste", {}):
-			var valor: Variant = ficha.veste[campo]
-			ator.set(campo, Color(valor) if valor is String else valor)
-		ator.scale = Vector3.ONE * float(ficha.get("escala", 1.0))
+			if campo not in ["cor_pele", "usa_veu"]:
+				roupa[campo] = ficha.veste[campo]
+		Aparencia.vestir(ator, Aparencia.na_cena(cena.id, ficha.nome), roupa, atores.size())
 		ator.position = Vector3(ficha.x, ficha.get("y", 0.0), ficha.z)
 		if ficha.has("deitado"):
 			# Deitar é girar um quarto de volta: a cabeça vai para o fundo da cena.

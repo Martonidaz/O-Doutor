@@ -1,6 +1,7 @@
 extends Node3D
 # A história de Bento em quatro cenas. No fim, o jogo começa.
 
+const Aparencia = preload("res://vila/aparencia.gd")
 const VILA := "res://vila/vila.tscn"
 const Casa = preload("res://vila/casa.tscn")
 const Movimento = preload("res://regras/movimento.gd")
@@ -145,6 +146,7 @@ func estrada() -> void:
 	palco.hora("tarde")
 	Som.fundo("ambiente_dia", -6.0)
 	var doutor := ator(Vector3(0.5, 0, -1.2), PI, palco.DOUTOR)
+	Aparencia.vestir(doutor, "Doutor Anselmo", {"tem_maleta": false})  # quem leva a maleta é o Bento
 	var bento := ator(Vector3(-0.4, 0, 0.8), PI, palco.BENTO)
 	andando = [[doutor, 1.3, INF], [bento, 1.3, INF]]
 	filmar(Vector3(4.4, 1.3, -3), Vector3(3.8, 1.7, -17), Vector3(0, 1.2, -8), 16.0)
@@ -158,7 +160,7 @@ func fogueira() -> void:
 	palco.hora("noite")
 	Som.fundo("ambiente_noite", 0.0)
 	var doutor := ator(Vector3(-0.9, 0.16, 0.2), PI / 2, palco.DOUTOR)
-	doutor.usa_chapeu = false
+	Aparencia.vestir(doutor, "Doutor Anselmo", {"tem_maleta": false, "usa_chapeu": false})
 	doutor.rotation = Vector3(-PI / 2, PI / 2, 0)  # deitado de costas
 	doutor.tremor = 1.0
 	var bento := ator(Vector3(-0.3, 0, -0.75), 0.0, palco.BENTO)
@@ -279,11 +281,12 @@ func chegada() -> void:
 	var novo: Dictionary = palco.BENTO.merged(palco.DOUTOR, true)
 	novo.usa_chapeu = true
 	var bento := ator(Vector3(0, 0, -1), PI, novo)
-	var tonho := ator(Vector3(-0.7, 0, -8.6), 0.0, {"cor_roupa": Color("a5713f"), "cor_chapeu": Color("7d5230"), "tem_febre": true, "cor_pele": Color("8f5d3d")})
-	var inacia := ator(Vector3(0.0, 0, -8.8), 0.0, {"cor_roupa": Color("b5533f"), "cor_calca": Color("b5533f"), "usa_chapeu": false, "usa_saia": true, "cor_pele": Color("8f5d3d")})
-	inacia.scale = Vector3.ONE * 0.9
-	ator(Vector3(1.6, 0, -10.2), -0.2, {"cor_roupa": Color("5d7664"), "cor_chapeu": Color("c8ab73")})
-	ator(Vector3(-2.2, 0, -10.0), 0.3, {"cor_roupa": Color("5c4a61"), "cor_calca": Color("5c4a61"), "usa_chapeu": false, "usa_saia": true, "cor_pele": Color("6b452e")})
+	var tonho := ator(Vector3(-0.7, 0, -8.6), 0.0, {"tem_febre": true})
+	Aparencia.vestir(tonho, "Seu Tonho")
+	var inacia := ator(Vector3(0.0, 0, -8.8), 0.0, {})
+	Aparencia.vestir(inacia, "Inácia")
+	Aparencia.vestir(ator(Vector3(1.6, 0, -10.2), -0.2, {}), "Seu Juca")
+	Aparencia.vestir(ator(Vector3(-2.2, 0, -10.0), 0.3, {}), "Dona Zefa")
 	# Os três param com um metro e meio entre eles, seja qual for o tamanho da fala.
 	andando = [[bento, 1.2, 4.6], [tonho, 0.35, 1.4], [inacia, 0.35, 1.4]]
 	filmar(Vector3(2.6, 1.7, 1.2), Vector3(1.8, 1.6, -3.4), Vector3(-0.3, 1.2, -8), 14.0)

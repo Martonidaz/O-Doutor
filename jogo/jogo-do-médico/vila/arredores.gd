@@ -6,6 +6,7 @@ const Materiais = preload("res://vila/materiais.gd")
 const Cavalo = preload("res://vila/cavalo.gd")
 const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Aparencia = preload("res://vila/aparencia.gd")
 
 var mapa: Node3D
 var agua: MeshInstance3D
@@ -149,8 +150,7 @@ func feira(lugar: Node3D) -> void:
 			barraca.add_child(nova)
 		if i % 2 == 0:
 			var feirante := Pessoa.instantiate()
-			feirante.cor_roupa = panos[(i + 2) % 5].darkened(0.2)
-			feirante.cor_calca = Color("4a3b2a")
+			Aparencia.por(feirante, Aparencia.sortear(60 + i, 0, {"idade": "adulto"}))
 			feirante.position = Vector3(0.3, 0, -0.6)
 			barraca.add_child(feirante)
 			feirante.ficar_na_rua("um feirante")
