@@ -96,6 +96,16 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="Examinar" type="Button" parent="Rolagem/Margem/Coluna/Opcoes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+text = "Examinar"
+alignment = 0
+
 [node name="Tratar" type="Button" parent="Rolagem/Margem/Coluna/Opcoes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)

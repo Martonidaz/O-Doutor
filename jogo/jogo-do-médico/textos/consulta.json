@@ -87,12 +87,98 @@
         "chapeu": false,
         "saia": true
       }
+    },
+    {
+      "id": "Quiteria",
+      "nome": "Dona Quitéria",
+      "parente": "o filho",
+      "Parente": "O filho",
+      "chegada": "Dona Quitéria reza pelos doentes da vila há trinta anos. Hoje é ela quem treme no banco. O filho diz que as rezas não bastaram.",
+      "veste": {
+        "roupa": "4f6b5a",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "8c5a3c",
+        "chapeu": true,
+        "saia": false
+      }
+    },
+    {
+      "id": "Bastiao",
+      "nome": "Seu Bastião",
+      "parente": "a irmã",
+      "Parente": "A irmã",
+      "chegada": "Seu Bastião cava poço na seca. Se ele parar uma semana, a rua de baixo fica sem água. A irmã pergunta quanto tempo isso vai levar.",
+      "veste": {
+        "roupa": "7a6248",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "a0607a",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Luzia",
+      "nome": "Luzia",
+      "parente": "o marido",
+      "Parente": "O marido",
+      "chegada": "Luzia ensina as crianças a ler e repara em tudo na sua estante. O marido só quer saber se é grave.",
+      "veste": {
+        "roupa": "b07a86",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "55606e",
+        "chapeu": true,
+        "saia": false
+      }
+    },
+    {
+      "id": "Januario",
+      "nome": "Seu Januário",
+      "parente": "a filha",
+      "Parente": "A filha",
+      "chegada": "Seu Januário toma conta do gado do coronel. Diz que o patrão paga a consulta, seja qual for o preço. A filha baixa os olhos.",
+      "veste": {
+        "roupa": "3f5866",
+        "chapeu": true,
+        "saia": false
+      },
+      "veste_parente": {
+        "roupa": "b99a5b",
+        "chapeu": false,
+        "saia": true
+      }
+    },
+    {
+      "id": "Nazinha",
+      "nome": "Dona Nazinha",
+      "parente": "o neto",
+      "Parente": "O neto",
+      "chegada": "Dona Nazinha é a mais velha da vila. Já enterrou dois médicos e um padre. O neto veio pedindo que você fale a verdade.",
+      "veste": {
+        "roupa": "5b4a66",
+        "chapeu": false,
+        "saia": true
+      },
+      "veste_parente": {
+        "roupa": "6f8a5e",
+        "chapeu": false,
+        "saia": false
+      }
     }
   ],
   "com_calafrio": "Você pergunta dos calafrios. \"Vem dia sim, dia não, doutor. Bate o queixo que nem dá para segurar a caneca.\"",
   "sem_calafrio": "Você pergunta dos calafrios. \"Isso não. É só a quentura e o corpo moído.\"",
   "pergunta": "{Parente} olha para você: \"É maleita, doutor?\"",
   "opcoes": {
+    "examinar": "Apalpar o baço antes de decidir",
     "tratar": "Tratar como maleita: dar o quinino",
     "admitir": "Admitir: \"Eu não sei o que é\"",
     "tonico": "Vender o tônico: \"Isto cura qualquer febre\""

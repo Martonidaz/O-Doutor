@@ -107,11 +107,15 @@ func jogar() -> void:
 	await tocar("ui_accept")
 	var voltou: bool = await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
 	conferir("volta para a rua", voltou and jogador.get_viewport().get_camera_3d().name == "Camera")
-	conferir("não dá para atender o Tonho duas vezes", not vila.pode_falar())
+	conferir("o segundo paciente do dia toma o lugar", vila.pode_falar() and vila.ficha.id == "Rita")
+	partida.atender("Rita", "admitir", false)
+	conferir("depois de dois, ninguém mais", not vila.pode_falar())
+	await testar_ervas()
 
 	await testar_menu()
 	await dormir()
-	conferir("N leva ao dia 2, com outro paciente", partida.dia == 2 and vila.ficha.id == "Rita")
+	conferir("N leva ao dia 2, com outro paciente", partida.dia == 2 and vila.ficha.id == "Firmino")
+	await testar_exame()
 	await testar_semana()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
@@ -130,25 +134,65 @@ func testar_menu() -> void:
 	conferir("honra e fama não aparecem na rua", not menu.visible)
 	await tocar("menu")
 	conferir("M abre o menu e para o jogo", menu.visible and paused)
-	conferir("o menu mostra a honra de admitir", menu.get_node("%Honra").text.begins_with("Honra: 3 "))
-	conferir("o menu mostra a prática de oratória", "2 de 10 pontos" in menu.get_node("%Habilidades").text)
+	conferir("o menu mostra a honra de admitir", menu.get_node("%Honra").text.begins_with("Honra: 6 "))
+	conferir("o menu mostra a prática de oratória", "4 de 10 pontos" in menu.get_node("%Habilidades").text)
 	await tocar("menu")
 	conferir("M de novo fecha e o jogo continua", not menu.visible and not paused)
+
+
+func testar_ervas() -> void:
+	var erva: Node3D = vila.get_node("Ervas/Erva1")
+	jogador.global_position = erva.global_position + Vector3(1, 0, 0)
+	await physics_frame
+	await process_frame
+	await process_frame
+	conferir("perto da erva a dica muda", "Colher" in vila.dica.text and vila.dica.visible)
+	await tocar("falar")
+	conferir("E colhe, e a erva some", partida.pontos.plantas == 2 and not erva.visible)
+
+
+func testar_exame() -> void:
+	partida.pontos.medicina = 10
+	vila.abrir_consulta()
+	await esperar(func() -> bool: return vila.lugar_da_consulta.get_child_count() > 0)
+	var tela: Control = vila.lugar_da_consulta.get_child(0)
+	var botao: Button = tela.get_node("%Examinar")
+	conferir("com medicina 2 dá para examinar", botao.visible)
+	botao.pressed.emit()
+	conferir("o exame refaz a conta no caderno", "baço" in tela.caderno.text and not botao.visible)
+	tela.queue_free()
+	vila.conversando = false
+	jogador.ativo = true
+	partida.pontos.medicina = 0
+
+
+func testar_visita() -> void:
+	var visita: Dictionary = vila.visitas[0]
+	var porta: Node3D = visita.porta
+	# Um passo para dentro da rua, onde o médico alcança a pé.
+	jogador.global_position = Vector3(signf(porta.global_position.x) * 3.0, 0, porta.global_position.z)
+	for i in 3:
+		await process_frame
+	conferir("a porta convida a visitar", "Visitar" in vila.dica.text and vila.dica.visible)
+	await tocar("falar")
+	conferir("visitar ensina e fecha a porta", visita.caso.visitado and not porta.visible)
 
 
 # Vende tônico até o fim da semana, sem caminhar, e confere a reação da vila.
 func testar_semana() -> void:
 	var contou := false
 	for i in 12:
-		contou = contou or vila.noticias.text != ""
+		if not contou and not vila.visitas.is_empty():
+			contou = vila.noticias.text != ""
+			await testar_visita()
 		if partida.semana_acabou():
 			break
-		if partida.tem_paciente():
-			partida.atender(vila.ficha.id, "tonico", true)
+		while partida.tem_paciente():
+			partida.atender("Tonho", "tonico", true)
 		await dormir()
 	conferir("as notícias aparecem de manhã", contou)
 	conferir("a semana termina sem nada pendente", partida.semana_acabou() and partida.pendentes.is_empty())
-	conferir("quatro tônicos a doentes: honra 3 - 80", partida.honra == -77)
+	conferir("oito tônicos a doentes levam a honra ao mínimo", partida.honra == -100)
 	var zefa: Node3D = vila.get_node("Moradores/Zefa")
 	jogador.global_position = zefa.global_position + Vector3(-2, 0, 0)
 	for i in 90:

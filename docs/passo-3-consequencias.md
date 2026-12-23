@@ -1,6 +1,6 @@
 # Passo 3: a escolha volta dias depois, linha a linha
 
-A semana tem cinco dias e um paciente por dia. Você decide na hora, mas só descobre o que aconteceu de um a três dias depois.
+A semana tem cinco dias e dois pacientes por dia. Você decide na hora, mas só descobre o que aconteceu de um a três dias depois.
 Os números foram inventados para o jogo e não servem como informação médica.
 
 ## Como jogar
@@ -15,10 +15,9 @@ Fechar o jogo apaga a semana, porque ainda não há salvamento. As decisões con
 
 ## O que ainda não existe
 
-- **Os níveis de medicina e plantas ainda não mudam nada.** O exame do baço e o quinino mais barato vêm depois.
-- **Só a oratória já tem efeito:** ela reduz o risco de a mentira ser descoberta. Convencer por sorteio ainda não existe.
-- Cada uso vale 2 pontos. Os 3 pontos por voltar para ver o paciente ainda não existem.
-- A dívida do coronel e a história do Damião também ficam para depois.
+- Convencer por sorteio, com a oratória, ainda não existe. Ela só reduz o risco de a mentira ser descoberta.
+- Os níveis de medicina e plantas, as visitas e a colheita estão no [passo 5](passo-5-niveis.md).
+- A dívida do coronel e a história do Damião ficam para depois.
 
 ## Onde fica cada coisa
 
@@ -88,7 +87,7 @@ O total de pontos para o nível `n` é `5 × n × (n − 1)`:
 |---|---|
 | `var efeito: Dictionary = EFEITOS[acao]` | Pega a linha da tabela que corresponde à escolha. |
 | `var risco := ... if acao == "tonico" else 0.0` | Só a mentira pode ser descoberta. O risco é calculado antes de somar os pontos, com a oratória que você tinha ao mentir. |
-| `aplicar(efeito.agora)` | Muda dinheiro, honra e fama na hora. |
+| `aplicar(efeito_agora(acao))` | Muda dinheiro, honra e fama na hora. O dinheiro depende do nível de plantas. |
 | `pontos[efeito.habilidade] += PONTOS_POR_USO` | A prática ensina: mais 2 pontos. |
 | `pendentes.append({...})` | Guarda o caso no fim da lista do que ainda vai acontecer. |
 | `"dia": dia + dado.randi_range(1, 3)` | Sorteia 1, 2 ou 3 e soma ao dia de hoje: é quando a notícia chega. |
@@ -118,7 +117,7 @@ O total de pontos para o nível `n` é `5 × n × (n − 1)`:
 |---|---|
 | `Partida.noticias.map(contar)` | Passa cada caso pela função `contar` e recebe uma lista de frases. |
 | `"\n".join(...)` | Junta as frases, uma por linha. |
-| `(Partida.dia - 1) % fichas.size()` | Dia 1 pega o item 0, dia 2 pega o 1. O `%` é o resto da divisão e volta ao começo se os dias passarem do número de pacientes. |
+| `Partida.numero_do_paciente() % fichas.size()` | O primeiro paciente da semana pega o item 0, o segundo pega o 1. O `%` é o resto da divisão e volta ao começo se os atendimentos passarem do número de fichas. |
 | `textos.objetivo.format({...})` | Troca `{nome}` e `{dia}` dentro da frase pelos valores. |
 | `faixa(Partida.fama, 40, 60)` | Transforma o número em "baixa", "media" ou "alta". O jogador vê a pessoa, não o número. |
 
