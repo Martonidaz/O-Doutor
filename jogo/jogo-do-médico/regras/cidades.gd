@@ -11,7 +11,7 @@ const LISTA: Array[Dictionary] = [
 # Onde ficam as porteiras: uma antes de cada cidade, menos da primeira.
 const PORTEIRAS: Array[float] = [42.0, 175.0]
 const FIM_DO_MUNDO := 310.0
-const LARGURA := 36.0  # do meio da rua até a cerca
+const LARGURA := 58.0  # do meio da rua até a cerca
 
 
 # A cidade mais perto de quem está nesta altura da estrada.

@@ -64,6 +64,7 @@ func marcar(nova_hora: float, novo_tempo: String, de_uma_vez := false) -> void:
 	if de_uma_vez:
 		hora = nova_hora
 	caatinga.verdejar(Tempo.TEMPOS[tempo].verde)
+	caatinga.get_parent().arredores.encher(Tempo.TEMPOS[tempo].verde)
 	chuva.emitting = tempo == "chuva"
 	chuva.visible = chuva.emitting
 	poeira.emitting = tempo in ["seca", "estio"]

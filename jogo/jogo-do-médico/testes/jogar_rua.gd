@@ -80,6 +80,7 @@ func jogar() -> void:
 	DirAccess.remove_absolute(partida.arquivo)
 	await testar_inicio()
 	await abrir_vila()
+	await testar_arredores()
 	await testar_fisica()
 	await testar_cavalo()
 	await testar_cidades()
@@ -118,6 +119,30 @@ func testar_inicio() -> void:
 	partida.comecar()
 	conferir("carregar devolve a partida guardada", partida.carregar() and partida.dinheiro == 77 and partida.nivel("medicina") == 2)
 	partida.comecar()
+
+
+func testar_arredores() -> void:
+	const Lugares = preload("res://regras/lugares.gd")
+	for lugar: Node3D in vila.get_node("Mapa").arredores.get_children():
+		var nome := String(lugar.name)
+		jogador.global_position = lugar.global_position + Vector3(0, 0.1, 0.8)
+		await quadros(10)
+		# O ícone que falta sairia trocado, porque find devolve -1.
+		conferir("%s tem ícone, chão e algo para ver" % nome,
+			nome in vila.get_node("%Minimapa").ICONES and absf(jogador.global_position.y) < 0.6 and vila.alvo_perto().get("no") == lugar)
+		await tocar("falar")
+		conferir("%s conta o que se vê na seca" % nome, vila.noticias.text == vila.textos.lugares[nome].seca)
+	var agua: Node3D = vila.get_node("Mapa").arredores.agua
+	var pouca := agua.scale.x
+	vila.ceu.marcar(12, "chuva", true)
+	conferir("a chuva enche o açude", agua.scale.x > pouca)
+	vila.ceu.marcar(12, "seca", true)
+	var sem_limite: Array = vila.get_node("Mapa").find_children("*", "MeshInstance3D", true, false).filter(
+		func(peca: MeshInstance3D) -> bool: return peca.visibility_range_end == 0.0)
+	conferir("tudo o que o mapa constrói some de longe", sem_limite.is_empty())
+	conferir("o mato não nasce dentro do açude nem no meio da trilha",
+		not Lugares.livre(Vector3(-46, 0, -5)) and not Lugares.livre(Vector3(37, 0, 0)) and Lugares.livre(Vector3(20, 0, 100)))
+	await abrir_vila()
 
 
 func testar_fisica() -> void:

@@ -306,7 +306,11 @@ func testar_visita() -> void:
 		await process_frame
 	conferir("a porta convida a visitar", "Visitar" in vila.dica.text and vila.dica.visible)
 	await tocar("falar")
-	await esperar(func() -> bool: return jogador.ativo and not vila.conversando)
+	# Se foi milagre, a família pergunta a quem agradecer, e alguém tem de responder.
+	await esperar(func() -> bool:
+		if vila.painel.visible:
+			vila.painel.get_node("%Opcoes").get_child(0).pressed.emit()
+		return jogador.ativo and not vila.conversando)
 	conferir("visitar ensina e fecha a porta", visita.caso.visitado and not porta.visible)
 
 

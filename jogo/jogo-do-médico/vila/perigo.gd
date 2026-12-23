@@ -75,6 +75,7 @@ func chamar(papel: String, lugar: Vector3, cidade: int) -> CharacterBody3D:
 	novo.medico = vila.jogador
 	novo.caminhos = caminhos(cidade)
 	rua.add_child(novo)
+	vila.get_node("Mapa").so_de_perto(novo)
 	novo.global_position = lugar
 	novo.foi_atingido.connect(atingir)
 	return novo

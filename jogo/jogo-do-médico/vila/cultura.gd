@@ -41,6 +41,7 @@ func comecar(dona: Node3D) -> void:
 func boneco(lugar: Vector3, veste: Dictionary, escala := 1.0) -> Node3D:
 	var novo := Pessoa.instantiate()
 	add_child(novo)
+	vila.get_node("Mapa").so_de_perto(novo)
 	pessoas.append(novo)
 	novo.position = lugar
 	novo.scale = Vector3.ONE * escala
