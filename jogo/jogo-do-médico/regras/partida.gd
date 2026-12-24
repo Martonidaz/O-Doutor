@@ -106,7 +106,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
 	"aparencia", "pecas_vistas",
 	"protegidos",
-	"mentiras"]
+	"mentiras", "pedidos"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -143,6 +143,7 @@ var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
 var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
 var mentiras: Array[Dictionary]  # as que colaram e ainda podem aparecer: quem ouviu e em que dia
+var pedidos: Dictionary  # em que dia cada amigo pode ajudar de novo: "Zefa:amigo" e o dia
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -200,6 +201,7 @@ func comecar() -> void:
 	favores = []
 	protegidos = IMUNES
 	mentiras = []
+	pedidos = {}
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -695,7 +697,10 @@ func responder(quem: String, resposta: Dictionary) -> String:
 	feito_hoje.append(quem)
 	conversas[quem] = conversas.get(quem, 0) + 1
 	var efeito := resposta
-	if resposta.has("falha"):
+	if resposta.has("jeito"):
+		if not tentar_jeito(resposta.jeito, quem):
+			efeito = resposta.falha
+	elif resposta.has("falha"):
 		if dado.randf() * 100 >= chance_de_convencer():
 			efeito = resposta.falha
 		praticar("oratoria", PONTOS_POR_USO)
@@ -709,7 +714,8 @@ func responder(quem: String, resposta: Dictionary) -> String:
 	levantar_suspeita(int(efeito.get("suspeita", 0)))
 	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
 	praticar("plantas", int(efeito.get("plantas", 0)))
-	aproximar(quem, 6 if int(efeito.get("honra", 0)) >= 0 else -6)
+	if not resposta.has("jeito"):  # o jeito já mudou a afinidade
+		aproximar(quem, 6 if int(efeito.get("honra", 0)) >= 0 else -6)
 	if efeito.has("marca"):
 		marcas.append(efeito.marca)
 	return efeito.fim
@@ -786,6 +792,49 @@ func tentar_jeito(jeito: String, quem: String) -> bool:
 		levantar_suspeita(5)  # quem não teve medo vai contar
 	aproximar(quem, Prosa.PESA[jeito]["sim" if deu else "nao"])
 	return deu
+
+
+# Calar gasta o assunto de hoje, como qualquer resposta.
+func ignorar(quem: String) -> void:
+	feito_hoje.append(quem)
+	conversas[quem] = conversas.get(quem, 0) + 1
+	tentar_jeito("ignorar", quem)
+
+
+# Numa conversa solta, uma tentativa por dia com cada um.
+func falar_solto(jeito: String, quem: String) -> bool:
+	feito_hoje.append("jeito:" + quem)
+	var deu := tentar_jeito(jeito, quem)
+	var muda: Dictionary = Prosa.SOLTA[jeito]["sim" if deu else "nao"]
+	aplicar({"dinheiro": muda.get("dinheiro", 0), "honra": muda.get("honra", 0), "fama": muda.get("fama", 0)})
+	return deu
+
+
+func pedir_perdao(quem: String) -> bool:
+	feito_hoje.append("perdao:" + quem)
+	var deu: bool = dado.randf() * 100 < chance_do_jeito("convencer", quem)
+	praticar("oratoria", PONTOS_POR_USO)
+	if deu:
+		aproximar(quem, Prosa.PERDAO)
+	return deu
+
+
+# --- O que só se pede a um amigo ---------------------------------------------
+
+# Zero é "pode pedir agora".
+func dias_para_pedir(quem: String, degrau: String) -> int:
+	return maxi(0, pedidos.get(quem + ":" + degrau, 0) - dia)
+
+
+func pedir_a(quem: String, degrau: String, pedido: Dictionary) -> void:
+	pedidos[quem + ":" + degrau] = dia + Prosa.DIAS_ENTRE_PEDIDOS
+	aplicar({"dinheiro": int(pedido.get("dinheiro", 0)), "honra": int(pedido.get("honra", 0)), "fama": int(pedido.get("fama", 0))})
+	levantar_suspeita(int(pedido.get("suspeita", 0)))
+	vida = clampi(vida + int(pedido.get("vida", 0)), mini(vida, 10), 100)
+	for item: String in ["ervas", "garrafas", "especiais", "doses"]:
+		mala[item] += int(pedido.get(item, 0))
+	if pedido.has("pratica"):
+		praticar(pedido.pratica, int(pedido.pontos))
 
 
 # De noite, cada mentira que venceu aparece ou é esquecida. O risco é o mesmo do tônico.

@@ -41,7 +41,9 @@ func _ready() -> void:
 
 func _notification(aviso: int) -> void:
 	if aviso == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if jogador() != null:
+		if aparece("Interface/Painel") and not get_tree().paused:
+			apertar("ui_cancel")  # encerra a conversa
+		elif jogador() != null:
 			apertar("menu")
 		elif na_abertura():
 			apertar("ui_cancel")

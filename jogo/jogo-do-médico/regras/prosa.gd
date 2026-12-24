@@ -10,6 +10,14 @@ const PESA := {
 	"intimidar": {"sim": -12, "nao": -16},
 	"ignorar": {"sim": -4, "nao": -4},
 }
+# O que se ganha e se perde numa conversa solta, sem assunto marcado.
+const SOLTA := {
+	"convencer": {"sim": {"fama": 2}, "nao": {}},
+	"mentir": {"sim": {"fama": 4, "honra": -2}, "nao": {"fama": -3, "honra": -2}},
+	"intimidar": {"sim": {"dinheiro": 5, "honra": -6}, "nao": {"honra": -4, "fama": -2}},
+}
+const PERDAO := 20  # quanto volta quando a desculpa é aceita
+const DIAS_ENTRE_PEDIDOS := 5  # amigo ajuda, mas não todo dia
 const MENTIRA_DESCOBERTA := -25  # de afinidade, quando a mentira aparece dias depois
 
 

@@ -264,7 +264,7 @@ func prosear(quem: String) -> void:
 	vila.painel.hide()  # a loja pode estar aberta por baixo
 	vila.interlocutor = vila.get_node("Moradores").get_node(quem)
 	vila.interlocutor.atento = true
-	await vila.gestos.aproximar(vila.interlocutor)
+	vila.gestos.aproximar(vila.interlocutor)
 	vila.gestos.falar(vila.interlocutor)
 	if Regras.assunto(id, Partida.marcas) == "conto":
 		var marca: String = ficha.conto.keys().filter(func(nome: String) -> bool: return nome in Partida.marcas).front()

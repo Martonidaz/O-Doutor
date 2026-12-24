@@ -1,0 +1,291 @@
+{
+  "textos": {
+    "jeitos": {
+      "convencer": "Pedir que fale bem de você",
+      "mentir": "Contar uma cura que não houve",
+      "intimidar": "Cobrar umas moedas, de cara fechada"
+    },
+    "chances": {
+      "convencer": "convencer: %d%%",
+      "mentir": "mentir: %d%%",
+      "intimidar": "intimidar: %d%%"
+    },
+    "ignorar": "Ficar calado e deixar passar",
+    "embora": "Ir embora",
+    "outra_coisa": "Falar de outra coisa",
+    "conversar": "Só conversar com {nome}",
+    "favor": "Perguntar o que anda preocupando {nome}",
+    "so_para": {
+      "amigo": "só para amigo",
+      "compadre": "só para quem é de casa"
+    },
+    "daqui_a": "daqui a {dias} dias",
+    "amanha": "amanhã",
+    "desculpa": "Pedir desculpas",
+    "ajuda": "1 a {n}: responder     Esc: encerrar a conversa",
+    "perdao": {
+      "sim": "Está bem, doutor. Eu guardo mágoa em lugar pequeno, e já está cheio.",
+      "nao": "Desculpa é que nem remédio, doutor. A sua chegou vencida."
+    }
+  },
+  "gente": {
+    "Juca": {
+      "convencer": {
+        "sim": "Falo bem, doutor. De quem eu não falo bem é da mula, e só porque ela morreu.",
+        "nao": "Eu até falava, mas o povo me pergunta por quê, e eu me enrolo."
+      },
+      "mentir": {
+        "sim": "Ressuscitou o homem? Com chá? Vou contar na feira antes que esfrie!",
+        "nao": "Esse homem que o senhor salvou é meu primo, doutor. E ele morreu."
+      },
+      "intimidar": {
+        "sim": "Tome. Era do remédio da minha mãe, mas o senhor é o remédio, não é?",
+        "nao": "Doutor, eu já fui coiceado por coisa melhor."
+      },
+      "ignorar": "Eu falo com a parede também. Ela pelo menos faz sombra.",
+      "deixado": "Vá, doutor. Eu guardo o resto da história.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir que ele fale de você na feira",
+          "fim": "Já falei hoje. Mas falo de novo, com mais detalhe e menos verdade.",
+          "fama": 5
+        },
+        "compadre": {
+          "texto": "Pedir moedas emprestadas",
+          "fim": "Vendi a sela, doutor. Sem mula, ela só me dava saudade. Leve.",
+          "dinheiro": 12
+        }
+      }
+    },
+    "Zefa": {
+      "convencer": {
+        "sim": "Falo. Eu digo que o senhor presta. O resto o povo que descubra.",
+        "nao": "Elogio meu demora nove meses, doutor. E dói."
+      },
+      "mentir": {
+        "sim": "Curou só com a mão? Minha avó também. Vou contar, que história assim não pode morrer.",
+        "nao": "Eu fiz o parto desse homem, meu fi. Ele nunca teve essa perna doente."
+      },
+      "intimidar": {
+        "sim": "Leve as moedas. Praga eu não rogo. Eu só lembro.",
+        "nao": "Eu ponho gente no mundo desde antes do senhor. Cara feia eu vejo toda semana, saindo."
+      },
+      "ignorar": "Calado assim, o senhor parece até que sabe.",
+      "deixado": "Vá, meu fi. Chá nenhum fica pronto com pressa.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir umas ervas do quintal",
+          "fim": "Leve três galhos. O quarto eu guardo, que o senhor ainda vai errar.",
+          "ervas": 3
+        },
+        "compadre": {
+          "texto": "Pedir um preparo já pronto",
+          "fim": "Fervi ontem, pensando no senhor. Não se ache. Penso em todo mundo que dá trabalho.",
+          "doses": 2
+        }
+      }
+    },
+    "Inacia": {
+      "convencer": {
+        "sim": "Eu falo bem, doutor. Mas conto também as perguntas que o senhor não soube.",
+        "nao": "Primeiro eu queria ver mais um doente sarar. Só para ter amostra."
+      },
+      "mentir": {
+        "sim": "O homem voltou a andar no mesmo dia? Eu vou anotar. Como era o nome dele?",
+        "nao": "Eu anotei todos os seus doentes, doutor. Esse não existe."
+      },
+      "intimidar": {
+        "sim": "Eu estava juntando para um livro. Tome. Eu leio o do meu pai outra vez.",
+        "nao": "O senhor fala grosso quando não sabe a resposta. Eu também anotei isso."
+      },
+      "ignorar": "O senhor não respondeu. Vou pôr um traço no caderno.",
+      "deixado": "Tudo bem. Eu tenho mais trinta e nove perguntas.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir que ela prepare uma dose",
+          "fim": "Já fiz, com a medida certa. Eu pesei duas vezes e cheirei três.",
+          "doses": 1
+        },
+        "compadre": {
+          "texto": "Estudar com ela até o lampião apagar",
+          "fim": "O senhor errou o osso da página doze. Eu também. Agora a gente não erra mais.",
+          "pratica": "medicina",
+          "pontos": 8
+        }
+      }
+    },
+    "Elias": {
+      "convencer": {
+        "sim": "No domingo eu falo do bom samaritano. Quem tiver juízo entende de quem é o recado.",
+        "nao": "Do púlpito eu só recomendo um, meu filho, e Ele não cobra consulta."
+      },
+      "mentir": {
+        "sim": "Um milagre desses, e o senhor me conta assim, de pé? Vou tocar o sino!",
+        "nao": "Filho, eu ouço mentira de joelhos há trinta anos. De pé é mais fácil ainda."
+      },
+      "intimidar": {
+        "sim": "É a caixa das velas. Leve. Deus enxerga no escuro.",
+        "nao": "O bispo já gritou comigo em latim, doutor. O senhor grita pequeno."
+      },
+      "ignorar": "O silêncio também é oração. O seu me pareceu mais uma fuga.",
+      "deixado": "Vá com Deus. Ele pelo menos escuta até o fim.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir uma palavra no sermão",
+          "fim": "Já está no sermão, entre a multiplicação dos pães e o preço do pão.",
+          "fama": 6
+        },
+        "compadre": {
+          "texto": "Pedir que ele fale com os soldados",
+          "fim": "Falei com o cabo. Ele se confessa comigo, e eu tenho boa memória.",
+          "suspeita": -40
+        }
+      }
+    },
+    "Honorio": {
+      "convencer": {
+        "sim": "Direi que o senhor é útil. De mim, isso é quase um abraço.",
+        "nao": "Meu elogio tem preço, doutor. E o senhor não perguntou qual."
+      },
+      "mentir": {
+        "sim": "Curou um barão? E ele pagou? Então é verdade. Vou comentar no jantar.",
+        "nao": "Conheço todos os barões daqui até o mar. Esse o senhor inventou mal."
+      },
+      "intimidar": {
+        "sim": "Tome, e saia. Hoje o escândalo me custaria mais caro.",
+        "nao": "Eu ensino medo nesta terra, doutor. O senhor ainda está na cartilha."
+      },
+      "ignorar": "Ninguém me deixa sem resposta. Vou considerar que foi um sim.",
+      "deixado": "Eu é que encerro as conversas. Esta acabou agora, porque eu quis.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir moedas emprestadas",
+          "fim": "Quinze. Não anote. Eu anoto.",
+          "dinheiro": 15
+        },
+        "compadre": {
+          "texto": "Pedir que ele fale com o delegado",
+          "fim": "O delegado esqueceu o seu nome. Servi vinho no jantar, que ajuda a esquecer.",
+          "suspeita": -60,
+          "honra": -3
+        }
+      }
+    },
+    "Nicolau": {
+      "convencer": {
+        "sim": "Eu anuncio o senhor junto com as panelas. São as duas coisas que não furam.",
+        "nao": "Propaganda é mercadoria, doutor. Fiado, nem para santo."
+      },
+      "mentir": {
+        "sim": "Salvou o rei de Portugal? Por carta? Isso eu vendo em três cidades!",
+        "nao": "Doutor, eu minto por profissão. Essa aí não passa nem no atacado."
+      },
+      "intimidar": {
+        "sim": "Calma, freguês! Leve as moedas. Eu ponho o prejuízo no preço da peneira.",
+        "nao": "Já fui assaltado por profissional. O senhor esqueceu até de tapar o rosto."
+      },
+      "ignorar": "Silêncio eu não vendo, que ninguém devolve.",
+      "deixado": "Vá, freguês. Quem vai embora devagar sempre volta para pechinchar.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir uma amostra de graça",
+          "fim": "Leve um especial. Se perguntarem, o senhor pagou caro e achou barato.",
+          "especiais": 1
+        },
+        "compadre": {
+          "texto": "Pedir sociedade na próxima viagem",
+          "fim": "Vendi, lucrei e dividi. A parte do senhor é a que não caiu no rio.",
+          "dinheiro": 14
+        }
+      }
+    },
+    "Celeste": {
+      "convencer": {
+        "sim": "Falo, sim. Digo o que eu vi: o senhor ficou quando dava para ir embora.",
+        "nao": "Quem trabalha não precisa de recado, doutor. Precisa de mais um balde d'água."
+      },
+      "mentir": {
+        "sim": "Uma cura assim, sem remédio? Então ainda há esperança para a cama do fundo.",
+        "nao": "Eu estava lá, doutor. O homem morreu segurando a minha mão."
+      },
+      "intimidar": {
+        "sim": "É o dinheiro dos lençóis. Eles dormem no chão há tanto tempo que nem vão notar.",
+        "nao": "Eu já passei a noite com a peste, doutor. O senhor não me assusta nem de dia."
+      },
+      "ignorar": "Eu espero. É o que eu mais faço.",
+      "deixado": "Vá. O doente de lá também tem pressa.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir que ela veja os seus machucados",
+          "fim": "Tire o paletó. Médico é o pior doente que existe: já chega sabendo tudo.",
+          "vida": 40
+        },
+        "compadre": {
+          "texto": "Passar a noite cuidando dos doentes com ela",
+          "fim": "Hoje ninguém morreu. Eu não disse que foi milagre. Eu disse que foi hoje.",
+          "honra": 8,
+          "vida": -10,
+          "pratica": "medicina",
+          "pontos": 4
+        }
+      }
+    },
+    "Salustiano": {
+      "convencer": {
+        "sim": "Falo tão bem do senhor que até eu vou querer consulta!",
+        "nao": "Elogiar concorrente, colega? Nem bêbado. Já tentei."
+      },
+      "mentir": {
+        "sim": "Bonita! E com detalhe! O detalhe é que vende. Vou usar com o seu nome.",
+        "nao": "Colega, faltou o detalhe. Mentira sem detalhe é só um erro."
+      },
+      "intimidar": {
+        "sim": "Leve, leve! Eu tenho alergia a soco.",
+        "nao": "O senhor ameaça como quem pede desculpa. Quer umas aulas?"
+      },
+      "ignorar": "Ficou mudo? Conheço um tônico para isso. É meu.",
+      "deixado": "Já vai? Eu ainda ia chegar na parte em que a cobra fala!",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir duas garrafas dele",
+          "fim": "São duas, colega. A receita é a mesma. O rótulo é que mente diferente.",
+          "garrafas": 2
+        },
+        "compadre": {
+          "texto": "Pedir uma aula de conversa",
+          "fim": "Olhe no olho, baixe a voz e acredite primeiro. Quem mente melhor é quem se convence.",
+          "pratica": "oratoria",
+          "pontos": 8
+        }
+      }
+    },
+    "qualquer": {
+      "convencer": {
+        "sim": "Pode deixar, doutor. Se perguntarem, eu digo que o senhor presta.",
+        "nao": "Eu não sou de falar dos outros, doutor. Nem bem."
+      },
+      "mentir": {
+        "sim": "Foi mesmo? Valha-me Deus! Vou contar para a vizinha.",
+        "nao": "Doutor, nesta rua todo mundo conhece todo mundo. Esse aí ninguém conhece."
+      },
+      "intimidar": {
+        "sim": "Leve, doutor. Eu não quero problema com quem cuida da minha febre.",
+        "nao": "Eu tenho fome há três anos, doutor. Medo já não cabe."
+      },
+      "ignorar": "Está certo. Quem cala, cansa.",
+      "deixado": "Vá, doutor. Outra hora a gente termina.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir umas moedas emprestadas",
+          "fim": "É pouco, doutor, mas é seu até chover.",
+          "dinheiro": 4
+        },
+        "compadre": {
+          "texto": "Pedir que jurem que você estava aqui",
+          "fim": "O senhor passou a noite nesta cadeira, doutor. Eu até vi o senhor roncar.",
+          "suspeita": -20
+        }
+      }
+    }
+  }
+}

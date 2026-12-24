@@ -254,11 +254,14 @@ func mexer_na_porta(porta: Node3D, frente: Vector3, abrir: bool) -> void:
 # --- Conversa ----------------------------------------------------------------
 
 # Os dois se olham, e a câmera desce para perto deles.
+# A câmera sai já para onde os dois vão estar, enquanto o médico ainda anda. Ninguém espera ninguém.
 func aproximar(outro: Node3D) -> void:
+	var de_la := jogador.global_position - outro.global_position
+	de_la.y = 0
+	var parada := outro.global_position + de_la.normalized() * 1.25
+	virar(outro, parada)
+	enquadrar(parada, outro.global_position)
 	await chegar(outro.global_position, 1.25)
-	virar(outro, jogador.global_position)
-	enquadrar(jogador.global_position, outro.global_position)
-	await esperar(0.45)
 
 
 # Põe a câmera de lado, um pouco atrás do médico. O painel cobre a direita,
