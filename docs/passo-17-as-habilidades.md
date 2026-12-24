@@ -1,6 +1,6 @@
 # Passo 17: as habilidades e os seus ramos, linha a linha
 
-Eram quatro habilidades soltas. Agora são três troncos com dez ramos, e o corpo do doutor sente fome, sede, cansaço e doença.
+Eram quatro habilidades soltas. Agora são três troncos com onze ramos, e o corpo do doutor sente fome, sede, cansaço e doença.
 Os números foram inventados para o jogo e não servem como informação médica.
 
 ## Como ver no jogo
@@ -19,6 +19,7 @@ Aperte **M** e escolha **Ver as habilidades**. Cada ramo mostra o que faz, o que
 | Corpo | Saúde | menos risco de adoecer, doença mais curta | dormir sem fome nem sede, sarar |
 | | Vigor | mais fôlego, golpes que doem menos | correr até cansar |
 | | Montaria | o que muda está na parte dos animais | andar montado |
+| | Lidar com animais | bicho foge menos, aceita mais carinho e avança menos | fazer carinho, uma vez por dia em cada bicho |
 
 Ninguém começa pior do que antes: **no nível 1 nenhum ramo muda conta nenhuma.** O que pesa desde o primeiro dia é o corpo, na seção seguinte.
 
@@ -62,6 +63,19 @@ Cada pergunta leva 10 minutos, e cada exame, 15. São minutos do jogo: ler devag
 | Depressa | até 10 | +3 fama | −3 honra, −3 fama |
 | Normal | de 11 a 44 | nada | nada |
 | Devagar | 45 ou mais | +2 honra, −1 fama | +2 honra, −1 fama |
+
+### Lidar com animais
+
+Cada bicho tem três números de 0 a 100: **arisco** (quanto ele evita gente), **bravo** (quanto ele avança) e **amizade** (o que você já conquistou dele).
+
+```
+chance de aceitar carinho = 100 − arisco + 15 × (nível − 1) + amizade ÷ 2
+chance de avançar         = bravo − 10 × (nível − 1) − amizade ÷ 2
+```
+
+Um cachorro com arisco 70, sem amizade, aceita um doutor de nível 1 em `100 − 70 = 30%` das vezes. No nível 3 e com 40 de amizade: `100 − 70 + 15 × 2 + 20 = 80%`. O resultado fica sempre entre 0 e 100: `clampi(valor, 0, 100)` corta o que passar.
+
+Hoje já valem no jogo a prática e a distância da fuga, que encolhe 15% por nível. As chances de carinho e de ataque e `aceita_sela` são regras prontas, que entram com os bichos ariscos, bravos e de montar da parte do mapa.
 
 ## A matemática, do zero
 
@@ -193,7 +207,7 @@ Uma partida antiga não tem os ramos novos nem o veneno. Trocar o dicionário in
 | `telas/consulta.gd` | O botão do jeito de receitar e os sinais vistos sem perguntar. |
 | `vila/moradas.gd` | "Engrossar a voz" na porta. |
 | `varal/varal.gd` | Os folhetos da fome e da sede. Neles, descer é que é bom, e por isso `melhorou` inverte a cor. |
-| `ferramentas/gerar_xilogravuras.py` | Oito gravuras novas, depois das antigas, para nenhuma mudar de lugar. |
+| `ferramentas/gerar_xilogravuras.py` | Nove gravuras novas, depois das antigas, para nenhuma mudar de lugar. |
 
 ## Conferir você mesmo
 

@@ -9,6 +9,7 @@ const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
+const Briga = preload("res://regras/briga.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Convivio = preload("res://regras/convivio.gd")
@@ -27,7 +28,7 @@ const PONTOS_POR_VOLTAR := 3
 const RISCO_BASE := 0.20  # chance de cada mentira vir à tona
 const RISCO_POR_NIVEL := 0.03
 # Os ramos de regras/habilidades.gd. "oratoria" é a persuasão, e "medicina", o exame.
-const HABILIDADES: Array[String] = ["oratoria", "intimidacao", "carisma", "medicina", "prescrever", "plantas", "alquimia", "saude", "vigor", "montaria"]
+const HABILIDADES: Array[String] = ["oratoria", "intimidacao", "carisma", "medicina", "prescrever", "plantas", "alquimia", "saude", "vigor", "montaria", "animais"]
 # Quanto sobem a fome e a sede, de 0 a 100, a cada doente atendido e a cada noite.
 const POR_DOENTE := {"fome": 10, "sede": 14}
 const POR_NOITE := {"fome": 15, "sede": 20}
@@ -117,7 +118,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"aparencia", "pecas_vistas",
 	"protegidos",
 	"mentiras", "pedidos",
-	"fome", "sede", "doente", "cama", "acertos", "tratados"]
+	"fome", "sede", "doente", "cama", "acertos", "tratados",
+	"arma", "chumbo", "brigas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -174,6 +176,10 @@ var cidade := 0  # onde o médico está agora
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
 var aparencia: Dictionary  # o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
 var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
+var arma: String  # a que está na mão, como em regras/briga.gd, ou ""
+var chumbo: int  # tiros para a garrucha
+var brigas: Dictionary  # quantas brigas acabaram de cada jeito
+var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
 
 func _init() -> void:
@@ -242,6 +248,9 @@ func comecar() -> void:
 	feito_hoje = []
 	aparencia = GuardaRoupa.NO_COMECO.duplicate()
 	pecas_vistas = []
+	arma = ""
+	chumbo = 0
+	brigas = {}
 
 
 # --- Guardar -----------------------------------------------------------------
@@ -543,6 +552,80 @@ func convencer() -> bool:
 	var chance := chance_de_convencer()  # a que o botão mostrou, antes de a prática mudar o nível
 	praticar("oratoria", PONTOS_POR_USO)
 	return dado.randf() * 100 < chance
+
+
+# --- Brigas e armas ----------------------------------------------------------
+
+func armas() -> Array:
+	return Briga.ARMAS.keys().filter(func(id: String) -> bool: return id in itens)
+
+
+# Mão vazia, a primeira arma, a segunda... e mão vazia outra vez.
+func trocar_de_arma() -> void:
+	var lista: Array = [""] + armas()
+	arma = lista[(lista.find(arma) + 1) % lista.size()]
+
+
+func comprar_arma(id: String) -> bool:
+	var custo: int = Briga.PRECO_DO_CHUMBO if id == "chumbo" else Briga.ARMAS[id].preco
+	if dinheiro < custo or id in itens or (id == "chumbo" and not "garrucha" in itens):
+		return false
+	dinheiro -= custo
+	if id == "chumbo":
+		chumbo += Briga.TIROS_POR_COMPRA
+	else:
+		ganhar_arma(id)
+	return true
+
+
+func ganhar_arma(id: String) -> void:
+	if not id in itens:
+		itens.append(id)
+		chumbo += 1 if id == "garrucha" else 0  # já vem carregada
+	arma = id
+
+
+func chance_na_briga(jeito: String, humor: String, machucado := false) -> int:
+	var base := chance_de_convencer()
+	var medo := 0
+	match jeito:
+		"intimidar":
+			base = chance_de_intimidar()
+			medo = Briga.ARMAS[arma].medo if arma else 0
+		"pagar":
+			base = 60
+	return Briga.chance(jeito, humor, base, medo, brigas.get("venceu", 0), machucado)
+
+
+# Tenta falar no meio da briga. Quem tenta aprende, mesmo quando não dá certo.
+func falar_na_briga(jeito: String, humor: String, machucado := false) -> bool:
+	var chance := chance_na_briga(jeito, humor, machucado)  # antes de a prática mudar o nível
+	if jeito in ["intimidar", "persuadir"]:
+		praticar("intimidacao" if jeito == "intimidar" else "persuasao", PONTOS_POR_USO)
+	if dado.randf() * 100 < chance:
+		return true
+	if jeito == "intimidar":
+		levantar_suspeita(5)
+	return false
+
+
+# Gasta o fôlego de um golpe. Devolve falso quando o golpe sai cansado.
+func gastar_folego(quanto: float) -> bool:
+	var parte := quanto / Briga.folego_total(nivel("vigor"), fraco())
+	var tinha := folego >= parte
+	folego = maxf(0.0, folego - parte)
+	return tinha
+
+
+func acabar_briga(como: String, comecou := false, ele_tinha_arma := false) -> Dictionary:
+	brigas[como] = brigas.get(como, 0) + 1
+	if comecou:
+		brigas["comecou"] = brigas.get("comecou", 0) + 1
+	var efeito := Briga.fim(como, comecou, arma, ele_tinha_arma)
+	aplicar(efeito)
+	levantar_suspeita(efeito.suspeita)
+	praticar("vigor", PONTOS_POR_USO)
+	return efeito
 
 
 func resolver_encontro(resultado: Dictionary, quem: String) -> void:
@@ -967,6 +1050,27 @@ func intimidar() -> bool:
 		return true
 	levantar_suspeita(5)
 	return false
+
+
+# --- Bichos: as contas estão em Habilidades. A amizade de cada bicho é de quem chama.
+
+func chance_de_carinho(amizade: int, arisco: int) -> int:
+	return Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco)
+
+
+func chance_de_ataque(amizade: int, bravo: int) -> int:
+	return Habilidades.chance_de_ataque(nivel("animais"), amizade, bravo)
+
+
+func aceita_sela(exige: int) -> bool:
+	return Habilidades.aceita_sela(nivel("montaria"), nivel("animais"), exige)
+
+
+# Cada bicho ensina uma vez por dia. Repetir o carinho no mesmo não ensina mais nada.
+func aprender_com_bicho(nome: String) -> void:
+	if not "bicho:" + nome in feito_hoje:
+		feito_hoje.append("bicho:" + nome)
+		praticar("animais", PONTOS_POR_USO)
 
 
 # O preço de uma coisa para este doutor: o carisma dá desconto, e o nome dele pesa para os dois lados.

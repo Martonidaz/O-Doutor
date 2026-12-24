@@ -49,6 +49,7 @@ func jogar() -> void:
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false
 	# Quem passeia pode chegar perto do médico parado, e E puxaria conversa com ele.
@@ -222,7 +223,7 @@ func botoes() -> Array[Node]:
 func testar_loja() -> void:
 	partida.dinheiro = 45
 	await usar(vila.get_node("Moradores/Nicolau"))
-	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 8)  # cinco coisas, o causo dele, a conversa e a saída
+	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 9)  # cinco coisas, as armas, o causo dele, a conversa e a saída
 	botoes()[2].pressed.emit()
 	conferir("o paletó é comprado uma vez só", partida.dinheiro == 25 and botoes()[2].disabled)
 	conferir("o alambique fica para depois", botoes()[3].disabled)
@@ -256,6 +257,7 @@ func testar_portas_e_bichos() -> void:
 	await esperar(livre)
 	if not cachorro.amigo():
 		print("  em ", jogador.global_position, " a dica era: ", vila.dica.text, " | painel: ", vila.painel.visible)
+	conferir("o carinho ensina a lidar com animais", partida.pontos.animais > 0)
 	conferir("o carinho faz um amigo", cachorro.amigo() and jogador.boneco.agachado == 0.0)
 	jogador.global_position += Vector3(0, 0, -8)
 	conferir("o cachorro amigo vem atrás", await esperar(func() -> bool: return cachorro.global_position.distance_to(jogador.global_position) < 2.0))

@@ -199,7 +199,8 @@ func alvos() -> Array[Dictionary]:
 	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
 	for alguem in $Gente.get_children():
 		if alguem.papel != "passante" and alguem.estado != "caido":
-			lista.append({"no": alguem, "dica": textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
+			if alguem.papel != "brigao" and alguem.estado != "rendido":  # dentro de casa quem responde é moradas.gd
+				lista.append({"no": alguem, "dica": textos.abordar.na_briga if alguem.brigando else textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
 		elif alguem.estado == "passear":
 			lista.append({"no": alguem, "dica": textos.puxar_conversa, "alcance": 2.0, "cede": 0.8,
 				"acao": prosear.bind(alguem, alguem.minha_voz(), alguem.frases)})
@@ -320,14 +321,7 @@ func atacar() -> void:
 		solto.acertou.connect(func(quem: Node) -> void: quem.apanhar(frente * 3.0), CONNECT_ONE_SHOT)
 		await gestos.arremessar(solto, $Soltos, frente)
 	else:
-		gestos.socar()
-		await get_tree().create_timer(0.1).timeout
-		for alguem in $Gente.get_children():
-			var ate: Vector3 = alguem.global_position - jogador.global_position
-			if Vista.no_cone(ate, frente, 1.5, 55.0) and alguem.estado != "caido":
-				alguem.apanhar(frente * 2.5)
-				break
-		await get_tree().create_timer(0.25).timeout
+		await perigo.briga.golpear()
 	ocupado = false
 
 
@@ -508,6 +502,7 @@ func colher(erva: Node3D) -> void:
 
 func afagar(bicho: Node3D) -> void:
 	await agir(gestos.afagar.bind(bicho))
+	Partida.aprender_com_bicho(bicho.name)
 	noticias.text = textos.afagou[bicho.tipo]
 
 
@@ -571,6 +566,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		var alvo := alvo_perto()
 		if alvo:
 			alvo.acao.call()
+	elif evento.is_action_pressed("arma"):
+		perigo.briga.trocar_de_arma()
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 
@@ -834,6 +831,8 @@ func abrir_loja() -> void:
 					bau.usar("roupa", "linho")  # sai da banca vestido
 				Som.tocar("moeda")
 				abrir_loja()})
+	var escondidas: Dictionary = perigo.briga.textos.arsenal_de_nicolau
+	opcoes.append({"texto": escondidas.opcao, "acao": perigo.abrir_arsenal.bind(escondidas.titulo, escondidas.fala, abrir_loja)})
 	if folclore.tem_assunto("Nicolau"):
 		opcoes.append({"texto": folclore.convite_da_loja(), "acao": folclore.prosear.bind("Nicolau")})
 	if prosa.tem_caminho("Nicolau"):

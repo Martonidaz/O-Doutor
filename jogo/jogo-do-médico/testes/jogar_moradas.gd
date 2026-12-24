@@ -115,6 +115,7 @@ func dia_de_achar(id: String, periodo: String) -> int:
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_moradas/partida.save"
 	await toda_casa_tem_dono()
 	toda_fala_tem_gravacao()

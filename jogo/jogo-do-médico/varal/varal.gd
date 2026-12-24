@@ -5,12 +5,13 @@ extends Control
 const Calendario = preload("res://regras/calendario.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const FONTE = preload("res://varal/alfa_slab_one.woff2")
-# Uma imagem só, com 24 casas em 6 linhas de 4. Quem a desenha é ferramentas/gerar_xilogravuras.py.
+# Uma imagem só, com 28 casas em 7 linhas de 4. Quem a desenha é ferramentas/gerar_xilogravuras.py.
 const FOLHA = preload("res://varal/xilogravuras.svg")
 const ICONES: Array[String] = ["data", "sol", "lua", "dinheiro", "vida", "fama", "honra", "medicina",
 	"oratoria", "plantas", "alquimia", "ervas", "garrafas", "doses", "papel", "prendedor",
-	"intimidacao", "prescrever", "carisma", "saude", "vigor", "montaria", "fome", "sede"]
-const CASAS := Vector2(4, 6)
+	"intimidacao", "prescrever", "carisma", "saude", "vigor", "montaria", "fome", "sede",
+	"animais"]
+const CASAS := Vector2(4, 7)
 
 const TINTA := Color("1d1512")
 const GANHO := Color("1c5a34")
@@ -21,7 +22,7 @@ const PAPEIS := {
 	"fome": Color("e9a196"), "sede": Color("e9a196"),
 	"medicina": Color("a9c98f"), "oratoria": Color("a9c98f"), "plantas": Color("a9c98f"), "alquimia": Color("a9c98f"),
 	"intimidacao": Color("a9c98f"), "carisma": Color("a9c98f"), "prescrever": Color("a9c98f"),
-	"saude": Color("a9c98f"), "vigor": Color("a9c98f"), "montaria": Color("a9c98f"),
+	"saude": Color("a9c98f"), "vigor": Color("a9c98f"), "montaria": Color("a9c98f"), "animais": Color("a9c98f"),
 	"ervas": Color("9cc6cf"), "garrafas": Color("9cc6cf"), "doses": Color("9cc6cf"),
 }
 const PAPEL_DE_PERIGO := Color("e0593f")  # a vida abaixo de 40, a fome e a sede que já atrapalham

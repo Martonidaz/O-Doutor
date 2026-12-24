@@ -15,10 +15,12 @@ const NADAR := 1.7
 const FUNDO := 0.95  # metros de água: daqui para baixo o pé não alcança
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
 const GIRO_TECLADO := 2.0  # radianos por segundo
+const EM_GUARDA := 1.5  # com os braços levantados se anda devagar
 const CAMERA_BAIXO := -0.9  # limites para a câmera não dar cambalhota
 const CAMERA_CIMA := 0.25
 
 signal atacou
+signal levantou_a_guarda
 signal cansou  # correu até perder o fôlego
 
 # Quando falso, o médico fica parado (durante a consulta).
@@ -26,6 +28,7 @@ var ativo := true
 # Quando uma cena leva o médico andando sozinho, o lugar aonde ele vai.
 var destino := Vector3.INF
 var cavalo: Node3D  # quando montado, o cavalo que leva o médico
+var guarda_ha := -1.0  # há quantos segundos a guarda está levantada; negativo é abaixada
 var tremida := 0.0
 var na_frente := false  # encostado na parede, ele some para não tapar a câmera
 var arredores: Node3D  # quem sabe onde há água
@@ -55,8 +58,13 @@ func _physics_process(delta: float) -> void:
 		entrada = Input.get_vector("esquerda", "direita", "frente", "tras")
 		girar_camera(Input.get_axis("camera_direita", "camera_esquerda") * GIRO_TECLADO * delta, 0)
 
+	var defende: bool = ativo and cavalo == null and not nadando and Input.is_action_pressed("defender")
+	if defende and guarda_ha < 0:
+		levantou_a_guarda.emit()
+	guarda_ha = maxf(guarda_ha, 0.0) + delta if defende else -1.0
+
 	var direcao: Vector3 = Movimento.direcao_no_chao(entrada, braco.rotation.y)
-	var rapidez := correndo(direcao != Vector3.ZERO, delta)
+	var rapidez := EM_GUARDA if defende else correndo(direcao != Vector3.ZERO, delta)
 	# Bêbado, o rumo balança: a direção gira para um lado e para o outro.
 	var tonto: float = Partida.embriaguez
 	tempo += delta
