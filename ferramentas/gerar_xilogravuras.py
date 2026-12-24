@@ -17,6 +17,7 @@ from shapely.ops import unary_union
 
 LADO = 64
 COLUNAS = 4
+LINHAS = 7
 PASTA = next((Path(__file__).parent.parent / "jogo").glob("jogo-do-m*")) / "varal"
 acaso = np.random.default_rng(1878)  # semente fixa: a mão treme sempre do mesmo jeito
 
@@ -244,8 +245,95 @@ def corte_do_prendedor():
     return unary_union([forma((31, 26), (33, 26), (33.6, 60), (30.4, 60)), forma((26, 20), (38, 20), (38, 24), (26, 24))])
 
 
+def intimidacao():
+    """O punho fechado."""
+    dedos = [bola(16 + 10.5 * i, 24, 6.4, 8.5) for i in range(4)]
+    palma = forma((10, 24), (54, 24), (53, 42), (44, 48), (44, 62), (20, 62), (20, 48), (10, 42))
+    polegar = traco(10, (12, 38), (24, 40), (36, 36))
+    furia = [traco(2.6, (12, 12), (8, 5)), traco(2.6, (25, 10), (23, 3)), traco(2.6, (39, 10), (41, 3)), traco(2.6, (52, 12), (56, 5))]
+    return gravar([*dedos, palma, polegar, *furia],
+                  [*[goiva(21.2 + 10.5 * i, 15, 21.2 + 10.5 * i, 32, 2) for i in range(3)], traco(1.7, (12, 44), (26, 46.5), (40, 41.5)),
+                   goiva(24, 56, 40, 56, 2.2), goiva(41, 38, 50, 34, 2)])
+
+
+def prescrever():
+    """O papel da receita e a pena."""
+    folha_de_papel = forma((8, 12), (42, 9), (46, 59), (11, 61))
+    linhas = [traco(2.2, (16, 22 + 8 * i), (36 - 5 * (i % 2), 21 + 8 * i)) for i in range(4)]
+    moldura_dela = gravar([folha_de_papel], [folha_de_papel.buffer(-3, join_style="mitre")])
+    pena = Polygon(curva((30, 52), (34, 26), (60, 3)) + curva((60, 3), (62, 30), (36, 48)))
+    haste = traco(2.2, (24, 58), (34, 46))
+    return gravar([moldura_dela.difference(pena.buffer(2)), *[l.difference(pena.buffer(2.5)) for l in linhas], pena, haste],
+                  [goiva(56, 9, 35, 45, 2), goiva(57, 20, 48, 24, 1.8), goiva(53, 30, 44, 32, 1.8), goiva(44, 17, 45, 23, 1.6)])
+
+
+def carisma():
+    """A flor de mandacaru no peito: quem chega, sorri."""
+    rosto = gravar([bola(32, 34, 21)],
+                   [bola(24, 30, 3.4, 2.6), bola(40, 30, 3.4, 2.6),
+                    Polygon(curva((18, 38), (32, 58), (46, 38)) + curva((46, 38), (32, 46), (18, 38)))])
+    aba = Polygon(curva((3, 22), (32, 29), (61, 22)) + curva((61, 22), (48, 16), (45, 15)) + curva((45, 15), (32, -4), (19, 15)) + curva((19, 15), (14, 17), (3, 22)))
+    brilho = [traco(2.4, (4, 40), (8, 39)), traco(2.4, (60, 40), (56, 39)), traco(2.4, (6, 51), (10, 48)), traco(2.4, (58, 51), (54, 48))]
+    return gravar([rosto, aba, bola(24, 30, 1.5), bola(40, 30, 1.5), *brilho],
+                  [traco(1.6, *curva((8, 21), (32, 26), (56, 21))), raios(32, 13, 1.6, 6.5, 8, 0.8), bola(32, 13, 1.4)])
+
+
+def saude():
+    """O escudo com a cruz."""
+    escudo = Polygon([(8, 9), (32, 4), (56, 9)] + curva((56, 9), (58, 44), (32, 62)) + curva((32, 62), (6, 44), (8, 9)))
+    dentro = affinity.scale(escudo, 0.82, 0.82, origin=(32, 31))
+    miolo = affinity.scale(escudo, 0.74, 0.74, origin=(32, 31))
+    cruz = unary_union([forma((27.5, 17), (36.5, 17), (37, 47), (27, 47)), forma((18, 26), (46, 26), (46, 35), (18, 35))])
+    return gravar([escudo.difference(dentro), miolo.difference(cruz)], [goiva(15, 14, 23, 20, 2), goiva(49, 14, 41, 20, 2), goiva(20, 41, 25, 49, 2), goiva(44, 41, 39, 49, 2)])
+
+
+def vigor():
+    """O braço que levanta a pedra."""
+    braco = unary_union([traco(13, (8, 54), (34, 52)), traco(11, (36, 50), (43, 26)), bola(23, 45, 13, 9), bola(44, 22, 8.5)])
+    pedra = forma((29, 3), (50, 1), (62, 9), (57, 17), (34, 17), (27, 11))
+    return gravar([braco.difference(pedra.buffer(1.4)), pedra, traco(5, (5, 47), (5, 62))],
+                  [goiva(14, 41, 31, 42, 2.4), goiva(38, 46, 43, 31, 2.2), goiva(12, 54, 30, 55, 2), goiva(37, 7, 48, 6, 2), goiva(52, 8, 55, 13, 1.8), traco(1.4, (39, 21), (48, 23))])
+
+
+def montaria():
+    """A cabeça do cavalo, de cabresto."""
+    cabeca = Polygon([(22, 61), (16, 40)] + curva((16, 40), (14, 18), (32, 11)) + [(33, 3), (38, 10)] + curva((38, 10), (46, 20), (58, 37))
+                     + curva((58, 37), (60, 46), (50, 46)) + curva((50, 46), (42, 40), (38, 38)) + curva((38, 38), (40, 50), (48, 61)))
+    crina = [Polygon(curva((30 - 4 * i, 11 + 7 * i), (17 - 3 * i, 9 + 8 * i), (9 - 1.2 * i, 20 + 9 * i)) + curva((9 - 1.2 * i, 20 + 9 * i), (17 - 2 * i, 20 + 8 * i), (25 - 3.2 * i, 19 + 8 * i))) for i in range(4)]
+    return gravar([cabeca, *crina],
+                  [bola(38, 20, 2.4, 2), traco(1.8, (31, 15), (35, 36)), traco(1.8, (43, 17), (49, 25), (41, 38)), bola(54, 39, 1.7), goiva(24, 26, 26, 56, 2.6), goiva(31, 42, 36, 58, 2.2)])
+
+
+def fome():
+    """O prato fundo, a colher e a fumaça do feijão."""
+    prato = Polygon([(5, 36), (59, 36)] + curva((59, 36), (54, 58), (40, 58)) + [(24, 58)] + curva((24, 58), (10, 58), (5, 36)))
+    colher = unary_union([traco(3.4, (42, 32), (58, 12)), bola(58, 11, 4.4, 5.4)])
+    fumaca = [traco(2.8, *curva((x, 28), (x - 8, 20), (x, 15)), *curva((x, 15), (x + 7, 10), (x + 1, 4))) for x in (17, 29)]
+    return gravar([prato, colher, *fumaca, forma((22, 57), (42, 57), (44, 62), (20, 62))],
+                  [traco(1.8, (8, 40), (56, 40)), goiva(14, 45, 24, 54, 2.4), goiva(50, 45, 40, 54, 2.4), goiva(27, 47, 37, 47, 2.2)])
+
+
+def sede():
+    """A moringa de barro e a gota."""
+    bojo = Polygon([(17, 12), (31, 12), (30, 22)] + curva((30, 22), (46, 30), (44, 46)) + curva((44, 46), (42, 58), (34, 61)) + [(14, 61)]
+                   + curva((14, 61), (6, 58), (4, 46)) + curva((4, 46), (2, 30), (18, 22)))
+    gota = Polygon(curva((53, 22), (44, 38), (47, 43)) + curva((47, 43), (53, 50), (59, 43)) + curva((59, 43), (62, 38), (53, 22)))
+    return gravar([bojo, forma((14, 5), (34, 5), (32, 11), (16, 11)), gota.difference(bojo.buffer(1.4))],
+                  [traco(1.8, *curva((8, 38), (24, 43), (41, 38))), *[goiva(11 + 6 * i, 44 + (1 if 0 < i < 4 else 0), 14 + 6 * i, 50, 2) for i in range(5)], goiva(12, 33, 18, 26, 2.2), goiva(50, 38, 52, 44, 1.8)])
+
+
+def animais():
+    """A pegada do cachorro no barro."""
+    almofada = Polygon(curva((32, 32), (46, 33), (52, 50)) + curva((52, 50), (52, 62), (32, 57)) + curva((32, 57), (12, 62), (12, 50)) + curva((12, 50), (18, 33), (32, 32)))
+    dedos = [affinity.rotate(bola(x, y, 6.2, 8.8), g) for x, y, g in [(10, 29, -24), (24, 15, -8), (40, 15, 8), (54, 29, 24)]]
+    return gravar([almofada, *dedos], [goiva(22, 49, 29, 40, 2.4), goiva(20, 55, 30, 50, 2), goiva(43, 49, 37, 41, 2),
+                                      *[goiva(x - 2, y - 4, x - 2, y + 4, 1.8) for x, y in [(10, 29), (24, 15), (40, 15), (54, 29)]]])
+
+
 # A mesma ordem está em ICONES, no varal.gd.
 ICONES = [data, sol, lua, dinheiro, vida, fama, honra, medicina, oratoria, plantas, alquimia, ervas, tonico, doses]
+# Vêm depois do papel e do prendedor, para os primeiros não mudarem de casa nem de traço.
+MAIS_ICONES = [intimidacao, prescrever, carisma, saude, vigor, montaria, fome, sede, animais]
 
 
 # --- Do desenho para o arquivo -----------------------------------------------
@@ -273,15 +361,20 @@ def caminho(desenho, passo=2.2, mao=0.16):
 
 def main():
     PASTA.mkdir(exist_ok=True)
-    linhas = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{LADO * COLUNAS}" height="{LADO * COLUNAS}">']
-    for i, icone in enumerate(ICONES):
-        x, y = i % COLUNAS * LADO, i // COLUNAS * LADO
-        desenho = icone().intersection(forma((1, 1), (63, 1), (63, 63), (1, 63)))
-        linhas.append(f'<path id="{icone.__name__}" transform="translate({x},{y})" fill="#1d1512" fill-rule="evenodd" d="{caminho(desenho)}"/>')
-    # As duas últimas casas são o papel e o prendedor: em uma imagem só, o jogo desenha tudo de uma vez.
+    linhas = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{LADO * COLUNAS}" height="{LADO * LINHAS}">']
+
+    def entalhar(icones, primeira):
+        for i, icone in enumerate(icones, primeira):
+            x, y = i % COLUNAS * LADO, i // COLUNAS * LADO
+            desenho = icone().intersection(forma((1, 1), (63, 1), (63, 63), (1, 63)))
+            linhas.append(f'<path id="{icone.__name__}" transform="translate({x},{y})" fill="#1d1512" fill-rule="evenodd" d="{caminho(desenho)}"/>')
+
+    entalhar(ICONES, 0)
+    # As casas 14 e 15 são o papel e o prendedor: em uma imagem só, o jogo desenha tudo de uma vez.
     for i, cor, desenho in [(14, "#ffffff", papel()), (14, "#1d1512", moldura()), (15, "#a8743c", prendedor()), (15, "#3a2414", corte_do_prendedor())]:
         x, y = i % COLUNAS * LADO, i // COLUNAS * LADO
         linhas.append(f'<path transform="translate({x},{y})" fill="{cor}" fill-rule="evenodd" d="{caminho(desenho)}"/>')
+    entalhar(MAIS_ICONES, 16)
     linhas.append("</svg>\n")
     (PASTA / "xilogravuras.svg").write_text("\n".join(linhas))
 

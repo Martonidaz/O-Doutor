@@ -50,6 +50,7 @@ func jogar() -> void:
 	await process_frame
 	som = root.get_node("Som")
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_ouvir/partida.save"
 	partida.historia_ligada = false
 	partida.comecar()

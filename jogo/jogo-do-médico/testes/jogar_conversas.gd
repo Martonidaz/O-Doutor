@@ -120,6 +120,7 @@ func jogar() -> void:
 	await apertar("\"E a sela sem mula")
 	await foto("2-juca-segunda-rodada")
 	await apertar("\"E como é que estava Fortaleza?\"")
+	await foto("2b-fim")
 	conferir("no fim só sobra voltar", botoes().size() == 1 and botoes()[0].text == "Voltar")
 	conferir("três rodadas contam uma conversa", partida.conversas.Juca == 1 and partida.dinheiro == 5)
 	await apertar("Voltar")

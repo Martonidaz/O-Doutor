@@ -19,6 +19,9 @@ const Calendario = preload("res://regras/calendario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Habilidades = preload("res://regras/habilidades.gd")
+const Briga = preload("res://regras/briga.gd")
+const Reputacao = preload("res://regras/reputacao.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -59,10 +62,15 @@ func _init() -> void:
 	testar_textos_do_folclore()
 	testar_guarda_roupa()
 	testar_chuva()
+	testar_habilidades()
+	testar_receitar()
+	testar_corpo()
+	testar_reputacao()
 	testar_sertao()
 	testar_fichas()
 	testar_vizinhanca()
 	testar_passada()
+	testar_briga()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -780,7 +788,7 @@ func testar_finais() -> void:
 	conferir("sem a dança, o São João espera a noite", Historia.emenda(historia.cenas, ["cena_iria"], "iria"), {})
 	# Toda marca pedida num "se" tem de nascer em alguma escolha.
 	var nascem: Array = ["vila_ri", "vila_pedra", "vila_cala", "vila_descre", "herdou_tratar", "herdou_admitir", "herdou_tonico",
-		"peste_salva", "peste_ferida", "peste_morta"]
+		"peste_salva", "peste_ferida", "peste_morta", "mao_certa", "mao_errada"]
 	var ditas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/conversas.json"))
 	for quem: String in ditas:
 		for fala: Dictionary in ditas[quem]:
@@ -1072,3 +1080,187 @@ func testar_passada() -> void:
 	conferir("em nenhum jeito de andar o pé escorrega", escorregam, [] as Array[String])
 	conferir("perna de criança dá mais passos por metro", Passada.cadencia(0.5, 0.4) > Passada.cadencia(0.82, 0.4), true)
 	conferir("de pernas fechadas o quadril não desce", Passada.queda(0.82, 0.0), 0.0)
+
+
+# --- Habilidades com ramos ---------------------------------------------------
+
+func testar_habilidades() -> void:
+	var partida: Node = RegrasPartida.new()
+	var da_arvore := Habilidades.todas()
+	var guardadas: Array = partida.pontos.keys()
+	da_arvore.sort()
+	guardadas.sort()
+	conferir("todo ramo da árvore tem pontos na partida", da_arvore, guardadas)
+	partida.praticar("persuasao", 10)
+	conferir("persuasão e oratória são o mesmo ramo", [partida.nivel("oratoria"), partida.nivel("persuasao")], [2, 2])
+	conferir("e praticar um não mexe nos outros", partida.nivel("intimidacao"), 1)
+
+	conferir("intimidar no nível 1", Habilidades.chance_de_intimidar(1, 1, 50), 25)
+	conferir("músculo e má fama assustam mais", Habilidades.chance_de_intimidar(3, 2, -50), 58)
+	conferir("ninguém assusta sempre", Habilidades.chance_de_intimidar(5, 5, -100), 95)
+	var honra: int = partida.honra
+	var antes: int = partida.chance_de_intimidar()
+	partida.intimidar()
+	conferir("meter medo custa honra e ensina", [antes, partida.honra - honra, partida.pontos.intimidacao], [25, -3, 2])
+
+	conferir("sem carisma, o preço é o da etiqueta", partida.preco_para(20), 20)
+	partida.pontos.carisma = 100
+	conferir("com carisma 5, 12% a menos, e nunca de graça", [partida.preco_para(20), partida.preco_para(1), partida.preco_para(0)], [18, 1, 0])
+	partida.aproximar("Juca", 10)
+	partida.aproximar("Zefa", -10)
+	conferir("carisma aumenta a simpatia, não a antipatia", [partida.intimidade.Juca, partida.intimidade.Zefa], [14, -10])
+
+	conferir("veneno pede alquimia 2", [partida.sabe_preparar("dose"), partida.sabe_preparar("veneno")], [true, false])
+	partida.pontos.alquimia = 10
+	partida.mala.ervas = 1
+	partida.preparar("veneno")
+	conferir("dois vidros no nível 2", partida.mala.venenos, 2)
+	var moedas: int = partida.dinheiro
+	partida.vender_veneno()
+	conferir("Nicolau paga e leva um", [partida.dinheiro - moedas, partida.mala.venenos], [RegrasPartida.VENENO_DE_RATO, 1])
+
+	conferir("bicho manso aceita carinho de qualquer um", partida.chance_de_carinho(0, 0), 100)
+	conferir("o arisco, com jeito e amizade", [Habilidades.chance_de_carinho(1, 0, 70), Habilidades.chance_de_carinho(3, 40, 70)], [30, 80])
+	conferir("o bravo avança menos em quem ele conhece", [Habilidades.chance_de_ataque(1, 0, 60), Habilidades.chance_de_ataque(3, 40, 60), Habilidades.chance_de_ataque(5, 100, 60)], [60, 20, 0])
+	conferir("lidar com animais 3 vale um degrau de montaria", [Habilidades.aceita_sela(2, 2, 3), Habilidades.aceita_sela(2, 3, 3)], [false, true])
+	conferir("e o bicho se assusta mais tarde", [Habilidades.distancia_do_medo(6.0, 1), snappedf(Habilidades.distancia_do_medo(6.0, 3), 0.01)], [6.0, 4.2])
+	for i in 3:
+		partida.aprender_com_bicho("Rex")
+	partida.aprender_com_bicho("Mimi")
+	conferir("cada bicho ensina uma vez por dia", partida.pontos.animais, 2 * RegrasPartida.PONTOS_POR_USO)
+
+	# Uma partida antiga não conhece os ramos novos nem o veneno.
+	partida.arquivo = "user://teste_antiga/partida.save"
+	partida.pontos = {"medicina": 12, "oratoria": 0, "plantas": 0, "alquimia": 0}
+	partida.mala = {"ervas": 3, "garrafas": 0, "especiais": 0, "doses": 0}
+	partida.guardar()
+	conferir("a partida antiga abre", partida.carregar(), true)
+	conferir("com os ramos novos no começo", [partida.nivel("medicina"), partida.nivel("vigor"), partida.mala.ervas, partida.mala.venenos], [2, 1, 3, 0])
+	partida.free()
+
+
+func testar_receitar() -> void:
+	var paga := {"dinheiro": 10, "honra": 10, "fama": 5}
+	var perde := {"dinheiro": 0, "honra": -5, "fama": -3}
+	conferir("do jeito simples, no nível 1, nada muda", Habilidades.efeito_da_receita(paga, "certo", "simples", 1), paga)
+	conferir("cada nível rende uma moeda", Habilidades.efeito_da_receita(paga, "certo", "simples", 3).dinheiro, 12)
+	conferir("cobrar caro dobra", Habilidades.efeito_da_receita(paga, "certo", "caro", 3).dinheiro, 24)
+	conferir("de graça é de graça", Habilidades.efeito_da_receita(paga, "certo", "graca", 5).dinheiro, 0)
+	conferir("quem pagou caro e não sarou cobra o dobro", Habilidades.efeito_da_receita(perde, "errado", "caro", 3).honra, -10)
+	conferir("os jeitos abrem com o nível", [1, 2, 3].map(func(n: int) -> int: return Habilidades.jeitos_para(n).size()), [2, 3, 4])
+	conferir("o olho treinado", [1, 3, 4, 5].map(Habilidades.sinais_de_vista), [0, 0, 1, 2])
+	var partida: Node = RegrasPartida.new()
+	var fez: Dictionary = partida.atender("Tonho", "tratar", "maleita", "quinino", false, {}, "graca")
+	conferir("de graça: honra na hora e na cura, e moeda só a do remédio", [fez.honra, fez.dinheiro], [14, -4])
+	conferir("receitar de graça ensina carisma", [partida.pontos.prescrever, partida.pontos.carisma], [2, 2])
+	partida.free()
+
+
+func testar_corpo() -> void:
+	var partida: Node = RegrasPartida.new()
+	partida.alimentar(-200, 5)
+	conferir("fome e sede ficam entre 0 e 100", [partida.fome, partida.sede], [100, 15])
+	conferir("com fome, fica fraco", partida.fraco(), true)
+	partida.vida = 50
+	partida.dormir()
+	conferir("fome demais tira vida de noite", partida.vida, 45)
+	conferir("e a manhã avisa", "fome" in partida.avisos, true)
+	partida.comecar()
+	partida.vida = 50
+	partida.dormir()
+	conferir("alimentado, a noite cura o de sempre", partida.vida, 100)
+
+	partida.doente = "pneumonia"
+	partida.cama = 4
+	partida.dormir()
+	conferir("doente, não passa de 60 de vida", [partida.vida, partida.cama], [60, 3])
+	partida.dinheiro = 10
+	partida.tratar_de_si()
+	conferir("o xarope cura e custa duas moedas", [partida.doente, partida.dinheiro, partida.pontos.saude], ["", 8, 7])
+	partida.doente = "resfriado"
+	conferir("para resfriado não há remédio", partida.pode_se_tratar(), false)
+	partida.sarar()
+	conferir("ninguém adoece com risco zero", partida.arriscar("maleita", 0.0), false)
+	conferir("quem tem saúde arrisca menos", Habilidades.chance_de_adoecer(0.1, 5, false) < Habilidades.chance_de_adoecer(0.1, 1, false), true)
+
+	partida.comecar()
+	var segundos := 0
+	while partida.correr(1.0):
+		segundos += 1
+	conferir("no nível 1 corre uns 14 segundos", segundos in [13, 14], true)
+	conferir("correr até o fim ensina vigor", partida.pontos.vigor, 1)
+	partida.descansar(3.0)
+	conferir("três segundos devolvem metade", is_equal_approx(partida.folego, 0.5), true)
+	conferir("vigor segura o golpe", [Habilidades.dano_sofrido(20, 1), Habilidades.dano_sofrido(20, 5)], [20, 15])
+	partida.free()
+
+
+func testar_briga() -> void:
+	conferir("guarda: abaixada, em cima da hora e levantada antes", [-1.0, 0.1, 0.8].map(func(ha: float) -> int: return Briga.dano_que_passa(25, ha)), [25, 0, 7])
+	conferir("com o bêbado não adianta conversa", [Briga.fechado("bebado", "persuadir"), Briga.fechado("bebado", "intimidar")], [true, false])
+	conferir("o bravo só escuta depois de apanhar", [Briga.fechado("bravo", "pagar"), Briga.fechado("bravo", "pagar", true)], [true, false])
+	# As contas do docs/passo-17: 25 + 30 do medroso + 20 do facão + 2 vitórias = 79.
+	conferir("a soma do medo", Briga.chance("intimidar", "medroso", 25, 20, 2), 79)
+	conferir("nunca é certo nem impossível", [Briga.chance("intimidar", "medroso", 90, 30, 5, true), Briga.chance("persuadir", "bravo", 0)], [95, 5])
+	conferir("se defender rende fama", Briga.fim("venceu"), {"dinheiro": 0, "honra": 0, "fama": 4, "suspeita": 0})
+	conferir("começar a briga gasta tudo o que ela rendeu", Briga.fim("venceu", true), {"dinheiro": 0, "honra": -5, "fama": 0, "suspeita": 20})
+	conferir("facão contra mão vazia pesa", Briga.fim("venceu", false, "facao"), {"dinheiro": 0, "honra": -3, "fama": 4, "suspeita": 15})
+	conferir("contra outro armado, não", Briga.fim("venceu", false, "facao", true).suspeita, 0)
+	conferir("ninguém vem nos dois primeiros dias, e o primeiro vem com certeza",
+		[Briga.vem_alguem(2, false, 0, 0.0), Briga.vem_alguem(3, false, 0, 0.99), Briga.vem_alguem(4, true, 0, 0.4), Briga.vem_alguem(4, true, -20, 0.4)], [false, true, false, true])
+	var perigo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
+	var t: Dictionary = perigo.briga
+	for humor: String in Briga.HUMORES:
+		conferir("o %s tem nome, grito, fala e motivos" % humor, t.nomes.has(humor) and t.gritos.has(humor) and t.falas.has(humor)
+			and t.fechado[humor].has_all(Briga.HUMORES[humor].fecha), true)
+	conferir("toda arma tem texto na venda", t.arsenal.has_all(Briga.ARMAS.keys()), true)
+	conferir("todo fim de briga tem frase", t.fins.has_all(Briga.FINS.keys().filter(func(como: String) -> bool: return como != "comecou")), true)
+	conferir("todo jeito de conversar é conhecido", (t.respostas + perigo.encontros.capanga.respostas).all(func(r: Dictionary) -> bool:
+		return r.jeito in ["persuadir", "intimidar", "desculpar", "pagar"]), true)
+	var partida := nova_partida()
+	partida.dinheiro = 50
+	conferir("sem garrucha não se compra chumbo", partida.comprar_arma("chumbo"), false)
+	conferir("a garrucha já vem carregada", [partida.comprar_arma("garrucha"), partida.arma, partida.chumbo, partida.dinheiro], [true, "garrucha", 1, 5])
+	conferir("e o chumbo vem de três em três", [partida.comprar_arma("chumbo"), partida.chumbo, partida.dinheiro], [true, 4, 1])
+	partida.trocar_de_arma()
+	conferir("depois da última arma vem a mão vazia", partida.arma, "")
+	conferir("o fôlego acaba depois de alguns golpes", range(6).map(func(_i: int) -> bool: return partida.gastar_folego(16)), [true, true, true, false, false, false])
+	partida.fama = 50
+	partida.acabar_briga("venceu")
+	partida.acabar_briga("fugiu")
+	conferir("a vila conta as brigas", [partida.fama, partida.brigas], [52, {"venceu": 1, "fugiu": 1}])
+	partida.free()
+
+
+func testar_reputacao() -> void:
+	conferir("o nome na vila", [[0, 50], [30, 80], [-30, 80], [0, 80], [30, 40], [-30, 40], [0, 20]].map(func(par: Array) -> String:
+		return Reputacao.nome(par[0], par[1])), ["comum", "respeitado", "charlatao", "famoso", "discreto", "malvisto", "malvisto"])
+	conferir("o preço para quem é comum, querido e desonrado", [Reputacao.preco(20, 0, 50), Reputacao.preco(20, 0, 70), Reputacao.preco(20, -30, 50)], [20, 19, 23])
+	conferir("e nada custa zero", [Reputacao.preco(1, 0, 100), Reputacao.preco(0, -100, 0)], [1, 0])
+	conferir("uma pergunta é depressa, quatro com exame é devagar", [Reputacao.ritmo(Reputacao.minutos(1, 0)),
+		Reputacao.ritmo(Reputacao.minutos(3, 0)), Reputacao.ritmo(Reputacao.minutos(4, 1))], ["depressa", "normal", "devagar"])
+	conferir("quem julga precisa de cinco casos", [Reputacao.mao(4, 4), Reputacao.mao(4, 5), Reputacao.mao(2, 5), Reputacao.mao(3, 5)],
+		["", "mao_certa", "mao_errada", ""])
+
+	var partida: Node = RegrasPartida.new()
+	var pressa: Dictionary = partida.atender("Tonho", "tratar", "maleita", "limao", false, {}, "simples", 0)
+	conferir("errar depressa custa 3 de honra a mais", pressa.honra, -8)
+	partida.pendentes[0].dia = 2
+	partida.dormir()
+	conferir("e entra na conta dos tratamentos", [partida.tratados, partida.acertos], [1, 0])
+	partida.fama = 90
+	conferir("a fama traz mais um doente", partida.doentes_por_dia(), 3)
+	partida.fama = 10
+	conferir("e a falta dela leva um embora", partida.doentes_por_dia(), 1)
+
+	partida.comecar()
+	conferir("faltam 15 de fama: 30 pontos a menos na porteira", partida.chance_na_porteira(1, false), partida.chance_de_convencer() - 30)
+	conferir("a cidade de depois ainda não abre", partida.tentar_porteira(2, false), false)
+	partida.pontos.oratoria = 100
+	partida.fama = 64
+	var abriu := false
+	for i in 40:
+		partida.feito_hoje.clear()
+		abriu = abriu or partida.tentar_porteira(1, false)
+	conferir("de tanto pedir, a porteira abre uma vez só", [abriu, partida.cidades_abertas], [true, 2])
+	partida.free()

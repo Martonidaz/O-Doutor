@@ -1,4 +1,4 @@
-# Passo 17: os diálogos maiores, linha a linha
+# Passo 19: os diálogos maiores, linha a linha
 
 Antes, cada conversa era uma fala, uma escolha e um fim. Agora a resposta da pessoa pode puxar outra escolha sua, até três vezes. Quem passa na rua também conversa.
 
@@ -48,6 +48,7 @@ Em `textos/conversas.json`:
 | `lembra` | Outros começos para a mesma conversa. Vale o primeiro cujo `se` você já viveu. |
 | `respostas`, dentro de uma resposta | A rodada seguinte. Sem ele, a conversa acaba ali. |
 | `falha` | O que acontece se você não convencer. Também pode ter a sua própria rodada seguinte. |
+| `intimidar` | A resposta mete medo em vez de convencer. Usa a sua habilidade de intimidação, custa honra e também tem `falha`. |
 | `se` e `se_nao` | A resposta só aparece com aquela marca, ou só sem ela. |
 
 Uma resposta guarda respostas, que guardam respostas. Essa forma se chama **árvore**: um tronco que se divide em galhos, e cada galho em outros.
