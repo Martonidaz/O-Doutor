@@ -74,6 +74,12 @@
 			"faz": "Levar o animal, a carga e quem vai na garupa.",
 			"treina": "andar montado.",
 			"niveis": ["montar o cavalo.", "o animal vai 5% mais rápido, e a carga pesa menos.", "10% mais rápido, e nenhum animal estranha você.", "15% mais rápido.", "20% mais rápido."]
+		},
+		"animais": {
+			"nome": "Lidar com animais",
+			"faz": "Chegar perto de um bicho sem assustar nem levar mordida.",
+			"treina": "fazer carinho. Cada bicho ensina uma vez por dia.",
+			"niveis": ["os bichos tratam você como tratam qualquer um.", "os bichos fogem de uma distância 15% menor, e os ariscos aceitam você melhor.", "30% menor, e você monta animais um nível acima da sua montaria.", "45% menor, e bicho bravo avança bem menos.", "60% menor. Quase todo bicho deixa você chegar."]
 		}
 	}
 }

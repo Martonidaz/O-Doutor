@@ -72,6 +72,22 @@
     "sair": "Ir embora sem responder",
     "fechar": "Voltar"
   },
+  "painel_porteira": {
+    "titulo": "O guarda da porteira",
+    "conversa": "Dizer que há doente esperando do outro lado     (convencer: {chance}%)",
+    "grito": "Mandar abrir, em voz alta     (intimidar: {chance}%)",
+    "sim": "Ele olha para os dois lados e levanta a cancela. O caminho de {nome} está aberto.",
+    "nao": "A cancela não se mexe. O guarda também não.",
+    "amanha": "Por hoje, ele não quer mais conversa."
+  },
+  "reputacao": {
+    "respeitado": "um doutor respeitado",
+    "charlatao": "um charlatão de nome feito",
+    "famoso": "um doutor falado, que ninguém conhece direito",
+    "discreto": "um homem bom de quem pouco se fala",
+    "malvisto": "alguém para evitar",
+    "comum": "um doutor como outro qualquer"
+  },
   "painel_bancada": {
     "venenos": "Veneno...",
     "titulo_veneno": "Veneno",

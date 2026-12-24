@@ -17,7 +17,7 @@ from shapely.ops import unary_union
 
 LADO = 64
 COLUNAS = 4
-LINHAS = 6
+LINHAS = 7
 PASTA = next((Path(__file__).parent.parent / "jogo").glob("jogo-do-m*")) / "varal"
 acaso = np.random.default_rng(1878)  # semente fixa: a mão treme sempre do mesmo jeito
 
@@ -322,10 +322,18 @@ def sede():
                   [traco(1.8, *curva((8, 38), (24, 43), (41, 38))), *[goiva(11 + 6 * i, 44 + (1 if 0 < i < 4 else 0), 14 + 6 * i, 50, 2) for i in range(5)], goiva(12, 33, 18, 26, 2.2), goiva(50, 38, 52, 44, 1.8)])
 
 
+def animais():
+    """A pegada do cachorro no barro."""
+    almofada = Polygon(curva((32, 32), (46, 33), (52, 50)) + curva((52, 50), (52, 62), (32, 57)) + curva((32, 57), (12, 62), (12, 50)) + curva((12, 50), (18, 33), (32, 32)))
+    dedos = [affinity.rotate(bola(x, y, 6.2, 8.8), g) for x, y, g in [(10, 29, -24), (24, 15, -8), (40, 15, 8), (54, 29, 24)]]
+    return gravar([almofada, *dedos], [goiva(22, 49, 29, 40, 2.4), goiva(20, 55, 30, 50, 2), goiva(43, 49, 37, 41, 2),
+                                      *[goiva(x - 2, y - 4, x - 2, y + 4, 1.8) for x, y in [(10, 29), (24, 15), (40, 15), (54, 29)]]])
+
+
 # A mesma ordem está em ICONES, no varal.gd.
 ICONES = [data, sol, lua, dinheiro, vida, fama, honra, medicina, oratoria, plantas, alquimia, ervas, tonico, doses]
 # Vêm depois do papel e do prendedor, para os primeiros não mudarem de casa nem de traço.
-MAIS_ICONES = [intimidacao, prescrever, carisma, saude, vigor, montaria, fome, sede]
+MAIS_ICONES = [intimidacao, prescrever, carisma, saude, vigor, montaria, fome, sede, animais]
 
 
 # --- Do desenho para o arquivo -----------------------------------------------

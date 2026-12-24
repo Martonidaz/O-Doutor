@@ -345,6 +345,11 @@
     }
   ],
   "pergunta": "{Parente} olha para você: \"O que é que tem, doutor?\"",
+  "ritmos": {
+    "depressa": "{minutos} minutos: se acertar assim, vira fama. Se errar, vira descaso.",
+    "normal": "{minutos} minutos de consulta.",
+    "devagar": "{minutos} minutos: a família agradece o cuidado, e a fila reclama."
+  },
   "jeitos": {
     "simples": "Jeito de receitar: simples     (toque para mudar)",
     "graca": "Jeito de receitar: de graça, e a vila comenta",

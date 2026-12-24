@@ -6,7 +6,7 @@ extends RefCounted
 const ARVORE := {
 	"comunicacao": ["oratoria", "intimidacao", "carisma"],
 	"medicina": ["medicina", "prescrever", "plantas", "alquimia"],
-	"corpo": ["saude", "vigor", "montaria"],
+	"corpo": ["saude", "vigor", "montaria", "animais"],
 }
 # Nomes que também valem em Partida.nivel() e Partida.praticar(). A persuasão se chama "oratoria"
 # desde o passo 3, e é assim que está nas partidas guardadas.
@@ -106,3 +106,26 @@ static func dano_sofrido(dano: int, vigor: int) -> int:
 
 static func pressa(vigor: int) -> float:
 	return 1.0 + 0.03 * (vigor - 1)
+
+
+# --- Bichos ------------------------------------------------------------------
+# "amizade" vai de 0 a 100 e é daquele bicho. "arisco" e "bravo" também vão de 0 a 100 e são do jeito dele.
+
+# Um bicho manso (arisco 0) aceita sempre. Cada nível soma 15 pontos, e a amizade vale a metade.
+static func chance_de_carinho(animais: int, amizade: int, arisco: int) -> int:
+	return clampi(100 - arisco + 15 * (animais - 1) + roundi(amizade / 2.0), 0, 100)
+
+
+# A chance de um bicho bravo avançar em quem chega perto demais. Bicho manso (bravo 0) nunca avança.
+static func chance_de_ataque(animais: int, amizade: int, bravo: int) -> int:
+	return clampi(bravo - 10 * (animais - 1) - roundi(amizade / 2.0), 0, 100)
+
+
+# "exige" é o nível de montaria que o animal pede. Quem entende de bicho (nível 3) monta um degrau acima.
+static func aceita_sela(montaria: int, animais: int, exige: int) -> bool:
+	return montaria + (1 if animais >= 3 else 0) >= exige
+
+
+# Quem sabe chegar assusta menos: o bicho foge de uma distância 15% menor por nível.
+static func distancia_do_medo(metros: float, animais: int) -> float:
+	return metros * (1.0 - 0.15 * (animais - 1))

@@ -21,6 +21,7 @@ const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Briga = preload("res://regras/briga.gd")
+const Reputacao = preload("res://regras/reputacao.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -63,6 +64,7 @@ func _init() -> void:
 	testar_habilidades()
 	testar_receitar()
 	testar_corpo()
+	testar_reputacao()
 	testar_sertao()
 	testar_fichas()
 	testar_vizinhanca()
@@ -737,7 +739,7 @@ func testar_finais() -> void:
 	conferir("sem a dança, o São João espera a noite", Historia.emenda(historia.cenas, ["cena_iria"], "iria"), {})
 	# Toda marca pedida num "se" tem de nascer em alguma escolha.
 	var nascem: Array = ["vila_ri", "vila_pedra", "vila_cala", "vila_descre", "herdou_tratar", "herdou_admitir", "herdou_tonico",
-		"peste_salva", "peste_ferida", "peste_morta"]
+		"peste_salva", "peste_ferida", "peste_morta", "mao_certa", "mao_errada"]
 	var ditas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/conversas.json"))
 	for quem: String in ditas:
 		for fala: Dictionary in ditas[quem]:
@@ -1068,6 +1070,16 @@ func testar_habilidades() -> void:
 	partida.vender_veneno()
 	conferir("Nicolau paga e leva um", [partida.dinheiro - moedas, partida.mala.venenos], [RegrasPartida.VENENO_DE_RATO, 1])
 
+	conferir("bicho manso aceita carinho de qualquer um", partida.chance_de_carinho(0, 0), 100)
+	conferir("o arisco, com jeito e amizade", [Habilidades.chance_de_carinho(1, 0, 70), Habilidades.chance_de_carinho(3, 40, 70)], [30, 80])
+	conferir("o bravo avança menos em quem ele conhece", [Habilidades.chance_de_ataque(1, 0, 60), Habilidades.chance_de_ataque(3, 40, 60), Habilidades.chance_de_ataque(5, 100, 60)], [60, 20, 0])
+	conferir("lidar com animais 3 vale um degrau de montaria", [Habilidades.aceita_sela(2, 2, 3), Habilidades.aceita_sela(2, 3, 3)], [false, true])
+	conferir("e o bicho se assusta mais tarde", [Habilidades.distancia_do_medo(6.0, 1), snappedf(Habilidades.distancia_do_medo(6.0, 3), 0.01)], [6.0, 4.2])
+	for i in 3:
+		partida.aprender_com_bicho("Rex")
+	partida.aprender_com_bicho("Mimi")
+	conferir("cada bicho ensina uma vez por dia", partida.pontos.animais, 2 * RegrasPartida.PONTOS_POR_USO)
+
 	# Uma partida antiga não conhece os ramos novos nem o veneno.
 	partida.arquivo = "user://teste_antiga/partida.save"
 	partida.pontos = {"medicina": 12, "oratoria": 0, "plantas": 0, "alquimia": 0}
@@ -1168,4 +1180,38 @@ func testar_briga() -> void:
 	partida.acabar_briga("venceu")
 	partida.acabar_briga("fugiu")
 	conferir("a vila conta as brigas", [partida.fama, partida.brigas], [52, {"venceu": 1, "fugiu": 1}])
+	partida.free()
+
+
+func testar_reputacao() -> void:
+	conferir("o nome na vila", [[0, 50], [30, 80], [-30, 80], [0, 80], [30, 40], [-30, 40], [0, 20]].map(func(par: Array) -> String:
+		return Reputacao.nome(par[0], par[1])), ["comum", "respeitado", "charlatao", "famoso", "discreto", "malvisto", "malvisto"])
+	conferir("o preço para quem é comum, querido e desonrado", [Reputacao.preco(20, 0, 50), Reputacao.preco(20, 0, 70), Reputacao.preco(20, -30, 50)], [20, 19, 23])
+	conferir("e nada custa zero", [Reputacao.preco(1, 0, 100), Reputacao.preco(0, -100, 0)], [1, 0])
+	conferir("uma pergunta é depressa, quatro com exame é devagar", [Reputacao.ritmo(Reputacao.minutos(1, 0)),
+		Reputacao.ritmo(Reputacao.minutos(3, 0)), Reputacao.ritmo(Reputacao.minutos(4, 1))], ["depressa", "normal", "devagar"])
+	conferir("quem julga precisa de cinco casos", [Reputacao.mao(4, 4), Reputacao.mao(4, 5), Reputacao.mao(2, 5), Reputacao.mao(3, 5)],
+		["", "mao_certa", "mao_errada", ""])
+
+	var partida: Node = RegrasPartida.new()
+	var pressa: Dictionary = partida.atender("Tonho", "tratar", "maleita", "limao", false, {}, "simples", 0)
+	conferir("errar depressa custa 3 de honra a mais", pressa.honra, -8)
+	partida.pendentes[0].dia = 2
+	partida.dormir()
+	conferir("e entra na conta dos tratamentos", [partida.tratados, partida.acertos], [1, 0])
+	partida.fama = 90
+	conferir("a fama traz mais um doente", partida.doentes_por_dia(), 3)
+	partida.fama = 10
+	conferir("e a falta dela leva um embora", partida.doentes_por_dia(), 1)
+
+	partida.comecar()
+	conferir("faltam 15 de fama: 30 pontos a menos na porteira", partida.chance_na_porteira(1, false), partida.chance_de_convencer() - 30)
+	conferir("a cidade de depois ainda não abre", partida.tentar_porteira(2, false), false)
+	partida.pontos.oratoria = 100
+	partida.fama = 64
+	var abriu := false
+	for i in 40:
+		partida.feito_hoje.clear()
+		abriu = abriu or partida.tentar_porteira(1, false)
+	conferir("de tanto pedir, a porteira abre uma vez só", [abriu, partida.cidades_abertas], [true, 2])
 	partida.free()

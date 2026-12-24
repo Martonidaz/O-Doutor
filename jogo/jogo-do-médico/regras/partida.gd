@@ -11,6 +11,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
+const Reputacao = preload("res://regras/reputacao.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -22,7 +23,7 @@ const PONTOS_POR_VOLTAR := 3
 const RISCO_BASE := 0.20  # chance de cada mentira vir à tona
 const RISCO_POR_NIVEL := 0.03
 # Os ramos de regras/habilidades.gd. "oratoria" é a persuasão, e "medicina", o exame.
-const HABILIDADES: Array[String] = ["oratoria", "intimidacao", "carisma", "medicina", "prescrever", "plantas", "alquimia", "saude", "vigor", "montaria"]
+const HABILIDADES: Array[String] = ["oratoria", "intimidacao", "carisma", "medicina", "prescrever", "plantas", "alquimia", "saude", "vigor", "montaria", "animais"]
 # Quanto sobem a fome e a sede, de 0 a 100, a cada doente atendido e a cada noite.
 const POR_DOENTE := {"fome": 10, "sede": 14}
 const POR_NOITE := {"fome": 15, "sede": 20}
@@ -111,7 +112,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
 	"aparencia", "pecas_vistas",
 	"protegidos",
-	"fome", "sede", "doente", "cama",
+	"fome", "sede", "doente", "cama", "acertos", "tratados",
 	"arma", "chumbo", "brigas"]
 
 var arquivo := "user://partida.save"
@@ -151,6 +152,8 @@ var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
 var fome: int  # de 0 a 100: 0 é barriga cheia
 var sede: int
 var doente: String  # a doença que o próprio doutor pegou, ou ""
+var acertos: int  # dos tratamentos que já viraram notícia, quantos curaram
+var tratados: int
 var cama: int  # quantas noites faltam para ela passar sozinha
 var folego := 1.0  # de 0 a 1. Não vai para o arquivo
 var corpo := RandomNumberGenerator.new()  # um dado só do corpo, para não mudar os outros sorteios
@@ -172,7 +175,14 @@ var valentoes_ligados := true  # os testes desligam para ninguém aparecer no me
 
 
 func _init() -> void:
+	corpo.seed = 1878
 	comecar()
+
+
+# No jogo, a saúde é sorte de verdade. Nos testes, a mesma partida adoece sempre no mesmo dia.
+func _ready() -> void:
+	if get_tree().get_script() == null:
+		corpo.randomize()
 
 
 func comecar() -> void:
@@ -218,6 +228,8 @@ func comecar() -> void:
 	sede = 20
 	doente = ""
 	cama = 0
+	acertos = 0
+	tratados = 0
 	folego = 1.0
 	vendas_hoje = 0
 	vendas_ontem = 0
@@ -286,7 +298,7 @@ func carregar() -> bool:
 # Aplica o efeito imediato e guarda o resto para um dos três dias seguintes.
 # "receita" é uma do caderno do jogador: aí quem decide o remédio são os ingredientes dela.
 # Devolve "agora", as moedas que mudaram de mão, e o total que vai para o diário.
-func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false, receita := {}, jeito := "simples") -> Dictionary:
+func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false, receita := {}, jeito := "simples", minutos := 30) -> Dictionary:
 	if receita:
 		remedio = Receitas.efeito(receita.ingredientes)
 	var efeito: Dictionary = EFEITOS[acao]
@@ -333,6 +345,7 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		"visitado": false,
 		"jeito": jeito,
 		"prescrever": nivel("prescrever"),
+		"ritmo": Reputacao.ritmo(minutos),
 	}
 	pendentes.append(caso)
 	var depois := efeito_do_caso(caso)
@@ -356,6 +369,9 @@ func efeito_do_caso(caso: Dictionary) -> Dictionary:
 	var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
 	if caso.acao == "tratar":
 		efeito = Habilidades.efeito_da_receita(efeito, caso.desfecho, caso.get("jeito", "simples"), caso.get("prescrever", 1))
+		var ritmo: Dictionary = Reputacao.peso(caso.desfecho, caso.get("ritmo", "normal"))
+		efeito.honra += ritmo.honra
+		efeito.fama += ritmo.fama
 	efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
 	return efeito
 
@@ -414,7 +430,7 @@ func exames_disponiveis() -> Array[String]:
 
 # Cada cidade aberta traz mais um doente por dia, a partir da manhã seguinte.
 func doentes_por_dia() -> int:
-	return PACIENTES_POR_DIA + cidades_abertas - 1
+	return maxi(1, PACIENTES_POR_DIA + cidades_abertas - 1 + Reputacao.doentes(fama))
 
 
 func chove() -> bool:
@@ -446,6 +462,9 @@ func dormir() -> void:
 			caso.descoberto = false
 		anotar_uso(caso)
 		aplicar(efeito_do_caso(caso))
+		if caso.acao == "tratar":
+			tratados += 1
+			acertos += int(caso.desfecho == "certo")
 		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
@@ -872,7 +891,7 @@ func conviver(quem: String, efeito: Dictionary) -> void:
 
 
 func chance_de_convencer() -> int:
-	var chance := 35 + 10 * (nivel("oratoria") - 1) + 3 * (nivel("carisma") - 1) + roundi(0.2 * fama)
+	var chance := 35 + 10 * (nivel("oratoria") - 1) + 3 * (nivel("carisma") - 1) + roundi(0.2 * fama) + Reputacao.palavra(honra)
 	if embriaguez > 0.2:
 		chance += 10  # a cachaça solta a língua
 	if "caco" in itens:
@@ -902,9 +921,51 @@ func intimidar() -> bool:
 	return false
 
 
-# O preço de uma coisa para este doutor: o carisma dá desconto.
+# --- Bichos: as contas estão em Habilidades. A amizade de cada bicho é de quem chama.
+
+func chance_de_carinho(amizade: int, arisco: int) -> int:
+	return Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco)
+
+
+func chance_de_ataque(amizade: int, bravo: int) -> int:
+	return Habilidades.chance_de_ataque(nivel("animais"), amizade, bravo)
+
+
+func aceita_sela(exige: int) -> bool:
+	return Habilidades.aceita_sela(nivel("montaria"), nivel("animais"), exige)
+
+
+# Cada bicho ensina uma vez por dia. Repetir o carinho no mesmo não ensina mais nada.
+func aprender_com_bicho(nome: String) -> void:
+	if not "bicho:" + nome in feito_hoje:
+		feito_hoje.append("bicho:" + nome)
+		praticar("animais", PONTOS_POR_USO)
+
+
+# O preço de uma coisa para este doutor: o carisma dá desconto, e o nome dele pesa para os dois lados.
 func preco_para(moedas: int) -> int:
-	return Habilidades.preco_para(moedas, nivel("carisma"))
+	return Habilidades.preco_para(Reputacao.preco(moedas, honra, fama), nivel("carisma"))
+
+
+# O guarda da porteira pode ceder antes da hora. Cada ponto de fama que falta tira 2 da chance.
+func chance_na_porteira(qual: int, no_grito: bool) -> int:
+	var falta := maxi(0, int(Cidades.LISTA[qual].fama) - fama)
+	return clampi((chance_de_intimidar() if no_grito else chance_de_convencer()) - 2 * falta, 0, 95)
+
+
+# Uma tentativa por dia. Só a próxima cidade pode abrir.
+func tentar_porteira(qual: int, no_grito: bool) -> bool:
+	if qual != cidades_abertas or "porteira" in feito_hoje:
+		return false
+	var chance := chance_na_porteira(qual, no_grito)
+	feito_hoje.append("porteira")
+	praticar("intimidacao" if no_grito else "oratoria", PONTOS_POR_USO)
+	if no_grito:
+		aplicar({"dinheiro": 0, "honra": -3, "fama": 0})
+	if dado.randf() * 100 >= chance:
+		return false
+	cidades_abertas += 1
+	return true
 
 
 # --- O corpo do doutor: fome, sede, fôlego e doença ---------------------------
