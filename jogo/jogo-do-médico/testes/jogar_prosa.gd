@@ -14,6 +14,7 @@ var pasta := ""
 func _init() -> void:
 	if not OS.get_cmdline_user_args().is_empty():
 		pasta = OS.get_cmdline_user_args()[0]
+		RenderingServer.render_loop_enabled = false  # só desenha na hora da foto
 	jogar()
 
 
@@ -43,9 +44,12 @@ func livre() -> bool:
 func foto(nome: String) -> void:
 	if pasta == "":
 		return
-	await quadros(100)
+	await quadros(40)
+	RenderingServer.render_loop_enabled = true
+	await quadros(3)
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
+	RenderingServer.render_loop_enabled = false
 
 
 func acao(nome: String) -> void:
@@ -70,6 +74,8 @@ func tecla(codigo: Key) -> void:
 func abrir(dia := 2) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	partida.dia = dia
 	partida.dado.seed = 5
 	for id: String in ["saci", "caipora", "fulozinha", "mula", "lobisomem", "fogo", "mae_dagua", "botija"]:
@@ -124,6 +130,8 @@ func jogar() -> void:
 	await amigo_e_inimigo()
 	await missao_de_amigo()
 	await prosa_andando()
+	await quem_gosta_vem()
+	await quem_odeia_tambem()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -156,6 +164,10 @@ func responder_pelo_teclado() -> void:
 	await foto("conversa")
 	await tecla(KEY_1)
 	conferir("a tecla 1 dá as moedas", partida.dinheiro == 5 and "Deus lhe pague" in texto())
+	conferir("e puxa outra rodada, sem o botão de calar", botao("Encerrar a conversa") != null and botao("Ficar calado") == null)
+	while botao("Encerrar a conversa"):
+		botoes()[0].pressed.emit()  # até o fim do ramo
+		await quadros(2)
 	conferir("a conversa continua com o que mais dá para fazer", botao("Pedir que fale bem") != null and botao("só para amigo") != null and botao("só para amigo").disabled)
 	await foto("continua")
 	await acao("ui_cancel")
@@ -172,13 +184,13 @@ func calar_e_encerrar() -> void:
 	conferir("encerrar no meio devolve o controle na hora", livre())
 	conferir("a última frase vem atrás", "pressa" in vila.legenda.text)
 	await foto("encerrou")
-	conferir("e o assunto espera por você", partida.pode_conversar("Zefa", 3) and partida.afinidade("Zefa") == 0)
+	conferir("e o assunto espera por você", vila.tem_conversa("Zefa") and partida.afinidade("Zefa") == 0)
 	conferir("a legenda some", await esperar(func() -> bool: return vila.legenda.text == ""))
 	await ir_ate("Zefa")
 	await acao("falar")
 	conferir("dá para voltar ao mesmo assunto", vila.painel.visible and "parto" in texto())
 	conferir("quem espera demais desiste", await esperar(livre, 4000))
-	conferir("e o silêncio pesa", partida.afinidade("Zefa") == -4 and not partida.pode_conversar("Zefa", 3) and "Calado" in vila.legenda.text)
+	conferir("e o silêncio pesa", partida.afinidade("Zefa") == -4 and not vila.tem_conversa("Zefa") and "Calado" in vila.legenda.text)
 	root.get_node("Preferencias").valores.conversas = "calma"
 	await ir_ate("Elias")
 	await acao("falar")
@@ -223,7 +235,7 @@ func amigo_e_inimigo() -> void:
 	partida.feito_hoje.append("Inacia")
 	vila.prosa.solta("Inacia", "Amanhã eu lhe faço outra pergunta.")
 	await quadros(3)
-	conferir("com Inácia também dá", "Inácia é sua amiga" in texto() or "Inácia é seu amigo" in texto())
+	conferir("com Inácia também dá", "Inácia tem amizade por você" in texto())
 	await acao("ui_cancel")
 	await ir_ate("Honorio")
 	await acao("falar")
@@ -269,3 +281,54 @@ func prosa_andando() -> void:
 	Input.action_release("tras")
 	Input.action_release("correr")
 	conferir("quem se afasta encerra a conversa", vila.legenda.text == "" and vila.proseando == null and not vila.get_node("Moradores/Juca").atento)
+
+
+func quem_gosta_vem() -> void:
+	await abrir()
+	partida.fama = 50
+	partida.intimidade = {"Rita": 60}
+	partida.fome = 60
+	partida.sede = 60
+	partida.honra = 0
+	vila.jogador.global_position = Vector3(0, 0.05, 2)
+	conferir("quem gosta quer vir", vila.sentimentos.escolher() == "Rita")
+	vila.sentimentos.espera = 0.1
+	conferir("e sai de casa atrás do doutor", await esperar(func() -> bool: return is_instance_valid(vila.sentimentos.vindo)))
+	var rita: CharacterBody3D = vila.sentimentos.vindo
+	conferir("ninguém precisa apertar nada", await esperar(func() -> bool: return "veio:Rita" in partida.feito_hoje, 3000))
+	conferir("ela fala, e o doutor continua livre", livre() and vila.legenda.text != "" and "Dona Rita" in vila.noticias.text)
+	conferir("com voz", ResourceLoader.exists(Som.arquivo_da_fala("Dona Rita", vila.legenda.text)))
+	await foto("gosta")
+	conferir("depois vira gente da rua", await esperar(func() -> bool: return rita.papel == "passante", 1500) and vila.sentimentos.vindo == null)
+	conferir("e não vem duas vezes no dia", vila.sentimentos.escolher() == "")
+
+
+func quem_odeia_tambem() -> void:
+	await abrir()
+	partida.intimidade = {"Neves": -60, "Zefa": 30}
+	partida.honra = 0
+	vila.jogador.global_position = Vector3(0, 0.05, 2)
+	var alguem: CharacterBody3D = vila.sentimentos.mandar("Neves")
+	alguem.global_position = Vector3(0, 0.05, -4)
+	var antes: Array = [partida.vida, partida.suspeita, partida.fama]
+	conferir("quem odeia vem dizer", await esperar(func() -> bool: return "veio:Neves" in partida.feito_hoje, 3000))
+	conferir("e faz mal %s %s" % [antes, [partida.vida, partida.suspeita, partida.fama]], partida.vida < antes[0] or partida.suspeita > antes[1] or partida.fama < antes[2])
+	await foto("odeia")
+	await esperar(func() -> bool: return vila.legenda.text == "", 1500)
+	await ir_ate("Zefa")
+	vila.sentimentos.espera = 0.05
+	conferir("quem já está na rua fala quando você passa", await esperar(func() -> bool: return "veio:Zefa" in partida.feito_hoje, 600))
+	await esperar(func() -> bool: return vila.legenda.text == "", 1500)
+	var chico: CharacterBody3D = vila.sentimentos.mandar("Chico")
+	await quadros(5)
+	chico.apanhar(Vector3.ZERO)
+	conferir("bater em quem vinha falar custa a amizade", partida.afinidade("Chico") == -30 and vila.sentimentos.vindo == null)
+	partida.intimidade = {"Firmino": -90}
+	partida.dormir()
+	conferir("o aviso diz quem jurou", "Mestre Firmino" in vila.aviso("jurou:Firmino"))
+	change_scene_to_file("res://vila/vila.tscn")
+	await scene_changed
+	vila = current_scene
+	await quadros(20)
+	var capangas: Array = vila.perigo.do_papel("capanga")
+	conferir("e o capanga dele aparece", capangas.size() == 1 and "Firmino" in vila.perigo.briga.nome_de(capangas[0]))

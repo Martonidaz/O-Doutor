@@ -172,7 +172,7 @@ func cair_ou_levantar() -> void:
 
 # O médico acertou alguém, com a mão ou com um objeto.
 func atingir(quem: Node) -> void:
-	if quem.papel == "passante" or quem.papel == "devoto":
+	if quem.papel in ["passante", "visita", "devoto"]:
 		Partida.agredir()
 		vila.noticias.text = textos.agrediu
 		if quem.papel == "passante" and Partida.valentoes_ligados and not quem.caiu.is_connected(vai_revidar):

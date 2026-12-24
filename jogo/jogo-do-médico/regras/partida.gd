@@ -14,6 +14,7 @@ const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
+const Sentimentos = preload("res://regras/sentimentos.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -179,6 +180,7 @@ var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
 var arma: String  # a que está na mão, como em regras/briga.gd, ou ""
 var chumbo: int  # tiros para a garrucha
 var brigas: Dictionary  # quantas brigas acabaram de cada jeito
+var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
 
@@ -486,6 +488,7 @@ func dormir() -> void:
 	recados.clear()
 	cobrar_promessa()
 	cobrar_mentiras()
+	jurar_de_morte()
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50))
 	passar_a_noite()
@@ -637,6 +640,7 @@ func resolver_encontro(resultado: Dictionary, quem: String) -> void:
 	levantar_suspeita(int(resultado.get("suspeita", 0)))
 	if resultado.get("perdoa", false):
 		inimigos.erase(quem)
+		fazer_as_pazes(quem)
 	if resultado.get("larga", false):
 		fieis.erase(quem)
 
@@ -663,6 +667,8 @@ func apanhou() -> void:
 	mala.especiais = 0
 	for receita in receitas:
 		receita.garrafas = 0
+	for quem in inimigos:
+		fazer_as_pazes(quem)
 	inimigos = []
 	dormir()
 	vida = 100
@@ -839,15 +845,23 @@ func comprar(item: String) -> void:
 
 # --- Conversas ---------------------------------------------------------------
 
-func pode_conversar(quem: String, total: int) -> bool:
-	return not quem in feito_hoje and conversas.get(quem, 0) < total
+# A conversa de hoje com alguém, ou um dicionário vazio. Elas vêm em ordem, uma por dia.
+# A que tem "depois_de" espera uma cena da história, e as seguintes esperam por ela.
+func proxima_conversa(quem: String, lista: Array) -> Dictionary:
+	var i: int = conversas.get(quem, 0)
+	if quem in feito_hoje or i >= lista.size():
+		return {}
+	return lista[i] if not lista[i].has("depois_de") or lista[i].depois_de in marcas else {}
 
 
 # Aplica a resposta escolhida. Se ela depende de convencer, sorteia antes.
-# Devolve o que a pessoa diz no fim.
-func responder(quem: String, resposta: Dictionary) -> String:
-	feito_hoje.append(quem)
-	conversas[quem] = conversas.get(quem, 0) + 1
+# Devolve o que aconteceu: a própria resposta ou a "falha" dela.
+func responder(quem: String, resposta: Dictionary) -> Dictionary:
+	# Uma conversa com várias rodadas conta uma vez só, na primeira resposta.
+	var primeira := not quem in feito_hoje
+	if primeira:
+		feito_hoje.append(quem)
+		conversas[quem] = conversas.get(quem, 0) + 1
 	var efeito := resposta
 	if resposta.has("jeito"):
 		if not tentar_jeito(resposta.jeito, quem):
@@ -855,21 +869,18 @@ func responder(quem: String, resposta: Dictionary) -> String:
 	elif resposta.has("falha"):
 		if not (intimidar() if resposta.get("intimidar", false) else convencer()):
 			efeito = resposta.falha
-	aplicar({
-		"dinheiro": int(efeito.get("dinheiro", 0)),
-		"honra": int(efeito.get("honra", 0)),
-		"fama": int(efeito.get("fama", 0)),
-	})
+	var pesa := int(efeito.get("honra", 0))
+	aplicar({"dinheiro": int(efeito.get("dinheiro", 0)), "honra": pesa, "fama": int(efeito.get("fama", 0))})
 	for item: String in ["ervas", "doses", "especiais"]:
 		mala[item] += int(efeito.get(item, 0))
 	levantar_suspeita(int(efeito.get("suspeita", 0)))
 	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
 	praticar("plantas", int(efeito.get("plantas", 0)))
-	if not resposta.has("jeito"):  # o jeito já mudou a afinidade
-		aproximar(quem, 6 if int(efeito.get("honra", 0)) >= 0 else -6)
-	if efeito.has("marca"):
+	if not resposta.has("jeito") and (primeira or pesa < 0):  # o jeito já mudou a afinidade
+		aproximar(quem, 6 if pesa >= 0 else -6)
+	if efeito.has("marca") and not efeito.marca in marcas:
 		marcas.append(efeito.marca)
-	return efeito.fim
+	return efeito
 
 
 # --- Convivência: o que acontece dentro das casas ----------------------------
@@ -918,6 +929,51 @@ func desafetos() -> Array[String]:
 	var lista: Array[String] = []
 	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return nivel_de_afinidade(quem) == "inimigo"))
 	return lista
+
+
+# --- Sentimentos: o que cada um sente pelo doutor e o que faz por isso --------
+
+# "gosta", "admira", "ignora", "inveja", "raiva", "odeia" ou "quer_matar".
+func sentimento(quem: String) -> String:
+	return Sentimentos.sentimento(quem, afinidade(quem), honra, fama, dinheiro)
+
+
+# Quem ainda pode vir hoje, do sentimento mais forte ao mais fraco. Quem quer matar não vem: manda alguém.
+func quem_quer_vir() -> Array[String]:
+	var lista: Array[String] = []
+	if feito_hoje.filter(func(feito: String) -> bool: return feito.begins_with("veio:")).size() >= Sentimentos.VISITAS_POR_DIA:
+		return lista
+	# Um invejoso pode nunca ter falado com o doutor.
+	for quem: String in intimidade.keys() + Sentimentos.INVEJOSOS.filter(func(id: String) -> bool: return not intimidade.has(id)):
+		if not "veio:" + quem in feito_hoje and not quem in fieis and not quem in inimigos \
+				and not sentimento(quem) in ["ignora", "quer_matar"]:
+			lista.append(quem)
+	lista.sort_custom(func(a: String, b: String) -> bool: return absi(afinidade(a)) > absi(afinidade(b)))
+	return lista
+
+
+# Uma vez por dia cada um. Devolve as moedas da gorjeta, para o aviso.
+func demonstrar(quem: String, ato: Dictionary) -> int:
+	feito_hoje.append("veio:" + quem)
+	var efeito := ato.duplicate()
+	if ato.get("gorjeta", false):
+		efeito.dinheiro = Sentimentos.gorjeta(honra)
+	conviver(quem, efeito)
+	return int(efeito.get("dinheiro", 0))
+
+
+# De noite, no máximo um: o capanga dele chega pela manhã, como o dos pacientes enganados.
+func jurar_de_morte() -> void:
+	for quem: String in intimidade:
+		if sentimento(quem) == "quer_matar" and not quem in inimigos:
+			inimigos.append(quem)
+			avisos.append("jurou:" + quem)
+			return
+
+
+func fazer_as_pazes(quem: String) -> void:
+	if afinidade(quem) < Sentimentos.PAZES:
+		intimidade[quem] = Sentimentos.PAZES
 
 
 # --- Os jeitos de falar: convencer, mentir, intimidar e ignorar ---------------

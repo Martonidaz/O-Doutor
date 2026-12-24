@@ -76,6 +76,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_rua/partida.save"
 	partida.historia_ligada = false
 	DirAccess.remove_absolute(partida.arquivo)
@@ -502,7 +503,8 @@ func testar_corpos() -> void:
 
 # Chega perto de cada pessoa da vila e confere se a tecla E serve para ela.
 func testar_conversas_de_rua() -> void:
-	partida.conversas = {"Juca": 99, "Zefa": 99, "Elias": 99, "Honorio": 99}
+	for quem: String in vila.conversas:
+		partida.conversas[quem] = 99  # acabaram as conversas longas: sobram as frases curtas
 	var pessoas: Array = vila.get_node("Moradores").get_children() + get_nodes_in_group("prosa") + do_papel("passante")
 	var mudos: Array[String] = []
 	for alguem: Node3D in pessoas:

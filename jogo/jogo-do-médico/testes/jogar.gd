@@ -50,6 +50,7 @@ func jogar() -> void:
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false
 	# Quem passeia pode chegar perto do médico parado, e E puxaria conversa com ele.
@@ -240,7 +241,7 @@ func testar_conversa() -> void:
 	botoes()[0].pressed.emit()
 	conferir("dar as moedas custa 5 e rende honra", partida.dinheiro == 20 and partida.honra == honra + 4)
 	conferir("a resposta fica na tela", "Deus lhe pague" in vila.painel.get_node("%Texto").text)
-	botoes()[-1].pressed.emit()
+	botoes()[-1].pressed.emit()  # os outros botões puxam mais uma rodada
 	await process_frame
 	conferir("Seu Juca só conversa de novo amanhã", not "Conversar" in vila.dica.text or not vila.dica.visible)
 

@@ -4,6 +4,7 @@ extends Node
 # As contas estão em regras/prosa.gd e regras/partida.gd. As frases, em textos/prosas.json.
 
 const Prosa = preload("res://regras/prosa.gd")
+const Historia = preload("res://regras/historia.gd")
 
 const NA_LISTA := 6  # nomes por linha no menu
 
@@ -11,6 +12,7 @@ var vila: Node3D
 var textos: Dictionary
 var gente: Dictionary  # o que cada um diz a cada jeito. Quem não tem frases suas usa as de "qualquer"
 var com := ""  # o id de quem está na conversa
+var figurante: Node3D  # quem passa ou trabalha na rua, sem casa nem ficha. Com os moradores, é null
 
 
 func comecar(dona: Node3D) -> void:
@@ -26,7 +28,7 @@ func frases(id: String) -> Dictionary:
 
 # O nome no alto do painel. A voz é a mesma da ficha de quem abre a porta.
 func nome(id: String) -> String:
-	return vila.moradas.fichas[id].nome if vila.moradas.fichas.has(id) else vila.textos.nomes[id]
+	return vila.moradas.fichas[id].nome if vila.moradas.fichas.has(id) else vila.chamado(id)
 
 
 func apelido(id: String) -> String:
@@ -34,12 +36,18 @@ func apelido(id: String) -> String:
 
 
 func voz(id: String) -> String:
-	return vila.moradas.fichas[id].voz if vila.moradas.fichas.has(id) else vila.textos.nomes[id]
+	return vila.moradas.fichas[id].voz if vila.moradas.fichas.has(id) else vila.textos.nomes.get(id, id)
 
 
-# Uma linha para saber em que pé está a amizade.
+# Os moradores guardam o que sentem por você. De quem só passa, o jogo não promete isso.
+func e_morador(id: String) -> bool:
+	return vila.moradas.fichas.has(id) or vila.textos.nomes.has(id)
+
+
+# Uma linha para saber em que pé está a amizade e o que a pessoa sente.
 func como_vai(id: String) -> String:
-	return "(%s %s.)" % [apelido(id), vila.moradas.textos.intimidade[Partida.nivel_de_afinidade(id)]]
+	return "(%s %s%s.)" % [apelido(id), vila.moradas.textos.intimidade[Partida.nivel_de_afinidade(id)],
+		vila.sentimentos.textos.como.get(Partida.sentimento(id), "")]
 
 
 # Para o menu: quem gosta de você e quem não quer ver você, do mais próximo ao mais distante.
@@ -56,15 +64,26 @@ func quem_gosta() -> String:
 
 
 func boneco(id: String) -> Node3D:
+	if id == com and is_instance_valid(figurante):
+		return vila.corpo_de(figurante)
 	return vila.moradas.dono if vila.moradas.dentro == id and vila.moradas.dono else vila.moradas.na_rua(id)
 
 
 # --- Abrir a conversa --------------------------------------------------------
 
 # O painel abre já. O médico chega mais perto e a câmera anda enquanto a pessoa fala.
-func chegar(id: String) -> void:
+func chegar(id: String, alguem: Node3D = null) -> void:
 	com = id
+	figurante = alguem
 	vila.abrir_painel()
+	if alguem is CharacterBody3D:
+		alguem.estado = "conversa"
+		alguem.calado = 20.0
+		alguem.falta = maxf(alguem.falta, 5.0)  # depois da conversa, não sai correndo
+		alguem.fala.hide()
+		vila.interlocutor = alguem
+		vila.gestos.aproximar(alguem.boneco)
+		return
 	var pessoa := boneco(id)
 	if pessoa and vila.interlocutor != pessoa:
 		if "atento" in pessoa:
@@ -74,28 +93,34 @@ func chegar(id: String) -> void:
 
 
 # O assunto de hoje, de textos/conversas.json. Com quem não quer ver você, primeiro vem a desculpa.
-func assunto(id: String) -> void:
-	chegar(id)
-	if Partida.nivel_de_afinidade(id) == "inimigo":
+func assunto(id: String, alguem: Node3D = null) -> void:
+	chegar(id, alguem)
+	if e_morador(id) and Partida.nivel_de_afinidade(id) == "inimigo":
 		de_mal(id)
 		return
-	var conversa: Dictionary = vila.conversas[id][Partida.conversas.get(id, 0)]
+	var conversa: Dictionary = Partida.proxima_conversa(id, vila.conversas[id])
+	# Quem lembra do que você fez começa a mesma conversa de outro jeito.
+	var fala: String = (Historia.filtrar(conversa.get("lembra", []), Partida.marcas) + [conversa])[0].fala
+	rodada(id, fala, conversa.respostas, true)
+
+
+# Uma rodada: a pessoa fala e você escolhe. Só na primeira o silêncio pesa: depois, você já respondeu.
+func rodada(id: String, fala: String, respostas: Array, primeira: bool) -> void:
 	var opcoes: Array[Dictionary] = []
-	for resposta: Dictionary in conversa.respostas:
-		opcoes.append({"texto": com_a_chance(id, resposta), "acao": responder.bind(id, resposta),
-			# Só dá para dar as moedas que se tem.
-			"ativa": Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0})
-	opcoes.append({"texto": textos.ignorar, "acao": ignorar.bind(id)})
-	opcoes.append({"texto": textos.embora, "acao": deixar.bind(id), "sai": true})
-	mostrar(id, conversa.fala, opcoes, ignorar.bind(id))
+	for resposta: Dictionary in Historia.filtrar(respostas, Partida.marcas):
+		# Só dá para dar as moedas que se tem, mesmo se a conversa der errado.
+		var gasto: int = mini(int(resposta.get("dinheiro", 0)), int(resposta.get("falha", {}).get("dinheiro", 0)))
+		opcoes.append({"texto": com_a_chance(id, resposta), "acao": responder.bind(id, resposta), "ativa": Partida.dinheiro + gasto >= 0})
+	if primeira:
+		opcoes.append({"texto": textos.ignorar, "acao": ignorar.bind(id)})
+	opcoes.append({"texto": textos.embora if primeira else textos.encerrar, "acao": deixar.bind(id), "sai": true})
+	mostrar(id, fala, opcoes, (ignorar if primeira else deixar).bind(id))
 
 
 func com_a_chance(id: String, resposta: Dictionary) -> String:
 	if resposta.has("jeito"):
 		return escrever_chance(id, resposta.texto, resposta.jeito)
-	if resposta.has("falha"):
-		return "%s     (convencer: %d%%)" % [resposta.texto, Partida.chance_de_convencer()]
-	return resposta.texto
+	return resposta.texto + (Partida.chance_escrita(resposta) if resposta.has("falha") else "")
 
 
 func escrever_chance(id: String, texto: String, jeito: String) -> String:
@@ -107,7 +132,7 @@ func mostrar(id: String, fala: String, opcoes: Array[Dictionary], calou: Callabl
 	var segundos: float = Som.falar(voz(id), fala)
 	if boneco(id):
 		vila.gestos.falar(boneco(id))
-	vila.painel.mostrar(nome(id), fala + "\n\n" + como_vai(id), opcoes)
+	vila.painel.mostrar(nome(id), fala + ("\n\n" + como_vai(id) if e_morador(id) else ""), opcoes)
 	vila.painel.ajudar(textos.ajuda.format({"n": opcoes.size()}))
 	vila.painel.esperar(segundos + Prosa.paciencia(fala, Partida.afinidade(id)), calou)
 
@@ -116,9 +141,13 @@ func mostrar(id: String, fala: String, opcoes: Array[Dictionary], calou: Callabl
 
 func responder(id: String, resposta: Dictionary) -> void:
 	var antes: int = Partida.dinheiro
-	var fim: String = Partida.responder(id, resposta)
+	var efeito: Dictionary = Partida.responder(id, resposta)
 	tinir(antes)
-	seguir(id, fim)
+	# O que a pessoa responde pode trazer outra rodada: a lista "respostas" dentro da resposta.
+	if efeito.has("respostas"):
+		rodada(id, efeito.fim, efeito.respostas, false)
+	else:
+		seguir(id, efeito.fim)
 
 
 # O silêncio também é resposta: o assunto passa, e a pessoa repara.
@@ -134,7 +163,9 @@ func deixar(id: String) -> void:
 
 # A pessoa disse o que tinha a dizer. Se ainda há o que fazer com ela, a conversa continua. Senão, acaba sozinha.
 func seguir(id: String, fala: String) -> void:
-	var opcoes := caminhos(id)
+	var opcoes: Array[Dictionary] = []
+	if e_morador(id):
+		opcoes = caminhos(id)
 	if opcoes.is_empty():
 		vila.despedir_falando(boneco(id), voz(id), fala)
 		return
