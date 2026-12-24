@@ -233,7 +233,7 @@ func nome_de(alguem: Node) -> String:
 
 
 func ficha(alguem: Node) -> Dictionary:
-	return {"nome": vila.ficha_de(alguem.quem).get("nome", alguem.quem)}
+	return {"nome": vila.prosa.apelido(alguem.quem) if vila.moradas.fichas.has(alguem.quem) else vila.ficha_de(alguem.quem).get("nome", alguem.quem)}
 
 
 func fala_de(alguem: Node) -> String:

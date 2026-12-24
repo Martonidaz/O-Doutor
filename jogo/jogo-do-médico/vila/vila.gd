@@ -53,6 +53,7 @@ var sertao := preload("res://vila/sertao.gd").new()
 var sustento := preload("res://vila/sustento.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
+var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -74,6 +75,7 @@ func _ready() -> void:
 	sustento.comecar(self)
 	sertao.comecar(self)
 	add_child(prosa)
+	add_child(sentimentos)
 	prosa.comecar(self)
 	Partida.afinidade_mudou.connect(avisar_afinidade)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
@@ -112,6 +114,7 @@ func _ready() -> void:
 	tonho.ficar_na_rua()
 	$Pacientes/Filha.ficar_na_rua()
 	moradas.comecar(self)
+	sentimentos.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
 	bau.comecar(self)
@@ -146,6 +149,8 @@ func avisar_afinidade(quem: String, _antes: String, agora: String) -> void:
 
 # Um aviso é uma chave de textos/vila.json, uma mentira que apareceu ou o próprio texto.
 func aviso(chave: String) -> String:
+	if chave.begins_with("jurou:"):
+		return sentimentos.textos.jurou.format({"nome": prosa.apelido(chave.get_slice(":", 1))})
 	if chave.begins_with("mentira:"):
 		var quem := chave.get_slice(":", 1)
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
@@ -198,7 +203,7 @@ func alvos() -> Array[Dictionary]:
 		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
 	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
 	for alguem in $Gente.get_children():
-		if alguem.papel != "passante" and alguem.estado != "caido":
+		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido":  # dentro de casa quem responde é moradas.gd
 				lista.append({"no": alguem, "dica": textos.abordar.na_briga if alguem.brigando else textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
 		elif alguem.estado == "passear":

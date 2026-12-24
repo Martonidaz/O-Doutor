@@ -35,6 +35,7 @@ func _init() -> void:
 	testar_afinidade()
 	testar_jeitos()
 	testar_amizade()
+	testar_sentimentos()
 	testar_moradas()
 	testar_movimento()
 	testar_consequencias()
@@ -136,7 +137,7 @@ func testar_afinidade() -> void:
 
 
 func testar_jeitos() -> void:
-	# As contas do docs/passo-17: 45 + 50 ÷ 5 = 55, 45 + 50 ÷ 10 = 50 e 25 - 50 ÷ 5 = 15.
+	# As contas do docs/passo-19: 45 + 50 ÷ 5 = 55, 45 + 50 ÷ 10 = 50 e 25 - 50 ÷ 5 = 15.
 	conferir("o mesmo pedido a um amigo", ["convencer", "mentir", "intimidar", "ignorar"].map(Prosa.chance.bind(45, 25, 50)), [55, 50, 15, 100])
 	conferir("e a quem não gosta de você", ["convencer", "mentir", "intimidar"].map(Prosa.chance.bind(45, 25, -50)), [35, 40, 25])
 	conferir("nada é certo nem impossível", [Prosa.chance("convencer", 200, 0, 0), Prosa.chance("intimidar", 0, 0, 100)], [95, 5])
@@ -197,6 +198,60 @@ func testar_amizade() -> void:
 	partida.comecar()
 	conferir("mentiras e pedidos ficam guardados", [partida.carregar(), partida.mentiras.size(), partida.pedidos.size()], [true, 1, 2])
 	DirAccess.remove_absolute(partida.arquivo)
+	partida.free()
+
+
+func testar_sentimentos() -> void:
+	const Sentimentos = preload("res://regras/sentimentos.gd")
+	# id, afinidade, honra, fama, dinheiro e o que a pessoa sente
+	for caso: Array in [
+		["Zefa", 0, 0, 50, 10, "ignora"], ["Zefa", 14, 0, 50, 10, "ignora"], ["Zefa", 15, 0, 50, 10, "gosta"],
+		["Zefa", 15, 30, 50, 10, "admira"], ["Zefa", 14, 90, 50, 10, "ignora"],
+		["Zefa", -15, 0, 50, 10, "ignora"], ["Zefa", -16, 0, 50, 10, "raiva"], ["Zefa", -45, 0, 50, 10, "odeia"],
+		["Zefa", -100, 0, 50, 10, "odeia"], ["Firmino", -74, 0, 50, 10, "odeia"], ["Firmino", -75, 0, 50, 10, "quer_matar"],
+		["Salustiano", 0, 0, 69, 10, "ignora"], ["Salustiano", 0, 0, 70, 10, "inveja"], ["Salustiano", 20, 90, 50, 80, "inveja"],
+		["Salustiano", 45, 0, 100, 10, "gosta"], ["Salustiano", -16, 0, 100, 10, "raiva"], ["Zefa", 0, 0, 100, 500, "ignora"]]:
+		conferir("%s com %d de afinidade, %d de honra, %d de fama e %d moedas" % caso.slice(0, 5),
+			Sentimentos.sentimento(caso[0], caso[1], caso[2], caso[3], caso[4]), caso[5])
+	conferir("a gorjeta cresce com a honra", [0, 24, 25, 60, 100].map(Sentimentos.gorjeta), [2, 2, 3, 4, 6])
+	var tudo := ler_json("sentimentos")
+	var casas: Dictionary = ler_json("moradas").moradores
+	conferir("invejosos e vingativos moram na vila", casas.has_all(Sentimentos.INVEJOSOS + Sentimentos.VINGATIVOS), true)
+	conferir("há o que fazer por cada sentimento", tudo.atos.keys(), ["gosta", "admira", "inveja", "raiva", "odeia"])
+	const ATO := ["fala", "conta", "fome", "sede", "ervas", "fama", "suspeita", "vida", "gorjeta"]
+	for sente: String in tudo.atos:
+		for ato: Dictionary in tudo.atos[sente]:
+			if ato.size() != 3 or not ato.keys().all(func(chave: String) -> bool: return chave in ATO):
+				conferir("ato de quem %s" % sente, ato, {})
+		var usados := {}
+		for id: String in casas:
+			usados[Sentimentos.costume(id, tudo.atos[sente].size())] = true
+		conferir("todo ato de quem %s é de alguém" % sente, usados.size(), tudo.atos[sente].size())
+
+	var partida := nova_partida()
+	partida.fama = 50
+	partida.intimidade = {"Zefa": 20, "Juca": 60, "Rita": 5, "Neves": -50, "Firmino": -80, "Chico": 90}
+	partida.fieis = ["Chico"] as Array[String]
+	conferir("vem primeiro quem sente mais, e o devoto já anda atrás", partida.quem_quer_vir(), ["Juca", "Neves", "Zefa"])
+	partida.fome = 50
+	partida.demonstrar("Juca", {"fome": 30})
+	conferir("a comida mata a fome, e uma vez por dia", [partida.fome, partida.quem_quer_vir()], [20, ["Neves", "Zefa"]])
+	partida.honra = 50
+	var moedas: int = partida.dinheiro
+	conferir("com 50 de honra, a gorjeta é de quatro", [partida.demonstrar("Zefa", {"gorjeta": true}), partida.dinheiro - moedas], [4, 4])
+	partida.demonstrar("Rita", {})
+	conferir("três por dia bastam", partida.quem_quer_vir(), [])
+	partida.dormir()
+	conferir("Firmino jura de morte e manda alguém", ["Firmino" in partida.inimigos, "jurou:Firmino" in partida.avisos], [true, true])
+	partida.dormir()
+	conferir("uma vez só", [partida.inimigos.count("Firmino"), "jurou:Firmino" in partida.avisos], [1, false])
+	partida.resolver_encontro({"perdoa": true}, "Firmino")
+	partida.dormir()
+	conferir("feitas as pazes, sobra a raiva", [partida.inimigos, partida.sentimento("Firmino")], [[], "raiva"])
+	partida.intimidade.Osorio = -100
+	partida.dormir()
+	partida.apanhou()
+	conferir("quem mandou bater se dá por satisfeito", [partida.inimigos, partida.afinidade("Osorio")], [[], Sentimentos.PAZES])
 	partida.free()
 
 
@@ -1236,7 +1291,7 @@ func testar_briga() -> void:
 	conferir("guarda: abaixada, em cima da hora e levantada antes", [-1.0, 0.1, 0.8].map(func(ha: float) -> int: return Briga.dano_que_passa(25, ha)), [25, 0, 7])
 	conferir("com o bêbado não adianta conversa", [Briga.fechado("bebado", "persuadir"), Briga.fechado("bebado", "intimidar")], [true, false])
 	conferir("o bravo só escuta depois de apanhar", [Briga.fechado("bravo", "pagar"), Briga.fechado("bravo", "pagar", true)], [true, false])
-	# As contas do docs/passo-17: 25 + 30 do medroso + 20 do facão + 2 vitórias = 79.
+	# As contas do docs/passo-18: 25 + 30 do medroso + 20 do facão + 2 vitórias = 79.
 	conferir("a soma do medo", Briga.chance("intimidar", "medroso", 25, 20, 2), 79)
 	conferir("nunca é certo nem impossível", [Briga.chance("intimidar", "medroso", 90, 30, 5, true), Briga.chance("persuadir", "bravo", 0)], [95, 5])
 	conferir("se defender rende fama", Briga.fim("venceu"), {"dinheiro": 0, "honra": 0, "fama": 4, "suspeita": 0})

@@ -37,9 +37,10 @@ func voz(id: String) -> String:
 	return vila.moradas.fichas[id].voz if vila.moradas.fichas.has(id) else vila.textos.nomes[id]
 
 
-# Uma linha para saber em que pé está a amizade.
+# Uma linha para saber em que pé está a amizade e o que a pessoa sente.
 func como_vai(id: String) -> String:
-	return "(%s %s.)" % [apelido(id), vila.moradas.textos.intimidade[Partida.nivel_de_afinidade(id)]]
+	return "(%s %s%s.)" % [apelido(id), vila.moradas.textos.intimidade[Partida.nivel_de_afinidade(id)],
+		vila.sentimentos.textos.como.get(Partida.sentimento(id), "")]
 
 
 # Para o menu: quem gosta de você e quem não quer ver você, do mais próximo ao mais distante.

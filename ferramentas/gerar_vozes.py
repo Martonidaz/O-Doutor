@@ -264,6 +264,11 @@ def falas_das_prosas(por, nomes):
                       *(pedido["fim"] for pedido in dela["pedidos"].values())]:
             por(quem, texto, em_cena)
     # Na loja, Nicolau conversa com as frases que diz em casa.
+    # De cada sentimento, cada pessoa só tem um costume: a mesma conta de regras/sentimentos.gd.
+    for id, quem in donos.items():
+        if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
+            for atos in ler("sentimentos")["atos"].values():
+                por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
 
 
 def falas_das_casas(todas, por, nomes):
