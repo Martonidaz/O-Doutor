@@ -138,19 +138,6 @@ def falas_do_jogo():
         for quem, texto in comentarios.items():
             por(vila["nomes"][quem], texto, em_cena)
 
-    # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
-    lendas = ler("folclore")
-    for ser in lendas["seres"].values():
-        nome = vila["nomes"][ser["conta"]]
-        for texto in [ser["causo"]["fala"], *(r["fim"] for r in ser["causo"]["respostas"]), *ser["conto"].values()]:
-            por(nome, texto, em_cena)
-        for texto in [ser["encontro"], *(r["fim"] for resposta in ser["respostas"] for r in (resposta, resposta.get("falha")) if r)]:
-            por(ser["voz"], texto, contado)
-        for voz in FICHAS["vozes"]:
-            if voz.startswith("passante"):
-                por(voz, ser["boato"], em_cena)
-    por("um menino", lendas["papa_figo"], em_cena)
-
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
         for frase in frases.values():
@@ -171,6 +158,19 @@ def falas_do_jogo():
                 por(vila["nomes"].get(quem, quem), dita, em_cena)
     for papel, grito in vila["gritos"].items():
         por(papel, grito, em_cena)
+
+    # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
+    lendas = ler("folclore")
+    for ser in lendas["seres"].values():
+        nome = vila["nomes"][ser["conta"]]
+        for texto in [ser["causo"]["fala"], *(r["fim"] for r in ser["causo"]["respostas"]), *ser["conto"].values()]:
+            por(nome, texto, em_cena)
+        for texto in [ser["encontro"], *(r["fim"] for resposta in ser["respostas"] for r in (resposta, resposta.get("falha")) if r)]:
+            por(ser["voz"], texto, contado)
+        for voz in FICHAS["vozes"]:
+            if voz.startswith("passante"):
+                por(voz, ser["boato"], em_cena)
+    por("um menino", lendas["papa_figo"], em_cena)
 
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
