@@ -19,6 +19,11 @@ const Calendario = preload("res://regras/calendario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Cidades = preload("res://regras/cidades.gd")
+const Lugares = preload("res://regras/lugares.gd")
+const Mapa = preload("res://regras/descoberta.gd")
+const Montaria = preload("res://regras/montaria.gd")
+const Jornada = preload("res://regras/jornada.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -62,6 +67,9 @@ func _init() -> void:
 	testar_fichas()
 	testar_vizinhanca()
 	testar_passada()
+	testar_mapa_visto()
+	testar_montaria()
+	testar_jornada()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -738,6 +746,13 @@ func testar_finais() -> void:
 			for resposta: Dictionary in fala.respostas:
 				nascem.append(resposta.get("marca", ""))
 	var pedidas: Array = historia.epilogos.keys()
+	nascem.append("seis_portas")  # nasce em vila/jornada.gd, na sexta casa de fé
+	for m: Dictionary in ler_json("jornada").missoes:
+		pedidas.append_array(m.get("se", []))
+		for etapa: Dictionary in m.etapas:
+			for resposta: Dictionary in etapa.respostas:
+				nascem.append_array(resposta.get("marcas", []) + resposta.get("falha", {}).get("marcas", []))
+				pedidas.append_array(resposta.get("provas", []) + resposta.get("se", []) + resposta.get("se_nao", []))
 	conferir("toda conversa de fim de tarde abre depois de uma cena que existe",
 		historia.tardes.all(func(conversa: Dictionary) -> bool: return cenas.has(String(conversa.depois_de).trim_prefix("cena_"))), true)
 	for cena: Dictionary in historia.cenas + historia.tardes:
@@ -1023,3 +1038,70 @@ func testar_passada() -> void:
 	conferir("em nenhum jeito de andar o pé escorrega", escorregam, [] as Array[String])
 	conferir("perna de criança dá mais passos por metro", Passada.cadencia(0.5, 0.4) > Passada.cadencia(0.82, 0.4), true)
 	conferir("de pernas fechadas o quadril não desce", Passada.queda(0.82, 0.0), 0.0)
+
+
+# --- A viagem até a capital --------------------------------------------------
+
+func testar_mapa_visto() -> void:
+	var grade := Mapa.novo()
+	conferir("o mapa começa escuro", [grade.size(), Mapa.por_cento(grade)], [Mapa.COLUNAS * Mapa.LINHAS, 0])
+	conferir("olhar em volta clareia", [Mapa.ver(grade, Vector3.ZERO), Mapa.visto(grade, Vector3(3, 0, 3)), Mapa.visto(grade, Vector3(0, 0, 80))], [true, true, false])
+	conferir("olhar de novo não muda nada", Mapa.ver(grade, Vector3.ZERO), false)
+	conferir("fora do mundo não há o que ver", [Mapa.ver(grade, Vector3(0, 0, 9000)), Mapa.visto(grade, Vector3(900, 0, 0))], [false, false])
+	for linha in Mapa.LINHAS:
+		for coluna in Mapa.COLUNAS:
+			Mapa.ver(grade, Mapa.meio(coluna, linha), 1.0)
+	conferir("quem anda tudo chega a 100", Mapa.por_cento(grade), 100)
+
+
+func testar_montaria() -> void:
+	conferir("quem começa, a cavalo, anda 2,1 vezes mais", Montaria.fator("cavalo", 1, "", []), 2.1)
+	conferir("com carga vai mais devagar, e o jumento sente menos",
+		[Montaria.fator("cavalo", 1, "carga", []) / 2.1 < Montaria.fator("jumento", 1, "carga", []) / 1.5, Montaria.fator("jumento", 1, "carga", []) < 1.5], [true, true])
+	conferir("quem monta bem quase não sente o peso", Montaria.fator("cavalo", 5, "pessoa", []) > Montaria.fator("cavalo", 1, "", []), true)
+	conferir("com alforje a carga não pesa", Montaria.fator("cavalo", 1, "carga", ["alforje"]), 2.1)
+	conferir("gente não vai no jumento, nem carga na mula", [Montaria.aceita("jumento", "pessoa"), Montaria.aceita("mula", "carga"), Montaria.aceita("mula", "pessoa")], [false, false, true])
+
+
+func testar_jornada() -> void:
+	conferir("fama 100 sem carta não abre a capital", Cidades.abertas_com(100, 1), 4)
+	conferir("com a carta, abre", Cidades.abertas_com(90, 4, ["carta_da_capital"]), 5)
+	conferir("a carta não pula as outras cidades", Cidades.abertas_com(70, 1, ["carta_da_capital"]), 2)
+	conferir("há uma porteira entre cada duas cidades", range(Cidades.PORTEIRAS.size()).all(func(i: int) -> bool:
+		return Cidades.PORTEIRAS[i] > Cidades.LISTA[i].centro.z and Cidades.PORTEIRAS[i] < Cidades.LISTA[i + 1].centro.z), true)
+	var textos := ler_json("jornada")
+	var ids := {}
+	var erros: Array[String] = []
+	for m: Dictionary in textos.missoes:
+		ids[m.id] = true
+	for m: Dictionary in textos.missoes:
+		for antes: String in m.get("depois_de", []):
+			if not ids.has(antes):
+				erros.append("%s depende de %s" % [m.id, antes])
+		if m.get("fe", false) and not Lugares.SAGRADOS.has(m.id):
+			erros.append("%s não tem casa" % m.id)
+		for i in m.etapas.size():
+			var etapa: Dictionary = m.etapas[i]
+			if i > 0 and etapa.diario == "":
+				erros.append("%s, etapa %d sem diário" % [m.id, i])
+			for resposta: Dictionary in etapa.respostas:
+				for fim: Dictionary in [resposta] + ([resposta.falha] if resposta.has("falha") else []):
+					if fim.get("vai", 1) >= m.etapas.size() and m.etapas.size() > 1 or fim.fim == "":
+						erros.append("%s, etapa %d: %s" % [m.id, i, resposta.texto])
+					# Quem pega gente ou carga tem de achar, na etapa seguinte, quem recebe.
+					if fim.has("leva") and not m.etapas[int(fim.vai)].get("espera_carga", false):
+						erros.append("%s: ninguém recebe a carga" % m.id)
+					if fim.has("final") and not textos.finais.has(fim.final):
+						erros.append("%s: final sem texto" % m.id)
+			# Sempre há uma saída que não pede moeda, prova nem marca.
+			if not etapa.respostas.any(func(r: Dictionary) -> bool: return not (r.has("provas") or r.has("se") or r.get("dinheiro", 0) < 0)):
+				erros.append("%s, etapa %d: pode ficar sem saída" % [m.id, i])
+	conferir("as %d missões estão bem amarradas" % ids.size(), erros, [] as Array[String])
+	var partida := nova_partida()
+	var passageira: Dictionary = textos.missoes.filter(func(m: Dictionary) -> bool: return m.id == "passageira")[0]
+	conferir("em 1878 a passageira espera", Jornada.aberta(partida, passageira), true)
+	partida.ano = 1885
+	conferir("depois da abolição no Ceará, não há de quem fugir", Jornada.aberta(partida, passageira), false)
+	partida.jornada.passageira = 1
+	conferir("mas quem começou pode acabar", Jornada.aberta(partida, passageira), true)
+	partida.free()

@@ -50,6 +50,9 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
+var jornada := preload("res://vila/jornada.gd").new()
+var montarias := preload("res://vila/montarias.gd").new()
+var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -120,6 +123,15 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	jornada.name = "Jornada"
+	add_child(jornada)
+	jornada.comecar(self)
+	add_child(montarias)
+	montarias.comecar(self)
+	mapa_grande.vila = self
+	mapa_grande.name = "MapaGrande"
+	$Interface.add_child(mapa_grande)
+	$Interface.move_child(mapa_grande, $Interface/Cortina.get_index())  # a cortina preta cobre até o mapa
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -170,8 +182,9 @@ func alvos() -> Array[Dictionary]:
 		return moradas.alvos_de_dentro()
 	var lista: Array[Dictionary] = []
 	if jogador.cavalo:
-		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
-	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
+		return montarias.alvos()
+	lista.append_array(montarias.alvos())
+	lista.append_array(jornada.alvos())
 	for alguem in $Gente.get_children():
 		if alguem.papel != "passante" and alguem.estado != "caido":
 			lista.append({"no": alguem, "dica": textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
@@ -225,7 +238,7 @@ func alvos() -> Array[Dictionary]:
 	for i in $Mapa.cancelas.size():
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
-				"acao": func() -> void: noticias.text = textos.porteira_fechada.format(Cidades.LISTA[i + 1])})
+				"acao": func() -> void: noticias.text = (jornada.textos.carta_falta if Cidades.LISTA[i + 1].has("marca") else textos.porteira_fechada).format(Cidades.LISTA[i + 1])})
 	for lugar in $Mapa.arredores.get_children():
 		var texto: Dictionary = textos.lugares[lugar.name]
 		lista.append({"no": lugar, "dica": texto.dica, "alcance": 8.0, "cede": 6.0,
@@ -519,6 +532,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		var alvo := alvo_perto()
 		if alvo:
 			alvo.acao.call()
+	elif evento.is_action_pressed("mapa") and not tiroteio.ligado:
+		mapa_grande.abrir()
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 

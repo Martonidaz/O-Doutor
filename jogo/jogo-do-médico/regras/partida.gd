@@ -9,6 +9,7 @@ const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
+const Descoberta = preload("res://regras/descoberta.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -100,7 +101,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
 	"aparencia", "pecas_vistas",
-	"protegidos"]
+	"protegidos",
+	"mapa_visto", "jornada", "levando"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -136,6 +138,9 @@ var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
 var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
 var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
+var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é visto
+var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
+var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -192,6 +197,9 @@ func comecar() -> void:
 	favor = ""
 	favores = []
 	protegidos = IMUNES
+	mapa_visto = Descoberta.novo()
+	jornada = {}
+	levando = {}
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -241,6 +249,10 @@ func carregar() -> bool:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
 		if tudo.has(campo):
 			set(campo, tudo[campo])
+	if mapa_visto.size() != Descoberta.novo().size() or not tudo.has("mapa_visto"):
+		mapa_visto = Descoberta.novo()
+		for i in cidades_abertas:  # quem já andou por lá não esquece
+			Descoberta.ver(mapa_visto, Cidades.LISTA[i].centro, 34.0)
 	if not tudo.has("vagas"):
 		vagas = doentes_por_dia()
 	vida = maxi(vida, 10)  # fechou o jogo caído: volta fraco, mas de pé
@@ -358,9 +370,10 @@ func exames_disponiveis() -> Array[String]:
 	return exames
 
 
-# Cada cidade aberta traz mais um doente por dia, a partir da manhã seguinte.
+# As duas primeiras cidades abertas trazem mais um doente por dia cada, a partir da manhã seguinte.
+# As outras não: quatro consultas já enchem o dia, e o resto dele é de estrada e de missão.
 func doentes_por_dia() -> int:
-	return PACIENTES_POR_DIA + cidades_abertas - 1
+	return PACIENTES_POR_DIA + mini(cidades_abertas - 1, 2)
 
 
 func chove() -> bool:
@@ -751,7 +764,7 @@ func aplicar(mudanca: Dictionary) -> void:
 	dinheiro += mudanca.dinheiro
 	honra = clampi(honra + mudanca.honra, -100, 100)
 	fama = clampi(fama + mudanca.fama, 0, 100)
-	cidades_abertas = Cidades.abertas_com(fama, cidades_abertas)
+	cidades_abertas = Cidades.abertas_com(fama, cidades_abertas, marcas)
 
 
 func praticar(habilidade: String, quanto: int) -> void:

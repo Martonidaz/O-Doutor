@@ -7,7 +7,8 @@ extends SceneTree
 # Com a variável FOTOS apontando para uma pasta, guarda também uma imagem de cada lugar.
 
 const LUGARES := {"praça": Vector3(0, 0, 0), "estrada": Vector3(0, 0, 50), "Pedra Branca": Vector3(0, 0, 120),
-	"açude": Vector3(-37, 0, 5), "arraial": Vector3(20, 0, 215), "Serra Dourada": Vector3(0, 0, 285)}
+	"açude": Vector3(-37, 0, 5), "arraial": Vector3(20, 0, 215), "Serra Dourada": Vector3(0, 0, 285),
+	"Barra das Almas": Vector3(0, 0, 380), "Fortaleza": Vector3(0, 0, 540), "praia": Vector3(0, 0, 592)}
 
 
 func _init() -> void:

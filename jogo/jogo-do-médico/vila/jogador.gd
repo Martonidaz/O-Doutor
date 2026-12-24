@@ -6,8 +6,6 @@ const ANDAR := 3.0  # metros por segundo
 const CORRER := 6.0
 const ACELERACAO := 20.0  # metros por segundo, a cada segundo
 const GRAVIDADE := 9.8
-const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
-const COM_FITA := 1.2  # a fita da Comadre Fulozinha
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
 const PERTO_DEMAIS := 0.8  # metros: com a câmera mais perto que isto, só se vê a cabeça dele por dentro
@@ -67,7 +65,7 @@ func _physics_process(delta: float) -> void:
 		direcao = Vector3(falta.x, 0, falta.z).normalized()
 		rapidez = ANDAR
 	if cavalo:
-		rapidez *= CAVALO * (COM_FITA if "fita" in Partida.itens else 1.0)
+		rapidez *= cavalo.fator()
 	var agua: float = arredores.fundura(global_position) if arredores else 0.0
 	# A água pela cintura já pesa: cada metro tira metade da pressa.
 	rapidez *= 1.0 - 0.5 * minf(agua, 1.0)
@@ -92,7 +90,7 @@ func _physics_process(delta: float) -> void:
 		cavalo.rotation.y = boneco.rotation.y
 		cavalo.animar(andou, delta)
 		cavalo.position.y -= minf(agua, 0.7)
-		boneco.position.y = cavalo.GARUPA - 0.42 + cavalo.position.y
+		boneco.position.y = cavalo.altura_da_sela() - 0.42 + cavalo.position.y
 	elif nadando:
 		nadar(andou, delta)
 	else:
@@ -179,7 +177,7 @@ func apear() -> void:
 	animal.corpo.process_mode = PROCESS_MODE_INHERIT
 	animal.reparent(get_parent())
 	animal.position.y = 0
-	global_position += animal.global_basis.x * 0.9
+	global_position += animal.global_basis.x.normalized() * 0.9
 	boneco.position.y = 0
 	boneco.posando = false
 	boneco.get_node("%PernaE").rotation = Vector3.ZERO

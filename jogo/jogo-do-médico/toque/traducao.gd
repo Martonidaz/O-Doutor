@@ -13,6 +13,7 @@ const TROCAS := {
 	"^E ou clique: avançar.*$": "Toque na tela para avançar",
 	"^E ou Enter: pular$": " ",
 	"\\nF3 esconde$": "",
+	"^Tab, Esc ou clique": "Toque na tela",
 	"voz do computador": "voz do celular",
 }
 

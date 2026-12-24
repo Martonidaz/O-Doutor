@@ -198,6 +198,18 @@ def falas_do_jogo():
                 por(voz, ser["boato"], em_cena)
     por("um menino", lendas["papa_figo"], em_cena)
 
+    # A viagem até a capital: o narrador conta, e entre aspas fala quem está na missão.
+    jornada = ler("jornada")
+    for missao in jornada["missoes"]:
+        for etapa in missao["etapas"]:
+            for texto in [etapa["texto"], *fins(etapa["respostas"])]:
+                por(etapa["quem"], texto, contado)
+        for frase in missao.get("volta", []):
+            for dita in {frase, de_noite(frase)}:
+                por(missao["etapas"][0]["quem"], dita, em_cena)
+    for final in jornada["finais"].values():
+        narrar(final["texto"])
+
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
     for papel, encontro in ler("perigo")["encontros"].items():

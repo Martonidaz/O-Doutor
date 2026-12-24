@@ -23,6 +23,26 @@ const ACHADOS := {
 	"bernarda": Vector3(15, 0, 265),
 	"anselmo": Vector3(29, 0, 217),
 }
+# As casas de fé. Quem mora em cada uma e o que se conversa está em "textos/jornada.json".
+# A Constituição de 1824 deixava crer em tudo, contanto que a casa não parecesse templo: por isso todas parecem casas.
+const SAGRADOS := {
+	"crentes": Vector3(30, 0, 118),
+	"terreiro": Vector3(-40, 0, 258),
+	"velas": Vector3(38, 0, 290),
+	"aldeia": Vector3(-38, 0, 372),
+	"mesa": Vector3(-38, 0, 552),
+	"alufa": Vector3(38, 0, 580),
+}
+# O que há na capital além da rua, e o chão guardado para as lojas de lá e de Barra das Almas.
+const CAPITAL := {
+	"abarracamento": {"centro": Vector3(-40, 0, 516), "raio": 13.0},
+	"passeio": {"centro": Vector3(38, 0, 548), "raio": 13.0},
+	"junta": {"centro": Vector3(0, 0, 578), "raio": 12.0},
+	"farol": {"centro": Vector3(44, 0, 604), "raio": 5.0},
+}
+const RESERVADOS := [[Vector3(24, 0, 512), 12.0], [Vector3(22, 0, 400), 10.0], [Vector3(-16, 0, 70), 5.0], [Vector3(-45, 0, 430), 4.0]]
+const RIO := 357.0  # o rio corta a estrada antes de Barra das Almas
+const MARGEM := 4.5  # metros do meio do rio até a beira
 # Um pedaço de chão limpo para cada encontro no mato: o toco da Caipora e o canto da Comadre.
 const CLAREIRAS: Array[Vector3] = [Vector3(-22, 0, 45), Vector3(50, 0, -34)]
 const TRILHA := 37.0  # a que distância da rua principal passam as trilhas
@@ -36,6 +56,19 @@ static func livre(ponto: Vector3) -> bool:
 	for onde: Vector3 in ACHADOS.values() + CLAREIRAS:
 		if ponto.distance_to(onde) < 3.5:
 			return false
+	for onde: Vector3 in SAGRADOS.values():
+		if ponto.distance_to(onde) < 9.0:
+			return false
+	for lugar: Dictionary in CAPITAL.values():
+		if ponto.distance_to(lugar.centro) < lugar.raio:
+			return false
+	for item: Array in RESERVADOS:
+		if ponto.distance_to(item[0]) < item[1]:
+			return false
+	if absf(ponto.z - RIO) < MARGEM + 1.5 or ponto.z > 590:
+		return false
+	if ponto.z > 498 and absf(ponto.x) < 34:  # as ruas de Fortaleza
+		return false
 	if ponto.z > 32 or absf(ponto.x) > TRILHA + 2:
 		return true
 	return absf(absf(ponto.x) - TRILHA) > 2.2 and TRAVESSAS.all(func(z: float) -> bool: return absf(ponto.z - z) > 2.2)

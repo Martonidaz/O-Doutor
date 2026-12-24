@@ -11,6 +11,7 @@ const Aparencia = preload("res://vila/aparencia.gd")
 var mapa: Node3D
 var agua: MeshInstance3D
 var canoa := Node3D.new()
+var alem: Node3D  # o rio e o mar, que ficam em vila/alem.gd
 
 
 func montar(dono: Node3D) -> void:
@@ -68,6 +69,8 @@ func acude(lugar: Node3D) -> void:
 
 # De 0 (seca) a 1 (depois da chuva): a água cresce do meio para a beira.
 func encher(verde: float) -> void:
+	if alem:
+		alem.encher(verde)
 	agua.scale = Vector3(lerpf(0.28, 1.0, verde), 1, lerpf(0.22, 1.0, verde))
 	canoa.position.y = 0.1 if verde < 0.9 else 0.16
 	canoa.rotation.z = 0.12 if verde < 0.9 else 0.0  # sem água, ela tomba no barro
@@ -78,7 +81,8 @@ func fundura(ponto: Vector3) -> float:
 	var reta := ponto - agua.global_position
 	# Dividir pelo tamanho desfaz o achatado: a poça vira um círculo de raio 8,4.
 	var longe := Vector2(reta.x / agua.scale.x, reta.z / agua.scale.z).length()
-	return clampf((8.4 - longe) * agua.scale.z * 0.4, 0.0, 1.3)
+	var no_acude := clampf((8.4 - longe) * agua.scale.z * 0.4, 0.0, 1.3)
+	return maxf(no_acude, alem.fundura(ponto)) if alem else no_acude
 
 
 # --- Roça --------------------------------------------------------------------

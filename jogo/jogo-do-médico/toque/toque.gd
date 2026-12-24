@@ -17,6 +17,7 @@ const BOTOES := {
 	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
+	"mapa": {"acao": "mapa", "raio": 65.0, "canto": Vector2(96, 190)},  # o próprio mapinha: tocar nele abre o grande
 }
 # O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão de menu.
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 104)}
@@ -84,7 +85,7 @@ func botoes_visiveis() -> Array:
 		return ["pular"]
 	if not andando():
 		return ["usar"] if aparece("Encenacao/Interface") else []  # pular a cena
-	var lista := ["menu"]
+	var lista := ["menu", "mapa"]
 	if jogador().cavalo == null:  # montado não dá para bater
 		lista.append("bater")
 	if aparece("%Dica"):
@@ -262,6 +263,8 @@ func _draw() -> void:
 
 
 func desenhar_botao(botao: String) -> void:
+	if botao == "mapa":
+		return  # o mapinha já está desenhado ali
 	var meio := lugar_do_botao(botao)
 	var raio: float = BOTOES[botao].raio
 	draw_circle(meio, raio, FUNDO)

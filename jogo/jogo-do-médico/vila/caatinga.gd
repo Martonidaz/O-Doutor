@@ -33,11 +33,11 @@ func plantar(sortear: Callable, dado: RandomNumberGenerator) -> void:
 	var troncos := StaticBody3D.new()
 	add_child(troncos)
 	var z := -44.0
-	while z < Cidades.FIM_DO_MUNDO:
+	while z < Cidades.FIM_DO_MATO:
 		for nome: String in ESPECIES:
 			var lugares: Array[Transform3D] = []
 			for i in ESPECIES[nome].quantas:
-				var ponto: Vector3 = sortear.call(z, minf(z + FAIXA, Cidades.FIM_DO_MUNDO - 2))
+				var ponto: Vector3 = sortear.call(z, minf(z + FAIXA, Cidades.FIM_DO_MATO - 2))
 				if ponto == Vector3.INF:
 					continue
 				lugares.append(Transform3D(Basis(Vector3.UP, dado.randf() * TAU).scaled(Vector3.ONE * dado.randf_range(0.8, 1.25)), ponto))
