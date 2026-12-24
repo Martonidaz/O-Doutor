@@ -51,6 +51,9 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false
+	# Quem passeia pode chegar perto do médico parado, e E puxaria conversa com ele.
+	for alguem in vila.get_node("Gente").get_children():
+		alguem.queue_free()
 	for i in 30:
 		await physics_frame
 	conferir("o médico fica em pé no chão", absf(jogador.position.y) < 0.05)
