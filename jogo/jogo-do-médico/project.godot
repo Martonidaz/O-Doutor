@@ -10,7 +10,10 @@ config_version=5
 
 [application]
 
-config/name="O Doutor da Vila"
+config/name="O Doutor"
+; A pasta das partidas guardadas levava o nome antigo do jogo. Ela continua a mesma, para ninguém perder a sua.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/O Doutor da Vila"
 run/main_scene="res://menu/inicio.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
