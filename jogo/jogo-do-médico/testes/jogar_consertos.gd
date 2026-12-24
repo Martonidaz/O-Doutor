@@ -82,7 +82,7 @@ func celular_em_segundo_plano() -> void:
 
 
 func dormir_no_tiroteio() -> void:
-	await abrir(17, ["cena_iria"], true)
+	await abrir(21, ["cena_iria"], true)
 	vila.dormir()
 	await esperar(func() -> bool:
 		if vila.painel.visible:
@@ -99,7 +99,7 @@ func cena_de_noite() -> void:
 	vila.dormir()
 	await esperar(func() -> bool: return vila.painel.visible)
 	conferir("ninguém entra a cavalo numa cena", vila.jogador.cavalo == null and is_zero_approx(vila.jogador.boneco.position.y))
-	await abrir(19, ["cena_iria"], true, 1)
+	await abrir(21, ["cena_iria"], true, 1)
 	vila.legenda.text = "♪ um verso"
 	vila.dormir()
 	await esperar(func() -> bool: return vila.painel.visible)

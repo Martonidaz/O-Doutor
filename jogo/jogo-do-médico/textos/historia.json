@@ -34,7 +34,14 @@
   "ismael_junto": "Ismael cava poços. Em cada um, deixa um pote emborcado na beira.",
   "assinou_49": "Quarenta e nove pessoas pagaram para nascer de novo no cartório.",
   "assinou_todos": "Ismael visitou o próprio túmulo e deixou água para as flores.",
-  "pediu_perdao": "Leôncio, um dia, sentou na cadeira."
+  "pediu_perdao": "Leôncio, um dia, sentou na cadeira.",
+  "peste_salva": "Doze cruzes de 1878. A escola de Olho d'Água precisou de uma segunda sala.",
+  "peste_ferida": "Todo ano, no fim de dezembro, a vila põe um pano vermelho na porta e janta em silêncio.",
+  "peste_morta": "A escola tem três alunos. O sino não tem corda, porque ninguém foi buscar.",
+  "peste_agua": "Noventa moedas. Inácia achou os tubos vazios e guardou todos.",
+  "terra_familias": "O caderno de Das Dores foi aceito em juízo. Era o único livro da vila sem nenhuma mentira.",
+  "terra_aceitou": "Metade da vila pagava aluguel ao santo.",
+  "terra_devolveu": "Dez famílias sabem quem passou as chaves por baixo da porta. Nenhuma contou."
  },
  "cenas": [
   {
@@ -2383,13 +2390,673 @@
    "sem_medico": true
   },
   {
+   "id": "peste_portas",
+   "data": "1878-12-12",
+   "capitulo": "Os dias da bexiga",
+   "titulo": "As casas marcadas",
+   "quando": "rua",
+   "dia": 15,
+   "lugar": "praca",
+   "hora": 6,
+   "tempo": "seca",
+   "chamado": "E   Ouvir Nicolau",
+   "aviso": "Dezembro. Quatro portas da vila amanheceram com um pano vermelho.",
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Nicolau",
+     "nome": "Nicolau",
+     "como": "Nicolau",
+     "x": 0,
+     "z": -0.4
+    },
+    {
+     "id": "Inacia",
+     "nome": "Inácia",
+     "como": "Inacia",
+     "x": -1.4,
+     "z": 0.1
+    },
+    {
+     "id": "Juca",
+     "nome": "Seu Juca",
+     "como": "Juca",
+     "x": 1.4,
+     "z": 0.1
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Nicolau chega sem mercadoria e sem piada. É a segunda coisa que me assusta.)",
+     "plano": "geral",
+     "som": "sino"
+    },
+    {
+     "quem": "Nicolau",
+     "fala": "Em Fortaleza enterraram mil num dia. Faltou cova, faltou coveiro, faltou quem chorasse."
+    },
+    {
+     "quem": "Inacia",
+     "fala": "Aqui são quatro doentes. Se cada um passar para três, dá doze. Depois trinta e seis. Doutor, a vila só tem quatrocentos."
+    },
+    {
+     "quem": "Juca",
+     "fala": "Pare de contar, menina, que do jeito que você conta a gente já morreu."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Fechar as casas doentes e levar comida à porta",
+     "efeitos": {
+      "honra": 10,
+      "fama": 2,
+      "dinheiro": -5,
+      "vida": -15,
+      "protege": 90
+     },
+     "marca": "peste_fechou",
+     "recado": "Você bate em cada porta duas vezes por dia. Já conhece o som da madeira de cada uma.",
+     "passos": [
+      {
+       "quem": "Inacia",
+       "fala": "Quatro portas, duas vezes por dia. Eu levo a panela, o senhor bate."
+      },
+      {
+       "quem": "Juca",
+       "fala": "E eu grito de longe, que é o meu talento."
+      }
+     ],
+     "custo": 5
+    },
+    {
+     "texto": "Expulsar os doentes e os retirantes",
+     "efeitos": {
+      "honra": -10,
+      "fama": 7,
+      "protege": 40
+     },
+     "marca": "peste_expulsou",
+     "recado": "Alguns foram embora com a doença escondida. Outros voltaram de noite, pela janela.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(A vila aplaude. Nunca me aplaudiram tão alto, nem tão depressa.)",
+       "plano": "geral"
+      },
+      {
+       "quem": "Nicolau",
+       "fala": "Eu venho da estrada, doutor. Do lado de lá também tem gente.",
+       "plano": "Nicolau"
+      }
+     ]
+    },
+    {
+     "texto": "Vender um passe para quem quiser entrar ou sair",
+     "efeitos": {
+      "honra": -8,
+      "dinheiro": 15,
+      "protege": 0
+     },
+     "marca": "peste_passe",
+     "recado": "Cada papel saiu por uma moeda. A bexiga também comprou o dela.",
+     "passos": [
+      {
+       "quem": "Nicolau",
+       "fala": "Um papel assinado. E a doença sabe ler, doutor?",
+       "plano": "Nicolau"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "peste_doses",
+   "capitulo": "Os dias da bexiga",
+   "titulo": "Sessenta doses",
+   "quando": "noite",
+   "dia": 16,
+   "lugar": "dentro",
+   "hora": 21,
+   "medico": [
+    -1.9,
+    1.3
+   ],
+   "objetos": [
+    {
+     "tipo": "sala",
+     "x": 0,
+     "z": 0
+    },
+    {
+     "tipo": "mesa",
+     "x": 0,
+     "z": -0.9
+    },
+    {
+     "tipo": "lampiao",
+     "x": -0.6,
+     "z": -0.95,
+     "y": 0.82
+    },
+    {
+     "tipo": "caixote",
+     "x": 0.3,
+     "z": -0.9,
+     "y": 0.82
+    },
+    {
+     "tipo": "prateleira",
+     "x": 2.4,
+     "z": -2.7
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Inacia",
+     "nome": "Inácia",
+     "como": "Inacia",
+     "x": -1.3,
+     "z": -0.8,
+     "giro": 25
+    },
+    {
+     "id": "Brandao",
+     "nome": "Comendador Eustáquio",
+     "x": 1.6,
+     "z": 0.1,
+     "giro": -30,
+     "veste": {
+      "cor_roupa": "e9e2d0",
+      "cor_calca": "2a2630",
+      "usa_chapeu": false,
+      "cor_pele": "c89a78"
+     },
+     "se": "salvou_rico"
+    },
+    {
+     "id": "Brandao2",
+     "nome": "Leôncio Brandão",
+     "x": 1.6,
+     "z": 0.1,
+     "giro": -30,
+     "veste": {
+      "cor_roupa": "2a2630",
+      "cor_calca": "2a2630",
+      "usa_chapeu": false,
+      "cor_pele": "c89a78"
+     },
+     "se": "salvou_menino"
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Uma caixa lacrada, cheia de palha. O governo só entrega a médico formado. Eu assinei com o nome de Anselmo.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Inacia",
+     "fala": "Sessenta tubinhos. Metade veio morna. Será que ainda prestam?"
+    },
+    {
+     "quem": "Bento",
+     "fala": "Não sei. E ninguém daqui até o mar sabe.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Brandao",
+     "fala": "Compro as sessenta. O preço é o senhor quem diz. Medo não pechincha.",
+     "plano": "Brandao",
+     "som": "porta_abre",
+     "se": "salvou_rico"
+    },
+    {
+     "quem": "Brandao2",
+     "fala": "Compro as sessenta. O preço é o senhor quem diz. Medo não pechincha.",
+     "plano": "Brandao2",
+     "som": "porta_abre",
+     "se": "salvou_menino"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Vacinar primeiro quem cuida e quem mora com doente",
+     "efeitos": {
+      "honra": 12,
+      "fama": 2,
+      "vida": -10,
+      "protege": 60
+     },
+     "marca": "peste_justa",
+     "recado": "Você começou pelo próprio braço, na praça, para todo mundo ver. Doeu três dias. Você contou que foram dois.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(Arregaço a minha manga primeiro. Se eu cair, pelo menos vai ser verdade.)",
+       "plano": "medico"
+      },
+      {
+       "quem": "Inacia",
+       "fala": "Agora o meu.",
+       "plano": "Inacia"
+      }
+     ]
+    },
+    {
+     "texto": "Vender as doses a quem paga mais",
+     "efeitos": {
+      "honra": -12,
+      "fama": 3,
+      "dinheiro": 45,
+      "protege": 30
+     },
+     "marca": "peste_vendeu",
+     "recado": "As casas-grandes estão seguras. Na rua de baixo ninguém foi avisado de que a caixa existiu.",
+     "passos": [
+      {
+       "quem": "Inacia",
+       "fala": "Trinta tubinhos para seis pessoas. Eu vou anotar, doutor. O senhor quer ver como fica?",
+       "plano": "Inacia"
+      }
+     ]
+    },
+    {
+     "texto": "Guardar as verdadeiras e vender tubos de água a todos",
+     "efeitos": {
+      "honra": -22,
+      "fama": 8,
+      "dinheiro": 90,
+      "protege": 0
+     },
+     "marca": "peste_agua",
+     "recado": "Nunca entrou tanta moeda no consultório. Quem comprou parou de se cuidar, porque agora está protegido.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(Água, rolha e uma palavra difícil no rótulo. Eu sei fazer isso. Eu sempre soube.)",
+       "plano": "medico"
+      },
+      {
+       "quem": "Inacia",
+       "fala": "(Ela conta os tubos, conta de novo, e fecha o caderno sem escrever.)",
+       "plano": "Inacia"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "peste_braco",
+   "capitulo": "Os dias da bexiga",
+   "titulo": "O braço do povo",
+   "quando": "rua",
+   "dia": 17,
+   "lugar": "igreja",
+   "hora": 12,
+   "tempo": "seca",
+   "fecha_a_peste": true,
+   "medico": [
+    -2.8,
+    0.9
+   ],
+   "chamado": "E   Falar ao povo",
+   "aviso": "Chegou uma segunda caixa, com cem doses. A praça da igreja encheu, e ninguém arregaça a manga.",
+   "objetos": [
+    {
+     "tipo": "caixote",
+     "x": -1.7,
+     "z": 0.9
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Neves",
+     "nome": "Das Neves",
+     "x": 0.9,
+     "z": 0.2,
+     "giro": -20,
+     "veste": {
+      "cor_roupa": "5a6a8a",
+      "cor_calca": "5a6a8a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "8f5d3d"
+     }
+    },
+    {
+     "id": "Salustiano",
+     "nome": "Salustiano",
+     "como": "Salustiano",
+     "x": -1.2,
+     "z": -1.3
+    },
+    {
+     "id": "Celeste",
+     "nome": "Irmã Celeste",
+     "como": "Celeste",
+     "x": -0.3,
+     "z": -1.0
+    },
+    {
+     "id": "Povo1",
+     "nome": "O povo",
+     "x": 2.0,
+     "z": -0.5,
+     "giro": -40,
+     "veste": {
+      "cor_roupa": "b5533f",
+      "cor_calca": "4a3b2a"
+     }
+    },
+    {
+     "id": "Povo2",
+     "nome": "O povo",
+     "x": 2.7,
+     "z": 0.4,
+     "giro": -60,
+     "veste": {
+      "cor_roupa": "8a8468",
+      "cor_calca": "8a8468",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "6b452e"
+     }
+    },
+    {
+     "id": "Povo3",
+     "nome": "O povo",
+     "x": 1.4,
+     "z": -1.4,
+     "giro": -30,
+     "veste": {
+      "cor_roupa": "e8d9b0",
+      "cor_calca": "3a3128",
+      "cor_pele": "7a4c33"
+     }
+    },
+    {
+     "id": "Elias",
+     "nome": "Padre Elias",
+     "como": "Elias",
+     "x": 0.4,
+     "z": -1.9
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Uma criança vacinada de manhã teve febre à tarde. A notícia correu com um defunto que não existe.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Neves",
+     "fala": "Botar a doença no corpo para não pegar a doença? Eu nasci de manhã, doutor, mas não foi hoje de manhã!"
+    },
+    {
+     "quem": "Salustiano",
+     "fala": "(Baixo) Diga que é água benta. Uma vez na vida, use a mentira para o lado certo. A minha filha tinha seis anos."
+    },
+    {
+     "quem": "Celeste",
+     "fala": "(Baixo) Se eles aceitarem por mentira, amanhã recusam por outra."
+    },
+    {
+     "quem": "Bento",
+     "fala": "(Na caixa, os tubos são os meus. Só eu sei disso. Só eu e Inácia.)",
+     "plano": "medico",
+     "se": "peste_agua"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Dizer a verdade, com os riscos",
+     "efeitos": {
+      "honra": 12,
+      "fama": -2,
+      "protege": 70,
+      "protege_bem": 100
+     },
+     "marca": "braco_verdade",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "Pode dar febre. Pode falhar. Sem ela, é pior.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Neves",
+       "fala": "(Metade vai embora. Ela olha para quem foi, olha para mim, e arregaça a manga.)",
+       "plano": "Neves"
+      }
+     ]
+    },
+    {
+     "texto": "Dizer que é bênção",
+     "efeitos": {
+      "honra": -6,
+      "fama": 12,
+      "protege": 100
+     },
+     "marca": "braco_bencao",
+     "recado": "Alguém pôs um retrato seu entre duas velas. É o primeiro altar.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "É água da capela, minha gente. Só entra pelo braço.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Salustiano",
+       "fala": "(Ele não ri. É a primeira vez que o vejo rezar.)",
+       "plano": "Salustiano"
+      },
+      {
+       "quem": "Celeste",
+       "fala": "Funcionou. Tomara que o senhor nunca precise que acreditem em outra coisa.",
+       "plano": "Celeste"
+      }
+     ]
+    },
+    {
+     "texto": "Mandar os soldados segurarem os braços",
+     "efeitos": {
+      "honra": -12,
+      "fama": -6,
+      "protege": 50
+     },
+     "marca": "braco_forca",
+     "recado": "As mães esconderam os filhos doentes. Você só vai saber de quais pelo cheiro das casas.",
+     "passos": [
+      {
+       "quem": "Neves",
+       "fala": "Solte o menino! Ele não fez nada! Ele só tem um braço bom!",
+       "plano": "Neves",
+       "som": "apito"
+      }
+     ]
+    }
+   ],
+   "recados": [
+    {
+     "se": "peste_salva",
+     "texto": "Inácia fez a conta: com 267 protegidos, cada doente passa a bexiga para menos de um. São {protegidos}. Foram doze enterros, e não quatrocentos."
+    },
+    {
+     "se": "peste_ferida",
+     "texto": "Inácia fez a conta: eram precisos 267 protegidos, e são {protegidos}. Faltaram {faltam}. A vila tem cento e dez pessoas a menos."
+    },
+    {
+     "se": "peste_morta",
+     "texto": "Inácia fez a conta: eram precisos 267 protegidos, e são {protegidos}. Restam cento e dez pessoas em Olho d'Água. Ela não quis dizer o resto."
+    }
+   ]
+  },
+  {
+   "id": "peste_terra",
+   "data": "1879-01-20",
+   "ano": 1879,
+   "capitulo": "Os dias da bexiga",
+   "titulo": "A terra de ninguém",
+   "quando": "noite",
+   "dia": 18,
+   "lugar": "dentro",
+   "hora": 21,
+   "medico": [
+    -2.1,
+    1.3
+   ],
+   "objetos": [
+    {
+     "tipo": "sala",
+     "x": 0,
+     "z": 0,
+     "cor": "b98a5a"
+    },
+    {
+     "tipo": "mapa_da_vila",
+     "x": 0,
+     "z": -2.86,
+     "y": 1.75
+    },
+    {
+     "tipo": "mesa",
+     "x": 0.2,
+     "z": -1.1,
+     "largura": 2.0
+    },
+    {
+     "tipo": "lampiao",
+     "x": -0.6,
+     "z": -1.1,
+     "y": 0.82
+    },
+    {
+     "tipo": "papeis",
+     "x": 0.7,
+     "z": -1.05
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Honorio",
+     "nome": "Coronel Honório",
+     "como": "Honorio",
+     "x": 1.3,
+     "z": -0.1,
+     "giro": -25
+    },
+    {
+     "id": "Das Dores",
+     "nome": "Das Dores",
+     "x": -1.2,
+     "z": -0.8,
+     "escala": 0.87,
+     "giro": 15,
+     "veste": {
+      "cor_roupa": "8d6a5a",
+      "cor_calca": "8d6a5a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "7a4c33"
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Um mapa da vila. O coronel tira uma a uma as casas vazias, como quem recolhe peças de damas.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Honorio",
+     "fala": "Quem morreu sem herdeiro deixa terra sem dono. O doutor assina que não havia família, e a gente divide. Metade desta vila pode ser sua."
+    },
+    {
+     "quem": "Das Dores",
+     "fala": "Tinha família, sim. Eu escrevi o nome de todo mundo."
+    },
+    {
+     "quem": "Honorio",
+     "fala": "Chega uma hora, meu filho, em que a gente para de dever favor e passa a cobrar."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Assinar com Das Dores, a favor das famílias",
+     "efeitos": {
+      "honra": 14,
+      "fama": 3,
+      "suspeita": 10
+     },
+     "marca": "terra_familias",
+     "recado": "Há gente que atravessa a rua só para apertar a sua mão. Moeda, mesmo, ninguém trouxe.",
+     "passos": [
+      {
+       "quem": "Das Dores",
+       "fala": "O senhor escreve bonito. Quase dá para acreditar que é médico.",
+       "plano": "Das Dores"
+      },
+      {
+       "quem": "Honorio",
+       "fala": "Pobre e teimoso. É uma doença sem remédio, essa.",
+       "plano": "Honorio"
+      }
+     ]
+    },
+    {
+     "texto": "Aceitar a metade",
+     "efeitos": {
+      "honra": -18,
+      "dinheiro": 60
+     },
+     "marca": "terra_aceitou",
+     "recado": "Agora você tem casas, dívidas e votos. Das Dores passou por você na rua e abriu o caderno.",
+     "passos": [
+      {
+       "quem": "Honorio",
+       "fala": "Parabéns, doutor. A partir de hoje, metade da vila tem medo do senhor. A outra metade é minha.",
+       "plano": "Honorio"
+      },
+      {
+       "quem": "Das Dores",
+       "fala": "Como se escreve o seu nome? O de verdade.",
+       "plano": "Das Dores"
+      }
+     ]
+    },
+    {
+     "texto": "Aceitar a metade e devolver em segredo",
+     "efeitos": {
+      "honra": 8,
+      "fama": -12
+     },
+     "marca": "terra_devolveu",
+     "recado": "As famílias voltaram para casa de madrugada. A vila inteira acha que você é ladrão, menos elas.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(Assino. De noite, passo as chaves por baixo de cada porta.)",
+       "plano": "medico"
+      },
+      {
+       "quem": "Das Dores",
+       "fala": "(Ela acha uma das chaves. Não diz nada. Risca o meu nome da folha dos culpados.)",
+       "plano": "Das Dores"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "chuva",
    "data": "1880-03-19",
    "ano": 1880,
    "capitulo": "Capítulo 7, 1880",
    "titulo": "Choveu",
    "quando": "rua",
-   "dia": 15,
+   "dia": 19,
    "lugar": "praca",
    "hora": 10,
    "tempo": "chuva",
@@ -2456,6 +3123,21 @@
      "fala": "CHOVEU! Doutor, tire o chapéu, homem, que isso é água de graça!",
      "plano": "geral",
      "som": "trovao"
+    },
+    {
+     "quem": "Zefa",
+     "fala": "Olhe quanto menino na chuva, doutor. A gente enterrou doze. Podia ter enterrado a vila.",
+     "se": "peste_salva"
+    },
+    {
+     "quem": "Juca",
+     "fala": "Gritei \"choveu\" e respondeu pouca gente. Em setenta e oito, respondia a rua toda.",
+     "se": "peste_ferida"
+    },
+    {
+     "quem": "Juca",
+     "fala": "Gritei \"choveu\" e quem respondeu foi o eco. Casa vazia responde bem, doutor.",
+     "se": "peste_morta"
     },
     {
      "quem": "Ze",
@@ -2530,7 +3212,7 @@
    "capitulo": "Capítulo 7, 1880",
    "titulo": "Choveu",
    "quando": "rua",
-   "dia": 15,
+   "dia": 19,
    "lugar": "praca",
    "hora": 10,
    "objetos": [
@@ -2598,6 +3280,21 @@
      "fala": "CHOVEU! Doutor, tire o chapéu, homem, que isso é água de graça!",
      "plano": "geral",
      "som": "trovao"
+    },
+    {
+     "quem": "Zefa",
+     "fala": "Olhe quanto menino na chuva, doutor. A gente enterrou doze. Podia ter enterrado a vila.",
+     "se": "peste_salva"
+    },
+    {
+     "quem": "Juca",
+     "fala": "Gritei \"choveu\" e respondeu pouca gente. Em setenta e oito, respondia a rua toda.",
+     "se": "peste_ferida"
+    },
+    {
+     "quem": "Juca",
+     "fala": "Gritei \"choveu\" e quem respondeu foi o eco. Casa vazia responde bem, doutor.",
+     "se": "peste_morta"
     },
     {
      "quem": "Ze",
@@ -2723,7 +3420,7 @@
    "capitulo": "Entre um capítulo e outro",
    "titulo": "A porta fechada de Dona Iria",
    "quando": "rua",
-   "dia": 16,
+   "dia": 20,
    "lugar": "praca",
    "hora": 17,
    "chamado": "E   Falar com Dona Iria",
@@ -2884,7 +3581,7 @@
    "capitulo": "Capítulo 8",
    "titulo": "Uma música só",
    "quando": "noite",
-   "dia": 17,
+   "dia": 21,
    "lugar": "praca",
    "hora": 20,
    "objetos": [],
@@ -3009,7 +3706,7 @@
    "capitulo": "Capítulo 8",
    "titulo": "Noite de São João",
    "quando": "noite",
-   "dia": 17,
+   "dia": 21,
    "lugar": "praca",
    "hora": 20,
    "tempo": "verde",
@@ -3069,6 +3766,21 @@
      "quem": "Filo",
      "fala": "Doutor, largue essa mala! Hoje ninguém tem licença de adoecer. Venha arrastar o pé!",
      "plano": "geral"
+    },
+    {
+     "quem": "Filo",
+     "fala": "A roda deu duas voltas na praça. Tem gente demais, graças a Deus e à sua agulha.",
+     "se": "peste_salva"
+    },
+    {
+     "quem": "Filo",
+     "fala": "A gente deixou uns lugares abertos na roda. Ninguém combinou. Só ninguém pisou.",
+     "se": "peste_ferida"
+    },
+    {
+     "quem": "Filo",
+     "fala": "Quadrilha pede dezesseis, e nós somos nove. O resto a gente completou com cadeira.",
+     "se": "peste_morta"
     },
     {
      "quem": "Ze",
@@ -3141,7 +3853,7 @@
    "capitulo": "Entre um capítulo e outro",
    "titulo": "A irmã",
    "quando": "noite",
-   "dia": 18,
+   "dia": 22,
    "lugar": "dentro",
    "hora": 21,
    "objetos": [
@@ -3335,7 +4047,7 @@
    "capitulo": "Entre um capítulo e outro",
    "titulo": "O voto e o cabresto",
    "quando": "rua",
-   "dia": 19,
+   "dia": 23,
    "lugar": "praca",
    "hora": 10,
    "chamado": "E   Ouvir a proposta",
@@ -3507,7 +4219,7 @@
    "capitulo": "Entre um capítulo e outro, 1885",
    "titulo": "O Santo Doutor",
    "quando": "rua",
-   "dia": 20,
+   "dia": 24,
    "lugar": "entrada",
    "hora": 17.6,
    "objetos": [
@@ -3690,7 +4402,7 @@
    "capitulo": "Entre um capítulo e outro",
    "titulo": "O telhado de novo",
    "quando": "noite",
-   "dia": 20,
+   "dia": 24,
    "lugar": "venda",
    "hora": 3.5,
    "objetos": [
@@ -3817,7 +4529,7 @@
    "capitulo": "Capítulo 9, 1885",
    "titulo": "Quem você salvou",
    "quando": "noite",
-   "dia": 21,
+   "dia": 25,
    "lugar": "acampamento",
    "hora": 21,
    "tempo": "verde",
@@ -3954,7 +4666,7 @@
    "capitulo": "Capítulo 9, 1885",
    "titulo": "Quem você salvou",
    "quando": "noite",
-   "dia": 21,
+   "dia": 25,
    "lugar": "dentro",
    "hora": 21,
    "objetos": [
@@ -4152,7 +4864,7 @@
    "capitulo": "Capítulo 10",
    "titulo": "A mesma febre",
    "quando": "noite",
-   "dia": 22,
+   "dia": 26,
    "lugar": "entrada",
    "hora": 23.5,
    "tempo": "sangue",
@@ -4334,7 +5046,7 @@
    "capitulo": "Capítulo 10",
    "titulo": "A mesma febre",
    "quando": "noite",
-   "dia": 22,
+   "dia": 26,
    "lugar": "dentro",
    "hora": 23.5,
    "objetos": [
@@ -4542,7 +5254,7 @@
    "capitulo": "Capítulo 10",
    "titulo": "A última consulta",
    "quando": "noite",
-   "dia": 22,
+   "dia": 26,
    "lugar": "porta",
    "hora": 5.7,
    "tempo": "sangue",
@@ -4603,7 +5315,8 @@
       "cor_calca": "2a3148",
       "cor_chapeu": "1f2a44",
       "cor_pele": "7a4c33"
-     }
+     },
+     "sem_sombra": true
     },
     {
      "id": "Devoto",
@@ -4630,7 +5343,8 @@
       "cor_calca": "d9d3c3",
       "usa_chapeu": false,
       "cor_pele": "6b452e"
-     }
+     },
+     "sem_sombra": true
     },
     {
      "id": "Zefa",
@@ -4639,7 +5353,8 @@
      "z": -1.4,
      "giro": -50,
      "como": "Zefa",
-     "arma": "panela"
+     "arma": "panela",
+     "sem_sombra": true
     },
     {
      "id": "Juca",
@@ -4647,7 +5362,8 @@
      "x": 2.9,
      "z": 0.3,
      "giro": -65,
-     "como": "Juca"
+     "como": "Juca",
+     "sem_sombra": true
     },
     {
      "id": "Inacia",
@@ -4655,7 +5371,8 @@
      "x": 0.95,
      "z": -1.8,
      "giro": -10,
-     "como": "Inacia"
+     "como": "Inacia",
+     "sem_sombra": true
     },
     {
      "id": "Ferido1",
@@ -4709,7 +5426,8 @@
       "cor_pele": "8f5d3d"
      },
      "giro": -65,
-     "se": "damiao_vive"
+     "se": "damiao_vive",
+     "sem_sombra": true
     },
     {
      "id": "Damiao2",
@@ -4723,7 +5441,8 @@
       "cor_pele": "8f5d3d"
      },
      "giro": 70,
-     "se": "damiao_calou"
+     "se": "damiao_calou",
+     "sem_sombra": true
     },
     {
      "id": "Clara",
@@ -4738,7 +5457,88 @@
       "cor_pele": "c08d66"
      },
      "giro": -20,
-     "se": "clara_verdade"
+     "se": "clara_verdade",
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo0s",
+     "nome": "O povo",
+     "x": -3.6,
+     "z": -1.9,
+     "giro": 60,
+     "se": "peste_salva",
+     "veste": {
+      "cor_roupa": "8a4a4a",
+      "cor_calca": "8a4a4a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "8f5d3d"
+     },
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo0f",
+     "nome": "O povo",
+     "x": -3.6,
+     "z": -1.9,
+     "giro": 60,
+     "se": "peste_ferida",
+     "veste": {
+      "cor_roupa": "8a4a4a",
+      "cor_calca": "8a4a4a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "8f5d3d"
+     },
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo1s",
+     "nome": "O povo",
+     "x": 4.3,
+     "z": -1.6,
+     "giro": -60,
+     "se": "peste_salva",
+     "veste": {
+      "cor_roupa": "6b7f94",
+      "cor_calca": "3a3128",
+      "usa_saia": false,
+      "usa_chapeu": true,
+      "cor_pele": "6b452e"
+     },
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo1f",
+     "nome": "O povo",
+     "x": 4.3,
+     "z": -1.6,
+     "giro": -60,
+     "se": "peste_ferida",
+     "veste": {
+      "cor_roupa": "6b7f94",
+      "cor_calca": "3a3128",
+      "usa_saia": false,
+      "usa_chapeu": true,
+      "cor_pele": "6b452e"
+     },
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo2s",
+     "nome": "O povo",
+     "x": -4.4,
+     "z": -0.6,
+     "giro": 60,
+     "se": "peste_salva",
+     "veste": {
+      "cor_roupa": "a57140",
+      "cor_calca": "a57140",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "a9744f"
+     },
+     "sem_sombra": true
     }
    ],
    "passos": [
@@ -4746,6 +5546,24 @@
      "quem": "Bento",
      "fala": "(Saio da casa onde passei a noite. A lua ainda está vermelha. A rua inteira está acordada, e ninguém dá bom dia.)",
      "plano": "geral"
+    },
+    {
+     "quem": "Bento",
+     "fala": "(Conto as cabeças para não contar os fuzis. Desisto depois de cem.)",
+     "plano": "geral",
+     "se": "peste_salva"
+    },
+    {
+     "quem": "Bento",
+     "fala": "(Há janelas fechadas entre as abertas. Eu sei o nome de cada uma.)",
+     "plano": "geral",
+     "se": "peste_ferida"
+    },
+    {
+     "quem": "Bento",
+     "fala": "(É a vila inteira, e cabe na sombra de uma árvore.)",
+     "plano": "geral",
+     "se": "peste_morta"
     },
     {
      "quem": "Tenente",
@@ -5016,7 +5834,7 @@
    "capitulo": "Anos depois",
    "titulo": "A primeira pergunta",
    "quando": "noite",
-   "dia": 22,
+   "dia": 26,
    "lugar": "dentro",
    "hora": 15,
    "objetos": [
@@ -5132,6 +5950,12 @@
     },
     {
      "quem": "Inacia",
+     "fala": "(Na margem, com letra de menina, uma resposta que o senhor lhe deu num fim de tarde: \"{caderno}\")",
+     "plano": "Inacia",
+     "caderno": true
+    },
+    {
+     "quem": "Inacia",
      "fala": "...",
      "plano": "Inacia"
     }
@@ -5166,5 +5990,770 @@
    "nome": "O MESTRE",
    "texto": "Você nunca soube o que aconteceu naquele quarto. Na estante de Inácia, o frasco está pela metade."
   }
- }
+ },
+ "tardes": [
+  {
+   "id": "tarde_jangada",
+   "capitulo": "Fim de tarde",
+   "titulo": "Os homens da jangada",
+   "quando": "noite",
+   "depois_de": "cena_capela",
+   "lugar": "estrada",
+   "onde": [
+    1.8,
+    17.0
+   ],
+   "dica": "E   Falar com quem vem pela estrada",
+   "hora": 17.6,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Joana",
+     "nome": "Joana",
+     "x": 0,
+     "z": 0,
+     "veste": {
+      "cor_roupa": "d8b04a",
+      "cor_calca": "d8b04a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "5a3a26"
+     },
+     "se_nao": "joana_entregue"
+    },
+    {
+     "id": "Filho",
+     "nome": "O filho de Joana",
+     "x": 0.75,
+     "z": 0.2,
+     "escala": 0.62,
+     "veste": {
+      "cor_roupa": "e6dfcd",
+      "cor_calca": "4a4038",
+      "usa_chapeu": false,
+      "cor_pele": "6b452e"
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Joana volta livre, com o filho pela mão. No Ceará, a escravidão acabou faz um ano.)",
+     "plano": "geral",
+     "se_nao": "joana_entregue"
+    },
+    {
+     "quem": "Joana",
+     "fala": "Em Fortaleza eu vi os jangadeiros. Quatro anos atrás, mandaram embarcar gente vendida para o Sul. Eles cruzaram os braços. Disseram que daquela praia não saía mais ninguém.",
+     "se_nao": "joana_entregue"
+    },
+    {
+     "quem": "Bento",
+     "fala": "E deu certo?",
+     "plano": "medico",
+     "se_nao": "joana_entregue"
+    },
+    {
+     "quem": "Joana",
+     "fala": "Demorou três anos. Mas alguém tinha que ser o primeiro a não remar. Meu filho pergunta quem foi o senhor na nossa história. O que eu digo?",
+     "se_nao": "joana_entregue"
+    },
+    {
+     "quem": "Bento",
+     "fala": "(Um menino para na minha frente, sozinho, com o pó da estrada até o joelho.)",
+     "plano": "geral",
+     "se": "joana_entregue"
+    },
+    {
+     "quem": "Filho",
+     "fala": "Minha mãe se chamava Joana. Disseram que o senhor sabia dela. Quem foi o senhor na nossa história?",
+     "se": "joana_entregue"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Diga que eu abri uma porta.\"",
+     "efeitos": {},
+     "marca": "jangada_porta",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Joana",
+       "fala": "Abriu. E eu passei.",
+       "se_nao": "joana_entregue"
+      },
+      {
+       "quem": "Filho",
+       "fala": "Para que lado?",
+       "se": "joana_entregue"
+      }
+     ],
+     "caderno": "Eu abri uma porta."
+    },
+    {
+     "texto": "\"Diga que eu demorei.\"",
+     "efeitos": {},
+     "marca": "jangada_demorei",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Joana",
+       "fala": "Todo mundo demorou, doutor. O senhor é o primeiro que diz.",
+       "se_nao": "joana_entregue"
+      },
+      {
+       "quem": "Filho",
+       "fala": "(Ele espera, como quem ainda acha que vem mais.)",
+       "se": "joana_entregue"
+      }
+     ],
+     "caderno": "Eu demorei."
+    },
+    {
+     "texto": "\"Diga que ela andou sozinha.\"",
+     "efeitos": {},
+     "marca": "jangada_sozinha",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Joana",
+       "fala": "Isso ele já sabe. Ele veio andando também.",
+       "se_nao": "joana_entregue"
+      },
+      {
+       "quem": "Filho",
+       "fala": "(Ele faz que sim com a cabeça, e segue pela estrada do jeito que ela foi.)",
+       "se": "joana_entregue"
+      }
+     ],
+     "caderno": "Ela andou sozinha."
+    }
+   ],
+   "ate": "cena_porta",
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_mala",
+   "capitulo": "Fim de tarde",
+   "titulo": "A alça da mala",
+   "quando": "noite",
+   "depois_de": "cena_damiao",
+   "lugar": "praca",
+   "onde": [
+    -3.0,
+    -5.0
+   ],
+   "dica": "E   Sentar com Luzia",
+   "hora": 17.6,
+   "objetos": [
+    {
+     "tipo": "mala",
+     "x": -2.4,
+     "z": 1.2
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Luzia",
+     "nome": "Luzia",
+     "x": 0,
+     "z": 0,
+     "veste": {
+      "cor_roupa": "6a7a9a",
+      "cor_calca": "6a7a9a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "a9744f"
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Luzia corrige cadernos no degrau da escola. Eu conserto a mala.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Luzia",
+     "fala": "Os gregos tinham um navio que guardavam de lembrança. Apodrecia uma tábua, trocavam. Um dia não sobrou nenhuma tábua velha. Era o mesmo navio?"
+    },
+    {
+     "quem": "Bento",
+     "fala": "Esta mala já trocou de alça, de fecho e de forro.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Luzia",
+     "fala": "E de dono."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"É a mesma. Ainda faz o mesmo serviço.\"",
+     "efeitos": {},
+     "marca": "mala_mesma",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Luzia",
+       "fala": "Então cuidado com o serviço, doutor. É só ele que sobra."
+      }
+     ],
+     "caderno": "É a mesma. Ainda faz o mesmo serviço."
+    },
+    {
+     "texto": "\"É outra. Só que ninguém avisou.\"",
+     "efeitos": {},
+     "marca": "mala_outra",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Luzia",
+       "fala": "Eu avisei agora. O senhor é que está fazendo cara de paisagem."
+      }
+     ],
+     "caderno": "É outra. Só que ninguém avisou."
+    },
+    {
+     "texto": "\"Depende de quem carrega.\"",
+     "efeitos": {},
+     "marca": "mala_depende",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Luzia",
+       "fala": "(Ela risca um erro num caderno, olha de novo, e apaga o risco.)"
+      }
+     ],
+     "caderno": "Depende de quem carrega."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_maos",
+   "capitulo": "Fim de tarde",
+   "titulo": "O homem que mandou lavar as mãos",
+   "quando": "noite",
+   "depois_de": "cena_bexiga",
+   "lugar": "praca",
+   "dica": "E   Sentar com Dona Zefa",
+   "hora": 17.6,
+   "objetos": [
+    {
+     "tipo": "potes",
+     "x": 0.7,
+     "z": -0.6
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Zefa",
+     "nome": "Dona Zefa",
+     "como": "Zefa",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Dona Zefa esfrega as mãos até o cotovelo.)",
+     "plano": "geral",
+     "som": "liquido"
+    },
+    {
+     "quem": "Bento",
+     "fala": "O livro conta de um doutor de Viena. Ele mandou os médicos lavarem as mãos antes do parto. De cada cem mães, morriam dezoito. Passaram a morrer menos de duas.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Zefa",
+     "fala": "E deram uma medalha a ele."
+    },
+    {
+     "quem": "Bento",
+     "fala": "Não acreditaram nele.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Zefa",
+     "fala": "Minha avó já lavava. Mas ela não escreveu livro, então não conta, não é?"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Ele devia ter explicado melhor.\"",
+     "efeitos": {},
+     "marca": "maos_explicar",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Zefa",
+       "fala": "Ou eles deviam ter escutado."
+      }
+     ],
+     "caderno": "Explicar melhor."
+    },
+    {
+     "texto": "\"Quem estava certo dormiu em paz.\"",
+     "efeitos": {},
+     "marca": "maos_paz",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Zefa",
+       "fala": "E as mães, dormiram onde?"
+      }
+     ],
+     "caderno": "Quem estava certo dormiu em paz."
+    },
+    {
+     "texto": "\"Me ensine como a sua avó fazia.\"",
+     "efeitos": {
+      "honra": 1
+     },
+     "marca": "maos_avo",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Zefa",
+       "fala": "(Ela me entrega o sabão.)"
+      }
+     ],
+     "caderno": "Perguntar às avós."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_anel",
+   "capitulo": "Fim de tarde",
+   "titulo": "O anel do pastor",
+   "quando": "noite",
+   "depois_de": "cena_mapa",
+   "lugar": "praca",
+   "dica": "E   Sentar com Salustiano",
+   "hora": 17.6,
+   "objetos": [
+    {
+     "tipo": "mesa",
+     "x": 0.3,
+     "z": 0.7,
+     "largura": 1.2
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Salustiano",
+     "nome": "Salustiano",
+     "como": "Salustiano",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(A feira acabou. Salustiano conta moedas na banca vazia.)",
+     "plano": "geral",
+     "som": "moeda"
+    },
+    {
+     "quem": "Salustiano",
+     "fala": "Um pastor achou um anel. Virava para dentro, e ninguém mais via o homem. Sabe o que ele fez? Roubou um reino. Eu gosto dessa história. É a única que diz a verdade sobre gente boa."
+    },
+    {
+     "quem": "Bento",
+     "fala": "E se ele tivesse devolvido o anel?",
+     "plano": "medico"
+    },
+    {
+     "quem": "Salustiano",
+     "fala": "Aí não havia história, colega. O senhor tem um anel desses. Chama-se paletó."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Eu sei o que eu faço quando ninguém vê.\"",
+     "efeitos": {},
+     "marca": "anel_sei",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(Eu sei. Preguei o mapa de noite, antes que o medo acordasse.)",
+       "plano": "medico",
+       "se": "mapa_publico"
+      },
+      {
+       "quem": "Bento",
+       "fala": "(Eu sei. Assinei \"fruta verde\" e fui jantar.)",
+       "plano": "medico",
+       "se": "mapa_assinou"
+      },
+      {
+       "quem": "Bento",
+       "fala": "(Eu sei. Bati de porta em porta de madrugada, e pulei uma.)",
+       "plano": "medico",
+       "se": "mapa_maes"
+      },
+      {
+       "quem": "Bento",
+       "fala": "(E sei onde aquela moça estava escondida. Sei para quem eu contei.)",
+       "plano": "medico",
+       "se": "joana_entregue"
+      },
+      {
+       "quem": "Salustiano",
+       "fala": "Olhe só. O senhor ficou vermelho, e não tem espelho aqui."
+      }
+     ],
+     "caderno": "Eu sei o que eu faço quando ninguém vê."
+    },
+    {
+     "texto": "\"Todo mundo faria o mesmo.\"",
+     "efeitos": {},
+     "marca": "anel_todos",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Salustiano",
+       "fala": "Foi o que eu disse à minha filha."
+      }
+     ],
+     "caderno": "Todo mundo faria o mesmo."
+    },
+    {
+     "texto": "\"Inácia sempre vê.\"",
+     "efeitos": {},
+     "marca": "anel_inacia",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Salustiano",
+       "fala": "(Salustiano para de contar.)"
+      }
+     ],
+     "caderno": "Inácia sempre vê."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_porta",
+   "capitulo": "Fim de tarde",
+   "titulo": "Quem bate à porta",
+   "quando": "noite",
+   "depois_de": "cena_bando",
+   "lugar": "dentro",
+   "dica": "E   Entrar na sacristia",
+   "hora": 20.5,
+   "objetos": [
+    {
+     "tipo": "sala",
+     "x": 0,
+     "z": 0,
+     "cor": "d8d2c4",
+     "ceu": "c98a5a"
+    },
+    {
+     "tipo": "mesa",
+     "x": -0.6,
+     "z": -1.6
+    },
+    {
+     "tipo": "lampiao",
+     "x": -0.6,
+     "z": -1.6,
+     "y": 0.82
+    },
+    {
+     "tipo": "prateleira",
+     "x": 2.4,
+     "z": -2.7
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Elias",
+     "nome": "Padre Elias",
+     "como": "Elias",
+     "x": 0.4,
+     "z": -0.6,
+     "giro": -10
+    },
+    {
+     "id": "Celeste",
+     "nome": "Irmã Celeste",
+     "como": "Celeste",
+     "x": 1.6,
+     "z": -0.2,
+     "giro": -30
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Joana, a moça que Zefa escondia, dorme atrás do armário. A lei de 1871 diz que o filho nascerá livre. Ela, não.)",
+     "plano": "geral",
+     "se_nao": "joana_entregue"
+    },
+    {
+     "quem": "Elias",
+     "fala": "Um filósofo alemão escreveu que não se mente nem ao assassino que procura o seu amigo. Eu sempre achei bonito."
+    },
+    {
+     "quem": "Celeste",
+     "fala": "Era bonito porque a porta era dele, padre."
+    },
+    {
+     "quem": "Bento",
+     "fala": "(Batem. É o capataz do coronel. Os dois olham para mim.)",
+     "plano": "geral",
+     "som": "bater",
+     "se_nao": "joana_entregue"
+    },
+    {
+     "quem": "Bento",
+     "fala": "(O armário está vazio. Ninguém bate.)",
+     "plano": "geral",
+     "se": "joana_entregue"
+    },
+    {
+     "quem": "Celeste",
+     "fala": "Havia uma moça na casa de Zefa. Joana. O senhor sabe dela, doutor?",
+     "plano": "Celeste",
+     "se": "joana_entregue"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Aqui não tem ninguém.\"",
+     "efeitos": {
+      "honra": 2
+     },
+     "marca": "porta_mentiu",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Celeste",
+       "fala": "(Ela fecha os olhos.) Foi a primeira mentira que eu agradeci.",
+       "plano": "Celeste"
+      }
+     ],
+     "se_nao": "joana_entregue",
+     "caderno": "Aqui não tem ninguém."
+    },
+    {
+     "texto": "\"Tem, e o senhor não entra.\"",
+     "efeitos": {
+      "honra": 3,
+      "vida": -15
+     },
+     "marca": "porta_verdade",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(É a verdade, e custa caro. O capataz volta com mais três. Joana já saiu pelos fundos.)",
+       "plano": "geral",
+       "som": "golpe"
+      },
+      {
+       "quem": "Elias",
+       "fala": "(O padre segura um pano no meu queixo.) O alemão esqueceu desta parte.",
+       "plano": "Elias"
+      }
+     ],
+     "se_nao": "joana_entregue",
+     "caderno": "Tem, e o senhor não entra."
+    },
+    {
+     "texto": "\"Pergunte ao padre.\"",
+     "efeitos": {},
+     "marca": "porta_padre",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Elias",
+       "fala": "(Ele demora tanto a responder que o capataz desiste. Ou entende.)",
+       "plano": "Elias"
+      }
+     ],
+     "se_nao": "joana_entregue",
+     "caderno": "Pergunte ao padre."
+    },
+    {
+     "texto": "\"Fui eu que contei.\"",
+     "efeitos": {
+      "honra": 3
+     },
+     "marca": "joana_confessou",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Celeste",
+       "fala": "(Ela não grita. Era melhor se gritasse.) Obrigada pela verdade. Ela chegou atrasada.",
+       "plano": "Celeste"
+      }
+     ],
+     "se": "joana_entregue",
+     "caderno": "Fui eu que contei."
+    },
+    {
+     "texto": "\"Não sei de moça nenhuma.\"",
+     "efeitos": {
+      "honra": -3
+     },
+     "marca": "joana_negou",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Elias",
+       "fala": "(O padre olha para o armário vazio, e depois para as minhas mãos.)",
+       "plano": "Elias"
+      }
+     ],
+     "se": "joana_entregue",
+     "caderno": "Não sei de moça nenhuma."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_palavra",
+   "capitulo": "Fim de tarde",
+   "titulo": "A mesma palavra",
+   "quando": "noite",
+   "depois_de": "cena_cadeia",
+   "lugar": "dentro",
+   "dica": "E   Entrar com Inácia, que está lendo",
+   "hora": 20.5,
+   "objetos": [
+    {
+     "tipo": "sala",
+     "x": 0,
+     "z": 0
+    },
+    {
+     "tipo": "mesa",
+     "x": 0.4,
+     "z": -1.4
+    },
+    {
+     "tipo": "lampiao",
+     "x": -0.1,
+     "z": -1.45,
+     "y": 0.82
+    },
+    {
+     "tipo": "papeis",
+     "x": 0.8,
+     "z": -1.35
+    },
+    {
+     "tipo": "prateleira",
+     "x": 2.4,
+     "z": -2.7
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Inacia",
+     "nome": "Inácia",
+     "como": "Inacia",
+     "x": 0.5,
+     "z": -0.7,
+     "giro": -20
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(É tarde. Na bancada, Inácia lê o livro de Anselmo em voz alta.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Inacia",
+     "fala": "Aqui diz que os gregos usavam uma palavra só para remédio e para veneno. Eles eram preguiçosos?"
+    },
+    {
+     "quem": "Bento",
+     "fala": "Acho que eram honestos.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Inacia",
+     "fala": "Então, quando a pessoa pedia, como sabia qual ia receber?"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Pela quantidade.\"",
+     "efeitos": {},
+     "marca": "palavra_conta",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Inacia",
+       "fala": "(Ela anota: \"Contar sempre.\")"
+      }
+     ],
+     "caderno": "Contar sempre."
+    },
+    {
+     "texto": "\"Pela mão de quem dá.\"",
+     "efeitos": {},
+     "marca": "palavra_mao",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Inacia",
+       "fala": "(Ela olha para a minha mão.)"
+      }
+     ],
+     "caderno": "Pela mão de quem dá."
+    },
+    {
+     "texto": "\"Não sabia.\"",
+     "efeitos": {},
+     "marca": "palavra_nao",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Inacia",
+       "fala": "(Ela não anota. Guarda.)"
+      }
+     ],
+     "caderno": "Não sabia."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  }
+ ]
 }

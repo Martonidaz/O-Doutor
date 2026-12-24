@@ -4,6 +4,7 @@ extends SceneTree
 # Com "-- pasta" no fim, e sem --headless, guarda imagens nessa pasta.
 
 const Convivio = preload("res://regras/convivio.gd")
+const Som = preload("res://som/som.gd")
 
 var falhas := 0
 var partida: Node
@@ -116,6 +117,7 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_moradas/partida.save"
 	await toda_casa_tem_dono()
+	toda_fala_tem_gravacao()
 	await cafe_com_belmira()
 	await hora_errada()
 	await casa_vazia()
@@ -138,6 +140,46 @@ func toda_casa_tem_dono() -> void:
 	conferir("e Zé continua no boteco", vila.cultura.ze.visible)
 	await abrir(2, 4)
 	conferir("de madrugada até Zé foi para casa", not vila.cultura.ze.visible and moradas.em_casa("Ze"))
+
+
+func fins(respostas: Array) -> Array:
+	var lista: Array = []
+	for resposta: Dictionary in respostas:
+		lista.append(resposta.fim)
+		if resposta.has("falha"):
+			lista.append(resposta.falha.fim)
+	return lista
+
+
+# Monta cada fala com as fichas que o jogo usa e procura o arquivo dela.
+func toda_fala_tem_gravacao() -> void:
+	var t: Dictionary = moradas.textos
+	var ditas: Array = [["Narrador", t.recado]]
+	var de_todos: Array = [t.vassoura, t.briga.venceu, t.flagra.amigo, t.flagra.outro] + fins(t.briga.respostas) + fins(t.flagra.respostas)
+	for cena: Dictionary in moradas.tudo.cenas + moradas.tudo.objetos:
+		if cena.has("quem"):
+			ditas.append(["Narrador", cena.fala])
+			for fim: String in fins(cena.respostas):
+				ditas.append([moradas.fichas[cena.quem].voz, fim])
+		else:
+			de_todos += [cena.fala] + fins(cena.respostas)
+	for ficha: Dictionary in moradas.fichas.values():
+		for modelo: String in de_todos:
+			for parte: String in Som.pedacos(modelo, ficha.apelido):
+				ditas.append(["Narrador", parte])
+		for fala: String in ficha.falas.values() + ficha.cafe + t.favor.nada + t.pediu.values() + t.errou.values() \
+				+ [t.bebado, t.desculpou, t.favor.ocupado.get_slice(".", 0) + "."] + t.saude.map(func(s: String) -> String: return "\"%s\"" % s):
+			ditas.append([ficha.voz, fala])
+	for favor: Dictionary in moradas.tudo.favores:
+		var dono: String = moradas.fichas[favor.quem].voz
+		var quem_ouve: String = moradas.fichas[favor.leva_a].voz if favor.leva_a else dono
+		ditas += [[dono, favor.pede], [dono, favor.recusar.fim]]
+		if favor.leva_a:
+			ditas += [[quem_ouve, favor.chega], [dono, favor.aceitar.fim + "\n\n" + t.favor.leva.format({"nome": moradas.fichas[favor.leva_a].apelido})]]
+		for fim: String in fins(favor.respostas):
+			ditas.append([quem_ouve, fim])
+	var mudas := ditas.filter(func(dita: Array) -> bool: return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1])))
+	conferir("as %d falas das casas têm gravação %s" % [ditas.size(), mudas.slice(0, 5)], mudas.is_empty())
 
 
 func cafe_com_belmira() -> void:

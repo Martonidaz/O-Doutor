@@ -2,6 +2,7 @@ extends Node3D
 # O forró: fogueira, sanfoneiro, triângulo e os pares dançando dois para lá, dois para cá.
 
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Aparencia = preload("res://vila/aparencia.gd")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Materiais = preload("res://vila/materiais.gd")
@@ -41,8 +42,8 @@ func comecar(lugar: Vector3) -> void:
 	musico(Vector3(0.1, 0, -4.6), Color("5f8a94"), "zabumba")
 	musico(Vector3(1.2, 0, -4.4), Color("e0a03a"), "triangulo")
 	if not vila.cena.tocando:  # nas cenas da história, este lugar é do elenco
-		convidado("uma moça", Vector3(-1.3, 0, 6.3), {"cor_roupa": Color("b8343f"), "cor_calca": Color("b8343f"), "usa_saia": true, "usa_chapeu": false, "cor_pele": Color("8f5d3d")})
-		convidado("um vaqueiro", Vector3(1.3, 0, 6.3), {"cor_roupa": Color("7a5230"), "cor_calca": Color("4a3322"), "cor_chapeu": Color("5a3a22"), "cor_pele": Color("a9744f")})
+		convidado("uma moça", Vector3(-1.3, 0, 6.3))
+		convidado("um vaqueiro", Vector3(1.3, 0, 6.3))
 	bandeirinhas()
 	bumba_meu_boi()
 	som = AudioStreamPlayer3D.new()
@@ -76,13 +77,12 @@ func parar() -> void:
 	add_child(salao)
 
 
-func convidado(quem: String, lugar: Vector3, veste: Dictionary) -> void:
+func convidado(quem: String, lugar: Vector3) -> void:
 	var pessoa := Pessoa.instantiate()
 	salao.add_child(pessoa)
 	pessoa.position = lugar
 	pessoa.rotation.y = PI  # de frente para a fogueira
-	for campo: String in veste:
-		pessoa.set(campo, veste[campo])
+	Aparencia.vestir(pessoa, quem)
 	pessoa.ficar_na_rua()
 	pessoa.prosa = quem
 	convidados.append(pessoa)
@@ -98,12 +98,11 @@ func par(lugar: Vector3, dela: String, dele: String) -> void:
 		eixo.add_child(pessoa)
 		pessoa.position.z = 0.27 * lado
 		pessoa.rotation.y = PI if lado > 0 else 0.0
-		pessoa.cor_roupa = Color(dela if lado > 0 else dele)
-		pessoa.cor_calca = Color(dela) if lado > 0 else Color("3a3128")
-		pessoa.usa_saia = lado > 0
-		pessoa.usa_chapeu = lado < 0
-		pessoa.cor_chapeu = Color("8a6a45")
-		pessoa.cor_pele = Color(["a9744f", "7a4c33", "8f5d3d"].pick_random())
+		# Roupa de festa, na cor do par. O corpo é sorteado, e quem dança tem perna boa.
+		var festa := {"cor_roupa": dela if lado > 0 else dele, "usa_saia": lado > 0, "usa_chapeu": lado < 0, "bengala": false, "postura": 0.0, "idade": ["jovem", "adulto"].pick_random()}
+		if lado > 0:
+			festa.cor_calca = dela
+		Aparencia.por(pessoa, Aparencia.sortear(randi() % 1000, 0, festa))
 		pessoa.posando = true
 		pessoa.ficar_na_rua("quem dança")
 		# Uma mão junta com a do par, a outra nas costas.
@@ -118,8 +117,7 @@ func musico(lugar: Vector3, cor: Color, instrumento: String) -> void:
 	var tocador := Pessoa.instantiate()
 	salao.add_child(tocador)
 	tocador.position = lugar
-	tocador.cor_roupa = cor
-	tocador.cor_chapeu = Color("6a4428")
+	Aparencia.por(tocador, Aparencia.sortear(70 + pares.size(), 0, {"cor_roupa": cor.to_html(false), "usa_saia": false, "usa_chapeu": true, "bengala": false, "idade": "adulto"}))
 	tocador.posando = true
 	tocador.ficar_na_rua("um músico")
 	for lado: String in ["E", "D"]:

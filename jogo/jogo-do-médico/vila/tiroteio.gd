@@ -3,6 +3,7 @@ extends Node3D
 # e três feridos no meio. As balas são retas de verdade, e um barril no caminho protege.
 
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Aparencia = preload("res://vila/aparencia.gd")
 const TEMPO_DE_VIDA := 50.0  # segundos que cada ferido aguenta
 const DANO := 14
 
@@ -23,14 +24,12 @@ func _ready() -> void:
 func comecar(lugar: Vector3) -> void:
 	arena.global_position = lugar
 	salvos = 0
-	var couro := {"cor_roupa": Color("9a6a40"), "cor_calca": Color("6a4e36"), "cor_chapeu": Color("8a5a34"), "cangaco": true}
-	var farda := {"cor_roupa": Color("2f4468"), "cor_calca": Color("2a3148"), "cor_chapeu": Color("1f2a44")}
 	for x: float in [-3.0, 0.3, 3.2]:
-		atirador(Vector3(x, 0, -13), couro, 0.0)
-		atirador(Vector3(x * 0.9, 0, 11.5), farda, PI)
-	ferido("Um soldado", Vector3(-2.2, 0, 4.0), farda, Color.WHITE)
-	ferido("Um cangaceiro", Vector3(2.4, 0, -6.0), couro, Color.WHITE)
-	ferido("Filó", Vector3(0.4, 0, -1.0), {"cor_roupa": Color("d0607a"), "cor_calca": Color("d0607a"), "usa_saia": true, "usa_chapeu": false}, Color.WHITE)
+		atirador(Vector3(x, 0, -13), "Um cangaceiro", 0.0)
+		atirador(Vector3(x * 0.9, 0, 11.5), "Um soldado", PI)
+	ferido("Um soldado", Vector3(-2.2, 0, 4.0))
+	ferido("Um cangaceiro", Vector3(2.4, 0, -6.0))
+	ferido("Filó", Vector3(0.4, 0, -1.0))
 	Partida.vida = maxi(Partida.vida, 60)
 	vila.legenda.text = vila.textos.tiroteio.comeca
 	Som.musica("tiroteio")
@@ -49,18 +48,17 @@ func comecar(lugar: Vector3) -> void:
 	feridos.clear()
 
 
-func boneco(lugar: Vector3, veste: Dictionary) -> Node3D:
+func boneco(lugar: Vector3, quem: String) -> Node3D:
 	var novo := Pessoa.instantiate()
 	arena.add_child(novo)
-	for campo: String in veste:
-		novo.set(campo, veste[campo])
+	Aparencia.vestir(novo, quem, {}, 80 + arena.get_child_count())
 	novo.position = lugar
 	novo.posando = true
 	return novo
 
 
-func atirador(lugar: Vector3, veste: Dictionary, giro: float) -> void:
-	var novo := boneco(lugar, veste)
+func atirador(lugar: Vector3, quem: String, giro: float) -> void:
+	var novo := boneco(lugar, quem)
 	novo.rotation.y = giro
 	novo.get_node("%BracoE").rotation_degrees.x = -88
 	novo.get_node("%BracoD").rotation_degrees = Vector3(-80, 0, -25)
@@ -74,8 +72,8 @@ func atirador(lugar: Vector3, veste: Dictionary, giro: float) -> void:
 	atiradores.append(novo)
 
 
-func ferido(nome: String, lugar: Vector3, veste: Dictionary, _cor: Color) -> void:
-	var novo := boneco(lugar + Vector3(0, 0.15, 0.85), veste)
+func ferido(nome: String, lugar: Vector3) -> void:
+	var novo := boneco(lugar + Vector3(0, 0.15, 0.85), nome)
 	novo.rotation.x = -PI / 2
 	var conta := Label3D.new()
 	conta.billboard = BaseMaterial3D.BILLBOARD_ENABLED

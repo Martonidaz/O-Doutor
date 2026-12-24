@@ -4,6 +4,7 @@ extends Node3D
 
 const Lugares = preload("res://regras/lugares.gd")
 const Plantas = preload("res://vila/plantas.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 
 var vila: Node3D
@@ -16,7 +17,7 @@ func comecar(dona: Node3D) -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/sertao.json"))
 	for id: String in Lugares.ACHADOS:
 		var achado: Dictionary = textos.achados[id]
-		var no := gente(achado.veste) if achado.has("veste") else planta(id)
+		var no := gente(achado.nome) if achado.has("veste") else planta(id)
 		no.name = id
 		no.position = Lugares.ACHADOS[id]
 		add_child(no)
@@ -27,10 +28,9 @@ func comecar(dona: Node3D) -> void:
 	vila.get_node("Mapa").so_de_perto(self)
 
 
-func gente(veste: Dictionary) -> Node3D:
+func gente(quem: String) -> Node3D:
 	var boneco := Pessoa.instantiate()
-	for campo: String in veste:
-		boneco.set(campo, Color(veste[campo]) if veste[campo] is String else veste[campo])
+	Aparencia.vestir(boneco, quem)
 	return boneco
 
 

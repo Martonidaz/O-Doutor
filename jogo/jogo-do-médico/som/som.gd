@@ -217,6 +217,16 @@ static func arquivo_da_fala(quem: String, texto: String) -> String:
 	return FALAS % (quem + "|" + texto).md5_text()
 
 
+# Um texto com {nome} serve a muita gente. O nome é gravado à parte, uma vez por pessoa, e entra no meio.
+static func pedacos(texto: String, nome: String) -> Array[String]:
+	var lista: Array[String] = []
+	for parte: String in texto.replace("{nome}", "|" + nome + "|").split("|"):
+		parte = parte.strip_edges().lstrip("., ")
+		if parte != "":
+			lista.append(parte)
+	return lista
+
+
 func falar_o_proximo() -> void:
 	if not fila.is_empty():
 		boca.stream = fila.pop_front()

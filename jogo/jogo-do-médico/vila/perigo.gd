@@ -6,12 +6,10 @@ const Gente = preload("res://vila/gente.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Trilha = preload("res://regras/trilha.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
 const PASSANTES := {0: 9, 1: 5, 2: 5}
-const ROUPAS: Array[String] = ["6b7f94", "8a5a44", "5d7664", "a5713f", "7d6a4a", "5c4a61", "93805f", "4f6a78"]
-const PELES: Array[String] = ["a9744f", "8f5d3d", "6b452e", "c08d66", "7a4c33"]
-const FARDA := {"cor_roupa": Color("2f4468"), "cor_calca": Color("2a3148"), "cor_chapeu": Color("1f2a44")}
-const COURO := {"cor_roupa": Color("5a3a22"), "cor_calca": Color("3a2a1e"), "cor_chapeu": Color("4a2f1c"), "cor_pele": Color("8f5d3d")}
-const BRANCO := {"cor_roupa": Color("e9e4d6"), "cor_calca": Color("d9d3c3"), "usa_chapeu": false}
+# Quanto da vila sobrou depois da bexiga.
+const SOBROU := {"peste_ferida": 0.67, "peste_morta": 0.34}
 
 var vila: Node3D
 var textos: Dictionary
@@ -30,25 +28,27 @@ func comecar(dona: Node3D) -> void:
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
+	var primeiro := 0  # o número do primeiro vizinho desta cidade
 	for i in Cidades.LISTA.size():
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
-		for n in PASSANTES[i]:
+		for n in passantes(i):
 			var alguem := chamar("passante", pontos[n], i)
-			var saia := randf() < 0.45
-			var cor := Color(ROUPAS.pick_random())
-			alguem.vestir({"cor_roupa": cor, "cor_calca": cor if saia else Color("3a3128"), "usa_saia": saia,
-				"usa_chapeu": not saia, "cor_pele": Color(PELES.pick_random()), "cor_chapeu": Color("8a6a45")})
+			# Cada número é sempre a mesma pessoa: amanhã ela muda de roupa, mas não de rosto nem de voz.
+			var numero := primeiro + n
+			alguem.vestir(Aparencia.sortear(numero, Partida.dia))
+			alguem.voz = "passante %s %d" % ["mulher" if alguem.boneco.usa_saia else "homem", numero % 3 + 1]
 			alguem.falta = randf_range(0.0, 4.0)
 			alguem.frases = frases_da_rua
+		primeiro += PASSANTES[i]  # conta também quem a bexiga levou, para ninguém trocar de rosto
 	for nome in Partida.fieis:
 		var devoto := chamar("devoto", vila.jogador.global_position + Vector3(randf_range(-3, 3), 0, 3), Partida.cidade)
 		devoto.quem = nome
-		devoto.vestir(BRANCO)
+		devoto.vestir(Aparencia.uniforme("devoto", hash(nome)))
 	for nome in Partida.inimigos:
 		var capanga := chamar("capanga", centro() + Vector3(randf_range(-2, 2), 0, -21), Partida.cidade)
 		capanga.quem = nome
-		capanga.vestir(COURO)
+		capanga.vestir(Aparencia.uniforme("capanga", hash(nome)))
 		capanga.golpeou.connect(sofrer)
 	policiar()
 
@@ -90,7 +90,7 @@ func policiar() -> void:
 	var precisa: int = [0, 1, 2, 4][Partida.procurado()]
 	for i in range(soldados.size(), precisa):
 		var soldado := chamar("soldado", centro() + Vector3(-3 + 2 * i, 0, -22), Partida.cidade)
-		soldado.vestir(FARDA)
+		soldado.vestir(Aparencia.uniforme("soldado", 40 + i))
 		soldado.prendeu.connect(encontrar_soldado.bind(soldado))
 	for i in range(precisa, soldados.size()):
 		soldados[i].queue_free()
@@ -263,3 +263,11 @@ func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) 
 		policiar()
 	var opcoes: Array[Dictionary] = [{"texto": textos.seguir, "acao": fechar}]
 	vila.painel.mostrar(nome, resultado.fim.format({"nome": nome}), opcoes)
+
+
+# A praça de Olho d'Água mostra quem falta.
+func passantes(qual: int) -> int:
+	for marca: String in SOBROU:
+		if qual == 0 and marca in Partida.marcas:
+			return roundi(PASSANTES[0] * SOBROU[marca])
+	return PASSANTES[qual]

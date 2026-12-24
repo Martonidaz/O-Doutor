@@ -4,6 +4,8 @@ extends Node3D
 # @tool faz as cores aparecerem também dentro do editor.
 
 const Materiais = preload("res://vila/materiais.gd")
+const Corpo = preload("res://vila/corpo.gd")
+const Passada = preload("res://regras/passada.gd")
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
 const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
@@ -54,6 +56,26 @@ const ABERTURA := 0.6  # abertura máxima das pernas, em radianos (uns 34 graus)
 		curvatura = 0.28 if valor else 0.0
 		tremor = 1.0 if valor else 0.0
 
+# Altura, porte, rosto, cabelo, roupa e jeito de andar (veja vila/aparencia.gd).
+# Vazio é o boneco comum, com as peças de pessoa.tscn. É assim que fica o Bento.
+var feicoes := {}:
+	set(valor):
+		feicoes = valor
+		if valor.has("altura"):
+			scale = Vector3.ONE * float(valor.altura) / Corpo.ALTURA
+			if corpo:
+				corpo.scale = Vector3.ONE / scale
+		jeito = Passada.JEITOS[valor.get("andar", "comum")]
+		postura = valor.get("postura", 0.0)
+		vestir()
+var jeito: Dictionary = Passada.JEITOS.comum
+var postura := 0.0  # a curva das costas de cada um. A da doença é a curvatura, e as duas somam
+var sorte := randf() * TAU  # para ninguém balançar igual ao vizinho
+var passo := 0.0  # de 0 (parado) a 1 (andando)
+var baixou := 0.0  # quanto o quadril desceu neste passo
+var montando := false
+var corpo: StaticBody3D  # o corpo parado na rua, para quem tem um
+
 # As cenas mudam estes dois aos poucos: 0.28 é curvado, 0 é ereto.
 var curvatura := 0.0
 var tremor := 0.0
@@ -82,7 +104,7 @@ func _process(delta: float) -> void:
 		return
 	tempo += delta
 	# Respirar: o tronco sobe e desce 1 cm, devagar.
-	var quadril := QUADRIL - DESCIDA * agachado
+	var quadril := QUADRIL - DESCIDA * agachado - (0.0 if posando else baixou)
 	%Tronco.position.y = quadril + 0.01 * sin(tempo * 2.0)
 	%PernaE.position.y = quadril
 	%PernaD.position.y = quadril
@@ -91,14 +113,44 @@ func _process(delta: float) -> void:
 		var giro := acos(quadril / QUADRIL)
 		%PernaE.rotation.x = -giro
 		%PernaD.rotation.x = giro
-	%Tronco.rotation.x = curvatura
+	%Tronco.rotation.x = curvatura + postura
 	# O tremor da febre: uma onda rápida e pequena.
 	%Tronco.rotation.z = 0.012 * tremor * sin(tempo * 38.0)
+	if not feicoes.is_empty() and posando:
+		%Tronco.rotation.y = move_toward(%Tronco.rotation.y, 0.0, delta)
+	elif not feicoes.is_empty():
+		# Parado, o peso vai de uma perna para a outra. Andando, manda o jeito de cada um.
+		%Tronco.rotation.x += float(jeito.get("inclina", 0.0)) * passo
+		%Tronco.rotation.y = -float(jeito.torce) * sin(fase) * passo
+		%Tronco.rotation.z += 0.018 * sin(tempo * 0.7 + sorte) * (1.0 - passo) + pender()
+
+
+# Quanto o tronco vai para o lado: o peso passa para a perna de apoio.
+func pender() -> float:
+	var manca: float = jeito.get("manca", 0.0)
+	return passo * (-float(jeito.ginga) * cos(fase) + 0.09 * manca * maxf(0.0, -cos(fase)) + float(jeito.get("tomba", 0.0)) * sin(tempo * 1.9 + sorte))
+
+
+# O jeito de andar de cada um. O ritmo sai do tamanho da perna: criança dá mais passos que adulto.
+func andar_do_seu_jeito(velocidade: float, delta: float) -> void:
+	var abre := Passada.abertura(jeito, velocidade)
+	passo = move_toward(passo, clampf(velocidade / 1.0, 0.0, 1.0), delta * 4.0)
+	fase += velocidade * Passada.cadencia(QUADRIL * scale.y, abre) * delta
+	var balanco := sin(fase) * abre
+	baixou = Passada.queda(QUADRIL, balanco) - float(jeito.get("pula", 0.0)) * absf(cos(fase)) * passo
+	var arqueia: float = jeito.get("arqueia", 0.0) * passo
+	%PernaE.rotation = Vector3(balanco, 0, arqueia)
+	%PernaD.rotation = Vector3(-balanco * (1.0 - 0.45 * float(jeito.get("manca", 0.0))), 0, -arqueia)
+	%BracoE.rotation.x = -balanco * float(jeito.bracos)
+	%BracoD.rotation.x = balanco * float(jeito.bracos) * (0.3 if tem_maleta or feicoes.get("bengala", false) else 1.0)
 
 
 # Balança pernas e braços conforme a velocidade, em metros por segundo.
 func animar(velocidade: float, delta: float) -> void:
 	if posando:
+		return
+	if not feicoes.is_empty():
+		andar_do_seu_jeito(velocidade, delta)
 		return
 	fase += velocidade * PASSOS_POR_METRO * delta
 	var balanco := sin(fase) * ABERTURA * clampf(velocidade / 3.0, 0.0, 1.3)
@@ -113,7 +165,7 @@ func ficar_na_rua(quem := "") -> void:
 	var capsula := CapsuleShape3D.new()
 	capsula.radius = 0.25
 	capsula.height = 1.7 * scale.y
-	dar_corpo(self, capsula, 0.85)
+	corpo = dar_corpo(self, capsula, 0.85)
 	if quem != "":
 		prosa = quem
 		add_to_group("prosa")
@@ -142,6 +194,12 @@ static func dar_corpo(dono: Node3D, forma: Shape3D, altura: float) -> StaticBody
 func vestir() -> void:
 	if not is_node_ready():
 		return
+	if not feicoes.is_empty():
+		# Quem veste muda várias propriedades seguidas. O corpo é montado uma vez só, no fim do quadro.
+		if not montando:
+			montando = true
+			montar.call_deferred()
+		return
 	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %PunhoE, %PunhoD, %Saia, %OmbroE, %OmbroD])
 	pintar(cor_calca, [%CalcaE, %CalcaD])
 	pintar(cor_pele, [%Cabeca, %Nariz, %MaoE, %MaoD, %OrelhaE, %OrelhaD, %Garganta])
@@ -157,6 +215,20 @@ func vestir() -> void:
 	for orelha: Node3D in [%OrelhaE, %OrelhaD]:
 		orelha.visible = not usa_veu
 	%Maleta.visible = tem_maleta
+
+
+func montar() -> void:
+	montando = false
+	Corpo.montar(self)
+
+
+# Uma peça do boneco pelo nome. A lista é feita na primeira vez que alguém pede.
+var pecas := {}
+func peca(nome: StringName) -> Node3D:
+	if pecas.is_empty():
+		for achada: Node in find_children("*", "Node3D"):
+			pecas[achada.name] = achada
+	return pecas[nome]
 
 
 func pintar(cor: Color, pecas: Array) -> void:

@@ -12,6 +12,7 @@ As vozes saem do [Kokoro](https://github.com/hexgrad/kokoro), um programa de có
 - **Na consulta:** o narrador conta a chegada, o parente pergunta, e cada paciente responde às suas perguntas com a própria voz. O que o exame mostra é o narrador quem conta.
 - **Na rua:** os moradores cumprimentam com a própria voz, e quem passa usa uma entre seis. O som vem de onde a pessoa está. O texto fica na tela só enquanto ela fala.
 - **No sertão:** as plantas não falam, então o narrador conta. Mestre Quirino, Tia Bernarda e Seu Anselmo têm cada um a sua voz. O que acontece depois da sua escolha é do narrador, e o que está entre aspas volta para a pessoa.
+- **Nas casas:** cada pessoa fala com a sua voz na porta, no café e nos favores. O que pode acontecer em qualquer casa é o narrador quem conta.
 - **Bento em cena:** tem outra voz, mais nova.
 - **Sotaque:** quem é do sertão diz "leite quente" com o t de "tatu". Clara, Anselmo e o tenente, que vêm da capital, dizem "leitchi quentchi".
 - **Mesma pessoa, outra idade:** Ismael e Das Dores têm voz de criança e voz de adulto.
@@ -97,6 +98,25 @@ O narrador deve falar em 0,85 do ritmo normal. Como a esticada já deixa a fala 
 | `boca.finished.connect(falar_o_proximo)` | Quando uma gravação acaba, começa a próxima da fila. |
 | `balbuciar(quem, texto)` | Fala sem gravação: sílabas sem sentido. |
 | `quem.hash() % 70` | Um número entre 0 e 69 que depende só do nome. Dá a cada pessoa um tom fixo de balbucio. |
+
+## O nome que entra no meio da frase
+
+Nas casas há frases como "{nome} aprende depressa." A vila tem 50 moradores. São 31 frases assim, e gravar cada uma com cada nome daria:
+
+`31 frases × 50 nomes = 1.550 gravações`
+
+O jogo corta a frase no nome e grava cada parte uma vez só. A conta deixa de ser uma multiplicação e vira uma soma:
+
+`50 nomes + 45 pedaços = 95 gravações`
+
+| Código em `Som.pedacos` | O que faz |
+|---|---|
+| `texto.replace("{nome}", "\|" + nome + "\|")` | Troca a marca pelo nome, com uma barra de cada lado. |
+| `.split("\|")` | Corta nas barras. "{nome} aprende depressa." vira três partes: nada, "Filó" e " aprende depressa." |
+| `parte.strip_edges().lstrip("., ")` | Tira os espaços das pontas e a pontuação do começo. |
+| `if parte != "":` | Joga fora a parte vazia. |
+
+Depois `falar_em_fila` toca uma parte atrás da outra. O preço é uma pequena quebra no ritmo em volta do nome.
 
 ## Quando você mudar uma fala
 

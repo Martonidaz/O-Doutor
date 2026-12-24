@@ -8,6 +8,7 @@ const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Tempo = preload("res://regras/tempo.gd")
+const Historia = preload("res://regras/historia.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -20,6 +21,8 @@ const RISCO_BASE := 0.20  # chance de cada mentira vir à tona
 const RISCO_POR_NIVEL := 0.03
 const HABILIDADES: Array[String] = ["medicina", "oratoria", "plantas", "alquimia"]
 
+const IMUNES := 40  # quem já teve a bexiga e não pega outra vez
+const ALUGUEL := 5  # por noite, de quem ficou com metade da vila
 const PAGAMENTO := 10  # o que paga quem foi curado
 # O que uma dose de quinino custa em cada nível de plantas, do 1 ao 5.
 const CUSTO_DO_QUININO: Array[int] = [4, 2, 1, 1, 1]
@@ -96,7 +99,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
-	"aparencia", "pecas_vistas"]
+	"aparencia", "pecas_vistas",
+	"protegidos"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -131,6 +135,7 @@ var intimidade: Dictionary  # o que cada morador sente pelo médico, de -100 a 1
 var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
 var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
+var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -186,6 +191,7 @@ func comecar() -> void:
 	vividas = []
 	favor = ""
 	favores = []
+	protegidos = IMUNES
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -402,6 +408,8 @@ func dormir() -> void:
 	vida = 100 if "concha" in itens else mini(100, vida + 50)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
+	if ano >= 1885 and "terra_aceitou" in marcas:
+		dinheiro += ALUGUEL
 	vendas_ontem = vendas_hoje
 	atendidos_ontem = atendidos_hoje
 	vendas_hoje = 0
@@ -524,6 +532,10 @@ func viver(cena: Dictionary, resultado: Dictionary) -> void:
 	vida = clampi(vida + int(efeitos.get("vida", 0)), 10, 100)
 	if efeitos.has("garrafas"):
 		vender_tonico()
+	# Quem vendeu água por vacina não protege mais ninguém: a palavra é a mesma, o tubo não.
+	if efeitos.has("protege") and not "peste_agua" in marcas:
+		var fala_bem: bool = efeitos.has("protege_bem") and nivel("oratoria") >= 3
+		protegidos += int(efeitos.protege_bem if fala_bem else efeitos.protege)
 	for chave: String in ["marca", "marca2"]:
 		if resultado.has(chave):
 			marcas.append(resultado[chave])
@@ -531,6 +543,8 @@ func viver(cena: Dictionary, resultado: Dictionary) -> void:
 		inimigos.append(resultado.inimigo)
 	if resultado.get("recado", "") != "":
 		recados.append(resultado.recado)
+	if cena.get("fecha_a_peste", false):
+		marcas.append(Historia.vila_depois(protegidos))
 	marcas.append("cena_" + String(cena.id))
 	ultima_cena = dia
 
@@ -687,6 +701,8 @@ func responder(quem: String, resposta: Dictionary) -> String:
 	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
 	praticar("plantas", int(efeito.get("plantas", 0)))
 	aproximar(quem, 6 if int(efeito.get("honra", 0)) >= 0 else -6)
+	if efeito.has("marca"):
+		marcas.append(efeito.marca)
 	return efeito.fim
 
 
@@ -716,6 +732,8 @@ func conviver(quem: String, efeito: Dictionary) -> void:
 		vendas_hoje += 1  # Irmã Celeste conta esta também
 	if efeito.has("pratica"):
 		praticar(efeito.pratica, PONTOS_POR_USO)
+	if efeito.has("marca"):
+		marcas.append(efeito.marca)
 
 
 func chance_de_convencer() -> int:

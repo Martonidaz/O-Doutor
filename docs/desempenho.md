@@ -28,6 +28,9 @@ A mudança em porcentagem é `(depois - antes) / antes`: (4.819 - 8.635) / 8.635
 **Cuidado com o tempo.** Ele foi medido num computador sem placa de vídeo, que desenha tudo no processador.
 Serve para comparar antes e depois, não para prever os quadros por segundo de um celular.
 
+Depois, cada personagem ganhou corpo, rosto e roupa próprios, e os desenhos caíram mais 10%. A tabela e o motivo
+estão no [passo 16](passo-16-cada-um-do-seu-jeito.md).
+
 ## O que mudou só no celular
 
 O Godot aceita `.mobile` no fim de uma configuração: ela só vale no celular. No código, a pergunta é
