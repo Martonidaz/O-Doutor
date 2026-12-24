@@ -72,9 +72,11 @@ func por_em(animal: Node3D) -> void:
 		peso.posando = true
 	animal.carregar(Partida.levando.tipo, peso)
 	if Partida.levando.tipo == "pessoa":
+		# Quem é pequeno tem o quadril mais baixo: sobe a diferença, para sentar em cima e não dentro.
+		peso.position.y += peso.QUADRIL * (1.0 - peso.scale.y * animal.scale.y) / animal.scale.y
 		peso.get_node("%PernaE").rotation = Vector3(-0.75, 0, 0.55)
 		peso.get_node("%PernaD").rotation = Vector3(-0.75, 0, -0.55)
-		peso.get_node("%Saia").hide()  # sentada, ela passaria por dentro do cavalo
+		peso.get_node("%Saia").hide.call_deferred()  # sentada, ela passaria por dentro do cavalo. O corpo é montado no fim do quadro
 	Partida.levando.animal = animal.tipo
 
 
