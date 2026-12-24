@@ -51,6 +51,7 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
 	partida.acorda_em_casa = false  # a manhã de pijama tem o teste dela, em jogar_asseio.gd
+	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false
 	# Quem passeia pode chegar perto do médico parado, e E puxaria conversa com ele.
@@ -236,7 +237,7 @@ func testar_conversa() -> void:
 	var honra: int = partida.honra
 	await usar(vila.get_node("Moradores/Juca"))
 	await esperar(func() -> bool: return vila.painel.visible)
-	conferir("a câmera chega perto dos dois", vila.gestos.camera.current)
+	conferir("a câmera chega perto dos dois", await esperar(func() -> bool: return vila.gestos.camera.current))
 	conferir("E abre a conversa com Seu Juca", vila.painel.visible and vila.painel.get_node("%Titulo").text == "Seu Juca")
 	botoes()[0].pressed.emit()
 	conferir("dar as moedas custa 5 e rende honra", partida.dinheiro == 20 and partida.honra == honra + 4)

@@ -4,7 +4,7 @@ extends Node3D
 
 const Estado = preload("res://regras/estado.gd")
 const Materiais = preload("res://vila/materiais.gd")
-const TINA := Vector3(3.2, 0, 0.8)  # do lado da cama: os cantos do oeste e da porta são dos móveis (reforma.gd)
+const TINA := Vector3(-3.2, 0, 1.1)  # entre dois cantos de móveis (CANTOS, em reforma.gd), debaixo da prateleira
 const JOELHO := 0.35  # metros de água
 const VISTO := 8.0  # metros: de mais perto que isto, dá para ver que é pijama
 const ESPANTO := 9.0  # segundos entre uma pessoa espantada e a próxima
@@ -49,10 +49,10 @@ func mobiliar(casa: Node3D) -> void:
 	peca(casa, 0.56, 0.56, 0.02, TINA + Vector3(0, 0.55, 0), Materiais.cal(Color("7f9da3")))  # a água
 	var mapa: Node3D = vila.get_node("Mapa")
 	mapa.parede(Vector3(1.1, 0.6, 1.1), TINA + Vector3(0, 0.3, 0), casa)
-	mapa.bloco(Vector3(0.04, 0.76, 0.56), Vector3(3.97, 1.6, 2.1), tabua, false, casa)
-	mapa.bloco(Vector3(0.05, 0.64, 0.44), Vector3(3.96, 1.6, 2.1), Materiais.cal(Color("b9c9cc")), false, casa)  # o espelho
+	mapa.bloco(Vector3(0.56, 0.76, 0.04), Vector3(-0.97, 1.6, 3.97), tabua, false, casa)
+	mapa.bloco(Vector3(0.44, 0.64, 0.05), Vector3(-0.97, 1.6, 3.96), Materiais.cal(Color("b9c9cc")), false, casa)  # o espelho
 	casa.add_child(tina)
-	tina.position = TINA + Vector3(-0.9, 0, 0.7)
+	tina.position = TINA + Vector3(0.95, 0, 0)
 
 
 func peca(casa: Node3D, em_cima: float, embaixo: float, altura: float, lugar: Vector3, material: Material) -> void:

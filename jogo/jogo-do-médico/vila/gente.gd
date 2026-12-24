@@ -16,6 +16,7 @@ const PAPEIS := {
 	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3, "dano": 21},
 	"brigao": {"andar": 2.0, "correr": 3.8, "vida": 3, "dano": 14},  # o dono da casa, quando a visita dá errado
 	"valentao": {"andar": 2.3, "correr": 4.4, "vida": 4, "dano": 12},  # quem procura briga na rua
+	"visita": {"andar": 2.0, "correr": 3.6, "vida": 1},  # quem vem dizer ao doutor o que sente
 	"devoto": {"andar": 2.4, "correr": 5.2, "vida": 1},
 }
 const ALCANCE_DO_GOLPE := 1.5
@@ -133,6 +134,8 @@ func _physics_process(delta: float) -> void:
 				rapidez = decidir_soldado(delta)
 			"capanga", "brigao", "valentao":
 				rapidez = decidir_lutador(delta) if brigando else cobrar()
+			"visita":
+				rapidez = visitar()
 			"devoto":
 				rapidez = decidir_devoto()
 	andar(rapidez, delta)
@@ -226,6 +229,20 @@ func cobrar() -> float:
 		encarou.emit()
 		return 0.0
 	return PAPEIS[papel].correr if longe > 14.0 else PAPEIS[papel].andar
+
+
+# Vem até o doutor e para na frente dele. Se ele monta ou entra em casa, espera por ali.
+func visitar() -> float:
+	var longe := ate_o_medico().length()
+	if longe > 45.0:
+		return passear()
+	destino = medico.global_position
+	if longe > 1.9:
+		return PAPEIS[papel].correr if longe > 8.0 else PAPEIS[papel].andar
+	if falta <= 0:
+		falta = 1.0
+		encarou.emit()
+	return 0.0
 
 
 # Arma o golpe, bate, recua um passo e roda em volta até a próxima vez.

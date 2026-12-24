@@ -21,13 +21,22 @@ static func hora_do_serao(visitas: int) -> float:
 	return minf(COMECO_DO_SERAO + HORA_POR_VISITA * visitas, FIM_DO_SERAO)
 
 
-# De -100 a 100, o que a pessoa sente por você em uma palavra.
+# Os degraus da afinidade, do pior ao melhor, e o menor número de cada um. Vão de -100 a 100.
+const DEGRAUS := {"inimigo": -100, "estranho": -15, "conhecido": 15, "amigo": 45, "compadre": 75}
+
+
+# O que a pessoa sente por você em uma palavra.
 static func nivel(intimidade: int) -> String:
-	if intimidade < -15:
-		return "inimigo"
-	if intimidade < 15:
-		return "estranho"
-	return "conhecido" if intimidade < 45 else "amigo"
+	var degrau := "inimigo"
+	for nome: String in DEGRAUS:
+		if intimidade >= DEGRAUS[nome]:
+			degrau = nome
+	return degrau
+
+
+# "amigo" ou mais: vale para amigo e para compadre.
+static func alcanca(intimidade: int, degrau: String) -> bool:
+	return intimidade >= DEGRAUS[degrau]
 
 
 # A soma que decide a porta. A intimidade pesa inteira; a fama e a honra são só o que se ouviu dizer.

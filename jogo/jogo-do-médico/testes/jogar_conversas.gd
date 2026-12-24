@@ -81,9 +81,9 @@ func medir() -> void:
 				fila.append([outro.fala, conversa.respostas])
 			while not fila.is_empty():
 				var rodada: Array = fila.pop_front()
-				vila.mostrar_rodada(quem, rodada[0], rodada[1], vila.textos.painel_conversa.encerrar)
+				vila.prosa.rodada(quem, rodada[0], rodada[1], rodada[0] == conversa.fala)
 				await quadros(2)
-				var fim: float = botoes().back().get_global_rect().end.y
+				var fim: float = vila.painel.get_node("%Ajuda").get_global_rect().end.y
 				if fim > maior:
 					maior = fim
 					culpado = rodada[0]
@@ -106,6 +106,8 @@ func jogar() -> void:
 	partida.dia = 2
 	partida.marcas.append_array(["cena_defunto", "cena_bode"] as Array[String])
 	partida.dado.seed = 1
+	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
 	vila = current_scene
@@ -121,9 +123,9 @@ func jogar() -> void:
 	await foto("2-juca-segunda-rodada")
 	await apertar("\"E como é que estava Fortaleza?\"")
 	await foto("2b-fim")
-	conferir("no fim só sobra voltar", botoes().size() == 1 and botoes()[0].text == "Voltar")
+	conferir("no fim sobra o que pedir a Juca, e a saída", botoes()[-1].text == "Ir embora" and botoes().size() > 1)
 	conferir("três rodadas contam uma conversa", partida.conversas.Juca == 1 and partida.dinheiro == 5)
-	await apertar("Voltar")
+	await apertar("Ir embora")
 	conferir("o médico fica livre", await esperar(livre) and not juca.atento)
 	conferir("hoje não há outra", not vila.tem_conversa("Juca"))
 
@@ -143,6 +145,15 @@ func jogar() -> void:
 	await apertar("Encerrar")
 	conferir("encerrar no meio solta os dois", await esperar(livre) and passante.estado == "passear")
 	await falar_com_de_novo(passante)
+
+	await esperar(func() -> bool: return vila.proseando == null)  # ela ainda dizia a frase curta
+	partida.feito_hoje.clear()
+	partida.conversas.clear()
+	await falar_com(passante)
+	while vila.painel.visible:
+		botoes()[0].pressed.emit()
+		await quadros(2)
+	conferir("com quem passa, a última frase vem atrás", livre() and vila.legenda.text != "" and passante.estado == "passear")
 
 	partida.itens.clear()
 	vila.abrir_loja()

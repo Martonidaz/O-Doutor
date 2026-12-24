@@ -108,3 +108,6 @@ func preencher() -> void:
 	for item in Partida.itens:
 		mala += ", " + ITENS[item]
 	%Mala.text = mala
+	var vila := get_tree().current_scene
+	%Gente.text = vila.prosa.quem_gosta() if "prosa" in vila else ""
+	%TituloGente.visible = %Gente.text != ""
