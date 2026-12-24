@@ -222,6 +222,8 @@ func caminhar_ate(ponto: Vector3) -> void:
 		if Vector2(falta.x, falta.z).length() < 0.15:
 			break
 		await get_tree().physics_frame
+		if destino != ponto:
+			return  # a conversa foi encerrada antes de ele chegar: o passo já é do jogador
 	destino = Vector3.INF
 	velocity = Vector3.ZERO
 

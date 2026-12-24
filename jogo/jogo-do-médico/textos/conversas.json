@@ -20,6 +20,17 @@
           "dinheiro": 5,
           "honra": -5,
           "fama": -2
+        },
+        {
+          "texto": "Dizer que a mula também lhe devia dinheiro",
+          "jeito": "mentir",
+          "fim": "Ele tira o chapéu, envergonhado pela mula. \"Quanto?\" Você recebe três moedas de uma defunta de quatro patas.",
+          "dinheiro": 3,
+          "honra": -7,
+          "falha": {
+            "fim": "\"A mula? Devendo?\" Ele ri até lembrar que ela morreu.",
+            "honra": -3
+          }
         }
       ]
     },
@@ -41,11 +52,22 @@
             "fim": "\"Engraçado. Meu primo estudou lá e nunca ouviu falar.\"",
             "honra": -4,
             "fama": -6
-          }
+          },
+          "jeito": "mentir"
         },
         {
           "texto": "Mudar de assunto",
           "fim": "Ele percebe, mas não insiste."
+        },
+        {
+          "texto": "Dizer que quem cura não precisa mostrar papel",
+          "jeito": "convencer",
+          "fim": "\"É. A mula também nunca me mostrou o papel dela.\"",
+          "fama": 3,
+          "falha": {
+            "fim": "\"Então para que serve a capital?\" Você não sabe responder.",
+            "fama": -2
+          }
         }
       ]
     },
@@ -63,6 +85,18 @@
           "fim": "Ninguém pergunta nada. Dentro havia oito moedas e um santinho.",
           "dinheiro": 8,
           "honra": -8
+        },
+        {
+          "texto": "Dizer que a bolsa é sua",
+          "jeito": "mentir",
+          "fim": "\"Eita, doutor, que alívio!\" Ele devolve e ainda agradece. São oito moedas. Ele contou.",
+          "dinheiro": 8,
+          "honra": -10,
+          "falha": {
+            "fim": "\"Sua? Com santinho e grampo de cabelo?\"",
+            "honra": -6,
+            "fama": -4
+          }
         }
       ]
     }
@@ -87,6 +121,17 @@
           "fim": "No dia seguinte, duas grávidas vêm procurar você, e não a ela.",
           "honra": -9,
           "fama": 5
+        },
+        {
+          "texto": "Propor que ela cuide dos partos e você, das febres",
+          "jeito": "convencer",
+          "fim": "\"Parto é meu, febre é sua. E menino com febre?\" Vocês apertam as mãos antes de descobrir.",
+          "honra": 4,
+          "fama": 3,
+          "falha": {
+            "fim": "\"O senhor chegou ontem e já está repartindo a vila?\"",
+            "fama": -1
+          }
         }
       ]
     },
@@ -106,6 +151,18 @@
             "fim": "Ela ri sem alegria. \"Mente mal para quem vive disso.\"",
             "honra": -3,
             "fama": -3
+          },
+          "jeito": "mentir"
+        },
+        {
+          "texto": "Perguntar quantas crianças já morreram nas mãos dela",
+          "jeito": "intimidar",
+          "fim": "Ela baixa os olhos. \"Onze. Eu sei o nome de todas.\" Você ganhou a conversa e não sabe onde pôr o prêmio.",
+          "honra": -8,
+          "falha": {
+            "fim": "\"Onze. E o senhor, já começou a contar?\"",
+            "honra": -8,
+            "fama": -2
           }
         }
       ]
@@ -132,6 +189,19 @@
           "dinheiro": 15,
           "honra": -15,
           "marca": "joana_entregue"
+        },
+        {
+          "texto": "Exigir moedas pelo seu silêncio",
+          "jeito": "intimidar",
+          "fim": "Ela desamarra um lenço e conta seis moedas. A moça fica. O lenço também ficou com você.",
+          "dinheiro": 6,
+          "honra": -14,
+          "marca": "joana_segredo",
+          "falha": {
+            "fim": "\"Silêncio comprado fala quando acaba o dinheiro. Guarde o seu de graça, doutor.\"",
+            "honra": -10,
+            "marca": "joana_segredo"
+          }
         }
       ]
     }
@@ -154,6 +224,16 @@
           "texto": "Dizer que isso não é coisa para ela",
           "fim": "Ela guarda o papel no bolso e vai embora.",
           "honra": -2
+        },
+        {
+          "texto": "Pedir que ela leia o seu livro primeiro",
+          "jeito": "convencer",
+          "fim": "\"E depois o senhor me ensina?\" Você diz que sim antes de pensar.",
+          "honra": 4,
+          "falha": {
+            "fim": "\"Já li, doutor. O senhor é que nunca perguntou.\"",
+            "honra": 1
+          }
         }
       ]
     },
@@ -176,6 +256,17 @@
           "fim": "Ela olha a moeda como se pesasse muito.",
           "dinheiro": -1,
           "honra": -6
+        },
+        {
+          "texto": "Dizer que é a raiz de uma planta da capital",
+          "jeito": "mentir",
+          "fim": "\"Como se escreve?\" Você inventa também a ortografia.",
+          "honra": -5,
+          "falha": {
+            "fim": "Ela molha o dedo, prova e faz a conta. \"Cachaça. E açúcar do barato.\"",
+            "honra": -4,
+            "fama": -2
+          }
         }
       ]
     },
@@ -192,6 +283,16 @@
           "texto": "Dizer que da próxima vez ela mande o menino para você",
           "fim": "\"Mas ele não tinha dinheiro.\"",
           "honra": -3
+        },
+        {
+          "texto": "Dizer que quem erra a dose vai presa",
+          "jeito": "intimidar",
+          "fim": "Ela para de ajudar os outros. O menino, que já estava bom, também para de visitar você.",
+          "honra": -8,
+          "falha": {
+            "fim": "\"Então guarde uma cela para o senhor, do lado da minha.\"",
+            "honra": -5
+          }
         }
       ]
     }
@@ -216,6 +317,17 @@
           "texto": "Recusar a responsabilidade",
           "fim": "\"Também é uma resposta honesta.\"",
           "honra": 1
+        },
+        {
+          "texto": "Dizer que já gastou do próprio bolso e precisa repor",
+          "jeito": "mentir",
+          "fim": "O padre junta duas moedas dele às dez. Dentro da mala, elas não fazem barulho diferente.",
+          "dinheiro": 12,
+          "honra": -12,
+          "falha": {
+            "fim": "\"Do seu bolso? Então Deus já anotou, e eu não preciso.\" As dez moedas voltam para a gaveta.",
+            "honra": -5
+          }
         }
       ]
     },
@@ -233,6 +345,17 @@
           "fim": "O padre não responde. À tarde, o homem chega com o dinheiro da cabra.",
           "dinheiro": 9,
           "honra": -9
+        },
+        {
+          "texto": "Pedir que o padre conte ao homem o que há no tônico",
+          "jeito": "convencer",
+          "fim": "Ele pensa até o sino tocar. \"Conto. Mas digo que foi o doutor quem pediu.\" A cabra fica.",
+          "honra": 8,
+          "fama": -4,
+          "falha": {
+            "fim": "\"Confissão não tem volta, filho. Nem a cabra.\"",
+            "honra": 2
+          }
         }
       ]
     },
@@ -254,6 +377,17 @@
             "fim": "O padre conta a conversa no sermão, sem dizer o nome. Todos sabem.",
             "honra": -6,
             "fama": -10
+          }
+        },
+        {
+          "texto": "Mandar que ele cuide das almas e deixe o resto com você",
+          "jeito": "intimidar",
+          "fim": "\"As almas andam com sede, doutor.\" Ele não toca mais no assunto.",
+          "honra": -4,
+          "falha": {
+            "fim": "\"O senhor cuida do resto? Então mande chover.\"",
+            "honra": -4,
+            "fama": -3
           }
         }
       ]
@@ -284,6 +418,19 @@
             "fim": "\"Quem manda nas minhas terras sou eu.\" Ele vai falar mal de você.",
             "honra": 3,
             "fama": -6
+          },
+          "jeito": "convencer"
+        },
+        {
+          "texto": "Avisar que papel falso também se mostra ao delegado",
+          "jeito": "intimidar",
+          "fim": "Ele guarda o papel. \"O senhor aprende depressa.\" O empregado descansa três dias, e ninguém assina nada.",
+          "honra": 4,
+          "fama": 1,
+          "falha": {
+            "fim": "\"O delegado almoça comigo às quintas. Quer que eu leve o recado?\"",
+            "honra": 2,
+            "suspeita": 12
           }
         }
       ]
@@ -308,6 +455,17 @@
           "dinheiro": 20,
           "honra": -18,
           "fama": -4
+        },
+        {
+          "texto": "Dizer que o barril dele é que está com bicho",
+          "jeito": "mentir",
+          "fim": "Ele manda esvaziar os barris na rua. A vila enche as panelas de graça.",
+          "honra": 4,
+          "fama": 5,
+          "falha": {
+            "fim": "\"O bicho sou eu, doutor. E já provei a água.\"",
+            "fama": -4
+          }
         }
       ]
     },
@@ -322,13 +480,25 @@
             "fim": "\"Curioso. A mão parece ótima.\" Ele guarda a carta e sai contando.",
             "honra": -4,
             "fama": -12
-          }
+          },
+          "jeito": "mentir"
         },
         {
           "texto": "Dizer que o doutor morreu e contar como chegou",
           "fim": "Ele fica um tempo calado. \"Um homem que diz isso ou é louco ou é honesto.\"",
           "honra": 10,
           "fama": -8
+        },
+        {
+          "texto": "Perguntar que outras cartas ele guarda na gaveta",
+          "jeito": "intimidar",
+          "fim": "Os olhos dele vão até a escrivaninha e voltam. \"Cada homem tem as suas.\" A letra some do assunto.",
+          "honra": -2,
+          "fama": 1,
+          "falha": {
+            "fim": "\"Muitas. Agora, uma a mais sobre o senhor.\"",
+            "suspeita": 15
+          }
         }
       ]
     }

@@ -68,6 +68,7 @@
   "bancada": "E   Usar a bancada",
   "deitar": "E   Dormir até amanhã",
   "ainda_nao": "Ainda há gente esperando no consultório.",
+  "mentira_apareceu": "{nome} descobriu que você mentiu. Ninguém gritou. Foi pior.",
   "painel_conversa": {
     "sair": "Ir embora sem responder",
     "fechar": "Voltar"

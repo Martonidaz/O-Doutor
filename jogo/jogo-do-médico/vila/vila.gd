@@ -16,6 +16,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Bau = preload("res://vila/bau.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
+const LONGE_DEMAIS := 7.0  # metros: quem se afasta mais que isto encerrou a conversa
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
@@ -51,11 +52,14 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 var sertao := preload("res://vila/sertao.gd").new()
 var sustento := preload("res://vila/sustento.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
+var prosa := preload("res://vila/prosa.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
 var lugares_do_atendimento := {}  # onde cada coisa fica na primeira vila
 var interlocutor: Node3D  # com quem o médico está conversando
+var frase_atual := 0  # muda a cada frase solta, para a anterior saber que acabou
+var proseando: Node3D  # quem está falando com o médico no meio da rua
 var bau := Bau.new()  # as roupas do Bento
 
 
@@ -69,6 +73,9 @@ func _ready() -> void:
 	caderno.comecar(self)
 	sustento.comecar(self)
 	sertao.comecar(self)
+	add_child(prosa)
+	prosa.comecar(self)
+	Partida.afinidade_mudou.connect(avisar_afinidade)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
 		lugares_do_atendimento[no] = no.position
 	for bicho in $Bichos.get_children():
@@ -120,7 +127,7 @@ func _ready() -> void:
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
-	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
+	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
 	if Partida.atendidos_ontem > 0:
@@ -129,6 +136,21 @@ func _ready() -> void:
 		insistente.global_position = chegada + Vector3(1.6, 0, 10.2)
 	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# Conta quando alguém passa a ver o médico de outro jeito. De noite ninguém lê: a vila recomeça.
+func avisar_afinidade(quem: String, _antes: String, agora: String) -> void:
+	if moradas.fichas.has(quem) or textos.nomes.has(quem):
+		noticias.text = moradas.textos.mudou[agora].format({"nome": prosa.apelido(quem)})
+
+
+# Um aviso é uma chave de textos/vila.json, uma mentira que apareceu ou o próprio texto.
+func aviso(chave: String) -> String:
+	if chave.begins_with("mentira:"):
+		var quem := chave.get_slice(":", 1)
+		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
+		return textos.mentira_apareceu.format({"nome": prosa.apelido(quem) if conhecido else "Alguém"})
+	return textos.avisos.get(chave, chave)
 
 
 func receber_paciente() -> void:
@@ -226,7 +248,8 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": morador, "dica": folclore.dica(quem), "acao": folclore.prosear.bind(quem)})
 		elif morador.visible:  # o assunto de hoje acabou, mas ninguém fica mudo
 			lista.append({"no": morador, "dica": textos.falar.format({"nome": textos.nomes[quem]}),
-				"acao": prosear.bind(morador, textos.nomes[quem], textos.prosa[quem])})
+				"acao": prosa.solta.bind(quem, textos.prosa[quem].pick_random()) if prosa.tem_caminho(quem)
+					else prosear.bind(morador, textos.nomes[quem], textos.prosa[quem])})
 	for i in $Mapa.cancelas.size():
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
@@ -302,8 +325,15 @@ func atacar() -> void:
 	ocupado = false
 
 
-# Uma frase curta, sem painel: os dois param, se olham, e a pessoa fala.
-func prosear(alguem: Node3D, quem: String, frases: Array) -> void:
+# Uma frase curta, sem painel. A pessoa para e fala; o médico ouve parado ou andando, como quiser.
+# "preso" segura o médico: é para quando a frase é a resposta a um convite e algo vem depois dela.
+func prosear(alguem: Node3D, quem: String, frases: Array, preso := false) -> void:
+	if proseando == alguem:
+		return  # ainda está falando
+	largar_prosa()
+	frase_atual += 1
+	var minha := frase_atual
+	proseando = alguem
 	var anda := alguem is CharacterBody3D
 	var pessoa: Node3D = alguem.boneco if anda else alguem
 	if anda:
@@ -315,22 +345,39 @@ func prosear(alguem: Node3D, quem: String, frases: Array) -> void:
 	var frase: String = Tempo.saudar(frases.pick_random(), ceu.hora)
 	# A legenda dura o tempo da fala. Quem passa na rua não diz o nome.
 	legenda.text = "\"%s\"" % frase if anda else textos.disse.format({"nome": quem.left(1).to_upper() + quem.substr(1), "frase": frase})
-	await agir(func() -> void:
-		var fala := Som.falar(quem, frase)
+	var segundos := maxf(Som.falar(quem, frase), 1.6)
+	if jogador.velocity.length() < 0.5:
 		gestos.virar(jogador.boneco, alguem.global_position)
-		# Quem dança ou toca responde sem parar o que está fazendo.
-		var de_maos_livres: bool = not pessoa.posando
-		if de_maos_livres:
-			gestos.virar(pessoa, jogador.global_position)
-			gestos.falar(pessoa)
-		await gestos.esperar(maxf(fala, 1.6))
-		if de_maos_livres:
-			gestos.calar(pessoa))
-	legenda.text = ""
-	if anda and alguem.estado == "conversa":
-		alguem.estado = "passear"
-	elif "atento" in alguem:
-		alguem.atento = false
+	# Quem dança ou toca responde sem parar o que está fazendo.
+	if not pessoa.posando:
+		gestos.virar(pessoa, jogador.global_position)
+		gestos.falar(pessoa)
+	if preso:
+		await agir(gestos.esperar.bind(segundos))
+	else:
+		# Quem se afasta encerra a conversa: a voz não segue ninguém rua abaixo.
+		while minha == frase_atual and segundos > 0 and is_instance_valid(alguem) and distancia(alguem) < LONGE_DEMAIS:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+			segundos -= get_process_delta_time()
+	if minha == frase_atual:
+		if is_instance_valid(alguem) and distancia(alguem) >= LONGE_DEMAIS:
+			Som.calar()
+		legenda.text = ""
+		largar_prosa()
+
+
+# Devolve a pessoa ao que ela fazia.
+func largar_prosa() -> void:
+	if is_instance_valid(proseando):
+		var anda := proseando is CharacterBody3D
+		gestos.calar(proseando.boneco if anda else proseando)
+		if anda and proseando.estado == "conversa":
+			proseando.estado = "passear"
+		elif "atento" in proseando and proseando != interlocutor:
+			proseando.atento = false
+	proseando = null
 
 
 func dancar() -> void:
@@ -351,11 +398,11 @@ func festejar() -> void:
 func chamar_para_dancar(par: Node3D) -> void:
 	var convite: Dictionary = textos.chamar_para_dancar[par.prosa]
 	if Partida.embriaguez > 0.5:
-		await prosear(par, par.prosa, convite.bebado)
+		await prosear(par, par.prosa, convite.bebado, true)
 	elif Partida.dado.randf() >= float(convite.chance):
-		await prosear(par, par.prosa, convite.recusa)
+		await prosear(par, par.prosa, convite.recusa, true)
 	else:
-		await prosear(par, par.prosa, convite.aceita)
+		await prosear(par, par.prosa, convite.aceita, true)
 		festejar()
 		jogador.collision_mask = 1  # na dança os dois ficam mais perto do que os corpos deixam
 		await agir(gestos.dancar.bind(par.global_position, par))
@@ -593,14 +640,21 @@ func levar_para(lugar: Vector3, giro: float, chegando := Callable()) -> void:
 
 
 func abrir_painel() -> void:
+	if proseando or legenda.text != "" and not legenda.text.begins_with("♪"):
+		frase_atual += 1  # a frase que vinha pela rua dá lugar à conversa nova
+		legenda.text = ""
+		largar_prosa()
+		Som.calar()
 	conversando = true
 	jogador.ativo = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func fechar_painel() -> void:
+func fechar_painel(cala := true) -> void:
 	painel.hide()
-	Som.calar()
+	if cala:
+		Som.calar()
+	jogador.destino = Vector3.INF  # se ele ainda andava até a pessoa, para aqui
 	gestos.soltar_camera()
 	if interlocutor:
 		interlocutor.atento = false
@@ -611,23 +665,28 @@ func fechar_painel() -> void:
 
 
 func conversar(quem: String) -> void:
-	abrir_painel()
-	interlocutor = $Moradores.get_node(quem)
-	interlocutor.atento = true
-	await gestos.aproximar(interlocutor)
-	gestos.falar(interlocutor)
-	var conversa: Dictionary = conversas[quem][Partida.conversas.get(quem, 0)]
-	var opcoes: Array[Dictionary] = []
-	for resposta: Dictionary in conversa.respostas:
-		var texto: String = resposta.texto
-		if resposta.has("falha"):
-			texto += Partida.chance_escrita(resposta)
-		# Só dá para dar as moedas que se tem.
-		var ativa: bool = Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0
-		opcoes.append({"texto": texto, "acao": responder.bind(quem, resposta), "ativa": ativa})
-	opcoes.append({"texto": textos.painel_conversa.sair, "acao": fechar_painel})
-	painel.mostrar(textos.nomes[quem], conversa.fala, opcoes)
-	dizer(quem, conversa.fala)
+	prosa.assunto(quem)
+
+
+# A conversa acabou e você já pode andar. A última frase vem atrás, com voz e legenda.
+func despedir_falando(pessoa: Node3D, quem: String, texto: String) -> void:
+	painel.hide()  # a barra da paciência para aqui
+	fechar_painel(false)
+	legendar(pessoa, quem, texto)
+
+
+func legendar(pessoa: Node3D, quem: String, texto: String) -> void:
+	frase_atual += 1
+	var minha := frase_atual
+	legenda.text = texto
+	var segundos := maxf(Som.falar(quem, texto), 1.5 + texto.length() / 16.0)
+	if pessoa:
+		gestos.falar(pessoa)
+	await gestos.esperar(segundos)
+	if is_instance_valid(pessoa) and minha == frase_atual:
+		gestos.calar(pessoa)
+	if minha == frase_atual:
+		legenda.text = ""
 
 
 # Celeste pede um dia de verdade. Salustiano pede um dia de vendas.
@@ -636,13 +695,14 @@ func propor(quem: String) -> void:
 	abrir_painel()
 	interlocutor = $Moradores.get_node(quem)
 	interlocutor.atento = true
-	await gestos.aproximar(interlocutor)
+	gestos.aproximar(interlocutor)
 	gestos.falar(interlocutor)
 	var trato: Dictionary = textos.tratos[quem]
 	var fala: String = argumento(quem)
 	var opcoes: Array[Dictionary] = [
 		{"texto": trato.aceitar, "acao": aceitar.bind(quem)},
-		{"texto": trato.recusar, "acao": fechar_painel}]
+		{"texto": prosa.textos.outra_coisa, "acao": prosa.solta.bind(quem, textos.prosa[quem][0])},
+		{"texto": trato.recusar, "acao": fechar_painel, "sai": true}]
 	painel.mostrar(textos.nomes[quem], fala + "\n\n" + trato.pedido, opcoes)
 	dizer(quem, fala)
 
@@ -676,24 +736,11 @@ func pedir_passagem(qual: int) -> void:
 
 func aceitar(quem: String) -> void:
 	Partida.promessa = textos.tratos[quem].promessa
-	var opcoes: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
-	painel.mostrar(textos.nomes[quem], textos.tratos[quem].selado, opcoes)
-	dizer(quem, textos.tratos[quem].selado)
+	despedir_falando(interlocutor, textos.nomes[quem], textos.tratos[quem].selado)
 
 
 func dizer(quem: String, texto: String) -> void:
 	Som.falar(textos.nomes[quem], texto)
-
-
-func responder(quem: String, resposta: Dictionary) -> void:
-	var fim := Partida.responder(quem, resposta)
-	if interlocutor:
-		gestos.falar(interlocutor)
-	dizer(quem, fim)
-	if int(resposta.get("dinheiro", 0)) != 0:
-		Som.tocar("moeda")
-	var opcoes: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
-	painel.mostrar(textos.nomes[quem], fim, opcoes)
 
 
 func abrir_bancada() -> void:
@@ -712,7 +759,7 @@ func abrir_bancada() -> void:
 				Partida.tratar_de_si()
 				Som.tocar("liquido")
 				abrir_bancada()})
-	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
 	var texto: String = frases.texto.format(Partida.mala).format(
 		{"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()})
 	painel.mostrar(frases.titulo, texto, opcoes)
@@ -788,7 +835,9 @@ func abrir_loja() -> void:
 	opcoes.append({"texto": escondidas.opcao, "acao": perigo.abrir_arsenal.bind(escondidas.titulo, escondidas.fala, abrir_loja)})
 	if folclore.tem_assunto("Nicolau"):
 		opcoes.append({"texto": folclore.convite_da_loja(), "acao": folclore.prosear.bind("Nicolau")})
-	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
+	if prosa.tem_caminho("Nicolau"):
+		opcoes.append({"texto": prosa.textos.conversar.format({"nome": "Nicolau"}), "acao": prosa.solta.bind("Nicolau", moradas.fichas.Nicolau.cafe[Partida.dia % 2])})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
 	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
 
 

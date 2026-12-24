@@ -69,7 +69,7 @@ func olhar(no: Node3D) -> void:
 	for resposta: Dictionary in achado.respostas:
 		opcoes.append({"texto": resposta.texto, "acao": responder.bind(no, resposta),
 			"ativa": Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0})
-	opcoes.append({"texto": textos.voltar, "acao": vila.fechar_painel})
+	opcoes.append({"texto": textos.voltar, "acao": vila.fechar_painel, "sai": true})
 	vila.painel.mostrar(titulo(achado.nome), texto, opcoes)
 	Som.falar(quem_fala(achado), texto)
 
