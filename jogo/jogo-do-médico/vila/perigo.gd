@@ -195,9 +195,10 @@ func vai_revidar(quem: Node) -> void:
 	if randf() < 0.5:
 		return
 	quem.falta = 2.0
-	while is_instance_valid(quem) and quem.estado == "caido":
+	while is_inside_tree() and is_instance_valid(quem) and quem.estado == "caido":
 		await get_tree().process_frame
-	if is_instance_valid(quem) and quem.papel == "passante" and briga.adversario() == null and not encerrado:
+	# O dia virou enquanto ele estava no chão: a vila já saiu da tela.
+	if is_inside_tree() and is_instance_valid(quem) and quem.papel == "passante" and briga.adversario() == null and not encerrado:
 		briga.revidar(quem)
 
 

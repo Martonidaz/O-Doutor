@@ -5,6 +5,17 @@ extends SceneTree
 
 const LIMITE := 1800
 
+
+# Conta os erros de script, que o Godot só escreve na tela.
+class Ouvinte extends Logger:
+	var erros := 0
+
+	func _log_error(_funcao: String, _arquivo: String, _linha: int, _codigo: String, _motivo: String, _editor: bool, tipo: int, _pilhas: Array[ScriptBacktrace]) -> void:
+		if tipo == ERROR_TYPE_SCRIPT:
+			erros += 1
+
+
+var ouvinte := Ouvinte.new()
 var falhas := 0
 var vila: Node3D
 var briga: Node3D
@@ -16,6 +27,7 @@ var pasta := ""
 func _init() -> void:
 	if not OS.get_cmdline_user_args().is_empty():
 		pasta = OS.get_cmdline_user_args()[0]
+	OS.add_logger(ouvinte)
 	jogar()
 
 
@@ -114,6 +126,7 @@ func jogar() -> void:
 	await testar_fuga()
 	await testar_armas()
 	await testar_revide()
+	await testar_saida()
 	await testar_espera()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
@@ -348,6 +361,23 @@ func testar_revide() -> void:
 			break
 	conferir("quem apanha de graça às vezes revida", voltou and caidas > 0)
 	partida.valentoes_ligados = false
+	await quadros(3)
+
+
+# O dia pode virar com alguém no chão: a vila sai da tela e quem esperava ele levantar tem de desistir.
+func testar_saida() -> void:
+	var alguem: CharacterBody3D = vila.perigo.chamar("passante", jogador.global_position + Vector3(0, 0, -1.2), 0)
+	alguem.estado = "caido"
+	for i in 12:  # metade das vezes ele engole o soco e não espera nada
+		vila.perigo.vai_revidar(alguem)
+	alguem.falta = INF
+	await quadros(2)
+	var pai: Node = vila.perigo.get_parent()
+	pai.remove_child(vila.perigo)
+	await quadros(3)
+	pai.add_child(vila.perigo)
+	conferir("sair da vila com alguém no chão não dá erro", ouvinte.erros == 0)
+	alguem.queue_free()
 	await quadros(3)
 
 

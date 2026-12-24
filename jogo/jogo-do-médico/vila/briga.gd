@@ -557,9 +557,9 @@ func vencer(alguem: CharacterBody3D, como: String) -> void:
 		quem = alguem
 	Luta.reagir(vila.jogador.boneco, "festejou", 0.6, "solto")
 	await get_tree().create_timer(1.3).timeout
-	while is_instance_valid(alguem) and (vila.conversando or vila.ocupado) and not vila.perigo.encerrado:
+	while is_inside_tree() and is_instance_valid(alguem) and (vila.conversando or vila.ocupado) and not vila.perigo.encerrado:
 		await get_tree().process_frame
-	if not is_instance_valid(alguem) or vila.perigo.encerrado:
+	if not is_inside_tree() or not is_instance_valid(alguem) or vila.perigo.encerrado:
 		resolvendo = false
 		return
 	vila.abrir_painel()
