@@ -3,7 +3,6 @@ extends Control
 
 const Calendario = preload("res://regras/calendario.gd")
 const Varal = preload("res://varal/varal.gd")
-const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Plantas", "alquimia": "Alquimia"}
 const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique",
 	"peneira": "peneira", "fumo": "fumo de corda", "mingau": "cuia de mingau", "pente": "pente de osso",
 	"assobio": "assobio do Saci", "cipo": "cipó da Caipora", "fita": "fita da Comadre", "freio": "freio da mula",
@@ -16,11 +15,16 @@ var mouse_antes := Input.MOUSE_MODE_CAPTURED
 func _ready() -> void:
 	por_selos(%Honra, ["honra"])
 	por_selos(%Fama, ["fama"])
-	por_selos(%Habilidades, Partida.HABILIDADES)
 	%Continuar.pressed.connect(alternar)
 	%AbrirOpcoes.pressed.connect(func() -> void:
 		%Centro.hide()
 		%Opcoes.abrir())
+	%AbrirHabilidades.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Arvore.abrir())
+	%Arvore.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirHabilidades.grab_focus())
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
@@ -46,6 +50,7 @@ func alternar() -> void:
 		mouse_antes = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		%Opcoes.hide()
+		%Arvore.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
@@ -74,20 +79,16 @@ func agora() -> String:
 
 func preencher() -> void:
 	%Situacao.text = "%s, dia %d da história     %d moedas" % [Calendario.escrever(Partida.data), Partida.dia, Partida.dinheiro]
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
+	%Situacao.text += "\nPara a vila, você é " + textos.reputacao[Partida.Reputacao.nome(Partida.honra, Partida.fama)] + "."
+	if Partida.tratados > 0:
+		%Situacao.text += "\nDos seus tratamentos, %d de %d curaram." % [Partida.acertos, Partida.tratados]
 	%Agora.text = agora()
 	%Honra.text = "Honra: %d     (de -100 a 100)" % Partida.honra
 	%Fama.text = "Fama: %d     (de 0 a 100)" % Partida.fama
-	var linhas: Array[String] = []
-	for habilidade: String in Partida.HABILIDADES:
-		var nivel: int = Partida.nivel(habilidade)
-		var linha := "%s: nível %d" % [NOMES[habilidade], nivel]
-		if nivel < 5:
-			linha += "     (%d de %d pontos para o nível %d)" % [
-				Partida.pontos[habilidade], Partida.total_para(nivel + 1), nivel + 1]
-		linhas.append(linha)
-	%Habilidades.text = "\n".join(linhas)
-	var mala := "%d ervas, %d tônicos simples, %d especiais, %d doses caseiras" % [
-		Partida.mala.ervas, Partida.mala.garrafas, Partida.mala.especiais, Partida.mala.doses]
+	%Habilidades.text = %Arvore.como_esta()
+	var mala := "%d ervas, %d tônicos simples, %d especiais, %d doses caseiras, %d venenos" % [
+		Partida.mala.ervas, Partida.mala.garrafas, Partida.mala.especiais, Partida.mala.doses, Partida.mala.venenos]
 	for receita in Partida.receitas_prontas():
 		mala += ", %d de %s" % [receita.garrafas, receita.nome]
 	for item in Partida.itens:

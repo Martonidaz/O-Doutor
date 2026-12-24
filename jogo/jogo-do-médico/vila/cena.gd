@@ -358,7 +358,7 @@ func despedida() -> void:
 	await vila.escurecer(1.0)
 	Som.musica("")
 	Som.fundo("ambiente_chuva")
-	var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas)
+	var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas or marca == Partida.Reputacao.mao(Partida.acertos, Partida.tratados))
 	var linhas: Array = lembrados.map(func(marca: String) -> String: return historia.epilogos[marca])
 	for i in range(0, linhas.size(), 7):
 		var cartao: Array = linhas.slice(i, i + 7)

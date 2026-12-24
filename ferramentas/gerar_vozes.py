@@ -257,12 +257,12 @@ def falas_das_casas(todas, por, nomes):
         for texto in [*ficha["falas"].values(), *ficha["cafe"], *textos["favor"]["nada"],
                       textos["favor"]["ocupado"].split(".")[0] + "."]:
             por(quem, texto, em_cena)
-        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), *textos["errou"].values(),
+        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), textos["engrossou"]["nao"], *textos["errou"].values(),
                       *(f'"{texto}"' for texto in textos["saude"])]:
             por(quem, texto, contado)
 
     flagra, briga = textos["flagra"], textos["briga"]
-    for texto in [textos["recado"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
+    for texto in [textos["recado"], textos["engrossou"]["sim"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
                   *fins(flagra["respostas"]), *fins(briga["respostas"])]:
         de_todos(texto)
     for cena in casas["cenas"] + casas["objetos"]:

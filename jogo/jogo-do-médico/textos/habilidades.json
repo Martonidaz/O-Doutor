@@ -1,0 +1,85 @@
+{
+	"titulo": "Habilidades",
+	"voltar": "Voltar",
+	"nivel": "nível {nivel}",
+	"pontos": "{tem} de {falta} pontos para o nível {proximo}",
+	"no_topo": "Você chegou ao último nível.",
+	"agora": "Agora: ",
+	"depois": "No nível {proximo}: ",
+	"treina": "Como cresce: ",
+	"troncos": {"comunicacao": "Comunicação", "medicina": "Medicina", "corpo": "Corpo"},
+	"corpo": {
+		"bem": "{fome}, {sede} e com saúde",
+		"mal": "{fome}, {sede} e com {doenca}, por mais {noites}",
+		"fome": ["sem fome", "com alguma fome", "com muita fome"],
+		"sede": ["sem sede", "com alguma sede", "com muita sede"]
+	},
+	"ramos": {
+		"oratoria": {
+			"nome": "Persuasão",
+			"faz": "Fazer o outro concordar por vontade própria. Serve à verdade e à mentira.",
+			"treina": "admitir que não sabe, vender tônico e tentar convencer.",
+			"niveis": ["a chance de convencer é a de sempre.", "convencer fica 10 pontos mais fácil, e a mentira aparece menos.", "20 pontos a mais, e a vila inteira ouve quando é grave.", "30 pontos a mais para convencer.", "40 pontos a mais para convencer."]
+		},
+		"intimidacao": {
+			"nome": "Intimidação",
+			"faz": "Conseguir pelo medo. Custa honra mesmo quando dá certo.",
+			"treina": "engrossar a voz na porta dos outros e receitar cobrando caro.",
+			"niveis": ["25% de chance de alguém recuar.", "37% de chance. Vigor e má fama somam.", "49% de chance.", "61% de chance.", "73% de chance."]
+		},
+		"carisma": {
+			"nome": "Carisma",
+			"faz": "Ser querido antes de abrir a boca.",
+			"treina": "agradar quem recebe você em casa, dançar e receitar de graça.",
+			"niveis": ["as pessoas tratam você como tratam qualquer um.", "a amizade cresce 10% mais depressa, e convencer fica 3 pontos mais fácil.", "amizade 20% mais rápida e 6 pontos a mais para convencer.", "amizade 30% mais rápida e 9 pontos a mais.", "amizade 40% mais rápida e 12 pontos a mais."]
+		},
+		"medicina": {
+			"nome": "Examinar",
+			"faz": "Descobrir o que a pessoa tem com menos perguntas.",
+			"treina": "tratar, examinar, voltar para ver o doente e ler o livro de medicina.",
+			"niveis": ["2 perguntas por consulta.", "3 perguntas, e você já sabe apalpar o baço.", "4 perguntas.", "você vê um sinal da doença antes de perguntar.", "você vê dois sinais antes de perguntar."]
+		},
+		"prescrever": {
+			"nome": "Prescrever",
+			"faz": "Escolher como o remédio é dado: de graça, explicado ou cobrado caro.",
+			"treina": "dar um remédio a quem veio à consulta.",
+			"niveis": ["receitar do jeito simples ou de graça.", "receitar explicando tudo. Cada cura rende 1 moeda a mais.", "cobrar caro. Cada cura rende 2 moedas a mais.", "errar o remédio pesa a metade na honra. 3 moedas a mais.", "4 moedas a mais por cura."]
+		},
+		"plantas": {
+			"nome": "Farmácia: ervas",
+			"faz": "Conhecer e colher as plantas do sertão.",
+			"treina": "colher ervas e estudar as plantas que encontrar.",
+			"niveis": ["uma dose de quinino custa 4 moedas.", "o quinino custa 2, e você reconhece as plantas do sertão.", "o quinino custa 1, e o tônico rende 4 moedas a mais.", "o tônico rende 6 moedas a mais.", "o tônico rende 8 moedas a mais."]
+		},
+		"alquimia": {
+			"nome": "Farmácia: preparo",
+			"faz": "Fazer na bancada remédios, tônicos ou venenos.",
+			"treina": "preparar qualquer coisa na bancada de casa.",
+			"niveis": ["cada preparo rende 1 garrafa.", "rende 2, você sabe o que cada mistura faz e pode preparar veneno.", "rende 3 garrafas.", "rende 4 garrafas.", "rende 5 garrafas."]
+		},
+		"saude": {
+			"nome": "Saúde",
+			"faz": "Resistir ao que os doentes trazem para a consulta.",
+			"treina": "dormir sem fome nem sede e sarar de uma doença.",
+			"niveis": ["o risco de adoecer é o de todo mundo.", "15% menos risco de adoecer.", "30% menos risco, e a doença dura uma noite a menos.", "45% menos risco.", "60% menos risco, e a doença dura duas noites a menos."]
+		},
+		"vigor": {
+			"nome": "Vigor",
+			"faz": "Correr mais tempo e aguentar mais pancada.",
+			"treina": "correr até perder o fôlego, até quatro vezes por dia.",
+			"niveis": ["14 segundos de corrida.", "18 segundos, e os golpes doem 6% menos.", "22 segundos, e os golpes doem 12% menos.", "26 segundos, e os golpes doem 18% menos.", "30 segundos, e os golpes doem 24% menos."]
+		},
+		"montaria": {
+			"nome": "Montaria",
+			"faz": "Levar o animal, a carga e quem vai na garupa.",
+			"treina": "andar montado.",
+			"niveis": ["montar o cavalo.", "o animal vai 5% mais rápido, e a carga pesa menos.", "10% mais rápido, e nenhum animal estranha você.", "15% mais rápido.", "20% mais rápido."]
+		},
+		"animais": {
+			"nome": "Lidar com animais",
+			"faz": "Chegar perto de um bicho sem assustar nem levar mordida.",
+			"treina": "fazer carinho. Cada bicho ensina uma vez por dia.",
+			"niveis": ["os bichos tratam você como tratam qualquer um.", "os bichos fogem de uma distância 15% menor, e os ariscos aceitam você melhor.", "30% menor, e você monta animais um nível acima da sua montaria.", "45% menor, e bicho bravo avança bem menos.", "60% menor. Quase todo bicho deixa você chegar."]
+		}
+	}
+}

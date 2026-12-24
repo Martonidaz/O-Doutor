@@ -19,6 +19,7 @@ const CAMERA_BAIXO := -0.9  # limites para a câmera não dar cambalhota
 const CAMERA_CIMA := 0.25
 
 signal atacou
+signal cansou  # correu até perder o fôlego
 
 # Quando falso, o médico fica parado (durante a consulta).
 var ativo := true
@@ -29,6 +30,7 @@ var tremida := 0.0
 var na_frente := false  # encostado na parede, ele some para não tapar a câmera
 var arredores: Node3D  # quem sabe onde há água
 var nadando := false
+var exausto := false  # sem fôlego: só volta a correr depois de recuperar um terço
 var fase_do_nado := 0.0
 var tempo := 0.0
 
@@ -54,7 +56,7 @@ func _physics_process(delta: float) -> void:
 		girar_camera(Input.get_axis("camera_direita", "camera_esquerda") * GIRO_TECLADO * delta, 0)
 
 	var direcao: Vector3 = Movimento.direcao_no_chao(entrada, braco.rotation.y)
-	var rapidez := CORRER if Input.is_action_pressed("correr") else ANDAR
+	var rapidez := correndo(direcao != Vector3.ZERO, delta)
 	# Bêbado, o rumo balança: a direção gira para um lado e para o outro.
 	var tonto: float = Partida.embriaguez
 	tempo += delta
@@ -110,6 +112,23 @@ func _physics_process(delta: float) -> void:
 	if tapa != na_frente:
 		na_frente = tapa
 		boneco.visible = not tapa
+
+
+# A velocidade de quem anda ou corre. A cavalo quem se cansa é o cavalo, e a nado o ritmo é outro.
+func correndo(anda: bool, delta: float) -> float:
+	var quer := Input.is_action_pressed("correr")
+	if cavalo or nadando:
+		Partida.descansar(delta)
+		return CORRER if quer else ANDAR
+	if quer and anda and ativo and not exausto:
+		if not Partida.correr(delta):
+			exausto = true
+			cansou.emit()
+		return CORRER * Partida.Habilidades.pressa(Partida.nivel("vigor"))
+	Partida.descansar(delta)
+	if Partida.folego > 0.33:
+		exausto = false
+	return ANDAR
 
 
 # Força é massa vezes aceleração: com a mesma força, o caixote anda mais que o barril.
