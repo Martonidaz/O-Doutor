@@ -13,6 +13,7 @@ const Figurino = preload("res://vila/figurino.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
 	"entrada": Vector3(-14, 0, -36),
+	"igreja": Vector3(0, 0, -21.5),
 	"estrada": Vector3(0, 0, 30),
 	"acampamento": Vector3(22, 0, 82),
 	"venda": Vector3(13, 0, 32),
@@ -36,6 +37,9 @@ var palco := Node3D.new()  # tudo o que é só desta cena
 var tocando := false
 var heranca := ""  # como Inácia vai atender no epílogo
 var armados: Array[Node3D] = []
+var conversa := {}  # a de hoje, no fim da tarde
+var convite: Node3D  # o ponto de onde chamam para ela
+var quem_chama := ""  # o morador que chama, e que por isso não vai para casa cedo
 
 
 func _ready() -> void:
@@ -90,17 +94,11 @@ func montar() -> void:
 		if vale(objeto) and not cenario.por(objeto.tipo, onde, objeto):
 			por(objeto.tipo, onde)
 	for ficha: Dictionary in Historia.filtrar(cena.elenco, lembrancas()):
-		var ator := Pessoa.instantiate()
+		var ator := vestido(ficha, cena.id, atores.size())
 		palco.add_child(ator)
 		if ficha.has("como"):
 			# Quem já mora na vila some da rua enquanto está aqui.
 			vila.get_node("Moradores").get_node(ficha.como).visible = false
-		# O corpo vem da ficha da pessoa. Da cena vem só a roupa daquele dia.
-		var roupa := {}
-		for campo: String in ficha.get("veste", {}):
-			if campo not in ["cor_pele", "usa_veu"]:
-				roupa[campo] = ficha.veste[campo]
-		Aparencia.vestir(ator, Aparencia.na_cena(cena.id, ficha.nome), roupa, atores.size())
 		ator.position = Vector3(ficha.x, ficha.get("y", 0.0), ficha.z)
 		if ficha.has("deitado"):
 			# Deitar é girar um quarto de volta: a cabeça vai para o fundo da cena.
@@ -111,6 +109,9 @@ func montar() -> void:
 			ator.rotation_degrees.y = ficha.get("giro", 0.0)
 		if ficha.get("sentado", false):
 			sentar(ator)
+		if ficha.get("sem_sombra", false):  # o povo do fundo: cada sombra é a pessoa desenhada outra vez
+			for parte: MeshInstance3D in ator.find_children("*", "MeshInstance3D", true, false):
+				parte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if ficha.has("arma"):
 			armar(ator, ficha.arma)
 		if cena.quando == "rua":
@@ -118,16 +119,33 @@ func montar() -> void:
 		atores[ficha.id] = ator
 		fichas[ficha.id] = ficha
 	if cena.quando == "rua":
-		var sinal := Label3D.new()
-		sinal.name = "Sinal"
-		sinal.text = "!"
-		sinal.font_size = 160
-		sinal.outline_size = 30
-		sinal.modulate = Color("ffd76a")
-		sinal.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		sinal.pixel_size = 0.006
-		sinal.position.y = 3.0
-		palco.add_child(sinal)
+		palco.add_child(sinal())
+
+
+# O corpo vem da ficha da pessoa. Da cena vem só a roupa daquele dia.
+# "numero" é a ordem na cena: separa um soldado do outro.
+func vestido(ficha: Dictionary, onde: String, numero: int) -> Node3D:
+	var ator := Pessoa.instantiate()
+	var roupa := {}
+	for campo: String in ficha.get("veste", {}):
+		if campo not in ["cor_pele", "usa_veu"]:
+			roupa[campo] = ficha.veste[campo]
+	Aparencia.vestir(ator, Aparencia.na_cena(onde, ficha.nome), roupa, numero)
+	return ator
+
+
+# O ponto de exclamação de quem tem algo a dizer.
+func sinal() -> Label3D:
+	var novo := Label3D.new()
+	novo.name = "Sinal"
+	novo.text = "!"
+	novo.font_size = 160
+	novo.outline_size = 30
+	novo.modulate = Color("ffd76a")
+	novo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	novo.pixel_size = 0.006
+	novo.position.y = 3.0
+	return novo
 
 
 func por(tipo: String, lugar: Vector3) -> void:
@@ -198,6 +216,44 @@ func forma(malha: Mesh, material: Material, lugar: Vector3) -> MeshInstance3D:
 	return nova
 
 
+# --- Fim de tarde ------------------------------------------------------------
+
+# Depois do último doente, alguém pode querer conversar. Ninguém é obrigado a ir.
+func convidar() -> void:
+	if convite:
+		convite.free()
+		convite = null
+	quem_chama = ""
+	conversa = {} if espera_na_rua() else Historia.tarde(historia.tardes, Partida)
+	if conversa.is_empty():
+		return
+	convite = Node3D.new()
+	add_child(convite)
+	convite.add_child(sinal())
+	var quem: Dictionary = Historia.filtrar(conversa.elenco, lembrancas()).front()
+	if quem.has("como"):  # quem mora na vila chama de onde já está
+		quem_chama = quem.como
+		convite.global_position = vila.get_node("Moradores").get_node(quem.como).global_position
+	else:
+		convite.global_position = Vector3(conversa.onde[0], 0, conversa.onde[1])
+		var alguem := vestido(quem, conversa.id, 0)
+		convite.add_child(alguem)
+		alguem.ficar_na_rua()
+
+
+# A mesma cena de sempre, com a história do dia guardada para depois.
+func conversar() -> void:
+	var da_noite := cena
+	var ultima: int = Partida.ultima_cena
+	cena = conversa
+	Partida.feito_hoje.append("tarde")
+	convidar()  # apaga o convite
+	await tocar()
+	cena = da_noite
+	Partida.ultima_cena = ultima
+	vila.andar_o_dia(true)
+
+
 # --- Tocar -------------------------------------------------------------------
 
 # Do cartão com o título até a escolha. Quem chama usa await.
@@ -260,7 +316,7 @@ func tocar() -> void:
 		await despedida()
 	Partida.viver(cena, resultado)
 	for recado: Dictionary in Historia.filtrar(cena.get("recados", []), lembrancas()):
-		Partida.recados.append(recado.texto)
+		Partida.recados.append(recado.texto.format({"protegidos": Partida.protegidos, "faltam": Historia.precisa_proteger() - Partida.protegidos}))
 	for ator in atores.values():
 		vila.gestos.calar(ator)
 	if cena.has("depois") and not resultado.get("sem_depois", false):
@@ -317,6 +373,8 @@ func esconder_a_rua(escondida: bool) -> void:
 		no.process_mode = PROCESS_MODE_DISABLED if escondida else PROCESS_MODE_INHERIT
 	for alguem: Node3D in vila.cultura.pessoas:
 		alguem.visible = not escondida
+	if convite:
+		convite.visible = not escondida
 	vila.pacientes.visible = not escondida and Partida.tem_paciente()
 	if not escondida:
 		for morador in vila.get_node("Moradores").get_children():
@@ -326,6 +384,12 @@ func esconder_a_rua(escondida: bool) -> void:
 
 func falas(passos: Array) -> void:
 	for passo: Dictionary in Historia.filtrar(passos, lembrancas()):
+		var texto: String = passo.fala
+		if passo.has("caderno"):
+			var frases := Historia.anotadas(historia.tardes, Partida.marcas)
+			if frases.is_empty():
+				continue  # quem nunca parou para conversar não deixou nada escrito
+			texto = texto.format({"caderno": frases.pick_random()})
 		var ficha: Dictionary = fichas.get(passo.quem, passo if passo.has("nome") else {"nome": "Bento"})
 		var ator: Node3D = atores.get(passo.quem, vila.jogador.boneco)
 		if passo.has("gesto"):
@@ -343,9 +407,9 @@ func falas(passos: Array) -> void:
 			levantar(atores[passo.sentar])
 		if not ator.posando and ator != vila.jogador.boneco:
 			vila.gestos.falar(ator)
-		Som.falar(ficha.nome, passo.fala)
+		Som.falar(ficha.nome, texto)
 		var opcoes: Array[Dictionary] = [{"texto": historia.seguir, "acao": avancou.emit}]
-		vila.painel.mostrar(ficha.nome, passo.fala, opcoes)
+		vila.painel.mostrar(ficha.nome, texto, opcoes)
 		await avancou
 		if ator != vila.jogador.boneco:
 			vila.gestos.calar(ator)
@@ -364,7 +428,7 @@ func escolher() -> Dictionary:
 			escolhida.merge(escolha)
 			avancou.emit()})
 	filmar({"quem": "", "plano": "geral"}, 1.0)
-	vila.painel.mostrar(cena.titulo, "" if opcoes.size() in [1, 4] else historia.pergunta, opcoes)
+	vila.painel.mostrar(cena.titulo, "" if opcoes.size() in [1, 4] else cena.get("pergunta", historia.pergunta), opcoes)
 	await avancou
 	if escolhida.has("convencer") and not Partida.tentar(escolhida.convencer):
 		return escolhida.falha

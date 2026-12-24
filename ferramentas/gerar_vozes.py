@@ -64,6 +64,17 @@ def contado(texto, voz):
             for parte in re.findall(r'"[^"]*"|[^"]+', texto)]
 
 
+def pedacos(texto, nome):
+    """A mesma conta de Som.pedacos: o nome é gravado à parte e entra no meio na hora."""
+    partes = (parte.strip().lstrip("., ") for parte in texto.replace("{nome}", f"|{nome}|").split("|"))
+    return [parte for parte in partes if parte]
+
+
+def fins(respostas):
+    """O que se ouve depois de cada escolha, dê certo ou não."""
+    return [fim["fim"] for resposta in respostas for fim in (resposta, resposta.get("falha")) if fim]
+
+
 def de_noite(frase):
     """A mesma troca de Tempo.saudar, em regras/tempo.gd."""
     frase = re.sub("^Dia, ", "Noite, ", frase)
@@ -93,14 +104,17 @@ def falas_do_jogo():
         elif isinstance(no, dict):
             if "fala" in no:
                 ficha = elenco.get(no["quem"], no if "nome" in no else {"nome": "Bento"})
-                por(ficha["nome"], no["fala"], em_cena, ficha.get("escala", 1.0))
+                for frase in anotadas if no.get("caderno") is True else [""]:
+                    por(ficha["nome"], no["fala"].replace("{caderno}", frase), em_cena, ficha.get("escala", 1.0))
             for item in no.values():
                 passos(item, elenco)
 
     def narrar(texto):
         por("Narrador", texto, em_cena)
 
-    for cena in historia["cenas"]:
+    # A frase do caderno, no epílogo, tem um arquivo para cada resposta das conversas de fim de tarde.
+    anotadas = [escolha["caderno"] for tarde in historia["tardes"] for escolha in tarde["escolhas"]]
+    for cena in historia["cenas"] + historia["tardes"]:
         # A mesma pessoa pode ter duas fichas, para dois caminhos da história.
         passos(cena, {ficha["id"]: ficha for ficha in reversed(cena["elenco"])})
         for escolha in cena["escolhas"]:
@@ -137,6 +151,8 @@ def falas_do_jogo():
     for comentarios in ler("guarda_roupa")["comentarios"].values():
         for quem, texto in comentarios.items():
             por(vila["nomes"][quem], texto, em_cena)
+
+    falas_das_casas(todas, por, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
@@ -190,6 +206,71 @@ def falas_do_jogo():
                 nome = paciente["nome"]
                 por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
     return todas
+
+
+# Entre aspas fala quem mora na casa. Estas frases são de outra pessoa.
+DE_OUTRA_PESSOA = {
+    '"Ele não dorme, doutor."': "Dona Iria",  # nas falas de Iria, quem responde é o marido
+    '"Muito engraçado, doutor."': "Coronel Honório",
+    '"Ela está morta."': "Bento",
+    '"Podia."': "Bento",
+}
+
+
+def falas_das_casas(todas, por, nomes):
+    """O que se ouve em vila/moradas.gd: na porta, no café, nas cenas e nos favores."""
+    casas = ler("moradas")
+    textos = casas["textos"]
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    donos = {id: ficha.get("nome") or nomes.get(id) or pacientes[id] for id, ficha in casas["moradores"].items()}
+    apelidos = [dono.split(",")[0] for dono in donos.values()]
+    apelidos += [nome for vizinho in casas["vizinhos"] for nome in vizinho["nomes"]]
+
+    def de(id, texto, quem=None):
+        """Aspas de quem mora em "id", resto do narrador."""
+        voz = voz_de("parente de Dona Iria" if id == "Iria" else donos[id])
+        todas[quem or donos[id], texto] = [(DE_OUTRA_PESSOA.get(parte, dita), parte)
+                                           for dita, parte in contado(texto, voz)]
+
+    def de_todos(texto):
+        """O que acontece em qualquer casa é o narrador quem conta, até o que está entre aspas."""
+        for nome in apelidos:
+            for parte in pedacos(texto, nome):
+                por("Narrador", parte, em_cena)
+
+    fichas = [(donos[id], ficha) for id, ficha in casas["moradores"].items()]
+    fichas += [(vizinho["voz"], vizinho) for vizinho in casas["vizinhos"]]
+    for quem, ficha in fichas:
+        for texto in [*ficha["falas"].values(), *ficha["cafe"], *textos["favor"]["nada"],
+                      textos["favor"]["ocupado"].split(".")[0] + "."]:
+            por(quem, texto, em_cena)
+        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), *textos["errou"].values(),
+                      *(f'"{texto}"' for texto in textos["saude"])]:
+            por(quem, texto, contado)
+
+    flagra, briga = textos["flagra"], textos["briga"]
+    for texto in [textos["recado"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
+                  *fins(flagra["respostas"]), *fins(briga["respostas"])]:
+        de_todos(texto)
+    for cena in casas["cenas"] + casas["objetos"]:
+        if "quem" in cena:
+            de(cena["quem"], cena["fala"], "Narrador")
+            for fim in fins(cena["respostas"]):
+                de(cena["quem"], fim)
+        else:
+            for texto in [cena["fala"], *fins(cena["respostas"])]:
+                de_todos(texto)
+
+    for favor in casas["favores"]:
+        dono, destino = favor["quem"], favor["leva_a"]
+        por(donos[dono], favor["pede"], em_cena)
+        de(dono, favor["recusar"]["fim"])
+        if destino:
+            leva = textos["favor"]["leva"].replace("{nome}", donos[destino].split(",")[0])
+            de(dono, favor["aceitar"]["fim"] + "\n\n" + leva)
+            de(destino, favor["chega"])
+        for fim in fins(favor["respostas"]):
+            de(destino or dono, fim)
 
 
 # --- Gravar ------------------------------------------------------------------
@@ -249,10 +330,12 @@ def gravar(tarefa):
         if re.search(r"\w", pedaco):
             som, taxa = trecho(voz, pedaco)
             sons += [som, np.zeros(int(0.25 * taxa))]  # um respiro entre as vozes
+    if texto[-1] not in '.!?"':
+        sons.pop()  # a frase continua no próximo pedaço, sem respiro no meio
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(taxa), "-ac", "1", "-i", "-",
          "-c:a", "libvorbis", "-q:a", "1", str(arquivo(quem, texto))],
-        input=np.concatenate(sons[:-1]).astype("<f4").tobytes(), check=True)
+        input=np.concatenate(sons).astype("<f4").tobytes(), check=True)
     return quem
 
 

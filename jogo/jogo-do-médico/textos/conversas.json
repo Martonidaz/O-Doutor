@@ -116,19 +116,22 @@
         {
           "texto": "Prometer silêncio",
           "fim": "\"Obrigada. Isso não se esquece.\"",
-          "honra": 5
+          "honra": 5,
+          "marca": "joana_segredo"
         },
         {
           "texto": "Oferecer uma consulta sem cobrar",
           "fim": "Você vai de noite, pelos fundos. A moça e a criança estão bem.",
           "honra": 8,
-          "dinheiro": -3
+          "dinheiro": -3,
+          "marca": "joana_consulta"
         },
         {
           "texto": "Contar ao coronel, em troca de moedas",
           "fim": "O coronel paga bem. A casa de Zefa amanhece vazia de visitas.",
           "dinheiro": 15,
-          "honra": -15
+          "honra": -15,
+          "marca": "joana_entregue"
         }
       ]
     }

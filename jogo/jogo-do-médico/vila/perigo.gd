@@ -8,6 +8,8 @@ const Tempo = preload("res://regras/tempo.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const PASSANTES := {0: 9, 1: 5, 2: 5}
+# Quanto da vila sobrou depois da bexiga.
+const SOBROU := {"peste_ferida": 0.67, "peste_morta": 0.34}
 
 var vila: Node3D
 var textos: Dictionary
@@ -26,18 +28,19 @@ func comecar(dona: Node3D) -> void:
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
-	var numero := 0
+	var primeiro := 0  # o número do primeiro vizinho desta cidade
 	for i in Cidades.LISTA.size():
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
-		for n in PASSANTES[i]:
+		for n in passantes(i):
 			var alguem := chamar("passante", pontos[n], i)
 			# Cada número é sempre a mesma pessoa: amanhã ela muda de roupa, mas não de rosto nem de voz.
+			var numero := primeiro + n
 			alguem.vestir(Aparencia.sortear(numero, Partida.dia))
 			alguem.voz = "passante %s %d" % ["mulher" if alguem.boneco.usa_saia else "homem", numero % 3 + 1]
-			numero += 1
 			alguem.falta = randf_range(0.0, 4.0)
 			alguem.frases = frases_da_rua
+		primeiro += PASSANTES[i]  # conta também quem a bexiga levou, para ninguém trocar de rosto
 	for nome in Partida.fieis:
 		var devoto := chamar("devoto", vila.jogador.global_position + Vector3(randf_range(-3, 3), 0, 3), Partida.cidade)
 		devoto.quem = nome
@@ -260,3 +263,11 @@ func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) 
 		policiar()
 	var opcoes: Array[Dictionary] = [{"texto": textos.seguir, "acao": fechar}]
 	vila.painel.mostrar(nome, resultado.fim.format({"nome": nome}), opcoes)
+
+
+# A praça de Olho d'Água mostra quem falta.
+func passantes(qual: int) -> int:
+	for marca: String in SOBROU:
+		if qual == 0 and marca in Partida.marcas:
+			return roundi(PASSANTES[0] * SOBROU[marca])
+	return PASSANTES[qual]

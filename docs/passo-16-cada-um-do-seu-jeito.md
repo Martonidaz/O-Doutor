@@ -7,7 +7,7 @@ rosto, cabelo, chapéu, roupa e jeito de andar. O Bento não mudou: quem o veste
 
 | Quem | De onde vem a aparência |
 |---|---|
-| Quem tem nome (68 fichas) | escrita à mão em `textos/aparencias.json` |
+| Quem tem nome (70 fichas) | escrita à mão em `textos/aparencias.json` |
 | Parente de um paciente | sorteado, com o tom de pele perto do tom do paciente se for do mesmo sangue |
 | Soldado, devoto, capanga, cangaceiro | corpo sorteado, roupa do papel |
 | Quem passa na rua e os vizinhos sem história | tudo sorteado |

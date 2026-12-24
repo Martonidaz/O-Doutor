@@ -35,6 +35,8 @@
   "O tenente": {"mistura": {"hm_psi": 1.0}, "tom": 1.0, "ritmo": 1.0, "sotaque": "capital"},
   "Raimundo": {"mistura": {"am_adam": 1.0}, "tom": 1.0, "ritmo": 1.0},
   "Pé-de-Vento": {"mistura": {"bm_george": 1.0}, "tom": 1.1, "ritmo": 1.03},
+  "Joana": {"mistura": {"bf_isabella": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 0.95},
+  "O filho de Joana, menino": {"mistura": {"if_sara": 0.5, "bf_lily": 0.5}, "tom": 1.18, "ritmo": 0.98},
   "Luzia": {"mistura": {"af_aoede": 1.0}, "tom": 0.9, "ritmo": 0.98},
   "Vintém": {"mistura": {"ff_siwis": 1.0}, "tom": 1.22, "ritmo": 1.02},
   "Gravura": {"mistura": {"jf_nezumi": 1.0}, "tom": 1.1, "ritmo": 1.02},

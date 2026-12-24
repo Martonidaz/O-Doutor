@@ -49,6 +49,8 @@ func _init() -> void:
 	testar_vista()
 	testar_historia()
 	testar_finais()
+	testar_peste()
+	testar_tardes()
 	testar_partida_guardada()
 	testar_vagas()
 	testar_guarda_roupa()
@@ -92,6 +94,8 @@ func testar_convivio() -> void:
 	partida.conviver("Juca", {"vida": -50, "intimidade": -300, "honra": 3})
 	conferir("uma visita não derruba, e a intimidade tem limite", [partida.vida, partida.intimidade.Juca, partida.honra], [10, -100, 3])
 	partida.vida = 5
+	partida.conviver("Zefa", {"marca": "joana_entregue"})
+	conferir("o que se faz dentro de uma casa também fica na história", "joana_entregue" in partida.marcas, true)
 	partida.conviver("Juca", {"vida": -8})
 	conferir("e apanhar não cura", partida.vida, 5)
 	partida.dinheiro = 2
@@ -128,7 +132,7 @@ func testar_moradas() -> void:
 	var partida := nova_partida()
 	var habilidades: Array = partida.pontos.keys()
 	partida.free()
-	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "falha", "depois"]
+	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "falha", "depois", "marca"]
 	var ruins := respostas.filter(func(resposta: Dictionary) -> bool:
 		var falha: Dictionary = resposta.get("falha", {"fim": ""})
 		return not (resposta.keys() + falha.keys()).all(func(chave: String) -> bool: return chave in EFEITOS) \
@@ -587,7 +591,7 @@ func testar_calendario() -> void:
 	partida.free()
 	var cenas: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json")).cenas
 	conferir("partida antiga, antes da chuva", Calendario.escrever(Calendario.recontar(cenas, [], 5)), "24/03/1878")
-	conferir("partida antiga, depois da chuva", Calendario.escrever(Calendario.recontar(cenas, ["cena_chuva"], 17)), "21/03/1880")
+	conferir("partida antiga, depois da chuva", Calendario.escrever(Calendario.recontar(cenas, ["cena_chuva"], 21)), "21/03/1880")
 	var antes := Calendario.INICIO
 	var em_ordem := true
 	for cena: Dictionary in cenas:
@@ -650,17 +654,25 @@ func testar_finais() -> void:
 		Historia.emenda(historia.cenas, ["salvou_menino", "cena_fim_leoncio"], "fim_leoncio").id, "porta")
 	conferir("sem a dança, o São João espera a noite", Historia.emenda(historia.cenas, ["cena_iria"], "iria"), {})
 	# Toda marca pedida num "se" tem de nascer em alguma escolha.
-	var nascem: Array = ["vila_ri", "vila_pedra", "vila_cala", "vila_descre", "herdou_tratar", "herdou_admitir", "herdou_tonico"]
+	var nascem: Array = ["vila_ri", "vila_pedra", "vila_cala", "vila_descre", "herdou_tratar", "herdou_admitir", "herdou_tonico",
+		"peste_salva", "peste_ferida", "peste_morta"]
+	var ditas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/conversas.json"))
+	for quem: String in ditas:
+		for fala: Dictionary in ditas[quem]:
+			for resposta: Dictionary in fala.respostas:
+				nascem.append(resposta.get("marca", ""))
 	var pedidas: Array = historia.epilogos.keys()
-	for cena: Dictionary in historia.cenas:
+	conferir("toda conversa de fim de tarde abre depois de uma cena que existe",
+		historia.tardes.all(func(conversa: Dictionary) -> bool: return cenas.has(String(conversa.depois_de).trim_prefix("cena_"))), true)
+	for cena: Dictionary in historia.cenas + historia.tardes:
 		pedidas.append(cena.get("se", ""))
 		for parte: Dictionary in cena.elenco + cena.passos + cena.objetos + cena.escolhas + cena.get("recados", []):
-			pedidas.append(parte.get("se", ""))
+			pedidas.append_array([parte.get("se", ""), parte.get("se_nao", "")])
 		for escolha: Dictionary in cena.escolhas:
 			for resultado: Dictionary in [escolha, escolha.get("falha", {})]:
 				nascem.append_array([resultado.get("marca", ""), resultado.get("marca2", "")])
 				for passo: Dictionary in resultado.get("passos", []):
-					pedidas.append(passo.get("se", ""))
+					pedidas.append_array([passo.get("se", ""), passo.get("se_nao", "")])
 	conferir("nenhuma fala espera uma marca que não existe",
 		pedidas.filter(func(marca: String) -> bool: return not marca in nascem), [])
 	var conta := {"tratar": 12, "admitir": 5, "tonico": 3}
@@ -670,6 +682,53 @@ func testar_finais() -> void:
 	conferir("a vila recebe a verdade de quatro jeitos",
 		[Historia.humor(90, 90), Historia.humor(20, 50), Historia.humor(-20, 50), Historia.humor(0, 50)],
 		["vila_descre", "vila_ri", "vila_pedra", "vila_cala"])
+
+
+
+# Vive a peste com uma escolha por cena e diz quantos ficaram protegidos e o que foi da vila.
+func viver_a_peste(escolhas: Array, oratoria := 0) -> Array:
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var partida := nova_partida()
+	partida.pontos.oratoria = oratoria
+	for cena: Dictionary in historia.cenas:
+		var i := ["peste_portas", "peste_doses", "peste_braco"].find(cena.id)
+		if i >= 0:
+			partida.viver(cena, cena.escolhas[escolhas[i]])
+	var fim: Array = [partida.protegidos, partida.marcas.filter(func(marca: String) -> bool: return marca in ["peste_salva", "peste_ferida", "peste_morta"])]
+	partida.free()
+	return fim
+
+
+func testar_peste() -> void:
+	conferir("de 400 pessoas, 267 precisam estar protegidas", Historia.precisa_proteger(), 267)
+	conferir("com 266 a vila ainda perde gente", [Historia.vila_depois(266), Historia.vila_depois(150), Historia.vila_depois(149)], ["peste_ferida", "peste_ferida", "peste_morta"])
+	conferir("fazer tudo certo e falar mal: faltam 7", viver_a_peste([0, 0, 0]), [260, ["peste_ferida"]])
+	conferir("fazer tudo certo e falar bem salva a vila", viver_a_peste([0, 0, 0], 100), [290, ["peste_salva"]])
+	conferir("a bênção também salva", viver_a_peste([0, 0, 1]), [290, ["peste_salva"]])
+	conferir("quem vendeu água não protege ninguém no braço do povo", viver_a_peste([0, 2, 1], 100), [130, ["peste_morta"]])
+	conferir("passe, água e soldados: só os 40 que já eram imunes", viver_a_peste([2, 2, 2]), [40, ["peste_morta"]])
+
+
+func testar_tardes() -> void:
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var partida := nova_partida()
+	conferir("ninguém chama antes de a história andar", Historia.tarde(historia.tardes, partida), {})
+	partida.marcas.append("cena_damiao")
+	conferir("com doente esperando, ninguém chama", Historia.tarde(historia.tardes, partida), {})
+	partida.atendidos_hoje = partida.vagas
+	conferir("no fim da tarde, Luzia chama", Historia.tarde(historia.tardes, partida).id, "tarde_mala")
+	partida.marcas.append_array(["cena_tarde_mala", "mala_outra"] as Array[String])
+	conferir("a conversa não se repete", Historia.tarde(historia.tardes, partida), {})
+	conferir("e a resposta fica no caderno de Inácia", Historia.anotadas(historia.tardes, partida.marcas), ["É outra. Só que ninguém avisou."])
+	partida.marcas.append("cena_capela")
+	conferir("Joana volta em 1885", Historia.tarde(historia.tardes, partida).id, "tarde_jangada")
+	partida.marcas.append("cena_porta")
+	conferir("e não volta depois da última consulta", Historia.tarde(historia.tardes, partida), {})
+	for conversa: Dictionary in historia.tardes:
+		for joana: Array in [[], ["joana_entregue"]]:
+			var quantas := Historia.filtrar(conversa.escolhas, joana).size()
+			conferir("%s tem resposta com ou sem Joana" % conversa.id, quantas in [2, 3], true)
+	partida.free()
 
 
 func testar_partida_guardada() -> void:
@@ -811,7 +870,7 @@ func testar_fichas() -> void:
 	for achado: Dictionary in ler_json("sertao").achados.values():
 		if achado.has("veste"):
 			nomes.append(achado.nome)
-	for cena: Dictionary in ler_json("historia").cenas:
+	for cena: Dictionary in ler_json("historia").cenas + ler_json("historia").tardes:
 		for ator: Dictionary in cena.get("elenco", []):
 			nomes.append(Aparencia.na_cena(cena.id, ator.nome))
 	var sem_ficha := nomes.filter(func(nome: String) -> bool:

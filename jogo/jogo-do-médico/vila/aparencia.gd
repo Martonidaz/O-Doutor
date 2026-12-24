@@ -48,14 +48,15 @@ static func vestir(boneco: Node3D, nome: String, por_cima := {}, semente := 0) -
 	elif nome != do_paciente and ler().parentes.has(do_paciente):
 		por(boneco, parente(do_paciente), por_cima)
 	elif ler().papeis.has(nome):
-		por(boneco, uniforme(ler().papeis[nome], semente), por_cima)
+		por(boneco, uniforme(ler().papeis[nome], semente, por_cima))
 	else:
 		por(boneco, sortear(semente + hash(nome), 0, por_cima))
 
 
 # O corpo é sorteado, e a roupa é a do papel: todo soldado usa farda, mas nenhum é igual ao outro.
-static func uniforme(papel: String, semente: int) -> Dictionary:
-	return sortear(semente, 0, ler().uniformes[papel])
+# O que a cena pede entra antes do sorteio: se ela pede saia, o rosto e o cabelo são de mulher.
+static func uniforme(papel: String, semente: int, por_cima := {}) -> Dictionary:
+	return sortear(semente, 0, ler().uniformes[papel].merged(por_cima, true))
 
 
 # Irmão, filho e neto têm um tom de pele perto do tom do paciente. Marido e patrão, não.
