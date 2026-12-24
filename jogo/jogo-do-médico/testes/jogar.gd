@@ -49,6 +49,7 @@ func jogar() -> void:
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false
 	# Quem passeia pode chegar perto do médico parado, e E puxaria conversa com ele.
@@ -222,11 +223,11 @@ func botoes() -> Array[Node]:
 func testar_loja() -> void:
 	partida.dinheiro = 45
 	await usar(vila.get_node("Moradores/Nicolau"))
-	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 7)  # cinco coisas, o causo dele e a saída
+	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 8)  # cinco coisas, as armas, o causo dele e a saída
 	botoes()[2].pressed.emit()
 	conferir("o paletó é comprado uma vez só", partida.dinheiro == 25 and botoes()[2].disabled)
 	conferir("o alambique fica para depois", botoes()[3].disabled)
-	botoes()[6].pressed.emit()
+	botoes()[-1].pressed.emit()
 	conferir("fechar devolve o controle", jogador.ativo and not vila.painel.visible)
 
 

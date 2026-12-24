@@ -8,3 +8,5 @@
 {"id_evento":"441a61460e7ac7f0aa5855315a346918","dia":16,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-10,"doenca":"resfriado","remedio":null}
 {"id_evento":"22630ca44cbd0e52d1ca46839027fe51","dia":17,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-10,"doenca":"resfriado","remedio":null}
 {"id_evento":"6c9bd0e6a699e7b7bfa76bd82975c31e","dia":17,"paciente":"Iria","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"pneumonia","remedio":null}
+{"id_evento":"c8300b93f6feda87d9e81e26acec575a","dia":6,"paciente":"Tonho","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"resfriado","remedio":null}
+{"id_evento":"f4512e1e05270fc4c84759384f90e4a6","dia":9,"paciente":"Tonho","acao":"tratar","acertou":false,"dinheiro":-1,"honra":-5,"doenca":"pneumonia","remedio":"soro"}

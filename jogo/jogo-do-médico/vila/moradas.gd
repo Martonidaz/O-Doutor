@@ -632,10 +632,12 @@ func brigar() -> void:
 	vila.noticias.text = escrever(textos.briga.aviso, dentro)
 
 
-func levar_golpe(dano: int) -> void:
+func levar_golpe(dano: int, quem: Node = null) -> void:
 	if vila.conversando or not brigao:
 		return
-	Som.tocar("golpe")
+	dano = vila.perigo.briga.defender(dano, quem)
+	if dano == 0:
+		return
 	vila.jogador.tremer()
 	Partida.conviver(dentro, {"vida": -dano})
 	if Partida.vida <= VIDA_NO_FIM_DA_BRIGA:

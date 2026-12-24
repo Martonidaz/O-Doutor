@@ -91,6 +91,23 @@ def de_noite(frase):
     return frase.replace("Bom dia", "Boa noite").replace("Boa tarde", "Boa noite")
 
 
+def falas_da_briga(por, briga):
+    """Cada humor tem uma voz só, a mesma de VOZES em vila/briga.gd."""
+    vozes = {"bebado": "passante homem 1", "bravo": "passante homem 2", "medroso": "passante homem 3", "frio": "capanga"}
+    for humor, voz in vozes.items():
+        for texto in briga["gritos"][humor] + briga["falas"][humor] + [briga["gritos"]["fugiu"]]:
+            por(voz, texto, em_cena)
+        for resposta in briga["respostas"]:
+            if resposta["jeito"] not in briga["fechado"][humor] or humor == "bravo":  # o bravo abre depois de apanhar
+                for fim in fins([resposta]):
+                    por(voz, fim, contado)
+    # Quem revida é qualquer um que passava.
+    for voz in FICHAS["vozes"]:
+        if voz.startswith("passante"):
+            for texto in briga["revidou"]:
+                por(voz, texto, em_cena)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -206,6 +223,7 @@ def falas_do_jogo():
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
+    falas_da_briga(por, ler("perigo")["briga"])
 
     for paciente in pacientes:
         nome = paciente["nome"]

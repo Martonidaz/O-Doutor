@@ -107,7 +107,7 @@ func _draw() -> void:
 		match alguem.papel:
 			"soldado":
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
-			"capanga":
+			"capanga", "valentao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
