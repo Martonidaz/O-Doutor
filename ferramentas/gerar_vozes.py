@@ -121,10 +121,22 @@ def falas_do_jogo():
             for resposta in conversa["respostas"]:
                 for fim in (resposta, resposta.get("falha", {})):
                     por(nome, fim.get("fim", ""), contado)
+    for achado in ler("sertao")["achados"].values():
+        # A mesma regra de quem_fala, em vila/sertao.gd: planta não fala, quem conta é o narrador.
+        quem = achado["nome"] if "veste" in achado else "Narrador"
+        for texto in (achado["texto"], achado.get("duvida", "")):
+            por(quem, texto, contado)
+        # O fim é sempre do narrador. Entre aspas fala a pessoa e, na trombeta, Dona Zefa.
+        voz = voz_de(achado["nome"] if "veste" in achado else "Dona Zefa")
+        for resposta in achado["respostas"]:
+            todas["Narrador", resposta["fim"]] = contado(resposta["fim"], voz)
     for quem, trato in vila["tratos"].items():
         for texto in [*trato["falas"].values(), trato["selado"]]:
             por(vila["nomes"][quem], texto, em_cena)
     por("Faísca", ler("cultura")["faisca"], em_cena)
+    for comentarios in ler("guarda_roupa")["comentarios"].values():
+        for quem, texto in comentarios.items():
+            por(vila["nomes"][quem], texto, em_cena)
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")

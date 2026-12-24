@@ -14,14 +14,16 @@ func deitar(sim: bool) -> void:
 
 
 # Cada opção é um dicionário: "texto", "acao" (a função do botão) e "ativa".
-func mostrar(titulo: String, texto: String, opcoes: Array[Dictionary]) -> void:
+# "foco" é o botão que já começa escolhido, para o teclado não voltar ao primeiro a cada clique.
+func mostrar(titulo: String, texto: String, opcoes: Array[Dictionary], colunas := 1, foco := 0) -> void:
+	%Nome.hide()
+	%Opcoes.columns = colunas
 	%Titulo.text = titulo
 	%Texto.text = texto
 	%Texto.visible = texto != ""
 	for antigo in %Opcoes.get_children():
 		%Opcoes.remove_child(antigo)
 		antigo.queue_free()
-	var foco: Button = null
 	for opcao in opcoes:
 		var botao: Button = %Modelo.duplicate()
 		botao.unique_name_in_owner = false
@@ -30,8 +32,24 @@ func mostrar(titulo: String, texto: String, opcoes: Array[Dictionary]) -> void:
 		botao.pressed.connect(opcao.acao)
 		botao.show()
 		%Opcoes.add_child(botao)
-		if foco == null and not botao.disabled:
-			foco = botao
 	show()
-	if foco:
-		foco.grab_focus()
+	var botoes := %Opcoes.get_children()
+	for i in botoes.size():
+		var candidato: Button = botoes[(foco + i) % botoes.size()]
+		if not candidato.disabled:
+			candidato.grab_focus()
+			break
+
+
+# Abre o lugar de escrever. Vem depois de mostrar(), que o esconde. Enter chama "confirmar".
+func pedir_nome(sugestao: String, limite: int, confirmar: Callable) -> void:
+	%Nome.max_length = limite
+	%Nome.text = sugestao
+	for ligacao: Dictionary in %Nome.text_submitted.get_connections():
+		%Nome.text_submitted.disconnect(ligacao.callable)
+	%Nome.text_submitted.connect(confirmar.unbind(1))
+	%Nome.show()
+
+
+func nome_escrito() -> String:
+	return %Nome.text

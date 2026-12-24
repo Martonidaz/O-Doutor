@@ -12,6 +12,7 @@ const Vista = preload("res://regras/vista.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
+const Bau = preload("res://vila/bau.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 
@@ -46,11 +47,13 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var tiroteio: Node3D = $Tiroteio
 @onready var folclore: Node3D = $Folclore
 var sertao := preload("res://vila/sertao.gd").new()
+var caderno := preload("res://vila/caderno.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
 var lugares_do_atendimento := {}  # onde cada coisa fica na primeira vila
 var interlocutor: Node3D  # com quem o médico está conversando
+var bau := Bau.new()  # as roupas do Bento
 
 
 func _ready() -> void:
@@ -58,6 +61,8 @@ func _ready() -> void:
 	$Mapa.montar(self)
 	jogador.arredores = $Mapa.arredores
 	add_child(sertao)
+	add_child(caderno)
+	caderno.comecar(self)
 	sertao.comecar(self)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
 		lugares_do_atendimento[no] = no.position
@@ -95,6 +100,7 @@ func _ready() -> void:
 	$Pacientes/Filha.ficar_na_rua()
 	preparar_visitas()
 	cultura.comecar(self)
+	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
 	ceu.comecar(self)
@@ -106,6 +112,7 @@ func _ready() -> void:
 	if cena.espera_na_rua():
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
+	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
@@ -222,6 +229,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
 	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
 	lista.append({"no": casa.get_node("CamaLugar"), "dica": textos.deitar, "acao": dormir})
+	lista.append({"no": casa.get_node("Bau"), "dica": bau.textos.abrir, "acao": bau.abrir})
 	return lista
 
 
@@ -457,7 +465,8 @@ func contar(caso: Dictionary) -> String:
 	var frase: String = frases[chave].format(quem).format(
 		{"doenca": Doencas.DOENCAS[caso.doenca].nome})
 	if caso.descoberto:
-		frase += " " + frases.descoberto
+		var garrafa: String = caso.get("receita", "")
+		frase += " " + (frases.descoberto_receita.replace("{receita}", garrafa) if garrafa else frases.descoberto)
 	if caso.get("reacao", "") != "":
 		frase += " " + textos.reacoes[caso.reacao].format(quem)
 	return frase
@@ -664,6 +673,7 @@ func abrir_bancada() -> void:
 	for receita: String in Partida.RECEITAS:
 		opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita),
 			"acao": preparar.bind(receita)})
+	opcoes.append_array(caderno.opcoes_da_bancada())
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
 	var texto: String = frases.texto.format(Partida.mala).format(
 		{"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()})
@@ -672,6 +682,13 @@ func abrir_bancada() -> void:
 
 # Primeiro a mistura na mão, depois o resultado na mala.
 func preparar(receita: String) -> void:
+	await misturar_na_mesa(Partida.RECEITAS[receita].ervas > 0)
+	Partida.preparar(receita)
+	arrumar_prateleira()
+	abrir_bancada()
+
+
+func misturar_na_mesa(com_erva: bool) -> void:
 	painel.hide()
 	jogador.global_position = casa.get_node("Bancada").global_position
 	jogador.boneco.global_rotation.y = PI
@@ -684,17 +701,16 @@ func preparar(receita: String) -> void:
 	folha.scale = Vector3.ONE * 0.3
 	gestos.add_child(garrafa)
 	gestos.add_child(folha)
-	await gestos.misturar(garrafa, folha, Partida.RECEITAS[receita].ervas > 0)
+	await gestos.misturar(garrafa, folha, com_erva)
 	garrafa.queue_free()
 	folha.queue_free()
-	Partida.preparar(receita)
-	arrumar_prateleira()
-	abrir_bancada()
 
 
 # A prateleira mostra o que há na mala: uma garrafa de vidro para cada preparo, até sete.
 func arrumar_prateleira() -> void:
 	var cheias: int = Partida.mala.garrafas + Partida.mala.especiais + Partida.mala.doses
+	for receita in Partida.receitas:
+		cheias += receita.garrafas
 	for i in 7:
 		casa.get_node("Vidro%d" % i).visible = i < cheias
 
@@ -714,6 +730,8 @@ func abrir_loja() -> void:
 		opcoes.append({"texto": "%s     (%s)" % [frases[item], preco], "ativa": Partida.pode_comprar(item),
 			"acao": func() -> void:
 				Partida.comprar(item)
+				if item == "paleto":
+					bau.usar("roupa", "linho")  # sai da banca vestido
 				Som.tocar("moeda")
 				abrir_loja()})
 	if folclore.tem_assunto("Nicolau"):
