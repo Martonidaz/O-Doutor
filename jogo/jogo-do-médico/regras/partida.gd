@@ -113,7 +113,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"aparencia", "pecas_vistas",
 	"protegidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
-	"arma", "chumbo", "brigas"]
+	"arma", "chumbo", "brigas", "jogos"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -157,6 +157,7 @@ var tratados: int
 var cama: int  # quantas noites faltam para ela passar sozinha
 var folego := 1.0  # de 0 a 1. Não vai para o arquivo
 var corpo := RandomNumberGenerator.new()  # um dado só do corpo, para não mudar os outros sorteios
+var jogos: Dictionary  # partidas ganhas em cada mesa, em regras/mesas.gd
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -231,6 +232,7 @@ func comecar() -> void:
 	acertos = 0
 	tratados = 0
 	folego = 1.0
+	jogos = {}
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -377,9 +379,9 @@ func efeito_do_caso(caso: Dictionary) -> Dictionary:
 
 
 func custo_do_remedio(remedio: String) -> int:
-	if remedio == "quinino":
-		return CUSTO_DO_QUININO[nivel("plantas") - 1]
-	return CUSTO_DOS_OUTROS[remedio]
+	var custo: int = CUSTO_DO_QUININO[nivel("plantas") - 1] if remedio == "quinino" else CUSTO_DOS_OUTROS[remedio]
+	# Com a balança do ferreiro não se desperdiça pó.
+	return maxi(1, custo - 1) if "balanca" in itens and custo > 0 else custo
 
 
 # Gasta uma dose caseira, se houver. Senão, o remédio é comprado.
@@ -415,7 +417,8 @@ func vender_tonico() -> int:
 
 # Medicina ensina a perguntar melhor: 2 perguntas no nível 1, até as 4 no nível 3.
 func perguntas_por_consulta() -> int:
-	var perguntas := mini(1 + nivel("medicina"), Doencas.PERGUNTAS.size())
+	var com_o_que := int("caderneta" in itens) + int("termometro" in itens)
+	var perguntas := mini(1 + nivel("medicina") + com_o_que, Doencas.PERGUNTAS.size())
 	return maxi(1, perguntas - 1) if embriaguez > 0.35 or doente != "" else perguntas
 
 
@@ -476,7 +479,7 @@ func dormir() -> void:
 	recados.clear()
 	cobrar_promessa()
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
-	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50))
+	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
@@ -748,7 +751,7 @@ func preparar(receita: String) -> void:
 		return
 	dinheiro -= RECEITAS[receita].moedas
 	mala.ervas -= RECEITAS[receita].ervas
-	mala[RECEITAS[receita].rende] += rendimento()
+	mala[RECEITAS[receita].rende] += rendimento() + (1 if receita == "dose" and "almofariz" in itens else 0)
 	praticar("alquimia", PONTOS_POR_USO)
 
 
@@ -896,6 +899,8 @@ func chance_de_convencer() -> int:
 		chance += 10  # a cachaça solta a língua
 	if "caco" in itens:
 		chance += 5
+	if "relogio" in itens:
+		chance += 5  # homem que sabe as horas parece que sabe o resto
 	return chance + 10 if "paleto" in itens else chance
 
 

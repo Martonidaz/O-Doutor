@@ -11,6 +11,7 @@ const ROUPAS := {  # a cor de cima e a da calça
 	"guarda_po": [Color("e8e2d4"), Color("4a4038")],
 	"gibao": [Color("8a5730"), Color("6b4326")],
 	"casaca": [Color("1c1b20"), Color("2a282c")],
+	"xadrez": [Color("b5382c"), Color("4f5f78")],
 }
 const PRETO := Color("1d1a1a")
 const PELO := Color("1b1411")
@@ -81,6 +82,13 @@ static func vestir_roupa(boneco: Node3D, qual: String) -> void:
 				por(boneco, "%Tronco", caixa(0.06, 0.3, 0.014), pano, Vector3(0.066 * lado, 0.44, 0.147), Vector3(-3, 0, -12 * lado))
 				por(boneco, "%Tronco", caixa(0.15, 0.5, 0.02), pano, Vector3(0.09 * lado, -0.2, -0.17), Vector3(5, 0, 3 * lado))
 			gravata(boneco, PRETO)
+		"xadrez":
+			# As riscas do xadrez, e um remendo de festa em cada cotovelo do pano.
+			for i in 4:
+				por(boneco, "%Tronco", caixa(0.29, 0.022, 0.012), Materiais.pano(Color("f0d9a0")), Vector3(0, 0.5 - 0.11 * i, 0.143 + 0.005 * i), Vector3(-3, 0, 0))
+			for x: float in [-0.1, 0.0, 0.1]:
+				por(boneco, "%Tronco", caixa(0.02, 0.4, 0.012), Materiais.pano(Color("2f3f58")), Vector3(x, 0.34, 0.152 - absf(x) * 0.12), Vector3(-3, 0, 0))
+			por(boneco, "%Tronco", caixa(0.075, 0.075, 0.012), Materiais.pano(Color("e3b23c")), Vector3(-0.075, 0.24, 0.158), Vector3(-3, 0, 12))
 
 
 static func gravata(boneco: Node3D, cor: Color) -> void:
@@ -90,6 +98,8 @@ static func gravata(boneco: Node3D, cor: Color) -> void:
 
 static func vestir_chapeu(boneco: Node3D, qual: String) -> void:
 	match qual:
+		"cartola":
+			cartola(boneco)
 		"coco":
 			var feltro := Materiais.pano(Color("5a4632"))
 			# A aba tem uma mordida: nesse pedaço do círculo o raio é menor.
@@ -116,6 +126,13 @@ static func vestir_chapeu(boneco: Node3D, qual: String) -> void:
 				por(boneco, "%Pescoco", caixa(0.01, 0.29, 0.01), linha, Vector3(0.115 * lado, 0.13, 0.115), Vector3(0, 0, -19 * lado))
 
 
+static func cartola(boneco: Node3D) -> void:
+	var seda := Materiais.pano(Color("18161a"))
+	por(boneco, "%Chapeu", tubo(0.27, 0.28, 0.02), seda, Vector3.ZERO)
+	por(boneco, "%Chapeu", tubo(0.196, 0.178, 0.3), seda, Vector3(0, 0.15, 0))
+	por(boneco, "%Chapeu", tubo(0.182, 0.182, 0.045), Materiais.pano(Color("7a2a26")), Vector3(0, 0.035, 0))
+
+
 static func crescer_barba(boneco: Node3D, qual: String) -> void:
 	if qual == "limpo":
 		return
@@ -133,6 +150,9 @@ static func crescer_barba(boneco: Node3D, qual: String) -> void:
 
 static func vestir_pescoco(boneco: Node3D, qual: String) -> void:
 	match qual:
+		"gravata":
+			gravata(boneco, Color("2f6f5a"))
+			por(boneco, "%Tronco", caixa(0.05, 0.24, 0.014), Materiais.pano(Color("2f6f5a")), Vector3(0, 0.44, 0.158), Vector3(-3, 0, 0))
 		"rabiola":
 			var vermelho := Materiais.pano(Color("b5382c"))
 			por(boneco, "%Tronco", anel(0.07, 0.115), vermelho, Vector3(0, 0.6, 0.005), Vector3(6, 0, 0), Vector3(1.15, 1.5, 1.15))

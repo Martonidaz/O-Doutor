@@ -1,0 +1,141 @@
+{
+ "dica": "E   Comprar: {placa}",
+ "fechada": "Fechado. De madrugada só trabalham os grilos e a parteira.",
+ "mala": "Você tem {dinheiro} moedas.",
+ "opcao": "{nome}     ({preco})",
+ "moeda": "1 moeda",
+ "moedas": "{n} moedas",
+ "seu": "já é seu",
+ "hoje": "só amanhã",
+ "pechinchar": "Pechinchar     (convencer: {chance}%)",
+ "vender_erva": "Vender uma erva da mala     (recebe {n} moedas)",
+ "armas": "Ver o que ele guarda atrás da forja",
+ "sair": "Ir embora",
+ "lojas": {
+  "bodega": {
+   "placa": "Bodega de Mocinha", "dono": "Dona Mocinha",
+   "falas": ["Entre, doutor, que o cuscuz acabou de sair. Quem cuida dos outros de barriga vazia cuida mal.", "Olhe essa cara de quem almoçou café. Sente aí e coma alguma coisa."],
+   "levou": ["Leve. E coma sentado, que em pé a comida desce triste.", "Isso. Agora eu durmo sossegada."],
+   "sim": "Está bem, está bem! Mas não conte a ninguém, que eu tenho fama de ruim a zelar.",
+   "nao": "Desconto? O milho não me deu desconto, doutor. A lenha também não."
+  },
+  "ferraria": {
+   "placa": "Ferraria de Laurindo", "dono": "Mestre Laurindo",
+   "falas": ["Cuidado com a brasa, doutor. O que entortar aqui eu desentorto. O que queimar é com o senhor.", "Ferro bom é igual a gente boa: apanha, esquenta e fica mais firme."],
+   "levou": ["Isso dura mais que nós dois, doutor.", "Se quebrar, traga. Mas não quebra."],
+   "sim": "O senhor fala bonito. Pronto, tirei o preço do carvão.",
+   "nao": "Doutor, bata aqui neste ferro uma hora e depois a gente conversa sobre desconto."
+  },
+  "feira": {
+   "placa": "Feira da Maroca", "dono": "Dona Maroca",
+   "falas": ["Olhe o caju, doutor! Doce feito mentira de noivo!", "Pode apertar o queijo. A melancia, não, que ela se ofende."],
+   "levou": ["Volte sempre, que amanhã está mais caro!", "Freguês bom é o que não pergunta de quando é."],
+   "sim": "O senhor é pior que minha sogra! Leve com desconto e me deixe trabalhar.",
+   "nao": "Mais barato que isso só se eu lhe pagar para levar, doutor."
+  },
+  "selaria": {
+   "placa": "Selaria do Gerôncio", "dono": "Seu Gerôncio",
+   "falas": ["Couro de bode, doutor. O bode não gostou, mas a bota ficou uma beleza.", "Diga o número do pé. Se não souber, eu olho e digo."],
+   "levou": ["No terceiro dia ela para de apertar. No quarto, é o senhor que não larga dela.", "Isso aguenta sol, espinho e sogra."],
+   "sim": "O senhor já curou meu joelho uma vez. Pronto, está pago um pedaço.",
+   "nao": "Baratinho mesmo é andar descalço, doutor. Pergunte ao espinho."
+  },
+  "botica": {
+   "placa": "Botica de Teodoro", "dono": "Seu Teodoro",
+   "falas": ["Aqui cada vidro tem rótulo, doutor. E o que está no rótulo está no vidro. Eu sei, é uma extravagância.", "Se trouxe erva boa, eu compro. Se trouxe tônico, eu finjo que não vi."],
+   "levou": ["Uma colher é remédio. Duas é imprudência. Três é inquérito.", "Guarde longe do sol e dos curiosos."],
+   "sim": "Entre colegas, um abatimento. Mas eu vou anotar.",
+   "nao": "Na balança e no preço, doutor, eu não ponho o dedo."
+  },
+  "armarinho": {
+   "placa": "Armarinho Eulália", "dono": "Dona Eulália",
+   "falas": ["Doutor! Esse paletó está pedindo socorro. E o senhor não ouve, logo o senhor!", "Chegou xadrez novo. Na festa de São João, quem vai de preto fica com a fogueira."],
+   "levou": ["Agora sim! Já pode adoecer gente fina.", "Ficou ótimo. E eu só minto sobre a idade."],
+   "sim": "Para o senhor eu faço, mas vai andar na praça dizendo de quem é a costura!",
+   "nao": "Meu anjo, desconto encolhe na primeira lavagem."
+  },
+  "ourives": {
+   "placa": "Ourives Abdala", "dono": "Seu Abdala",
+   "falas": ["Relógio de primeira, doutor. Atrasa cinco minutos, mas atrasa com elegância.", "Tenho aliança, tenho relógio e tenho uma coisa debaixo do balcão que eu não tenho."],
+   "levou": ["Uma joia para outra joia, doutor. O elogio é por conta da casa.", "Vá com Deus. E se perguntarem, o senhor achou na rua."],
+   "sim": "O senhor me arruína! Assim eu vou acabar honesto.",
+   "nao": "Doutor, nesse preço eu já vou chorar de noite. Não me faça chorar de dia."
+  },
+  "livraria": {
+   "placa": "Livros de Lindalva", "dono": "Dona Lindalva",
+   "falas": ["Livro não morde, doutor. Alguns coçam, mas isso é o pó.", "Aqui já entrou muito homem perguntando se tem figura. Tem. A figura sou eu."],
+   "levou": ["Leia devagar. O que se engole depressa não alimenta.", "Se não gostar, leia de novo. Às vezes o defeito é da primeira vez."],
+   "sim": "Para quem lê, eu sempre arredondo. Para baixo, desta vez.",
+   "nao": "Conhecimento já é barato, doutor. A ignorância é que sai cara."
+  },
+  "armazem": {
+   "placa": "Armazém do Caubi", "dono": "Mestre Caubi",
+   "falas": ["O peixe é de hoje, doutor. Ontem ele ainda reclamava da vida.", "Aqui tem de tudo que cabe num barco. O que não cabe, eu desmonto."],
+   "levou": ["Boa viagem, doutor. E olho na maré.", "Leve, que amanhã o rio traz mais."],
+   "sim": "O senhor puxa conversa feito quem puxa rede. Pronto, me pegou.",
+   "nao": "Quem manda no preço é o rio, doutor. Vá pechinchar com ele."
+  },
+  "modista": {
+   "placa": "Magazine Olímpia", "dono": "Madame Olímpia",
+   "falas": ["Bonjour, doutor! É a única palavra que eu sei, mas veja como ela fica bem na porta.", "Na capital ninguém pergunta quem o senhor é. Olham para o chapéu e já sabem."],
+   "levou": ["Très chique! Pronto, agora são duas palavras.", "O espelho está até emocionado."],
+   "sim": "Um cavalheiro que pechincha com tanta educação merece. Só desta vez.",
+   "nao": "Monsieur, elegância não tem abatimento."
+  },
+  "drogaria": {
+   "placa": "Drogaria Amâncio", "dono": "Doutor Amâncio",
+   "falas": ["Termômetro de mercúrio, colega. Acabou o tempo de medir febre com as costas da mão.", "O senhor vem do sertão? Então sente. O senhor já viu mais doença do que os meus livros."],
+   "levou": ["Bom proveito, colega. E lave as mãos. Parece pouco e é quase tudo.", "Quando descobrir alguma coisa, escreva. Ninguém escreve."],
+   "sim": "Para um colega que atende de graça, eu também posso perder um pouco.",
+   "nao": "Vem de navio da Alemanha, colega. O navio não me deu desconto."
+  },
+  "festa": {
+   "placa": "Comidas de São João", "dono": "Dona Esmeralda",
+   "falas": ["Milho assado, canjica, pamonha! O regime do doutor começa amanhã, e hoje é hoje!", "Prove o pé de moleque. Mas mastigue de lado, que eu não vendo dente."],
+   "levou": ["Coma quente, que frio ele vira telha!", "Isso! Homem que dança de barriga vazia cai na fogueira."],
+   "sim": "", "nao": ""
+  }
+ },
+ "itens": {
+  "cuscuz": "Cuscuz com ovo, para matar a fome",
+  "carne_de_sol": "Carne de sol com macaxeira, sustento de um dia",
+  "rapadura": "Rapadura, energia em pedra",
+  "cafe": "Café forte, que também cura bebedeira",
+  "cajuina": "Cajuína gelada no pote, para a sede",
+  "caju": "Caju maduro",
+  "melancia": "Talhada de melancia, para a sede",
+  "queijo": "Queijo de coalho na brasa",
+  "mel": "Mel de jandaíra, que fecha até ferida",
+  "peixe": "Peixe frito com farinha",
+  "milho_assado": "Milho assado na fogueira",
+  "canjica": "Canjica com canela",
+  "pamonha": "Pamonha na palha",
+  "pe_de_moleque": "Pé de moleque",
+  "bolo_de_milho": "Bolo de milho",
+  "quentao": "Quentão, que esquenta e entorta",
+  "ervas": "Molho de erva, já colhida",
+  "dose": "Uma dose de remédio pronta",
+  "unguento": "Unguento para ferida, cura 40 de vida",
+  "almofariz": "Almofariz de ferro: mais uma dose por preparo",
+  "balanca": "Balança de pó: cada remédio custa 1 a menos",
+  "caderneta": "Caderneta de sintomas: mais uma pergunta",
+  "termometro": "Termômetro: mais uma pergunta na consulta",
+  "guia_de_plantas": "Guia das plantas do sertão: 10 pontos de ervas",
+  "manual_de_quimica": "Manual de química: 10 pontos de farmácia",
+  "livro_de_retorica": "A arte de falar em público: 10 pontos de fala",
+  "rede": "Rede de algodão: dormir cura 25 a mais",
+  "botas": "Botas de couro: andar 10% mais depressa",
+  "sela": "Sela boa, para o cavalo render mais",
+  "alforje": "Alforje de couro, para viajar carregado",
+  "relogio": "Relógio de bolso: convence 5% a mais",
+  "camisa_xadrez": "Camisa xadrez de festa, com remendo",
+  "gravata": "Gravata de seda verde",
+  "cartola": "Cartola de seda",
+  "livro_de_xadrez": "O livro do xadrez: pedir conselho na partida",
+  "baralho_marcado": "Um baralho... com sinais. Ele não disse nada",
+  "alianca": "Aliança de ouro. Sempre alguém esquece a sua",
+  "enxada": "Enxada para quem perdeu a roça na seca",
+  "agasalhos": "Panos e agasalhos para os retirantes",
+  "cartilhas": "Cartilhas para os meninos da olaria"
+ }
+}

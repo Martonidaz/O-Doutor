@@ -202,6 +202,8 @@ def falas_do_jogo():
     for papel, grito in vila["gritos"].items():
         por(papel, grito, em_cena)
 
+    falas_do_comercio(por)
+
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
     for ser in lendas["seres"].values():
@@ -247,6 +249,33 @@ def falas_do_jogo():
                 nome = paciente["nome"]
                 por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
     return todas
+
+
+def falas_do_comercio(por):
+    """Quem vende, quem joga e quem faz a festa junina."""
+    for loja in ler("comercio")["lojas"].values():
+        for texto in [*loja["falas"], *loja["levou"], loja["sim"], loja["nao"]]:
+            por(loja["dono"], texto, em_cena)
+    for mesa in ler("jogos")["mesas"].values():
+        for texto in [*mesa["falas"], mesa["ganhou"], mesa["perdeu"], mesa["empatou"], *mesa["conversa"]]:
+            por(mesa["rival"], texto, em_cena)
+    festa = ler("festa")
+    beijo, pescaria, elenco = festa["beijo"], festa["pescaria"], festa["elenco"]
+    for texto in (beijo["convite"], beijo["bebado"], beijo["render"]):
+        por(beijo["voz"], texto, em_cena)
+    for pessoa in beijo["gente"].values():
+        por(pessoa["nome"], pessoa["fim"], em_cena)
+    for texto in (pescaria["convite"], pescaria["chega"], *(prenda["fim"] for prenda in pescaria["prendas"])):
+        por(pescaria["voz"], texto, em_cena)
+    for casamento in festa["casamentos"]:
+        for passo in casamento["passos"]:
+            por(elenco[passo["quem"]]["nome"], passo["fala"], em_cena)
+            for resposta in passo["respostas"]:
+                for fim in (resposta, resposta.get("falha")):
+                    if fim:
+                        por(elenco[fim.get("quem", passo["quem"])]["nome"], fim["fim"], em_cena)
+    for grito in festa["quadrilha"]:
+        por(festa["marcador"], grito, em_cena)
 
 
 def falas_das_casas(todas, por, nomes):

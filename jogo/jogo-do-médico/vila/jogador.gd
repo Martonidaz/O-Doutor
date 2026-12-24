@@ -79,6 +79,8 @@ func _physics_process(delta: float) -> void:
 		var falta := destino - global_position
 		direcao = Vector3(falta.x, 0, falta.z).normalized()
 		rapidez = ANDAR
+	if "botas" in Partida.itens and cavalo == null:
+		rapidez *= 1.1  # botas de couro, da selaria
 	if cavalo:
 		rapidez *= CAVALO * (COM_FITA if "fita" in Partida.itens else 1.0)
 	var agua: float = arredores.fundura(global_position) if arredores else 0.0
