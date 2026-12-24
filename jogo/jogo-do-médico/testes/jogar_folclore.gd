@@ -220,6 +220,7 @@ func fogo() -> void:
 	await escolher(1)
 	var seguir: Button = vila.painel.get_node("%Opcoes").get_child(0)
 	seguir.pressed.emit()
+	conferir("o botão some no primeiro toque", not vila.painel.visible)
 	seguir.pressed.emit()
 	conferir("tocar duas vezes em seguir não atrapalha", await esperar(livre) and not vila.folclore.seres.has("fogo"))
 
