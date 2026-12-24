@@ -74,6 +74,14 @@ def contado(texto, voz):
             for parte in re.findall(r'"[^"]*"|[^"]+', texto)]
 
 
+# O mesmo, só para conversas.json, onde as aspas de Bento e de quem passa são muitas.
+DE_OUTRO = {f'"{frase}"': voz for voz, frases in FICHAS["aspas_de_outro"].items() for frase in frases}
+
+
+def conversado(texto, voz):
+    return [(DE_OUTRO.get(parte, dono), parte) for dono, parte in contado(texto, voz)]
+
+
 def pedacos(texto, nome):
     """A mesma conta de Som.pedacos: o nome é gravado à parte e entra no meio na hora."""
     partes = (parte.strip().lstrip("., ") for parte in texto.replace("{nome}", f"|{nome}|").split("|"))
@@ -83,6 +91,15 @@ def pedacos(texto, nome):
 def fins(respostas):
     """O que se ouve depois de cada escolha, dê certo ou não."""
     return [fim["fim"] for resposta in respostas for fim in (resposta, resposta.get("falha")) if fim]
+
+
+def todos_os_fins(respostas):
+    """O mesmo, entrando nas rodadas que uma resposta puxa."""
+    ditos = fins(respostas)
+    for resposta in respostas:
+        for fim in (resposta, resposta.get("falha", {})):
+            ditos += todos_os_fins(fim.get("respostas", []))
+    return ditos
 
 
 def de_noite(frase):
@@ -156,12 +173,12 @@ def falas_do_jogo():
 
     vila = ler("vila")
     for quem, conversas in ler("conversas").items():
-        nome = vila["nomes"][quem]
+        nome = vila["nomes"].get(quem, quem)
         for conversa in conversas:
-            por(nome, conversa["fala"], em_cena)
-            for resposta in conversa["respostas"]:
-                for fim in (resposta, resposta.get("falha", {})):
-                    por(nome, fim.get("fim", ""), contado)
+            for comeco in [conversa, *conversa.get("lembra", [])]:
+                por(nome, comeco["fala"], em_cena)
+            for fim in todos_os_fins(conversa["respostas"]):
+                por(nome, fim, conversado)
     for achado in ler("sertao")["achados"].values():
         # A mesma regra de quem_fala, em vila/sertao.gd: planta não fala, quem conta é o narrador.
         quem = achado["nome"] if "veste" in achado else "Narrador"
