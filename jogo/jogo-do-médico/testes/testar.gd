@@ -1055,7 +1055,7 @@ func testar_guarda_roupa() -> void:
 	conferir("não dá para vestir o que não ganhou", partida.aparencia.roupa, "anselmo")
 	partida.dia = 11
 	partida.marcas.append("sereno_vive")
-	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia"])
+	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia", "cheio", "trancas"])
 	conferir("cada uma é anunciada uma vez só", GuardaRoupa.novas(partida), [])
 	GuardaRoupa.usar("roupa", "gibao", partida)
 	conferir("agora veste", partida.aparencia.roupa, "gibao")

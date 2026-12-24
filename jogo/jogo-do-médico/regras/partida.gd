@@ -7,6 +7,10 @@ const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Casa = preload("res://regras/casa.gd")
+const Oficio = preload("res://regras/oficio.gd")
+const Impostos = preload("res://regras/impostos.gd")
+const Comercio = preload("res://regras/comercio.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
@@ -116,12 +120,19 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"protegidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
 	"arma", "chumbo", "brigas", "jogos",
-	"mapa_visto", "jornada", "levando"]
+	"mapa_visto", "jornada", "levando",
+	"casa", "despensa", "descansando", "veiculos",
+	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
 var dia: int
-var dinheiro: int
+# Toda moeda que entra conta como renda, venha de onde vier. É sobre ela que se paga imposto.
+var fisco: Dictionary = Impostos.nova()
+var dinheiro: int:
+	set(novo):
+		fisco.renda += maxi(0, novo - dinheiro)
+		dinheiro = novo
 var honra: int
 var fama: int
 var pontos: Dictionary
@@ -174,6 +185,11 @@ var cidades_vistas: int  # quantas já foram anunciadas nas notícias
 var cidade := 0  # onde o médico está agora
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
 var aparencia: Dictionary  # o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
+var casa: Dictionary  # os móveis, as tintas e a escritura, como em regras/casa.gd
+var despensa: Dictionary  # insumos e produtos de regras/oficio.gd, e quantos há de cada
+var descansando: Array[Dictionary]  # o que está curtindo no tacho
+var prontos: Array[String]  # o que ficou pronto nesta manhã. Não vai para o arquivo
+var veiculos: Array[String]
 var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
 var arma: String  # a que está na mão, como em regras/briga.gd, ou ""
 var chumbo: int  # tiros para a garrucha
@@ -249,6 +265,12 @@ func comecar() -> void:
 	feito_hoje = []
 	aparencia = GuardaRoupa.NO_COMECO.duplicate()
 	pecas_vistas = []
+	casa = Casa.nova()
+	despensa = {}
+	descansando = []
+	prontos = []
+	veiculos = []
+	fisco = Impostos.nova()  # depois do dinheiro: o do começo não é renda
 	arma = ""
 	chumbo = 0
 	brigas = {}
@@ -298,6 +320,9 @@ func carregar() -> bool:
 			get(campo).merge(tudo[campo], true)  # o que ainda não existia fica como em comecar()
 		else:
 			set(campo, tudo[campo])
+	aparencia = GuardaRoupa.NO_COMECO.merged(aparencia, true)  # as partidas antigas não tinham cabelo
+	if not tudo.has("fisco"):
+		fisco = Impostos.nova()
 	if mapa_visto.size() != Descoberta.novo().size() or not tudo.has("mapa_visto"):
 		mapa_visto = Descoberta.novo()
 		for i in cidades_abertas:  # quem já andou por lá não esquece
@@ -498,6 +523,9 @@ func dormir() -> void:
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
+	vida = mini(100, vida + Casa.conforto(self))
+	# Quem tem consultório bonito, ou charrete, é assunto na feira.
+	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0)})
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
 	if ano >= 1885 and "terra_aceitou" in marcas:
@@ -507,6 +535,8 @@ func dormir() -> void:
 	vendas_hoje = 0
 	atendidos_hoje = 0
 	vagas = doentes_por_dia()
+	prontos = Oficio.amanhecer(self)
+	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
 
 
 # Gente comum só comenta. Gente perigosa faz alguma coisa.
@@ -1114,6 +1144,11 @@ func aplicar(mudanca: Dictionary) -> void:
 	honra = clampi(honra + mudanca.honra, -100, 100)
 	fama = clampi(fama + mudanca.fama, 0, 100)
 	cidades_abertas = Cidades.abertas_com(fama, cidades_abertas, marcas)
+
+
+# O efeito de comer, beber ou usar alguma coisa, com as mesmas regras das lojas.
+func sentir_compra(efeito: Dictionary) -> void:
+	Comercio.sentir(efeito, self)
 
 
 # Vale o nome do ramo ou um dos outros nomes dele: "persuasao" e "oratoria" são o mesmo.

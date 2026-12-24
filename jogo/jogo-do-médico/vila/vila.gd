@@ -55,6 +55,7 @@ var caderno := preload("res://vila/caderno.gd").new()
 var comercio := preload("res://vila/comercio.gd").new()
 var jogos := preload("res://vila/jogos.gd").new()
 var festa := preload("res://vila/festa.gd").new()
+var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultório, impostos, trocas e veículos
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
@@ -114,7 +115,7 @@ func _ready() -> void:
 	moradas.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
-	for novo: Node3D in [comercio, jogos, festa]:
+	for novo: Node3D in [comercio, jogos, festa, propriedade]:
 		add_child(novo)
 		novo.comecar(self)
 	bau.comecar(self)
@@ -130,6 +131,7 @@ func _ready() -> void:
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
 	noticias.text += festa.noticia()
+	noticias.text += propriedade.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
@@ -215,6 +217,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(comercio.alvos())
 	lista.append_array(jogos.alvos())
 	lista.append_array(festa.alvos())
+	lista.append_array(propriedade.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -774,6 +777,7 @@ func abrir_bancada() -> void:
 	var sabe := Partida.sabe_preparar("veneno")
 	opcoes.append({"texto": frases.venenos if sabe else frases.falta_saber, "ativa": sabe, "acao": abrir_venenos})
 	opcoes.append_array(caderno.opcoes_da_bancada())
+	opcoes.append_array(propriedade.opcoes_da_bancada())
 	if Partida.doente != "":
 		opcoes.append({"texto": frases.tratar_de_si if Doencas.e_grave(Partida.doente) else frases.so_repouso,
 			"ativa": Partida.pode_se_tratar(), "acao": func() -> void:

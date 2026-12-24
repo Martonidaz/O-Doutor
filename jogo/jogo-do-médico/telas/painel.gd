@@ -18,6 +18,10 @@ func deitar(sim: bool) -> void:
 func mostrar(titulo: String, texto: String, opcoes: Array[Dictionary], colunas := 1, foco := 0) -> void:
 	%Nome.hide()
 	%Opcoes.columns = colunas
+	# Lista comprida em uma coluna só: os botões encostam um no outro, para o último não sair da tela.
+	var cheio := opcoes.size() > 9 and colunas == 1
+	%Opcoes.add_theme_constant_override("v_separation", 3 if cheio else 8)
+	%Modelo.custom_minimum_size.y = 38 if cheio else 44
 	%Titulo.text = titulo
 	%Texto.text = texto
 	%Texto.visible = texto != ""
