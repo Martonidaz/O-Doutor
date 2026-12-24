@@ -508,6 +508,7 @@ func testar_conversas_de_rua() -> void:
 	do_papel("passante")[0].falta = INF
 	for bicho in vila.get_node("Bichos").get_children():
 		bicho.queue_free()
+	partida.marcas.append("ouviu_fulozinha")  # sem lenda para contar, Juca diz a prosa de sempre
 	for alguem: Node3D in [vila.get_node("Moradores/Juca"), do_papel("passante")[0], get_nodes_in_group("prosa").filter(func(p: Node3D) -> bool: return p.prosa == "um feirante")[0]]:
 		vila.legenda.text = ""
 		jogador.global_position = alguem.global_position * Vector3(1, 0, 1) + Vector3(0.9, 0.05, 0)

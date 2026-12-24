@@ -92,6 +92,10 @@ func _draw() -> void:
 		icone("entrega", vila.cultura.destino.global_position, 20.0, true)
 	if vila.moradas.destino():
 		icone("entrega", vila.moradas.destino().global_position, 20.0, true)
+	# Quem já ouviu a lenda reconhece o ser de longe.
+	for id: String in vila.folclore.seres:
+		if "ouviu_" + id in Partida.marcas and vila.folclore.seres[id].pronto:
+			ponto(vila.folclore.seres[id].global_position, Color("9fe8ff"), 4.0)
 	for visita: Dictionary in vila.visitas:
 		if not visita.caso.visitado:
 			ponto(visita.porta.global_position, Color("ffe08a"), 3.5, true)

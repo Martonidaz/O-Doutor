@@ -59,6 +59,7 @@ const CHANCE_DE_MILAGRE := 0.08
 # Quem foi seu paciente lembra disso quando você bate na porta.
 const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8, "serviu": 18, "veneno": -30}
 const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
+const LEVANTAR_COM_FIGA := 0.25  # a figa de Cícero
 const SUSPEITA_DO_VENENO := 40
 const MILAGRE := {"dinheiro": 0, "honra": 0, "fama": 6}
 
@@ -78,6 +79,9 @@ const RECEITAS := {
 
 # O que o mascate vende. "comida" pode ser comprada todo dia; o resto, uma vez.
 const LOJA := {
+	"peneira": 3,
+	"fumo": 2,
+	"mingau": 3,
 	"livro": 20,
 	"estetoscopio": 25,
 	"paleto": 20,
@@ -394,8 +398,8 @@ func dormir() -> void:
 	avisos = recados.duplicate()
 	recados.clear()
 	cobrar_promessa()
-	suspeita = maxi(0, suspeita - 10)
-	vida = mini(100, vida + 50)
+	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
+	vida = 100 if "concha" in itens else mini(100, vida + 50)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
 	vendas_ontem = vendas_hoje
@@ -425,6 +429,15 @@ func reagir(caso: Dictionary) -> void:
 		if melhorou and dado.randf() * 100 < fama:
 			fieis.append(caso.paciente)
 			caso.reacao = "devocao"
+
+
+func chance_de_levantar() -> float:
+	return LEVANTAR_COM_FIGA if "figa" in itens else CHANCE_DE_LEVANTAR
+
+
+# Quem segurou o freio da mula apanha com mais firmeza.
+func levar_golpe(dano: int) -> void:
+	vida = maxi(0, vida - (roundi(dano * 2 / 3.0) if "freio" in itens else dano))
 
 
 # --- Polícia, vingança e devoção ---------------------------------------------
@@ -549,7 +562,7 @@ func visitar(caso: Dictionary) -> void:
 
 # O nome da moita fica na lista do dia, para ela não crescer de novo antes de amanhã.
 func colher(moita := "") -> void:
-	mala.ervas += 1
+	mala.ervas += 2 if "cipo" in itens else 1
 	feito_hoje.append(moita)
 	praticar("plantas", PONTOS_POR_USO)
 
@@ -709,6 +722,8 @@ func chance_de_convencer() -> int:
 	var chance := 35 + 10 * (nivel("oratoria") - 1) + roundi(0.2 * fama)
 	if embriaguez > 0.2:
 		chance += 10  # a cachaça solta a língua
+	if "caco" in itens:
+		chance += 5
 	return chance + 10 if "paleto" in itens else chance
 
 

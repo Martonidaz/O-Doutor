@@ -45,6 +45,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var forro: Node3D = $Forro
 @onready var cultura: Node3D = $Cultura
 @onready var tiroteio: Node3D = $Tiroteio
+@onready var folclore: Node3D = $Folclore
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
@@ -116,6 +117,7 @@ func _ready() -> void:
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
+	folclore.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -179,6 +181,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
 				"acao": prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
+	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
@@ -210,6 +213,8 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": propor.bind(quem)})
 		elif conversas.has(quem) and morador.visible and Partida.pode_conversar(quem, conversas[quem].size()):
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)})
+		elif morador.visible and folclore.tem_assunto(quem):
+			lista.append({"no": morador, "dica": folclore.dica(quem), "acao": folclore.prosear.bind(quem)})
 		elif morador.visible:  # o assunto de hoje acabou, mas ninguém fica mudo
 			lista.append({"no": morador, "dica": textos.falar.format({"nome": textos.nomes[quem]}),
 				"acao": prosear.bind(morador, textos.nomes[quem], textos.prosa[quem])})
@@ -719,6 +724,8 @@ func abrir_loja() -> void:
 	var frases: Dictionary = textos.painel_loja
 	var opcoes: Array[Dictionary] = []
 	for item: String in Partida.LOJA:
+		if not folclore.a_venda(item):
+			continue
 		var preco := "%d moedas" % Partida.LOJA[item]
 		if item in Partida.itens:
 			preco = frases.comprado
@@ -731,6 +738,8 @@ func abrir_loja() -> void:
 					bau.usar("roupa", "linho")  # sai da banca vestido
 				Som.tocar("moeda")
 				abrir_loja()})
+	if folclore.tem_assunto("Nicolau"):
+		opcoes.append({"texto": folclore.convite_da_loja(), "acao": folclore.prosear.bind("Nicolau")})
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
 	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
 

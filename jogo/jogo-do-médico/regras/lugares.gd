@@ -23,6 +23,8 @@ const ACHADOS := {
 	"bernarda": Vector3(15, 0, 265),
 	"anselmo": Vector3(29, 0, 217),
 }
+# Um pedaço de chão limpo para cada encontro no mato: o toco da Caipora e o canto da Comadre.
+const CLAREIRAS: Array[Vector3] = [Vector3(-22, 0, 45), Vector3(50, 0, -34)]
 const TRILHA := 37.0  # a que distância da rua principal passam as trilhas
 const TRAVESSAS: Array[float] = [-19.75, 14.5]  # as ruas que ligam a vila às trilhas
 
@@ -31,7 +33,7 @@ static func livre(ponto: Vector3) -> bool:
 	for id: String in LISTA:
 		if ponto.distance_to(LISTA[id].centro) < LISTA[id].raio:
 			return false
-	for onde: Vector3 in ACHADOS.values():
+	for onde: Vector3 in ACHADOS.values() + CLAREIRAS:
 		if ponto.distance_to(onde) < 3.5:
 			return false
 	if ponto.z > 32 or absf(ponto.x) > TRILHA + 2:

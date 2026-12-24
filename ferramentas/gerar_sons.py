@@ -253,6 +253,24 @@ def tempestade():
     guardar("bode", berro * np.hanning(len(berro)) ** 0.4, 0.7)
 
 
+def lendas():
+    """O assobio da Comadre, o uivo do lobisomem e o canto da mãe-d'água."""
+    t = np.linspace(0, 1, int(0.9 * TAXA))
+    nota = np.where(t < 0.45, 1500 + 900 * t, 2300 - 700 * t)  # sobe, quebra e desce
+    guardar("assobio", (onda(nota, 0.9)[: len(t)] + 0.12 * filtro(ruido(0.9), 1500, 4000)[: len(t)]) * np.sin(np.pi * t) ** 0.6, 0.6)
+    t = np.linspace(0, 1, int(3 * TAXA))
+    nota = 190 + 210 * np.minimum(1, t * 3.5) - 130 * np.maximum(0, t - 0.6) + 5 * np.sin(2 * np.pi * 5 * 3 * t)
+    guardar("uivo", garganta(nota, [(420, 180, 1), (850, 250, 0.5)], 3, 0.05), 0.7)
+    canto = np.zeros(int(6.5 * TAXA))
+    for i, (nota, dura) in enumerate([(69, 1.4), (72, 1.0), (71, 1.0), (67, 1.6), (64, 2.0)]):
+        t = tempo(dura)
+        hertz = 440 * 2 ** ((nota - 69) / 12) * (1 + 0.008 * np.sin(2 * np.pi * 5.2 * t))  # a voz treme de leve
+        somar(canto, garganta(hertz, [(500, 200, 1), (1000, 250, 0.4)], dura), [0, 1.2, 2.0, 2.8, 4.2][i])
+    eco = canto.copy()
+    somar(eco, canto, 0.28, 0.35)  # a água devolve a voz
+    guardar("canto_dagua", eco, 0.6)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas]:
         fabrica()

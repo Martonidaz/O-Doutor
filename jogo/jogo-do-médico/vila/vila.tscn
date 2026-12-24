@@ -1,4 +1,4 @@
-[gd_scene load_steps=72 format=3]
+[gd_scene load_steps=75 format=3]
 
 [ext_resource type="Script" path="res://vila/aviso.gd" id="aviso"]
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://vila/perigo.gd" id="perigo"]
 [ext_resource type="Script" path="res://vila/ceu.gd" id="ceu"]
 [ext_resource type="Script" path="res://vila/cultura.gd" id="cultura"]
+[ext_resource type="Script" path="res://vila/folclore.gd" id="folclore"]
 [ext_resource type="Script" path="res://vila/cena.gd" id="historia"]
 [ext_resource type="Script" path="res://vila/forro.gd" id="forro"]
 [ext_resource type="Script" path="res://vila/tiroteio.gd" id="tiroteio"]
@@ -729,6 +730,9 @@ script = ExtResource("tiroteio")
 
 [node name="Cultura" type="Node3D" parent="."]
 script = ExtResource("cultura")
+
+[node name="Folclore" type="Node3D" parent="."]
+script = ExtResource("folclore")
 
 [node name="Moradas" type="Node3D" parent="."]
 script = ExtResource("moradas")

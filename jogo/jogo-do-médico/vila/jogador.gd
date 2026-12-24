@@ -7,6 +7,7 @@ const CORRER := 6.0
 const ACELERACAO := 20.0  # metros por segundo, a cada segundo
 const GRAVIDADE := 9.8
 const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
+const COM_FITA := 1.2  # a fita da Comadre Fulozinha
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
 const NADAR := 1.7
@@ -64,7 +65,7 @@ func _physics_process(delta: float) -> void:
 		direcao = Vector3(falta.x, 0, falta.z).normalized()
 		rapidez = ANDAR
 	if cavalo:
-		rapidez *= CAVALO
+		rapidez *= CAVALO * (COM_FITA if "fita" in Partida.itens else 1.0)
 	var agua: float = arredores.fundura(global_position) if arredores else 0.0
 	# A água pela cintura já pesa: cada metro tira metade da pressa.
 	rapidez *= 1.0 - 0.5 * minf(agua, 1.0)

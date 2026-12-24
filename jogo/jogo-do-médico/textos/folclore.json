@@ -1,0 +1,269 @@
+{
+ "ouvir": "E   Ouvir um causo de {nome}",
+ "contar": "E   Contar a {nome} o que você viu",
+ "loja_ouvir": "Ouvir um causo de Nicolau",
+ "loja_contar": "Contar a ele o que você viu",
+ "seguir": "Seguir",
+ "ir_embora": "Ir embora",
+ "falta": "falta {item}",
+ "itens": {"peneira": "a peneira", "fumo": "o fumo de corda", "mingau": "o mingau", "pente": "o pente"},
+ "sozinho": "Tem gente por perto. Botija só se cava sozinho.",
+ "papa_figo": "Minha mãe disse que homem de maleta é o Papa-Figo. O senhor come fígado?",
+ "caderno": {
+  "dica": "E   Abrir o caderno das lendas",
+  "titulo": "O caderno das lendas",
+  "vazio": "Páginas em branco. Os moradores contam causos quando a conversa do dia acaba. Quem não escuta não tem o que escrever.",
+  "virar": "Virar a página",
+  "fechar": "Fechar o caderno",
+  "ouviu": "Você ouviu, e ainda não viu.",
+  "fim": "Você veio de longe para dizer ao povo o que é verdade, e encheu um caderno com o que não sabe explicar. Continua sendo médico. Só aprendeu a escrever \"não sei\" com a letra mais bonita."
+ },
+ "seres": {
+  "saci": {
+   "conta": "Nicolau",
+   "titulo": "O Saci",
+   "voz": "O Saci",
+   "causo": {
+    "fala": "Sabe esse redemoinho que cruza a rua quando o sol está a pino? Não é vento, doutor. É o Saci: uma perna só, gorro vermelho, dá nó em tudo e azeda o leite. Quem joga uma peneira em cima prende o danado. Quem toma o gorro manda nele. Por coincidência, eu vendo peneira.",
+    "respostas": [
+     {"texto": "Agradecer pela história", "fim": "A história é de graça. A peneira é que não é."},
+     {"texto": "Dizer que é só ar quente subindo", "fim": "É ar quente, sim senhor. E quem é que esquenta o ar?"}
+    ]
+   },
+   "dica": "E   Jogar a peneira no redemoinho",
+   "sem": "E   Olhar o redemoinho",
+   "olhar": "O redemoinho para na sua frente, dá uma volta em você e vai embora com o seu lenço. Você podia jurar que ele riu.",
+   "encontro": "A peneira cai no meio do redemoinho, e o vento para de uma vez. Debaixo dela, um menino de uma perna só segura o gorro com as duas mãos. \"Pode tomar, doutor. Quem me pega toma o gorro, e eu obedeço. Só me diga antes: nesta terra, quanta gente o senhor já viu obedecendo por gosto?\"",
+   "respostas": [
+    {"texto": "Levantar a peneira e deixar o gorro com ele", "marca": "saci_solto", "honra": 6, "tesouro": "assobio",
+     "fim": "Ele demora a acreditar. \"Dizem que perdi a perna na capoeira. Cada vila conta de um jeito. Eu conto assim: era ela ou a corrente, e eu fiquei com o resto.\" Deixa um assobio de taquara na sua mão e some, com um nó em cada cadarço seu."},
+    {"texto": "Ficar com o gorro e mandar buscar moedas", "marca": "saci_preso", "honra": -8, "dinheiro": 15,
+     "fim": "Num minuto há quinze moedas no chão. Ele fica parado, esperando a próxima ordem, e é o silêncio dele que pesa. De madrugada o gorro some da sua mala, e o menino também."}
+   ],
+   "conto": {
+    "saci_solto": "O doutor teve o Saci na mão e soltou? Ora... Meu avô também tinha um gorro. Mandaram ele tirar a vida inteira.",
+    "saci_preso": "Quinze moedas! E o menino? Sumiu? Então conte de novo essas moedas, doutor. Dinheiro de Saci dá nó na consciência."
+   },
+   "boato": "Vi o doutor correndo atrás de vento com uma peneira. Coitado.",
+   "tesouro": "Assobio de taquara. Quem o carrega some da lembrança dos soldados: a suspeita cai em dobro a cada noite.",
+   "pista": "Redemoinho na rua, com o sol a pino e sem chuva. Levar uma peneira."
+  },
+  "caipora": {
+   "conta": "Zefa",
+   "titulo": "A Caipora",
+   "voz": "A Caipora",
+   "causo": {
+    "fala": "Meu fi, planta tem dona. Quem arranca tudo num dia só escuta um assobio fino no mato e não acha mais o caminho de casa. É a Caipora, montada num caititu, contando folha por folha. Minha mãe deixava fumo de corda num toco, no mato perto da porteira, para o lado da roça. Nunca se perdeu.",
+    "respostas": [
+     {"texto": "Prometer deixar fumo no toco", "fim": "Prometa a ela, não a mim."},
+     {"texto": "Perguntar se ela já viu a Caipora", "fim": "Ver, não vi. Mas já fui vista."}
+    ]
+   },
+   "dica": "E   Falar com a Caipora",
+   "sem": "E   Olhar o toco",
+   "olhar": "Um toco liso, de tanto servir de mesa. Tem cheiro de fumo velho. Hoje não há ninguém aqui, ou há e não quer conversa.",
+   "encontro": "O mato cala. Do outro lado do toco, uma figura miúda, de cabelo de fogo, olha para você do alto de um caititu. \"Arrancou tudo num dia só. Tinha febre para tanta folha?\"",
+   "respostas": [
+    {"texto": "Deixar o fumo no toco e pedir licença", "precisa": "fumo", "marca": "caipora_licenca", "honra": 4, "tesouro": "cipo",
+     "fim": "Ela cheira o fumo, acende e sopra a fumaça na sua cara. \"Licença se pede antes. Mas o senhor pediu.\" Mostra como cortar acima do nó, para a planta brotar de novo, e lhe dá um cipó trançado."},
+    {"texto": "Responder que remédio vale mais que mato", "marca": "caipora_teimou", "honra": -3, "ervas": "metade",
+     "fim": "\"E quando acabar o mato, o senhor faz remédio de quê?\" Você anda uma hora em círculo até achar a estrada. Na mala, metade das ervas virou palha."},
+    {"texto": "Ir buscar o que ela gosta", "volta": "hoje", "fim": "\"Vá. Eu conto as folhas até o sol baixar.\""}
+   ],
+   "conto": {
+    "caipora_licenca": "Cipó trançado? Deixe ver... Esse nó é o da minha mãe, meu fi.",
+    "caipora_teimou": "Uma hora só, em círculo? Teve sorte. O finado Severino ainda está dando a volta dele."
+   },
+   "boato": "Dona Zefa diz que o doutor agora pede licença até para capim.",
+   "tesouro": "Cipó trançado. Cortando do jeito dela, cada moita rende uma erva a mais.",
+   "pista": "Colher três moitas no mesmo dia e ir ao toco, no mato entre a roça e a porteira do sul, enquanto há sol. Levar fumo."
+  },
+  "fulozinha": {
+   "conta": "Juca",
+   "titulo": "Comadre Fulozinha",
+   "voz": "Comadre Fulozinha",
+   "causo": {
+    "fala": "Sabe por que minha mula vivia de crina trançada? Comadre Fulozinha! Dá cada nó que só cortando. Mas não corte! Quando o senhor for a cavalo pelo mato atrás do curral, abra o ouvido: se o assobio está longe, ela está perto. Se está perto, sossegue, que ela está longe. E leve mingau.",
+    "respostas": [
+     {"texto": "Repetir: longe é perto, perto é longe", "fim": "Isso! Eu levei trinta anos para entender, e o senhor pegou de primeira."},
+     {"texto": "Dizer que a mula tinha era piolho", "fim": "Tinha os dois, doutor. Tinha os dois."}
+    ]
+   },
+   "dica": "E   Falar com a Comadre",
+   "encontro": "O assobio some, e é aí que ela aparece, com o cabelo até a cintura e uma flor atrás da orelha. Seu cavalo olha para ela como quem volta para casa. \"Ele me contou que o senhor corre demais e agradece de menos.\"",
+   "respostas": [
+    {"texto": "Oferecer o mingau", "precisa": "mingau", "marca": "comadre_mingau", "honra": 3, "tesouro": "fita",
+     "fim": "Ela raspa a cuia com o dedo, sem pressa, e trança a crina com uma fita vermelha. \"Antes ele corria porque o senhor mandava. Agora corre porque quer.\""},
+    {"texto": "Cortar os nós da crina", "marca": "comadre_cipo", "vida": -25,
+     "fim": "O primeiro nó cai, e uma chicotada de cipó acerta a sua perna. Depois outra. Não há ninguém à vista, só o cavalo, que não parece surpreso."},
+    {"texto": "Prometer voltar com um agrado", "volta": "hoje", "fim": "\"Prometer é fácil. Quero ver chegar quente.\""}
+   ],
+   "conto": {
+    "comadre_mingau": "Uma fita! Para a minha mula ela só dava nó. Eu sempre achei que o problema era a mula. Era eu, doutor.",
+    "comadre_cipo": "Cortou? Eu disse que não cortasse! Mostre a perna. Vixe. Isso aí nem o senhor cura."
+   },
+   "boato": "O cavalo do doutor está de trança. Mais bem penteado que ele.",
+   "tesouro": "Fita vermelha na crina. O cavalo corre um quinto mais depressa.",
+   "pista": "De dia, a cavalo, no mato atrás do curral. Longe é perto. Levar mingau e apear."
+  },
+  "mula": {
+   "conta": "Elias",
+   "titulo": "A mula sem cabeça",
+   "voz": "Luzimar",
+   "causo": {
+    "fala": "Dizem que, na noite de quinta-feira, a mulher que amou um padre vira mula, com fogo no lugar da cabeça, e corre a vila até o galo cantar. Só para um instante, no poço. Se alguém tiver coragem de arrancar o freio de ferro, ela volta a ser gente. Do padre, a história nunca diz nada.",
+    "respostas": [
+     {"texto": "Perguntar por que o padre não vira nada", "fim": "Eu faço essa pergunta toda quinta-feira, doutor."},
+     {"texto": "Não perguntar nada", "fim": "Obrigado, doutor."}
+    ]
+   },
+   "aviso": "Hoje é quinta-feira. Padre Elias vai fechar a capela mais cedo.",
+   "dica": "E   Arrancar o freio",
+   "encontro": "O ferro queima a sua mão e sai. O fogo apaga. Onde estava a mula, uma mulher de camisola treme de frio. \"Não olhe. Não, olhe. Faz sete anos que ninguém olha.\" Ela se chama Luzimar. \"O castigo veio só para mim. Ele ainda reza a missa.\"",
+   "respostas": [
+    {"texto": "Dar o seu paletó e não perguntar mais nada", "marca": "mula_livre", "honra": 8, "tesouro": "freio",
+     "fim": "Ela veste o paletó e fica mais alta dentro dele. \"O senhor é o primeiro que não pergunta o nome dele.\" Põe o freio na sua mão. \"Guarde. Para lembrar quem é que põe freio em quem.\""},
+    {"texto": "Perguntar quem é o padre", "marca": "mula_pergunta", "honra": -2,
+     "fim": "Ela olha para a capela, depois para as próprias mãos. \"Se eu disser, a mula sou eu de novo.\" Vai embora descalça pela estrada do sul, e o freio esfria sozinho no chão."},
+    {"texto": "Pôr preço no segredo, num bilhete deixado na capela", "marca": "mula_chantagem", "honra": -12, "dinheiro": 20,
+     "fim": "Debaixo do último banco aparecem vinte moedas, embrulhadas numa página de missal. Ninguém assinou. Luzimar vê você contar. \"Agora são dois os que ganharam com isso\", ela diz, e vai embora."}
+   ],
+   "conto": {
+    "mula_livre": "Ela estava bem? ... A mulher da história, eu digo.",
+    "mula_pergunta": "E ela respondeu? ... Não. Ela não responderia.",
+    "mula_chantagem": "Espero que o senhor faça bom proveito das moedas, doutor. Eu não fiz."
+   },
+   "boato": "Quinta-feira eu não saio. E quem saiu não conta.",
+   "tesouro": "Freio de ferro. Quem segurou a mula apanha com mais firmeza: cada golpe tira um terço a menos.",
+   "pista": "Noite de quinta-feira, pelas ruas de Olho d'Água. Sair da frente dela e esperar no poço."
+  },
+  "lobisomem": {
+   "conta": "Salustiano",
+   "titulo": "O lobisomem",
+   "voz": "Cícero",
+   "causo": {
+    "fala": "Colega, negócio bom: óleo contra lobisomem! Sétimo filho homem, amarelo que nem vela. Na noite de sexta, ou em noite de lua cheia, ele se espoja numa encruzilhada das trilhas e vira bicho. É assustado: quem chega correndo não pega. Se ele existe? O comprador existe, colega.",
+    "respostas": [
+     {"texto": "Perguntar por que ele seria amarelo", "fim": "E eu lá sei? O médico é o senhor. Eu só vendo o medo."},
+     {"texto": "Perguntar quanto rende o óleo", "fim": "Doze moedas o frasco. É banha, colega. A noite é que faz o preço."}
+    ]
+   },
+   "aviso": "Hoje a noite é de lobisomem, diz Salustiano, e arruma os frascos de óleo na mala.",
+   "fugiu": "Assustou-se com a pressa e sumiu no mato. O próximo uivo vem de outra encruzilhada.",
+   "dica": "E   Falar baixo com o bicho",
+   "encontro": "De perto, o bicho é um homem de quatro, com a boca suja de barro. Não tem pelo nenhum. Tem a pele amarela, a barriga inchada e os pés descalços. \"Me amarre, doutor. Eu sou Cícero, o sétimo. Eu como terra de noite e não sei por quê.\"",
+   "respostas": [
+    {"texto": "Examinar Cícero", "convencer": "medicina", "marca": "lobo_tratado", "honra": 8, "fama": 3, "tesouro": "figa",
+     "fim": "Pálpebra branca, fôlego curto, fome de terra. Você se lembra do doutor Wucherer, que em 1866, na Bahia, achou vermes no intestino de gente assim. \"Não é maldição, Cícero. É doença, e tem nome.\" Ele chora mais por essa frase do que por qualquer remédio, e lhe dá a figa que a mãe pôs no berço.",
+     "falha": {"volta": "amanha", "fim": "Você diz que é fraqueza, e sabe que isso não explica nada. \"Fraqueza eu já sabia\", ele responde. Volta para o mato antes que você pense melhor. Há de voltar noutra noite."}},
+    {"texto": "Vender a ele o óleo de Salustiano", "marca": "lobo_oleo", "honra": -10, "dinheiro": 12, "fama": 2,
+     "fim": "Doze moedas, contadas duas vezes. Ele passa o óleo no corpo inteiro e agradece. Continua amarelo. Agora brilha."},
+    {"texto": "Chamar os homens da vila", "marca": "lobo_cacado", "honra": -6, "fama": 5,
+     "fim": "Vêm com foice e tocha, e acham só a marca das mãos no barro. No domingo, uma mãe de sete filhos não vai à missa."}
+   ],
+   "conto": {
+    "lobo_tratado": "Verme? O senhor acabou com o melhor produto da minha mala por causa de um verme?",
+    "lobo_oleo": "Eu não disse, colega? O comprador existe!",
+    "lobo_cacado": "Com foice, doutor? Eu engano o povo, mas nunca dei foice a ninguém."
+   },
+   "boato": "Dizem que lobisomem anda descalço. Metade da vila anda.",
+   "tesouro": "Figa de Cícero. Quem a carrega tem mais chance de se levantar quando cai.",
+   "pista": "Noite de sexta-feira ou de lua cheia, nas encruzilhadas das trilhas de fora da vila. Chegar andando."
+  },
+  "fogo": {
+   "conta": "Inacia",
+   "titulo": "O fogo corredor",
+   "voz": "Narrador",
+   "causo": {
+    "fala": "Doutor, tem um fogo azul que anda no cemitério de noite. Minha avó chama de fogo corredor. Se a gente corre, ele corre atrás. Eu corri. Depois eu fiquei pensando: e se eu ficasse parada?",
+    "respostas": [
+     {"texto": "Dizer que quem corre puxa o ar", "fim": "Então quem corre faz o vento que chama o fogo! Vou anotar."},
+     {"texto": "Pedir que ela não vá lá", "fim": "O senhor vai? ... Então."}
+    ]
+   },
+   "andando": "Quanto mais você anda, mais o fogo anda.",
+   "dica": "E   Chegar perto do fogo",
+   "encontro": "Você prende a respiração, e o fogo se acalma. Pousa numa cruz pequena, sem nome. Os livros dizem que é gás do que apodrece, e que ele acende quando encontra o ar. Os livros não dizem por que o fogo escolheu logo esta.",
+   "respostas": [
+    {"texto": "Descobrir o nome e escrever na cruz", "marca": "fogo_nome", "honra": 6, "tesouro": "lamparina",
+     "fim": "Dona Zefa sabe todos os nomes. Este era Maria, de dois dias. Quando você risca a última letra, o fogo entra na sua lamparina e não queima a mão."},
+    {"texto": "Prender a chama num frasco, para estudar", "marca": "fogo_frasco", "medicina": 5,
+     "fim": "No frasco, ela dura o tempo de três palavras. Você escreve as três no caderno: azul, quente, acabou."},
+    {"texto": "Vender o frasco na feira como alma presa", "marca": "fogo_vendido", "honra": -9, "dinheiro": 14, "fama": 3,
+     "fim": "Uma mulher paga catorze moedas sem regatear. Ela perdeu uma filha de dois dias e quer saber se dá para soltar."}
+   ],
+   "conto": {
+    "fogo_nome": "Maria. Então agora ela tem nome e tem luz. O senhor explicou o fogo, doutor?",
+    "fogo_frasco": "Azul, quente, acabou. É pouco, não é? Mas é o que o senhor viu. Eu gosto de quem só escreve o que viu.",
+    "fogo_vendido": "O senhor vendeu um frasco vazio. Eu sei contar frasco, doutor."
+   },
+   "boato": "Tem luz azul no cemitério. Eu já vou rezando daqui.",
+   "tesouro": "Lamparina azul. Clareia o seu caminho de noite.",
+   "pista": "De noite, sem chuva, no cemitério. Chegar perto e ficar parado."
+  },
+  "mae_dagua": {
+   "conta": "Celeste",
+   "titulo": "A mãe-d'água",
+   "voz": "A mãe-d'água",
+   "causo": {
+    "fala": "A vila jura que mora uma mulher no açude. No tempo da seca ela vai embora com a água e deixa no barro o que não consegue carregar. Quando a água volta, ela canta de noite, na beira. A Igreja não aprova, e eu também não. Mas nunca fui lá depois do pôr do sol.",
+    "respostas": [
+     {"texto": "Perguntar por que não foi", "fim": "Porque eu canto mal, doutor, e a inveja é pecado."},
+     {"texto": "Dizer que o açude só tem barro", "fim": "Então olhe para o barro. É lá que ficam as coisas."}
+    ]
+   },
+   "aviso": "O açude encheu. Quem mora perto diz que ouviu cantar de noite.",
+   "achar": "E   Pegar o pente no barro",
+   "achou": "No barro rachado, um pente de osso com três fios de cabelo comprido. Ainda está molhado.",
+   "dica": "E   Ouvir quem canta",
+   "encontro": "O canto para. Ela está na beira, com a água pela cintura, e penteia o cabelo com os dedos. \"Vocês só vêm quando estou cheia. Na seca, ninguém perguntou se eu tinha sede.\"",
+   "respostas": [
+    {"texto": "Devolver o pente", "precisa": "pente", "marca": "mae_pente", "honra": 5, "tesouro": "concha",
+     "fim": "Ela conta os dentes, um a um. \"Guardou sem saber de quem era. Quase ninguém guarda.\" No lugar do pente fica uma concha, a duzentas léguas do mar."},
+    {"texto": "Prometer que a vila vai cuidar do açude", "marca": "mae_promessa", "honra": 3,
+     "fim": "\"Promessa na cheia é fácil\", ela diz. \"Volte e prometa na seca.\" E mergulha sem fazer onda."},
+    {"texto": "Entrar na água atrás do canto", "marca": "mae_mergulho", "vida": -30, "dinheiro": -10,
+     "fim": "A água é morna, e o canto não tem palavra que se possa repetir. Você acorda na margem, com o peito pesado e a bolsa mais leve."}
+   ],
+   "conto": {
+    "mae_pente": "O senhor devolveu um pente a uma lenda? Que Deus me perdoe, mas achei bonito.",
+    "mae_promessa": "Prometeu? Então amanhã o senhor pega uma enxada. Eu pego a outra.",
+    "mae_mergulho": "O senhor sabe nadar e quase morreu afogado por causa de uma cantiga. Reze, doutor. E da próxima vez tape os ouvidos."
+   },
+   "boato": "Meu marido foi pescar de noite e voltou penteado.",
+   "tesouro": "Concha do açude. Quem dorme com ela por perto acorda inteiro.",
+   "pista": "Na seca, procurar no barro do açude. Quando ele encher, voltar de noite."
+  },
+  "botija": {
+   "conta": "Honorio",
+   "titulo": "A botija",
+   "voz": "A velha do sonho",
+   "causo": {
+    "fala": "Meu avô jurava que há uma botija enterrada nesta vila: ouro de um fazendeiro que escondeu tudo na seca de 1845, enquanto os vizinhos pediam farinha. Só acha quem sonha com o lugar, e não pode contar a ninguém. Se o senhor sonhar, conte a mim.",
+    "respostas": [
+     {"texto": "Prometer contar", "fim": "Homem de juízo."},
+     {"texto": "Dizer que dorme sem sonhar", "fim": "Todo mundo sonha com ouro, doutor. Uns é que têm vergonha."}
+    ]
+   },
+   "sonho": "Você sonhou com uma velha sentada debaixo do juazeiro da praça de Olho d'Água. Ela apontava para o chão e não dizia nada. De noite, sem ninguém por perto, talvez valha cavar.",
+   "dica": "E   Cavar debaixo do juazeiro",
+   "encontro": "A dois palmos, a enxada bate em barro. O pote está cheio até a boca. Atrás de você, a velha do sonho. \"Meu marido enterrou isto enquanto os vizinhos enterravam os filhos. Eu sabia, e não disse. Estou cansada, doutor.\"",
+   "respostas": [
+    {"texto": "Trocar tudo por farinha, em nome dela", "marca": "botija_farinha", "honra": 10, "fama": 4, "tesouro": "caco",
+     "fim": "A primeira moeda fica no buraco, como manda o costume. As outras viram farinha para quem chega pela estrada. A velha se levanta sem se apoiar em nada. Do pote, você guarda um caco."},
+    {"texto": "Metade para a vila, metade para você", "marca": "botija_meio", "honra": 2, "dinheiro": 15,
+     "fim": "Ela pensa. \"Metade já é mais do que ele deu.\" Some até a cintura, e o resto dela continua sentado, esperando a outra metade."},
+    {"texto": "Ficar com tudo", "marca": "botija_carvao", "honra": -6,
+     "fim": "Você dorme abraçado ao pote. De manhã há carvão nele, trinta pedaços, frios. No travesseiro, a marca de alguém sentado."}
+   ],
+   "conto": {
+    "botija_farinha": "Farinha?! O ouro do meu avô virou farinha? ... Eu disse do meu avô? Do fazendeiro. Do fazendeiro.",
+    "botija_meio": "Metade? E a minha parte, doutor? Eu lhe dei a história!",
+    "botija_carvao": "Carvão. Hum. Lá em casa também há um pote assim, que ninguém explica."
+   },
+   "boato": "Amanheceu um buraco debaixo do juazeiro. Tatu não faz canto reto.",
+   "tesouro": "Caco da botija. Quem já deu ouro fala de outro jeito: convencer fica mais fácil.",
+   "pista": "Dormir e esperar o sonho. Depois, cavar de noite, sem ninguém por perto."
+  }
+ }
+}
