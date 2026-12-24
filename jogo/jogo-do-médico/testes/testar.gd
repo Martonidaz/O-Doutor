@@ -5,6 +5,7 @@ extends SceneTree
 
 const Folclore = preload("res://regras/folclore.gd")
 const Convivio = preload("res://regras/convivio.gd")
+const Prosa = preload("res://regras/prosa.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
@@ -28,6 +29,8 @@ func _init() -> void:
 	testar_bayes()
 	testar_sorteio()
 	testar_convivio()
+	testar_afinidade()
+	testar_jeitos()
 	testar_moradas()
 	testar_movimento()
 	testar_consequencias()
@@ -80,7 +83,7 @@ func testar_convivio() -> void:
 		conferir("período das %.1f" % par[0], Convivio.periodo(par[0]), par[1])
 	conferir("a terceira visita da noite já é de madrugada", [Convivio.periodo(Convivio.hora_do_serao(2)), Convivio.periodo(Convivio.hora_do_serao(3))], ["noite", "madrugada"])
 	conferir("o serão tem fim", Convivio.hora_do_serao(50), Convivio.FIM_DO_SERAO)
-	for par: Array in [[-16, "inimigo"], [-15, "estranho"], [14, "estranho"], [15, "conhecido"], [44, "conhecido"], [45, "amigo"]]:
+	for par: Array in [[-16, "inimigo"], [-15, "estranho"], [14, "estranho"], [15, "conhecido"], [44, "conhecido"], [45, "amigo"], [74, "amigo"], [75, "compadre"], [100, "compadre"], [-100, "inimigo"]]:
 		conferir("nível com %d" % par[0], Convivio.nivel(par[0]), par[1])
 	# As contas do docs/passo-15: 20 + 10 + 8 + 3 = 41, e de madrugada 41 - 45 = -4.
 	conferir("a soma da porta", Convivio.acolhida(20, 10, 70, 30, "tarde"), 41)
@@ -104,6 +107,47 @@ func testar_convivio() -> void:
 	partida.dinheiro = 2
 	conferir("sem dinheiro, a escolha fica apagada", [partida.pode_viver({"dinheiro": -3}), partida.pode_viver({"dinheiro": -2})], [false, true])
 	conferir("a falha também cobra", partida.pode_viver({"falha": {"dinheiro": -3}}), false)
+	partida.free()
+
+
+func testar_afinidade() -> void:
+	var partida := nova_partida()
+	var mudancas: Array = []
+	partida.afinidade_mudou.connect(func(quem: String, antes: String, agora: String) -> void: mudancas.append([quem, antes, agora]))
+	conferir("quem você nunca viu é um estranho", [partida.afinidade("Ze"), partida.nivel_de_afinidade("Ze")], [0, "estranho"])
+	partida.aproximar("Ze", 50)
+	partida.aproximar("Ze", 5)
+	partida.aproximar("Juca", 80)
+	partida.aproximar("Honorio", -40)
+	conferir("o aviso só sai quando o degrau muda", mudancas, [["Ze", "estranho", "amigo"], ["Juca", "estranho", "compadre"], ["Honorio", "estranho", "inimigo"]])
+	conferir("compadre também é amigo", [partida.tem_afinidade("Juca", "amigo"), partida.tem_afinidade("Ze", "compadre")], [true, false])
+	conferir("quem compra a sua briga, do mais próximo ao menos", partida.aliados(), ["Juca", "Ze"] as Array[String])
+	conferir("e quem compra briga com você", partida.desafetos(), ["Honorio"] as Array[String])
+	partida.free()
+
+
+func testar_jeitos() -> void:
+	# As contas do docs/passo-17: 45 + 50 ÷ 5 = 55, 45 + 50 ÷ 10 = 50 e 25 - 50 ÷ 5 = 15.
+	conferir("o mesmo pedido a um amigo", ["convencer", "mentir", "intimidar", "ignorar"].map(Prosa.chance.bind(45, 25, 50)), [55, 50, 15, 100])
+	conferir("e a quem não gosta de você", ["convencer", "mentir", "intimidar"].map(Prosa.chance.bind(45, 25, -50)), [35, 40, 25])
+	conferir("nada é certo nem impossível", [Prosa.chance("convencer", 200, 0, 0), Prosa.chance("intimidar", 0, 0, 100)], [95, 5])
+	conferir("amigo espera mais", Prosa.paciencia("Então, doutor?", 80) > Prosa.paciencia("Então, doutor?", -80), true)
+	var partida := nova_partida()
+	partida.dado.seed = 7
+	var colaram := 0
+	for i in 1000:
+		partida.intimidade.Juca = 0
+		partida.pontos.oratoria = 0
+		colaram += int(partida.tentar_jeito("mentir", "Juca"))
+	conferir("a chance do botão é a que vale (%d de 1000)" % colaram, absi(colaram - 10 * partida.chance_do_jeito("mentir", "Zefa")) < 60, true)
+	conferir("só fica guardada a mentira que colou", partida.mentiras.size(), colaram)
+	partida.pontos.oratoria = 0
+	partida.intimidade.Juca = 100
+	partida.mentiras.assign(partida.mentiras.slice(0, 200))
+	partida.dia = 50
+	partida.cobrar_mentiras()
+	conferir("de cada 100, umas 20 aparecem (%d de 200)" % partida.avisos.size(), absi(partida.avisos.size() - 40) < 18, true)
+	conferir("e cada uma se cobra uma vez só", [partida.mentiras.size(), partida.afinidade("Juca")], [0, -100])
 	partida.free()
 
 

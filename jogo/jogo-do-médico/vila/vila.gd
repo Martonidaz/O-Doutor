@@ -117,7 +117,7 @@ func _ready() -> void:
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
-	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
+	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
 	if Partida.atendidos_ontem > 0:
@@ -126,6 +126,14 @@ func _ready() -> void:
 		insistente.global_position = chegada + Vector3(1.6, 0, 10.2)
 	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# Um aviso é uma chave de textos/vila.json, uma mentira que apareceu ou o próprio texto.
+func aviso(chave: String) -> String:
+	if chave.begins_with("mentira:"):
+		var quem: Dictionary = moradas.fichas.get(chave.get_slice(":", 1), {"apelido": "Alguém"})
+		return textos.mentira_apareceu.format({"nome": quem.apelido})
+	return textos.avisos.get(chave, chave)
 
 
 func receber_paciente() -> void:

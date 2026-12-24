@@ -9,6 +9,11 @@ const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
+const Convivio = preload("res://regras/convivio.gd")
+const Prosa = preload("res://regras/prosa.gd")
+
+# Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
+signal afinidade_mudou(quem: String, antes: String, agora: String)
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -100,7 +105,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
 	"aparencia", "pecas_vistas",
-	"protegidos"]
+	"protegidos",
+	"mentiras"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -136,6 +142,7 @@ var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
 var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
 var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
+var mentiras: Array[Dictionary]  # as que colaram e ainda podem aparecer: quem ouviu e em que dia
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -192,6 +199,7 @@ func comecar() -> void:
 	favor = ""
 	favores = []
 	protegidos = IMUNES
+	mentiras = []
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -404,6 +412,7 @@ func dormir() -> void:
 	avisos = recados.duplicate()
 	recados.clear()
 	cobrar_promessa()
+	cobrar_mentiras()
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + 50)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
@@ -709,7 +718,85 @@ func responder(quem: String, resposta: Dictionary) -> String:
 # --- Convivência: o que acontece dentro das casas ----------------------------
 
 func aproximar(quem: String, quanto: int) -> void:
+	var antes := nivel_de_afinidade(quem)
 	intimidade[quem] = clampi(intimidade.get(quem, 0) + quanto, -100, 100)
+	var agora := nivel_de_afinidade(quem)
+	if agora != antes:
+		afinidade_mudou.emit(quem, antes, agora)
+
+
+# --- Afinidade: para o resto do jogo consultar -------------------------------
+# "quem" é o id: "Juca", "Zefa", "Ze"... Um id novo, de um estranho, começa em 0 sozinho.
+# Para mudar, use aproximar(quem, +10) ou aproximar(quem, -10).
+
+# De -100 a 100.
+func afinidade(quem: String) -> int:
+	return intimidade.get(quem, 0)
+
+
+# "inimigo", "estranho", "conhecido", "amigo" ou "compadre".
+func nivel_de_afinidade(quem: String) -> String:
+	return Convivio.nivel(afinidade(quem))
+
+
+# tem_afinidade("Ze", "amigo") é verdade para amigo e para compadre.
+func tem_afinidade(quem: String, degrau: String) -> bool:
+	return Convivio.alcanca(afinidade(quem), degrau)
+
+
+# Quem chegou a esse degrau ou passou dele, do mais próximo ao menos.
+func gente_com(degrau: String) -> Array[String]:
+	var lista: Array[String] = []
+	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return tem_afinidade(quem, degrau)))
+	lista.sort_custom(func(a: String, b: String) -> bool: return intimidade[a] > intimidade[b])
+	return lista
+
+
+# Quem compraria a sua briga, e quem compraria uma briga com você.
+func aliados() -> Array[String]:
+	return gente_com("amigo")
+
+
+func desafetos() -> Array[String]:
+	var lista: Array[String] = []
+	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return nivel_de_afinidade(quem) == "inimigo"))
+	return lista
+
+
+# --- Os jeitos de falar: convencer, mentir, intimidar e ignorar ---------------
+
+# Quanto vai escrito no botão. Muda com a oratória, a fama e o que a pessoa sente por você.
+func chance_do_jeito(jeito: String, quem: String) -> int:
+	return Prosa.chance(jeito, chance_de_convencer(), chance_de_meter_medo(), afinidade(quem))
+
+
+# Quem tem fama de mau assusta mais: cada 10 pontos de honra negativa valem 1.
+func chance_de_meter_medo() -> int:
+	return 25 + roundi(maxi(0, -honra) / 10.0)
+
+
+# Sorteia, ensina e muda a afinidade. Uma mentira que cola fica guardada e pode aparecer depois.
+func tentar_jeito(jeito: String, quem: String) -> bool:
+	var deu: bool = dado.randf() * 100 < chance_do_jeito(jeito, quem)
+	if jeito in ["convencer", "mentir"]:
+		praticar("oratoria", PONTOS_POR_USO)
+	if jeito == "mentir" and deu:
+		mentiras.append({"quem": quem, "dia": dia + dado.randi_range(2, 5)})
+	if jeito == "intimidar" and not deu:
+		levantar_suspeita(5)  # quem não teve medo vai contar
+	aproximar(quem, Prosa.PESA[jeito]["sim" if deu else "nao"])
+	return deu
+
+
+# De noite, cada mentira que venceu aparece ou é esquecida. O risco é o mesmo do tônico.
+func cobrar_mentiras() -> void:
+	var vencidas := mentiras.filter(func(mentira: Dictionary) -> bool: return mentira.dia <= dia)
+	mentiras = mentiras.filter(func(mentira: Dictionary) -> bool: return mentira.dia > dia)
+	for mentira in vencidas:
+		if dado.randf() < risco_de_descoberta(nivel("oratoria")):
+			aproximar(mentira.quem, Prosa.MENTIRA_DESCOBERTA)
+			aplicar({"dinheiro": 0, "honra": 0, "fama": -2})
+			avisos.append("mentira:" + String(mentira.quem))
 
 
 # Só dá para escolher o que se pode pagar, com moeda, erva ou garrafa.

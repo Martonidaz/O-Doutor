@@ -11,13 +11,15 @@
       "inimigo": "não quer ver você",
       "estranho": "mal conhece você",
       "conhecido": "conhece você",
-      "amigo": "é seu amigo"
+      "amigo": "é seu amigo",
+      "compadre": "trata você como gente da casa"
     },
     "mudou": {
       "inimigo": "{nome} não quer mais ver você.",
       "estranho": "{nome} se afastou de você.",
       "conhecido": "{nome} já conhece o seu jeito de bater na porta.",
-      "amigo": "{nome} agora chama você de amigo."
+      "amigo": "{nome} agora chama você de amigo.",
+      "compadre": "{nome} já põe o seu prato na mesa sem perguntar."
     },
     "opcoes": {
       "entrar": "Entrar",
