@@ -102,7 +102,7 @@ func perseguido() -> bool:
 	return rua.get_children().any(func(alguem: Node) -> bool:
 		if alguem.papel == "soldado":
 			return alguem.estado == "perseguir"
-		return alguem.papel == "capanga" and alguem.estado != "caido" and alguem.ate_o_medico().length() < 12.0)
+		return alguem.papel in ["capanga", "brigao"] and alguem.estado != "caido" and alguem.ate_o_medico().length() < 12.0)
 
 
 func _process(_delta: float) -> void:

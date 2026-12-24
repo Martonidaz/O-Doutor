@@ -3,6 +3,7 @@ extends SceneTree
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar_sertao.gd
 
 const Lugares = preload("res://regras/lugares.gd")
+const Som = preload("res://som/som.gd")
 
 var falhas := 0
 var partida: Node
@@ -62,6 +63,12 @@ func testar_achados() -> void:
 		var achado: Dictionary = vila.sertao.textos.achados[id]
 		if id == "aroeira":
 			conferir("sem estudar, a planta não tem nome", vila.painel.get_node("%Texto").text == achado.duvida)
+		var ditas: Array = achado.respostas.map(func(resposta: Dictionary) -> Array: return ["Narrador", resposta.fim])
+		for campo: String in ["texto", "duvida"]:
+			if achado.has(campo):
+				ditas.append([vila.sertao.quem_fala(achado), achado[campo]])
+		conferir("%s: toda fala tem gravação" % id, ditas.all(func(dita: Array) -> bool:
+			return ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))))
 		var antes: int = partida.honra
 		vila.sertao.responder(no, achado.respostas[0])
 		conferir("%s: a escolha vale na hora" % id, partida.honra == clampi(antes + int(achado.respostas[0].get("honra", 0)), -100, 100) and id in partida.feito_hoje)

@@ -89,6 +89,13 @@ static func por(boneco: Node3D, ficha: Dictionary, por_cima := {}) -> void:
 	boneco.feicoes = feicoes
 
 
+# A mesma pessoa em outro boneco: quem mora na rua e também aparece dentro de casa.
+static func copiar(de_quem: Node3D, para: Node3D) -> void:
+	for campo: String in CORES + ["usa_chapeu", "usa_saia"]:
+		para.set(campo, de_quem.get(campo))
+	para.feicoes = de_quem.feicoes
+
+
 # --- Quem não tem nome -------------------------------------------------------
 
 # A mesma semente dá sempre a mesma pessoa. O corpo depende só dela; a roupa muda com o dia.

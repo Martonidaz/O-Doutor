@@ -3,6 +3,7 @@ extends SceneTree
 #   godot --headless --path . --script res://testes/testar.gd
 # Sai com código 0 se tudo passou e 1 se algo falhou.
 
+const Convivio = preload("res://regras/convivio.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
@@ -16,6 +17,7 @@ const Trilha = preload("res://regras/trilha.gd")
 const Calendario = preload("res://regras/calendario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
+const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -24,10 +26,13 @@ var falhas := 0
 func _init() -> void:
 	testar_bayes()
 	testar_sorteio()
+	testar_convivio()
+	testar_moradas()
 	testar_movimento()
 	testar_consequencias()
 	testar_niveis()
 	testar_compras_e_bancada()
+	testar_receitas()
 	testar_conversas()
 	testar_textos()
 	testar_falas()
@@ -46,6 +51,7 @@ func _init() -> void:
 	testar_finais()
 	testar_partida_guardada()
 	testar_vagas()
+	testar_guarda_roupa()
 	testar_chuva()
 	testar_sertao()
 	testar_fichas()
@@ -62,6 +68,75 @@ func conferir(nome: String, obtido: Variant, esperado: Variant) -> void:
 	else:
 		falhas += 1
 		print("FALHOU ", nome, " | obtido: ", obtido, " | esperado: ", esperado)
+
+
+func testar_convivio() -> void:
+	for par: Array in [[7.5, "manha"], [11.0, "tarde"], [18.2, "tarde"], [19.2, "noite"], [21.5, "madrugada"], [23.6, "madrugada"]]:
+		conferir("período das %.1f" % par[0], Convivio.periodo(par[0]), par[1])
+	conferir("a terceira visita da noite já é de madrugada", [Convivio.periodo(Convivio.hora_do_serao(2)), Convivio.periodo(Convivio.hora_do_serao(3))], ["noite", "madrugada"])
+	conferir("o serão tem fim", Convivio.hora_do_serao(50), Convivio.FIM_DO_SERAO)
+	for par: Array in [[-16, "inimigo"], [-15, "estranho"], [14, "estranho"], [15, "conhecido"], [44, "conhecido"], [45, "amigo"]]:
+		conferir("nível com %d" % par[0], Convivio.nivel(par[0]), par[1])
+	# As contas do docs/passo-15: 20 + 10 + 8 + 3 = 41, e de madrugada 41 - 45 = -4.
+	conferir("a soma da porta", Convivio.acolhida(20, 10, 70, 30, "tarde"), 41)
+	conferir("a mesma soma de madrugada", Convivio.acolhida(20, 10, 70, 30, "madrugada"), -4)
+	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde", true), 21)
+	conferir("os três jeitos de receber", [30, 29, 0, -1].map(Convivio.reacao), ["convida", "porta", "porta", "frio"])
+	var vezes := 0
+	for dia in 2000:
+		vezes += int(Convivio.ocupado("Juca", dia, "tarde"))
+	conferir("perto de 22 em cada 100 vezes ninguém escuta (%d em 2000)" % vezes, absi(vezes - 440) < 75, true)
+
+	var partida := nova_partida()
+	partida.vida = 12
+	partida.conviver("Juca", {"vida": -50, "intimidade": -300, "honra": 3})
+	conferir("uma visita não derruba, e a intimidade tem limite", [partida.vida, partida.intimidade.Juca, partida.honra], [10, -100, 3])
+	partida.vida = 5
+	partida.conviver("Juca", {"vida": -8})
+	conferir("e apanhar não cura", partida.vida, 5)
+	partida.dinheiro = 2
+	conferir("sem dinheiro, a escolha fica apagada", [partida.pode_viver({"dinheiro": -3}), partida.pode_viver({"dinheiro": -2})], [false, true])
+	conferir("a falha também cobra", partida.pode_viver({"falha": {"dinheiro": -3}}), false)
+	partida.free()
+
+
+# Um nome errado no arquivo de textos só apareceria quando alguém batesse naquela porta.
+func testar_moradas() -> void:
+	var tudo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/moradas.json"))
+	var gente: Array = tudo.moradores.keys()
+	var casas: Array = tudo.moradores.values().map(func(ficha: Dictionary) -> int: return int(ficha.casa))
+	conferir("cada morador tem a sua casa", gente.all(func(id: String) -> bool: return casas.count(int(tudo.moradores[id].casa)) == 1), true)
+	conferir("e ninguém mora na casa do Bento", 6 in casas, false)
+	for ficha: Dictionary in tudo.moradores.values() + tudo.vizinhos:
+		if not ficha.falas.has_all(["convida", "porta", "frio", "sono"]) or ficha.cafe.size() != 2:
+			conferir("falas completas: %s" % [ficha], false, true)
+	var ids := {}
+	var respostas: Array = tudo.textos.flagra.respostas + tudo.textos.briga.respostas
+	for cena: Dictionary in tudo.cenas:
+		ids[cena.id] = true
+		respostas += cena.respostas
+		if not cena.como in ["convidado", "invadiu", "vazia"] or not cena.get("quem", "Juca") in gente or cena.respostas.size() < 2:
+			conferir("cena %s" % cena.id, false, true)
+	conferir("nenhuma cena com id repetido", ids.size(), tudo.cenas.size())
+	for objeto: Dictionary in tudo.objetos:
+		respostas += objeto.respostas
+	for favor: Dictionary in tudo.favores:
+		respostas += favor.respostas
+		if not favor.quem in gente or not (favor.leva_a == null or favor.leva_a in gente) or not favor.recusar.has_all(["texto", "fim"]) \
+				or (favor.leva_a != null and not favor.dica.begins_with("E   ")):
+			conferir("favor %s" % favor.id, false, true)
+	var partida := nova_partida()
+	var habilidades: Array = partida.pontos.keys()
+	partida.free()
+	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "falha", "depois"]
+	var ruins := respostas.filter(func(resposta: Dictionary) -> bool:
+		var falha: Dictionary = resposta.get("falha", {"fim": ""})
+		return not (resposta.keys() + falha.keys()).all(func(chave: String) -> bool: return chave in EFEITOS) \
+			or not resposta.has_all(["texto", "fim"]) or not falha.has("fim") \
+			or resposta.has("convencer") != resposta.has("falha") \
+			or not resposta.get("depois", "sai") in ["sai", "briga"] or not falha.get("depois", "sai") in ["sai", "briga"] \
+			or not resposta.get("pratica", "oratoria") in habilidades)
+	conferir("as %d respostas estão bem escritas" % respostas.size(), ruins, [])
 
 
 func testar_bayes() -> void:
@@ -207,6 +282,73 @@ func testar_compras_e_bancada() -> void:
 	partida.free()
 
 
+func testar_receitas() -> void:
+	const Receitas = preload("res://regras/receitas.gd")
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/receitas.json"))
+	conferir("todo ingrediente tem nome e dica", textos.ingredientes.keys(), Receitas.INGREDIENTES.keys())
+	# Toda mistura possível cai num efeito que tem texto, e cada doença tem ao menos uma receita que ajuda.
+	var ids := Receitas.INGREDIENTES.keys()
+	var efeitos := {}
+	for a: String in ids:
+		for b: String in ids:
+			for c: String in ids:
+				var mistura := Receitas.mexer(Receitas.mexer([a], b), c)
+				if Receitas.vale(mistura):
+					efeitos[Receitas.efeito(mistura)] = true
+	conferir("todo efeito tem explicação", efeitos.keys().all(func(e: String) -> bool: return textos.efeitos.has(e if e else "nada")), true)
+	for doenca: String in Doencas.DOENCAS:
+		conferir("dá para inventar algo que ajude em " + doenca, efeitos.has(Doencas.DOENCAS[doenca].remedio), true)
+	conferir("cachaça com rapadura não cura nada", Receitas.efeito(["cachaca", "rapadura"]), "")
+	conferir("dois remédios fortes se atrapalham", Receitas.efeito(["cachaca", "limao", "quina"]), "")
+	conferir("a base troca, e a terceira coisa não entra",
+		[Receitas.mexer(["agua", "sal"], "cachaca"), Receitas.mexer(["agua", "sal", "mel"], "limao")], [["cachaca", "sal"], ["agua", "sal", "mel"]])
+	conferir("nome em branco, comprido e repetido",
+		[Receitas.acertar_nome("  ", []), Receitas.acertar_nome("a".repeat(99), []).length(), Receitas.acertar_nome("Elixir", ["Elixir"])],
+		["", Receitas.TAMANHO_DO_NOME, "Elixir nº 2"])
+	for nome: String in textos.sugestoes:
+		conferir("a sugestão cabe no rótulo: " + nome, nome.length() <= Receitas.TAMANHO_DO_NOME, true)
+
+	var partida := RegrasPartida.new()
+	partida.dado.seed = 1
+	conferir("planta que não foi achada não aparece", "cumaru" in partida.ingredientes_a_mao(), false)
+	partida.conversas["cumaru"] = 1
+	conferir("depois de achada, aparece", "cumaru" in partida.ingredientes_a_mao(), true)
+	var falsa := partida.criar_receita("Milagre", ["cachaca", "rapadura"])
+	partida.preparar_receita(falsa)
+	conferir("preparar cobra e enche a garrafa", [partida.dinheiro, falsa.garrafas, partida.pontos.alquimia], [8, 1, 2])
+	conferir("a cachaça com rapadura vale o mesmo que o tônico de sempre", partida.preco_da_receita(falsa), partida.preco_do_tonico())
+	var quina := partida.criar_receita("Amargo", ["agua", "quina"])
+	quina.garrafas = 2
+	# A mesma garrafa, duas intenções.
+	var dada: Dictionary = partida.atender("Tonho", "tratar", "maleita", "", false, quina)
+	var vendida: Dictionary = partida.atender("Rita", "tonico", "maleita", "", false, quina)
+	conferir("dada, a honra sobe; vendida como milagre, o dinheiro vem e a honra cai",
+		[dada.agora, dada.honra, vendida.agora, vendida.honra, quina.garrafas], [0, 10, 10, -10, 0])
+	conferir("as duas curam", partida.pendentes.map(func(caso: Dictionary) -> String: return caso.desfecho), ["certo", "serviu"])
+	conferir("antes de ver o resultado, Bento não sabe o que ela faz", partida.conhece(quina), false)
+	for i in 3:
+		partida.dormir()
+	conferir("o caderno conta quem tomou e quem melhorou", [quina.usos, quina.melhoras, quina.sabida], [2, 2, true])
+	var ruim := partida.criar_receita("Flor", ["agua", "trombeta"])
+	ruim.garrafas = 1
+	partida.suspeita = 0
+	partida.atender("Firmino", "tratar", "resfriado", "", false, ruim)
+	partida.pendentes[0].dia = partida.dia + 1
+	partida.dormir()
+	conferir("veneno faz mal, levanta suspeita e cria inimigo",
+		[partida.noticias[0].desfecho, partida.suspeita, "Firmino" in partida.inimigos, ruim.melhoras], ["veneno", 30, true, 0])
+	partida.arquivo = "user://teste_receitas.save"
+	partida.guardar()
+	partida.comecar()
+	conferir("partida nova começa com o caderno em branco", partida.receitas.size(), 0)
+	conferir("o caderno volta com a partida guardada", [partida.carregar(), partida.receitas.size(), partida.receitas[1].nome], [true, 3, "Amargo"])
+	while partida.receitas.size() < Receitas.NO_CADERNO:
+		partida.criar_receita("Mais uma", ["agua", "mel"])
+	conferir("caderno cheio não aceita outra", partida.criar_receita("Demais", ["agua", "mel"]), {})
+	DirAccess.remove_absolute(partida.arquivo)
+	partida.free()
+
+
 func testar_conversas() -> void:
 	var partida := RegrasPartida.new()
 	conferir("chance de convencer: 35 + 0 + 10", partida.chance_de_convencer(), 45)
@@ -255,8 +397,6 @@ func testar_falas() -> void:
 	for quem: String in conversas:
 		for frase: String in conversas[quem]:
 			na_rua.append([vila.nomes.get(quem, quem), frase])
-	for frase: String in vila.de_dentro.values():
-		na_rua.append(["de dentro", frase])
 	conferir("todo mundo na rua tem voz, de dia e de noite", na_rua.filter(func(dita: Array) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
@@ -600,6 +740,58 @@ func testar_vagas() -> void:
 	arquivo.close()
 	outra.carregar()
 	conferir("partida antiga recebe a conta de doentes certa", outra.vagas, 4)
+	conferir("e a roupa do começo", outra.aparencia, GuardaRoupa.NO_COMECO)
+	DirAccess.remove_absolute(partida.arquivo)
+	partida.free()
+	outra.free()
+
+
+func testar_guarda_roupa() -> void:
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/guarda_roupa.json"))
+	var vila: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	# Toda marca que dá uma peça precisa existir mesmo na história: um erro de letra daria uma peça impossível.
+	var marcas: Array = historia.cenas.map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	for cena: Dictionary in historia.cenas:
+		for escolha: Dictionary in cena.escolhas:
+			for resultado: Dictionary in [escolha, escolha.get("falha", {})]:
+				marcas += [resultado.get("marca", ""), resultado.get("marca2", "")]
+	var pecas: Array = []
+	var marcas_erradas: Array = []
+	for lugar: String in GuardaRoupa.PECAS:
+		conferir("o baú sabe o nome de " + lugar, textos.lugares.has(lugar), true)
+		for peca: String in GuardaRoupa.PECAS[lugar]:
+			pecas.append(peca)
+			marcas_erradas += GuardaRoupa.PECAS[lugar][peca].get("marcas", []).filter(func(marca: String) -> bool: return not marca in marcas)
+	conferir("toda marca do baú existe na história", marcas_erradas, [])
+	conferir("cada peça tem o seu texto, e nenhum texto sobra", textos.pecas.keys(), pecas)
+	conferir("as cenas do paletó existem", GuardaRoupa.CENAS_DO_PALETO.all(func(id: String) -> bool: return "cena_" + id in marcas), true)
+	var mudos: Array = []
+	for peca: String in textos.comentarios:
+		conferir("há comentário só sobre peça que existe: " + peca, peca in pecas, true)
+		for quem: String in textos.comentarios[peca]:
+			if not ResourceLoader.exists(Som.arquivo_da_fala(vila.nomes[quem], textos.comentarios[peca][quem])):
+				mudos.append([quem, peca])
+	conferir("todo comentário sobre roupa tem gravação", mudos, [])
+
+	var partida := nova_partida()
+	conferir("no primeiro dia há dois chapéus: com e sem", GuardaRoupa.no_bau("chapeu", partida), ["preto", "sem_chapeu"])
+	conferir("o que já era seu não vira notícia", GuardaRoupa.novas(partida), [])
+	GuardaRoupa.usar("roupa", "gibao", partida)
+	conferir("não dá para vestir o que não ganhou", partida.aparencia.roupa, "anselmo")
+	partida.dia = 11
+	partida.marcas.append("sereno_vive")
+	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia"])
+	conferir("cada uma é anunciada uma vez só", GuardaRoupa.novas(partida), [])
+	GuardaRoupa.usar("roupa", "gibao", partida)
+	conferir("agora veste", partida.aparencia.roupa, "gibao")
+	conferir("na cena que fala do paletó, vai de paletó", GuardaRoupa.para_a_cena(partida.aparencia, "porta").roupa, "anselmo")
+	conferir("e nas outras, com a roupa do dia", GuardaRoupa.para_a_cena(partida.aparencia, "bando").roupa, "gibao")
+	conferir("sem mudar a escolha do jogador", partida.aparencia.roupa, "gibao")
+	partida.guardar()
+	var outra := nova_partida()
+	outra.carregar()
+	conferir("a roupa fica guardada com a partida", [outra.aparencia, outra.pecas_vistas], [partida.aparencia, partida.pecas_vistas])
 	DirAccess.remove_absolute(partida.arquivo)
 	partida.free()
 	outra.free()

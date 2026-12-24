@@ -53,6 +53,7 @@ func jogar() -> void:
 	await dormir_no_tiroteio()
 	await cena_de_noite()
 	await cena_de_dia()
+	await bau_de_roupas()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -114,3 +115,49 @@ func cena_de_dia() -> void:
 			vila.painel.get_node("%Opcoes").get_child(0).pressed.emit()
 		return not vila.cena.tocando, 6000)
 	conferir("depois da cena, o relógio volta para o expediente", vila.ceu.hora < 8.0)
+
+
+func apertar(comeco: String) -> void:
+	for botao: Button in vila.painel.get_node("%Opcoes").get_children():
+		if botao.text.begins_with(comeco):
+			botao.pressed.emit()
+			return
+	conferir("há um botão " + comeco, false)
+
+
+# Troca a roupa pelos botões, como quem joga, e confere o corpo, a vila, a cena e a partida guardada.
+func bau_de_roupas() -> void:
+	await abrir(8, ["cena_meninos", "retirantes_acolhidos"])
+	conferir("a peça nova é notícia de manhã", "peças novas no seu baú" in vila.noticias.text and "chapéu de palha" in vila.noticias.text)
+	vila.jogador.global_position = vila.casa.get_node("Bau").global_position + Vector3(1.2, 0, 0)
+	await quadros(5)
+	conferir("perto do baú, a dica é do baú", vila.dica.text == "E   Abrir o baú de roupas")
+	vila.alvo_perto().acao.call()
+	apertar("Roupa")
+	apertar("Sua camisa de antes")
+	apertar("Voltar")
+	apertar("Chapéu")
+	apertar("Chapéu de palha")
+	apertar("Voltar")
+	apertar("Fechar")
+	var boneco: Node3D = vila.jogador.boneco
+	var camisa: Color = boneco.cor_roupa
+	conferir("a roupa aparece no corpo", partida.aparencia.roupa == "camisa" and not boneco.get_node("%Copa").visible and boneco.get_node("%Chapeu").get_child_count() > 4)
+	conferir("fechar o baú devolve o controle", vila.jogador.ativo and not vila.painel.visible)
+	var inacia: Node3D = vila.get_node("Moradores/Inacia")
+	conferir("Inácia tem o que dizer da camisa", "parece gente" in inacia.novidade)
+	inacia.cumprimentar()
+	conferir("e diz uma vez só", "parece gente" in inacia.fala.text and inacia.novidade == "")
+	vila.cena.tocar()  # a cena de Damião, que reconhece o paletó
+	await esperar(func() -> bool: return vila.painel.visible)
+	conferir("na cena do paletó, Bento está de paletó", vila.cena.cena.id == "damiao" and boneco.cor_roupa != camisa)
+	await esperar(func() -> bool:
+		if vila.painel.visible:
+			vila.painel.get_node("%Opcoes").get_child(0).pressed.emit()
+		return not vila.cena.tocando, 6000)
+	conferir("depois dela, volta a roupa escolhida", boneco.cor_roupa == camisa)
+	partida.dinheiro = 50
+	vila.abrir_loja()
+	apertar("Paletó novo")
+	conferir("quem compra o paletó sai com ele", partida.aparencia.roupa == "linho")
+	vila.fechar_painel()

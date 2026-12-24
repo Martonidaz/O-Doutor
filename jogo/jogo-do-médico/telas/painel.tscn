@@ -59,6 +59,16 @@ theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.95, 0.85, 0.65, 1)
 autowrap_mode = 3
 
+[node name="Nome" type="LineEdit" parent="Margem/Coluna"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/focus = SubResource("hover")
+select_all_on_focus = true
+
 [node name="Texto" type="Label" parent="Margem/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -66,16 +76,18 @@ theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.93, 0.9, 0.84, 1)
 autowrap_mode = 3
 
-[node name="Opcoes" type="VBoxContainer" parent="Margem/Coluna"]
+[node name="Opcoes" type="GridContainer" parent="Margem/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
 [node name="Modelo" type="Button" parent="Margem/Coluna"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")

@@ -13,6 +13,7 @@ const PAPEIS := {
 	"passante": {"andar": 1.4, "correr": 4.5, "vida": 1},
 	"soldado": {"andar": 1.6, "correr": 4.9, "vida": 4},
 	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3},
+	"brigao": {"andar": 2.0, "correr": 3.8, "vida": 3, "dano": 14},  # o dono da casa, quando a visita dá errado
 	"devoto": {"andar": 2.4, "correr": 5.2, "vida": 1},
 }
 const ALCANCE_DO_GOLPE := 1.5
@@ -109,7 +110,7 @@ func _physics_process(delta: float) -> void:
 				rapidez = decidir_passante()
 			"soldado":
 				rapidez = decidir_soldado(delta)
-			"capanga":
+			"capanga", "brigao":
 				rapidez = decidir_capanga(delta)
 			"devoto":
 				rapidez = decidir_devoto()
@@ -198,7 +199,7 @@ func decidir_capanga(delta: float) -> float:
 			falta = 0.9
 			mexer_braco(-20.0, 0.1)
 			if longe <= ALCANCE_DO_GOLPE:
-				golpeou.emit(25)
+				golpeou.emit(PAPEIS[papel].get("dano", 25))
 			else:
 				Som.tocar("folhas", self, 0.6)
 		return 0.0

@@ -85,6 +85,8 @@ func preencher() -> void:
 	%Habilidades.text = "\n".join(linhas)
 	var mala := "%d ervas, %d tônicos simples, %d especiais, %d doses caseiras" % [
 		Partida.mala.ervas, Partida.mala.garrafas, Partida.mala.especiais, Partida.mala.doses]
+	for receita in Partida.receitas_prontas():
+		mala += ", %d de %s" % [receita.garrafas, receita.nome]
 	for item in Partida.itens:
 		mala += ", " + ITENS[item]
 	%Mala.text = mala
