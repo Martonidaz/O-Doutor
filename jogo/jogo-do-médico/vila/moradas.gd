@@ -173,20 +173,26 @@ func escrever(texto: String, id: String) -> String:
 	return texto.format({"nome": fichas[id].apelido})
 
 
+# O narrador conta. O nome de quem mora na casa entra no lugar de {nome}.
+func contar(texto: String, id: String) -> void:
+	Som.falar_em_fila("Narrador", Som.pedacos(texto, fichas[id].apelido))
+
+
 # Mostra um texto e as respostas dele. "depois" recebe a resposta que valeu: a escolhida ou a falha dela.
-func perguntar(id: String, fala: String, respostas: Array, depois: Callable) -> void:
+# "de_todos" marca o que pode acontecer em qualquer casa: aí quem conta o fim é o narrador.
+func perguntar(id: String, fala: String, respostas: Array, depois: Callable, de_todos := false) -> void:
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in respostas:
 		var texto: String = resposta.texto
 		if resposta.get("convencer", false):
 			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
-		opcoes.append(opcao(texto, resolver.bind(id, resposta, depois), Partida.pode_viver(resposta)))
+		opcoes.append(opcao(texto, resolver.bind(id, resposta, depois, de_todos), Partida.pode_viver(resposta)))
 	if opcoes.all(func(item: Dictionary) -> bool: return not item.ativa):
 		opcoes.append(opcao(textos.opcoes.embora, depois.bind({})))
 	vila.painel.mostrar(fichas[id].nome, escrever(fala, id), opcoes)
 
 
-func resolver(id: String, resposta: Dictionary, depois: Callable) -> void:
+func resolver(id: String, resposta: Dictionary, depois: Callable, de_todos := false) -> void:
 	var valeu := resposta
 	if resposta.get("convencer", false) and not Partida.convencer():
 		valeu = resposta.falha
@@ -194,7 +200,10 @@ func resolver(id: String, resposta: Dictionary, depois: Callable) -> void:
 	if int(valeu.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
 	var fim := escrever(valeu.fim, id)
-	Som.falar(fichas[id].voz, fim)
+	if de_todos:
+		contar(valeu.fim, id)
+	else:
+		Som.falar(fichas[id].voz, fim)
 	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.seguir, depois.bind(valeu))]
 	vila.painel.mostrar(fichas[id].nome, fim, opcoes)
 
@@ -242,7 +251,7 @@ func ninguem_responde(id: String, como: String) -> void:
 		opcao(textos.opcoes.sem_licenca, entrar.bind(id, como)),
 		opcao(textos.opcoes.recado, func() -> void:
 			uma_vez_por_dia("recado:", id, {"intimidade": 3})
-			dizer_na_porta(id, textos.recado)),
+			dizer_na_porta(id, textos.recado, "Narrador")),
 		opcao(textos.opcoes.embora, despedir.bind(id))]
 	vila.painel.mostrar(fichas[id].nome, textos.vazia if como == "vazia" else textos.ocupado, opcoes)
 
@@ -307,8 +316,8 @@ func como_vai(id: String) -> String:
 	return "(%s %s.)" % [fichas[id].apelido, textos.intimidade[Convivio.nivel(Partida.intimidade.get(id, 0))]]
 
 
-func dizer_na_porta(id: String, texto: String) -> void:
-	Som.falar(fichas[id].voz, texto)
+func dizer_na_porta(id: String, texto: String, quem: String = fichas[id].voz) -> void:
+	Som.falar(quem, texto)
 	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.embora, despedir.bind(id))]
 	vila.painel.mostrar(fichas[id].nome, escrever(texto, id), opcoes)
 
@@ -469,9 +478,8 @@ func viver(cena: Dictionary) -> void:
 		await chegar_perto(dono)
 	else:
 		vila.gestos.enquadrar(vila.jogador.global_position, sala.mesa.global_position + Vector3(0, 0, -1.0))
-	var fala := escrever(cena.fala, dentro)
-	Som.falar("Narrador", fala)
-	perguntar(dentro, cena.fala, cena.respostas, depois_da_escolha)
+	contar(cena.fala, dentro)
+	perguntar(dentro, cena.fala, cena.respostas, depois_da_escolha, not cena.has("quem"))
 
 
 func depois_da_escolha(resultado: Dictionary) -> void:
@@ -509,6 +517,10 @@ func falar() -> void:
 
 func responder(texto: String) -> void:
 	Som.falar(fichas[dentro].voz, texto)
+	mostrar(texto)
+
+
+func mostrar(texto: String) -> void:
 	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.voltar, vila.fechar_painel)]
 	vila.painel.mostrar(fichas[dentro].nome, texto, opcoes)
 
@@ -542,10 +554,11 @@ func mexer() -> void:
 	Partida.feito_hoje.append("objeto:" + dentro)
 	await vila.agir(vila.gestos.chegar.bind(sala.objeto.global_position + Vector3(0.8, 0, 0.4), 0.95))
 	vila.abrir_painel()
+	contar(objeto.fala, dentro)
 	perguntar(dentro, objeto.fala, objeto.respostas, func(_resultado: Dictionary) -> void:
 		vila.fechar_painel()
 		if Partida.dado.randf() < 0.45:
-			flagrar())
+			flagrar(), true)
 
 
 func flagrar() -> void:
@@ -559,9 +572,11 @@ func flagrar() -> void:
 	if Partida.intimidade.get(dentro, 0) >= 45:
 		mudar(dentro, {"intimidade": 4})
 		bem_vindo = true
-		responder(escrever(textos.flagra.amigo, dentro))
+		contar(textos.flagra.amigo, dentro)
+		mostrar(escrever(textos.flagra.amigo, dentro))
 	else:
-		perguntar(dentro, textos.flagra.outro, textos.flagra.respostas, depois_da_escolha)
+		contar(textos.flagra.outro, dentro)
+		perguntar(dentro, textos.flagra.outro, textos.flagra.respostas, depois_da_escolha, true)
 
 
 # --- Briga -------------------------------------------------------------------
@@ -581,6 +596,7 @@ func expulsar() -> void:
 	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.seguir, func() -> void:
 		vila.fechar_painel()
 		sair())]
+	contar(textos.vassoura, dentro)
 	vila.painel.mostrar(fichas[dentro].nome, escrever(textos.vassoura, dentro), opcoes)
 
 
@@ -640,10 +656,11 @@ func vencer() -> void:
 	vila.jogador.ativo = false
 	await get_tree().create_timer(1.4).timeout
 	vila.abrir_painel()
+	contar(textos.briga.venceu, dentro)
 	perguntar(dentro, textos.briga.venceu, textos.briga.respostas, func(_resultado: Dictionary) -> void:
 		vila.fechar_painel()
 		encerrar_briga()
-		sair())
+		sair(), true)
 
 
 func encerrar_briga() -> void:
@@ -684,7 +701,9 @@ func oferecer_ajuda() -> void:
 	if favor.is_empty():
 		responder(textos.favor.nada.pick_random())
 	elif Partida.favor != "":
-		responder(textos.favor.ocupado.format({"nome": fichas[favor_na_mao().quem].apelido}))
+		# A voz diz a primeira frase. De quem é o favor, o texto conta.
+		Som.falar(fichas[dentro].voz, textos.favor.ocupado.get_slice(".", 0) + ".")
+		mostrar(textos.favor.ocupado.format({"nome": fichas[favor_na_mao().quem].apelido}))
 	else:
 		pedir(favor)
 
