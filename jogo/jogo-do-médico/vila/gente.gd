@@ -142,7 +142,8 @@ func comentar(delta: float) -> void:
 	calado -= delta
 	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0 and not Som.alguem_fala():
 		calado = randf_range(14.0, 30.0)
-		dizer(medico.get_parent().textos.passantes.bebado.pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
+		var assunto := Partida.Estado.comentario(Partida.estados())
+		dizer((medico.get_parent().textos.passantes[assunto] if assunto else frases).pick_random())
 
 
 func decidir_passante() -> float:

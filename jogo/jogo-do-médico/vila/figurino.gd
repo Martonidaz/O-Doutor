@@ -15,6 +15,7 @@ const ROUPAS := {  # a cor de cima e a da calça
 	"colete": [Color("ece4d2"), Color("3f3a38")],
 	"poncho": [Color("8a7050"), Color("4a4038")],
 	"fraque": [Color("18171b"), Color("5a5a62")],
+	"pijama": [Color("dfe3e0"), Color("dfe3e0")],
 }
 const PRETO := Color("1d1a1a")
 const PELO := Color("1b1411")
@@ -33,6 +34,11 @@ static func arrumar(boneco: Node3D, aparencia: Dictionary) -> void:
 	vestir_roupa(boneco, aparencia.roupa)
 	vestir_chapeu(boneco, aparencia.chapeu)
 	crescer_barba(boneco, aparencia.barba)
+	if aparencia.get("barba_por_fazer", false):
+		# A sombra da barba: a pele do queixo misturada com a cor do pelo.
+		por(boneco, "%Pescoco", bola(0.12), Materiais.pano(boneco.cor_pele.lerp(PELO, 0.45)), Vector3(0, 0.062, 0.027), Vector3.ZERO, Vector3(1.03, 0.79, 1.0))
+	if aparencia.get("cabelo_grande", false):
+		por(boneco, "%Pescoco", bola(0.15), Materiais.pano(PELO), Vector3(0, 0.1, -0.055), Vector3.ZERO, Vector3(1.12, 0.95, 0.8))
 	vestir_pescoco(boneco, aparencia.pescoco)
 	vestir_lembranca(boneco, aparencia.lembranca)
 	pentear(boneco, aparencia.cabelo)
@@ -79,6 +85,13 @@ static func vestir_roupa(boneco: Node3D, qual: String) -> void:
 				por(boneco, "%Tronco", caixa(0.1, 0.012, 0.012), linha, Vector3(0, 0.46 - 0.1 * i, 0.149 + 0.005 * i))
 			for lado: float in [-1.0, 1.0]:
 				por(boneco, "%Tronco", caixa(0.012, 0.42, 0.01), linha, Vector3(0.1 * lado, 0.3, 0.136), Vector3(-3, 32 * lado, 0))
+		"pijama":
+			# Listras de alto a baixo e botões grandes.
+			var listra := Materiais.pano(Color("6f8fae"))
+			for i in 5:
+				por(boneco, "%Tronco", caixa(0.014, 0.42, 0.01), listra, Vector3(-0.12 + 0.06 * i, 0.32, 0.15 - 0.012 * absi(i - 2)), Vector3(-3, 0, 0))
+			for i in 3:
+				por(boneco, "%Tronco", bola(0.015), Materiais.madeira(Color("8a5a30")), Vector3(0.025, 0.45 - 0.13 * i, 0.158 + 0.004 * i))
 		"casaca":
 			por(boneco, "%Tronco", caixa(0.15, 0.34, 0.012), Materiais.pano(Color("6b2330")), Vector3(0, 0.27, 0.153), Vector3(-3, 0, 0))
 			por(boneco, "%Tronco", caixa(0.1, 0.16, 0.012), branco, Vector3(0, 0.51, 0.141), Vector3(-3, 0, 0))
@@ -149,6 +162,13 @@ static func vestir_chapeu(boneco: Node3D, qual: String) -> void:
 			por(boneco, "%Chapeu", leque(volta), dos_dois_lados(Color("5a4632")), Vector3(0, 0.012, 0), Vector3(-78, 0, 0))  # caída na testa, para a mordida aparecer
 			por(boneco, "%Chapeu", cupula(0.185, 0.18), feltro, Vector3.ZERO)
 			por(boneco, "%Chapeu", tubo(0.187, 0.189, 0.035), Materiais.pano(PRETO), Vector3(0, 0.025, 0))
+		"touca":
+			# A touca de dormir cai para o lado, com um pompom na ponta.
+			var pano := Materiais.pano(Color("dfe3e0"))
+			por(boneco, "%Chapeu", tubo(0.188, 0.192, 0.05), Materiais.pano(Color("6f8fae")), Vector3(0, 0.0, 0))
+			por(boneco, "%Chapeu", cupula(0.186, 0.17), pano, Vector3.ZERO)
+			por(boneco, "%Chapeu", tubo(0.02, 0.11, 0.26), pano, Vector3(0.14, 0.13, 0), Vector3(0, 0, -100))
+			por(boneco, "%Chapeu", bola(0.045), Materiais.pano(Color("b5382c")), Vector3(0.29, 0.1, 0))
 		"palha":
 			var palha := Materiais.pano(Color("d8b768"))
 			por(boneco, "%Chapeu", tubo(0.34, 0.4, 0.035), palha, Vector3(0, -0.005, 0))

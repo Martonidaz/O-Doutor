@@ -17,6 +17,7 @@ var encenar: Callable
 var caminho_do_diario := Diario.caminho_padrao()
 var dado := RandomNumberGenerator.new()
 var textos: Dictionary
+var asseio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/asseio.json"))
 var ficha: Dictionary  # quem é o paciente: nome, parente e chegada
 var paciente: Dictionary  # a doença e os sinais sorteados
 var respostas := {}  # os sinais que o jogador já descobriu
@@ -242,12 +243,21 @@ func minutos() -> int:
 func texto_do_caderno() -> String:
 	var chances: Dictionary = Doencas.chances(respostas, Partida.chove())
 	var ordem := chances.keys()
-	ordem.sort_custom(func(a: String, b: String) -> bool: return chances[a] > chances[b])
+	# Bêbado, ele não lê os próprios números, e a ordem também não ajuda.
+	var zonzo := "bebado" in Partida.estados()
+	if zonzo:
+		ordem.sort()
+	else:
+		ordem.sort_custom(func(a: String, b: String) -> bool: return chances[a] > chances[b])
 	var linhas: Array[String] = []
 	for doenca: String in ordem:
-		linhas.append("%d%%  %s" % [roundi(chances[doenca] * 100), Doencas.DOENCAS[doenca].nome.trim_prefix("um ")])
+		var nome: String = Doencas.DOENCAS[doenca].nome.trim_prefix("um ")
+		linhas.append("??%%  %s" % nome if zonzo else "%d%%  %s" % [roundi(chances[doenca] * 100), nome])
 	var restam := Partida.perguntas_por_consulta() - perguntas_feitas
 	if Partida.chove():
 		linhas.append("Chuva junta água parada, e com ela vem a maleita.")
 	linhas.append(textos.ritmos[Reputacao.ritmo(minutos())].format({"minutos": minutos()}))
+	for estado in Partida.estados():
+		if asseio.na_consulta.has(estado):
+			linhas.append(asseio.na_consulta[estado])
 	return "Seu caderno     (perguntas que faltam: %d)\n%s" % [restam, "\n".join(linhas)]

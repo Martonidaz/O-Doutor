@@ -14,6 +14,7 @@ const Comercio = preload("res://regras/comercio.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
+const Estado = preload("res://regras/estado.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Descoberta = preload("res://regras/descoberta.gd")
@@ -119,6 +120,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"aparencia", "pecas_vistas",
 	"protegidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
+	"asseio", "de_pijama", "ressaca",
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"casa", "despensa", "descansando", "veiculos",
@@ -176,6 +178,10 @@ var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é v
 var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
 var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
+var asseio: Dictionary  # quantas noites desde o último banho, a última barba e o último corte
+var de_pijama: bool
+var ressaca: bool
+var acorda_em_casa := true  # os testes desligam para o dia começar na rua
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
 var vendas_ontem: int
@@ -258,6 +264,9 @@ func comecar() -> void:
 	mapa_visto = Descoberta.novo()
 	jornada = {}
 	levando = {}
+	asseio = {"banho": 1, "barba": 1, "cabelo": 1}
+	de_pijama = false
+	ressaca = false
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -316,7 +325,7 @@ func carregar() -> bool:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
 		if not tudo.has(campo):
 			continue
-		if campo in ["pontos", "mala"]:
+		if campo in ["pontos", "mala", "asseio"]:
 			get(campo).merge(tudo[campo], true)  # o que ainda não existia fica como em comecar()
 		else:
 			set(campo, tudo[campo])
@@ -365,6 +374,8 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		receita.garrafas -= 1
 	var receitou: Dictionary = Habilidades.JEITOS[jeito if acao == "tratar" else "simples"]
 	aplicar({"dinheiro": moedas, "honra": efeito.agora.honra + receitou.honra, "fama": efeito.agora.fama + receitou.fama})
+	var como := estados()
+	aplicar({"dinheiro": 0, "honra": Estado.soma(como, "honra"), "fama": Estado.soma(como, "fama")})
 	praticar(efeito.habilidade, PONTOS_POR_USO)
 	if acao == "tratar":
 		praticar("prescrever", PONTOS_POR_USO)
@@ -460,7 +471,7 @@ func vender_tonico() -> int:
 func perguntas_por_consulta() -> int:
 	var com_o_que := int("caderneta" in itens) + int("termometro" in itens)
 	var perguntas := mini(1 + nivel("medicina") + com_o_que, Doencas.PERGUNTAS.size())
-	return maxi(1, perguntas - 1) if embriaguez > 0.35 or doente != "" else perguntas
+	return maxi(1, perguntas - 1) if Estado.soma(estados(), "pergunta") > 0 else perguntas
 
 
 func exames_disponiveis() -> Array[String]:
@@ -493,7 +504,10 @@ func pagamento(moedas: int, onde: int) -> int:
 # --- Passagem do tempo -------------------------------------------------------
 
 # Passa a noite: o que venceu vira notícia, e o resto continua esperando.
-func dormir() -> void:
+# Quem dorme na própria cama acorda de pijama. Na cadeia ou no chão, com a roupa de ontem.
+func dormir(na_cama := true) -> void:
+	de_pijama = na_cama and acorda_em_casa
+	ressaca = embriaguez > 0.35
 	embriaguez = 0.0
 	dia += 1
 	data += 1
@@ -523,9 +537,11 @@ func dormir() -> void:
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
-	vida = mini(100, vida + Casa.conforto(self))
+	if na_cama:  # quem acorda na cadeia ou na sarjeta não aproveita os móveis
+		vida = mini(100, vida + Casa.conforto(self))
 	# Quem tem consultório bonito, ou charrete, é assunto na feira.
 	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0)})
+	sujar(1 if na_cama else 1 + Estado.NOITE_NO_CHAO)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
 	if ano >= 1885 and "terra_aceitou" in marcas:
@@ -686,15 +702,14 @@ func foi_preso() -> void:
 	dinheiro = floori(dinheiro / 2.0)
 	aplicar({"dinheiro": 0, "honra": 0, "fama": -10})
 	suspeita = 0
-	dormir()
+	dormir(false)
 
 
 # Bebeu até cair.
 func apagou() -> void:
 	dinheiro = maxi(0, dinheiro - 5)
 	aplicar({"dinheiro": 0, "honra": -2, "fama": -4})
-	embriaguez = 0.0
-	dormir()
+	dormir(false)
 
 
 # Quem bateu se dá por satisfeito.
@@ -705,7 +720,7 @@ func apanhou() -> void:
 	for receita in receitas:
 		receita.garrafas = 0
 	inimigos = []
-	dormir()
+	dormir(false)
 	vida = 100
 
 
@@ -951,13 +966,12 @@ func conviver(quem: String, efeito: Dictionary) -> void:
 
 func chance_de_convencer() -> int:
 	var chance := 35 + 10 * (nivel("oratoria") - 1) + 3 * (nivel("carisma") - 1) + roundi(0.2 * fama) + Reputacao.palavra(honra)
-	if embriaguez > 0.2:
-		chance += 10  # a cachaça solta a língua
+	chance += Estado.soma(estados(), "palavra")
 	if "caco" in itens:
 		chance += 5
 	if "relogio" in itens:
 		chance += 5  # homem que sabe as horas parece que sabe o resto
-	return chance + 10 if "paleto" in itens else chance
+	return maxi(5, chance + 10 if "paleto" in itens else chance)
 
 
 # O que vai escrito no botão de uma resposta que pode falhar: "(convencer: 45%)" ou "(intimidar: 25%)".
@@ -1035,6 +1049,8 @@ func tentar_porteira(qual: int, no_grito: bool) -> bool:
 func alimentar(da_fome: int, da_sede: int) -> void:
 	fome = clampi(fome - da_fome, 0, 100)
 	sede = clampi(sede - da_sede, 0, 100)
+	if da_sede >= 60:
+		ressaca = false  # água cura ressaca
 
 
 func gastar_corpo(quanto: Dictionary) -> void:
@@ -1047,7 +1063,7 @@ func fraco() -> bool:
 
 
 func arriscar(doenca: String, base: float) -> bool:
-	if doente != "" or corpo.randf() >= Habilidades.chance_de_adoecer(base, nivel("saude"), fraco()):
+	if doente != "" or corpo.randf() >= Habilidades.chance_de_adoecer(base, nivel("saude"), fraco()) * Estado.vezes(estados(), "risco"):
 		return false
 	doente = doenca
 	cama = Habilidades.dias_de_cama(nivel("saude"))
@@ -1073,10 +1089,44 @@ func passar_a_noite() -> void:
 	if fome >= 100 or sede >= 100:
 		# Dormir de estômago vazio enfraquece, mas não mata.
 		vida = clampi(vida - 30, mini(vida, 10), 100)
+	if ressaca:
+		alimentar(0, -25)
+		avisos.append("ressaca")
 	if fome >= Habilidades.APERTA:
 		avisos.append("fome")
 	if sede >= Habilidades.APERTA:
 		avisos.append("sede")
+
+
+# --- O asseio e o estado do doutor: as contas estão em regras/estado.gd ---------
+
+func estados() -> Array[String]:
+	return Estado.quais(self)
+
+
+# Avisa só no dia em que o prazo vence.
+func sujar(noites: int) -> void:
+	for cuidado: String in asseio:
+		var antes := Estado.passou(asseio, cuidado)
+		asseio[cuidado] += noites if cuidado == "banho" else 1
+		if not antes and Estado.passou(asseio, cuidado):
+			avisos.append("falta_" + cuidado)
+
+
+func cuidar_de_si(cuidado: String) -> void:
+	asseio[cuidado] = 0
+
+
+# Alguém viu o doutor de pijama na rua. Devolve falso quando a vila já cansou do assunto.
+func visto_de_pijama() -> bool:
+	var vezes := feito_hoje.count("pijama")
+	if vezes >= Estado.VEXAMES_POR_DIA:
+		return false
+	feito_hoje.append("pijama")
+	var custo: Dictionary = Estado.VEXAME if vezes == 0 else Estado.VEXAME_DE_NOVO
+	aplicar({"dinheiro": 0, "honra": 0, "fama": custo.fama})
+	levantar_suspeita(custo.suspeita)
+	return true
 
 
 func sarar() -> void:
@@ -1110,7 +1160,7 @@ func comer_em_casa() -> void:
 func correr(delta: float) -> bool:
 	if folego <= 0.0:
 		return false
-	folego = maxf(0.0, folego - delta / Habilidades.folego_total(nivel("vigor"), fraco()))
+	folego = maxf(0.0, folego - delta / (Habilidades.folego_total(nivel("vigor"), fraco()) * Estado.vezes(estados(), "folego")))
 	if folego == 0.0:
 		# Só ensina quem corre até o fim.
 		alimentar(0, -4)

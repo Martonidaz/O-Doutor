@@ -1,6 +1,8 @@
 extends RefCounted
 # O baú do Bento: o que existe para vestir e o que ele já viveu para ganhar cada peça.
-# Roupa não muda conta nenhuma do jogo. Os nomes e os textos estão em textos/guarda_roupa.json.
+# Roupa do baú não muda conta nenhuma do jogo. Só o pijama muda, e ele não mora no baú: veja regras/estado.gd. Os nomes e os textos estão em textos/guarda_roupa.json.
+
+const Estado = preload("res://regras/estado.gd")
 
 # Com estas o jogo começa: a aparência que Bento tem na abertura.
 const NO_COMECO := {"roupa": "anselmo", "chapeu": "preto", "barba": "limpo", "pescoco": "sem_pescoco", "lembranca": "sem_lembranca", "cabelo": "curto"}
@@ -96,6 +98,16 @@ static func novas(partida: Object) -> Array:
 				partida.pecas_vistas.append(peca)
 				chegaram.append(peca)
 	return chegaram
+
+
+# O que se vê no corpo agora. O pijama tapa a roupa escolhida, que continua guardada para depois.
+static func no_corpo(partida: Object) -> Dictionary:
+	var corpo: Dictionary = partida.aparencia.duplicate()
+	if partida.de_pijama:
+		corpo.merge({"roupa": "pijama", "chapeu": "touca", "pescoco": "sem_pescoco", "lembranca": "sem_lembranca"}, true)
+	corpo.barba_por_fazer = Estado.passou(partida.asseio, "barba")
+	corpo.cabelo_grande = Estado.passou(partida.asseio, "cabelo")
+	return corpo
 
 
 static func para_a_cena(aparencia: Dictionary, cena: String) -> Dictionary:
