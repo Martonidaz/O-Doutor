@@ -15,12 +15,16 @@ const NADAR := 1.7
 const FUNDO := 0.95  # metros de água: daqui para baixo o pé não alcança
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
 const GIRO_TECLADO := 2.0  # radianos por segundo
+const ESQUIVA := 0.3  # segundos: enquanto dura, golpe nenhum pega
+const PULO := 8.5  # metros por segundo, no salto da esquiva
+const DESCANSO_DA_ESQUIVA := 0.55
 const EM_GUARDA := 1.5  # com os braços levantados se anda devagar
 const CAMERA_BAIXO := -0.9  # limites para a câmera não dar cambalhota
 const CAMERA_CIMA := 0.25
 
 signal atacou
 signal levantou_a_guarda
+signal esquivou
 signal cansou  # correu até perder o fôlego
 
 # Quando falso, o médico fica parado (durante a consulta).
@@ -29,6 +33,8 @@ var ativo := true
 var destino := Vector3.INF
 var cavalo: Node3D  # quando montado, o cavalo que leva o médico
 var guarda_ha := -1.0  # há quantos segundos a guarda está levantada; negativo é abaixada
+var esquiva := -DESCANSO_DA_ESQUIVA  # segundos que faltam do salto; negativo é o descanso depois dele
+var rumo_da_esquiva := Vector3.ZERO
 var tremida := 0.0
 var na_frente := false  # encostado na parede, ele some para não tapar a câmera
 var arredores: Node3D  # quem sabe onde há água
@@ -48,6 +54,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		girar_camera(-evento.relative.x * MOUSE, -evento.relative.y * MOUSE)
 	elif evento is InputEventMouseButton and evento.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif evento.is_action_pressed("esquivar"):
+		esquivar()
 	elif evento.device != InputEvent.DEVICE_ID_EMULATION and evento.is_action_pressed("atacar") and cavalo == null:
 		atacou.emit()
 
@@ -72,6 +80,10 @@ func _physics_process(delta: float) -> void:
 		direcao = direcao.rotated(Vector3.UP, sin(tempo * 1.7) * tonto * 0.9)
 	braco.rotation.z = sin(tempo * 1.1) * tonto * 0.12
 	braco.get_node("Camera").fov = 65.0 + sin(tempo * 1.9) * tonto * 7.0
+	esquiva = maxf(esquiva - delta, -DESCANSO_DA_ESQUIVA)
+	if esquiva > 0:
+		direcao = rumo_da_esquiva
+		rapidez = PULO
 	if destino != Vector3.INF:
 		var falta := destino - global_position
 		direcao = Vector3(falta.x, 0, falta.z).normalized()
@@ -87,12 +99,12 @@ func _physics_process(delta: float) -> void:
 	if nadando:
 		rapidez = NADAR * (1.5 if Input.is_action_pressed("correr") else 1.0)
 	var no_chao := Vector3(velocity.x, 0, velocity.z)
-	no_chao = no_chao.move_toward(direcao * rapidez, (ACELERACAO if cavalo == null else 9.0) * delta)
+	no_chao = no_chao.move_toward(direcao * rapidez, (ACELERACAO if cavalo == null else 9.0) * (5.0 if esquiva > 0 else 1.0) * delta)
 	velocity = Vector3(no_chao.x, velocity.y - GRAVIDADE * delta, no_chao.z)
 	move_and_slide()
 	empurrar(delta)
 
-	if direcao != Vector3.ZERO:
+	if direcao != Vector3.ZERO and esquiva <= 0:  # quem esquiva não tira os olhos do outro
 		boneco.rotation.y = lerp_angle(boneco.rotation.y,
 			Movimento.giro_para(direcao), Movimento.suavizar(12.0 if cavalo == null else 5.0, delta))
 	# get_real_velocity é o que ele andou de fato: contra a parede, dá zero.
@@ -173,6 +185,17 @@ func nadar(andou: float, delta: float) -> void:
 	boneco.get_node("%BracoD").rotation.x = lerpf(-1.2 - 0.4 * sin(fase_do_nado * 2.0), -fase_do_nado * 2.0 + PI, anda)
 	# Água fria cura bebedeira mais depressa que café.
 	Partida.embriaguez = move_toward(Partida.embriaguez, 0.0, delta * 0.08)
+
+
+# Um salto curto para o lado em que se anda, ou para trás. Só quem ouve "esquivou" sabe se ele tem fôlego.
+func esquivar() -> void:
+	if esquiva > -DESCANSO_DA_ESQUIVA or cavalo or nadando or not ativo or not is_on_floor():
+		return
+	var entrada := Input.get_vector("esquerda", "direita", "frente", "tras")
+	rumo_da_esquiva = Movimento.direcao_no_chao(entrada, braco.rotation.y).normalized() if entrada != Vector2.ZERO \
+		else -boneco.global_basis.z.normalized()
+	esquiva = ESQUIVA
+	esquivou.emit()
 
 
 func tremer() -> void:

@@ -1,5 +1,6 @@
 extends Node3D
 # As brigas de rua: quem vem tirar satisfação, a conversa antes do soco, o soco e o que sobra depois.
+# Nada aqui para o jogo: as escolhas aparecem embaixo (vila/escolha.gd) e a rua continua andando.
 # As contas estão em regras/briga.gd, as animações em vila/luta.gd e quem ataca é vila/gente.gd.
 
 const Regras = preload("res://regras/briga.gd")
@@ -12,10 +13,14 @@ const LARGOU := 18.0  # e daqui para fora, fugiu
 const ESPERA_DO_VALENTAO := Vector2(35.0, 90.0)  # segundos de rua até ele aparecer
 # As falas de cada humor foram gravadas com uma voz só. A lista se repete em ferramentas/gerar_vozes.py.
 const VOZES := {"bebado": "passante homem 1", "bravo": "passante homem 2", "medroso": "passante homem 3", "frio": "capanga"}
-const DE_LADO := 0.95  # metros que a câmera sai para o lado, para o médico não tapar o outro
+const DE_LADO := 1.15  # metros que a câmera sai para o lado, para o médico não tapar o outro
 const RECUO := 5.0  # e a distância dela numa briga; fora, é a de sempre
 const GUARDA_CUSTA := 6.0  # de fôlego, para ninguém ficar piscando a guarda
 const RECARGA := 1.6  # segundos para a garrucha
+const ESQUIVA_CUSTA := 12.0  # de fôlego
+const PARA_RESPONDER := 9.0  # segundos até ele cansar de esperar e bater
+const PARA_DECIDIR := 12.0  # e para o médico resolver o que faz com quem caiu
+const OUVE_ATE := 6.5  # metros: mais longe que isto, ninguém está conversando
 
 var vila: Node3D
 var textos: Dictionary
@@ -41,6 +46,7 @@ func comecar(dona: Node3D, dos_perigos: Dictionary) -> void:
 	vila.get_node("Interface").add_child(placar)
 	vila.get_node("Interface").move_child(placar, 0)
 	vila.jogador.levantou_a_guarda.connect(func() -> void: Partida.gastar_folego(GUARDA_CUSTA))
+	vila.jogador.esquivou.connect(esquivar)
 	if Partida.valentoes_ligados and Regras.vem_alguem(Partida.dia, not Partida.brigas.is_empty(), Partida.honra, randf()):
 		espera = randf_range(ESPERA_DO_VALENTAO.x, ESPERA_DO_VALENTAO.y)
 	Luta.empunhar(vila.jogador.boneco, "")
@@ -51,7 +57,7 @@ func adversario() -> CharacterBody3D:
 	var perto: CharacterBody3D = null
 	var menor := PERTO
 	for alguem in vila.get_node("Gente").get_children():
-		if alguem.brigando and alguem.estado != "caido" and not alguem.is_queued_for_deletion():
+		if alguem.contra_o_medico() and alguem.estado != "caido" and not alguem.is_queued_for_deletion():
 			var longe: float = alguem.ate_o_medico().length()
 			if longe < menor:
 				menor = longe
@@ -68,7 +74,7 @@ func _process(delta: float) -> void:
 	cuidar_da_postura(outro)
 	var braco: SpringArm3D = vila.jogador.braco
 	var camera: Camera3D = braco.get_node("Camera")
-	camera.h_offset = move_toward(camera.h_offset, DE_LADO if outro else 0.0, delta * 2.5)
+	camera.h_offset = move_toward(camera.h_offset, folga_do_lado(camera) if outro else 0.0, delta * 2.5)
 	braco.spring_length = move_toward(braco.spring_length, RECUO if outro else distancia_da_camera, delta * 2.5)
 	if vila.conversando or vila.perigo.encerrado:
 		return
@@ -76,6 +82,14 @@ func _process(delta: float) -> void:
 			and quem.ate_o_medico().length() > LARGOU:
 		escapar()
 	esperar_alguem(delta)
+
+
+# Junto de uma casa, a câmera não pode ir para o lado: entraria na parede.
+func folga_do_lado(camera: Camera3D) -> float:
+	var daqui: Vector3 = camera.global_position
+	var reta := PhysicsRayQueryParameters3D.create(daqui, daqui + camera.global_basis.x * (DE_LADO + 0.4), 1)
+	var batida := get_world_3d().direct_space_state.intersect_ray(reta)
+	return DE_LADO if batida.is_empty() else maxf(0.0, daqui.distance_to(batida.position) - 0.5)
 
 
 # Em guarda quando há briga; de braços soltos quando ela acaba.
@@ -105,6 +119,15 @@ func cuidar_da_postura(outro: Node3D) -> void:
 			Luta.soltar(boneco)
 
 
+func esquivar() -> void:
+	Partida.gastar_folego(ESQUIVA_CUSTA)
+	Som.tocar("folhas", null, 1.2, -6.0)
+	if not vila.jogador.boneco.posando and not vila.ocupado:
+		Luta.reagir(vila.jogador.boneco, "esquivou", 0.16)
+		postura = "guarda"
+		desde = 0.0
+
+
 func olhar(alguem: Node3D) -> void:
 	var ate: Vector3 = alguem.global_position - vila.jogador.global_position
 	vila.jogador.boneco.rotation.y = atan2(ate.x, ate.z)
@@ -123,15 +146,14 @@ func esperar_alguem(delta: float) -> void:
 
 
 # Põe na rua alguém procurando o doutor, a uma distância de onde dá para ver que ele vem.
-func mandar(humor: String) -> CharacterBody3D:
-	var pontos: Array = vila.perigo.caminhos(Partida.cidade)
-	pontos.sort_custom(func(a: Vector3, b: Vector3) -> bool: return falta_para_20(a) < falta_para_20(b))
-	var novo: CharacterBody3D = vila.perigo.chamar("valentao", pontos[0], Partida.cidade)
+# "qual" é 0 para o ponto mais perto dessa distância, 1 para o segundo...
+func mandar(humor: String, qual := 0, longe := 20.0) -> CharacterBody3D:
+	var novo: CharacterBody3D = vila.perigo.chamar("valentao", ponto_a(longe, qual), Partida.cidade)
 	var veste := {"usa_saia": false, "idade": "adulto"}
 	if humor == "frio":
 		novo.vestir(Aparencia.uniforme("capanga", Partida.dia * 31))
 	else:
-		novo.vestir(Aparencia.sortear(500 + Partida.dia * 7, Partida.dia, veste))
+		novo.vestir(Aparencia.sortear(500 + Partida.dia * 7 + qual, Partida.dia, veste))
 	if humor == "bebado":
 		var feicoes: Dictionary = novo.boneco.feicoes.duplicate()
 		feicoes.andar = "bebado"
@@ -142,8 +164,13 @@ func mandar(humor: String) -> CharacterBody3D:
 	return novo
 
 
-func falta_para_20(ponto: Vector3) -> float:
-	return absf(ponto.distance_to(vila.jogador.global_position) - 20.0)
+# Um ponto das ruas desta cidade a mais ou menos "longe" metros do médico.
+func ponto_a(longe: float, qual := 0) -> Vector3:
+	var pontos: Array = vila.perigo.caminhos(Partida.cidade)
+	var daqui: Vector3 = vila.jogador.global_position
+	pontos.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return absf(a.distance_to(daqui) - longe) < absf(b.distance_to(daqui) - longe))
+	return pontos[qual % pontos.size()]
 
 
 # Liga os sinais de quem pode brigar. Serve para o valentão, o capanga e quem resolveu revidar.
@@ -177,58 +204,70 @@ func partir(alguem: CharacterBody3D, foi_o_medico: bool) -> void:
 		comecou = foi_o_medico
 		ele_tinha_arma = alguem.arma != ""
 		tentou.clear()
-	alguem.brigando = true
-	alguem.estado = "passear"  # quem decide daqui em diante é decidir_lutador
-	alguem.falta = 0.9
+	for outro in bando_de(alguem):
+		outro.brigando = true
+		outro.estado = "passear"  # quem decide daqui em diante é decidir_lutador
+		outro.falta = 0.7 if outro == alguem else randf_range(1.2, 2.2)
+	vila.perigo.acasos.tomar_partido()
 
 
 # --- Antes do soco -----------------------------------------------------------
 
 func pode_encarar(alguem: Node) -> bool:
 	return not vila.conversando and not vila.ocupado and not vila.perigo.encerrado and not resolvendo \
+		and vila.perigo.escolha.opcoes.is_empty() \
 		and vila.jogador.global_position.x < 60 and vila.jogador.cavalo == null and not vila.jogador.nadando \
 		and alguem.estado != "caido"
 
 
-# Ele chega, empurra, e o médico escolhe: correr, brigar ou conversar.
+# Ele chega, empurra, e o médico escolhe sem que nada pare: conversar, brigar ou correr.
+# No meio da briga também dá para falar. Ele ouve um instante, mas não abaixa a guarda.
 func encarar(alguem: CharacterBody3D) -> void:
 	if not pode_encarar(alguem):
 		return
-	var ja_brigava: bool = alguem.brigando
-	alguem.estado = "conversa"
 	alguem.fala.hide()
-	vila.abrir_painel()
-	Luta.soltar_ja(alguem.boneco)
-	vila.gestos.camera.v_offset = -0.55  # a cena sobe, porque o painel cobre a parte de baixo
-	await vila.gestos.aproximar(alguem.boneco, 0.0)
-	if not is_instance_valid(alguem):
-		fechar()
+	if alguem.brigando:
+		alguem.golpe = -1.0
+		alguem.falta = maxf(alguem.falta, 1.6)
+		perguntar(alguem, "")
 		return
-	if not ja_brigava:
-		quem = alguem
-		comecou = false
-		ele_tinha_arma = alguem.arma != ""
-		tentou.clear()
-		await provocar(alguem)
-	perguntar(alguem, fala_de(alguem))
+	alguem.estado = "conversa"
+	quem = alguem
+	comecou = false
+	ele_tinha_arma = alguem.arma != ""
+	tentou.clear()
+	provocar(alguem)
+	var fala := fala_de(alguem)
+	Som.falar(voz_de(alguem), fala)
+	perguntar(alguem, fala)
 
 
 # O empurrão não tira vida. É o corpo dizendo o que a boca vai dizer depois.
 func provocar(alguem: CharacterBody3D) -> void:
 	Luta.pose(alguem.boneco, "chamou" if alguem.humor == "bebado" else "bateu_no_peito", 0.2)
-	await vila.gestos.esperar(0.55)
+	await vila.gestos.esperar(0.4)
+	if not is_instance_valid(alguem) or alguem.estado != "conversa":
+		return  # o médico respondeu antes, com a boca ou com a mão
 	Luta.armar(alguem.boneco, "empurrao", 0.2)
 	await vila.gestos.esperar(0.22)
+	if not is_instance_valid(alguem) or alguem.estado != "conversa":
+		return
 	Luta.bater(alguem.boneco, "empurrao")
+	if alguem.ate_o_medico().length() > 2.2:
+		return
 	Som.tocar("golpe", null, 0.8, -6.0)
-	Luta.reagir(vila.jogador.boneco, "apanhou", 0.25, "solto")
-	await vila.gestos.esperar(0.6)
-	Luta.soltar(vila.jogador.boneco)
+	vila.jogador.velocity += alguem.ate_o_medico().normalized() * 4.0
+	if not vila.ocupado and not vila.jogador.boneco.posando:
+		Luta.reagir(vila.jogador.boneco, "apanhou", 0.25)
+		postura = "guarda"
+		desde = 0.0
 
 
 func nome_de(alguem: Node) -> String:
 	if alguem.papel == "capanga":
 		return vila.perigo.textos.encontros.capanga.nome.format(ficha(alguem))
+	if alguem.has_meta("nome"):
+		return alguem.get_meta("nome")
 	return textos.nomes[alguem.humor]
 
 
@@ -237,69 +276,76 @@ func ficha(alguem: Node) -> Dictionary:
 
 
 func fala_de(alguem: Node) -> String:
+	if alguem.has_meta("fala"):
+		return alguem.get_meta("fala")
 	if alguem.papel == "capanga":
 		return vila.perigo.textos.encontros.capanga.fala.format(ficha(alguem))
 	return textos.falas[alguem.humor].pick_random()
 
 
-# O painel fica deitado embaixo, para os dois continuarem na tela.
-func mostrar(alguem: Node, texto: String, opcoes: Array[Dictionary], colunas: int) -> void:
-	vila.painel.deitar(true)
-	vila.painel.mostrar(nome_de(alguem), texto, opcoes, colunas)
-
-
+# Tudo numa tela só: cada jeito de falar com a sua chance, e as duas saídas que não gastam conversa.
 func perguntar(alguem: CharacterBody3D, texto: String) -> void:
-	if not vila.painel.visible:
-		Som.falar(voz_de(alguem), texto)
-	var opcoes: Array[Dictionary] = [
-		{"texto": textos.opcoes.correr, "acao": correr.bind(alguem)},
-		{"texto": textos.opcoes.brigar, "acao": brigar.bind(alguem)},
-		{"texto": textos.opcoes.conversar, "acao": conversar.bind(alguem, texto)}]
-	mostrar(alguem, texto, opcoes, 3)
+	var opcoes: Array[Dictionary] = []
+	if alguem.has_meta("exige"):
+		var quanto: int = mini(alguem.get_meta("exige"), Partida.dinheiro)
+		opcoes.append({"texto": vila.perigo.acasos.textos.assalto.entregar.format({"n": quanto}), "acao": entregar.bind(alguem, quanto)})
+	for resposta: Dictionary in respostas_para(alguem):
+		if not (alguem.has_meta("exige") and resposta.jeito in ["pagar", "desculpar"]):  # ele já disse o preço
+			opcoes.append(opcao_de(alguem, resposta))
+	if not alguem.brigando:
+		opcoes.append({"texto": textos.opcoes.brigar, "acao": brigar.bind(alguem)})
+		opcoes.append({"texto": textos.opcoes.correr, "acao": correr.bind(alguem)})
+	vila.perigo.escolha.mostrar(nome_de(alguem), texto, opcoes, PARA_RESPONDER, cansar.bind(alguem),
+		func() -> bool: return is_instance_valid(alguem) and alguem.estado in ["conversa", "passear"] and alguem.ate_o_medico().length() < OUVE_ATE)
+
+
+# O humor dele fecha alguns jeitos, e o botão diz por quê.
+func opcao_de(alguem: CharacterBody3D, resposta: Dictionary) -> Dictionary:
+	var jeito: String = resposta.jeito
+	var custo: int = resposta.get("custo", 0)
+	var escrito: String = resposta.texto
+	var ativa := Partida.dinheiro >= custo
+	if Regras.fechado(alguem.humor, jeito, alguem.machucado()):
+		escrito += "  (%s)" % textos.fechado[alguem.humor][jeito]
+		ativa = false
+	elif jeito + escrito in tentou:
+		escrito += "  (%s)" % textos.ja_tentou
+		ativa = false
+	elif resposta.has("falha"):
+		escrito += "  (%d%%)" % Partida.chance_na_briga(jeito, alguem.humor, alguem.machucado())
+	return {"texto": escrito, "ativa": ativa, "acao": falar.bind(alguem, resposta)}
+
+
+# Ninguém respondeu, ou o médico foi andando. Ele entende as duas coisas do mesmo jeito.
+# "alguem" vem sem tipo porque pode já ter sumido da rua, e o Godot recusa passar adiante quem não existe.
+func cansar(alguem: Variant) -> void:
+	if is_instance_valid(alguem) and alguem.estado == "conversa":
+		partir(alguem, false)
 
 
 func voz_de(alguem: Node) -> String:
 	return "capanga" if alguem.papel == "capanga" else alguem.minha_voz()
 
 
-func fechar() -> void:
-	vila.painel.deitar(false)
-	vila.fechar_painel()
-
-
 func correr(alguem: CharacterBody3D) -> void:
-	fechar()
 	partir(alguem, false)
-	alguem.falta = 1.0
-	alguem.ficar_tonto(1.6)  # a vantagem de quem sai primeiro
+	for outro in bando_de(alguem):
+		outro.falta = 1.0
+		outro.ficar_tonto(1.6)  # a vantagem de quem sai primeiro
 	vila.noticias.text = textos.correu
 
 
 func brigar(alguem: CharacterBody3D) -> void:
-	fechar()
 	partir(alguem, false)
 	vila.noticias.text = textos.ensina if Partida.brigas.is_empty() else ""
 
 
-# Cada jeito de falar com a chance escrita. O humor dele fecha alguns, e o botão diz por quê.
-func conversar(alguem: CharacterBody3D, texto: String) -> void:
-	var opcoes: Array[Dictionary] = []
-	for resposta: Dictionary in respostas_para(alguem):
-		var jeito: String = resposta.jeito
-		var custo: int = resposta.get("custo", 0)
-		var escrito: String = resposta.texto
-		var ativa := Partida.dinheiro >= custo
-		if Regras.fechado(alguem.humor, jeito, alguem.machucado()):
-			escrito += "     (%s)" % textos.fechado[alguem.humor][jeito]
-			ativa = false
-		elif jeito + escrito in tentou:
-			escrito += "     (%s)" % textos.ja_tentou
-			ativa = false
-		elif resposta.has("falha"):
-			escrito += "     (%d%%)" % Partida.chance_na_briga(jeito, alguem.humor, alguem.machucado())
-		opcoes.append({"texto": escrito, "ativa": ativa, "acao": falar.bind(alguem, resposta)})
-	opcoes.append({"texto": textos.opcoes.voltar, "acao": perguntar.bind(alguem, texto)})
-	mostrar(alguem, "", opcoes, 1 if alguem.papel == "capanga" else 2)
+func entregar(alguem: CharacterBody3D, quanto: int) -> void:
+	Partida.dinheiro -= quanto
+	Som.tocar("moeda")
+	vila.legendar(null, voz_de(alguem), vila.perigo.acasos.textos.assalto.entregou)
+	acabar("pagou")
+	despedir(alguem)
 
 
 func respostas_para(alguem: Node) -> Array:
@@ -313,29 +359,32 @@ func falar(alguem: CharacterBody3D, resposta: Dictionary) -> void:
 	Partida.resolver_encontro(resultado, alguem.quem)
 	if int(resultado.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
-	var fim: String = resultado.fim.format(ficha(alguem))
-	Som.falar(voz_de(alguem), resultado.fim)
+	vila.legendar(null, voz_de(alguem), resultado.fim.format(ficha(alguem)))
 	if deu:
-		Luta.soltar(alguem.boneco)
-		vila.gestos.falar(alguem.boneco)
-	else:
+		acabar({"persuadir": "conversou", "desculpar": "conversou", "intimidar": "intimidou", "pagar": "pagou"}[resposta.jeito])
+		despedir(alguem)
+	elif not alguem.brigando:
 		Luta.pose(alguem.boneco, "bateu_no_peito")
-	var opcoes: Array[Dictionary] = [{"texto": vila.perigo.textos.seguir, "acao": func() -> void:
-		vila.gestos.calar(alguem.boneco)
-		fechar()
-		if deu:
-			acabar({"persuadir": "conversou", "desculpar": "conversou", "intimidar": "intimidou", "pagar": "pagou"}[resposta.jeito])
-			despedir(alguem)
-		else:
-			partir(alguem, false)}]
-	mostrar(alguem, fim, opcoes, 1)
+		partir(alguem, false)
 
 
 func despedir(alguem: CharacterBody3D) -> void:
-	if alguem.papel == "capanga":
-		alguem.queue_free()
-	else:
-		alguem.ir_embora(vila.perigo.frases_da_rua)
+	for outro in bando_de(alguem):
+		Luta.soltar(outro.boneco)
+		if outro.papel == "bebado":
+			vila.perigo.acasos.sossegar(outro)
+		elif outro.papel == "capanga":
+			outro.queue_free()
+		else:
+			outro.ir_embora(vila.perigo.frases_da_rua)
+
+
+# Quem veio junto, contando com ele. Quem veio sozinho é um bando de um.
+func bando_de(alguem: CharacterBody3D) -> Array:
+	if not alguem.has_meta("bando"):
+		return [alguem]
+	return alguem.get_meta("bando").filter(func(outro: Variant) -> bool:
+		return is_instance_valid(outro) and not outro.is_queued_for_deletion() and outro.estado != "caido" and outro.papel != "passante")
 
 
 # --- Golpes do médico --------------------------------------------------------
@@ -345,7 +394,7 @@ func alvo_do_golpe(frente: Vector3, alcance: float) -> CharacterBody3D:
 	var melhor: CharacterBody3D = null
 	var menor := INF
 	for alguem in vila.get_node("Gente").get_children():
-		if alguem.estado == "caido":
+		if alguem.estado == "caido" or alguem.has_meta("aliado"):
 			continue
 		var ate: Vector3 = alguem.global_position - vila.jogador.global_position
 		ate.y = 0
@@ -393,6 +442,9 @@ func golpear() -> void:
 func acertar(alguem: CharacterBody3D, frente: Vector3, golpe: Dictionary, descansado: bool) -> void:
 	var dano: int = golpe.dano if descansado else maxi(1, golpe.dano - 1)
 	var fura: bool = golpe.gesto in alguem.FUROU or golpe.has("desarma")
+	if alguem.estado == "conversa" and alguem == quem and not alguem.brigando:  # o punho respondeu no lugar da boca
+		vila.perigo.escolha.fechar()
+		partir(alguem, false)
 	if not alguem.apanhar(frente * golpe.empurra, dano, fura):
 		estalo(alguem, textos.estalos.segurou)
 		return
@@ -494,6 +546,9 @@ func estalo(onde: Node3D, texto: String) -> void:
 # Quanto do golpe passa. Guarda levantada segura; levantada em cima da hora, devolve.
 func defender(dano: int, de_quem: Node = null) -> int:
 	var jogador: CharacterBody3D = vila.jogador
+	if jogador.esquiva > 0:
+		estalo(jogador, textos.estalos.esquivou)
+		return 0
 	var passa := Regras.dano_que_passa(dano, jogador.guarda_ha)
 	var boneco: Node3D = jogador.boneco
 	var anima: bool = not boneco.posando and jogador.cavalo == null and not vila.ocupado
@@ -516,6 +571,8 @@ func defender(dano: int, de_quem: Node = null) -> int:
 # --- O fim -------------------------------------------------------------------
 
 func acabar(como: String) -> void:
+	vila.perigo.escolha.fechar()
+	vila.perigo.acasos.agradecer()
 	var efeito := Partida.acabar_briga(como, comecou, ele_tinha_arma)
 	quem = null
 	comecou = false
@@ -527,15 +584,19 @@ func acabar(como: String) -> void:
 
 
 func escapar() -> void:
-	var ele := quem
-	if ele.papel == "capanga":
-		ele.brigando = false  # este não desiste: vai cobrar de novo
-		ele.falta = 12.0
-		ele.gritou = false
-		Luta.soltar(ele.boneco)
-	else:
-		ele.dizer(textos.gritos.fugiu)
-		ele.ir_embora(vila.perigo.frases_da_rua)
+	for ele in bando_de(quem):
+		match ele.papel:
+			"capanga":
+				ele.brigando = false  # este não desiste: vai cobrar de novo
+				ele.falta = 12.0
+				ele.gritou = false
+				Luta.soltar(ele.boneco)
+			"bebado":
+				vila.perigo.acasos.sossegar(ele)
+			_:
+				if ele == quem:
+					ele.dizer(textos.gritos.fugiu)
+				ele.ir_embora(vila.perigo.frases_da_rua)
 	acabar("fugiu")
 
 
@@ -544,41 +605,45 @@ func perder() -> void:
 		acabar("perdeu")
 
 
-# "como" é caiu ou rendeu. O médico respira, chega perto e decide o que fazer com quem o atacou.
+# "como" é caiu ou rendeu. O médico escolhe o que fazer com quem o atacou. Se vai embora, está escolhido.
 func vencer(alguem: CharacterBody3D, como: String) -> void:
 	if alguem.papel == "passante" or resolvendo or vila.perigo.encerrado:
 		return
+	if alguem.brigando and alguem.alheia or alguem.papel == "bebado" and not alguem.brigando:
+		return  # a briga era dos outros
 	if not alguem.brigando:  # caiu antes de abrir a boca: quem começou foi o médico
 		partir(alguem, true)
 		alguem.estado = "caido"
+	if bando_de(alguem).any(func(outro: Node) -> bool: return outro != alguem and outro.brigando):
+		alguem.falta = 60.0  # um a menos, e ainda não acabou
+		return
 	alguem.falta = INF  # espera a decisão
 	resolvendo = true
-	if quem != alguem:
-		quem = alguem
-	Luta.reagir(vila.jogador.boneco, "festejou", 0.6, "solto")
-	await get_tree().create_timer(1.3).timeout
-	while is_instance_valid(alguem) and (vila.conversando or vila.ocupado) and not vila.perigo.encerrado:
-		await get_tree().process_frame
+	quem = alguem
+	vila.perigo.escolha.fechar()
+	if not vila.jogador.boneco.posando:
+		Luta.reagir(vila.jogador.boneco, "festejou", 0.6)
+	await get_tree().create_timer(0.7).timeout
 	if not is_instance_valid(alguem) or vila.perigo.encerrado:
 		resolvendo = false
 		return
-	vila.abrir_painel()
-	Luta.soltar_ja(vila.jogador.boneco)
-	await vila.gestos.virar(vila.jogador.boneco, alguem.global_position)
-	vila.gestos.camera.v_offset = -1.0
-	vila.gestos.enquadrar(vila.jogador.global_position, alguem.global_position, 0.0)
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in textos.depois:
 		if resposta.get("so", como) != como or resposta.has("toma") and (alguem.arma == "" or alguem.arma in Partida.itens):
 			continue
 		opcoes.append({"texto": resposta.texto, "acao": decidir.bind(alguem, resposta)})
-	mostrar(alguem, textos[como], opcoes, 2)
+	vila.perigo.escolha.mostrar(nome_de(alguem), textos[como], opcoes, PARA_DECIDIR, decidir.bind(alguem, textos.depois[-1]),
+		func() -> bool: return is_instance_valid(alguem) and alguem.ate_o_medico().length() < OUVE_ATE + 1.0)
 
 
-func decidir(alguem: CharacterBody3D, resposta: Dictionary) -> void:
-	vila.painel.hide()
+func decidir(alguem: Variant, resposta: Dictionary) -> void:
+	if not is_instance_valid(alguem):
+		resolvendo = false
+		acabar("venceu")
+		return
 	if resposta.has("cuida"):
-		await vila.gestos.socorrer(alguem.global_position)
+		Luta.soltar_ja(vila.jogador.boneco)
+		await vila.agir(vila.gestos.socorrer.bind(alguem.global_position))
 		Partida.praticar("medicina", Partida.PONTOS_POR_USO)
 	elif resposta.has("toma"):
 		Partida.ganhar_arma(alguem.arma)
@@ -590,19 +655,22 @@ func decidir(alguem: CharacterBody3D, resposta: Dictionary) -> void:
 		Som.tocar("golpe")
 		Luta.derrubar(alguem.boneco, 0)
 		alguem.estado = "caido"
-		await vila.gestos.esperar(0.5)
 	Partida.resolver_encontro(resposta, alguem.quem)
-	fechar()
+	if alguem.papel == "bebado":
+		Partida.aproximar(alguem.quem, 12 if resposta.has("cuida") else -15 if resposta.has("bate") else -5)
 	resolvendo = false
-	Luta.soltar(vila.jogador.boneco)
 	mostrar_a_arma()
 	acabar("venceu")
 	vila.noticias.text = resposta.fim + "\n" + vila.noticias.text
+	for outro in alguem.get_meta("bando", []):  # os companheiros dele, espalhados pelo chão
+		if is_instance_valid(outro) and outro != alguem and outro.estado == "caido":
+			vila.perigo.acasos.separar_caido(outro)
 	# Ele se levanta e vai embora. O capanga leva o recado a quem mandou.
 	if alguem.estado == "caido":
 		alguem.falta = 2.5
-		alguem.caiu.disconnect(vencer.bind(alguem, "caiu"))
-	if alguem.papel == "capanga":
+	if alguem.papel == "bebado":
+		vila.perigo.acasos.sossegar(alguem)
+	elif alguem.papel == "capanga":
 		alguem.brigando = false
 		alguem.collision_layer = 0
 		get_tree().create_timer(4.0).timeout.connect(func() -> void:

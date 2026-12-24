@@ -9,6 +9,7 @@ resposta. Você corre, briga ou conversa.
 - **Três saídas:** correr, brigar ou conversar. O humor dele fecha algumas conversas, e o botão diz por quê.
 - **F ou clique:** bate. De mão vazia são três golpes em sequência: soco, maletada e chute.
 - **C ou botão direito:** segura a guarda. No celular aparece o botão **Defender** durante a briga.
+- **Espaço:** esquiva. A escolha sem parar o jogo e a esquiva estão no [passo 19](passo-19-a-rua-apronta.md).
 - **X:** troca de arma. No celular, o botão **Arma**.
 - **Armas:** Nicolau guarda quatro debaixo da banca. Também dá para tomar a de quem você venceu.
 - **O fim é seu:** com ele no chão, você cuida dele, estende a mão, toma a arma ou vai embora.

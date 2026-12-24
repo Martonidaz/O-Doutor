@@ -8,6 +8,7 @@ const TROCAS := {
 	"Aperte F ou clique": "Toque em Lançar",
 	"^F ou clique: bater": "Toque em Soco para bater",
 	"^Segure C ou o botão direito: defender": "Segure Defender para se defender",
+	"\\nEspaço: esquivar": "\nToque em Esquiva para saltar de lado",
 	"Aperte N": "Toque em Dormir",
 	"aperte N": "toque em Dormir",
 	"Aperte E": "Toque no botão da ação",

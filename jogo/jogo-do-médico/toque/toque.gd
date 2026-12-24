@@ -16,6 +16,7 @@ const BOTOES := {
 	"bater": {"acao": "atacar", "raio": 48.0, "canto": Vector2(-270, -95)},
 	"defender": {"acao": "defender", "raio": 44.0, "canto": Vector2(-262, -215)},
 	"arma": {"acao": "arma", "raio": 36.0, "canto": Vector2(-375, -70)},
+	"esquivar": {"acao": "esquivar", "raio": 40.0, "canto": Vector2(-368, -170)},
 	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
@@ -99,6 +100,7 @@ func botoes_visiveis() -> Array:
 		lista.append("bater")
 		if na_briga():
 			lista.append("defender")
+			lista.append("esquivar")
 		if not Partida.armas().is_empty():
 			lista.append("arma")
 	if aparece("%Dica"):
@@ -133,6 +135,9 @@ func _input(evento: InputEvent) -> void:
 
 
 func encostar(dedo: int, lugar: Vector2) -> void:
+	# As escolhas que aparecem com o jogo andando passam na frente do direcional.
+	if andando() and da_cena("Perigo") and da_cena("Perigo").escolha.tocar(lugar):
+		return
 	for botao: String in botoes_visiveis():
 		# Um dedo é menos preciso que um mouse: aceita 20% além da borda.
 		if lugar.distance_to(lugar_do_botao(botao)) <= BOTOES[botao].raio * 1.2:
@@ -314,7 +319,7 @@ func palavra(botao: String) -> String:
 		return "Lançar"
 	if botao == "bater" and Partida.arma:
 		return "Atirar" if Partida.arma == "garrucha" else "Bater"
-	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "arma": "Arma", "dormir": "Dormir", "pular": "Pular"}[botao]
+	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "esquivar": "Esquiva", "arma": "Arma", "dormir": "Dormir", "pular": "Pular"}[botao]
 
 
 # As dicas são escritas para o teclado: "E   Montar no cavalo".

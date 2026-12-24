@@ -16,6 +16,8 @@ var textos: Dictionary
 var rua: Node3D  # o nó Gente, onde todos ficam
 var frases_da_rua: Array = []
 var briga := preload("res://vila/briga.gd").new()
+var acasos := preload("res://vila/acasos.gd").new()
+var escolha := preload("res://vila/escolha.gd").new()
 var encerrado := false  # preso ou caído: nada mais acontece hoje
 
 @onready var estrelas: Label = %Estrelas
@@ -27,7 +29,12 @@ func comecar(dona: Node3D) -> void:
 	rua = vila.get_node("Gente")
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
 	add_child(briga)
+	escolha.vila = vila
+	vila.get_node("Interface").add_child(escolha)
+	vila.get_node("Interface").move_child(escolha, 1)  # atrás dos painéis e do menu
 	briga.comecar(vila, textos)
+	add_child(acasos)
+	acasos.comecar(vila, briga)
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
@@ -110,7 +117,7 @@ func perseguido() -> bool:
 	return rua.get_children().any(func(alguem: Node) -> bool:
 		if alguem.papel == "soldado":
 			return alguem.estado == "perseguir"
-		return alguem.papel in alguem.LUTADORES and alguem.estado != "caido" and (alguem.brigando or alguem.papel == "capanga") and alguem.ate_o_medico().length() < 12.0)
+		return alguem.papel in alguem.LUTADORES and alguem.estado != "caido" and (alguem.contra_o_medico() or alguem.papel == "capanga") and alguem.ate_o_medico().length() < 12.0)
 
 
 func _process(_delta: float) -> void:
@@ -170,6 +177,8 @@ func atingir(quem: Node) -> void:
 		vila.noticias.text = textos.agrediu
 		if quem.papel == "passante" and Partida.valentoes_ligados and not quem.caiu.is_connected(vai_revidar):
 			quem.caiu.connect(vai_revidar.bind(quem), CONNECT_ONE_SHOT)
+	elif quem.papel == "bebado":
+		acasos.apanhou(quem)
 	elif quem.papel == "soldado":
 		Partida.levantar_suspeita(20)
 	for outro in rua.get_children():
@@ -231,7 +240,26 @@ func encontrar_soldado(soldado: Node) -> void:
 	abordar(soldado)
 
 
+# O que a tecla E faria com esta pessoa agora, ou "" se nada.
+func dica(alguem: Node) -> String:
+	if alguem.papel == "ladrao":
+		return acasos.textos.roubo.agarrar if alguem.levou > 0 and alguem.ate_o_medico().length() < 2.0 else ""
+	if not escolha.opcoes.is_empty() or alguem.alheia:
+		return ""  # já há uma pergunta na tela, ou a briga é dos outros
+	if alguem.brigando:
+		return vila.textos.abordar.na_briga
+	if alguem.papel == "bebado":
+		return acasos.textos.abordar_bebado.format({"nome": alguem.get_meta("nome")})
+	return vila.textos.abordar[alguem.papel]
+
+
 func abordar(alguem: Node) -> void:
+	if alguem.papel == "ladrao":
+		acasos.pegar(alguem)
+		return
+	if alguem.papel == "bebado" and not alguem.brigando:
+		acasos.beber_com(alguem)
+		return
 	if alguem.papel in alguem.LUTADORES:
 		briga.encarar(alguem)
 		return

@@ -16,6 +16,7 @@ var pasta := ""
 func _init() -> void:
 	if not OS.get_cmdline_user_args().is_empty():
 		pasta = OS.get_cmdline_user_args()[0]
+		RenderingServer.render_loop_enabled = false
 	jogar()
 
 
@@ -41,8 +42,12 @@ func quadros(n: int) -> void:
 func foto(nome: String) -> void:
 	if pasta == "":
 		return
-	await RenderingServer.frame_post_draw
+	# Desenhar é o que demora: só se desenha o que vai virar imagem.
+	RenderingServer.render_loop_enabled = true
+	for i in 3:
+		await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
+	RenderingServer.render_loop_enabled = false
 
 
 func tocar(acao: String) -> void:
@@ -60,14 +65,16 @@ func livre() -> bool:
 
 
 func botao(pedaco: String) -> Button:
-	for achado: Button in vila.painel.get_node("%Opcoes").get_children():
+	var onde: Node = vila.painel.get_node("%Opcoes") if vila.painel.visible else vila.perigo.escolha.botoes
+	for achado: Button in onde.get_children():
 		if pedaco in achado.text:
 			return achado
 	return null
 
 
-func painel() -> bool:
-	return await esperar(func() -> bool: return vila.painel.visible)
+# A escolha embaixo da tela, que não para o jogo.
+func escolha() -> bool:
+	return await esperar(func() -> bool: return vila.perigo.escolha.visible)
 
 
 func abrir_vila() -> void:
@@ -122,24 +129,24 @@ func jogar() -> void:
 func testar_chegada() -> void:
 	var ele := await chamar("bravo", 8.0)
 	await quadros(30)
-	conferir("quem procura briga grita de longe", ele.fala.visible and not vila.painel.visible)
+	conferir("quem procura briga grita de longe", ele.fala.visible and not vila.perigo.escolha.visible)
 	await foto("1-chega")
-	conferir("e vem até o médico", await painel() and ele.ate_o_medico().length() < 2.0)
+	conferir("e vem até o médico", await escolha() and ele.ate_o_medico().length() < 2.0)
 	conferir("o empurrão não tira vida", partida.vida == 100)
-	conferir("há três saídas: correr, brigar e conversar", vila.painel.get_node("%Opcoes").get_child_count() == 3)
+	conferir("dá para conversar, brigar ou correr", botao("Acalmar") != null and botao("Brigar") != null and botao("Correr") != null)
+	conferir("e o jogo não para: o médico continua solto", livre())
 	await quadros(30)
 	await foto("2-encara")
-	botao("Conversar").pressed.emit()
-	await quadros(3)
-	await foto("3-conversa")
 	conferir("dinheiro ofende o bravo, e o botão diz isso", botao("moedas").disabled and "ofende" in botao("moedas").text)
-	botao("Voltar").pressed.emit()
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = (KEY_1 + botao("Brigar").get_index()) as Key
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
 	await quadros(3)
-	botao("Brigar").pressed.emit()
-	conferir("a briga devolve o controle", await esperar(livre) and ele.brigando)
+	conferir("a tecla do número escolhe", ele.brigando and not vila.perigo.escolha.visible)
 	await quadros(20)
 	conferir("os dois ficam em guarda", jogador.boneco.luta == 1 and ele.boneco.luta >= 1)
-	await foto("4-guarda")
+	await foto("5-guarda")
 	conferir("e ele bate de verdade", await esperar(func() -> bool: return partida.vida < 100))
 	await quadros(6)
 	await foto("5-apanha")
@@ -191,7 +198,7 @@ func testar_vitoria() -> void:
 	conferir("a sequência derruba", ele.estado == "caido")
 	await quadros(25)
 	await foto("12-caiu")
-	conferir("no fim quem decide é o médico", await painel())
+	conferir("no fim quem decide é o médico", await escolha())
 	await quadros(30)
 	await foto("13-decide")
 	conferir("dá para tomar o facão dele", botao("Tomar a arma") != null)
@@ -209,7 +216,7 @@ func testar_vitoria() -> void:
 	ele.medo = 1.0
 	ele.vida = 2
 	ele.apanhar(Vector3.ZERO)
-	conferir("quem tem medo se rende", ele.estado == "rendido" and await painel())
+	conferir("quem tem medo se rende", ele.estado == "rendido" and await escolha())
 	await quadros(30)
 	await foto("14-rendido")
 	var honra: int = partida.honra
@@ -225,44 +232,45 @@ func testar_conversa() -> void:
 	partida.pontos.intimidacao = 100
 	partida.fama = 90
 	var ele := await chamar("medroso", 2.5)
-	await painel()
-	botao("Conversar").pressed.emit()
-	await quadros(3)
+	await escolha()
 	for i in 30:  # 95% ainda é uma chance de falhar
-		if partida.brigas.has("intimidou") or not vila.painel.visible:
+		if partida.brigas.has("intimidou"):
 			break
 		botao("Falar grosso").pressed.emit()
-		await quadros(3)
-		botao("Seguir").pressed.emit()
 		await quadros(3)
 		if not partida.brigas.has("intimidou"):
 			briga.tentou.clear()
 			briga.encarar(ele)
-			await painel()
-			botao("Conversar").pressed.emit()
-			await quadros(3)
+			await escolha()
 	conferir("quem mete medo não precisa bater", partida.brigas.get("intimidou", 0) == 1 and ele.papel == "passante")
-	conferir("e o painel volta a ficar de pé", vila.painel.anchor_left > 0.4 and await esperar(livre))
+	conferir("e ninguém ficou preso numa tela", livre() and not vila.perigo.escolha.visible)
 	ele = await chamar("bebado", 2.5)
-	await painel()
+	await escolha()
 	await quadros(20)
-	botao("Conversar").pressed.emit()
-	await quadros(3)
 	conferir("o bêbado não ouve conversa", botao("Acalmar").disabled)
-	await foto("16-bebado")
+	await foto("3-bebado")
 	partida.pontos.intimidacao = 0
 	partida.pontos.oratoria = 0
-	botao("Voltar").pressed.emit()
-	await quadros(2)
-	botao("Brigar").pressed.emit()
-	await esperar(livre)
+	conferir("quem demora a responder apanha", await esperar(func() -> bool: return ele.brigando and partida.vida < 100))
+	briga.encarar(ele)
+	conferir("no meio da briga ainda dá para falar", vila.perigo.escolha.visible and botao("Falar grosso") != null and botao("Brigar") == null)
+	vila.perigo.escolha.fechar()
+	var vida: int = partida.vida
+	Input.action_press("tras")
+	await tocar("esquivar")
+	vila.perigo.sofrer(20, ele)
+	await quadros(4)
+	await foto("4-esquiva")
+	conferir("no salto da esquiva nenhum golpe pega", partida.vida == vida and jogador.esquiva > 0)
+	Input.action_release("tras")
 	ele.queue_free()
-	await quadros(3)
+	await quadros(30)
+	partida.fama = 50
 
 
 func testar_fuga() -> void:
 	var ele := await chamar("bravo", 2.0)
-	await painel()
+	await escolha()
 	var fama: int = partida.fama
 	botao("Correr").pressed.emit()
 	await esperar(livre)
@@ -361,7 +369,7 @@ func testar_espera() -> void:
 	jogador.global_position = Vector3(0, 0.1, 6)
 	briga.espera = 0.1
 	conferir("e aparece na rua", await esperar(func() -> bool: return vila.perigo.do_papel("valentao").size() == 1))
-	conferir("sozinho ele acha o médico", await painel())
+	conferir("sozinho ele acha o médico", await escolha())
 	partida.vida = 5
 	botao("Brigar").pressed.emit()
 	partida.dado.seed = 3
