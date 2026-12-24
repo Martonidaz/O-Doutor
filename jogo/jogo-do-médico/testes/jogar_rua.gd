@@ -450,7 +450,7 @@ func testar_trato() -> void:
 	partida.atender("Tonho", "admitir", "resfriado")
 	partida.pendentes.clear()
 	partida.dormir()
-	conferir("cumprir o trato rende honra e ervas", partida.honra == honra + 9 and partida.mala.ervas == 2 and partida.avisos == ["verdade_sim"])
+	conferir("cumprir o trato rende honra e ervas", partida.honra == honra + 9 and partida.mala.ervas == 2 and "verdade_sim" in partida.avisos)
 
 
 # Ninguém passa por dentro de ninguém: nem quem anda, nem quem está parado, nem o cavalo.

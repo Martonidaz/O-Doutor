@@ -630,7 +630,7 @@ func colher(moita := "") -> void:
 # --- Bancada e loja ----------------------------------------------------------
 
 func rendimento() -> int:
-	return mini(nivel("alquimia"), 3) + (1 if "alambique" in itens else 0)
+	return nivel("alquimia") + (1 if "alambique" in itens else 0)
 
 
 func sabe_preparar(receita: String) -> bool:
@@ -859,9 +859,9 @@ func passar_a_noite() -> void:
 			avisos.append("sarou")
 		else:
 			vida = mini(vida, 60)
-			avisos.append("doente")
+			avisos.append("doente_" + doente)
 	elif chove() and arriscar("maleita", Habilidades.MALEITA_NA_CHUVA):
-		avisos.append("doente")
+		avisos.append("doente_" + doente)
 	if fome < Habilidades.APERTA and sede < Habilidades.APERTA:
 		praticar("saude", 1)
 	gastar_corpo(POR_NOITE)

@@ -5,10 +5,12 @@ extends Control
 const Calendario = preload("res://regras/calendario.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const FONTE = preload("res://varal/alfa_slab_one.woff2")
-# Uma imagem só, com 16 casas em 4 linhas de 4. Quem a desenha é ferramentas/gerar_xilogravuras.py.
+# Uma imagem só, com 24 casas em 6 linhas de 4. Quem a desenha é ferramentas/gerar_xilogravuras.py.
 const FOLHA = preload("res://varal/xilogravuras.svg")
 const ICONES: Array[String] = ["data", "sol", "lua", "dinheiro", "vida", "fama", "honra", "medicina",
-	"oratoria", "plantas", "alquimia", "ervas", "garrafas", "doses", "papel", "prendedor"]
+	"oratoria", "plantas", "alquimia", "ervas", "garrafas", "doses", "papel", "prendedor",
+	"intimidacao", "prescrever", "carisma", "saude", "vigor", "montaria", "fome", "sede"]
+const CASAS := Vector2(4, 6)
 
 const TINTA := Color("1d1512")
 const GANHO := Color("1c5a34")
@@ -16,17 +18,21 @@ const PERDA := Color("8f1d14")
 const PAPEIS := {
 	"data": Color("efe2c0"), "hora": Color("efe2c0"), "dinheiro": Color("ecc65a"),
 	"vida": Color("e9a196"), "fama": Color("e9a196"), "honra": Color("e9a196"),
+	"fome": Color("e9a196"), "sede": Color("e9a196"),
 	"medicina": Color("a9c98f"), "oratoria": Color("a9c98f"), "plantas": Color("a9c98f"), "alquimia": Color("a9c98f"),
+	"intimidacao": Color("a9c98f"), "carisma": Color("a9c98f"), "prescrever": Color("a9c98f"),
+	"saude": Color("a9c98f"), "vigor": Color("a9c98f"), "montaria": Color("a9c98f"),
 	"ervas": Color("9cc6cf"), "garrafas": Color("9cc6cf"), "doses": Color("9cc6cf"),
 }
-const PAPEL_DE_PERIGO := Color("e0593f")  # a vida abaixo de 40
+const PAPEL_DE_PERIGO := Color("e0593f")  # a vida abaixo de 40, a fome e a sede que já atrapalham
 const TITULOS := {
 	"data": "DATA", "hora": "HORAS", "dinheiro": "MOEDAS", "vida": "VIDA", "fama": "FAMA", "honra": "HONRA",
-	"medicina": "MEDICINA", "oratoria": "ORATÓRIA", "plantas": "PLANTAS", "alquimia": "ALQUIMIA",
+	"fome": "FOME", "sede": "SEDE",
+	"medicina": "EXAMINAR", "oratoria": "PERSUASÃO", "plantas": "PLANTAS", "alquimia": "ALQUIMIA",
 	"ervas": "ERVAS", "garrafas": "TÔNICOS", "doses": "DOSES",
 }
 # No barbante de cima, em três grupos. O da mala desce pela direita, abaixo dos botões de toque.
-const GRUPOS := [["data", "hora", "dinheiro"], ["vida", "fama", "honra"], ["medicina", "oratoria", "plantas", "alquimia"]]
+const GRUPOS := [["data", "hora", "dinheiro"], ["vida", "fome", "sede", "fama", "honra"], ["medicina", "oratoria", "plantas", "alquimia"]]
 const MALA := ["ervas", "garrafas", "doses"]
 
 const FOLHETO := Vector2(72, 84)
@@ -91,10 +97,10 @@ func conferir() -> void:
 func ler() -> Dictionary:
 	var tudo := {
 		"data": Partida.data, "hora": Calendario.escrever_hora(vila.ceu.hora), "dinheiro": Partida.dinheiro,
-		"vida": Partida.vida, "fama": Partida.fama, "honra": Partida.honra,
+		"vida": Partida.vida, "fome": Partida.fome, "sede": Partida.sede, "fama": Partida.fama, "honra": Partida.honra,
 		"ervas": Partida.mala.ervas, "garrafas": Partida.mala.garrafas + Partida.mala.especiais, "doses": Partida.mala.doses,
 	}
-	for habilidade: String in Partida.HABILIDADES:
+	for habilidade: String in GRUPOS[2]:
 		tudo[habilidade] = Partida.pontos[habilidade]
 	return tudo
 
@@ -191,7 +197,7 @@ func desenhar_figuras(nome: String) -> void:
 	var medida := tamanho(nome)
 	var papel := Rect2(Vector2(-medida.x / 2, 0), medida)
 	var cor: Color = PAPEIS[nome]
-	if nome == "vida" and valores.vida < 40:
+	if nome == "vida" and valores.vida < 40 or nome in ["fome", "sede"] and valores[nome] >= Partida.Habilidades.APERTA:
 		cor = PAPEL_DE_PERIGO
 	figura(self, "papel", Rect2(papel.position + Vector2(2, 3), medida), Color(0, 0, 0, 0.35))
 	figura(self, "papel", papel, cor)
@@ -221,9 +227,14 @@ func desenhar_letras(nome: String) -> void:
 	linha(TITULOS[nome], 18, 12 if letra_maior() else 11, largura)
 	if mudou.has(nome):
 		# Enquanto balança, "+3" ou "-5" toma o lugar da figura.
-		linha("%+d" % mudou[nome].quanto, 49, 24, largura, GANHO if mudou[nome].quanto > 0 else PERDA)
+		linha("%+d" % mudou[nome].quanto, 49, 24, largura, GANHO if melhorou(nome) else PERDA)
 	var corpo := 13 if nome in Partida.HABILIDADES else 17
 	linha(escrito(nome), 73, corpo + (2 if letra_maior() else 0), largura)
+
+
+# Na fome e na sede, o que é bom é descer.
+func melhorou(nome: String) -> bool:
+	return (mudou[nome].quanto > 0) != (nome in ["fome", "sede"])
 
 
 # Num varal pequeno, a letra ocupa mais do papel, para continuar legível.
@@ -241,9 +252,13 @@ func linha(texto: String, y: float, corpo: int, largura: float, cor := TINTA) ->
 
 # Recorta uma casa da folha de ícones. O menu também usa.
 static func figura(tela: CanvasItem, nome: String, onde: Rect2, cor := Color.WHITE) -> void:
+	tela.draw_texture_rect_region(FOLHA, onde, casa_de(nome), cor)
+
+
+static func casa_de(nome: String) -> Rect2:
 	var i := ICONES.find(nome)
-	var casa := FOLHA.get_size() / 4
-	tela.draw_texture_rect_region(FOLHA, onde, Rect2(Vector2(i % 4, i / 4) * casa, casa), cor)
+	var casa := FOLHA.get_size() / CASAS
+	return Rect2(Vector2(i % 4, i / 4) * casa, casa)
 
 
 # Um folheto pequeno, sem letras, para servir de legenda.

@@ -49,6 +49,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var folclore: Node3D = $Folclore
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
+var sustento := preload("res://vila/sustento.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
@@ -64,7 +65,9 @@ func _ready() -> void:
 	jogador.arredores = $Mapa.arredores
 	add_child(sertao)
 	add_child(caderno)
+	add_child(sustento)
 	caderno.comecar(self)
+	sustento.comecar(self)
 	sertao.comecar(self)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
 		lugares_do_atendimento[no] = no.position
@@ -185,6 +188,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(cultura.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
+	lista.append_array(sustento.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -346,6 +350,7 @@ func festejar() -> void:
 	if not "danca" in Partida.feito_hoje:
 		Partida.feito_hoje.append("danca")
 		Partida.aplicar({"dinheiro": 0, "honra": 1, "fama": 1})
+		Partida.praticar("carisma", 2)
 
 
 # Cada um aceita com a sua chance. Muito bêbado, ninguém aceita.
@@ -680,13 +685,33 @@ func abrir_bancada() -> void:
 	var frases: Dictionary = textos.painel_bancada
 	var opcoes: Array[Dictionary] = []
 	for receita: String in Partida.RECEITAS:
-		opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita),
-			"acao": preparar.bind(receita)})
+		if receita != "veneno":
+			opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita), "acao": preparar.bind(receita)})
+	var sabe := Partida.sabe_preparar("veneno")
+	opcoes.append({"texto": frases.venenos if sabe else frases.falta_saber, "ativa": sabe, "acao": abrir_venenos})
 	opcoes.append_array(caderno.opcoes_da_bancada())
+	if Partida.doente != "":
+		opcoes.append({"texto": frases.tratar_de_si if Doencas.e_grave(Partida.doente) else frases.so_repouso,
+			"ativa": Partida.pode_se_tratar(), "acao": func() -> void:
+				Partida.tratar_de_si()
+				Som.tocar("liquido")
+				abrir_bancada()})
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
 	var texto: String = frases.texto.format(Partida.mala).format(
 		{"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()})
 	painel.mostrar(frases.titulo, texto, opcoes)
+
+
+# Numa tela à parte: com ele, a bancada não caberia no celular.
+func abrir_venenos() -> void:
+	var frases: Dictionary = textos.painel_bancada
+	painel.mostrar(frases.titulo_veneno, frases.texto_veneno.format(Partida.mala).format({"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()}), [
+		{"texto": frases.veneno, "ativa": Partida.pode_preparar("veneno"), "acao": preparar.bind("veneno")},
+		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.mala.venenos > 0, "acao": func() -> void:
+			Partida.vender_veneno()
+			Som.tocar("moeda")
+			abrir_venenos()},
+		{"texto": frases.voltar, "acao": abrir_bancada}] as Array[Dictionary])
 
 
 # Primeiro a mistura na mão, depois o resultado na mala.

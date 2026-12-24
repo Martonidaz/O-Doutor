@@ -158,7 +158,11 @@ func testar_menu() -> void:
 	await tocar("menu")
 	conferir("M abre o menu e para o jogo", menu.visible and paused)
 	conferir("o menu mostra a honra de admitir", menu.get_node("%Honra").text.begins_with("Honra: 6 "))
-	conferir("o menu mostra a prática de oratória", "4 de 10 pontos" in menu.get_node("%Habilidades").text)
+	conferir("a árvore mostra a prática de persuasão", "4 de 10 pontos" in menu.get_node("%Arvore").descrever("oratoria"))
+	menu.get_node("%AbrirHabilidades").pressed.emit()
+	conferir("a árvore abre no lugar do menu", menu.get_node("%Arvore").visible and not menu.get_node("%Centro").visible)
+	menu.get_node("%Arvore").voltar.pressed.emit()
+	conferir("e fechar traz o menu de volta", menu.get_node("%Centro").visible)
 	await tocar("menu")
 	conferir("M de novo fecha e o jogo continua", not menu.visible and not paused)
 
@@ -185,7 +189,7 @@ func testar_tratamento() -> void:
 	tela.descobrir("baco")
 	conferir("o exame não gasta pergunta", tela.examinou and tela.perguntas.get_child_count() == 4)
 	tela.mostrar_remedios()
-	conferir("cinco remédios e a opção de pensar", tela.remedios.get_child_count() == 6)
+	conferir("cinco remédios, o jeito de receitar e a opção de pensar", tela.remedios.get_child_count() == 7)
 	tela.escolher("tratar", "soro")
 	conferir("na cena, o doutor fala do remédio escolhido", await esperar(func() -> bool:
 		return texto_na_cena().contains(tela.textos.remedios.soro.fala)))
