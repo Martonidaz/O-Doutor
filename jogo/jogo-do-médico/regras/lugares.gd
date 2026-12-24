@@ -23,8 +23,17 @@ const ACHADOS := {
 	"bernarda": Vector3(15, 0, 265),
 	"anselmo": Vector3(29, 0, 217),
 }
-# Um pedaço de chão limpo para cada encontro no mato: o toco da Caipora e o canto da Comadre.
-const CLAREIRAS: Array[Vector3] = [Vector3(-22, 0, 45), Vector3(50, 0, -34)]
+# Um pedaço de chão limpo para cada encontro no mato, na ordem: o toco da Caipora, o canto da Comadre,
+# a moça da estrada, a mãe-da-lua, o corpo-seco e o Labatut.
+const CLAREIRAS: Array[Vector3] = [Vector3(-22, 0, 45), Vector3(50, 0, -34),
+	Vector3(3.6, 0, 64), Vector3(-24, 0, 138), Vector3(-9, 0, 200), Vector3(-30, 0, 282)]
+# Quem conta causo longe da vila e só fica na rua de dia.
+const CONTADORES := {
+	"Zeferino": Vector3(-5, 0, 51),
+	"Donana": Vector3(-5, 0, 133),
+	"Zabele": Vector3(5, 0, 184),
+	"Amalia": Vector3(-4.6, 0, 258),
+}
 const TRILHA := 37.0  # a que distância da rua principal passam as trilhas
 const TRAVESSAS: Array[float] = [-19.75, 14.5]  # as ruas que ligam a vila às trilhas
 
@@ -33,7 +42,7 @@ static func livre(ponto: Vector3) -> bool:
 	for id: String in LISTA:
 		if ponto.distance_to(LISTA[id].centro) < LISTA[id].raio:
 			return false
-	for onde: Vector3 in ACHADOS.values() + CLAREIRAS:
+	for onde: Vector3 in ACHADOS.values() + CONTADORES.values() + CLAREIRAS:
 		if ponto.distance_to(onde) < 3.5:
 			return false
 	if ponto.z > 32 or absf(ponto.x) > TRILHA + 2:

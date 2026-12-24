@@ -69,6 +69,7 @@ const EFEITOS := {
 # Às vezes alguém sara sem explicação: o remédio estava errado, ou nem era remédio.
 # De cada cem casos perdidos, uns oito. O jogo não diz por quê, e ninguém na vila sabe.
 const CHANCE_DE_MILAGRE := 0.08
+const MILAGRE_COM_PENA := 0.16  # a pena da mãe-da-lua
 # Quem foi seu paciente lembra disso quando você bate na porta.
 const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8, "serviu": 18, "veneno": -30}
 const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
@@ -375,6 +376,9 @@ func efeito_do_caso(caso: Dictionary) -> Dictionary:
 		efeito.honra += ritmo.honra
 		efeito.fama += ritmo.fama
 	efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
+	# O peso da mina rende uma moeda por cura. Quem tratou de graça não recebe nem essa.
+	if "peso" in itens and caso.desfecho == "certo" and efeito.dinheiro > 0:
+		efeito.dinheiro += 1
 	return efeito
 
 
@@ -460,7 +464,7 @@ func dormir() -> void:
 	noticias = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia <= dia)
 	pendentes = pendentes.filter(func(caso: Dictionary) -> bool: return caso.dia > dia)
 	for caso in noticias:
-		if caso.desfecho in ["errado", "doente"] and dado.randf() < CHANCE_DE_MILAGRE:
+		if caso.desfecho in ["errado", "doente"] and dado.randf() < (MILAGRE_COM_PENA if "pena" in itens else CHANCE_DE_MILAGRE):
 			caso.desfecho = "milagre"
 			caso.descoberto = false
 		anotar_uso(caso)
@@ -471,7 +475,7 @@ func dormir() -> void:
 		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
-			fama = floori(fama / 2.0)
+			fama = floori(fama * 2 / 3.0) if "terra" in itens else floori(fama / 2.0)
 		if caso.desfecho == Receitas.VENENO:
 			levantar_suspeita(SUSPEITA_DO_VENENO)
 		reagir(caso)
@@ -527,6 +531,8 @@ func levar_golpe(dano: int) -> void:
 # --- Polícia, vingança e devoção ---------------------------------------------
 
 func levantar_suspeita(quanto: int) -> void:
+	if quanto > 0 and "botao" in itens:
+		quanto = roundi(quanto * 0.75)
 	suspeita = clampi(suspeita + quanto, 0, 100)
 
 
@@ -751,7 +757,8 @@ func preparar(receita: String) -> void:
 		return
 	dinheiro -= RECEITAS[receita].moedas
 	mala.ervas -= RECEITAS[receita].ervas
-	mala[RECEITAS[receita].rende] += rendimento() + (1 if receita == "dose" and "almofariz" in itens else 0)
+	var a_mais := int("almofariz" in itens) + int("saco" in itens) if receita == "dose" else 0
+	mala[RECEITAS[receita].rende] += rendimento() + a_mais
 	praticar("alquimia", PONTOS_POR_USO)
 
 
@@ -1092,7 +1099,8 @@ func aplicar(mudanca: Dictionary) -> void:
 
 # Vale o nome do ramo ou um dos outros nomes dele: "persuasao" e "oratoria" são o mesmo.
 func praticar(habilidade: String, quanto: int) -> void:
-	pontos[Habilidades.chave(habilidade)] += quanto
+	var ramo := Habilidades.chave(habilidade)
+	pontos[ramo] += quanto + int(ramo == Habilidades.chave("oratoria") and "chocalho" in itens)
 
 
 func nivel(habilidade: String) -> int:

@@ -100,6 +100,9 @@ func _draw() -> void:
 	for id: String in vila.folclore.seres:
 		if "ouviu_" + id in Partida.marcas and vila.folclore.seres[id].pronto:
 			ponto(vila.folclore.seres[id].global_position, Color("9fe8ff"), 4.0)
+	for quem: String in vila.folclore.contadores:
+		if vila.folclore.contadores[quem].visible and vila.folclore.tem_assunto(quem):
+			ponto(vila.folclore.contadores[quem].global_position, Color("9fe8ff"), 2.5)
 	for visita: Dictionary in vila.visitas:
 		if not visita.caso.visitado:
 			ponto(visita.porta.global_position, Color("ffe08a"), 3.5, true)

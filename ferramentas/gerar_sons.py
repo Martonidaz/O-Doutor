@@ -254,7 +254,7 @@ def tempestade():
 
 
 def lendas():
-    """O assobio da Comadre, o uivo do lobisomem e o canto da mãe-d'água."""
+    """O assobio da Comadre, o uivo do lobisomem, o canto da mãe-d'água e o da mãe-da-lua."""
     t = np.linspace(0, 1, int(0.9 * TAXA))
     nota = np.where(t < 0.45, 1500 + 900 * t, 2300 - 700 * t)  # sobe, quebra e desce
     guardar("assobio", (onda(nota, 0.9)[: len(t)] + 0.12 * filtro(ruido(0.9), 1500, 4000)[: len(t)]) * np.sin(np.pi * t) ** 0.6, 0.6)
@@ -269,6 +269,12 @@ def lendas():
     eco = canto.copy()
     somar(eco, canto, 0.28, 0.35)  # a água devolve a voz
     guardar("canto_dagua", eco, 0.6)
+    lamento = np.zeros(int(5.2 * TAXA))
+    for i, nota in enumerate([76, 73, 71, 68, 64]):  # cinco notas, cada uma mais grave e mais fraca
+        t = tempo(1.1)
+        hertz = 440 * 2 ** ((nota - 69) / 12) * (1 - 0.05 * t)  # cada nota também escorrega para baixo
+        somar(lamento, garganta(hertz, [(700, 200, 1), (1400, 300, 0.3)], 1.1), 0.8 * i, 1 - 0.13 * i)
+    guardar("canto_da_lua", lamento, 0.6)
 
 
 if __name__ == "__main__":

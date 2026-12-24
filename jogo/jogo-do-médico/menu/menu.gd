@@ -12,7 +12,9 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"guia_de_plantas": "guia das plantas", "manual_de_quimica": "manual de química", "livro_de_retorica": "livro de retórica",
 	"rede": "rede de algodão", "botas": "botas de couro", "sela": "sela", "alforje": "alforje", "relogio": "relógio de bolso",
 	"camisa_xadrez": "camisa xadrez", "gravata": "gravata de seda", "cartola": "cartola", "livro_de_xadrez": "livro de xadrez",
-	"baralho_marcado": "baralho marcado", "alianca": "aliança"}
+	"baralho_marcado": "baralho marcado", "alianca": "aliança",
+	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
+	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
 
 
 var mouse_antes := Input.MOUSE_MODE_CAPTURED

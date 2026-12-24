@@ -207,7 +207,7 @@ def falas_do_jogo():
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
     for ser in lendas["seres"].values():
-        nome = vila["nomes"][ser["conta"]]
+        nome = {**vila["nomes"], **lendas["nomes"]}[ser["conta"]]
         for texto in [ser["causo"]["fala"], *(r["fim"] for r in ser["causo"]["respostas"]), *ser["conto"].values()]:
             por(nome, texto, em_cena)
         for texto in [ser["encontro"], *(r["fim"] for resposta in ser["respostas"] for r in (resposta, resposta.get("falha")) if r)]:
@@ -216,6 +216,9 @@ def falas_do_jogo():
             if voz.startswith("passante"):
                 por(voz, ser["boato"], em_cena)
     por("um menino", lendas["papa_figo"], em_cena)
+    for quem, frases in lendas["contadores"].items():
+        for frase in frases:
+            por(lendas["nomes"][quem], frase, em_cena)
 
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
