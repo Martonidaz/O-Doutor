@@ -69,7 +69,7 @@ func por_selos(texto: Label, nomes: Array[String]) -> void:
 func agora() -> String:
 	var vila := get_tree().current_scene
 	var objetivo := vila.get_node_or_null("%Objetivo") as Label
-	return (objetivo.text + "\n" + vila.get_node("%Noticias").text).strip_edges() if objetivo else ""
+	return (objetivo.text + "\n" + vila.get_node("%Noticias").text).strip_edges() + vila.missoes.para_o_menu() if objetivo else ""
 
 
 func preencher() -> void:

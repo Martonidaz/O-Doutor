@@ -9,6 +9,7 @@ const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
+const Segredo = preload("res://regras/segredo.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -100,9 +101,11 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
 	"aparencia", "pecas_vistas",
-	"protegidos"]
+	"protegidos",
+	"missoes", "sabem", "boato", "rival"]
 
 var arquivo := "user://partida.save"
+var falas_da_noite: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/missoes.json")).noite
 var dado := RandomNumberGenerator.new()
 var dia: int
 var dinheiro: int
@@ -136,6 +139,10 @@ var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
 var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
 var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
+var missoes: Dictionary  # cada missão começada: o passo em que está ("" se acabou), o dia e como acabou
+var sabem: Dictionary  # quem conhece o segredo do Bento, e a postura: ajuda, cala, cobra ou ataca
+var boato: int  # de 0 a 100: quanta gente da vila ouviu que o doutor não é doutor
+var rival: int  # de 0 a 100: o nome do doutor Praxedes. -1 enquanto ele não está na vila
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -192,6 +199,10 @@ func comecar() -> void:
 	favor = ""
 	favores = []
 	protegidos = IMUNES
+	missoes = {}
+	sabem = {}
+	boato = 0
+	rival = -1
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -415,6 +426,7 @@ func dormir() -> void:
 	vendas_hoje = 0
 	atendidos_hoje = 0
 	vagas = doentes_por_dia()
+	Segredo.noite(self, falas_da_noite)
 
 
 # Gente comum só comenta. Gente perigosa faz alguma coisa.

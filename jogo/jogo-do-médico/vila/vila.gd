@@ -50,6 +50,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
+var missoes := preload("res://vila/missoes.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -64,6 +65,7 @@ func _ready() -> void:
 	jogador.arredores = $Mapa.arredores
 	add_child(sertao)
 	add_child(caderno)
+	add_child(missoes)
 	caderno.comecar(self)
 	sertao.comecar(self)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
@@ -120,6 +122,7 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	missoes.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -184,6 +187,7 @@ func alvos() -> Array[Dictionary]:
 				"acao": prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
 	lista.append_array(folclore.alvos())
+	lista.append_array(missoes.alvos())
 	lista.append_array(sertao.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})

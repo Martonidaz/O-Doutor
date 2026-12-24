@@ -54,6 +54,18 @@ func icone(nome: String, lugar: Vector3, tamanho := 17.0, prende := false) -> vo
 	draw_texture_rect_region(FOLHA, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
 
 
+# As missões: "?" é uma história que ninguém começou, e "!" é uma que espera por você.
+func letra(qual: String, lugar: Vector3, cor: Color, prende: bool) -> void:
+	var onde := na_tela(lugar)
+	if onde.length() > RAIO - 9:
+		if not prende:
+			return
+		onde = onde.normalized() * (RAIO - 9)
+	onde += Vector2.ONE * RAIO
+	draw_circle(onde, 9.0, Color(0.1, 0.07, 0.05, 0.85))
+	draw_string(get_theme_default_font(), onde + Vector2(-9, 6), qual, HORIZONTAL_ALIGNMENT_CENTER, 18, 17, cor)
+
+
 func _draw() -> void:
 	if vila == null or vila.jogador.global_position.x > 60:
 		return
@@ -103,6 +115,8 @@ func _draw() -> void:
 		icone("historia", vila.cena.palco.global_position, 22.0, true)
 	elif vila.cena.convite:
 		icone("historia", vila.cena.convite.global_position, 18.0)
+	for marca: Dictionary in vila.missoes.no_mapa():
+		letra(marca.letra, marca.lugar, marca.cor, marca.prende)
 	for alguem in vila.get_node("Gente").get_children():
 		match alguem.papel:
 			"soldado":
