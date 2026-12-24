@@ -619,7 +619,7 @@ func conversar(quem: String) -> void:
 	for resposta: Dictionary in conversa.respostas:
 		var texto: String = resposta.texto
 		if resposta.has("falha"):
-			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+			texto += Partida.chance_escrita(resposta)
 		# Só dá para dar as moedas que se tem.
 		var ativa: bool = Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0
 		opcoes.append({"texto": texto, "acao": responder.bind(quem, resposta), "ativa": ativa})
