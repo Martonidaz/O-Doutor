@@ -107,6 +107,24 @@ todas.instance_count = 4 * 17
 Na noite de forró, a cena mais pesada do jogo, os desenhos caíram de 2.229 para 1.599 (-28%) e os triângulos,
 de 535 mil para 400 mil (-25%).
 
+**Peças paradas da mesma cor viram uma só.** Cada loja nova tinha umas 60 peças: tábuas, tiras do toldo, mercadorias.
+Em `mapa.gd`, `juntar` põe na mesma malha tudo o que usa o mesmo material:
+
+```gdscript
+var chave := [peca.material_override, peca.visibility_range_end < 60.0]
+grupos[chave].append(peca)
+malha.append_from(peca.mesh, 0, peca.transform)
+```
+
+- **Linha 1:** a chave do grupo é o material e se a peça some cedo. É como um `GROUP BY` de duas colunas em SQL.
+- **Linha 2:** a peça entra no grupo dela.
+- **Linha 3:** copia os triângulos da peça para a malha do grupo, já no lugar certo (`transform`).
+
+Os triângulos continuam os mesmos; o que cai é o número de pedidos. Só serve para o que nunca se mexe, porque
+depois de juntas as peças não se separam mais. As duas janelas de cada casa seguem a mesma ideia, em `casa.gd`.
+
+Na estrada, olhando para a vila, os desenhos caíram de 1.089 para 897 (-18%).
+
 ## Medir de novo
 
 ```powershell

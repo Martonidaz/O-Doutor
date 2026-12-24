@@ -69,6 +69,8 @@ func erguer(id: String) -> void:
 	expor(lugar, loja.get("mostra", Comercio.a_venda(id)))
 	if id == "ferraria":
 		forja(lugar)
+	mapa.so_de_perto(lugar)
+	mapa.juntar(lugar)
 	contratar(id, lugar, LUGAR_DO_DONO)
 
 
