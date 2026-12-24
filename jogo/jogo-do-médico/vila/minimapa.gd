@@ -97,6 +97,8 @@ func _draw() -> void:
 			ponto(visita.porta.global_position, Color("ffe08a"), 3.5, true)
 	if vila.cena.espera_na_rua():
 		icone("historia", vila.cena.palco.global_position, 22.0, true)
+	elif vila.cena.convite:
+		icone("historia", vila.cena.convite.global_position, 18.0)
 	for alguem in vila.get_node("Gente").get_children():
 		match alguem.papel:
 			"soldado":

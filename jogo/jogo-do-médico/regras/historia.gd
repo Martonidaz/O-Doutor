@@ -30,6 +30,47 @@ static func emenda(cenas: Array, marcas: Array, acabou: String) -> Dictionary:
 	return cena if acabou in cena.get("emenda", []) else {}
 
 
+# A conversa de fim de tarde que alguém quer ter hoje: uma por dia, depois do último doente.
+# "depois_de" é a marca que abre a conversa, e "ate" a que fecha, para as que têm prazo.
+static func tarde(conversas: Array, partida: Object) -> Dictionary:
+	if not partida.historia_ligada or partida.tem_paciente() or "tarde" in partida.feito_hoje:
+		return {}
+	for conversa: Dictionary in conversas:
+		var abriu: bool = conversa.depois_de in partida.marcas
+		var fechou: bool = "cena_" + String(conversa.id) in partida.marcas or conversa.get("ate", "") in partida.marcas
+		if abriu and not fechou:
+			return conversa
+	return {}
+
+
+# As respostas que Inácia pode ter anotado no caderno.
+static func anotadas(conversas: Array, marcas: Array) -> Array[String]:
+	var frases: Array[String] = []
+	for conversa: Dictionary in conversas:
+		for escolha: Dictionary in conversa.escolhas:
+			if escolha.marca in marcas:
+				frases.append(escolha.caderno)
+	return frases
+
+
+# --- A peste -----------------------------------------------------------------
+
+const VILA := 400  # pessoas em Olho d'Água
+const PASSA_PARA := 3.0  # cada doente passa a bexiga para três, se os três puderem pegar
+
+
+# Se só uma parte da vila pode pegar, cada doente passa para 3 vezes essa parte.
+# Para dar menos de um, essa parte tem de ser menor que 1/3. Ou seja: 2/3 protegidos.
+static func precisa_proteger() -> int:
+	return ceili(VILA * (1.0 - 1.0 / PASSA_PARA))
+
+
+static func vila_depois(protegidos: int) -> String:
+	if protegidos >= precisa_proteger():
+		return "peste_salva"
+	return "peste_ferida" if protegidos >= 150 else "peste_morta"
+
+
 # Como a vila recebe a verdade. Vale como uma marca, mas muda com a honra e a fama.
 static func humor(honra: int, fama: int) -> String:
 	if fama >= 85:
@@ -41,6 +82,8 @@ static func humor(honra: int, fama: int) -> String:
 
 # Uma fala, uma pessoa ou uma escolha pode depender do que você fez antes.
 static func vale(parte: Dictionary, marcas: Array) -> bool:
+	if parte.has("se_nao") and parte.se_nao in marcas:
+		return false
 	return not parte.has("se") or parte.se in marcas
 
 

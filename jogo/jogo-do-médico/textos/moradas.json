@@ -1265,6 +1265,7 @@
     },
     {
       "id": "moca_escondida",
+      "senao": "joana_entregue",
       "como": "convidado",
       "quem": "Zefa",
       "falante": "narrador",
@@ -1290,6 +1291,7 @@
           "dinheiro": 12,
           "honra": -20,
           "fama": 2,
+          "marca": "joana_entregue",
           "intimidade": -60,
           "depois": "sai"
         }
