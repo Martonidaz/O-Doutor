@@ -229,7 +229,7 @@ func alvos() -> Array[Dictionary]:
 	for i in $Mapa.cancelas.size():
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
-				"acao": func() -> void: noticias.text = textos.porteira_fechada.format(Cidades.LISTA[i + 1])})
+				"acao": pedir_passagem.bind(i + 1)})
 	for lugar in $Mapa.arredores.get_children():
 		var texto: Dictionary = textos.lugares[lugar.name]
 		lista.append({"no": lugar, "dica": texto.dica, "alcance": 8.0, "cede": 6.0,
@@ -656,6 +656,25 @@ func argumento(quem: String) -> String:
 		return falas.primeiro
 	var vendeu := Partida.vendas_ontem > 0
 	return falas.vendeu if vendeu else falas.nao_vendeu
+
+
+# A fama abre a porteira sozinha. Quem não quer esperar por ela pode tentar o guarda, uma vez por dia.
+func pedir_passagem(qual: int) -> void:
+	var frases: Dictionary = textos.painel_porteira
+	var fechar: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
+	var pode: bool = qual == Partida.cidades_abertas and not "porteira" in Partida.feito_hoje
+	var opcoes: Array[Dictionary] = []
+	for no_grito: bool in [false, true]:
+		opcoes.append({"ativa": pode, "texto": (frases.grito if no_grito else frases.conversa).format({"chance": Partida.chance_na_porteira(qual, no_grito)}),
+			"acao": func() -> void:
+				var abriu: bool = Partida.tentar_porteira(qual, no_grito)
+				if abriu:
+					$Mapa.atualizar_porteiras()
+				painel.mostrar(frases.titulo, (frases.sim if abriu else frases.nao).format(Cidades.LISTA[qual]), fechar)})
+	opcoes.append(fechar[0])
+	abrir_painel()
+	var fala: String = textos.porteira_fechada.format(Cidades.LISTA[qual])
+	painel.mostrar(frases.titulo, fala + ("" if pode else "\n\n" + frases.amanha), opcoes)
 
 
 func aceitar(quem: String) -> void:

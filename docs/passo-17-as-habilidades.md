@@ -44,6 +44,25 @@ Na lista de remédios há um botão que troca o jeito.
 
 A mesma erva faz os dois. Com preparo no nível 2, a bancada faz veneno. Nicolau paga 8 moedas por vidro, "para os ratos". Em 1 de cada 4 vezes o vidro vai parar num prato de gente, e a polícia pergunta de quem era.
 
+### O nome que você faz
+
+- **No comércio:** com fama a partir de 70, tudo sai 5% mais barato. Com honra de −30 para baixo, 15% mais caro. A conta está em `Partida.preco_para`, e quem usa são as lojas novas.
+- **Na porta do consultório:** fama a partir de 70 traz um doente a mais por dia. De 25 para baixo, leva um embora.
+- **Na conversa:** a honra soma de −5 a 5 pontos na chance de convencer, também nas cenas da história.
+- **No mapa:** dá para tentar o guarda da porteira antes de ter a fama, uma vez por dia. Cada ponto de fama que falta tira 2 da chance.
+- **No fim da história:** quem acertou 3 de cada 4 tratamentos, ou errou a maioria, ouve uma linha sobre isso. Só conta a partir de 5 tratamentos.
+- **No menu:** aparece o que a vila acha de você e quantos dos seus tratamentos curaram.
+
+### O ritmo da consulta
+
+Cada pergunta leva 10 minutos, e cada exame, 15. São minutos do jogo: ler devagar não custa nada.
+
+| Ritmo | Minutos | Se curar | Se errar |
+|---|---|---|---|
+| Depressa | até 10 | +3 fama | −3 honra, −3 fama |
+| Normal | de 11 a 44 | nada | nada |
+| Devagar | 45 ou mais | +2 honra, −1 fama | +2 honra, −1 fama |
+
 ## A matemática, do zero
 
 ### 1. Porcentagem que diminui um risco
@@ -92,6 +111,16 @@ O jogo roda muitas vezes por segundo, e cada volta dura `delta` segundos. Com 14
 ```
 
 Nos dois casos a soma é 1. Sem o `delta`, o computador rápido cansaria antes.
+
+### 5. Quando vale a pena ter pressa
+
+Atender depressa e acertar dá 3 de fama. Errar tira 3 de fama e 3 de honra. Chame de `p` a chance de acertar. Na média, a fama muda assim:
+
+```
+p × 3  +  (1 − p) × (−3)  =  3p − 3 + 3p  =  6p − 3
+```
+
+A conta dá zero quando `6p = 3`, ou `p = 0,5`. Com mais de 50% no caderno, a pressa rende fama. Mas a honra só perde: `(1 − p) × (−3)` é negativo para qualquer `p` menor que 1. É por isso que o charlatão atende depressa, e o bom médico, não.
 
 ## O código, linha a linha
 
@@ -144,6 +173,8 @@ var corpo := RandomNumberGenerator.new()
 
 O corpo tem um dado só dele. Um dado de computador é uma sequência fixa que sai de uma semente. Se a doença usasse o mesmo dado dos pacientes, cada sorteio novo empurraria todos os outros, e os testes que dependem da ordem deixariam de valer.
 
+No jogo, `randomize()` escolhe uma semente nova a cada vez. Nos testes a semente fica fixa em 1878, para um teste não falhar só porque o doutor pegou um resfriado.
+
 ```gdscript
 		if campo in ["pontos", "mala"]:
 			get(campo).merge(tudo[campo], true)
@@ -155,6 +186,7 @@ Uma partida antiga não tem os ramos novos nem o veneno. Trocar o dicionário in
 
 | Arquivo | O que mudou |
 |---|---|
+| `regras/reputacao.gd` | O nome na vila, o preço, a fila e o ritmo da consulta. Também só contas. |
 | `menu/habilidades.gd` | A tela da árvore. Todos os textos vêm de `textos/habilidades.json`. |
 | `vila/sustento.gd` | O fogão, o pote, a água do açude e a barra de fôlego. |
 | `vila/jogador.gd` | `correndo` decide a velocidade e quando ele se cansa. |

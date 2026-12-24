@@ -3,6 +3,7 @@ extends Control
 
 const Doencas = preload("res://regras/doencas.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
+const Reputacao = preload("res://regras/reputacao.gd")
 const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
 
@@ -202,7 +203,7 @@ func escolher(acao: String, remedio := "", receita := {}) -> void:
 	var doenca: String = paciente.doenca
 	if acao == "tratar":
 		ficha.fala = textos.fala_da_receita.replace("{receita}", receita.nome) if receita else textos.remedios[remedio].fala
-	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou, receita, jeito)
+	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou, receita, jeito, minutos())
 	historia.text = textos.agora[acao].format(ficha)
 	historia.show()
 	lugar.show()
@@ -232,6 +233,11 @@ func registrar(acao: String, efeito: Dictionary, doenca: String, remedio: String
 		aviso.show()
 
 
+func minutos() -> int:
+	var exames := respostas.keys().filter(func(sinal: String) -> bool: return not sinal in Doencas.PERGUNTAS).size()
+	return Reputacao.minutos(perguntas_feitas, exames)
+
+
 # As doenças em ordem de chance, com o que já se descobriu.
 func texto_do_caderno() -> String:
 	var chances: Dictionary = Doencas.chances(respostas, Partida.chove())
@@ -243,4 +249,5 @@ func texto_do_caderno() -> String:
 	var restam := Partida.perguntas_por_consulta() - perguntas_feitas
 	if Partida.chove():
 		linhas.append("Chuva junta água parada, e com ela vem a maleita.")
+	linhas.append(textos.ritmos[Reputacao.ritmo(minutos())].format({"minutos": minutos()}))
 	return "Seu caderno     (perguntas que faltam: %d)\n%s" % [restam, "\n".join(linhas)]

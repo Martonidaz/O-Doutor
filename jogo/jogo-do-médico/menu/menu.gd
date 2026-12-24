@@ -79,6 +79,10 @@ func agora() -> String:
 
 func preencher() -> void:
 	%Situacao.text = "%s, dia %d da história     %d moedas" % [Calendario.escrever(Partida.data), Partida.dia, Partida.dinheiro]
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
+	%Situacao.text += "\nPara a vila, você é " + textos.reputacao[Partida.Reputacao.nome(Partida.honra, Partida.fama)] + "."
+	if Partida.tratados > 0:
+		%Situacao.text += "\nDos seus tratamentos, %d de %d curaram." % [Partida.acertos, Partida.tratados]
 	%Agora.text = agora()
 	%Honra.text = "Honra: %d     (de -100 a 100)" % Partida.honra
 	%Fama.text = "Fama: %d     (de 0 a 100)" % Partida.fama

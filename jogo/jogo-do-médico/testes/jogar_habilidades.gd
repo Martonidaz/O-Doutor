@@ -71,6 +71,7 @@ func jogar() -> void:
 	await testar_receita()
 	await testar_casa()
 	await testar_porta()
+	await testar_porteira()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -203,3 +204,32 @@ func testar_porta() -> void:
 	conferir("a pessoa não esquece", partida.intimidade[id] < 0 and "pediu:" + id in partida.feito_hoje)
 	vila.moradas.receber(id)
 	conferir("uma tentativa por dia", botao_com("Engrossar a voz", vila.painel).disabled)
+
+
+func testar_porteira() -> void:
+	vila.fechar_painel()
+	partida.fama = 64
+	partida.pontos.oratoria = 100
+	partida.cidades_abertas = 1
+	vila.pedir_passagem(2)
+	conferir("a segunda porteira não abre antes da primeira", botao_com("Mandar abrir", vila.painel).disabled)
+	for i in 30:
+		partida.feito_hoje.erase("porteira")
+		vila.pedir_passagem(1)
+		await process_frame
+		if i == 0:
+			await foto("porteira")
+		botao_com("doente esperando", vila.painel).pressed.emit()
+		await process_frame
+		if partida.cidades_abertas == 2:
+			break
+	conferir("o guarda levanta a cancela na hora", vila.get_node("Mapa").cancelas[0].rotation.z > 1.0)
+	vila.fechar_painel()
+	conferir("e o jogo segue", livre())
+	var menu: Control = vila.get_node("Interface/Menu")
+	partida.tratados = 10
+	partida.acertos = 7
+	menu.alternar()
+	conferir("o menu conta os acertos", "7 de 10" in menu.get_node("%Situacao").text)
+	await foto("menu2")
+	menu.alternar()
