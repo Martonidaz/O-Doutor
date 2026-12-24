@@ -50,6 +50,9 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
+var comercio := preload("res://vila/comercio.gd").new()
+var jogos := preload("res://vila/jogos.gd").new()
+var festa := preload("res://vila/festa.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -104,6 +107,9 @@ func _ready() -> void:
 	moradas.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
+	for novo: Node3D in [comercio, jogos, festa]:
+		add_child(novo)
+		novo.comecar(self)
 	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
@@ -116,6 +122,7 @@ func _ready() -> void:
 	if cena.espera_na_rua():
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
+	noticias.text += festa.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
@@ -185,6 +192,9 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(cultura.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
+	lista.append_array(comercio.alvos())
+	lista.append_array(jogos.alvos())
+	lista.append_array(festa.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -370,10 +380,14 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	for ave: Node3D in get_tree().get_nodes_in_group("asa_branca"):
 		ave.visible = tempo_de_hoje() != "seca"
 	cena.convidar()
-	# De três em três dias, a noite é de forró na praça.
-	if not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
+	# Em noite de festa junina, o forró é no terreiro. Nas outras, de três em três dias, é na praça.
+	if festa.e_agora():
+		festa.armar()
+	elif not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
 	moradas.recolher()
+	comercio.recolher()
+	jogos.recolher()
 
 
 # De dia o relógio anda com os doentes. De noite, com as casas visitadas.

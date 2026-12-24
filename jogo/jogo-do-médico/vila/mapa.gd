@@ -7,6 +7,8 @@ const Casa = preload("res://vila/casa.tscn")
 const Caatinga = preload("res://vila/caatinga.gd")
 const Arredores = preload("res://vila/arredores.gd")
 const Lugares = preload("res://regras/lugares.gd")
+const Comercio = preload("res://regras/comercio.gd")
+const Mesas = preload("res://regras/mesas.gd")
 const Bicho = preload("res://vila/bicho.gd")
 const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
@@ -341,7 +343,7 @@ func ponto_na_faixa(de: float, ate: float) -> Vector3:
 		var cidade_perto: Vector3 = Cidades.LISTA[Cidades.onde_estou(ponto.z)].centro
 		var perto_de_casa := absf(ponto.z - cidade_perto.z + 3) < 28 and absf(ponto.x) < (31.0 if cidade_perto == Vector3.ZERO else 12.0)
 		var no_palco := ponto.distance_to(ACAMPAMENTO) < 9 or ponto.distance_to(Vector3(-14, 0, -34)) < 8 or ponto.distance_to(Vector3(0, 0, 30)) < 6 or ponto.distance_to(Vector3(13, 0, 30)) < 9 or ponto.distance_to(Vector3(-14, 0, 28)) < 9
-		if absf(ponto.x) > 4 and not perto_de_casa and not no_palco and Lugares.livre(ponto):
+		if absf(ponto.x) > 4 and not perto_de_casa and not no_palco and Lugares.livre(ponto) and Comercio.livre(ponto) and Mesas.livre(ponto):
 			return ponto
 	return Vector3.INF
 

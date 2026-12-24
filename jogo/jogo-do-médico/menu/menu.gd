@@ -7,7 +7,12 @@ const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Pla
 const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique",
 	"peneira": "peneira", "fumo": "fumo de corda", "mingau": "cuia de mingau", "pente": "pente de osso",
 	"assobio": "assobio do Saci", "cipo": "cipó da Caipora", "fita": "fita da Comadre", "freio": "freio da mula",
-	"figa": "figa de Cícero", "lamparina": "lamparina azul", "concha": "concha do açude", "caco": "caco da botija"}
+	"figa": "figa de Cícero", "lamparina": "lamparina azul", "concha": "concha do açude", "caco": "caco da botija",
+	"almofariz": "almofariz", "balanca": "balança de pó", "caderneta": "caderneta de sintomas", "termometro": "termômetro",
+	"guia_de_plantas": "guia das plantas", "manual_de_quimica": "manual de química", "livro_de_retorica": "livro de retórica",
+	"rede": "rede de algodão", "botas": "botas de couro", "sela": "sela", "alforje": "alforje", "relogio": "relógio de bolso",
+	"camisa_xadrez": "camisa xadrez", "gravata": "gravata de seda", "cartola": "cartola", "livro_de_xadrez": "livro de xadrez",
+	"baralho_marcado": "baralho marcado", "alianca": "aliança"}
 
 
 var mouse_antes := Input.MOUSE_MODE_CAPTURED

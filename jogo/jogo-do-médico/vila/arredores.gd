@@ -158,7 +158,7 @@ func feira(lugar: Node3D) -> void:
 			nova.material_override = Materiais.pano(panos[(i + n) % 5])
 			nova.position = Vector3(-0.8 + 0.4 * n, 1.0, 0.3)
 			barraca.add_child(nova)
-		if i % 2 == 0:
+		if i in [0, 4]:  # na barraca do meio quem vende é Dona Maroca, em vila/comercio.gd
 			var feirante := Pessoa.instantiate()
 			Aparencia.por(feirante, Aparencia.sortear(60 + i, 0, {"idade": "adulto"}))
 			feirante.position = Vector3(0.3, 0, -0.6)

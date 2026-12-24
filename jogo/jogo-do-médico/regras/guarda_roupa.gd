@@ -14,6 +14,7 @@ const PECAS := {
 		"guarda_po": {"marcas": ["bexiga_isolou"]},
 		"gibao": {"marcas": ["sereno_vive"]},
 		"casaca": {"marcas": ["politica_aceitou"]},
+		"xadrez": {"item": "camisa_xadrez"},
 	},
 	"chapeu": {
 		"preto": {},
@@ -21,6 +22,7 @@ const PECAS := {
 		"coco": {"marcas": ["bode_verdade"]},
 		"palha": {"marcas": ["retirantes_acolhidos"]},
 		"couro": {"marcas": ["damiao_vive", "damiao_calou"]},
+		"cartola": {"item": "cartola"},
 	},
 	"barba": {
 		"limpo": {},
@@ -35,6 +37,7 @@ const PECAS := {
 		"lenco": {"marcas": ["cravina_nome"]},
 		"saquinho": {"marcas": ["bexiga_vendeu"]},
 		"rosario": {"marcas": ["defunto_milagre", "capela_mandou"]},
+		"gravata": {"item": "gravata"},
 	},
 	"lembranca": {
 		"sem_lembranca": {},
