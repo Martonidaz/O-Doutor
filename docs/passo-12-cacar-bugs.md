@@ -61,3 +61,38 @@ godot --headless --path . --fixed-fps 60 --script res://testes/robo.gd -- 3
 O `3` é a **semente** do sorteio. Ele vai até um alvo sorteado, aperta um botão qualquer e anota as últimas doze ações.
 Reclama se o controle não volta em 40 segundos de jogo, se o dinheiro fica negativo ou se o médico cai do mundo.
 Todo `SCRIPT ERROR` que o Godot escreve também conta como falha.
+
+## Por que o doutor subia no telhado
+
+A forma que bate nas coisas, em volta do doutor, é uma **cápsula**: um cilindro com meia bola em cada ponta.
+Quando ela encosta em algo, a física calcula a **normal**, uma seta de tamanho 1 que aponta para fora da superfície.
+O `move_and_slide` tira da velocidade a parte que entra na superfície:
+
+> v nova = v − (v · n) × n
+
+O `·` é o **produto escalar**: multiplique posição por posição e some. Veja com a normal inclinada de uma superfície redonda:
+
+- v = (6, 0): correndo a 6 m/s para a frente, sem subir.
+- n = (−0,8; 0,6): aponta para trás e um pouco para cima.
+- v · n = 6 × (−0,8) + 0 × 0,6 = −4,8
+- v nova = (6, 0) + 4,8 × (−0,8; 0,6) = (2,16; **2,88**)
+
+Ele passou a subir 2,88 metros por segundo. Quanto mais rápido, mais sobe: a conta é proporcional a v.
+No teste, correndo contra os objetos da rua, ele chegou a 4,42 metros, a altura do telhado.
+
+O conserto está em `vila/jogador.gd`:
+
+```gdscript
+func _ready() -> void:
+	axis_lock_linear_y = true
+...
+	global_position.y = 0.0
+	velocity = no_chao
+	move_and_slide()
+```
+
+- **`axis_lock_linear_y = true`:** trava o eixo vertical. A subida de 2,88 é jogada fora.
+- **`global_position.y = 0.0`:** o chão do jogo inteiro é plano, na altura zero, então a altura certa é sempre essa.
+- **`velocity = no_chao`:** a gravidade saiu, porque ninguém mais sai do chão.
+
+Se um dia o mapa tiver morro ou escada de verdade, esta regra precisa mudar.
