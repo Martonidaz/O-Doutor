@@ -194,7 +194,9 @@ func alvos() -> Array[Dictionary]:
 		if not ser.pronto:
 			continue
 		if id == "saci" and not "peneira" in Partida.itens:
-			lista.append({"no": ser, "dica": ficha.sem, "acao": anotar.bind(ficha.olhar)})
+			# Ele corre a rua inteira. Sem peneira só dá para olhar, então qualquer outro alvo vem antes:
+			# 4 é mais que 2,6 de alcance somados a 1,2, o quanto um bicho cede.
+			lista.append({"no": ser, "dica": ficha.sem, "cede": 4.0, "acao": anotar.bind(ficha.olhar)})
 		elif id == "botija":
 			lista.append({"no": ser, "dica": ficha.dica, "alcance": 1.8, "cede": -3.0, "acao": cavar})
 		else:
