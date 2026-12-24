@@ -153,6 +153,14 @@ func cafe_com_belmira() -> void:
 	conferir("o chão segura", absf(vila.jogador.global_position.y) < 0.1)
 	conferir("a casa do Bento não aparece junto", not vila.casa.visible)
 	await foto("sala")
+	vila.jogador.braco.rotation.y = 0.0
+	vila.jogador.global_position = moradas.sala.saida.global_position
+	await quadros(10)
+	await foto("na_parede")
+	conferir("de costas para a parede, ele não tapa a câmera (%.2f m)" % vila.jogador.braco.get_hit_length(), not vila.jogador.boneco.visible)
+	vila.jogador.global_position.z -= 2.0
+	await quadros(10)
+	conferir("longe dela, ele volta a aparecer (%.2f m)" % vila.jogador.braco.get_hit_length(), vila.jogador.boneco.visible)
 	vila.dormir()
 	conferir("não dá para dormir na casa dos outros", partida.atendidos_hoje == 1 and vila.noticias.text == moradas.textos.dormir_nao)
 	await usar(moradas.sala.mesa)

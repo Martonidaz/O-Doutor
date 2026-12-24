@@ -9,6 +9,7 @@ const GRAVIDADE := 9.8
 const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
+const PERTO_DEMAIS := 0.8  # metros: com a câmera mais perto que isto, só se vê a cabeça dele por dentro
 const NADAR := 1.7
 const FUNDO := 0.95  # metros de água: daqui para baixo o pé não alcança
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
@@ -24,6 +25,7 @@ var ativo := true
 var destino := Vector3.INF
 var cavalo: Node3D  # quando montado, o cavalo que leva o médico
 var tremida := 0.0
+var na_frente := false  # encostado na parede, ele some para não tapar a câmera
 var arredores: Node3D  # quem sabe onde há água
 var nadando := false
 var fase_do_nado := 0.0
@@ -102,6 +104,11 @@ func _physics_process(delta: float) -> void:
 	tremida = move_toward(tremida, 0.0, delta)
 	braco.position = Vector3(sin(tremida * 90.0), sin(tremida * 70.0), 0) * tremida * 0.2
 	braco.position.y += ALTURA_DA_CAMERA + (0.9 if cavalo else 0.0)
+	# Só volta a aparecer com 20 cm de folga: sem ela, ele piscaria bem no limite.
+	var tapa := ativo and braco.get_hit_length() < PERTO_DEMAIS + (0.2 if na_frente else 0.0)
+	if tapa != na_frente:
+		na_frente = tapa
+		boneco.visible = not tapa
 
 
 # Força é massa vezes aceleração: com a mesma força, o caixote anda mais que o barril.
