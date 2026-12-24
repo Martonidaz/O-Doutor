@@ -450,7 +450,7 @@ func testar_trato() -> void:
 	partida.atender("Tonho", "admitir", "resfriado")
 	partida.pendentes.clear()
 	partida.dormir()
-	conferir("cumprir o trato rende honra e ervas", partida.honra == honra + 9 and partida.mala.ervas == 2 and partida.avisos == ["verdade_sim"])
+	conferir("cumprir o trato rende honra e ervas", partida.honra == honra + 9 and partida.mala.ervas == 2 and "verdade_sim" in partida.avisos)
 
 
 # Ninguém passa por dentro de ninguém: nem quem anda, nem quem está parado, nem o cavalo.
@@ -510,13 +510,14 @@ func testar_conversas_de_rua() -> void:
 	for bicho in vila.get_node("Bichos").get_children():
 		bicho.queue_free()
 	partida.marcas.append("ouviu_fulozinha")  # sem lenda para contar, Juca diz a prosa de sempre
+	partida.feito_hoje.append("jeito:Juca")
 	for alguem: Node3D in [vila.get_node("Moradores/Juca"), do_papel("passante")[0], get_nodes_in_group("prosa").filter(func(p: Node3D) -> bool: return p.prosa == "um feirante")[0]]:
 		vila.legenda.text = ""
 		jogador.global_position = alguem.global_position * Vector3(1, 0, 1) + Vector3(0.9, 0.05, 0)
 		await quadros(2)
 		await tocar("falar")
-		conferir("E conversa com %s: %s" % [alguem.name, vila.legenda.text], vila.conversando and "\"" in vila.legenda.text)
-		conferir("e a conversa acaba", await esperar(livre) and alguem.get("estado") in [null, "passear"])
+		conferir("E conversa com %s: %s" % [alguem.name, vila.legenda.text], jogador.ativo and "\"" in vila.legenda.text)
+		conferir("e a conversa acaba", await esperar(func() -> bool: return vila.proseando == null) and alguem.get("estado") in [null, "passear"])
 	for alguem: Node3D in do_papel("passante"):
 		alguem.queue_free()
 	await quadros(2)

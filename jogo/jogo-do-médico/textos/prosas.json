@@ -26,7 +26,14 @@
     "perdao": {
       "sim": "Está bem, doutor. Eu guardo mágoa em lugar pequeno, e já está cheio.",
       "nao": "Desculpa é que nem remédio, doutor. A sua chegou vencida."
-    }
+    },
+    "lista": {
+      "compadre": "De casa: ",
+      "amigo": "Amigos: ",
+      "conhecido": "Conhecidos: ",
+      "inimigo": "Não querem ver você: "
+    },
+    "e_mais": " e mais {n}"
   },
   "gente": {
     "Juca": {

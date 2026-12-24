@@ -38,7 +38,9 @@ func virar(quem: Node3D, ponto: Vector3, tempo := 0.25) -> void:
 	var de := quem.global_rotation.y
 	var ate: float = Movimento.giro_para(ponto - quem.global_position)
 	var giro := animacao()
-	giro.tween_method(func(t: float) -> void: quem.global_rotation.y = lerp_angle(de, ate, t), 0.0, 1.0, tempo)
+	giro.tween_method(func(t: float) -> void:
+		if quem:  # a pessoa pode ir embora no meio do giro
+			quem.global_rotation.y = lerp_angle(de, ate, t), 0.0, 1.0, tempo)
 	await giro.finished
 
 

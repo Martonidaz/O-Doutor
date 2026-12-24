@@ -158,7 +158,11 @@ func testar_menu() -> void:
 	await tocar("menu")
 	conferir("M abre o menu e para o jogo", menu.visible and paused)
 	conferir("o menu mostra a honra de admitir", menu.get_node("%Honra").text.begins_with("Honra: 6 "))
-	conferir("o menu mostra a prática de oratória", "4 de 10 pontos" in menu.get_node("%Habilidades").text)
+	conferir("a árvore mostra a prática de persuasão", "4 de 10 pontos" in menu.get_node("%Arvore").descrever("oratoria"))
+	menu.get_node("%AbrirHabilidades").pressed.emit()
+	conferir("a árvore abre no lugar do menu", menu.get_node("%Arvore").visible and not menu.get_node("%Centro").visible)
+	menu.get_node("%Arvore").voltar.pressed.emit()
+	conferir("e fechar traz o menu de volta", menu.get_node("%Centro").visible)
 	await tocar("menu")
 	conferir("M de novo fecha e o jogo continua", not menu.visible and not paused)
 
@@ -185,7 +189,7 @@ func testar_tratamento() -> void:
 	tela.descobrir("baco")
 	conferir("o exame não gasta pergunta", tela.examinou and tela.perguntas.get_child_count() == 4)
 	tela.mostrar_remedios()
-	conferir("cinco remédios e a opção de pensar", tela.remedios.get_child_count() == 6)
+	conferir("cinco remédios, o jeito de receitar e a opção de pensar", tela.remedios.get_child_count() == 7)
 	tela.escolher("tratar", "soro")
 	conferir("na cena, o doutor fala do remédio escolhido", await esperar(func() -> bool:
 		return texto_na_cena().contains(tela.textos.remedios.soro.fala)))
@@ -218,11 +222,11 @@ func botoes() -> Array[Node]:
 func testar_loja() -> void:
 	partida.dinheiro = 45
 	await usar(vila.get_node("Moradores/Nicolau"))
-	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 7)  # cinco coisas, o causo dele e a saída
+	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 8)  # cinco coisas, o causo dele, a conversa e a saída
 	botoes()[2].pressed.emit()
 	conferir("o paletó é comprado uma vez só", partida.dinheiro == 25 and botoes()[2].disabled)
 	conferir("o alambique fica para depois", botoes()[3].disabled)
-	botoes()[6].pressed.emit()
+	botoes()[-1].pressed.emit()
 	conferir("fechar devolve o controle", jogador.ativo and not vila.painel.visible)
 
 
@@ -230,12 +234,12 @@ func testar_conversa() -> void:
 	var honra: int = partida.honra
 	await usar(vila.get_node("Moradores/Juca"))
 	await esperar(func() -> bool: return vila.painel.visible)
-	conferir("a câmera chega perto dos dois", vila.gestos.camera.current)
+	conferir("a câmera chega perto dos dois", await esperar(func() -> bool: return vila.gestos.camera.current))
 	conferir("E abre a conversa com Seu Juca", vila.painel.visible and vila.painel.get_node("%Titulo").text == "Seu Juca")
 	botoes()[0].pressed.emit()
 	conferir("dar as moedas custa 5 e rende honra", partida.dinheiro == 20 and partida.honra == honra + 4)
 	conferir("a resposta fica na tela", "Deus lhe pague" in vila.painel.get_node("%Texto").text)
-	botoes()[0].pressed.emit()
+	botoes()[-1].pressed.emit()
 	await process_frame
 	conferir("Seu Juca só conversa de novo amanhã", not "Conversar" in vila.dica.text or not vila.dica.visible)
 

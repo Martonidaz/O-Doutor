@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
 [ext_resource type="Script" path="res://menu/opcoes.gd" id="2"]
 [ext_resource type="Theme" path="res://menu/tema_cordel.tres" id="3"]
 [ext_resource type="FontFile" path="res://varal/alfa_slab_one.woff2" id="4"]
+[ext_resource type="Script" path="res://menu/habilidades.gd" id="5"]
 
 [node name="Menu" type="Control"]
 process_mode = 3
@@ -56,6 +57,7 @@ text = "Bento"
 
 [node name="Situacao" type="Label" parent="Centro/Papel/Coluna/Lados/Esquerda"]
 unique_name_in_owner = true
+autowrap_mode = 3
 theme_override_font_sizes/font_size = 18
 text = ""
 
@@ -64,7 +66,22 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
-max_lines_visible = 13
+max_lines_visible = 7
+custom_minimum_size = Vector2(400, 0)
+
+[node name="TituloGente" type="Label" parent="Centro/Papel/Coluna/Lados/Esquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
+text = "Gente"
+
+[node name="Gente" type="Label" parent="Centro/Papel/Coluna/Lados/Esquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+max_lines_visible = 8
 custom_minimum_size = Vector2(400, 0)
 
 [node name="Direita" type="VBoxContainer" parent="Centro/Papel/Coluna/Lados"]
@@ -98,6 +115,12 @@ text = "Habilidades"
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 18
 text = ""
+autowrap_mode = 3
+
+[node name="AbrirHabilidades" type="Button" parent="Centro/Papel/Coluna/Lados/Direita"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ver as habilidades"
 
 [node name="TituloMala" type="Label" parent="Centro/Papel/Coluna/Lados/Direita"]
 layout_mode = 2
@@ -153,3 +176,16 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("2")
+
+[node name="CentroDaArvore" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Arvore" type="PanelContainer" parent="CentroDaArvore"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("5")

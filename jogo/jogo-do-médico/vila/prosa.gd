@@ -5,6 +5,8 @@ extends Node
 
 const Prosa = preload("res://regras/prosa.gd")
 
+const NA_LISTA := 6  # nomes por linha no menu
+
 var vila: Node3D
 var textos: Dictionary
 var gente: Dictionary  # o que cada um diz a cada jeito. Quem não tem frases suas usa as de "qualquer"
@@ -33,6 +35,24 @@ func apelido(id: String) -> String:
 
 func voz(id: String) -> String:
 	return vila.moradas.fichas[id].voz if vila.moradas.fichas.has(id) else vila.textos.nomes[id]
+
+
+# Uma linha para saber em que pé está a amizade.
+func como_vai(id: String) -> String:
+	return "(%s %s.)" % [apelido(id), vila.moradas.textos.intimidade[Partida.nivel_de_afinidade(id)]]
+
+
+# Para o menu: quem gosta de você e quem não quer ver você, do mais próximo ao mais distante.
+func quem_gosta() -> String:
+	var linhas: Array[String] = []
+	var todos: Array[String] = Partida.gente_com("inimigo")
+	for degrau: String in textos.lista:
+		var nomes := todos.filter(func(id: String) -> bool:
+			return Partida.nivel_de_afinidade(id) == degrau and (vila.moradas.fichas.has(id) or vila.textos.nomes.has(id))).map(apelido)
+		if not nomes.is_empty():
+			var resto: String = "" if nomes.size() <= NA_LISTA else textos.e_mais.format({"n": nomes.size() - NA_LISTA})
+			linhas.append(textos.lista[degrau] + ", ".join(nomes.slice(0, NA_LISTA)) + resto)
+	return "\n".join(linhas)
 
 
 func boneco(id: String) -> Node3D:
@@ -87,7 +107,7 @@ func mostrar(id: String, fala: String, opcoes: Array[Dictionary], calou: Callabl
 	var segundos: float = Som.falar(voz(id), fala)
 	if boneco(id):
 		vila.gestos.falar(boneco(id))
-	vila.painel.mostrar(nome(id), fala + "\n\n" + vila.moradas.como_vai(id), opcoes)
+	vila.painel.mostrar(nome(id), fala + "\n\n" + como_vai(id), opcoes)
 	vila.painel.ajudar(textos.ajuda.format({"n": opcoes.size()}))
 	vila.painel.esperar(segundos + Prosa.paciencia(fala, Partida.afinidade(id)), calou)
 
@@ -162,7 +182,9 @@ func caminhos(id: String) -> Array[Dictionary]:
 		for jeito: String in textos.jeitos:
 			opcoes.append({"texto": escrever_chance(id, textos.jeitos[jeito], jeito), "acao": tentar.bind(id, jeito)})
 	# Se nada disso serve agora, não há o que escolher.
-	return opcoes if opcoes.any(func(opcao: Dictionary) -> bool: return opcao.get("ativa", true)) else [] as Array[Dictionary]
+	if not opcoes.any(func(opcao: Dictionary) -> bool: return opcao.get("ativa", true)):
+		opcoes.clear()
+	return opcoes
 
 
 func pedir(id: String, degrau: String, pedido: Dictionary) -> void:

@@ -163,6 +163,7 @@ def falas_do_jogo():
             por(vila["nomes"][quem], texto, em_cena)
 
     falas_das_casas(todas, por, vila["nomes"])
+    falas_das_prosas(por, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
@@ -231,6 +232,22 @@ def falas_do_jogo():
     return todas
 
 
+def falas_das_prosas(por, nomes):
+    """O que cada um responde em vila/prosa.gd. Quem não tem frases suas usa as de "qualquer"."""
+    prosas, casas = ler("prosas"), ler("moradas")
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    donos = {id: nomes.get(id) or ficha.get("nome") or pacientes[id] for id, ficha in casas["moradores"].items()}
+    donos["Inacia"] = nomes["Inacia"]  # mora com o pai, e por isso não está na lista das casas
+    donos |= {vizinho["voz"]: vizinho["voz"] for vizinho in casas["vizinhos"]}
+    for id, quem in donos.items():
+        dela = prosas["gente"].get(id, prosas["gente"]["qualquer"])
+        for texto in [dela["ignorar"], dela["deixado"], *prosas["textos"]["perdao"].values(),
+                      *(frase for jeito in ("convencer", "mentir", "intimidar") for frase in dela[jeito].values()),
+                      *(pedido["fim"] for pedido in dela["pedidos"].values())]:
+            por(quem, texto, em_cena)
+    # Na loja, Nicolau conversa com as frases que diz em casa.
+
+
 def falas_das_casas(todas, por, nomes):
     """O que se ouve em vila/moradas.gd: na porta, no café, nas cenas e nos favores."""
     casas = ler("moradas")
@@ -257,12 +274,12 @@ def falas_das_casas(todas, por, nomes):
         for texto in [*ficha["falas"].values(), *ficha["cafe"], *textos["favor"]["nada"],
                       textos["favor"]["ocupado"].split(".")[0] + "."]:
             por(quem, texto, em_cena)
-        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), *textos["errou"].values(),
+        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), textos["engrossou"]["nao"], *textos["errou"].values(),
                       *(f'"{texto}"' for texto in textos["saude"])]:
             por(quem, texto, contado)
 
     flagra, briga = textos["flagra"], textos["briga"]
-    for texto in [textos["recado"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
+    for texto in [textos["recado"], textos["engrossou"]["sim"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
                   *fins(flagra["respostas"]), *fins(briga["respostas"])]:
         de_todos(texto)
     for cena in casas["cenas"] + casas["objetos"]:

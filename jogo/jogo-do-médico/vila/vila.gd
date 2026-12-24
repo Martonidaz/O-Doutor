@@ -50,6 +50,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var folclore: Node3D = $Folclore
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
+var sustento := preload("res://vila/sustento.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 @onready var legenda: Label = %Legenda
@@ -68,7 +69,9 @@ func _ready() -> void:
 	jogador.arredores = $Mapa.arredores
 	add_child(sertao)
 	add_child(caderno)
+	add_child(sustento)
 	caderno.comecar(self)
+	sustento.comecar(self)
 	sertao.comecar(self)
 	add_child(prosa)
 	prosa.comecar(self)
@@ -137,15 +140,16 @@ func _ready() -> void:
 
 # Conta quando alguém passa a ver o médico de outro jeito. De noite ninguém lê: a vila recomeça.
 func avisar_afinidade(quem: String, _antes: String, agora: String) -> void:
-	if moradas.fichas.has(quem):
-		noticias.text = moradas.escrever(moradas.textos.mudou[agora], quem)
+	if moradas.fichas.has(quem) or textos.nomes.has(quem):
+		noticias.text = moradas.textos.mudou[agora].format({"nome": prosa.apelido(quem)})
 
 
 # Um aviso é uma chave de textos/vila.json, uma mentira que apareceu ou o próprio texto.
 func aviso(chave: String) -> String:
 	if chave.begins_with("mentira:"):
-		var quem: Dictionary = moradas.fichas.get(chave.get_slice(":", 1), {"apelido": "Alguém"})
-		return textos.mentira_apareceu.format({"nome": quem.apelido})
+		var quem := chave.get_slice(":", 1)
+		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
+		return textos.mentira_apareceu.format({"nome": prosa.apelido(quem) if conhecido else "Alguém"})
 	return textos.avisos.get(chave, chave)
 
 
@@ -206,6 +210,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(cultura.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
+	lista.append_array(sustento.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -247,7 +252,7 @@ func alvos() -> Array[Dictionary]:
 	for i in $Mapa.cancelas.size():
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
-				"acao": func() -> void: noticias.text = textos.porteira_fechada.format(Cidades.LISTA[i + 1])})
+				"acao": pedir_passagem.bind(i + 1)})
 	for lugar in $Mapa.arredores.get_children():
 		var texto: Dictionary = textos.lugares[lugar.name]
 		lista.append({"no": lugar, "dica": texto.dica, "alcance": 8.0, "cede": 6.0,
@@ -392,6 +397,7 @@ func festejar() -> void:
 	if not "danca" in Partida.feito_hoje:
 		Partida.feito_hoje.append("danca")
 		Partida.aplicar({"dinheiro": 0, "honra": 1, "fama": 1})
+		Partida.praticar("carisma", 2)
 
 
 # Cada um aceita com a sua chance. Muito bêbado, ninguém aceita.
@@ -712,6 +718,25 @@ func argumento(quem: String) -> String:
 	return falas.vendeu if vendeu else falas.nao_vendeu
 
 
+# A fama abre a porteira sozinha. Quem não quer esperar por ela pode tentar o guarda, uma vez por dia.
+func pedir_passagem(qual: int) -> void:
+	var frases: Dictionary = textos.painel_porteira
+	var fechar: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
+	var pode: bool = qual == Partida.cidades_abertas and not "porteira" in Partida.feito_hoje
+	var opcoes: Array[Dictionary] = []
+	for no_grito: bool in [false, true]:
+		opcoes.append({"ativa": pode, "texto": (frases.grito if no_grito else frases.conversa).format({"chance": Partida.chance_na_porteira(qual, no_grito)}),
+			"acao": func() -> void:
+				var abriu: bool = Partida.tentar_porteira(qual, no_grito)
+				if abriu:
+					$Mapa.atualizar_porteiras()
+				painel.mostrar(frases.titulo, (frases.sim if abriu else frases.nao).format(Cidades.LISTA[qual]), fechar)})
+	opcoes.append(fechar[0])
+	abrir_painel()
+	var fala: String = textos.porteira_fechada.format(Cidades.LISTA[qual])
+	painel.mostrar(frases.titulo, fala + ("" if pode else "\n\n" + frases.amanha), opcoes)
+
+
 func aceitar(quem: String) -> void:
 	Partida.promessa = textos.tratos[quem].promessa
 	despedir_falando(interlocutor, textos.nomes[quem], textos.tratos[quem].selado)
@@ -726,13 +751,33 @@ func abrir_bancada() -> void:
 	var frases: Dictionary = textos.painel_bancada
 	var opcoes: Array[Dictionary] = []
 	for receita: String in Partida.RECEITAS:
-		opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita),
-			"acao": preparar.bind(receita)})
+		if receita != "veneno":
+			opcoes.append({"texto": frases[receita], "ativa": Partida.pode_preparar(receita), "acao": preparar.bind(receita)})
+	var sabe := Partida.sabe_preparar("veneno")
+	opcoes.append({"texto": frases.venenos if sabe else frases.falta_saber, "ativa": sabe, "acao": abrir_venenos})
 	opcoes.append_array(caderno.opcoes_da_bancada())
+	if Partida.doente != "":
+		opcoes.append({"texto": frases.tratar_de_si if Doencas.e_grave(Partida.doente) else frases.so_repouso,
+			"ativa": Partida.pode_se_tratar(), "acao": func() -> void:
+				Partida.tratar_de_si()
+				Som.tocar("liquido")
+				abrir_bancada()})
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
 	var texto: String = frases.texto.format(Partida.mala).format(
 		{"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()})
 	painel.mostrar(frases.titulo, texto, opcoes)
+
+
+# Numa tela à parte: com ele, a bancada não caberia no celular.
+func abrir_venenos() -> void:
+	var frases: Dictionary = textos.painel_bancada
+	painel.mostrar(frases.titulo_veneno, frases.texto_veneno.format(Partida.mala).format({"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()}), [
+		{"texto": frases.veneno, "ativa": Partida.pode_preparar("veneno"), "acao": preparar.bind("veneno")},
+		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.mala.venenos > 0, "acao": func() -> void:
+			Partida.vender_veneno()
+			Som.tocar("moeda")
+			abrir_venenos()},
+		{"texto": frases.voltar, "acao": abrir_bancada}] as Array[Dictionary])
 
 
 # Primeiro a mistura na mão, depois o resultado na mala.
