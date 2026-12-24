@@ -5,7 +5,6 @@ const Movimento = preload("res://regras/movimento.gd")
 const ANDAR := 3.0  # metros por segundo
 const CORRER := 6.0
 const ACELERACAO := 20.0  # metros por segundo, a cada segundo
-const GRAVIDADE := 9.8
 const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
 const COM_FITA := 1.2  # a fita da Comadre Fulozinha
 const FORCA := 260.0  # newtons: a força para empurrar objetos
@@ -39,6 +38,10 @@ var tempo := 0.0
 
 @onready var boneco: Node3D = $Boneco
 @onready var braco: SpringArm3D = $BracoDaCamera
+
+
+func _ready() -> void:
+	axis_lock_linear_y = true  # nenhuma batida empurra para cima
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -88,7 +91,10 @@ func _physics_process(delta: float) -> void:
 		rapidez = NADAR * (1.5 if Input.is_action_pressed("correr") else 1.0)
 	var no_chao := Vector3(velocity.x, 0, velocity.z)
 	no_chao = no_chao.move_toward(direcao * rapidez, (ACELERACAO if cavalo == null else 9.0) * delta)
-	velocity = Vector3(no_chao.x, velocity.y - GRAVIDADE * delta, no_chao.z)
+	# O chão do jogo é todo plano, na altura zero. A cápsula é redonda embaixo e em cima, e bater correndo
+	# numa pessoa, num barril ou na quina de uma casa a fazia escorregar para cima, até o telhado.
+	global_position.y = 0.0
+	velocity = no_chao
 	move_and_slide()
 	empurrar(delta)
 
@@ -110,7 +116,7 @@ func _physics_process(delta: float) -> void:
 			boneco.position.y = -agua
 		var antes := floori(boneco.fase / PI)
 		boneco.animar(andou, delta)
-		if floori(boneco.fase / PI) != antes and is_on_floor():
+		if floori(boneco.fase / PI) != antes:
 			Som.tocar("passo%d" % randi_range(0, 3), null, 1.0, -9.0 if rapidez <= ANDAR else -5.0)
 	tremida = move_toward(tremida, 0.0, delta)
 	braco.position = Vector3(sin(tremida * 90.0), sin(tremida * 70.0), 0) * tremida * 0.2
@@ -206,7 +212,9 @@ func apear() -> void:
 	animal.corpo.process_mode = PROCESS_MODE_INHERIT
 	animal.reparent(get_parent())
 	animal.position.y = 0
-	global_position += animal.global_basis.x * 0.9
+	# Desce pela esquerda, como todo cavaleiro. Se houver parede ali, desce pela direita.
+	var para_o_lado := animal.global_basis.x.normalized() * 0.9
+	move_and_collide(-para_o_lado if test_move(global_transform, para_o_lado) else para_o_lado)
 	boneco.position.y = 0
 	boneco.posando = false
 	boneco.get_node("%PernaE").rotation = Vector3.ZERO

@@ -209,7 +209,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": visita.porta, "dica": textos.visitar.format(visita.ficha), "acao": visitar.bind(visita)})
 	lista.append_array(moradas.alvos_da_rua())
 	for bicho in $Bichos.get_children():
-		if bicho.manso():
+		if bicho.quer_carinho():
 			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
 	for erva: Node3D in $Ervas.get_children():
 		if erva.visible:

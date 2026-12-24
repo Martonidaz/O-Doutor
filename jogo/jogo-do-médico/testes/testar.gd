@@ -40,6 +40,7 @@ func _init() -> void:
 	testar_conversas()
 	testar_textos()
 	testar_falas()
+	testar_nome()
 	testar_trilha()
 	testar_pratica()
 	testar_descoberta()
@@ -1215,3 +1216,9 @@ func testar_reputacao() -> void:
 		abriu = abriu or partida.tentar_porteira(1, false)
 	conferir("de tanto pedir, a porteira abre uma vez só", [abriu, partida.cidades_abertas], [true, 2])
 	partida.free()
+
+
+# O nome do jogo mudou, mas a pasta das partidas guardadas não pode mudar junto.
+func testar_nome() -> void:
+	conferir("o jogo se chama O Doutor", ProjectSettings.get_setting("application/config/name"), "O Doutor")
+	conferir("a partida continua na pasta de sempre", OS.get_user_data_dir().ends_with("/Godot/app_userdata/O Doutor da Vila"), true)
