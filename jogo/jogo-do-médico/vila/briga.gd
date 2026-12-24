@@ -201,6 +201,9 @@ func encarar(alguem: CharacterBody3D) -> void:
 	Luta.soltar_ja(alguem.boneco)
 	vila.gestos.camera.v_offset = -0.55  # a cena sobe, porque o painel cobre a parte de baixo
 	await vila.gestos.aproximar(alguem.boneco, 0.0)
+	if not is_instance_valid(alguem):
+		fechar()
+		return
 	if not ja_brigava:
 		quem = alguem
 		comecou = false

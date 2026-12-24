@@ -320,7 +320,7 @@ func testar_armas() -> void:
 	partida.chumbo = 0
 	await tocar("atacar")
 	await quadros(3)
-	conferir("sem chumbo ela só faz clique", "clique" in vila.noticias.text)
+	conferir("sem chumbo ela só estala", "estala" in vila.noticias.text)
 	ele.queue_free()
 	partida.arma = ""
 	partida.suspeita = 0
