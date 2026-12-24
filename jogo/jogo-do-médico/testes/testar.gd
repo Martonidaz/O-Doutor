@@ -14,6 +14,8 @@ const Historia = preload("res://regras/historia.gd")
 const Som = preload("res://som/som.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
+const Passada = preload("res://regras/passada.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -46,6 +48,9 @@ func _init() -> void:
 	testar_vagas()
 	testar_chuva()
 	testar_sertao()
+	testar_fichas()
+	testar_vizinhanca()
+	testar_passada()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -598,3 +603,96 @@ func testar_vagas() -> void:
 	DirAccess.remove_absolute(partida.arquivo)
 	partida.free()
 	outra.free()
+
+
+func ler_json(nome: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://textos/%s.json" % nome))
+
+
+# Todo nome que aparece no jogo leva a uma ficha, e nenhuma ficha é igual a outra.
+func testar_fichas() -> void:
+	var dados: Dictionary = Aparencia.ler()
+	var nomes: Array = ler_json("vila").moradores.keys()
+	for paciente: Dictionary in ler_json("consulta").pacientes:
+		nomes.append(paciente.nome)
+		nomes.append("parente de " + paciente.nome)
+	for achado: Dictionary in ler_json("sertao").achados.values():
+		if achado.has("veste"):
+			nomes.append(achado.nome)
+	for cena: Dictionary in ler_json("historia").cenas:
+		for ator: Dictionary in cena.get("elenco", []):
+			nomes.append(Aparencia.na_cena(cena.id, ator.nome))
+	var sem_ficha := nomes.filter(func(nome: String) -> bool:
+		return not (Aparencia.tem(nome) or dados.papeis.has(nome) or dados.parentes.has(nome.trim_prefix("parente de "))))
+	conferir("os %d nomes do jogo têm ficha" % nomes.size(), sem_ficha, [])
+
+	# Um erro de digitação ("bigodde") não quebra o jogo, só some com o bigode. Por isso o teste procura a palavra no código.
+	var codigo := FileAccess.get_file_as_string("res://vila/corpo.gd")
+	var errados: Array[String] = []
+	var vistos := {}
+	var repetidos: Array[String] = []
+	for nome: String in dados.pessoas:
+		var ficha: Dictionary = dados.pessoas[nome]
+		for campo: String in ["cabelo", "barba", "chapeu", "estampa", "manga", "calca", "pe"]:
+			if ficha.has(campo) and not "\"%s\"" % ficha[campo] in codigo:
+				errados.append("%s: %s" % [nome, ficha[campo]])
+		for item: String in ficha.get("pecas", []):
+			if not "\"%s\"" % item in codigo:
+				errados.append("%s: %s" % [nome, item])
+		if not Passada.JEITOS.has(ficha.get("andar", "comum")):
+			errados.append("%s: %s" % [nome, ficha.andar])
+		for campo: String in ficha:
+			if campo.begins_with("cor") and ficha[campo] is String and campo != "corpo" and not Color.html_is_valid(ficha[campo]):
+				errados.append("%s: %s" % [nome, ficha[campo]])
+		var retrato := str([ficha.get("altura"), ficha.get("porte"), ficha.cor_pele, ficha.get("cabelo"), ficha.get("cor_cabelo"), ficha.get("andar")])
+		if vistos.has(retrato):
+			repetidos.append("%s = %s" % [nome, vistos[retrato]])
+		vistos[retrato] = nome
+	conferir("toda palavra das fichas existe no código", errados, [] as Array[String])
+	conferir("ninguém tem o mesmo corpo de outro", repetidos, [] as Array[String])
+
+
+# Quem passa na rua é sorteado, mas o vizinho de ontem é o vizinho de hoje.
+func testar_vizinhanca() -> void:
+	conferir("a mesma semente dá a mesma pessoa", Aparencia.sortear(7, 3), Aparencia.sortear(7, 3))
+	var ontem := Aparencia.sortear(7, 3)
+	var hoje := Aparencia.sortear(7, 4)
+	conferir("no outro dia o corpo é o mesmo", [hoje.altura, hoje.cor_pele, hoje.cabelo, hoje.andar], [ontem.altura, ontem.cor_pele, ontem.cabelo, ontem.andar])
+	conferir("e a roupa muda", [hoje.cor_roupa, hoje.cor2, hoje.cor3] != [ontem.cor_roupa, ontem.cor2, ontem.cor3], true)
+
+	# O baralho: dez vizinhos seguidos tiram os dez tons. Cada um fica a menos de meio tom da sua carta.
+	var tons := {}
+	for semente in range(20, 30):
+		var pele := Color(Aparencia.sortear(semente).cor_pele)
+		var perto := 0
+		for i in Aparencia.PELES.size():
+			if longe(pele, Color(Aparencia.PELES[i])) < longe(pele, Color(Aparencia.PELES[perto])):
+				perto = i
+		tons[perto] = true
+	conferir("dez vizinhos seguidos cobrem os dez tons de pele", tons.size(), 10)
+
+	# Média: 1,67 menos os 4 cm que 23% de velhos perdem = 1,661. O erro da média é 7 cm / raiz de 2000 = 0,16 cm.
+	var soma := 0.0
+	for semente in 2000:
+		soma += Aparencia.sortear(semente, 0, {"usa_saia": false}).altura
+	conferir("a média de altura dos homens fica a menos de 1 cm de 1,66", absf(soma / 2000 - 1.661) < 0.01, true)
+
+
+func longe(a: Color, b: Color) -> float:
+	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+
+
+# Meio ciclo é um passo. O corpo tem de avançar o mesmo que a abertura do compasso, senão o pé escorrega.
+func testar_passada() -> void:
+	var escorregam: Array[String] = []
+	for nome: String in Passada.JEITOS:
+		for perna: float in [0.5, 0.82, 0.9]:
+			for velocidade: float in [0.8, 1.4, 3.0]:
+				var abre := Passada.abertura(Passada.JEITOS[nome], velocidade)
+				var avanco := PI / Passada.cadencia(perna, abre)
+				var frente := perna * sin(abre)
+				if absf(avanco - 2 * frente) > 0.01:
+					escorregam.append("%s a %.1f m/s" % [nome, velocidade])
+	conferir("em nenhum jeito de andar o pé escorrega", escorregam, [] as Array[String])
+	conferir("perna de criança dá mais passos por metro", Passada.cadencia(0.5, 0.4) > Passada.cadencia(0.82, 0.4), true)
+	conferir("de pernas fechadas o quadril não desce", Passada.queda(0.82, 0.0), 0.0)

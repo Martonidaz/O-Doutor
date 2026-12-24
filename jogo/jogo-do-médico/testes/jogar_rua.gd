@@ -92,6 +92,7 @@ func jogar() -> void:
 	await testar_trato()
 	partida.comecar()
 	await abrir_vila()
+	testar_aparencias()
 	await testar_corpos()
 	await testar_conversas_de_rua()
 	await testar_danca()
@@ -547,3 +548,17 @@ func testar_danca() -> void:
 		conferir("%s %s" % [par.prosa, "dança" if caso[2] else "recusa"], dancou == caso[2] and par.global_position.is_equal_approx(lugar) and jogador.collision_mask == 5)
 	conferir("dançar rende honra uma vez por noite", partida.honra == honra + 1)
 	partida.comecar()
+
+
+# Cada morador tem o seu corpo, e o Bento continua com o boneco comum: quem o veste é a história.
+func testar_aparencias() -> void:
+	var retratos := {}
+	var moradores: Array[Node] = vila.get_node("Moradores").get_children()
+	for morador: Node3D in moradores:
+		retratos[[morador.scale.y, morador.cor_pele, morador.feicoes.get("andar")]] = true
+	conferir("os %d moradores são diferentes" % moradores.size(), retratos.size() == moradores.size())
+	var peles := {}
+	for passante: Node3D in do_papel("passante"):
+		peles[passante.boneco.cor_pele] = true
+	conferir("os %d passantes têm cada um o seu tom de pele" % peles.size(), peles.size() > 1 and peles.size() == do_papel("passante").size())
+	conferir("o Bento é o boneco comum", jogador.boneco.feicoes.is_empty() and jogador.boneco.scale == Vector3.ONE)

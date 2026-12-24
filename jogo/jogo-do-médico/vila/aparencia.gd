@@ -97,7 +97,8 @@ static func sortear(semente: int, dia := 0, fixo := {}) -> Dictionary:
 	dado.seed = hash("corpo %d" % semente)
 	var dela: bool = fixo.get("usa_saia", dado.randf() < 0.48)
 	var idade: String = fixo.get("idade", peso(dado, {"jovem": 0.35, "adulto": 0.42, "velho": 0.23}))
-	var tom := clampf(BARALHO[posmod(semente, BARALHO.size())] + dado.randf_range(-0.45, 0.45), 0.0, 9.0)
+	# Quem passa da ponta volta para dentro (-0,2 vira 0,2 e 9,2 vira 8,8). Cortar daria o mesmo tom a muita gente.
+	var tom := 9.0 - absf(9.0 - absf(BARALHO[posmod(semente, BARALHO.size())] + dado.randf_range(-0.45, 0.45)))
 	var f := {
 		"usa_saia": dela,
 		"cor_pele": tom_de_pele(tom).to_html(false),

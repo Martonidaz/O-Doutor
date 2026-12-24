@@ -317,7 +317,7 @@ static func calca(f: Dictionary) -> ArrayMesh:
 			m.caixa(Vector3(0, -0.808, 0.05), Vector3(0.112, 0.02, 0.25), Color("8a5a34"))
 			for z: float in [0.02, 0.11]:
 				m.caixa(Vector3(0, -0.752 - 0.08 * (z - 0.02), z), Vector3(0.108, 0.05, 0.022), Color("6a4226"))
-		_:
+		"descalco":
 			m.bola(Vector3(0, -0.785, 0.055), Vector3(0.05, 0.036, 0.125), pele, 10, 5)
 	return m.fechar()
 
