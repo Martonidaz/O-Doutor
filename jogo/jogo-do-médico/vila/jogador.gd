@@ -5,8 +5,6 @@ const Movimento = preload("res://regras/movimento.gd")
 const ANDAR := 3.0  # metros por segundo
 const CORRER := 6.0
 const ACELERACAO := 20.0  # metros por segundo, a cada segundo
-const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
-const COM_FITA := 1.2  # a fita da Comadre Fulozinha
 const COM_XALE := 1.1  # o xale da moça da estrada
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
@@ -83,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	if "botas" in Partida.itens and cavalo == null:
 		rapidez *= 1.1  # botas de couro, da selaria
 	if cavalo:
-		rapidez *= CAVALO * (COM_FITA if "fita" in Partida.itens else 1.0)
+		rapidez *= cavalo.fator()
 	elif "xale" in Partida.itens:
 		rapidez *= COM_XALE
 	var agua: float = arredores.fundura(global_position) if arredores else 0.0
@@ -113,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		cavalo.rotation.y = boneco.rotation.y
 		cavalo.animar(andou, delta)
 		cavalo.position.y -= minf(agua, 0.7)
-		boneco.position.y = cavalo.GARUPA - 0.42 + cavalo.position.y
+		boneco.position.y = cavalo.altura_da_sela() - 0.42 + cavalo.position.y
 	elif nadando:
 		nadar(andou, delta)
 	else:

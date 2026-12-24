@@ -12,6 +12,7 @@ const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
+const Descoberta = preload("res://regras/descoberta.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -114,7 +115,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"aparencia", "pecas_vistas",
 	"protegidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
-	"arma", "chumbo", "brigas", "jogos"]
+	"arma", "chumbo", "brigas", "jogos",
+	"mapa_visto", "jornada", "levando"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -159,6 +161,9 @@ var cama: int  # quantas noites faltam para ela passar sozinha
 var folego := 1.0  # de 0 a 1. Não vai para o arquivo
 var corpo := RandomNumberGenerator.new()  # um dado só do corpo, para não mudar os outros sorteios
 var jogos: Dictionary  # partidas ganhas em cada mesa, em regras/mesas.gd
+var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é visto
+var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
+var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -234,6 +239,9 @@ func comecar() -> void:
 	tratados = 0
 	folego = 1.0
 	jogos = {}
+	mapa_visto = Descoberta.novo()
+	jornada = {}
+	levando = {}
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -290,6 +298,10 @@ func carregar() -> bool:
 			get(campo).merge(tudo[campo], true)  # o que ainda não existia fica como em comecar()
 		else:
 			set(campo, tudo[campo])
+	if mapa_visto.size() != Descoberta.novo().size() or not tudo.has("mapa_visto"):
+		mapa_visto = Descoberta.novo()
+		for i in cidades_abertas:  # quem já andou por lá não esquece
+			Descoberta.ver(mapa_visto, Cidades.LISTA[i].centro, 34.0)
 	if not tudo.has("vagas"):
 		vagas = doentes_por_dia()
 	vida = maxi(vida, 10)  # fechou o jogo caído: volta fraco, mas de pé
@@ -435,9 +447,10 @@ func exames_disponiveis() -> Array[String]:
 	return exames
 
 
-# Cada cidade aberta traz mais um doente por dia, a partir da manhã seguinte.
+# As duas primeiras cidades abertas trazem mais um doente por dia cada, a partir da manhã seguinte.
+# As outras não: quatro consultas já enchem o dia, e o resto dele é de estrada e de missão.
 func doentes_por_dia() -> int:
-	return maxi(1, PACIENTES_POR_DIA + cidades_abertas - 1 + Reputacao.doentes(fama))
+	return maxi(1, PACIENTES_POR_DIA + mini(cidades_abertas - 1, 2) + Reputacao.doentes(fama))
 
 
 func chove() -> bool:
@@ -965,9 +978,9 @@ func chance_na_porteira(qual: int, no_grito: bool) -> int:
 	return clampi((chance_de_intimidar() if no_grito else chance_de_convencer()) - 2 * falta, 0, 95)
 
 
-# Uma tentativa por dia. Só a próxima cidade pode abrir.
+# Uma tentativa por dia. Só a próxima cidade pode abrir, e conversa nenhuma vale pela carta da capital.
 func tentar_porteira(qual: int, no_grito: bool) -> bool:
-	if qual != cidades_abertas or "porteira" in feito_hoje:
+	if qual != cidades_abertas or "porteira" in feito_hoje or Cidades.LISTA[qual].has("marca"):
 		return false
 	var chance := chance_na_porteira(qual, no_grito)
 	feito_hoje.append("porteira")
@@ -1094,7 +1107,7 @@ func aplicar(mudanca: Dictionary) -> void:
 	dinheiro += mudanca.dinheiro
 	honra = clampi(honra + mudanca.honra, -100, 100)
 	fama = clampi(fama + mudanca.fama, 0, 100)
-	cidades_abertas = Cidades.abertas_com(fama, cidades_abertas)
+	cidades_abertas = Cidades.abertas_com(fama, cidades_abertas, marcas)
 
 
 # Vale o nome do ramo ou um dos outros nomes dele: "persuasao" e "oratoria" são o mesmo.

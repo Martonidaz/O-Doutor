@@ -54,6 +54,9 @@ var caderno := preload("res://vila/caderno.gd").new()
 var comercio := preload("res://vila/comercio.gd").new()
 var jogos := preload("res://vila/jogos.gd").new()
 var festa := preload("res://vila/festa.gd").new()
+var jornada := preload("res://vila/jornada.gd").new()
+var montarias := preload("res://vila/montarias.gd").new()
+var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -130,6 +133,15 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	jornada.name = "Jornada"
+	add_child(jornada)
+	jornada.comecar(self)
+	add_child(montarias)
+	montarias.comecar(self)
+	mapa_grande.vila = self
+	mapa_grande.name = "MapaGrande"
+	$Interface.add_child(mapa_grande)
+	$Interface.move_child(mapa_grande, $Interface/Cortina.get_index())  # a cortina preta cobre até o mapa
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -180,8 +192,9 @@ func alvos() -> Array[Dictionary]:
 		return moradas.alvos_de_dentro()
 	var lista: Array[Dictionary] = []
 	if jogador.cavalo:
-		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
-	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
+		return montarias.alvos()
+	lista.append_array(montarias.alvos())
+	lista.append_array(jornada.alvos())
 	for alguem in $Gente.get_children():
 		if alguem.papel != "passante" and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido":  # dentro de casa quem responde é moradas.gd
@@ -535,6 +548,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 			alvo.acao.call()
 	elif evento.is_action_pressed("arma"):
 		perigo.briga.trocar_de_arma()
+	elif evento.is_action_pressed("mapa") and not tiroteio.ligado:
+		mapa_grande.abrir()
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 
@@ -671,6 +686,9 @@ func argumento(quem: String) -> String:
 
 # A fama abre a porteira sozinha. Quem não quer esperar por ela pode tentar o guarda, uma vez por dia.
 func pedir_passagem(qual: int) -> void:
+	if Cidades.LISTA[qual].has("marca"):  # na capital só a carta passa
+		noticias.text = jornada.textos.carta_falta
+		return
 	var frases: Dictionary = textos.painel_porteira
 	var fechar: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
 	var pode: bool = qual == Partida.cidades_abertas and not "porteira" in Partida.feito_hoje
