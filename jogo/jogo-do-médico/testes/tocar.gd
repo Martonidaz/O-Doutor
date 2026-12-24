@@ -164,6 +164,7 @@ func jogar() -> void:
 	jogador.velocity = Vector3.ZERO
 	await quadros(5)
 	conferir("o botão diz a ação, sem letra de teclado", toque.palavra("usar") == "Falar")
+	conferir("nem os dois-pontos da dica", toque.primeira_palavra("E   Comprar: remédios") == "Comprar")
 	conferir("a dica na tela também", vila.dica.tr(vila.dica.text).begins_with("Falar com"))
 	await foto("perto")
 	await dedo(3, apoio, true)

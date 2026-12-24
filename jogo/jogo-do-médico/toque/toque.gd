@@ -320,7 +320,7 @@ func palavra(botao: String) -> String:
 
 # As dicas são escritas para o teclado: "E   Montar no cavalo".
 static func primeira_palavra(dica: String) -> String:
-	return dica.trim_prefix("E ").strip_edges().get_slice(" ", 0)
+	return dica.trim_prefix("E ").strip_edges().get_slice(" ", 0).trim_suffix(":")
 
 
 # Escreve no meio do botão. Palavra comprida ganha letra menor, para não vazar do círculo.
