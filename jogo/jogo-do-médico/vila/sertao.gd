@@ -76,7 +76,7 @@ func olhar(no: Node3D) -> void:
 
 func responder(no: Node3D, resposta: Dictionary) -> void:
 	var achado: Dictionary = textos.achados[no.name]
-	var fim := Partida.responder(no.name, resposta)
+	var fim: String = Partida.responder(no.name, resposta).fim
 	if int(resposta.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
 	Som.falar("Narrador", fim)

@@ -43,6 +43,7 @@ func _init() -> void:
 	testar_compras_e_bancada()
 	testar_receitas()
 	testar_conversas()
+	testar_dialogos()
 	testar_textos()
 	testar_falas()
 	testar_nome()
@@ -502,13 +503,61 @@ func testar_conversas() -> void:
 	conferir("chance de convencer: 35 + 0 + 10", partida.chance_de_convencer(), 45)
 	partida.itens.append("paleto")
 	conferir("o paletó soma 10", partida.chance_de_convencer(), 55)
+	var lista := [{"fala": "a"}, {"fala": "b", "depois_de": "cena_bode"}, {"fala": "c"}]
 	partida.responder("Juca", {"fim": "", "honra": 4.0, "dinheiro": -5.0})
 	conferir("a resposta muda honra e dinheiro", [partida.honra, partida.dinheiro], [4, 5])
-	conferir("uma conversa por dia com cada um", partida.pode_conversar("Juca", 3), false)
+	partida.responder("Juca", {"fim": "", "honra": 1.0})
+	conferir("duas rodadas são uma conversa só, e um passo só de amizade", [partida.conversas.Juca, partida.intimidade.Juca], [1, 6])
+	partida.responder("Juca", {"fim": "", "honra": -1.0})
+	conferir("mas a ofensa sempre pesa", partida.intimidade.Juca, 0)
+	conferir("uma conversa por dia com cada um", partida.proxima_conversa("Juca", lista), {})
 	partida.dormir()
-	conferir("no dia seguinte há outra", partida.pode_conversar("Juca", 3), true)
-	conferir("até as conversas acabarem", partida.pode_conversar("Juca", 1), false)
+	conferir("a que espera a história ainda não abre", partida.proxima_conversa("Juca", lista), {})
+	partida.marcas.append("cena_bode")
+	conferir("depois da cena, abre", partida.proxima_conversa("Juca", lista), lista[1])
+	conferir("até as conversas acabarem", partida.proxima_conversa("Juca", [{"fala": "a"}]), {})
 	partida.free()
+
+
+# Entra em todas as rodadas e junta o que cada um diz, as marcas pedidas e a maior profundidade.
+func percorrer(quem: String, respostas: Array, tudo: Dictionary, fundo := 1) -> void:
+	for resposta: Dictionary in respostas:
+		tudo.fundo = maxi(tudo.fundo, fundo)
+		tudo.pedidas.append_array([resposta.get("se", ""), resposta.get("se_nao", "")])
+		for fim: Dictionary in [resposta, resposta.get("falha", {})]:
+			if fim.has("fim"):
+				tudo.ditas.append([quem, fim.fim])
+			percorrer(quem, fim.get("respostas", []), tudo, fundo + 1)
+
+
+func testar_dialogos() -> void:
+	var conversas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/conversas.json"))
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var vila: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
+	var ordem: Array = historia.cenas.map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	var so_num_caminho: Array = historia.cenas.filter(func(cena: Dictionary) -> bool: return cena.has("se")).map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	var texto_da_historia := FileAccess.get_file_as_string("res://textos/historia.json") + FileAccess.get_file_as_string("res://regras/historia.gd")
+	var tudo := {"ditas": [], "pedidas": [], "fundo": 0}
+	var fora_de_ordem: Array = []
+	for quem: String in conversas:
+		var nome: String = vila.nomes.get(quem, quem)
+		var ultima := -1
+		for conversa: Dictionary in conversas[quem]:
+			for comeco: Dictionary in [conversa] + conversa.get("lembra", []):
+				tudo.ditas.append([nome, comeco.fala])
+				tudo.pedidas.append(comeco.get("se", ""))
+			percorrer(nome, conversa.respostas, tudo)
+			# Uma cena que nem todo jogador vê trancaria todas as conversas seguintes.
+			var agora: int = ordem.find(conversa.depois_de) if conversa.has("depois_de") else ultima
+			if agora < ultima or conversa.get("depois_de", "") in so_num_caminho or (conversa.has("depois_de") and agora < 0):
+				fora_de_ordem.append([quem, conversa.depois_de])
+			ultima = agora
+	conferir("as conversas esperam cenas que todos veem, na ordem da história", fora_de_ordem, [])
+	conferir("toda marca lembrada existe", tudo.pedidas.filter(func(marca: String) -> bool:
+		return marca != "" and not "\"%s\"" % marca in texto_da_historia), [])
+	conferir("há conversa de três rodadas", tudo.fundo, 3)
+	conferir("as %d falas das conversas têm voz" % tudo.ditas.size(), tudo.ditas.filter(func(dita: Array) -> bool:
+		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 
 
 # Os textos e as regras precisam falar dos mesmos nomes.

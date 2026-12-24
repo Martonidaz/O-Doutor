@@ -13,6 +13,16 @@
   "parente de Dona Iria": "Seu Amaro",
   "Um devoto ferido": "Um devoto"
  },
+ "aspas_de_outro": {
+  "Bento": ["E quando for parto com febre?", "Não. É meu.", "E se for menino?", "Não. Como você se chama.", "É para quando a pessoa sarar.", "E agora?", "Às vezes.", "Eu sei.", "Para você lembrar que tentou.", "Eu contei errado, padre.", "Com sopa.", "Dormir.", "Hoje, eu.", "Todos.", "Para enterro.", "É dominó.", "Dois.", "Então ela é igual em toda parte.", "Já lavei", "Depende do dia.", "Isso é conta.", "A senhora já fala demais e anda demais.", "Este remédio cura...", "Pedreiro", "Parede não mente.", "Pode ser verdade.", "De graça.", "E o seu?", "Bu!", "Não.", "Está dormindo bem?", "De catorze anos", "Leva tempo para passar.", "Quase sempre.", "Varro.", "Provou que o senhor fez uma experiência.", "Sei.", "Um pouco.", "Virei.", "Hoje, não.", "Viver.", "E como era?"],
+  "Narrador": ["sim, senhor", "Consta que há serragem.", "Melancia oca, metade", "Não está à venda.", "Zefa", "sopa", "frágil", "Autor desconhecido", "Joca"],
+  "Zé Meia-Garrafa": ["Eu só estava bêbado, gente!"],
+  "Uma velha": ["Que humildade!", "Meu joelho!"],
+  "passante mulher 1": ["Meu genro!", "Então me dê duas", "Que doutor!"],
+  "passante mulher 3": ["Essa pelo menos esquenta"],
+  "passante homem 2": ["O senhor acha que eu gosto?", "Eu acho que ela ia beber água todo dia.", "Doutor cura gente. Não manda em casa."],
+  "Vintém": ["Já me paguei, doutor.", "Qual?"]
+ },
  "vozes": {
   "Narrador": {"mistura": {"pm_santa": 1.0}, "tom": 0.88, "ritmo": 0.85},
   "Bento": {"mistura": {"pm_alex": 0.6, "am_fenrir": 0.4}, "tom": 1.12, "ritmo": 1.06},

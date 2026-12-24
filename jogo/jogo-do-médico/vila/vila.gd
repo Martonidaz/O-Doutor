@@ -10,6 +10,7 @@ const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Vista = preload("res://regras/vista.gd")
+const Historia = preload("res://regras/historia.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
@@ -200,12 +201,13 @@ func alvos() -> Array[Dictionary]:
 			if alguem.papel != "brigao" and alguem.estado != "rendido":  # dentro de casa quem responde é moradas.gd
 				lista.append({"no": alguem, "dica": textos.abordar.na_briga if alguem.brigando else textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
 		elif alguem.estado == "passear":
+			var voz: String = alguem.minha_voz()
 			lista.append({"no": alguem, "dica": textos.puxar_conversa, "alcance": 2.0, "cede": 0.8,
-				"acao": prosear.bind(alguem, alguem.minha_voz(), alguem.frases)})
+				"acao": conversar.bind(voz, alguem) if tem_conversa(voz) else prosear.bind(alguem, voz, alguem.frases)})
 	for alguem: Node3D in get_tree().get_nodes_in_group("prosa"):
 		if alguem.is_visible_in_tree():
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
-				"acao": prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
+				"acao": conversar.bind(alguem.prosa, alguem) if tem_conversa(alguem.prosa) else prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
@@ -243,7 +245,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": morador, "dica": textos.comprar, "acao": abrir_loja})
 		elif quem in textos.tratos and Partida.promessa == "" and Partida.tem_paciente() and morador.visible:
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": propor.bind(quem)})
-		elif conversas.has(quem) and morador.visible and Partida.pode_conversar(quem, conversas[quem].size()):
+		elif morador.visible and tem_conversa(quem):
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)})
 		elif morador.visible and folclore.tem_assunto(quem):
 			lista.append({"no": morador, "dica": folclore.dica(quem), "acao": folclore.prosear.bind(quem)})
@@ -631,32 +633,66 @@ func fechar_painel() -> void:
 	painel.hide()
 	Som.calar()
 	gestos.soltar_camera()
-	if interlocutor:
+	if interlocutor and "atento" in interlocutor:
 		interlocutor.atento = false
+	elif interlocutor is CharacterBody3D and interlocutor.estado == "conversa":
+		interlocutor.estado = "passear"
 	interlocutor = null
 	conversando = false
 	jogador.ativo = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func conversar(quem: String) -> void:
+func tem_conversa(quem: String) -> bool:
+	return conversas.has(quem) and not Partida.proxima_conversa(quem, conversas[quem]).is_empty()
+
+
+# "quem" é o nome em conversas.json. Os moradores a vila acha sozinha; quem passa ou trabalha na rua vem em "alguem".
+func conversar(quem: String, alguem: Node3D = null) -> void:
+	var anda := alguem is CharacterBody3D
 	abrir_painel()
-	interlocutor = $Moradores.get_node(quem)
-	interlocutor.atento = true
-	await gestos.aproximar(interlocutor)
-	gestos.falar(interlocutor)
-	var conversa: Dictionary = conversas[quem][Partida.conversas.get(quem, 0)]
+	if anda:
+		alguem.estado = "conversa"
+		alguem.calado = 20.0
+		alguem.fala.hide()
+	interlocutor = alguem if alguem else $Moradores.get_node(quem)
+	if "atento" in interlocutor:
+		interlocutor.atento = true
+	painel.hide()  # a loja pode estar aberta por baixo
+	var conversa: Dictionary = Partida.proxima_conversa(quem, conversas[quem])
+	await gestos.aproximar(corpo_de(interlocutor))
+	gestos.falar(corpo_de(interlocutor))
+	# Quem lembra do que você fez começa a mesma conversa de outro jeito.
+	var fala: String = (Historia.filtrar(conversa.get("lembra", []), Partida.marcas) + [conversa])[0].fala
+	mostrar_rodada(quem, fala, conversa.respostas, textos.painel_conversa.sair)
+
+
+# Quem anda sozinho leva o boneco dentro de um corpo que esbarra. Os outros são o próprio boneco.
+func corpo_de(alguem: Node3D) -> Node3D:
+	return alguem.boneco if alguem is CharacterBody3D else alguem
+
+
+# Uma rodada: a pessoa fala e você escolhe. Sem respostas, a conversa acabou e sobra o botão de sair.
+func mostrar_rodada(quem: String, fala: String, respostas: Array, sair_com: String) -> void:
 	var opcoes: Array[Dictionary] = []
-	for resposta: Dictionary in conversa.respostas:
+	for resposta: Dictionary in Historia.filtrar(respostas, Partida.marcas):
 		var texto: String = resposta.texto
 		if resposta.has("falha"):
 			texto += Partida.chance_escrita(resposta)
-		# Só dá para dar as moedas que se tem.
-		var ativa: bool = Partida.dinheiro + int(resposta.get("dinheiro", 0)) >= 0
-		opcoes.append({"texto": texto, "acao": responder.bind(quem, resposta), "ativa": ativa})
-	opcoes.append({"texto": textos.painel_conversa.sair, "acao": fechar_painel})
-	painel.mostrar(textos.nomes[quem], conversa.fala, opcoes)
-	dizer(quem, conversa.fala)
+		# Só dá para dar as moedas que se tem, mesmo se a conversa der errado.
+		var gasto: int = mini(int(resposta.get("dinheiro", 0)), int(resposta.get("falha", {}).get("dinheiro", 0)))
+		opcoes.append({"texto": texto, "acao": responder.bind(quem, resposta), "ativa": Partida.dinheiro + gasto >= 0})
+	opcoes.append({"texto": sair_com, "acao": fechar_painel})
+	painel.mostrar(chamado(quem), fala, opcoes)
+	dizer(quem, fala)
+
+
+# Quem passa na rua não diz o nome.
+func chamado(quem: String) -> String:
+	if quem.begins_with("passante"):
+		return textos.painel_conversa.mulher if "mulher" in quem else textos.painel_conversa.homem
+	var nome: String = textos.nomes.get(quem, quem)
+	return nome.left(1).to_upper() + nome.substr(1)
 
 
 # Celeste pede um dia de verdade. Salustiano pede um dia de vendas.
@@ -714,18 +750,18 @@ func aceitar(quem: String) -> void:
 
 
 func dizer(quem: String, texto: String) -> void:
-	Som.falar(textos.nomes[quem], texto)
+	Som.falar(textos.nomes.get(quem, quem), texto)
 
 
+# O que a pessoa responde pode trazer outra rodada: a lista "respostas" dentro da resposta.
 func responder(quem: String, resposta: Dictionary) -> void:
-	var fim := Partida.responder(quem, resposta)
+	var efeito := Partida.responder(quem, resposta)
 	if interlocutor:
-		gestos.falar(interlocutor)
-	dizer(quem, fim)
-	if int(resposta.get("dinheiro", 0)) != 0:
+		gestos.falar(corpo_de(interlocutor))
+	if int(efeito.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
-	var opcoes: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
-	painel.mostrar(textos.nomes[quem], fim, opcoes)
+	var segue: Array = efeito.get("respostas", [])
+	mostrar_rodada(quem, efeito.fim, segue, textos.painel_conversa.fechar if segue.is_empty() else textos.painel_conversa.encerrar)
 
 
 func abrir_bancada() -> void:
@@ -818,6 +854,8 @@ func abrir_loja() -> void:
 				abrir_loja()})
 	var escondidas: Dictionary = perigo.briga.textos.arsenal_de_nicolau
 	opcoes.append({"texto": escondidas.opcao, "acao": perigo.abrir_arsenal.bind(escondidas.titulo, escondidas.fala, abrir_loja)})
+	if tem_conversa("Nicolau"):
+		opcoes.append({"texto": moradas.textos.opcoes.assunto, "acao": conversar.bind("Nicolau")})
 	if folclore.tem_assunto("Nicolau"):
 		opcoes.append({"texto": folclore.convite_da_loja(), "acao": folclore.prosear.bind("Nicolau")})
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel})
