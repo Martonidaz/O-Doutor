@@ -515,7 +515,7 @@ func falar() -> void:
 	var id := dentro
 	var fala: String = fichas[id].falas[Convivio.reacao(acolhida(id))]
 	var opcoes: Array[Dictionary] = []
-	if vila.conversas.has(id) and Partida.pode_conversar(id, vila.conversas[id].size()):
+	if vila.tem_conversa(id):
 		opcoes.append(opcao(textos.opcoes.assunto, func() -> void:
 			vila.fechar_painel()
 			vila.conversar(id)))

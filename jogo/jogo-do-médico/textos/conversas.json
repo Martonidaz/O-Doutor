@@ -8,7 +8,29 @@
           "fim": "\"Deus lhe pague, porque eu não sei quando pago.\"",
           "dinheiro": -5,
           "honra": 4,
-          "fama": 2
+          "fama": 2,
+          "respostas": [
+            {
+              "texto": "\"E a sela sem mula, o senhor vai fazer o quê com ela?\"",
+              "fim": "\"Sento nela, dentro de casa, e penso nos lugares aonde eu ia.\" Ele ri. \"Anteontem fui até Fortaleza.\"",
+              "respostas": [
+                {
+                  "texto": "\"E como é que estava Fortaleza?\"",
+                  "fim": "\"Molhada, doutor. Na minha cabeça chove todo dia.\"",
+                  "honra": 1
+                },
+                {
+                  "texto": "\"Venda a sela e compre farinha.\"",
+                  "fim": "\"A sela é o que me faz ser vaqueiro. Sem ela eu sou só um homem a pé.\" Ele guarda as moedas dentro do chapéu."
+                }
+              ]
+            },
+            {
+              "texto": "Pedir que ele não conte a ninguém",
+              "fim": "\"Então foi esmola?\" Ele fica sério. \"Eu vou pagar, doutor. Nem que seja em ovo.\" No outro dia há um ovo na sua porta.",
+              "honra": 3
+            }
+          ]
         },
         {
           "texto": "Dizer que não pode",
@@ -19,7 +41,20 @@
           "fim": "\"O dobro? Está certo... Fazer o quê.\" Na feira, ele paga.",
           "dinheiro": 5,
           "honra": -5,
-          "fama": -2
+          "fama": -2,
+          "respostas": [
+            {
+              "texto": "Devolver a diferença, já arrependido",
+              "fim": "\"O senhor cobra e devolve? É doutor ou é maré?\" Mas ele aperta a sua mão com as duas dele.",
+              "dinheiro": -5,
+              "honra": 4
+            },
+            {
+              "texto": "Dizer que negócio é negócio",
+              "fim": "\"Foi o que o coronel disse para o meu pai. Igualzinho. Até o jeito de olhar para o lado.\"",
+              "honra": -2
+            }
+          ]
         },
         {
           "texto": "Dizer que a mula também lhe devia dinheiro",
@@ -41,7 +76,30 @@
           "texto": "Contar que aprendeu carregando a mala de um doutor",
           "fim": "Ele coça a cabeça. \"Então o senhor aprendeu vendo. Eu também aprendi a ferrar cavalo assim.\"",
           "honra": 6,
-          "fama": -5
+          "fama": -5,
+          "respostas": [
+            {
+              "texto": "\"O senhor vai contar para os outros?\"",
+              "fim": "\"Eu? Eu só conto o que me perguntam.\" Ele pensa um pouco. \"O ruim é que aqui perguntam tudo.\"",
+              "respostas": [
+                {
+                  "texto": "\"Então diga a verdade, se perguntarem.\"",
+                  "fim": "\"Oxente. Verdade de graça? O senhor vai acabar com o comércio desta vila.\"",
+                  "honra": 3,
+                  "fama": -2
+                },
+                {
+                  "texto": "\"Diga que eu sou bom de febre e ruim de papel.\"",
+                  "fim": "\"Isso eu posso jurar em cima da Bíblia, doutor. E olhe que eu nem sei ler a Bíblia.\"",
+                  "fama": 2
+                }
+              ]
+            },
+            {
+              "texto": "\"E se o cavalo desse coice?\"",
+              "fim": "\"Dava. Foi assim que eu aprendi onde não ficar.\" Ele mostra uma cicatriz no joelho. \"Doente também dá coice, doutor. Só que mais tarde.\""
+            }
+          ]
         },
         {
           "texto": "Inventar uma faculdade",
@@ -78,7 +136,18 @@
           "texto": "Achar o dono",
           "fim": "Você pergunta de porta em porta. A bolsa era da viúva da última casa.",
           "honra": 6,
-          "fama": 3
+          "fama": 3,
+          "respostas": [
+            {
+              "texto": "Aceitar a galinha que a viúva oferece",
+              "fim": "A galinha não aceita. Ela atravessa a rua sozinha e volta para casa. \"Bicho orgulhoso\", diz Juca, com respeito."
+            },
+            {
+              "texto": "Dizer à viúva que foi Juca quem achou",
+              "fim": "A viúva abraça Juca no meio da rua. Ele fica da cor do barro. \"O senhor não precisava ter dito\", ele reclama, e passa a semana contando.",
+              "honra": 3
+            }
+          ]
         },
         {
           "texto": "Ficar com ela",
@@ -99,6 +168,226 @@
           }
         }
       ]
+    },
+    {
+      "depois_de": "cena_retirantes",
+      "fala": "Passou gente aqui indo para o Amazonas, doutor. O governo dá a passagem do navio. Dizem que lá chove todo dia e que o leite sai da árvore. Eu vou ou eu fico?",
+      "respostas": [
+        {
+          "texto": "\"É leite de seringueira, Juca. Não se bebe.\"",
+          "fim": "\"Eu sabia que tinha um porém!\" Ele cospe no chão. \"Quando a promessa é grande assim, o porém vem no mesmo navio.\"",
+          "respostas": [
+            {
+              "texto": "\"Quem foi escreveu de volta?\"",
+              "fim": "\"Um primo meu. Diz que a terra lá é tão molhada que apodrece até a saudade. Diz que está bem. Mas quem escreveu a carta foi outro, porque ele estava com febre.\"",
+              "respostas": [
+                {
+                  "texto": "\"Fique. Aqui o senhor tem quem lhe acuda.\"",
+                  "fim": "\"Tenho é o senhor.\" Ele olha para a sela. \"Está bom. Morrer de sede no que é meu é quase luxo.\"",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"Então vá, mas leve o quinino que eu lhe der.\"",
+                  "fim": "Ele guarda o frasco, vai até a estrada e volta antes do meio-dia. \"Eu fui, doutor. Só que fui pouco.\"",
+                  "honra": 4,
+                  "dinheiro": -3
+                }
+              ]
+            },
+            {
+              "texto": "\"Se fosse eu, ia.\"",
+              "fim": "\"O senhor já foi, doutor. Por isso é que está aqui.\" Você não sabe o que responder, e ele não percebeu o que disse."
+            }
+          ]
+        },
+        {
+          "texto": "\"O que é que o seu coração manda?\"",
+          "fim": "\"Meu coração manda ficar. O bucho manda ir. E quem anda é a perna, que nenhum dos dois consultou.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"E a perna, o que diz?\"",
+              "fim": "\"Que está doendo.\" Ele se senta na calçada. \"Pronto. Decidiu ela.\""
+            },
+            {
+              "texto": "\"Barriga vazia pensa mal. Coma primeiro.\" Dar duas moedas",
+              "fim": "Ele come devagar, sem falar. Depois limpa o prato com o dedo. \"Barriga cheia é outra coisa. Agora eu não quero ir nem até a feira.\"",
+              "dinheiro": -2,
+              "honra": 4
+            }
+          ]
+        },
+        {
+          "texto": "Cobrar uma moeda por um atestado de viagem",
+          "fim": "\"Precisa de atestado?\" Não precisa. Ele paga mesmo assim e pede que você capriche na letra.",
+          "dinheiro": 1,
+          "honra": -4,
+          "respostas": [
+            {
+              "texto": "Rasgar o papel e devolver a moeda",
+              "fim": "\"Tinha dito que não precisava, doutor? Ah, o senhor só não tinha dito.\" Ele guarda a moeda e, de vez em quando, conta de novo se ela está lá.",
+              "dinheiro": -1,
+              "honra": 3
+            },
+            {
+              "texto": "Assinar com capricho",
+              "fim": "Ele prega o atestado na parede de casa. É o único papel que ele tem com o nome dele. Está escrito \"Joca\".",
+              "honra": -2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_damiao",
+      "fala": "Doutor, desde aquele tropeiro da estrada eu não durmo direito. A mula dele ficou comigo e me olha de noite. O senhor acha que mula sabe das coisas?",
+      "lembra": [
+        {
+          "se": "damiao_morreu",
+          "fala": "Doutor, enterrei o tropeiro debaixo do juazeiro. A mula dele ficou comigo. Todo dia ela vai até lá, para e me olha. O senhor acha que mula sabe das coisas?"
+        }
+      ],
+      "respostas": [
+        {
+          "texto": "\"O que é que ela saberia, Juca?\"",
+          "fim": "\"Aí é que está. O homem falou de umas canecas, de uma fogueira. Falou olhando para o senhor.\" Ele tira o chapéu e põe de novo. \"Eu não perguntei nada, viu? Eu só estou dizendo que não perguntei.\"",
+          "respostas": [
+            {
+              "texto": "\"Então pergunte.\"",
+              "fim": "Ele abre a boca. Fecha. \"Não, senhor. Se eu perguntar, o senhor responde. Aí eu fico sabendo, e quem sabe não dorme mesmo.\"",
+              "honra": 4,
+              "respostas": [
+                {
+                  "texto": "Contar assim mesmo",
+                  "fim": "Ele escuta com o chapéu no peito. No fim, diz só: \"Quem me tirou a febre foi a sua mão. O outro eu nem conheci.\" A mula dorme em pé, enfim.",
+                  "honra": 6,
+                  "fama": -3
+                },
+                {
+                  "texto": "Agradecer por ele não perguntar",
+                  "fim": "\"De nada. Amigo é quem sabe a hora de ser burro.\" Ele olha para a mula. \"Não é com você.\"",
+                  "honra": 1
+                }
+              ]
+            },
+            {
+              "texto": "\"O homem estava com febre. Febre inventa.\"",
+              "fim": "\"Pois é. Foi o que eu disse para ela.\" Ele olha para a mula. Os três ficam um tempo sem falar, e só a mula parece à vontade.",
+              "honra": -3
+            }
+          ]
+        },
+        {
+          "texto": "\"Sabe. Por isso é que não fala.\"",
+          "fim": "Ele ri tanto que precisa se escorar nela. \"Vou dizer isso para o coronel! Não, não vou. Vou só pensar perto dele.\""
+        },
+        {
+          "texto": "Oferecer cinco moedas pela mula, para não ver mais aquele olhar",
+          "fim": "\"Cinco? Por essa daí?\" Ele aceita, triste. De noite, a mula arrebenta a corda e volta para a casa de Juca. Ele lhe devolve duas moedas. As outras três ele comeu.",
+          "dinheiro": -5,
+          "honra": -2
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_terra",
+      "fala": "Doutor, faz quarenta e um anos que eu moro aqui e nunca contei as casas. Ontem contei. Depois contei de novo, para ver se eu tinha errado.",
+      "lembra": [
+        {
+          "se": "peste_salva",
+          "fala": "Doutor, ontem eu contei as casas desta rua. Quase tudo com gente, quase tudo com fumaça na telha. Fiquei com raiva de mim por nunca ter reparado nisso antes."
+        }
+      ],
+      "respostas": [
+        {
+          "texto": "\"E o que foi que o senhor sentiu?\"",
+          "fim": "\"Vergonha, doutor. Eu devia farinha a três deles. A gente acha que tem tempo para pagar o vizinho.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Pague a quem ficou.\"",
+              "fim": "\"É o que eu estou fazendo. Só que eu não tenho farinha, então pago em conversa.\" Ele puxa um banco. \"O senhor é o quarto de hoje. Se achegue.\"",
+              "honra": 3,
+              "respostas": [
+                {
+                  "texto": "Sentar e escutar",
+                  "fim": "Ele conta a história de cada casa, da primeira à última. Leva até escurecer. Você não sabia que a de número nove tinha um papagaio que rezava.",
+                  "honra": 3
+                },
+                {
+                  "texto": "Ficar um pouco e pedir licença",
+                  "fim": "\"Vá, doutor. O senhor paga de outro jeito.\" Ele já olha em volta, procurando o quinto."
+                }
+              ]
+            },
+            {
+              "texto": "\"Dívida de morto não se cobra.\"",
+              "fim": "\"Não se cobra, mas pesa.\" Ele balança a cabeça. \"O senhor sabe melhor do que eu, não sabe?\""
+            }
+          ]
+        },
+        {
+          "texto": "\"Contar não muda nada, Juca.\"",
+          "fim": "\"Muda, sim. Agora eu sei o tamanho.\" Ele mostra as duas mãos abertas, como quem segura uma coisa grande."
+        },
+        {
+          "texto": "Dizer que as casas vazias dão bom preço",
+          "fim": "Ele olha para você como se fosse a primeira vez. \"O senhor devia ir para casa, doutor. A sua ainda tem gente.\"",
+          "se_nao": "peste_salva",
+          "honra": -8,
+          "fama": -3
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_eleicao",
+      "fala": "Doutor, o coronel me deu um pé de botina. O outro ele dá depois da eleição, se eu votar direito. O senhor acha que eu ando como até lá?",
+      "respostas": [
+        {
+          "texto": "\"E em quem o senhor quer votar?\"",
+          "fim": "\"Querer? Nunca me perguntaram isso.\" Ele pensa com tanto esforço que senta. \"Na mula. Ela nunca me prometeu nada.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Pensamento não paga dívida, mas é seu.\"",
+              "fim": "\"É. O coronel tem a minha terra, a minha colheita e metade das minhas botinas. O pensamento ele ainda não pediu.\"",
+              "honra": 2
+            },
+            {
+              "texto": "\"Vote no coronel e pegue a botina.\"",
+              "fim": "\"É o que todo mundo faz.\" Ele calça o pé que tem. \"O ruim é que aperta, doutor. O pé e o resto.\"",
+              "honra": -3
+            }
+          ]
+        },
+        {
+          "texto": "Dar três moedas para ele comprar o par em outro lugar",
+          "fim": "Ele aparece no domingo com duas botinas de cores diferentes. \"Esta eu ganhei e esta eu comprei. Adivinhe qual dói.\"",
+          "dinheiro": -3,
+          "honra": 5,
+          "respostas": [
+            {
+              "texto": "\"A que o senhor ganhou.\"",
+              "fim": "\"Pois é, doutor! Como é que o senhor sabia?\" Ele ri, tira as duas e vai embora descalço, muito satisfeito."
+            },
+            {
+              "texto": "\"A que o senhor comprou.\"",
+              "fim": "\"Nada! Essa eu nem sinto.\" Ele dá uns passos para mostrar. Só o lado do coronel manca."
+            }
+          ]
+        },
+        {
+          "texto": "Convencer Juca a devolver a botina na frente de todos",
+          "fim": "Ele põe a botina em cima da mesa do coronel. \"Fique, que o senhor também só tem um lado.\" A vila fala disso por um mês.",
+          "honra": 6,
+          "fama": 3,
+          "falha": {
+            "fim": "\"E a minha dívida, o senhor paga?\" Você não paga. Ele amarra a botina com cuidado. \"Coragem é bom, doutor. Mas é caro.\"",
+            "honra": 1,
+            "fama": -1
+          }
+        }
+      ]
     }
   ],
   "Zefa": [
@@ -109,12 +398,46 @@
           "texto": "Pedir que ela ensine o que sabe",
           "fim": "Ela demora a sorrir. \"Então comece por estas folhas.\" Ela lhe dá duas ervas.",
           "honra": 4,
-          "ervas": 2
+          "ervas": 2,
+          "respostas": [
+            {
+              "texto": "\"E esta aqui, serve para quê?\"",
+              "fim": "\"Essa serve para eu ver se o senhor pergunta antes de cheirar.\" Ela tira a folha da sua mão. \"Perguntou. Passou na primeira lição.\"",
+              "respostas": [
+                {
+                  "texto": "\"E quem não pergunta?\"",
+                  "fim": "\"Quem não pergunta vira história que eu conto para o próximo.\""
+                },
+                {
+                  "texto": "\"Quem foi que ensinou a senhora?\"",
+                  "fim": "\"Minha avó, que aprendeu com uma índia, que aprendeu com o bicho que comia e não morria. Está vendo? É ciência, doutor. Só não tem carimbo.\"",
+                  "honra": 2
+                }
+              ]
+            },
+            {
+              "texto": "Anotar tudo no caderno",
+              "fim": "\"Escreva, mas escreva também o nome de quem ensinou.\" Você escreve \"Zefa\". Ela pede para ver e fica olhando o próprio nome. \"É curtinho, não é?\"",
+              "honra": 2
+            }
+          ]
         },
         {
           "texto": "Dizer que há trabalho para os dois",
           "fim": "\"Vamos ver se o senhor se lembra disso.\"",
-          "honra": 2
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Eu fico com as febres e a senhora com os partos.\"",
+              "fim": "\"E quando for parto com febre?\" \"Aí a gente se junta.\" Ela estende a mão. É a mão mais forte que você já apertou.",
+              "honra": 2
+            },
+            {
+              "texto": "\"O doutor sou eu, mas a senhora ajuda.\"",
+              "fim": "\"Ajuda.\" Ela repete a palavra como quem acha um cabelo na sopa. \"Trinta anos, meu fi. Trinta.\"",
+              "honra": -3
+            }
+          ]
         },
         {
           "texto": "Espalhar que as ervas dela fazem mal",
@@ -141,7 +464,28 @@
         {
           "texto": "Contar a verdade a ela",
           "fim": "Ela ouve até o fim. \"Eu já sabia. Agora sei também que o senhor consegue dizer.\"",
-          "honra": 8
+          "honra": 8,
+          "respostas": [
+            {
+              "texto": "\"E por que a senhora não contou a ninguém?\"",
+              "fim": "\"Porque eu vi o senhor passar a noite sentado com o filho da lavadeira. Mentiroso eu conheço muito. Mentiroso que passa a noite acordado, foi o primeiro.\"",
+              "honra": 2,
+              "respostas": [
+                {
+                  "texto": "\"Isso não me perdoa.\"",
+                  "fim": "\"E quem falou em perdão? Eu falei em noite acordada. Perdão é com o padre. Comigo é serviço.\""
+                },
+                {
+                  "texto": "\"Então eu posso contar com a senhora?\"",
+                  "fim": "\"Pode. Até o dia em que a sua mentira matar alguém. Nesse dia, meu fi, quem lhe entrega sou eu.\""
+                }
+              ]
+            },
+            {
+              "texto": "Pedir que ela lhe ensine a escrever receita sem tremer",
+              "fim": "\"Mão treme de fome, de frio ou de culpa. As duas primeiras eu curo com sopa.\""
+            }
+          ]
         },
         {
           "texto": "Dizer que médico também carrega mala",
@@ -174,7 +518,18 @@
           "texto": "Prometer silêncio",
           "fim": "\"Obrigada. Isso não se esquece.\"",
           "honra": 5,
-          "marca": "joana_segredo"
+          "marca": "joana_segredo",
+          "respostas": [
+            {
+              "texto": "\"O que é que a lei diz dela?\"",
+              "fim": "\"A lei diz que o filho nasce livre e que a mãe continua de outro. Lei escrita por homem que nunca pariu.\" Ela baixa a voz. \"Na minha casa a lei sou eu.\""
+            },
+            {
+              "texto": "\"A senhora não tem medo?\"",
+              "fim": "\"Tenho. Medo é que nem dor de parto: a gente grita, e o menino nasce do mesmo jeito.\"",
+              "honra": 1
+            }
+          ]
         },
         {
           "texto": "Oferecer uma consulta sem cobrar",
@@ -204,6 +559,199 @@
           }
         }
       ]
+    },
+    {
+      "depois_de": "cena_mapa",
+      "fala": "Sente aí, meu fi. Hoje faz vinte anos que eu perdi uma mãe e um menino na mesma noite. Eu fiz tudo certo. O senhor já fez tudo certo e deu errado?",
+      "respostas": [
+        {
+          "texto": "\"Já.\"",
+          "fim": "\"E o que é que o senhor diz para a família?\" Ela não olha para você. Descasca uma mandioca bem devagar.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Digo que fiz o que sabia.\"",
+              "fim": "\"Eu também dizia. O marido me perguntou: e o que a senhora não sabia, quem é que sabia?\" A faca para. \"Até hoje eu procuro essa resposta.\"",
+              "honra": 2,
+              "respostas": [
+                {
+                  "texto": "\"Talvez ninguém soubesse.\"",
+                  "fim": "\"É a que mais dói e a que mais descansa.\" Ela lhe entrega a metade da mandioca. \"Coma. Quem fala de morte tem que comer depois.\"",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"Procurar já é cuidar.\"",
+                  "fim": "\"Bonito. É do seu livro?\" \"Não. É meu.\" \"Então escreva nele\", ela diz. \"Tem página em branco no fim. Eu olhei.\"",
+                  "honra": 3
+                }
+              ]
+            },
+            {
+              "texto": "\"Digo que foi a vontade de Deus.\"",
+              "fim": "\"Deus leva muita culpa nesta vila, coitado.\" Ela corta a mandioca com mais força do que precisa.",
+              "honra": -2
+            }
+          ]
+        },
+        {
+          "texto": "\"Não. Eu nunca faço tudo certo.\"",
+          "fim": "Ela ri baixinho, e é um riso bom. \"Pois é por isso que eu ainda deixo o senhor entrar na minha cozinha.\"",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"E como a senhora voltou a fazer parto?\"",
+              "fim": "\"No outro dia bateram na porta. Menino não sabe que a gente está de luto.\"",
+              "honra": 1
+            },
+            {
+              "texto": "\"Como era o nome dela?\"",
+              "fim": "\"Rosália.\" Ela demora. \"Faz vinte anos que ninguém me pergunta o nome.\" Ela acende uma vela e deixa você ficar.",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "Dizer que médico de verdade não perde paciente",
+          "fim": "\"Então o senhor atende é pouco.\" Ela se levanta e leva a mandioca com ela.",
+          "honra": -5
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_dose",
+      "fala": "Inácia me contou dos dois doentes e da dose que era uma. Eu não vim julgar, não. Vim perguntar: o senhor já comeu hoje?",
+      "respostas": [
+        {
+          "texto": "\"Não consigo.\"",
+          "fim": "Ela põe um prato na sua frente assim mesmo. \"Eu uma vez escolhi entre a mãe e o menino. O marido dizia: salve o menino. Eu salvei a mãe. Ela nunca me perdoou.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"E a senhora se perdoou?\"",
+              "fim": "\"Tem dia que sim.\" Ela empurra o prato mais para perto. \"Perdão não é uma porta, meu fi. É uma rede. A gente deita, levanta, deita de novo.\"",
+              "honra": 2
+            },
+            {
+              "texto": "\"A senhora escolheu certo?\"",
+              "fim": "\"Se tivesse certo e errado, não chamava escolha. Chamava conta.\" Ela aponta a colher. \"Coma.\"",
+              "respostas": [
+                {
+                  "texto": "Comer",
+                  "fim": "Está frio e está bom. Ela não diz mais nada até você limpar o prato. Era para isso que tinha vindo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "\"A senhora teria feito o quê?\"",
+          "fim": "\"Eu teria feito uma das duas coisas. E hoje estaria aí, sentada, com essa mesma cara.\"",
+          "respostas": [
+            {
+              "texto": "\"Isso não ajuda.\"",
+              "fim": "\"Ajuda, sim. Agora são dois com essa cara.\" Ela se senta do seu lado. Vocês ficam olhando para a rua."
+            },
+            {
+              "texto": "\"Obrigado por não julgar.\"",
+              "fim": "\"Eu julguei ontem, na minha casa. Gritei até. Hoje eu trouxe comida.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Eu fiz uma conta: quem vale mais para a vila.\"",
+          "fim": "\"E como é que se pesa gente? Com osso ou sem osso?\" Ela guarda o prato de volta no pano. \"Quando o senhor achar essa balança, não me mostre.\"",
+          "honra": -3
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_terra",
+      "fala": "Os meninos que nasceram depois da bexiga, eu estou contando um por um. Já são quatro. Uma mãe quer dar o seu nome ao dela. Qual nome eu digo que é?",
+      "respostas": [
+        {
+          "texto": "\"Bento.\"",
+          "fim": "\"Bento.\" Ela experimenta. \"É nome que serve para gritar da porta. Vou dizer que o senhor escolheu por causa do santo.\" Ela pisca. \"E do outro motivo eu cuido.\"",
+          "honra": 5,
+          "fama": -2,
+          "respostas": [
+            {
+              "texto": "\"A senhora sabia o meu nome?\"",
+              "fim": "\"Cravina fala dormindo na rede, e parede de taipa é fina.\" Ela ajeita o pano da cabeça. \"Mentira, meu fi. O senhor é que respondeu ligeiro demais.\""
+            },
+            {
+              "texto": "\"E se ele perguntar um dia de onde veio?\"",
+              "fim": "\"Eu digo: de um homem que tinha dois nomes e ficou com o mais difícil.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Anselmo, como está na placa.\"",
+          "fim": "\"Nome de morto em menino novo.\" Ela faz o sinal da cruz. \"A mãe vai gostar. Eu vou chamar de Selminho, para o defunto não atender.\"",
+          "honra": -3,
+          "fama": 3
+        },
+        {
+          "texto": "\"O nome da senhora. Se for menina, Zefa.\"",
+          "fim": "\"E se for menino?\" \"Zefo.\" Ela lhe dá um tapa no ombro e ri até tossir. O menino se chama Zeferino. Os dois estão muito orgulhosos.",
+          "honra": 4
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_eleicao",
+      "fala": "Um moço da capital veio me perguntar se eu tenho licença para fazer parto. Licença, meu fi! Eu peguei esse moço pelo pé, de cabeça para baixo, em mil oitocentos e cinquenta e seis.",
+      "respostas": [
+        {
+          "texto": "\"E o que a senhora respondeu?\"",
+          "fim": "\"Mostrei as mãos. Ele disse que mão não é documento.\" Ela olha as duas, na frente e no verso. \"Está tudo escrito aqui. Ele é que não sabe ler.\"",
+          "respostas": [
+            {
+              "texto": "\"Eu assino um papel para a senhora.\"",
+              "fim": "\"O senhor? Com que nome?\" Os dois se olham. Depois os dois riem, e nenhum explica por quê para Juca, que vai passando.",
+              "honra": 3,
+              "respostas": [
+                {
+                  "texto": "Assinar como Bento, que aprendeu com ela",
+                  "fim": "Não vale nada em cartório nenhum. Ela manda pôr moldura.",
+                  "honra": 6,
+                  "fama": -2
+                },
+                {
+                  "texto": "Assinar como Anselmo Vidal",
+                  "fim": "O moço da capital aceita. \"Está vendo?\", diz Zefa. \"Trinta anos de menino vivo não valiam. Um risco de defunto vale.\"",
+                  "honra": -2,
+                  "fama": 2
+                }
+              ]
+            },
+            {
+              "texto": "\"A senhora podia ensinar outras.\"",
+              "fim": "\"Já tenho três moças vindo de noite. A sua Inácia é a que mais pergunta e a que menos dorme.\" Ela lhe dá um maço de folhas. \"Leve. É a lição de hoje.\"",
+              "honra": 4,
+              "ervas": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Ele não deixa de ter razão. É preciso estudar.\"",
+          "fim": "\"E eu fiz o quê, a vida toda? Bordado?\" Ela pensa um pouco. \"Mas me arrume o livro. Vou ver o que é que ele sabe e eu não.\"",
+          "honra": -1,
+          "respostas": [
+            {
+              "texto": "Emprestar o livro de Anselmo",
+              "fim": "Ela não lê, então Inácia lê para ela. No fim da semana o livro volta com onze correções. Nove estão certas.",
+              "honra": 4
+            },
+            {
+              "texto": "\"Livro é caro, Dona Zefa.\"",
+              "fim": "\"Caro é enterro.\"",
+              "honra": -3
+            }
+          ]
+        }
+      ]
     }
   ],
   "Inacia": [
@@ -213,12 +761,36 @@
         {
           "texto": "Ensinar a fazer perguntas antes de dar remédio",
           "fim": "Ela anota tudo num papel de embrulho. \"Perguntar primeiro. Entendi.\"",
-          "honra": 5
+          "honra": 5,
+          "respostas": [
+            {
+              "texto": "\"E sabe qual é a primeira pergunta?\"",
+              "fim": "\"Onde dói?\" \"Não. Como você se chama.\" Ela risca o papel e escreve de novo, com letra maior.",
+              "honra": 2
+            },
+            {
+              "texto": "\"E se a pessoa mentir?\"",
+              "fim": "\"Aí eu pergunto por que ela tem medo.\" Você nunca tinha pensado nisso. Anota também.",
+              "honra": 1
+            }
+          ]
         },
         {
           "texto": "Ensinar a sorrir enquanto cobra",
           "fim": "Ela treina o sorriso. Você preferia não ter visto.",
-          "honra": -5
+          "honra": -5,
+          "respostas": [
+            {
+              "texto": "\"Esqueça o que eu disse. Pergunte antes de tudo.\"",
+              "fim": "\"Então o sorriso é para depois?\" \"É para quando a pessoa sarar.\" Ela faz que sim, aliviada, e o rosto dela volta ao normal.",
+              "honra": 4
+            },
+            {
+              "texto": "\"Agora repita: metade adiantado.\"",
+              "fim": "\"Metade adiantado.\" Ela diz direitinho, com a sua voz. É a primeira vez que você escuta como ela soa.",
+              "honra": -4
+            }
+          ]
         },
         {
           "texto": "Dizer que isso não é coisa para ela",
@@ -244,7 +816,31 @@
           "texto": "Dizer a verdade: cachaça e açúcar",
           "fim": "Ela fica quieta. \"E por que o senhor vende?\"",
           "honra": 5,
-          "fama": -2
+          "fama": -2,
+          "respostas": [
+            {
+              "texto": "\"Porque as pessoas pagam.\"",
+              "fim": "\"Pagam porque acreditam no senhor.\" Ela põe a garrafa de volta, com o rótulo para a parede. \"Então quem elas estão bebendo é o senhor.\"",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"Eu vou parar.\"",
+                  "fim": "\"Hoje?\" Você demora. \"Quando o senhor souber o dia, me avise, que eu ajudo a despejar.\"",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"Um dia você vai entender.\"",
+                  "fim": "\"Eu já entendi. É por isso que eu estou perguntando.\"",
+                  "honra": -2
+                }
+              ]
+            },
+            {
+              "texto": "\"Porque às vezes a verdade não tem gosto de nada.\"",
+              "fim": "\"Água também não tem\", ela diz, \"e todo mundo está atrás dela.\"",
+              "honra": 1
+            }
+          ]
         },
         {
           "texto": "Dizer que é segredo da profissão",
@@ -277,12 +873,26 @@
           "texto": "Dizer que sim e explicar por quê",
           "fim": "Ela repete a explicação até decorar.",
           "honra": 4,
-          "fama": 2
+          "fama": 2,
+          "respostas": [
+            {
+              "texto": "\"Quem ensinou você a fazer isso?\"",
+              "fim": "\"O senhor, quando achou que eu estava dormindo.\" Ela sorri. \"Eu aprendo mais quando o senhor não está ensinando.\"",
+              "honra": 1
+            }
+          ]
         },
         {
           "texto": "Dizer que da próxima vez ela mande o menino para você",
           "fim": "\"Mas ele não tinha dinheiro.\"",
-          "honra": -3
+          "honra": -3,
+          "respostas": [
+            {
+              "texto": "\"Você tem razão. Traga quem não tem dinheiro também.\"",
+              "fim": "No dia seguinte ela traz seis. No outro, nove. \"O senhor disse\", ela lembra, já arrumando a fila.",
+              "honra": 5
+            }
+          ]
         },
         {
           "texto": "Dizer que quem erra a dose vai presa",
@@ -295,6 +905,218 @@
           }
         }
       ]
+    },
+    {
+      "depois_de": "cena_retirantes",
+      "fala": "Doutor, hoje eu atendi uma boneca, um cachorro e o Seu Juca. A boneca foi a única que obedeceu. Como é que o senhor faz a pessoa tomar o remédio?",
+      "respostas": [
+        {
+          "texto": "\"Explico para que serve.\"",
+          "fim": "\"Expliquei. O Seu Juca disse que entendeu tudo e jogou no mato.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Então pergunte por que ele jogou.\"",
+              "fim": "Ela vai e volta correndo. \"Ele disse que guarda o remédio para quando ficar doente de verdade!\" \"E agora?\" \"Agora eu sei o que explicar.\"",
+              "honra": 2
+            },
+            {
+              "texto": "\"Faça ele repetir com as palavras dele.\"",
+              "fim": "Ela volta rindo. \"Ele repetiu: tomar cedo, tomar tarde e não dar para a mula. Doutor, eu não tinha dito nada da mula.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Faço cara de sério.\"",
+          "fim": "Ela experimenta. Franze a testa, junta as mãos nas costas e anda até a porta. É você, só que mais baixo e mais convincente.",
+          "respostas": [
+            {
+              "texto": "\"Está boa. Só falta a mala.\"",
+              "fim": "Ela vai buscar a mala, tenta levantar e não consegue. \"Um dia\", ela diz para a mala, e não para você."
+            },
+            {
+              "texto": "\"Eu faço isso com as mãos?\"",
+              "fim": "\"Faz. Quando não sabe a resposta.\" Você põe as mãos no bolso."
+            }
+          ]
+        },
+        {
+          "texto": "\"Digo que, se não tomar, morre.\"",
+          "fim": "\"E é verdade?\" \"Às vezes.\" Ela fecha o caderno. \"Meu pai não dormiu três noites por causa de um às vezes seu, doutor.\"",
+          "honra": -4,
+          "respostas": [
+            {
+              "texto": "Pedir desculpas a ela e ao pai",
+              "fim": "Seu Tonho escuta de braços cruzados. \"Está desculpado. Mas agora quando o senhor falar que é grave, eu vou perguntar se é grave mesmo ou se é grave de doutor.\"",
+              "honra": 5
+            },
+            {
+              "texto": "\"Medo também cura.\"",
+              "fim": "\"Não cura, não. Faz ficar quieto.\" Ela guarda o lápis atrás da orelha. \"Parece, mas não é a mesma coisa.\"",
+              "honra": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_lembranca",
+      "fala": "O livro diz que tem uma moça brasileira, a Maria Estrela, estudando para doutora em Nova York. Teve que ir tão longe porque aqui as faculdades não aceitavam mulher. Ela era nova demais, e eles disseram não. Ela pediu para falar, falou, e eles disseram sim. O que será que ela falou?",
+      "respostas": [
+        {
+          "texto": "\"Que ela não ia embora.\"",
+          "fim": "Ela gosta tanto da resposta que escreve na mão, a lápis. \"Não vou embora.\" Leva dias para sair.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"E você, falaria o quê?\"",
+              "fim": "\"Eu perguntava para eles: quando o senhor nasceu, quem foi que segurou?\" Ela cruza os braços. \"Foi homem?\"",
+              "honra": 2,
+              "respostas": [
+                {
+                  "texto": "\"Eles iam ficar mudos.\"",
+                  "fim": "\"Mudo não diz não.\" Ela já está fazendo as contas de quantas léguas são até Nova York."
+                },
+                {
+                  "texto": "\"Eles iam ficar com raiva.\"",
+                  "fim": "\"Raiva passa. Diploma não passa.\" Você olha para o diploma na parede, que passou de uma mão para outra, e fica calado."
+                }
+              ]
+            },
+            {
+              "texto": "\"Vai custar caro.\"",
+              "fim": "\"Já juntei quatro moedas.\" Ela abre a mão. \"Falta quanto?\"",
+              "respostas": [
+                {
+                  "texto": "Pôr mais cinco na mão dela",
+                  "fim": "Ela conta duas vezes. \"Vou lhe pagar em consulta. O senhor vai ser velho um dia.\"",
+                  "dinheiro": -5,
+                  "honra": 6
+                },
+                {
+                  "texto": "\"Falta muito. Mas guarde.\"",
+                  "fim": "\"Eu guardo. Falta muito é uma quantidade. Ruim é quando dizem nunca.\"",
+                  "honra": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "\"Que tinha dinheiro. Quase sempre é isso.\"",
+          "fim": "\"Então eu preciso de dinheiro e de resposta.\" Ela anota as duas coisas, uma embaixo da outra. \"Resposta eu já tenho umas doze.\"",
+          "honra": -1
+        },
+        {
+          "texto": "\"Isso é longe demais para você.\"",
+          "fim": "\"Longe era o consultório, quando meu pai estava doente. Eu vim.\" Ela leva o livro para ler lá fora, onde a luz é melhor.",
+          "honra": -4
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_braco",
+      "fala": "Doutor, de noite eu faço a conta ao contrário. Em vez de contar quem morreu, eu conto quem não pegou por causa de quem tomou a vacina. Só que esses ninguém vê. Eles nem sabem. Como é que se conta uma coisa que não aconteceu?",
+      "lembra": [
+        {
+          "se": "peste_agua",
+          "fala": "Doutor, eu contei os tubos. Contei as pessoas. E contei quem adoeceu depois de tomar. Os números não se abraçam, doutor. Vacina de verdade não faz essa conta. O que é que tinha nos tubos?"
+        }
+      ],
+      "respostas": [
+        {
+          "texto": "\"Água.\"",
+          "fim": "Ela não chora e não grita. Puxa o caderno, risca uma coluna inteira e escreve outra no lugar. \"Então eu vou ter que contar tudo de novo. Desta vez com o senhor do lado.\"",
+          "se": "peste_agua",
+          "honra": 5,
+          "respostas": [
+            {
+              "texto": "Ficar e contar com ela",
+              "fim": "Vocês contam até de manhã. Ela lê os nomes e você responde. Em nenhum momento ela diz que está tudo bem.",
+              "honra": 5
+            },
+            {
+              "texto": "\"Não conte a ninguém.\"",
+              "fim": "\"Eu não conto. Mas também não vou esquecer.\" Ela aponta o lápis com cuidado. \"O senhor me ensinou a escrever tudo.\"",
+              "honra": -6
+            }
+          ]
+        },
+        {
+          "texto": "\"Metade chegou estragada.\"",
+          "fim": "\"Metade são trinta.\" Ela vira o caderno para você. \"Aqui são sessenta, doutor.\" Ela espera. Você olha para o caderno, e ela olha para você.",
+          "se": "peste_agua",
+          "honra": -6
+        },
+        {
+          "texto": "\"Compare com uma vila que não vacinou.\"",
+          "fim": "Os olhos dela acendem. \"Então eu preciso de duas vilas iguais! Uma com e outra sem.\" Ela para. \"Mas alguém ia ter que morar na outra.\"",
+          "se_nao": "peste_agua",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"É por isso que a gente pensa duas vezes antes de fazer a experiência.\"",
+              "fim": "\"Então a pergunta certa nem sempre a gente pode fazer.\" Ela escreve isso. Embaixo, desenha duas vilinhas e põe vacina nas duas.",
+              "honra": 3
+            },
+            {
+              "texto": "\"Alguém mora na outra. Sempre morou.\"",
+              "fim": "\"Então eu quero ser doutora da outra\", ela diz.",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Não se conta. Só se dorme melhor.\"",
+          "fim": "\"Eu não durmo melhor sem contar.\" \"Eu sei.\" Ela lhe empresta metade da vela, e cada um conta em silêncio a sua lista.",
+          "se_nao": "peste_agua",
+          "honra": 1
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_iria",
+      "fala": "Eu queria lhe mostrar um negócio. Comecei o meu caderno próprio. Na primeira página eu ia escrever uma regra. Só uma. Mas eu escrevi e apaguei tanto que o papel furou.",
+      "respostas": [
+        {
+          "texto": "\"Leia as que você apagou.\"",
+          "fim": "\"A primeira era: não mentir. Aí eu pensei em Dona Iria. Se o marido me perguntasse onde ela se escondeu, eu mentia.\" Ela mostra o furo. \"Foi bem aqui.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Então escreva: não mentir para o doente.\"",
+              "fim": "\"E se for o doente que pede?\" Ela pensa. \"Eu pergunto de novo no outro dia. Pode ser que ele queira a verdade em pedaços.\"",
+              "honra": 3,
+              "respostas": [
+                {
+                  "texto": "\"Isso é melhor do que a minha.\"",
+                  "fim": "\"Qual é a sua?\" Você procura no seu caderno. A primeira página é de Anselmo. Você nunca escreveu a sua.",
+                  "honra": 2
+                },
+                {
+                  "texto": "\"Pedaço de verdade parece muito com mentira.\"",
+                  "fim": "\"Parece\", ela admite. \"A diferença é que eu volto com o outro pedaço.\""
+                }
+              ]
+            },
+            {
+              "texto": "\"Deixe o furo. É uma boa regra.\"",
+              "fim": "\"Um furo?\" \"Para você lembrar que tentou.\" Ela olha você através do papel. Só aparece um olho, muito atento.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Escreva: receber primeiro.\"",
+          "fim": "Ela escreve. Depois vira a página, para não ter que olhar. \"Essa fica atrás\", diz.",
+          "honra": -5
+        },
+        {
+          "texto": "\"Não precisa de regra. Precisa de prática.\"",
+          "fim": "\"Meu pai diz isso da boiada.\" Ela fecha o caderno. \"Mas ele também tem uma regra: não deixar nenhum para trás. Acho que vou roubar a dele.\""
+        }
+      ]
     }
   ],
   "Elias": [
@@ -305,13 +1127,44 @@
           "texto": "Usar tudo com os doentes",
           "fim": "Você compra comida e pano limpo. O padre confere e aperta a sua mão.",
           "honra": 6,
-          "fama": 4
+          "fama": 4,
+          "respostas": [
+            {
+              "texto": "\"O fundo é pequeno. De onde vem?\"",
+              "fim": "\"Da caixa de esmola. Quem mais põe é quem menos tem. O coronel pôs um botão.\" Ele procura no bolso e mostra. É um botão de osso, muito bonito.",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"Use o botão no sermão.\"",
+                  "fim": "\"Já usei.\" Ele abre a batina. Está costurado no lugar do terceiro. \"Assim ele me vê todo domingo.\""
+                },
+                {
+                  "texto": "\"E o senhor, põe o quê?\"",
+                  "fim": "\"Eu ponho a mão para ver se tem alguma coisa.\" Ele suspira. \"Quase nunca tem.\"",
+                  "honra": 1
+                }
+              ]
+            }
+          ]
         },
         {
           "texto": "Guardar metade",
           "fim": "Ninguém pede a conta. Mas o padre agradece olhando nos seus olhos.",
           "dinheiro": 5,
-          "honra": -7
+          "honra": -7,
+          "respostas": [
+            {
+              "texto": "Devolver a metade no dia seguinte",
+              "fim": "\"Eu contei errado, padre.\" \"Eu também\", ele diz, \"contei as horas até o senhor voltar.\" Ele não parece surpreso.",
+              "dinheiro": -5,
+              "honra": 6
+            },
+            {
+              "texto": "Guardar silêncio",
+              "fim": "Ele segura a sua mão um pouco mais do que o costume. Tem mão de quem também cavou poço.",
+              "honra": -1
+            }
+          ]
         },
         {
           "texto": "Recusar a responsabilidade",
@@ -338,7 +1191,25 @@
           "texto": "Mandar dizer que não venda a cabra",
           "fim": "A cabra fica. O homem estranha, mas agradece.",
           "honra": 6,
-          "fama": -3
+          "fama": -3,
+          "respostas": [
+            {
+              "texto": "\"O senhor podia ter dito isso a ele.\"",
+              "fim": "\"Podia. Mas ele ia perguntar por que eu não disse antes.\" O padre alisa a batina. \"Eu também vi a garrafa, doutor. Também fiquei calado.\"",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"Então somos dois.\"",
+                  "fim": "\"Somos. E agora a cabra tem mais juízo do que nós dois juntos.\""
+                },
+                {
+                  "texto": "\"Ainda dá tempo de falar.\"",
+                  "fim": "No domingo ele fala de falsos remédios. Não diz nomes. Olha para o teto, para a goteira e, por fim, para ele mesmo.",
+                  "honra": 3
+                }
+              ]
+            }
+          ]
         },
         {
           "texto": "Dizer que fé e tônico não fazem mal",
@@ -366,7 +1237,25 @@
           "texto": "Que seca é falta de chuva, e não culpa deles",
           "fim": "\"Vou usar isso no domingo, se o senhor deixar.\"",
           "honra": 3,
-          "fama": 2
+          "fama": 2,
+          "respostas": [
+            {
+              "texto": "\"E o senhor, padre, no que acredita?\"",
+              "fim": "\"De dia, no que está escrito. De noite, eu subo na torre e olho para ver se tem nuvem.\" Ele abaixa a voz. \"Se Deus lê pensamento, já sabe.\"",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"Duvidar é pecado?\"",
+                  "fim": "\"Tomé duvidou e virou santo. Pecado é fingir que não.\" Os dois sabem que ele não está falando só de si."
+                },
+                {
+                  "texto": "\"Eu também olho.\"",
+                  "fim": "\"Então, na próxima, suba comigo. Dois pares de olhos acham mais nuvem.\"",
+                  "honra": 2
+                }
+              ]
+            }
+          ]
         },
         {
           "texto": "Que o meu tônico também cura castigo",
@@ -391,6 +1280,213 @@
           }
         }
       ]
+    },
+    {
+      "depois_de": "cena_defunto",
+      "fala": "Doutor, o povo fala do milagre de Zé até hoje. Veio um homem de nove léguas me perguntar se a cachaça era benta. O que é que eu respondo?",
+      "lembra": [
+        {
+          "se": "defunto_verdade",
+          "fala": "Doutor, o senhor explicou a todo mundo que Zé só tinha bebido. Pois o povo prefere o milagre. Um homem veio de nove léguas me perguntar se a cachaça era benta. O que é que eu respondo?"
+        }
+      ],
+      "respostas": [
+        {
+          "texto": "\"A verdade, padre.\"",
+          "fim": "\"Eu respondi. Ele agradeceu, disse que milagre humilde é o mais verdadeiro, e comprou duas garrafas.\"",
+          "honra": 3,
+          "fama": -1,
+          "respostas": [
+            {
+              "texto": "\"Então não adianta.\"",
+              "fim": "\"Adianta para mim. Durmo melhor quando a mentira é dos outros.\" Ele olha a fila na porta da venda. \"Um pouco melhor.\""
+            },
+            {
+              "texto": "\"A gente devia ir lá falar de novo.\"",
+              "fim": "Vocês vão. Zé também fala: \"Eu só estava bêbado, gente!\" Uma velha chora. \"Que humildade!\" O padre desiste e aceita um copo.",
+              "honra": 3,
+              "fama": -1
+            }
+          ]
+        },
+        {
+          "texto": "\"Que é benta, e que a igreja recebe metade.\"",
+          "fim": "Ele põe a mão na testa. \"O pior é que o telhado está caindo, e eu fiz a conta antes de o senhor terminar a frase.\" A igreja recebe metade. A outra metade é sua.",
+          "dinheiro": 4,
+          "honra": -7,
+          "respostas": [
+            {
+              "texto": "Dar a sua parte para o telhado",
+              "fim": "\"Dinheiro torto em telha reta\", ele murmura. A goteira para. A do quarto dele continua.",
+              "dinheiro": -4,
+              "honra": 4
+            },
+            {
+              "texto": "\"Conta é conta, padre.\"",
+              "fim": "\"É. Eu só queria que ela não fechasse tão bem.\"",
+              "honra": -2
+            }
+          ]
+        },
+        {
+          "texto": "\"Pergunte se ele tem sede. Pode ser só isso.\"",
+          "fim": "Ele pergunta. O homem tinha. Bebe três canecas d'água, sentado no degrau, e chora. \"Nove léguas\", diz o padre depois, \"e ninguém tinha oferecido.\"",
+          "honra": 4
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_cadeia",
+      "fala": "O senhor já ouviu uma coisa que não podia contar a ninguém? Eu ouvi ontem, no confessionário. Se eu calar, um homem inocente apanha. Se eu falar, nunca mais ninguém confessa, e eu perco todos os outros.",
+      "respostas": [
+        {
+          "texto": "\"E se o senhor convencer o culpado a falar?\"",
+          "fim": "\"Tentei. Dei a penitência: contar a verdade ao delegado. Ele rezou trinta ave-marias a mais para ver se trocava.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Diga que sem isso não há perdão.\"",
+              "fim": "Na quinta-feira, o homem se entrega, pálido e aliviado. \"Eu nunca fui tão duro com alguém\", diz o padre. \"Estou com o estômago embrulhado. É assim que o senhor se sente?\"",
+              "honra": 3,
+              "respostas": [
+                {
+                  "texto": "\"Quase todo dia.\"",
+                  "fim": "\"E passa?\" \"Com sopa.\" Ele anota \"sopa\" na margem do breviário."
+                },
+                {
+                  "texto": "\"Só quando dá certo.\"",
+                  "fim": "Ele ri. \"Então o seu ofício é pior que o meu. No meu, só se sabe depois.\""
+                }
+              ]
+            },
+            {
+              "texto": "\"Então ele não se arrependeu. Só teve medo.\"",
+              "fim": "\"Doutor, se eu só perdoasse quem não tem medo, a igreja estava vazia. A começar pelo altar.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Fale. Uma pessoa apanhando vale mais que uma regra.\"",
+          "fim": "\"E amanhã, quando a moça que apanha do marido quiser me contar?\" Ele aperta o terço. \"A regra é uma pessoa, doutor. Só que ainda não chegou.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"O senhor tem razão. É difícil.\"",
+              "fim": "\"Obrigado por não dar a resposta. Hoje já me deram onze.\"",
+              "honra": 1
+            },
+            {
+              "texto": "\"Então esconda o inocente até passar.\"",
+              "fim": "Ele olha para a porta da sacristia, que tem tranca por dentro. \"Isso não é contar nada a ninguém, é?\" O homem dorme três noites entre os santos.",
+              "honra": 5
+            }
+          ]
+        },
+        {
+          "texto": "Oferecer duas moedas para saber quem é",
+          "fim": "Ele olha as moedas até você guardar de volta. Só que você já as tinha posto na caixa de esmola. \"Deus lhe pague\", ele diz. \"Eu é que não.\"",
+          "dinheiro": -2,
+          "honra": -6
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_braco",
+      "fala": "Enterrei gente demais este ano. Sabe o que me assusta, doutor? Não é a morte. É que eu decorei as palavras. Ontem eu rezei um enterro inteiro pensando no jantar.",
+      "lembra": [
+        {
+          "se": "peste_salva",
+          "fala": "Foram doze enterros. Podiam ser cem, eu sei. Mas sabe o que me assusta, doutor? No último, eu já tinha decorado as palavras. Rezei pensando no jantar."
+        }
+      ],
+      "respostas": [
+        {
+          "texto": "\"Eu também faço consulta assim, às vezes.\"",
+          "fim": "\"E o que é que o senhor faz quando percebe?\" Ele pergunta com fome de resposta, como quem pergunta o caminho.",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Pergunto o nome da pessoa de novo.\"",
+              "fim": "No enterro seguinte ele para no meio, vira-se para a viúva e pergunta do que o marido ria. Ela conta. É a primeira vez que se ouve uma gargalhada naquele cemitério.",
+              "honra": 3
+            },
+            {
+              "texto": "\"Nada. Continuo e ninguém nota.\"",
+              "fim": "\"Ninguém nota\", ele repete. \"É isso que me assusta. Eu queria que alguém notasse.\" Agora alguém notou.",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Isso se chama cansaço, padre. Não é pecado.\"",
+          "fim": "\"Tem remédio?\" \"Dormir.\" \"E quem reza?\" \"Hoje, eu.\" Ele dorme na sacristia. Você senta no banco da frente e não sabe nenhuma oração inteira. Fica assim mesmo.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "Acender uma vela para cada nome",
+              "fim": "Falta vela. Você corta cada uma em duas. Quando ele acorda, a igreja está clara como de dia.",
+              "honra": 3
+            },
+            {
+              "texto": "Dormir também, no banco",
+              "fim": "Os dois roncam. Uma beata conta na feira que ouviu um coro de anjos, só que gripados."
+            }
+          ]
+        },
+        {
+          "texto": "\"Então decore outras.\"",
+          "fim": "\"Outras.\" Ele ri sem querer. \"O senhor é um homem terrível, e me fez bem.\"",
+          "honra": -1
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_eleicao",
+      "fala": "O coronel quer que eu diga no sermão que votar contra ele é votar contra Deus. Em troca, ele conserta o telhado. O senhor já viu o tamanho da goteira?",
+      "respostas": [
+        {
+          "texto": "\"O telhado vale quanto, padre?\"",
+          "fim": "\"Duzentas moedas. Ou um sermão.\" Ele olha para cima. Cai um pingo bem no meio da testa. \"Está vendo? Até o telhado faz campanha.\"",
+          "respostas": [
+            {
+              "texto": "\"Diga que Deus não vota.\"",
+              "fim": "Ele diz. O coronel se levanta no meio da missa e sai. O telhado continua com o buraco, e pelo buraco entra um raio de sol bem em cima do altar. \"Isso\", diz o padre depois, \"eu não combinei.\"",
+              "honra": 4,
+              "fama": 2
+            },
+            {
+              "texto": "\"Aceite. Goteira também derruba santo.\"",
+              "fim": "Ele aceita. No domingo, a voz dele sai tão baixa que ninguém ouve. O telhado fica ótimo.",
+              "honra": -4,
+              "respostas": [
+                {
+                  "texto": "\"O senhor falou baixo de propósito.\"",
+                  "fim": "\"Falei para Deus ouvir pouco.\" Ele olha o teto novo, sem nenhum defeito. \"Eu gostava mais do outro.\""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "Dar dez moedas para começar o telhado",
+          "fim": "Dez compram as primeiras telhas. No outro dia, Juca traz uma. Zefa traz três. Um menino traz um caco. \"É torto\", diz o padre, olhando o remendo, \"e é nosso.\"",
+          "dinheiro": -10,
+          "honra": 7,
+          "fama": 2
+        },
+        {
+          "texto": "\"Eu falo no púlpito no lugar do senhor.\"",
+          "fim": "Você fala de febre, de água limpa e de voto. O padre dá um cochilo de propósito, para poder jurar que não ouviu nada.",
+          "honra": 3,
+          "fama": 3,
+          "falha": {
+            "fim": "Você sobe, olha para aquele monte de gente e esquece tudo. Fala de verme por vinte minutos. O padre agradece: \"Foi forte. Não era o assunto, mas foi forte.\"",
+            "fama": -2,
+            "honra": 1
+          }
+        }
+      ]
     }
   ],
   "Honorio": [
@@ -401,7 +1497,25 @@
           "texto": "Examinar o homem antes de escrever",
           "fim": "Ele está com a perna quebrada. Você não assina, e o coronel não paga.",
           "honra": 7,
-          "fama": -3
+          "fama": -3,
+          "respostas": [
+            {
+              "texto": "\"O senhor sabia da perna?\"",
+              "fim": "\"Sabia que ele mancava. Quem manca de uma perna tem outra.\" Ele diz isso sem raiva, como quem explica como se planta.",
+              "respostas": [
+                {
+                  "texto": "\"E se fosse a do senhor?\"",
+                  "fim": "Ele olha para a própria perna, muito engraxada. \"A minha perna tem quem trabalhe por ela.\" Mas ele cruza as duas, devagar.",
+                  "honra": 2
+                },
+                {
+                  "texto": "Ir tratar do empregado, sem cobrar",
+                  "fim": "Você encana a perna com duas tábuas de um caixote do coronel. No caixote está escrito \"frágil\".",
+                  "honra": 4
+                }
+              ]
+            }
+          ]
         },
         {
           "texto": "Assinar sem olhar",
@@ -442,7 +1556,19 @@
           "texto": "Recusar na frente de todos",
           "fim": "A rua inteira ouve. O coronel sorri sem mostrar os dentes.",
           "honra": 8,
-          "fama": 4
+          "fama": 4,
+          "respostas": [
+            {
+              "texto": "\"O poço nasceu antes do senhor.\"",
+              "fim": "\"O poço, sim. O cadeado, não.\" Ele cumprimenta a rua com o chapéu. \"O senhor tem plateia, doutor. Eu tenho paciência.\"",
+              "honra": 3
+            },
+            {
+              "texto": "\"Venda barato e o povo lhe agradece.\"",
+              "fim": "\"Gratidão não se guarda em cofre.\" Ele pensa. \"Mas voto se guarda. Vou fazer a conta.\"",
+              "fama": 1
+            }
+          ]
         },
         {
           "texto": "Recusar em voz baixa",
@@ -454,7 +1580,20 @@
           "fim": "Por uma semana, a vila paga pela água. Você recebe vinte moedas.",
           "dinheiro": 20,
           "honra": -18,
-          "fama": -4
+          "fama": -4,
+          "respostas": [
+            {
+              "texto": "Voltar atrás e devolver as moedas",
+              "fim": "Ele recebe sem contar. \"O senhor é o primeiro que devolve. Não sei se é honesto ou se é ruim de negócio.\" No fim do dia, o cadeado do poço está aberto.",
+              "dinheiro": -20,
+              "honra": 14
+            },
+            {
+              "texto": "\"E se alguém adoecer com a água do barril?\"",
+              "fim": "\"Aí o senhor cura, e eu pago a consulta.\" Ele sorri. \"Está vendo? Nós dois juntos somos uma vila inteira.\"",
+              "honra": -2
+            }
+          ]
         },
         {
           "texto": "Dizer que o barril dele é que está com bicho",
@@ -487,7 +1626,25 @@
           "texto": "Dizer que o doutor morreu e contar como chegou",
           "fim": "Ele fica um tempo calado. \"Um homem que diz isso ou é louco ou é honesto.\"",
           "honra": 10,
-          "fama": -8
+          "fama": -8,
+          "respostas": [
+            {
+              "texto": "\"E o senhor, vai contar?\"",
+              "fim": "\"Contar o quê? Que fui enganado?\" Ele guarda a carta no colete. \"Prefiro ter um doutor falso que me deve do que um verdadeiro que não deve nada.\"",
+              "respostas": [
+                {
+                  "texto": "\"Eu não lhe devo nada.\"",
+                  "fim": "\"Ainda não sabe que deve. É a melhor espécie de dívida.\"",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"O que o senhor quer?\"",
+                  "fim": "\"Por ora, que o senhor durma mal.\" Ele se levanta. \"Homem que dorme bem não me serve.\"",
+                  "honra": -1
+                }
+              ]
+            }
+          ]
         },
         {
           "texto": "Perguntar que outras cartas ele guarda na gaveta",
@@ -499,6 +1656,1468 @@
             "fim": "\"Muitas. Agora, uma a mais sobre o senhor.\"",
             "suspeita": 15
           }
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_bode",
+      "fala": "O senhor reparou no meu relógio, doutor? Está parado há seis anos. Todo mundo acha que é avareza. Pergunte. Hoje eu estou de veia para responder.",
+      "respostas": [
+        {
+          "texto": "\"Por que o senhor não manda consertar?\"",
+          "fim": "\"Porque não está quebrado.\" Ele tira a chave do bolso e põe na mesa. \"Eu parei. Às quatro e dez. Foi quando Dona Leopoldina fechou os olhos.\"",
+          "respostas": [
+            {
+              "texto": "Ficar em silêncio com ele",
+              "fim": "Você escuta o que ele escuta: nada. \"Ela dava corda todo dia às seis\", diz o coronel. \"Eu nunca aprendi para que lado gira.\"",
+              "honra": 3,
+              "respostas": [
+                {
+                  "texto": "Mostrar para que lado gira",
+                  "fim": "Ele segura a chave, e você segura a mão dele. Um quarto de volta. O relógio dá um tique, só um. \"Chega\", ele diz. \"Por hoje, chega.\"",
+                  "honra": 5
+                },
+                {
+                  "texto": "\"Deixe parado, então.\"",
+                  "fim": "\"É o que eu faço. Mas o resto não para, não é?\" Ele guarda a chave. \"Se o senhor contar que eu disse isso, eu mando dizer que o senhor bebe.\"",
+                  "honra": 2
+                }
+              ]
+            },
+            {
+              "texto": "\"Do que ela morreu?\"",
+              "fim": "\"Febre. O doutor da capital levou nove dias para chegar. Cobrou os nove.\" Ele olha a sua mala. \"Foi por isso que eu mandei buscar um para morar aqui. Quem me dera ter sido por bondade.\"",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"Foi por ela. Isso conta.\"",
+                  "fim": "\"O senhor é ruim de lisonja, doutor.\" A voz dele falha no meio. \"Continue ruim assim.\"",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"E a água que o senhor tranca, também é por ela?\"",
+                  "fim": "Ele fica muito vermelho e depois muito branco. \"Saia da minha frente.\" No dia seguinte o poço fica aberto até o meio-dia. Ninguém entende. Você, sim.",
+                  "honra": 4,
+                  "fama": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "\"Ouvi dizer que é avareza mesmo.\"",
+          "fim": "Ele ri, um latido seco. \"Pois diga que é. Avarento o povo respeita. Viúvo o povo abraça.\"",
+          "fama": -1
+        },
+        {
+          "texto": "Usar isso: \"Seria uma pena se a vila soubesse.\"",
+          "fim": "Ele empurra seis moedas pela mesa. \"O senhor aprende ligeiro.\" Pela primeira vez, ele olha para você como um igual. Não é um elogio.",
+          "honra": -7,
+          "dinheiro": 6
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_mapa",
+      "fala": "Ninguém me chama para nada, doutor. Batizado, chamam. Casamento, chamam. Para jogar dominó, nunca. O senhor joga?",
+      "respostas": [
+        {
+          "texto": "Jogar para ganhar",
+          "fim": "Você ganha. O salão inteiro para de respirar. O coronel olha as pedras. \"Doze anos que eu não perco\", ele diz. \"Doze anos que eu desconfio.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"Eles deixavam o senhor ganhar.\"",
+              "fim": "\"Todos?\" \"Todos.\" Ele junta as pedras com muito cuidado. \"Então não era dominó. Era aluguel.\" Ele embaralha. \"Outra. E não me poupe.\""
+            },
+            {
+              "texto": "\"Foi sorte minha.\"",
+              "fim": "\"Foi nada. Não estrague.\" Ele embaralha com pressa, quase feliz.",
+              "honra": -1
+            }
+          ]
+        },
+        {
+          "texto": "Jogar para perder",
+          "fim": "Você perde. Ele bate a última pedra sem gosto nenhum. \"O senhor também\", diz.",
+          "honra": -2,
+          "fama": 1,
+          "respostas": [
+            {
+              "texto": "\"Quer a revanche de verdade?\"",
+              "fim": "Ele tranca a porta, manda sair o capanga e joga até meia-noite. Perde quatro, ganha uma. Guarda no bolso a pedra que ganhou.",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"Jogo, se o senhor abrir o poço no domingo.\"",
+          "fim": "\"Isso é chantagem ou é aposta?\" \"É dominó.\" Ele joga como se a água fosse dele, porque é. No domingo, o poço abre.",
+          "honra": 5,
+          "falha": {
+            "fim": "\"Eu convido para um jogo, e o senhor me traz um requerimento.\" Ele guarda as pedras uma a uma. \"É por isso que ninguém me chama. Todo mundo quer alguma coisa.\"",
+            "honra": 1,
+            "fama": -1
+          }
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_dose",
+      "fala": "Pese comigo, doutor. Eu dou trabalho a noventa pessoas. Se eu fosse bom como o senhor quer, eu quebrava, e noventa passavam fome. Quem é que faz mais bem nesta vila, eu ou o senhor?",
+      "respostas": [
+        {
+          "texto": "\"Quem paga pouco também faz a fome.\"",
+          "fim": "\"Pago o que se paga em toda parte.\" \"Então ela é igual em toda parte.\" Ele tamborila na mesa. \"O senhor é cansativo. Vou aumentar um vintém, só para ver se o mundo acaba.\"",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"E se não acabar?\"",
+              "fim": "Não acaba. Na feira se compra mais farinha, e a banca que vende farinha é dele. Ele leva um mês para entender e um ano para admitir.",
+              "honra": 2,
+              "fama": 1
+            },
+            {
+              "texto": "\"Ponha dois vinténs.\"",
+              "fim": "\"Um.\" \"Dois.\" \"Um, e o senhor janta aqui.\" Você janta. A sopa é boa, e o empregado que serve anda sem mancar.",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"Eu não sei. Nunca fiz essa conta.\"",
+          "fim": "\"Pois eu faço todas as noites.\" Ele se serve de um dedo de conhaque. \"E sempre dá a meu favor. É isso que me tira o sono.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Peça a outra pessoa para conferir.\"",
+              "fim": "\"A quem?\" Você pensa em Inácia, que faz contas com risco e com nome. Ela aparece lá na segunda-feira. Sai com raiva, e ele sai com dor de cabeça.",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"O senhor.\"",
+          "fim": "Ele não parece contente. \"Eu esperava mais luta.\" Ele empurra o prato. \"Todo mundo concorda comigo, doutor. É uma solidão danada.\"",
+          "honra": -4,
+          "fama": 2
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_eleicao",
+      "fala": "Estou velho, meu filho. Quando eu morrer, a vila vai soltar foguete. O que me incomoda não é o foguete. É que eu ia querer ver.",
+      "respostas": [
+        {
+          "texto": "\"Ainda dá tempo de mudar a festa.\"",
+          "fim": "\"Para quê, reza?\" \"Para enterro.\" Ele ri com o corpo todo. \"E o que é que custa um enterro com gente chorando de verdade?\"",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"Devolva uma terra.\"",
+              "fim": "Ele pensa três dias. Devolve a pior, a que só dá pedra. A família chora assim mesmo. Ele assiste da janela, com cara de quem provou uma fruta nova.",
+              "honra": 6,
+              "fama": 2
+            },
+            {
+              "texto": "\"Custa caro. E começa hoje.\"",
+              "fim": "\"Hoje é tarde.\" Ele olha o relógio parado. \"Mas aqui, por sorte, são sempre quatro e dez.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Eu também solto um, coronel.\"",
+          "fim": "Silêncio. Depois ele bate na mesa, encantado. \"Finalmente alguém me diz uma coisa na cara! Sente. Tome um café. Que tamanho de foguete?\""
+        },
+        {
+          "texto": "Oferecer um enterro bonito por vinte moedas adiantadas",
+          "fim": "Ele paga e pede recibo. \"Se não houver choro, eu volto para reclamar.\" Você ri. Ele, não.",
+          "dinheiro": 20,
+          "honra": -8,
+          "respostas": [
+            {
+              "texto": "Devolver o dinheiro",
+              "fim": "\"Desistiu da freguesia?\" Ele guarda as moedas. \"Então é porque o senhor acha que eu ainda posso merecer de graça. Que ideia desagradável.\"",
+              "dinheiro": -20,
+              "honra": 6
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "Celeste": [
+    {
+      "fala": "O senhor sabe por que eu entrei para o convento, doutor? Todo mundo acha que foi vocação. Foi uma aposta que eu perdi com Deus.",
+      "respostas": [
+        {
+          "texto": "\"Que aposta foi essa?\"",
+          "fim": "\"Minha irmã estava doente. Eu disse: se ela viver, eu fico com o Senhor. Ela viveu.\" Ela dobra um lençol. \"Casou, teve sete filhos, e me escreve reclamando deles.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"E a senhora se arrepende?\"",
+              "fim": "\"Às quintas-feiras.\" Ela não explica por que às quintas. \"Nos outros dias eu tenho muito o que lavar.\"",
+              "respostas": [
+                {
+                  "texto": "\"O que há nas quintas?\"",
+                  "fim": "\"Passa um tropeiro que canta.\" Ela dobra o lençol outra vez, embora já esteja dobrado. \"Canta muito mal, graças a Deus.\"",
+                  "honra": 1
+                },
+                {
+                  "texto": "Pegar a outra ponta do lençol",
+                  "fim": "Vocês dobram onze lençóis sem dizer nada. No fim ela diz: \"O senhor dobra como quem já lavou.\" \"Já lavei\", você responde. É verdade.",
+                  "honra": 3
+                }
+              ]
+            },
+            {
+              "texto": "\"Talvez ela fosse sarar de qualquer jeito.\"",
+              "fim": "\"Eu sei. Pensei nisso no segundo dia.\" Ela sorri. \"Mas promessa é igual a remédio, doutor. A gente não toma metade.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Deus joga?\"",
+          "fim": "\"Joga, e não mostra as cartas.\" Ela olha para a sua mala. \"O senhor também joga, não é? A diferença é que o senhor joga com o que é dos outros.\""
+        },
+        {
+          "texto": "\"Então a senhora também vendeu esperança.\"",
+          "fim": "Ela para. \"Vendi. A mim mesma.\" Ela estica o lençol. \"Paguei à vista, doutor, e com a vida toda. O senhor cobra dos outros.\"",
+          "honra": -2
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_bexiga",
+      "fala": "Passei a noite com um homem que batia nos filhos. Ele me pediu a mão, e eu dei. De manhã ele melhorou. E eu fiquei com raiva de ter ajudado. O que a gente faz com isso?",
+      "respostas": [
+        {
+          "texto": "\"A senhora cuidou assim mesmo.\"",
+          "fim": "\"Cuidei. A mão cuidou, a boca rezou, e o resto de mim estava lá fora, chutando pedra.\" Ela suspira. \"Ninguém me avisou que dava para ser três.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Eu também sou dois. Às vezes brigo com o outro.\"",
+              "fim": "\"E quem ganha?\" Você pensa em cada garrafa e em cada noite. \"Depende do dia.\" \"Então amanhã eu rezo pelo que perdeu hoje\", ela diz.",
+              "honra": 2
+            },
+            {
+              "texto": "\"A mão é a parte que conta.\"",
+              "fim": "Ela olha a própria mão. \"Conta, sim. Cinco.\" É a primeira piada que ela faz. Ela fica mais assustada que você.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"E os filhos dele, onde estão?\"",
+          "fim": "Ela se levanta de um pulo. \"Na olaria, com fome!\" Vocês levam pão. O menor pergunta se o pai vai voltar bom. \"Vai voltar sarado\", ela responde, porque não mente.",
+          "honra": 5,
+          "respostas": [
+            {
+              "texto": "\"Eu falo com o pai.\"",
+              "fim": "Você fala. Não sabe se adiantou. Mas ele escutou tudo com os olhos no chão, e os meninos dormem uma semana na casa da irmã Celeste.",
+              "honra": 3,
+              "falha": {
+                "fim": "Você fala. Ele diz \"sim, senhor\" oito vezes, e oito vezes você não acredita. Celeste fica com os meninos por mais um mês.",
+                "honra": 2
+              }
+            }
+          ]
+        },
+        {
+          "texto": "\"Da próxima vez, deixe para o fim da fila.\"",
+          "fim": "\"Eu pensei nisso.\" Ela fica muito séria. \"Aí eu lembrei que o fim da fila é um lugar. Alguém decidiu que é ali que se morre.\"",
+          "honra": -4
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_dose",
+      "fala": "Doutor, o senhor não dorme. Eu vejo a luz. Não vou lhe dar conselho. Vou lhe dar este tricô. Está errado desde a terceira carreira. Conserte.",
+      "respostas": [
+        {
+          "texto": "Desmanchar tudo e começar de novo",
+          "fim": "\"É o que eu fiz da primeira vez.\" Ela olha a lã voltar a ser linha. \"Dói desmanchar, não dói? Mas a lã é a mesma. Não perdeu nada.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Com gente não dá para desmanchar.\"",
+              "fim": "\"Não. Com gente só dá para continuar.\" Ela põe as agulhas na sua mão. \"Mas continua com a mesma lã.\"",
+              "honra": 2,
+              "respostas": [
+                {
+                  "texto": "Aprender o ponto",
+                  "fim": "Sai uma coisa comprida, sem começo certo. Ela diz que é um cachecol. No sertão. Você usa para calçar a porta, e a porta para de bater.",
+                  "honra": 2
+                },
+                {
+                  "texto": "\"E se o erro foi meu?\"",
+                  "fim": "\"Foi. Quem mais segurava a agulha?\" Ela não diz isso com dureza. \"Agora o senhor já sabe em que carreira.\"",
+                  "honra": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "Continuar por cima do erro",
+          "fim": "\"Também dá.\" Ela inclina a cabeça. \"Fica torto, mas esquenta. Conheço muita gente assim.\""
+        },
+        {
+          "texto": "\"Eu não sei fazer tricô, irmã.\"",
+          "fim": "\"Nem eu! Está errado desde a terceira carreira.\" Ela ri e enrola a lã. \"Eu só queria ver o senhor pensar em outra coisa. Foram dois minutos. Já é um descanso.\""
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_irma",
+      "fala": "Veio uma carta do convento. Dizem que eu falo demais, ando demais e que trato de quem não se confessa. Querem que eu volte. O que o senhor diria a eles?",
+      "respostas": [
+        {
+          "texto": "\"Que metade da vila está de pé por causa da senhora.\"",
+          "fim": "\"Isso é vaidade.\" \"Isso é conta.\" Ela morde o lábio para não sorrir. \"Escreva. Com letra de doutor, que eles não entendem e respeitam.\"",
+          "honra": 3,
+          "fama": 1,
+          "respostas": [
+            {
+              "texto": "Escrever a carta",
+              "fim": "Você escreve duas páginas. Ela corta os elogios. Sobram quatro linhas e um número: trezentas e onze pessoas. O convento não responde. É a melhor resposta.",
+              "honra": 2
+            },
+            {
+              "texto": "Escrever e pôr os elogios de volta",
+              "fim": "Ela descobre no correio. \"Santo que se enfeita\", ela diz, mas põe o selo.",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"O que é que a senhora quer?\"",
+          "fim": "Ela senta. Ninguém pergunta isso a uma freira. \"Quero ficar.\" Ela repete, espantada com a própria voz: \"Quero ficar.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Então fique, e diga isso.\"",
+              "fim": "\"Com licença ou sem licença?\" \"A senhora já fala demais e anda demais.\" \"É verdade\", ela diz. \"Falta só desobedecer. Eu sempre deixo uma coisa para o fim.\"",
+              "honra": 2
+            },
+            {
+              "texto": "\"E a obediência?\"",
+              "fim": "\"Eu prometi obedecer a Deus. O papel é do bispo.\" Ela dobra a carta em forma de barco. Um menino leva para o açude."
+            }
+          ]
+        },
+        {
+          "texto": "\"Que obedeça. Promessa é promessa.\"",
+          "fim": "\"O senhor, me falando em promessa.\" Ela não está zangada. Está curiosa. \"Qual foi a última que o senhor cumpriu?\"",
+          "honra": -1
+        }
+      ]
+    }
+  ],
+  "Salustiano": [
+    {
+      "fala": "Colega, eu descobri o segredo do negócio. Não é o tônico. É a pausa. Eu digo: este remédio cura... e paro. O freguês completa sozinho! O senhor quer tentar?",
+      "respostas": [
+        {
+          "texto": "Tentar a pausa",
+          "fim": "\"Este remédio cura...\" Você para. Uma velha grita: \"Meu joelho!\" Outra: \"Meu genro!\" Salustiano enxuga uma lágrima de orgulho.",
+          "respostas": [
+            {
+              "texto": "\"Cura nada, minha senhora. É cachaça.\"",
+              "fim": "\"Então me dê duas\", diz a do genro. Salustiano aplaude de pé. \"Até a verdade o senhor vende! Isso é dom, colega. É dom.\"",
+              "honra": 5,
+              "fama": -2
+            },
+            {
+              "texto": "Vender duas garrafas",
+              "fim": "Seis moedas. O genro continua igual. A senhora, depois da garrafa, acha que ele melhorou muito.",
+              "dinheiro": 6,
+              "honra": -5
+            }
+          ]
+        },
+        {
+          "texto": "\"E se o freguês completar com uma doença grave?\"",
+          "fim": "A pausa, desta vez, é dele. \"Uma vez um homem disse: a minha menina.\" Ele arruma os rótulos, que já estavam arrumados. \"Vamos falar de outra coisa.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"O que aconteceu com a menina?\"",
+              "fim": "\"Mudei de vila antes de saber.\" Ele sorri, porque é a única cara que sabe fazer. \"É o outro segredo do negócio, colega. A estrada.\"",
+              "honra": 2,
+              "respostas": [
+                {
+                  "texto": "\"Eu também cheguei aqui assim.\"",
+                  "fim": "\"Eu sei. Reconheço poeira.\" Ele abre uma garrafa, cheira e fecha. \"O senhor é que fez uma besteira. O senhor ficou.\"",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"Isso não tem desculpa.\"",
+                  "fim": "\"Não tem. Por isso eu não peço.\" Ele guarda a banca mais cedo naquele dia.",
+                  "honra": 2
+                }
+              ]
+            },
+            {
+              "texto": "Falar de outra coisa",
+              "fim": "\"Obrigado\", ele diz, sem pausa nenhuma. E por meia hora vende óleo de cobra como um homem que está sendo perseguido."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_meninos",
+      "fala": "Contratei um dos meninos da olaria para fingir de coxo. Ele chega de muleta, bebe o tônico e sai correndo. Um sucesso! Só que hoje ele tropeçou de verdade. E o povo está aplaudindo.",
+      "respostas": [
+        {
+          "texto": "Atender o menino na frente de todos",
+          "fim": "Pé torcido. Você enfaixa. \"Que doutor!\", grita a praça. \"Que tônico!\", grita Salustiano. O menino grita também, mas ninguém pergunta por quê.",
+          "honra": 5,
+          "fama": 1,
+          "respostas": [
+            {
+              "texto": "Fechar a cara: \"Agora você paga o menino.\"",
+              "fim": "\"Pagar? Ele errou o texto!\" Você espera. Ele paga o dobro, contando devagar, na esperança de que você se distraia.",
+              "honra": 4,
+              "intimidar": true,
+              "falha": {
+                "fim": "\"Pagar? Ele errou o texto!\" Ele some atrás da banca. O menino mostra a você a carteira dele. \"Já me paguei, doutor.\"",
+                "honra": 1
+              }
+            },
+            {
+              "texto": "\"Procure um ofício em que ninguém finja, menino.\"",
+              "fim": "\"Qual?\" O menino espera de verdade. Você pensa em padre, em coronel, em doutor. \"Pedreiro\", você diz por fim. \"Parede não mente.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Pare com isso. O menino vai acreditar que é coxo.\"",
+          "fim": "\"Colega, eu fingi ser viúvo por três anos. No fim eu chorava de noite.\" Ele coça o bigode, que também é falso de um lado. \"O senhor tem razão. É assim que começa.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"E quem o senhor era antes?\"",
+              "fim": "Ele abre a boca com aquele sorriso, e o sorriso não acha o que dizer. \"Eu consertava sapato\", ele diz, afinal. \"E consertava bem.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "Vender garrafas enquanto o povo aplaude",
+          "fim": "Oito moedas em dois minutos. O menino vai para casa pulando num pé só. Alguém comenta que ele representa muito bem.",
+          "dinheiro": 8,
+          "honra": -7,
+          "fama": 1
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_braco",
+      "fala": "Eu nunca lhe contei o nome dela, colega. Era Aurora. Seis anos. Chamaram um curandeiro. Bonito, falava bem. Vendeu uma garrafa azul para a gente. O senhor sabe o que é que eu fiz depois?",
+      "respostas": [
+        {
+          "texto": "\"Virou curandeiro.\"",
+          "fim": "\"Eu queria saber como era do lado de lá.\" Ele gira uma garrafa contra a luz. É azul. \"É igual, colega. Só que do lado de cá a gente vai embora.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Por que o senhor não parou?\"",
+              "fim": "\"Porque, se eu parar, eu tenho que ter sido o homem que matou a Aurora dos outros.\" Ele pousa a garrafa. \"Enquanto eu ando, eu sou só um que passa.\"",
+              "honra": 2,
+              "respostas": [
+                {
+                  "texto": "\"Então pare devagar. Venda sabão.\"",
+                  "fim": "\"Sabão.\" Ele prova a palavra. No outro sábado há uma pilha de sabão na banca, ao lado dos tônicos. Vende pouco. Ele não tira de lá.",
+                  "honra": 5
+                },
+                {
+                  "texto": "Ficar com ele até a feira acabar",
+                  "fim": "Vocês desmontam a banca juntos. Ele embrulha a garrafa azul em um pano. Não está à venda. Nunca esteve.",
+                  "honra": 4
+                }
+              ]
+            },
+            {
+              "texto": "\"E quando o pai pergunta se cura?\"",
+              "fim": "\"Eu faço a pausa.\" Ele não ri. \"Agora o senhor sabe quem é que me ensinou.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Eu sinto muito, Salustiano.\"",
+          "fim": "\"Não sinta. Sente.\" Ele puxa um caixote. Você se senta. Ele fala dela até a feira ficar vazia: do dente mole, da galinha que ela vestia, da mania de contar estrela começando do cem.",
+          "honra": 3
+        },
+        {
+          "texto": "\"É uma boa história. Vende bem.\"",
+          "fim": "Ele olha para você por muito tempo. \"Agora eu sei\", diz, baixinho, \"como é que os outros me veem.\"",
+          "honra": -6
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_capela",
+      "fala": "Colega, o senhor venceu! Tem capela, tem vela, tem fila! Eu passei a vida querendo que acreditassem em mim assim. E sabe o que eu senti quando vi aquela gente de joelhos? Medo.",
+      "respostas": [
+        {
+          "texto": "\"Medo de quê?\"",
+          "fim": "\"De pedirem uma coisa que não cabe em garrafa.\" Ele fala baixo, ele, que nunca falou baixo. \"O que eu vendo, a pessoa bebe e esquece. O senhor, elas levam para casa.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Eu tento dizer que não sou santo.\"",
+              "fim": "\"Aí é que elas acreditam! Santo de verdade nega.\" Ele abre os braços. \"Está vendo? Eu lhe avisei para vender óleo. De óleo a pessoa desiste.\"",
+              "honra": 3,
+              "respostas": [
+                {
+                  "texto": "\"Então o que é que eu faço?\"",
+                  "fim": "\"Eu? Eu fugia.\" Ele olha para a estrada e depois para os próprios pés, que não se mexem. \"Mas eu já não sou parâmetro. Faz sete anos que eu não fujo.\"",
+                  "honra": 1
+                },
+                {
+                  "texto": "\"Me ajude a desmentir, então.\"",
+                  "fim": "Na feira, o maior mentiroso da vila sobe num caixote e jura que você é um homem comum. É a primeira verdade que ele vende. Ninguém compra. Ele faz um desconto.",
+                  "honra": 6,
+                  "fama": -3
+                }
+              ]
+            },
+            {
+              "texto": "\"Quanto rende uma fila dessas?\"",
+              "fim": "Ele tem o número na ponta da língua. Depois tem vergonha de ter. \"Cinco moedas são suas\", diz, e larga o saquinho na sua mão como se queimasse.",
+              "honra": -4,
+              "dinheiro": 5
+            }
+          ]
+        },
+        {
+          "texto": "\"O senhor me ensinou, Salustiano.\"",
+          "fim": "\"Eu lhe ensinei a sorrir!\", ele protesta. \"Milagre o senhor aprendeu sozinho.\""
+        }
+      ]
+    }
+  ],
+  "Nicolau": [
+    {
+      "fala": "Freguês, me tire uma dúvida de ciência. Eu vendi um espelho a uma senhora, e ela voltou para reclamar que envelheceu. Eu devolvo o dinheiro?",
+      "respostas": [
+        {
+          "texto": "\"Devolva e fique com o espelho.\"",
+          "fim": "\"Aí quem envelhece sou eu!\" Ele olha para o espelho e olha de novo. \"Oxente. Já começou.\"",
+          "respostas": [
+            {
+              "texto": "\"Diga que o espelho está certo e que ela está bonita.\"",
+              "fim": "Ele diz. Ela compra outro, para o quarto. \"Doutor\", Nicolau cochicha, \"isso é mentira, elogio ou comércio?\" \"Pode ser verdade.\" Ele nunca tinha pensado nessa.",
+              "honra": 2
+            },
+            {
+              "texto": "\"Venda para quem quer se ver menos.\"",
+              "fim": "\"Espelho embaçado! Para a pessoa que já sabe!\" Ele vende quatro. Um é para o coronel."
+            }
+          ]
+        },
+        {
+          "texto": "\"O espelho tem garantia?\"",
+          "fim": "\"Tem. Garanto que é um espelho.\" Ele estufa o peito. \"Sabe quantos no meu ramo podem dizer isso do que vendem?\"",
+          "respostas": [
+            {
+              "texto": "\"Eu, por exemplo, não posso.\"",
+              "fim": "Ele dá um tapinha no seu ombro. \"Por isso é que eu lhe faço fiado, doutor. Um dia o senhor vende espelho também.\"",
+              "honra": 3,
+              "fama": -1
+            }
+          ]
+        },
+        {
+          "texto": "Ensinar uma desculpa boa por uma moeda",
+          "fim": "\"Diga que o da capital mostra o futuro.\" Ele paga na hora. À tarde há fila para ver o futuro. O futuro é parecido com o presente, só que mais enrugado.",
+          "dinheiro": 1,
+          "honra": -2
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_retirantes",
+      "fala": "Fui ao porto buscar fazenda e vi os sacos de farinha do governo, para os flagelados. Metade era farinha. A outra metade era serragem. O senhor está vendo este saco aqui? Me venderam barato. Eu ainda não abri.",
+      "respostas": [
+        {
+          "texto": "\"Abra.\"",
+          "fim": "Ele abre. É serragem até a metade, e depois farinha boa. \"Agora eu sou um homem que sabe\", ele diz. \"Eu estava tão bem sendo um homem que desconfiava.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Dê a farinha e queime o resto.\"",
+              "fim": "Ele separa na peneira, resmungando o preço de cada punhado. Dá para onze famílias. No caderno de fiado, ele escreve: \"Farinha, onze. Paga: não. Quem deve: o governo.\"",
+              "honra": 5,
+              "fama": 1,
+              "respostas": [
+                {
+                  "texto": "Pagar a farinha dele",
+                  "fim": "\"Seis moedas? Custou quatro!\" Ele fica com as seis na mão, brigando com ele mesmo. Devolve duas. Você acha que vai se lembrar disso mais do que ele.",
+                  "dinheiro": -6,
+                  "honra": 4
+                },
+                {
+                  "texto": "Contar isso ao jornal de Fortaleza",
+                  "fim": "O jornal publica uma linha: \"Consta que há serragem.\" Nicolau recorta e prega na banca. \"Consta que há doutor\", ele diz.",
+                  "honra": 4,
+                  "fama": 1
+                }
+              ]
+            },
+            {
+              "texto": "\"Venda só a parte de cima, bem devagar.\"",
+              "fim": "Ele divide o lucro com você. São quatro moedas. Uma mulher leva a serragem de graça, para o fogão. \"Essa pelo menos esquenta\", ela diz.",
+              "honra": -5,
+              "dinheiro": 4
+            }
+          ]
+        },
+        {
+          "texto": "\"Não abra. O senhor não quer saber.\"",
+          "fim": "\"Não quero mesmo.\" Ele amarra o saco com dois nós. Passa o dia inteiro olhando para ele. À noite, você ouve o barulho de uma peneira.",
+          "honra": -3
+        },
+        {
+          "texto": "\"Quem foi que lhe vendeu?\"",
+          "fim": "Ele olha em volta e fala sem mexer a boca. \"Um homem que janta com o homem que manda a farinha.\" Ele bate no saco. \"Está vendo? No comércio, doutor, eu sou o honesto.\"",
+          "honra": 2
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_portas",
+      "fala": "Doutor, eu ando dezoito léguas por semana. Vejo dez vilas. Sabe o que tem igual em todas? Alguém no meio da praça dizendo que na dele não vai acontecer.",
+      "respostas": [
+        {
+          "texto": "\"E o que é que o senhor diz a ele?\"",
+          "fim": "\"Eu vendia uma corda, um pente e ia embora. Agora eu digo: ferva a água, abra a janela e não junte gente. Vendo menos pente.\" Ele coça a cabeça. \"O senhor me estragou.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"O senhor podia levar o aviso às dez vilas.\"",
+              "fim": "\"De graça?\" \"De graça.\" Ele dá três voltas na banca. \"Vou cobrar um pente por aviso. Quem comprar o pente leva o aviso. Quem não comprar também leva, mas não espalhe.\"",
+              "honra": 5,
+              "fama": 2
+            },
+            {
+              "texto": "\"Isso é perigoso para o senhor.\"",
+              "fim": "\"Mascate que tem medo de estrada é prateleira.\" Mas ele aceita o lenço que você lhe dá, limpo, e aprende a trocar.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Venda bastante cânfora. Medo passa.\"",
+          "fim": "\"Passa?\" Ele guarda a cânfora embaixo da banca. \"Eu vi as covas, doutor. Do medo eu nem me lembro. Das covas, sim.\"",
+          "honra": -4,
+          "dinheiro": 3
+        },
+        {
+          "texto": "\"Aqui também vai acontecer?\"",
+          "fim": "\"Já aconteceu, freguês. É que a notícia vem a cavalo, e a doença vem a pé, na frente.\"",
+          "honra": 1
+        }
+      ]
+    }
+  ],
+  "Faísca": [
+    {
+      "fala": "Doutor, uma pergunta. Se eu roubo um pão do coronel, é pecado. Se o coronel rouba a terra de todo mundo, é o quê?",
+      "respostas": [
+        {
+          "texto": "\"É escritura.\"",
+          "fim": "Ela cai na risada e depois fica séria, tudo no mesmo minuto. \"Então eu tenho que aprender a escrever.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "Ensinar a letra F",
+              "fim": "Ela risca um F no chão com o dedão do pé. \"Só isso? Parece uma chave.\" No outro dia, a olaria inteira está coberta de efes.",
+              "honra": 4,
+              "respostas": [
+                {
+                  "texto": "\"Agora a letra A.\"",
+                  "fim": "Fa. Ela grita a sílaba dentro do forno para ouvir o eco. Em uma semana os meninos escrevem o nome de todos. Sete-Bolsos exige que o dele tenha todos os bolsos.",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"O resto é com a professora Luzia.\"",
+                  "fim": "\"Ela deixa entrar sem sapato?\" Você pergunta a Luzia. Luzia tira os dela na porta. \"Agora deixa\", diz.",
+                  "honra": 3
+                }
+              ]
+            },
+            {
+              "texto": "\"Escrever também serve para roubar.\"",
+              "fim": "\"Eu sei, doutor. É por isso que eu quero saber ler o que eles escrevem.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Os dois são errados.\"",
+          "fim": "\"Mas um está preso e o outro está sentado na frente, na missa.\" Ela dá de ombros. \"Errado eu entendo. Eu não entendo é o lugar das cadeiras.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"Eu também não, Faísca.\"",
+              "fim": "Ela olha para você com espanto. É a primeira vez que um adulto não inventa. \"Então a gente pergunta junto\", ela decide.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "Dar um pão",
+          "fim": "Ela parte em quatro com precisão de botica. O maior pedaço fica para o menor. \"E o seu?\", você pergunta. \"Eu já comi a pergunta\", ela diz.",
+          "dinheiro": -1,
+          "honra": 3
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_portas",
+      "fala": "O Gravura desenhou todo mundo da vila na parede do forno. Quando alguém morre, ele não apaga. Põe um passarinho do lado. O senhor quer ver onde o senhor está?",
+      "respostas": [
+        {
+          "texto": "Ir ver",
+          "fim": "Você está perto da porta, com a mala. Do seu lado há um espaço em branco. \"É para o que o senhor ainda vai fazer\", explica Faísca. \"Ele não quis adivinhar.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Quantos passarinhos há?\"",
+              "fim": "Vocês contam juntos. No meio da conta ela lhe dá a mão, disfarçando, como quem segura uma coisa que ia cair.",
+              "honra": 1
+            },
+            {
+              "texto": "\"Peça a ele que ponha uma escola aí.\"",
+              "fim": "No outro dia há uma casinha do seu lado, com uma bandeira. \"Agora o senhor tem que fazer\", diz Faísca. \"Ele desenha com carvão. Carvão não sai.\"",
+              "honra": 5
+            }
+          ]
+        },
+        {
+          "texto": "\"Hoje não. Ainda não.\"",
+          "fim": "\"Está bem.\" Ela chuta uma pedra. \"O padre também disse isso. A Dona Zefa foi e ficou a tarde inteira.\"",
+          "honra": 1
+        },
+        {
+          "texto": "\"Por que passarinho?\"",
+          "fim": "\"Porque de vaca a gente não ia saber qual é.\" Ela ri. Depois explica, olhando para cima: \"É que o passarinho a gente não vê ir embora. Só vê que não está mais.\""
+        }
+      ]
+    }
+  ],
+  "passante homem 1": [
+    {
+      "fala": "O senhor é o doutor? Me diga uma coisa: soluço que dura três dias, a pessoa conta desde quando? Hic!",
+      "respostas": [
+        {
+          "texto": "Dar um susto nele",
+          "fim": "\"Bu!\" Ele nem pisca. \"Doutor, eu devo ao coronel. O senhor acha que eu me assusto com bu?\" Hic.",
+          "respostas": [
+            {
+              "texto": "\"O coronel está atrás de você.\"",
+              "fim": "Ele fica branco e parado. Dez segundos. \"Passou!\", ele grita. O coronel, que vinha mesmo passando, responde ao cumprimento sem entender."
+            },
+            {
+              "texto": "\"Então respire fundo e segure.\"",
+              "fim": "Ele segura. Fica vermelho, roxo, da cor da batina do bispo. Solta. Silêncio. \"O senhor é um santo\", diz. Hic."
+            }
+          ]
+        },
+        {
+          "texto": "\"Beba água devagar, sem respirar.\"",
+          "fim": "\"Água?\" Ele olha para o poço, com o cadeado. \"Doutor, por esse preço eu fico com o soluço.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "Dar da sua moringa",
+              "fim": "Ele bebe com um cuidado de quem segura passarinho. O soluço para. Ele devolve a moringa quase cheia. \"Era só para curar\", explica. \"Beber eu bebo em casa.\"",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "Vender o tônico contra soluço",
+          "fim": "Ele vira a garrafa, estala a língua e espera. Hic. \"Está funcionando\", ele anuncia. \"Esse já veio mais alegre.\"",
+          "dinheiro": 3,
+          "honra": -3
+        }
+      ]
+    },
+    {
+      "fala": "Doutor, eu vi o senhor enterrar um passarinho ontem, na beira da estrada. Foi, não foi? Homem grande enterrando passarinho. Eu não contei a ninguém. Mas queria saber por quê.",
+      "respostas": [
+        {
+          "texto": "\"Porque ele estava ali.\"",
+          "fim": "\"Eu passei por ele também.\" Ele esfrega a nuca. \"Passei e pensei: alguém devia. Aí segui.\" Ele olha para a estrada. \"Era eu, não era? O alguém.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Da próxima vez vai ser.\"",
+              "fim": "Uma semana depois ele acena de longe com uma pá. Você não sabe se foi um tatu ou um calango. Ele parece mais alto.",
+              "honra": 2
+            },
+            {
+              "texto": "\"Às vezes a gente só passa.\"",
+              "fim": "\"É. Às vezes a gente só passa.\" Ele diz isso como quem pousa um saco pesado no chão.",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Era para um remédio.\"",
+          "fim": "\"Ah.\" Ele fica desapontado. \"Eu tinha achado bonito.\" Ele vai embora, e a mentira fica com você, sem servir para nada.",
+          "honra": -2
+        },
+        {
+          "texto": "\"O senhor me confundiu com outro.\"",
+          "fim": "\"Tinha o seu chapéu.\" Ele sorri. \"Mas está certo. Se eu vir o outro, digo que ele fez bem.\""
+        }
+      ]
+    }
+  ],
+  "passante homem 2": [
+    {
+      "fala": "Doutor, eu trabalho na obra do açude. O governo paga em comida. Ontem me deram farinha por um dia inteiro carregando pedra. Hoje disseram que a farinha acabou. A pedra, não.",
+      "respostas": [
+        {
+          "texto": "\"Quem é que anota os dias?\"",
+          "fim": "\"Um homem de colete. Ele anotou que eu recebi.\" Ele ri com a boca só de um lado. \"No papel eu almocei muito bem.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Anotem vocês também. Um risco por dia.\"",
+              "fim": "Na outra semana há trinta e dois riscos numa pedra, e trinta e dois homens na frente dela. O homem do colete conta, conta de novo e acha a farinha.",
+              "honra": 4,
+              "falha": {
+                "fim": "O homem do colete manda quebrar a pedra. Um deles guarda um pedaço, com seis riscos. \"Este é meu\", diz. \"É quase nada, mas está escrito.\"",
+                "honra": 3
+              }
+            },
+            {
+              "texto": "\"Vou falar com esse homem.\"",
+              "fim": "O homem do colete é muito educado. Oferece café. No fim, você percebe que ele falou o tempo todo e que você só mexeu o açúcar. No dia seguinte, a farinha volta. Pela metade.",
+              "honra": 3,
+              "fama": -1
+            }
+          ]
+        },
+        {
+          "texto": "Dividir o seu almoço",
+          "fim": "Ele come a metade e embrulha o resto num pano. \"É para a minha mãe. Ela vai perguntar se era de graça. Eu vou dizer que era de um amigo.\" Ele hesita. \"Posso dizer?\"",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"Pode.\"",
+              "fim": "\"Então o senhor tem que me dizer o que gosta de comer.\" Um amigo, para ele, é uma coisa que se paga com pergunta.",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Todo mundo está passando por isso.\"",
+          "fim": "\"Eu sei. Eu estou na fila com todo mundo.\" Ele levanta a pedra de novo. \"É que na fila ninguém pergunta.\"",
+          "honra": -3
+        }
+      ]
+    },
+    {
+      "fala": "O senhor sabe guardar segredo? Eu escrevo verso. Homem feito, dois filhos, e escrevo verso. Se os cabras da obra souberem, eu mudo de vila.",
+      "respostas": [
+        {
+          "texto": "\"Diga um.\"",
+          "fim": "Ele olha para os lados e tosse. \"A chuva é uma moça que prometeu casar. Eu varro a casa todo dia, para ela não reparar.\" Ele fica vermelho até a orelha.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "Bater palmas",
+              "fim": "\"Pare, pare!\" Ele abaixa as suas mãos. Está tão contente que esquece para que lado ia.",
+              "honra": 1
+            },
+            {
+              "texto": "\"Isso dava um folheto na feira.\"",
+              "fim": "Nicolau aceita vender. A capa diz: \"Autor desconhecido\". Na sexta-feira, os cabras da obra cantam o verso carregando pedra. Ele carrega junto e corrige uma rima.",
+              "honra": 3
+            },
+            {
+              "texto": "\"Troque prometeu por jurou.\"",
+              "fim": "Ele experimenta em voz baixa. \"Fica mais bonito e mais triste.\" Ele estreita os olhos. \"O senhor também escreve, seu safado.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Verso não enche barriga.\"",
+          "fim": "\"Não. Mas distrai ela.\" Ele guarda no bolso o papel que você nem viu que ele segurava.",
+          "honra": -2
+        },
+        {
+          "texto": "\"O seu segredo está seguro. O senhor quer ouvir o meu?\"",
+          "fim": "Você diz um pedaço. Só um pedaço. Ele pensa bastante. \"É melhor que o meu\", admite. \"Mas o meu rima.\"",
+          "honra": 3,
+          "fama": -1
+        }
+      ]
+    }
+  ],
+  "passante homem 3": [
+    {
+      "fala": "Doutor, a minha mulher diz que eu ronco. Eu nunca ouvi. Agora são dois contra um, porque o cachorro também saiu do quarto. Quem é que tem razão?",
+      "respostas": [
+        {
+          "texto": "\"O cachorro.\"",
+          "fim": "\"Eu sabia! Ele nunca gostou de mim.\" Ele pensa. \"Mas ele também nunca mentiu.\"",
+          "respostas": [
+            {
+              "texto": "\"Durma de lado.\"",
+              "fim": "Três dias depois ele volta com olheiras. \"Eu dormi de lado, doutor. Agora quem ronca é ela. E eu não tenho coragem de contar.\"",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"Conte. Casamento é isso.\"",
+                  "fim": "Ele conta. Ela não acredita. O cachorro muda para a casa do vizinho."
+                },
+                {
+                  "texto": "\"Guarde esse segredo e viva em paz.\"",
+                  "fim": "\"O senhor é casado?\" \"Não.\" \"Pois parece\", ele diz, com muito respeito.",
+                  "honra": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "\"O senhor acorda cansado?\"",
+          "fim": "Ele para de sorrir. \"Acordo. E com dor na cabeça. E ela diz que às vezes eu paro de respirar, e ela me empurra.\" Ele percebe o que acabou de dizer. \"Ela não está reclamando, está?\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Ela está cuidando do senhor.\"",
+              "fim": "Ele vai para casa sem terminar a conversa. Na feira, compra um pente. É pequeno, é de osso e custa mais do que ele tem.",
+              "honra": 3
+            },
+            {
+              "texto": "\"Venha ao consultório amanhã.\"",
+              "fim": "Ele vem, e ela vem junto. Ela responde a todas as perguntas que você faz a ele. Quase todas certas.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "Vender um tônico para o cachorro",
+          "fim": "Ele acha a ideia excelente. O cachorro também. Agora são dois roncando.",
+          "dinheiro": 3,
+          "honra": -2
+        }
+      ]
+    },
+    {
+      "fala": "Eu fui soldado, doutor. Fui para o Paraguai de menino. Me deram uma medalha e um pé que dói quando vai chover. Faz dois anos que o pé não dói.",
+      "respostas": [
+        {
+          "texto": "\"O senhor sente falta da dor?\"",
+          "fim": "\"Sinto, acredita? Eu acordo e pergunto: hoje dói? E ele, calado.\" Ele bate o pé no chão. \"A medalha eu já vendi. O pé ninguém quis.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Ele vai doer de novo.\"",
+              "fim": "\"Deus lhe ouça!\" Ele para. \"Que coisa para se pedir a um médico.\"",
+              "honra": 1
+            },
+            {
+              "texto": "\"E a guerra, dói?\"",
+              "fim": "Ele olha para longe, para um lugar que não é aqui. \"Me disseram que o outro lado era o inimigo. Era um menino também, doutor. Do meu tamanho. Estava descalço.\" Ele ajeita a gola. \"Isso não depende de chuva.\"",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"Deixe eu ver esse pé.\"",
+          "fim": "Há uma cicatriz que dá a volta no tornozelo. O osso foi colado por alguém com pressa. \"Me carregaram duas léguas\", ele diz. \"Nunca soube o nome dele. Se o senhor encontrar alguém que carregou um pé, diga que ele anda.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Eu digo.\"",
+              "fim": "Ele presta continência, meio de brincadeira. Você responde sem brincadeira nenhuma.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Herói de guerra devia ganhar pensão.\"",
+          "fim": "\"Deram a promessa. Eu guardo junto com as outras.\" Ele mostra o bolso. Está vazio, mas ele o fecha com cuidado."
+        }
+      ]
+    }
+  ],
+  "passante mulher 1": [
+    {
+      "fala": "Doutor, eu lavo roupa para a vila toda. A roupa conta tudo. Quer saber quem é que está mentindo? Eu sei pela camisa.",
+      "respostas": [
+        {
+          "texto": "\"E a minha camisa, o que diz?\"",
+          "fim": "\"Que não é sua.\" Ela torce um pano que não está ali. \"Foi cortada para um homem mais largo. O senhor encolheu de tristeza ou herdou?\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"Herdei.\"",
+              "fim": "\"Então eu lavo com cuidado.\" Ela não pergunta mais nada. Na camisa seguinte, os ombros vêm ajustados. Não há bilhete.",
+              "honra": 2
+            },
+            {
+              "texto": "\"Encolhi.\"",
+              "fim": "\"Hum.\" Ela sorri de um jeito que serve de ponto final. \"A roupa conta, doutor. Eu é que não.\"",
+              "honra": -1
+            }
+          ]
+        },
+        {
+          "texto": "\"Não me conte. É deles.\"",
+          "fim": "Ela se endireita. \"Sabe que o senhor é o primeiro? O coronel me ofereceu uma moeda por semana. O padre só perguntou se era pecado.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"E a senhora aceitou a moeda?\"",
+              "fim": "\"Aceitei. Digo que está todo mundo limpo.\" Ela pisca. \"Não é mentira. Eu mesma lavei.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "Pagar duas moedas por um segredo",
+          "fim": "\"O homem do colete tem uma camisa com botão do coronel.\" Ela pega as moedas. \"E o senhor tem uma mancha de cachaça que não é de beber. É de encher garrafa.\" Ela sabia mais do que você queria comprar.",
+          "dinheiro": -2,
+          "honra": -4,
+          "fama": 2
+        }
+      ]
+    },
+    {
+      "fala": "Hoje é o dia em que o meu filho fazia nove anos, doutor. Não era paciente do senhor, não. Foi antes. Eu só queria dizer a alguém que hoje era o dia.",
+      "respostas": [
+        {
+          "texto": "\"Como ele se chamava?\"",
+          "fim": "\"Damasceno. Nome maior do que ele.\" O rosto dela se abre. Ela conta que ele tinha medo de galinha e nenhum medo de boi. Conta tudo de uma vez, como quem tem hora.",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "Escutar até o fim",
+              "fim": "A feira passa em volta de vocês. Quando ela acaba, arruma o lenço. \"Pronto. Fez nove.\" E vai embora mais leve, ou mais devagar. De longe as duas coisas se parecem.",
+              "honra": 4
+            },
+            {
+              "texto": "\"Quer que eu acenda uma vela?\"",
+              "fim": "\"Acenda duas. Uma ele apaga.\" Vocês acendem no degrau da igreja. O vento apaga a segunda, e nenhum dos dois se espanta.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Do que ele morreu?\"",
+          "fim": "\"De barriga.\" Ela diz como quem diz a hora. \"O senhor sabia curar, não sabia? Uma pessoa sabia, em algum lugar. É nisso que eu penso.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"Sabia. Vou ensinar a quem quiser.\"",
+              "fim": "Você ensina a ferver a água, a reparar na boca seca e a chamar ajuda cedo. No sábado ela traz cinco vizinhas. No outro, catorze. Ela fica na frente, repetindo mais alto do que você.",
+              "honra": 6
+            }
+          ]
+        },
+        {
+          "texto": "\"Meus pêsames. Eu estou com pressa.\"",
+          "fim": "\"Vá, doutor, vá.\" Ela sorri para você não ficar sem jeito. É isso que você lembra à noite.",
+          "honra": -4
+        }
+      ]
+    }
+  ],
+  "passante mulher 2": [
+    {
+      "fala": "O doutor vai me achar atrevida, mas eu fiz uma aposta com a minha comadre. Ela diz que o senhor sabe ler pensamento. Estou pensando num número.",
+      "respostas": [
+        {
+          "texto": "\"Sete.\"",
+          "fim": "Ela arregala os olhos. \"COMADRE! ELE SABE!\" Você passa o resto do dia ouvindo as pessoas pensarem baixo quando você se aproxima.",
+          "respostas": [
+            {
+              "texto": "\"Foi sorte. Todo mundo pensa em sete.\"",
+              "fim": "\"Todo mundo?\" Ela pergunta a seis pessoas. Quatro dizem sete. \"Então quem lê pensamento é o sete!\", conclui. Você acha que há um método científico aí dentro, em algum lugar.",
+              "honra": 2,
+              "fama": -1
+            },
+            {
+              "texto": "Ficar em silêncio, com cara de mistério",
+              "fim": "A comadre paga a aposta: um queijo. À noite, alguém deixa na sua porta um bilhete em branco. Está esperando que você leia.",
+              "honra": -2,
+              "fama": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"Está pensando no queijo da aposta.\"",
+          "fim": "\"Virgem Maria!\" Ela abraça o queijo. \"Esse homem é um perigo.\""
+        },
+        {
+          "texto": "\"Não leio nada. Eu só pergunto.\"",
+          "fim": "\"Pois pergunte.\" \"Está dormindo bem?\" Ela ia rir, e não ri. \"Não\", ela diz. \"Faz um mês.\" E a conversa, afinal, era essa.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"O que acontece à noite?\"",
+              "fim": "\"Eu fico ouvindo se os meninos respiram.\" Vocês dois ficam na calçada um bom tempo. Não há remédio para isso, e você diz a ela que não há. Ela agradece como se fosse um remédio.",
+              "honra": 3
+            },
+            {
+              "texto": "Vender um tônico para dormir",
+              "fim": "Ela dorme. É a cachaça. Na segunda noite, um dos meninos chama e ela não escuta. Ele estava só com sede. Ela não compra a segunda garrafa.",
+              "dinheiro": 3,
+              "honra": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fala": "Pediram a minha filha em casamento, doutor. Ela tem catorze anos. O homem tem terra, tem poço e tem cinquenta. Meu marido diz que é sorte. Eu queria que o senhor dissesse que ela está doente.",
+      "respostas": [
+        {
+          "texto": "Dizer que ela está doente",
+          "fim": "\"De quê?\" \"De catorze anos\", você diz. \"Leva tempo para passar.\" No papel você escreve uma palavra comprida em latim. O homem do poço desiste. Tem medo de latim.",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"E o que ela quer fazer?\"",
+              "fim": "A mãe para no meio do passo. Vai perguntar. Volta com uma cara nova. \"Ela quer aprender a fazer renda. E quer aprender a dizer não. O senhor sabe onde ensinam?\"",
+              "honra": 3
+            },
+            {
+              "texto": "\"Isso só compra tempo.\"",
+              "fim": "\"Tempo é a única coisa que eu nunca tive para dar a ela.\" Ela dobra o papel em quatro e guarda dentro da roupa. \"Já é um enxoval.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "Falar com o pai",
+          "fim": "Ele escuta de cara fechada. \"O senhor acha que eu gosto?\", diz no fim. \"Eu acho que ela ia beber água todo dia.\" Vocês acham outro jeito de ela beber água.",
+          "honra": 5,
+          "fama": 1,
+          "falha": {
+            "fim": "\"Doutor cura gente. Não manda em casa.\" Ele fecha a porta. Na semana seguinte, a menina foge para a casa de Dona Zefa. A mãe foi quem fez a trouxa.",
+            "honra": 3,
+            "fama": -1
+          }
+        },
+        {
+          "texto": "\"Terra e poço é futuro, dona.\"",
+          "fim": "\"É\", ela diz. \"Foi o que disseram à minha mãe.\" Ela tinha quantos anos, você pergunta. \"Catorze\", ela responde.",
+          "honra": -8
+        }
+      ]
+    }
+  ],
+  "passante mulher 3": [
+    {
+      "fala": "Eu varro esta calçada três vezes por dia, doutor. O vento suja de novo. O meu filho diz que é besteira. O senhor também acha?",
+      "respostas": [
+        {
+          "texto": "\"Eu também atendo o mesmo doente toda semana.\"",
+          "fim": "Ela encosta a vassoura e olha para você com simpatia de colega. \"E ele suja de novo?\" \"Quase sempre.\" \"E o senhor varre?\" \"Varro.\" \"Então está bom\", ela diz.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Conta-se de um homem que empurrava uma pedra para sempre.\"",
+              "fim": "\"E a mulher dele, o que fazia?\" Você não sabe. O livro não diz. \"Aposto que varria a poeira da pedra\", ela conclui, e recomeça.",
+              "honra": 1,
+              "respostas": [
+                {
+                  "texto": "\"A senhora acha que ele era feliz?\"",
+                  "fim": "\"Nos dias em que alguém parava para conversar\", ela diz, sem parar de varrer."
+                },
+                {
+                  "texto": "\"Vou escrever isso.\"",
+                  "fim": "\"Escreva, mas limpe os pés antes.\"",
+                  "honra": 1
+                }
+              ]
+            },
+            {
+              "texto": "Varrer um pedaço",
+              "fim": "Você varre mal. Ela refaz o seu pedaço com muita delicadeza, esperando você olhar para o outro lado.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Seu filho tem razão.\"",
+          "fim": "\"Ele sempre tem.\" Ela varre com mais força. \"E sempre volta para casa pela calçada limpa.\""
+        },
+        {
+          "texto": "\"A senhora varre para quem?\"",
+          "fim": "Ela demora. \"Meu marido saiu para buscar serviço, faz um ano. Se ele voltar, eu não quero que ache que a gente desistiu.\"",
+          "honra": 2
+        }
+      ]
+    },
+    {
+      "fala": "O senhor viu a menina que lê na calçada da venda? Lê o jornal em voz alta para quem não sabe. É minha neta. Hoje ela leu que um homem inventou uma máquina que guarda a voz da pessoa. Eu disse que era mentira. Era?",
+      "respostas": [
+        {
+          "texto": "\"É verdade. Chama-se fonógrafo.\"",
+          "fim": "\"Guarda a voz?\" Ela segura a garganta. \"Então, se eu falar lá dentro, a minha neta vai me ouvir quando eu for só um retrato?\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Vai, sim.\"",
+              "fim": "\"E o que é que eu falo?\" Ela pensa o dia inteiro. À tarde, lhe conta a decisão: \"Vou dizer: já comeu? É o que ela vai sentir falta.\"",
+              "honra": 2
+            },
+            {
+              "texto": "\"O que a senhora diria?\"",
+              "fim": "\"Eu cantava.\" E canta um pedaço, ali mesmo, desafinado e sem vergonha nenhuma. Uns param. Você tenta guardar, sem máquina.",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Jornal inventa muito.\"",
+          "fim": "\"Foi o que eu disse.\" Mas ela parece triste. \"Era uma mentira boa. A menina ficou tão alegre.\""
+        },
+        {
+          "texto": "\"Pergunte à sua neta. Ela lê melhor do que eu.\"",
+          "fim": "A menina chega com o jornal e explica tudo, com o dedo na linha. A avó não ouve uma palavra. Só olha para o dedo.",
+          "honra": 3
+        }
+      ]
+    }
+  ],
+  "um feirante": [
+    {
+      "fala": "Doutor, estou com um dilema. Tenho dez melancias. Nove são boas e uma está oca. Eu sei qual é. Aviso o freguês ou deixo ele bater e descobrir sozinho?",
+      "respostas": [
+        {
+          "texto": "\"Avise e venda pela metade.\"",
+          "fim": "Ele escreve um cartaz: \"Melancia oca, metade\". É a primeira a ser vendida. \"O povo gosta de sinceridade\", ele diz, \"ou gosta de metade?\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Faça o teste: ponha duas.\"",
+              "fim": "Ele põe duas ocas, uma com cartaz e outra sem. Vendem as duas. \"Não provei nada, doutor.\" \"Provou que o senhor fez uma experiência.\" Ele cobra a entrada de quem quer ver."
+            },
+            {
+              "texto": "\"Gosta das duas coisas.\"",
+              "fim": "\"Então eu vou ser sincero só pela metade.\" Ele ri. \"Calma, doutor. É brincadeira de feira.\""
+            }
+          ]
+        },
+        {
+          "texto": "\"Deixe ele bater. É a graça da feira.\"",
+          "fim": "\"Foi o que o meu pai me ensinou: quem não bate, leva.\" Ele dá um tapinha na oca. Ela soa como a cabeça de Juca, diz ele. Juca, ao lado, bate na própria cabeça para conferir."
+        },
+        {
+          "texto": "Comprar a oca",
+          "fim": "\"O senhor sabe que é essa?\" \"Sei.\" Ele embrulha com capricho. Dentro, no vazio, cabe um segredo ou um gato. Você dá para os meninos da olaria. Eles fazem um tambor.",
+          "dinheiro": -1,
+          "honra": 2
+        }
+      ]
+    },
+    {
+      "fala": "Hoje uma mulher me pagou com uma aliança. Por meio saco de farinha. Eu peguei, doutor. Tenho cinco bocas em casa. E agora a aliança não sai da minha cabeça, nem do meu dedo. Olhe, inchou!",
+      "respostas": [
+        {
+          "texto": "Tirar com sabão e perguntar o que ele quer fazer",
+          "fim": "A aliança sai. Ele fica olhando o dedo vermelho. \"Se eu devolver, perco a farinha. Se eu ficar, fico com isto.\" Ele não está falando do ouro.",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Devolva. A farinha eu pago.\"",
+              "fim": "Ele acha a mulher na saída da vila. Volta de mãos vazias e com cara de domingo. \"Ela não disse nada\", conta. \"Pôs no dedo e me deu a bênção. Doutor, eu tenho idade para ser pai dela.\"",
+              "dinheiro": -4,
+              "honra": 7
+            },
+            {
+              "texto": "\"Guarde até ela poder buscar.\"",
+              "fim": "Ele pendura a aliança num prego, com um papel: \"Não está à venda.\" Leva oito meses. Um dia, o prego está vazio, e ele não cobra a farinha.",
+              "honra": 4
+            },
+            {
+              "texto": "\"Negócio feito é negócio feito.\"",
+              "fim": "\"É\", ele diz. \"Foi o que eu disse a ela.\" O dedo incha de novo no dia seguinte, sem aliança nenhuma.",
+              "honra": -3
+            }
+          ]
+        },
+        {
+          "texto": "\"Ela aceitou o preço.\"",
+          "fim": "\"Aceitou.\" Ele tenta girar a aliança. \"O senhor já viu alguém com fome recusar preço?\"",
+          "honra": -3
+        },
+        {
+          "texto": "Oferecer cinco moedas pela aliança",
+          "fim": "Ele quase aceita. Depois fecha a mão. \"Não. Do senhor, não. Do senhor eu esperava outra coisa.\" Uma velha compra o seu silêncio com um olhar. As moedas ficam no chão, e um menino corre.",
+          "dinheiro": -5,
+          "honra": -5
+        }
+      ]
+    }
+  ],
+  "um menino": [
+    {
+      "fala": "Doutor, quando eu crescer eu quero ser soldado, vaqueiro e passarinho. A minha mãe disse que tem que escolher. Tem?",
+      "respostas": [
+        {
+          "texto": "\"Comece por passarinho. É o mais difícil.\"",
+          "fim": "Ele sobe no caixote, abre os braços e cai em cima de você. \"Voei?\" \"Um pouco.\" \"Quanto?\" Você mede com os dedos. Ele leva a medida para casa, com os dedos parados.",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"Amanhã a gente mede de novo.\"",
+              "fim": "Ele volta todos os dias. Você anota. Na folha, a linha sobe devagarinho. Não é o voo que cresce. É o menino."
+            },
+            {
+              "texto": "\"Agora vá mostrar à sua mãe.\"",
+              "fim": "Você ouve o grito de longe. Os dedos chegaram do mesmo tamanho."
+            }
+          ]
+        },
+        {
+          "texto": "\"Eu também queria ser muitas coisas.\"",
+          "fim": "\"E virou doutor!\" \"Virei.\" Ele pensa. \"E o resto, onde é que ficou?\" Você ainda está procurando a resposta quando ele já está atrás de um cachorro.",
+          "honra": 1
+        },
+        {
+          "texto": "\"Tem. Todo mundo escolhe.\"",
+          "fim": "\"Então eu escolho amanhã\", ele decide, e bate asas até a esquina.",
+          "honra": -1
+        }
+      ]
+    },
+    {
+      "fala": "Doutor, por que é que o rico fica doente se ele tem dinheiro?",
+      "respostas": [
+        {
+          "texto": "\"Porque a doença não sabe contar.\"",
+          "fim": "\"Eu sei contar até cem!\", ele se gaba. \"Então a doença é mais burra do que eu.\" Ele vai contar a novidade ao coronel. Você tenta impedir. Não dá tempo.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"E por que o pobre fica mais?\"",
+              "fim": "Ele para com o dedo no nariz. \"Porque a água dele é suja?\" Você olha em volta, para ver se mais alguém ouviu. O maior doutor daquela rua tem sete anos.",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"Porque come demais.\"",
+          "fim": "\"Então eu nunca vou ficar doente!\" Ele sai pulando de alegria. Você queria que ele não tivesse concluído isso.",
+          "respostas": [
+            {
+              "texto": "Chamar o menino e dividir o seu pão",
+              "fim": "Ele come olhando para você. \"Agora eu vou ficar doente?\" \"Hoje, não.\" \"Então posso comer mais um pouco?\"",
+              "dinheiro": -1,
+              "honra": 4
+            }
+          ]
+        },
+        {
+          "texto": "\"Pergunte ao padre.\"",
+          "fim": "\"Ele mandou perguntar ao senhor. E a minha mãe mandou perguntar ao padre.\" Ele cruza os braços. \"Eu acho que ninguém sabe.\"",
+          "respostas": [
+            {
+              "texto": "\"Eu acho que você tem razão.\"",
+              "fim": "Ele lhe dá um tapinha no joelho, com muita pena. \"Não fique triste. Quando eu descobrir, eu conto.\"",
+              "honra": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "o guarda": [
+    {
+      "fala": "Doze anos nesta porteira, doutor. Eu conto quem sai e quem entra. No papel não tem coluna para quem sai chorando. Eu inventei uma.",
+      "respostas": [
+        {
+          "texto": "\"Quantos já estão nela?\"",
+          "fim": "\"Este ano, duzentos e seis.\" Ele alisa a folha. \"O governo quer saber de boi e de carga. Eu mando o papel assim mesmo. Ninguém nunca perguntou o que é a letra C.\"",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Invente outra: a de quem volta.\"",
+              "fim": "Ele risca uma coluna e escreve V. Fica vazia por muito tempo. No dia em que ele põe o primeiro risco, toca o sino da porteira. Juca acha que é incêndio.",
+              "honra": 3
+            },
+            {
+              "texto": "\"Alguém devia perguntar.\"",
+              "fim": "\"O senhor perguntou.\" Ele guarda o lápis atrás da orelha. \"Já posso me aposentar.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"E o senhor, nunca quis passar?\"",
+          "fim": "Ele olha a estrada pelo lado de cá. \"Uma vez eu passei. Dei dez passos. Aí me virei para ver como era a porteira do lado de fora.\" \"E como era?\" \"Fechada.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "Abrir a porteira para ele",
+              "fim": "Ele passa. Fica uns minutos do outro lado, de mãos na cintura. \"É igual\", ele anuncia. Mas fica mais um pouco.",
+              "honra": 2
+            },
+            {
+              "texto": "\"Ela fecha por dentro?\"",
+              "fim": "\"Fecha dos dois lados, doutor. É por isso que tem emprego.\""
+            }
+          ]
+        },
+        {
+          "texto": "\"Papel é só papel.\"",
+          "fim": "\"É. E porteira é só pau\", ele responde. \"Mas o senhor parou nela.\"",
+          "honra": -1
+        }
+      ]
+    },
+    {
+      "fala": "Me deram uma ordem hoje: retirante não passa mais. Só quem tiver papel assinado. O senhor é doutor, o senhor assina. Tem uma família ali atrás da pedra, esperando escurecer.",
+      "respostas": [
+        {
+          "texto": "Assinar um papel para a família",
+          "fim": "\"Motivo da viagem?\", ele lê. Você escreveu: \"Viver.\" Ele carimba em cima, com muita força, para ficar bem legível.",
+          "honra": 6,
+          "respostas": [
+            {
+              "texto": "\"E a próxima família?\"",
+              "fim": "\"O senhor podia deixar uns assinados.\" Você deixa vinte. Ele guarda dentro do chapéu. Naquela semana faz muito calor, e o guarda não tira o chapéu nenhuma vez.",
+              "honra": 3
+            },
+            {
+              "texto": "\"Isso pode custar o seu emprego.\"",
+              "fim": "\"Doze anos\", ele diz. \"Se eu perder por isso, pelo menos vou saber para que serviu.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"O que acontece se o senhor olhar para o outro lado?\"",
+          "fim": "\"Fico com o pescoço duro.\" Ele vira a cabeça bem devagar e se queixa alto do pescoço, até o último menino passar. Você lhe receita repouso.",
+          "honra": 3
+        },
+        {
+          "texto": "Cobrar três moedas pela assinatura",
+          "fim": "Eles têm três. Eram as três. O guarda carimba sem olhar para você. Depois põe um risco na coluna C, e não diz de quem é.",
+          "dinheiro": 3,
+          "honra": -9
         }
       ]
     }

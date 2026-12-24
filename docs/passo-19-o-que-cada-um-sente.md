@@ -172,8 +172,9 @@ pergunta 3: ele continua com raiva, mas para de mandar gente. Sem essa linha, el
 ### A conversa que se encerra: `vila/prosa.gd`
 
 - `assunto` abre o painel já e chama `aproximar` **sem** `await`. `await` quer dizer "espere acabar". Sem ele, a câmera anda e o painel funciona ao mesmo tempo. Foi isso que tirou o passo e espera.
-- `deixar` é o botão de ir embora. Ele não marca o assunto como gasto.
-- `ignorar` é o silêncio. Ele marca o assunto e tira 4 de afinidade.
+- `rodada` mostra uma fala e as respostas. Se a resposta escolhida traz outra lista dentro dela, vem outra rodada, como explica o passo dos diálogos maiores.
+- `deixar` é o botão de ir embora. Antes da primeira resposta, ele não marca o assunto como gasto.
+- `ignorar` é o silêncio. Ele marca o assunto e tira 4 de afinidade, mas só na primeira rodada: depois dela você já respondeu alguma coisa.
 - `despedir_falando` devolve o controle primeiro e só depois diz a última frase.
 
 ## Para mudar

@@ -164,6 +164,10 @@ func responder_pelo_teclado() -> void:
 	await foto("conversa")
 	await tecla(KEY_1)
 	conferir("a tecla 1 dá as moedas", partida.dinheiro == 5 and "Deus lhe pague" in texto())
+	conferir("e puxa outra rodada, sem o botão de calar", botao("Encerrar a conversa") != null and botao("Ficar calado") == null)
+	while botao("Encerrar a conversa"):
+		botoes()[0].pressed.emit()  # até o fim do ramo
+		await quadros(2)
 	conferir("a conversa continua com o que mais dá para fazer", botao("Pedir que fale bem") != null and botao("só para amigo") != null and botao("só para amigo").disabled)
 	await foto("continua")
 	await acao("ui_cancel")
@@ -180,13 +184,13 @@ func calar_e_encerrar() -> void:
 	conferir("encerrar no meio devolve o controle na hora", livre())
 	conferir("a última frase vem atrás", "pressa" in vila.legenda.text)
 	await foto("encerrou")
-	conferir("e o assunto espera por você", partida.pode_conversar("Zefa", 3) and partida.afinidade("Zefa") == 0)
+	conferir("e o assunto espera por você", vila.tem_conversa("Zefa") and partida.afinidade("Zefa") == 0)
 	conferir("a legenda some", await esperar(func() -> bool: return vila.legenda.text == ""))
 	await ir_ate("Zefa")
 	await acao("falar")
 	conferir("dá para voltar ao mesmo assunto", vila.painel.visible and "parto" in texto())
 	conferir("quem espera demais desiste", await esperar(livre, 4000))
-	conferir("e o silêncio pesa", partida.afinidade("Zefa") == -4 and not partida.pode_conversar("Zefa", 3) and "Calado" in vila.legenda.text)
+	conferir("e o silêncio pesa", partida.afinidade("Zefa") == -4 and not vila.tem_conversa("Zefa") and "Calado" in vila.legenda.text)
 	root.get_node("Preferencias").valores.conversas = "calma"
 	await ir_ate("Elias")
 	await acao("falar")
