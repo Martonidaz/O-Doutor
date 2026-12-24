@@ -144,7 +144,7 @@ godot --headless --path . --fixed-fps 60 --script res://testes/jogar_folclore.gd
 
 O segundo vive os oito encontros. Para um só, use a variável `SO`. No PowerShell: `$env:SO="mula"`.
 
-As falas novas ainda não têm gravação. Até lá, saem no balbucio.
+As falas novas têm gravação, e cada ser tem a sua própria voz. Como elas são feitas está em [passo-10-as-vozes.md](passo-10-as-vozes.md).
 
 ## Para experimentar
 

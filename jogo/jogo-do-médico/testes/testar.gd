@@ -467,6 +467,18 @@ func testar_falas() -> void:
 			na_rua.append([vila.nomes.get(quem, quem), frase])
 	conferir("todo mundo na rua tem voz, de dia e de noite", na_rua.filter(func(dita: Array) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
+	var lendas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/folclore.json"))
+	var contadas: Array = [["um menino", lendas.papa_figo]]
+	for ser: Dictionary in lendas.seres.values():
+		for texto: String in [ser.causo.fala] + ser.conto.values() + ser.causo.respostas.map(func(r: Dictionary) -> String: return r.fim):
+			contadas.append([vila.nomes[ser.conta], texto])
+		contadas += [[ser.voz, ser.encontro], ["passante homem 1", ser.boato], ["passante mulher 3", ser.boato]]
+		for resposta: Dictionary in ser.respostas:
+			contadas.append([ser.voz, resposta.fim])
+			if resposta.has("falha"):
+				contadas.append([ser.voz, resposta.falha.fim])
+	conferir("as lendas e quem conta têm voz", contadas.filter(func(dita: Array) -> bool:
+		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
 		Som.arquivo_da_fala("Seu Juca", "Bom dia") != Som.arquivo_da_fala("Dona Zefa", "Bom dia"), true)
 

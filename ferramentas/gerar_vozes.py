@@ -58,9 +58,19 @@ def em_cena(texto, voz):
             for parte in re.findall(r"\([^)]*\)|[^(]+", texto)]
 
 
+# Entre aspas fala a pessoa da cena. Estas frases são de outra.
+DE_OUTRA_PESSOA = {
+    '"Ele não dorme, doutor."': "Dona Iria",  # nas falas de Iria, quem responde é o marido
+    '"Muito engraçado, doutor."': "Coronel Honório",
+    '"Ela está morta."': "Bento",
+    '"Podia."': "Bento",
+    '"Não é maldição, Cícero. É doença, e tem nome."': "Bento",
+}
+
+
 def contado(texto, voz):
     """O narrador conta. O que está entre aspas é a pessoa."""
-    return [(voz if parte.startswith('"') else "Narrador", parte)
+    return [(DE_OUTRA_PESSOA.get(parte, voz) if parte.startswith('"') else "Narrador", parte)
             for parte in re.findall(r'"[^"]*"|[^"]+', texto)]
 
 
@@ -221,15 +231,6 @@ def falas_do_jogo():
     return todas
 
 
-# Entre aspas fala quem mora na casa. Estas frases são de outra pessoa.
-DE_OUTRA_PESSOA = {
-    '"Ele não dorme, doutor."': "Dona Iria",  # nas falas de Iria, quem responde é o marido
-    '"Muito engraçado, doutor."': "Coronel Honório",
-    '"Ela está morta."': "Bento",
-    '"Podia."': "Bento",
-}
-
-
 def falas_das_casas(todas, por, nomes):
     """O que se ouve em vila/moradas.gd: na porta, no café, nas cenas e nos favores."""
     casas = ler("moradas")
@@ -242,8 +243,7 @@ def falas_das_casas(todas, por, nomes):
     def de(id, texto, quem=None):
         """Aspas de quem mora em "id", resto do narrador."""
         voz = voz_de("parente de Dona Iria" if id == "Iria" else donos[id])
-        todas[quem or donos[id], texto] = [(DE_OUTRA_PESSOA.get(parte, dita), parte)
-                                           for dita, parte in contado(texto, voz)]
+        todas[quem or donos[id], texto] = contado(texto, voz)
 
     def de_todos(texto):
         """O que acontece em qualquer casa é o narrador quem conta, até o que está entre aspas."""

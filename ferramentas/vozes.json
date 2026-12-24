@@ -1,13 +1,6 @@
 {
  "pronuncia": {"Vixe": "Viche", "vixe": "viche", "lhe": "lhi", "Lhe": "Lhi", "Ô": "Oh", "É. Foi": "É foi", "hein": "em"},
  "mesma_voz": {
-  "O Saci": "Sete-Bolsos",
-  "A Caipora": "Uma velha",
-  "Comadre Fulozinha": "Das Dores, menina",
-  "Luzimar": "Rosa Punhal",
-  "Cícero": "Seu Amaro",
-  "A mãe-d'água": "Clara Vidal",
-  "A velha do sonho": "Dona Perpétua",
   "de dentro": "passante mulher 2",
   "Um tropeiro": "Damião",
   "O menino": "Ismael, menino",
@@ -120,6 +113,13 @@
   "um vaqueiro": {"mistura": {"bm_lewis": 0.6, "pm_alex": 0.4}, "tom": 0.88, "ritmo": 0.95},
   "Mestre Quirino": {"mistura": {"hm_omega": 0.6, "pm_santa": 0.4}, "tom": 1.0, "ritmo": 0.9},
   "Tia Bernarda": {"mistura": {"pf_dora": 1.0}, "tom": 0.9, "ritmo": 0.94},
-  "Seu Anselmo": {"mistura": {"pm_alex": 1.0}, "tom": 1.1, "ritmo": 0.92}
+  "Seu Anselmo": {"mistura": {"pm_alex": 1.0}, "tom": 1.1, "ritmo": 0.92},
+  "O Saci": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 1.22, "ritmo": 1.04},
+  "A Caipora": {"mistura": {"ef_dora": 0.6, "pf_dora": 0.4}, "tom": 1.1, "ritmo": 0.9},
+  "Comadre Fulozinha": {"mistura": {"jf_nezumi": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 1.0},
+  "Luzimar": {"mistura": {"af_sarah": 0.6, "pf_dora": 0.4}, "tom": 1.1, "ritmo": 0.92},
+  "Cícero": {"mistura": {"bm_daniel": 0.6, "pm_santa": 0.4}, "tom": 1.1, "ritmo": 0.93},
+  "A mãe-d'água": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 0.88},
+  "A velha do sonho": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 0.9, "ritmo": 0.86}
  }
 }
