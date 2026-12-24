@@ -22,7 +22,7 @@ const PONTOS_POR_VOLTAR := 3
 const RISCO_BASE := 0.20  # chance de cada mentira vir à tona
 const RISCO_POR_NIVEL := 0.03
 # Os ramos de regras/habilidades.gd. "oratoria" é a persuasão, e "medicina", o exame.
-const HABILIDADES: Array[String] = ["oratoria", "intimidacao", "carisma", "medicina", "prescrever", "plantas", "alquimia", "saude", "vigor", "montaria"]
+const HABILIDADES: Array[String] = ["oratoria", "intimidacao", "carisma", "medicina", "prescrever", "plantas", "alquimia", "saude", "vigor", "montaria", "animais"]
 # Quanto sobem a fome e a sede, de 0 a 100, a cada doente atendido e a cada noite.
 const POR_DOENTE := {"fome": 10, "sede": 14}
 const POR_NOITE := {"fome": 15, "sede": 20}
@@ -836,6 +836,27 @@ func intimidar() -> bool:
 		return true
 	levantar_suspeita(5)
 	return false
+
+
+# --- Bichos: as contas estão em Habilidades. A amizade de cada bicho é de quem chama.
+
+func chance_de_carinho(amizade: int, arisco: int) -> int:
+	return Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco)
+
+
+func chance_de_ataque(amizade: int, bravo: int) -> int:
+	return Habilidades.chance_de_ataque(nivel("animais"), amizade, bravo)
+
+
+func aceita_sela(exige: int) -> bool:
+	return Habilidades.aceita_sela(nivel("montaria"), nivel("animais"), exige)
+
+
+# Cada bicho ensina uma vez por dia. Repetir o carinho no mesmo não ensina mais nada.
+func aprender_com_bicho(nome: String) -> void:
+	if not "bicho:" + nome in feito_hoje:
+		feito_hoje.append("bicho:" + nome)
+		praticar("animais", PONTOS_POR_USO)
 
 
 # O preço de uma coisa para este doutor: o carisma dá desconto, e o nome dele pesa para os dois lados.

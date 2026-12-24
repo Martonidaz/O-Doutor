@@ -3,6 +3,7 @@ extends Node3D
 # e o comportamento é uma máquina de estados: um estado por vez.
 
 const Movimento = preload("res://regras/movimento.gd")
+const Habilidades = preload("res://regras/habilidades.gd")
 
 # Velocidades em metros por segundo. "medo" é a distância que faz fugir.
 const JEITOS := {
@@ -111,7 +112,7 @@ func decidir() -> void:
 	var ate_ele := medico.global_position - global_position
 	ate_ele.y = 0
 	var longe := ate_ele.length()
-	var assustou: bool = longe < jeito.medo and (tipo != "gato" or medico.velocity.length() > SUSTO)
+	var assustou: bool = longe < Habilidades.distancia_do_medo(jeito.medo, Partida.nivel("animais")) and (tipo != "gato" or medico.velocity.length() > SUSTO)
 	if assustou:
 		if estado != "fugindo" or falta <= 0:
 			estado = "fugindo"

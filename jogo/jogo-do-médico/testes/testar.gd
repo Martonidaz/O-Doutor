@@ -1068,6 +1068,16 @@ func testar_habilidades() -> void:
 	partida.vender_veneno()
 	conferir("Nicolau paga e leva um", [partida.dinheiro - moedas, partida.mala.venenos], [RegrasPartida.VENENO_DE_RATO, 1])
 
+	conferir("bicho manso aceita carinho de qualquer um", partida.chance_de_carinho(0, 0), 100)
+	conferir("o arisco, com jeito e amizade", [Habilidades.chance_de_carinho(1, 0, 70), Habilidades.chance_de_carinho(3, 40, 70)], [30, 80])
+	conferir("o bravo avança menos em quem ele conhece", [Habilidades.chance_de_ataque(1, 0, 60), Habilidades.chance_de_ataque(3, 40, 60), Habilidades.chance_de_ataque(5, 100, 60)], [60, 20, 0])
+	conferir("lidar com animais 3 vale um degrau de montaria", [Habilidades.aceita_sela(2, 2, 3), Habilidades.aceita_sela(2, 3, 3)], [false, true])
+	conferir("e o bicho se assusta mais tarde", [Habilidades.distancia_do_medo(6.0, 1), snappedf(Habilidades.distancia_do_medo(6.0, 3), 0.01)], [6.0, 4.2])
+	for i in 3:
+		partida.aprender_com_bicho("Rex")
+	partida.aprender_com_bicho("Mimi")
+	conferir("cada bicho ensina uma vez por dia", partida.pontos.animais, 2 * RegrasPartida.PONTOS_POR_USO)
+
 	# Uma partida antiga não conhece os ramos novos nem o veneno.
 	partida.arquivo = "user://teste_antiga/partida.save"
 	partida.pontos = {"medicina": 12, "oratoria": 0, "plantas": 0, "alquimia": 0}

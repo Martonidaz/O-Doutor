@@ -461,6 +461,7 @@ func colher(erva: Node3D) -> void:
 
 func afagar(bicho: Node3D) -> void:
 	await agir(gestos.afagar.bind(bicho))
+	Partida.aprender_com_bicho(bicho.name)
 	noticias.text = textos.afagou[bicho.tipo]
 
 
