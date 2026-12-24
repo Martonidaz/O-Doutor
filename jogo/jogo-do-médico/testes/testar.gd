@@ -19,6 +19,7 @@ const Calendario = preload("res://regras/calendario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Estado = preload("res://regras/estado.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Briga = preload("res://regras/briga.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
@@ -64,6 +65,7 @@ func _init() -> void:
 	testar_habilidades()
 	testar_receitar()
 	testar_corpo()
+	testar_estado()
 	testar_reputacao()
 	testar_sertao()
 	testar_fichas()
@@ -93,7 +95,7 @@ func testar_convivio() -> void:
 	# As contas do docs/passo-15: 20 + 10 + 8 + 3 = 41, e de madrugada 41 - 45 = -4.
 	conferir("a soma da porta", Convivio.acolhida(20, 10, 70, 30, "tarde"), 41)
 	conferir("a mesma soma de madrugada", Convivio.acolhida(20, 10, 70, 30, "madrugada"), -4)
-	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde", true), 21)
+	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde") + Estado.soma(["bebado"] as Array[String], "porta"), 21)
 	conferir("os três jeitos de receber", [30, 29, 0, -1].map(Convivio.reacao), ["convida", "porta", "porta", "frio"])
 	var vezes := 0
 	for dia in 2000:
@@ -1215,3 +1217,49 @@ func testar_reputacao() -> void:
 		abriu = abriu or partida.tentar_porteira(1, false)
 	conferir("de tanto pedir, a porteira abre uma vez só", [abriu, partida.cidades_abertas], [true, 2])
 	partida.free()
+
+
+func testar_estado() -> void:
+	var partida := nova_partida()
+	conferir("no primeiro dia nada pesa", partida.estados(), [] as Array[String])
+	conferir("uma dose solta a língua, muitas enrolam", ["", "alegre", "tonto", "bebado"], [0.0, 0.3, 0.4, 0.6].map(Estado.de_bebida))
+	var chance: int = partida.chance_de_convencer()
+	partida.embriaguez = 0.6
+	partida.de_pijama = true
+	conferir("bêbado e de pijama: 25 pontos a menos", chance - partida.chance_de_convencer(), 25)
+	conferir("e uma pergunta a menos", partida.perguntas_por_consulta(), 1)
+	var antes := [partida.honra, partida.fama]
+	partida.atender("Rita", "admitir", "resfriado")
+	var custou := [partida.honra - antes[0], partida.fama - antes[1]]
+	var sobrio := nova_partida()
+	antes = [sobrio.honra, sobrio.fama]
+	sobrio.atender("Rita", "admitir", "resfriado")
+	conferir("atender assim custa 3 de honra e 6 de fama a mais", [sobrio.honra - antes[0] - custou[0], sobrio.fama - antes[1] - custou[1]], [3, 6])
+	partida.dormir()
+	conferir("dorme bêbado, acorda de ressaca e de pijama", partida.estados(), ["ressaca", "pijama"] as Array[String])
+	partida.alimentar(0, 80)
+	conferir("água cura a ressaca", partida.ressaca, false)
+	partida.de_pijama = false
+	for i in 2:
+		partida.dormir()
+		partida.de_pijama = false
+	conferir("com quatro noites sem banho a manhã avisa", [partida.asseio.banho, "falta_banho" in partida.avisos], [4, true])
+	conferir("sujo, o risco de adoecer cresce", snappedf(Estado.vezes(partida.estados(), "risco"), 0.01), 1.3)
+	partida.guardar()
+	var outra := nova_partida()
+	outra.carregar()
+	conferir("o estado fica guardado", [outra.asseio, outra.de_pijama], [partida.asseio, partida.de_pijama])
+	partida.foi_preso()
+	conferir("a cadeia suja três noites de uma vez e não dá pijama", [partida.asseio.banho, partida.de_pijama], [7, false])
+	partida.cuidar_de_si("banho")
+	partida.fome = 0
+	partida.sede = 0
+	partida.asseio.barba = 0
+	conferir("de banho tomado e alimentado, fica bem", partida.estados(), ["bem"] as Array[String])
+	conferir("e convence 5 pontos mais", partida.chance_de_convencer(), 40 + roundi(0.2 * partida.fama) + RegrasPartida.Reputacao.palavra(partida.honra))
+	DirAccess.remove_absolute(partida.arquivo)
+	for uma: Node in [partida, sobrio, outra]:
+		uma.free()
+	var textos := ler_json("asseio")
+	conferir("todo estado que se vê tem nome no menu", Estado.PESOS.keys().filter(func(estado: String) -> bool: return not textos.estados.has(estado)), ["doente"])
+	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.fala_pijama)), true)

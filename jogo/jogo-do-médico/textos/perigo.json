@@ -13,6 +13,7 @@
     "soldado": {
       "nome": "Soldado",
       "fala": "Doutor, há queixa contra o senhor. Dizem que o seu remédio é cachaça. O senhor vem comigo.",
+      "fala_pijama": "Doutor, isso são trajes? Há família na rua. Do jeito que o senhor está, o seu lugar é na delegacia.",
       "respostas": [
         {
           "texto": "Entregar-se",

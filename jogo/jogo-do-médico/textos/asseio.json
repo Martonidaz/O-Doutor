@@ -1,0 +1,60 @@
+{
+  "tina": "E   Usar a tina e o espelho",
+  "vestir": "E   Tirar o pijama e se vestir",
+  "titulo": "A tina e o espelho",
+  "texto": "{banho}\n{barba}\n{cabelo}",
+  "ha": {
+    "banho": ["Você tomou banho hoje.", "O último banho foi ontem.", "O último banho foi há {dias} dias."],
+    "barba": ["A barba foi feita hoje.", "A barba foi feita ontem.", "A barba foi feita há {dias} dias."],
+    "cabelo": ["O cabelo foi cortado hoje.", "O cabelo foi cortado ontem.", "O cabelo foi cortado há {dias} dias."]
+  },
+  "fazer": {
+    "banho": "Tomar banho de cuia",
+    "barba": "Fazer ou aparar a barba",
+    "cabelo": "Cortar o cabelo"
+  },
+  "feito": {
+    "banho": "Água fria, sabão da terra e uma cuia. Você sai da tina outro homem.",
+    "barba": "A navalha passa devagar em volta do que você quer guardar. O espelho aprova.",
+    "cabelo": "A tesoura não é de barbeiro, mas a franja saiu dos olhos."
+  },
+  "fechar": "Sair da frente do espelho",
+  "acordou": "Você acorda em casa, de pijama. A sua roupa está no baú.",
+  "acordou_fora": "Você acorda num quarto de pouso, de pijama. A sua roupa está no baú.",
+  "vestiu": "Vestido, você volta a ser o doutor.",
+  "rio": "A água do açude leva a poeira de dias.",
+  "porta": {
+    "titulo": "De pijama",
+    "texto": "A mão já está na porta. O pijama também. Se a vila vir o doutor assim, vai falar, e pode até chamar os soldados.",
+    "vestir": "Vestir a roupa e sair",
+    "assim": "Sair de pijama mesmo",
+    "ficar": "Ficar em casa"
+  },
+  "vexame": "Tem gente olhando o seu pijama. A vila inteira vai saber.",
+  "vexame_de_novo": "Mais alguém viu o doutor de pijama no meio da rua.",
+  "estados": {
+    "alegre": "alegre de cachaça",
+    "tonto": "tonto de cachaça",
+    "bebado": "bêbado",
+    "ressaca": "de ressaca",
+    "pijama": "de pijama",
+    "sujo": "precisando de banho",
+    "desgrenhado": "de barba ou cabelo por fazer",
+    "bem": "limpo e bem-disposto"
+  },
+  "na_consulta": {
+    "tonto": "O cheiro de cachaça chegou antes de você. A família notou.",
+    "bebado": "Os números do caderno dançam. A família vê que você está bêbado.",
+    "ressaca": "A cabeça lateja, e as perguntas fogem. Água ajudaria.",
+    "doente": "Você também está doente, e o doente repara.",
+    "pijama": "Você está atendendo de pijama. Ninguém diz nada, e todo mundo vê.",
+    "sujo": "A família abre a janela. Já faz dias que você não toma banho."
+  },
+  "na_porta": {
+    "bebado": "O seu bafo chega antes do cumprimento.",
+    "doente": "Quem abre dá um passo para trás quando você tosse.",
+    "pijama": "Quem abre olha o seu pijama de cima a baixo.",
+    "sujo": "Quem abre prende a respiração.",
+    "desgrenhado": "Quem abre demora a reconhecer você atrás dessa barba e desse cabelo."
+  }
+}

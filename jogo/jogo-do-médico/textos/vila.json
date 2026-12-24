@@ -160,6 +160,10 @@
   "avisos": {
     "fome": "Você acorda de barriga vazia. Com fome, falta fôlego e a noite cura menos.",
     "sede": "Você acorda com a boca seca. Há água no pote de casa.",
+    "ressaca": "A cabeça parece um pilão batendo. É ressaca. Beba água.",
+    "falta_banho": "O povo anda abrindo distância quando você passa. É hora de um banho, na tina de casa ou no açude.",
+    "falta_barba": "A barba já coça. Há uma navalha perto da tina.",
+    "falta_cabelo": "O cabelo cai nos olhos quando você escreve no caderno. Há uma tesoura perto da tina.",
     "sarou": "Você acorda bom. O corpo aprendeu alguma coisa com a doença.",
     "doente_resfriado": "Você acorda com o nariz tapado e o corpo pesado: é resfriado. Só o repouso resolve.",
     "doente_disenteria": "A noite foi toda no mato. Você está com disenteria, e o remédio está na sua bancada.",
@@ -248,6 +252,15 @@
       "Vixe, o doutor tá é melado.",
       "Doutor, a rua é por ali.",
       "Tá mais pra lá do que pra cá."
+    ],
+    "pijama": [
+      "Valha-me, o doutor tá de pijama!",
+      "Doutor, o senhor esqueceu a roupa em casa.",
+      "Oxente, e a missa já acabou, foi?"
+    ],
+    "sujo": [
+      "O açude é logo ali, doutor.",
+      "Vixe, de onde vem esse cheiro?"
     ]
   },
   "milagre": {

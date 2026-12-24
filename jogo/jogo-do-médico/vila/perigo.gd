@@ -243,7 +243,7 @@ func abordar(alguem: Node) -> void:
 	var cena: Dictionary = textos.encontros[alguem.papel]
 	var ficha: Dictionary = vila.ficha_de(alguem.quem)
 	var nome: String = ficha.get("nome", alguem.quem if alguem.quem != "" else cena.nome)
-	var fala: String = cena.fala.format({"nome": nome})
+	var fala: String = (cena.fala_pijama if Partida.de_pijama and cena.has("fala_pijama") else cena.fala).format({"nome": nome})
 	Som.falar(alguem.papel, fala)
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in cena.respostas:

@@ -329,7 +329,7 @@ func tocar() -> void:
 	vila.painel.deitar(false)
 	vila.gestos.camera.v_offset = 0.0
 	jogador.boneco.show()
-	Figurino.arrumar(jogador.boneco, Partida.aparencia)
+	vila.bau.arrumar()
 	jogador.boneco.posando = false
 	jogador.boneco.agachado = 0.0
 	jogador.boneco.curvatura = 0.0
