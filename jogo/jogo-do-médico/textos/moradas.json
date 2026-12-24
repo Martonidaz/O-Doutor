@@ -26,6 +26,7 @@
       "desculpa": "Pedir desculpa pelo incômodo",
       "errou": "Dizer que errou de casa",
       "forcar": "Pôr o pé na porta e entrar à força",
+      "engrossar": "Engrossar a voz até abrirem",
       "embora": "Ir embora",
       "sem_licenca": "Entrar mesmo assim",
       "recado": "Deixar um bom-dia escrito debaixo da porta",
@@ -42,6 +43,10 @@
       "O menino tossiu, mas foi de propósito.",
       "Melhor agora que alguém perguntou."
     ],
+    "engrossou": {
+      "sim": "A porta abre devagar. Ninguém olha você no rosto.",
+      "nao": "\"Fale baixo na minha porta.\" A tranca corre por dentro, e a rua inteira escuta."
+    },
     "pediu": {
       "sim": "\"Está bem. Mas é só um instante, e o senhor não repara.\"",
       "nao": "\"Hoje não, doutor. Casa da gente é que nem pensamento: não se mostra a qualquer um.\""

@@ -292,7 +292,9 @@ func receber(id: String) -> void:
 			opcoes.append(opcao(textos.opcoes.entrar, entrar.bind(id, "convidado")))
 		"porta":
 			opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.pedir, Partida.chance_de_convencer()], pedir_para_entrar.bind(id)))
+			opcoes.append(engrossar(id))
 		"frio":
+			opcoes.append(engrossar(id))
 			if de_madrugada:
 				opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.errou, Partida.chance_de_convencer()], errar_de_casa.bind(id)))
 			else:
@@ -329,6 +331,21 @@ func pedir_para_entrar(id: String) -> void:
 	Som.falar(fichas[id].voz, textos.pediu.sim)
 	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.entrar, entrar.bind(id, "convidado"))]
 	vila.painel.mostrar(fichas[id].nome, textos.pediu.sim, opcoes)
+
+
+# Entrar pelo medo. Dá certo ou não, a pessoa não esquece. Também é uma tentativa por dia.
+func engrossar(id: String) -> Dictionary:
+	return opcao(textos.opcoes.engrossar + Partida.chance_escrita({"intimidar": true}), func() -> void:
+		Partida.feito_hoje.append("pediu:" + id)
+		var recuou: bool = Partida.intimidar()
+		mudar(id, {"intimidade": -12})
+		if not recuou:
+			dizer_na_porta(id, textos.engrossou.nao)
+			return
+		Som.falar("Narrador", textos.engrossou.sim)
+		var opcoes: Array[Dictionary] = [opcao(textos.opcoes.entrar, entrar.bind(id, "convidado"))]
+		vila.painel.mostrar(fichas[id].nome, textos.engrossou.sim, opcoes),
+		not "pediu:" + id in Partida.feito_hoje)
 
 
 func errar_de_casa(id: String) -> void:
@@ -528,7 +545,8 @@ func tomar_cafe() -> void:
 	await vila.agir(func() -> void:
 		await vila.jogador.caminhar_ate(sala.mesa.global_position)
 		await vila.gestos.beber(dono.global_position))
-	uma_vez_por_dia("cafe:", id, {"intimidade": 9, "vida": 0 if fichas[id].get("cachaca", false) else 10})
+	uma_vez_por_dia("cafe:", id, {"intimidade": 9, "vida": 0 if fichas[id].get("cachaca", false) else 10,
+		"fome": 15, "sede": -5 if fichas[id].get("cachaca", false) else 20})
 	if fichas[id].get("cachaca", false):
 		Partida.embriaguez = minf(Partida.embriaguez + vila.cultura.DOSE, 0.95)
 	vila.abrir_painel()

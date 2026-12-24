@@ -274,8 +274,9 @@ func ir_embora(novas_frases: Array) -> void:
 	humor = ""
 	empunhar("")
 	Luta.soltar(boneco)
-	minha_voz()  # a voz fica a mesma, embora o papel mude
 	papel = "passante"
+	if not voz.begins_with("passante"):
+		voz = ""  # as frases da rua não foram gravadas com a voz do capanga
 	vida = PAPEIS[papel].vida
 	frases = novas_frases
 	calado = 30.0

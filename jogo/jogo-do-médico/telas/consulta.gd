@@ -2,6 +2,7 @@ extends Control
 # A tela: mostra os textos, espera a escolha e chama as regras e o diário.
 
 const Doencas = preload("res://regras/doencas.gd")
+const Habilidades = preload("res://regras/habilidades.gd")
 const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
 
@@ -20,6 +21,7 @@ var paciente: Dictionary  # a doença e os sinais sorteados
 var respostas := {}  # os sinais que o jogador já descobriu
 var perguntas_feitas := 0
 var examinou := false
+var jeito := "simples"  # como o remédio vai ser receitado
 
 @onready var titulo: Label = %Titulo
 @onready var lugar: Label = %Lugar
@@ -59,8 +61,10 @@ func comecar() -> void:
 	respostas = {}
 	perguntas_feitas = 0
 	examinou = false
+	jeito = "simples"
 	historia.text = ficha.chegada + "\n\n" + textos.pergunta.format(ficha)
 	Som.falar("Narrador", historia.text)
+	ver_de_longe()
 	%Tonico.text = textos.opcoes.tonico % Partida.preco_do_tonico() if Partida.tem_tonico() else textos.opcoes.sem_tonico
 	%Tonico.disabled = not Partida.tem_tonico()
 	if Partida.receitas_prontas():
@@ -89,6 +93,16 @@ func mostrar_opcoes() -> void:
 		if not respostas.has(exame):
 			botao(perguntas, textos.sinais[exame].pergunta, descobrir.bind(exame))
 	%Tratar.grab_focus()
+
+
+# O olho treinado: sinais que o corpo mostra antes de qualquer pergunta. Não gastam pergunta.
+func ver_de_longe() -> void:
+	var faltam := Habilidades.sinais_de_vista(Partida.nivel("medicina"))
+	for sinal in Doencas.PERGUNTAS:
+		if faltam > 0 and paciente.sinais[sinal]:
+			faltam -= 1
+			respostas[sinal] = true
+			historia.text += "\n\n" + textos.a_olho[sinal]
 
 
 # Uma pergunta ou um exame: a resposta entra na conversa e na conta do caderno.
@@ -120,6 +134,7 @@ func mostrar_remedios() -> void:
 		novo.disabled = not Partida.pode_usar(remedio)
 	if Partida.receitas_prontas():
 		botao(remedios, textos.opcoes.receitas, mostrar_receitas.bind("tratar"))
+	botao_do_jeito()
 	abrir_remedios()
 
 
@@ -142,7 +157,16 @@ func mostrar_receitas(acao: String) -> void:
 	for receita in Partida.receitas_prontas():
 		botao(remedios, frase.format({"garrafas": receita.garrafas, "preco": Partida.preco_da_receita(receita)})
 			.replace("{nome}", receita.nome), escolher.bind(acao, "", receita))
+	if acao == "tratar":
+		botao_do_jeito()
 	abrir_remedios()
+
+
+# Cada toque passa para o próximo jeito que o nível de prescrever já abriu.
+func botao_do_jeito() -> void:
+	var abertos := Habilidades.jeitos_para(Partida.nivel("prescrever"))
+	var novo := botao(remedios, textos.jeitos[jeito], func() -> void: jeito = abertos[(abertos.find(jeito) + 1) % abertos.size()])
+	novo.pressed.connect(func() -> void: novo.text = textos.jeitos[jeito])
 
 
 # A história sai de cena para a lista inteira caber na tela. O caderno fica, que é ele que ajuda a escolher.
@@ -178,7 +202,7 @@ func escolher(acao: String, remedio := "", receita := {}) -> void:
 	var doenca: String = paciente.doenca
 	if acao == "tratar":
 		ficha.fala = textos.fala_da_receita.replace("{receita}", receita.nome) if receita else textos.remedios[remedio].fala
-	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou, receita)
+	var efeito: Dictionary = Partida.atender(ficha.id, acao, doenca, remedio, examinou, receita, jeito)
 	historia.text = textos.agora[acao].format(ficha)
 	historia.show()
 	lugar.show()

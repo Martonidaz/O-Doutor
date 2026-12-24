@@ -345,6 +345,18 @@
     }
   ],
   "pergunta": "{Parente} olha para você: \"O que é que tem, doutor?\"",
+  "jeitos": {
+    "simples": "Jeito de receitar: simples     (toque para mudar)",
+    "graca": "Jeito de receitar: de graça, e a vila comenta",
+    "explicar": "Jeito de receitar: explicando o que é e o que pode dar errado",
+    "caro": "Jeito de receitar: cobrando o dobro"
+  },
+  "a_olho": {
+    "calafrio": "Antes de qualquer pergunta, você repara no queixo que bate.",
+    "barriga": "Antes de qualquer pergunta, você repara na mão que segura a barriga.",
+    "tosse": "Antes de qualquer pergunta, você ouve a tosse presa.",
+    "gengiva": "Antes de qualquer pergunta, você repara no sangue entre os dentes."
+  },
   "opcoes": {
     "tratar": "Escolher um remédio...",
     "admitir": "Admitir: \"Eu não sei o que é\"",

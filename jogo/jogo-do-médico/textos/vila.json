@@ -73,6 +73,15 @@
     "fechar": "Voltar"
   },
   "painel_bancada": {
+    "venenos": "Veneno...",
+    "titulo_veneno": "Veneno",
+    "texto_veneno": "Serve para rato e para gente. Vidros guardados: {venenos}. Você tem {ervas} ervas e {dinheiro} moedas.\n\nCada preparo rende {rende}.",
+    "veneno": "Preparar veneno     (1 moeda e 1 erva)",
+    "voltar": "Voltar para a bancada",
+    "falta_saber": "Isto você ainda não sabe preparar     (farmácia: preparo, nível 2)",
+    "vender_veneno": "Vender um a Nicolau, \"para os ratos\"     (rende {preco} moedas)",
+    "tratar_de_si": "Tomar o remédio para a sua própria doença",
+    "so_repouso": "O seu resfriado só passa com repouso",
     "titulo": "Bancada",
     "texto": "Na mala: {ervas} ervas, {garrafas} garrafas simples, {especiais} especiais e {doses} doses caseiras. Você tem {dinheiro} moedas.\n\nCada preparo rende {rende}. As mesmas ervas servem para o remédio e para o tônico.",
     "tonico": "Tônico de cachaça e açúcar     (2 moedas)",
@@ -133,6 +142,14 @@
     "devocao": "{nome} acendeu uma vela com o seu nome e agora anda atrás de você."
   },
   "avisos": {
+    "fome": "Você acorda de barriga vazia. Com fome, falta fôlego e a noite cura menos.",
+    "sede": "Você acorda com a boca seca. Há água no pote de casa.",
+    "sarou": "Você acorda bom. O corpo aprendeu alguma coisa com a doença.",
+    "doente_resfriado": "Você acorda com o nariz tapado e o corpo pesado: é resfriado. Só o repouso resolve.",
+    "doente_disenteria": "A noite foi toda no mato. Você está com disenteria, e o remédio está na sua bancada.",
+    "doente_pneumonia": "O peito dói quando você puxa o ar. É pneumonia, e o remédio está na sua bancada.",
+    "doente_maleita": "Você treme de frio numa manhã quente. É maleita, e o remédio está na sua bancada.",
+    "veneno_rato": "O veneno que você vendeu para os ratos foi parar num prato de gente. A polícia quer saber de quem era o vidro.",
     "verdade_sim": "Você cumpriu o trato com Irmã Celeste. Ela deixou duas ervas na sua porta.",
     "verdade_nao": "Irmã Celeste soube do tônico. Não disse nada, e isso foi pior.",
     "venda_sim": "Salustiano pagou as doze moedas do trato. \"Eu não disse?\"",

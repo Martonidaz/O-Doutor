@@ -10,6 +10,8 @@ const Placar = preload("res://vila/placar.gd")
 const PERTO := 9.0  # metros: daqui para dentro o médico fica em guarda
 const LARGOU := 18.0  # e daqui para fora, fugiu
 const ESPERA_DO_VALENTAO := Vector2(35.0, 90.0)  # segundos de rua até ele aparecer
+# As falas de cada humor foram gravadas com uma voz só. A lista se repete em ferramentas/gerar_vozes.py.
+const VOZES := {"bebado": "passante homem 1", "bravo": "passante homem 2", "medroso": "passante homem 3", "frio": "capanga"}
 const DE_LADO := 0.95  # metros que a câmera sai para o lado, para o médico não tapar o outro
 const RECUO := 5.0  # e a distância dela numa briga; fora, é a de sempre
 const GUARDA_CUSTA := 6.0  # de fôlego, para ninguém ficar piscando a guarda
@@ -70,8 +72,6 @@ func _process(delta: float) -> void:
 	braco.spring_length = move_toward(braco.spring_length, RECUO if outro else distancia_da_camera, delta * 2.5)
 	if vila.conversando or vila.perigo.encerrado:
 		return
-	if outro and vila.jogador.guarda_ha < 0:
-		Partida.descansar(delta)
 	if is_instance_valid(quem) and quem.brigando and quem.estado != "caido" and not resolvendo \
 			and quem.ate_o_medico().length() > LARGOU:
 		escapar()
@@ -136,7 +136,7 @@ func mandar(humor: String) -> CharacterBody3D:
 		var feicoes: Dictionary = novo.boneco.feicoes.duplicate()
 		feicoes.andar = "bebado"
 		novo.boneco.feicoes = feicoes
-	novo.voz = "passante homem %d" % randi_range(1, 3)
+	novo.voz = VOZES[humor]
 	preparar(novo, humor)
 	novo.empunhar({"frio": "facao", "bravo": "cacete"}.get(humor, ""))
 	return novo
