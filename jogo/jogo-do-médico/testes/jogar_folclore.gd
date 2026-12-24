@@ -214,6 +214,14 @@ func fogo() -> void:
 	conferir("e pousa quando você para", await esperar(func() -> bool: return chama.pronto, 400))
 	await quadros(110)
 	conferir("dar nome à cruz rende a lamparina", await viver("fogo", 0, "fogo_nome") and vila.jogador.has_node("Lamparina"))
+	await abrir("1878-03-24", true)
+	vila.folclore.encontrar("fogo")
+	await esperar(func() -> bool: return vila.painel.visible)
+	await escolher(1)
+	var seguir: Button = vila.painel.get_node("%Opcoes").get_child(0)
+	seguir.pressed.emit()
+	seguir.pressed.emit()
+	conferir("tocar duas vezes em seguir não atrapalha", await esperar(livre) and not vila.folclore.seres.has("fogo"))
 
 
 func mae_dagua() -> void:

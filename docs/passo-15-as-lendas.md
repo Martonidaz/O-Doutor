@@ -131,7 +131,7 @@ O fogo anda a 0,9 da sua rapidez, até 5 metros por segundo, e só quando você 
 - A vila só pergunta quem deve aparecer duas vezes por segundo, e não 60.
 - Cada ser é criado quando chega e apagado quando vai embora.
 - Medido no modo celular, um ser acrescenta de 1 a 71 desenhos por imagem. A Caipora é a mais pesada, porque vem montada.
-- O limite do projeto é de 1.000 desenhos por imagem, e a praça já vivia perto dele. Conforme quem passa na rua, ela deu de 854 a 998 sem as lendas e de 803 a 1.073 com elas. São poucas medidas para separar o efeito das lendas do acaso, mas a praça pode passar um pouco do limite.
+- O limite do projeto é de 1.000 desenhos por imagem, e a praça já vivia perto dele. Conforme quem passa na rua, ela deu de 854 a 998 sem as lendas e de 803 a 1.073 com elas, medido antes de as casas entrarem no jogo. São poucas medidas para separar o efeito das lendas do acaso, mas a praça pode passar um pouco do limite.
 
 Isso conta desenhos. A velocidade no seu celular ainda não foi medida.
 

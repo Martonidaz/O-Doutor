@@ -1,6 +1,7 @@
 extends Node3D
 # A vila: descobre o que há perto do médico e o que a tecla E faz ali.
 
+const Convivio = preload("res://regras/convivio.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const TelaConsulta = preload("res://telas/consulta.tscn")
 const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
@@ -14,7 +15,6 @@ const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Bau = preload("res://vila/bau.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
-const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
@@ -46,6 +46,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var cultura: Node3D = $Cultura
 @onready var tiroteio: Node3D = $Tiroteio
 @onready var folclore: Node3D = $Folclore
+@onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
 @onready var legenda: Label = %Legenda
@@ -98,6 +99,7 @@ func _ready() -> void:
 		noticias.text += "\n" + textos.cidade_nova.format(Cidades.LISTA[Partida.cidades_abertas - 1])
 	tonho.ficar_na_rua()
 	$Pacientes/Filha.ficar_na_rua()
+	moradas.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
 	bau.comecar(self)
@@ -151,15 +153,19 @@ func preparar_visitas() -> void:
 	var portas := $Portas.get_children()
 	for i in mini(Partida.noticias.size(), portas.size()):
 		var quem := ficha_de(Partida.noticias[i].paciente)
+		var casa_dele: Node3D = moradas.casa_de(quem.id)
+		portas[i].global_position = casa_dele.to_global(Vector3(0, 2.6, 3.3))
 		portas[i].text = textos.casa.format(quem)
 		portas[i].show()
-		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i], "casa": $Casas.get_child(i)})
+		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i], "casa": casa_dele})
 
 
 # Tudo com que dá para mexer agora: onde está, o que a dica diz e o que E faz.
 func alvos() -> Array[Dictionary]:
 	if tiroteio.ligado:
 		return tiroteio.alvos()
+	if moradas.dentro:
+		return moradas.alvos_de_dentro()
 	var lista: Array[Dictionary] = []
 	if jogador.cavalo:
 		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
@@ -192,12 +198,7 @@ func alvos() -> Array[Dictionary]:
 	for visita in visitas:
 		if not visita.caso.visitado:
 			lista.append({"no": visita.porta, "dica": textos.visitar.format(visita.ficha), "acao": visitar.bind(visita)})
-	for casa_da_rua: Node3D in $Casas.get_children():
-		if casa_da_rua.name != "Casa7" and not tem_visita(casa_da_rua):
-			var folha: Node3D = casa_da_rua.get_node("%Porta")
-			lista.append({"no": casa_da_rua.get_node("Frente"), "acao": bater.bind(casa_da_rua),
-				"alcance": DIANTE_DA_PORTA, "cede": 1.0,
-				"dica": textos.fechar_porta if folha.esta_aberta() else textos.bater})
+	lista.append_array(moradas.alvos_da_rua())
 	for bicho in $Bichos.get_children():
 		if bicho.manso():
 			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
@@ -206,7 +207,7 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
 	for morador in $Moradores.get_children():
 		var quem := String(morador.name)
-		if quem == "Nicolau":
+		if quem == "Nicolau" and morador.visible:
 			lista.append({"no": morador, "dica": textos.comprar, "acao": abrir_loja})
 		elif quem in textos.tratos and Partida.promessa == "" and Partida.tem_paciente() and morador.visible:
 			lista.append({"no": morador, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": propor.bind(quem)})
@@ -360,16 +361,21 @@ func chamar_para_dancar(par: Node3D) -> void:
 
 # A hora anda conforme os doentes são atendidos. Quando acaba o último, começa a noite.
 func andar_o_dia(de_uma_vez := false) -> void:
-	var hora := Tempo.hora_do_dia(Partida.atendidos_hoje, Partida.vagas)
-	if not Partida.tem_paciente():
-		hora = 19.2
-	ceu.marcar(hora, tempo_de_hoje(), de_uma_vez)
+	ceu.marcar(hora_de_agora(), tempo_de_hoje(), de_uma_vez)
 	# Na seca a asa-branca vai embora. O povo sabe que choveu longe quando ela volta.
 	for ave: Node3D in get_tree().get_nodes_in_group("asa_branca"):
 		ave.visible = tempo_de_hoje() != "seca"
 	# De três em três dias, a noite é de forró na praça.
 	if not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
+	moradas.recolher()
+
+
+# De dia o relógio anda com os doentes. De noite, com as casas visitadas.
+func hora_de_agora() -> float:
+	if Partida.tem_paciente():
+		return Tempo.hora_do_dia(Partida.atendidos_hoje, Partida.vagas)
+	return Convivio.hora_do_serao(Partida.feito_hoje.count("serao"))
 
 
 func tempo_de_hoje() -> String:
@@ -437,15 +443,6 @@ func explicar_milagre(quem: Dictionary) -> void:
 	painel.mostrar(frases.titulo, frases.texto.format(quem), opcoes)
 
 
-# Quem atende responde conforme a fama. A porta fica aberta até você fechar.
-func bater(casa_da_rua: Node3D) -> void:
-	var folha: Node3D = casa_da_rua.get_node("%Porta")
-	var abrir: bool = not folha.esta_aberta()
-	await agir(gestos.mexer_na_porta.bind(folha, casa_da_rua.get_node("Frente").global_position, abrir))
-	noticias.text = textos.de_dentro[faixa(Partida.fama, 40, 60)] if abrir else ""
-	Som.falar_na_rua(folha, "de dentro", noticias.text)
-
-
 func colher(erva: Node3D) -> void:
 	await agir(gestos.colher.bind(erva))  # amanhã ela está de volta, porque a cena recomeça
 	Partida.colher(erva.name)
@@ -495,9 +492,10 @@ func mudar_de_cidade(nova: int, anunciar := true) -> void:
 
 func _process(_delta: float) -> void:
 	# O interior da casa só existe para quem está dentro: da rua, seria uma caixa atrás da cerca.
-	casa.visible = jogador.global_position.x > 60
+	var entre_paredes := jogador.global_position.x > 60
+	casa.visible = entre_paredes and not moradas.dentro
 	# A placa da casa aparece até por trás das paredes, para servir de rumo. Numa cena, atrapalharia.
-	$PortaDoBento.visible = not casa.visible and not conversando
+	$PortaDoBento.visible = not entre_paredes and not conversando
 	# A casa do Bento fica fora do mapa, longe para o lado. Lá dentro a cidade não muda.
 	if not conversando and jogador.global_position.x < 60:
 		var aqui := Cidades.onde_estou(jogador.global_position.z)
@@ -529,6 +527,9 @@ func _notification(aviso: int) -> void:
 
 func dormir() -> void:
 	if tiroteio.ligado or perigo.encerrado:
+		return
+	if moradas.dentro:
+		noticias.text = moradas.textos.dormir_nao
 		return
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao
@@ -567,7 +568,8 @@ func sair() -> void:
 	folha.mover(0.0)
 
 
-func levar_para(lugar: Vector3, giro: float) -> void:
+# "chegando" roda ainda no escuro, já com o médico no lugar novo: é a hora de montar ou apagar o que mudou.
+func levar_para(lugar: Vector3, giro: float, chegando := Callable()) -> void:
 	conversando = true
 	jogador.ativo = false
 	await escurecer(1.0)
@@ -578,6 +580,8 @@ func levar_para(lugar: Vector3, giro: float) -> void:
 	jogador.boneco.rotation.y = giro + PI
 	jogador.ativo = true
 	conversando = false
+	if chegando:
+		chegando.call()
 	await escurecer(0.0)
 
 

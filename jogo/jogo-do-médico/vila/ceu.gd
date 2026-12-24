@@ -123,6 +123,7 @@ func _process(delta: float) -> void:
 	if hora != antes or clarao > 0:
 		pintar()
 	for nuvem in [chuva, poeira]:
+		nuvem.visible = nuvem.emitting and jogador.global_position.x < 60  # não chove dentro de casa
 		nuvem.global_position = jogador.global_position + Vector3.UP * (9.0 if nuvem == chuva else 2.0)
 	# As salas ficam longe da vila, para o lado, e têm teto: lá dentro a chuva só se ouve.
 	chuva.visible = chuva.emitting and jogador.global_position.x < 60

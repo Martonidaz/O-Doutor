@@ -110,9 +110,9 @@ func forno() -> void:
 # --- O que E faz aqui --------------------------------------------------------
 
 func alvos() -> Array[Dictionary]:
-	var lista: Array[Dictionary] = [
-		{"no": ze, "dica": textos.beber, "acao": beber, "alcance": 2.2},
-	]
+	var lista: Array[Dictionary] = []
+	if ze.is_visible_in_tree():  # de madrugada até ele vai para casa
+		lista.append({"no": ze, "dica": textos.beber, "acao": beber, "alcance": 2.2})
 	if vila.has_node("LugarDoCordel"):
 		lista.append({"no": vila.get_node("LugarDoCordel"), "dica": textos.ler_cordel if Partida.ano >= 1885 else textos.ler_folhas, "acao": ler_cordel, "alcance": 1.8})
 	if faisca and entrega.is_empty() and Partida.feito_hoje.count("recado") < 2:

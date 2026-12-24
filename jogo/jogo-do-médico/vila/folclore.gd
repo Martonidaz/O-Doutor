@@ -144,12 +144,13 @@ func agora() -> Dictionary:
 func _process(delta: float) -> void:
 	if vila == null:
 		return
-	visible = not vila.cena.tocando and not vila.tiroteio.ligado
+	var entre_paredes: bool = vila.casa.visible or vila.moradas.dentro != ""
+	visible = not vila.cena.tocando and not vila.tiroteio.ligado and not entre_paredes
 	for ser: Node3D in seres.values():
 		ser.process_mode = PROCESS_MODE_INHERIT if visible else PROCESS_MODE_DISABLED
 	pente.visible = tem_pente()
 	if vila.jogador.has_node("Lamparina"):
-		vila.jogador.get_node("Lamparina").visible = Tempo.de_noite(vila.ceu.hora) and not vila.casa.visible and visible
+		vila.jogador.get_node("Lamparina").visible = Tempo.de_noite(vila.ceu.hora) and visible
 	espera -= delta
 	if espera > 0 or vila.conversando or not visible:
 		return
@@ -325,6 +326,9 @@ func escolher(id: String, resposta: Dictionary) -> void:
 
 
 func despedir(id: String, vai_embora: bool) -> void:
+	if not vila.painel.visible:
+		return  # segundo toque no mesmo botão, com a tela já escurecendo
+	vila.painel.hide()
 	if vai_embora:
 		await vila.escurecer(1.0)  # some no escuro: ninguém vê como
 		sumir(id)

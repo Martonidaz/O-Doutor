@@ -95,8 +95,6 @@
     "hoje": "só amanhã",
     "fechar": "Ir embora"
   },
-  "bater": "E   Chamar na porta",
-  "fechar_porta": "E   Fechar a porta",
   "afagar": {
     "cachorro": "E   Fazer carinho no cachorro",
     "jumento": "E   Fazer carinho no jumento",
@@ -110,11 +108,6 @@
   "gritos": {
     "soldado": "Alto lá, doutor!",
     "devoto": "Ninguém encosta no doutor!"
-  },
-  "de_dentro": {
-    "alta": "Lá de dentro: \"Oxe, é o doutor! Entre, meu fi, que tem cuscuz no fogo!\"",
-    "media": "Lá de dentro: \"Quem é? Ah, o doutor. Tá tudo bem por aqui, viu?\"",
-    "baixa": "Lá de dentro: \"Aqui ninguém tá doente, não. Passe bem. E passe longe.\""
   },
   "chegou_na_cidade": "Você chegou a %s.",
   "porteira": "E   Falar com o guarda da porteira",
