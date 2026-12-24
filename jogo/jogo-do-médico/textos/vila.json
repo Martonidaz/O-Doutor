@@ -70,7 +70,10 @@
   "ainda_nao": "Ainda há gente esperando no consultório.",
   "painel_conversa": {
     "sair": "Ir embora sem responder",
-    "fechar": "Voltar"
+    "encerrar": "Encerrar a conversa",
+    "fechar": "Voltar",
+    "homem": "Um homem",
+    "mulher": "Uma mulher"
   },
   "painel_porteira": {
     "titulo": "O guarda da porteira",

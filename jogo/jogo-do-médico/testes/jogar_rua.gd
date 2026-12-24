@@ -502,7 +502,8 @@ func testar_corpos() -> void:
 
 # Chega perto de cada pessoa da vila e confere se a tecla E serve para ela.
 func testar_conversas_de_rua() -> void:
-	partida.conversas = {"Juca": 99, "Zefa": 99, "Elias": 99, "Honorio": 99}
+	for quem: String in vila.conversas:
+		partida.conversas[quem] = 99  # acabaram as conversas longas: sobram as frases curtas
 	var pessoas: Array = vila.get_node("Moradores").get_children() + get_nodes_in_group("prosa") + do_papel("passante")
 	var mudos: Array[String] = []
 	for alguem: Node3D in pessoas:
