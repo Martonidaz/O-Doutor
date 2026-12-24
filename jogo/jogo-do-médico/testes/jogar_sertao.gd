@@ -40,6 +40,7 @@ func abrir(dia: int, ano: int) -> void:
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_sertao/partida.save"
 	await abrir(8, 1878)
 	await testar_achados()

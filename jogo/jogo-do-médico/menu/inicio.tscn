@@ -42,9 +42,9 @@ offset_bottom = 210.0
 theme_override_colors/font_color = Color(0.114, 0.082, 0.071, 1)
 theme_override_constants/line_spacing = -34
 theme_override_fonts/font = ExtResource("5")
-theme_override_font_sizes/font_size = 98
-text = "O DOUTOR
-DA VILA"
+theme_override_font_sizes/font_size = 108
+text = "O DOUTOR"
+vertical_alignment = 1
 
 [node name="Barbante" type="Control" parent="Coluna"]
 unique_name_in_owner = true

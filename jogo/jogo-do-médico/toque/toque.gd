@@ -14,9 +14,12 @@ const FUNDO := Color(0.1, 0.07, 0.05, 0.5)
 const BOTOES := {
 	"usar": {"acao": "falar", "raio": 62.0, "canto": Vector2(-130, -150)},
 	"bater": {"acao": "atacar", "raio": 48.0, "canto": Vector2(-270, -95)},
+	"defender": {"acao": "defender", "raio": 44.0, "canto": Vector2(-262, -215)},
+	"arma": {"acao": "arma", "raio": 36.0, "canto": Vector2(-375, -70)},
 	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
+	"mapa": {"acao": "mapa", "raio": 65.0, "canto": Vector2(96, 190)},  # o próprio mapinha: tocar nele abre o grande
 }
 # O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão de menu.
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 104)}
@@ -28,6 +31,7 @@ var traducao := Traducao.new()
 var ligado := false
 var dedo_de_andar := NENHUM
 var dedo_da_camera := NENHUM
+var dedo_da_guarda := NENHUM  # defender é segurar, e não só tocar
 var centro := Vector2.ZERO  # onde o dedo de andar encostou
 var alavanca := Vector2.ZERO  # de -1 a 1 em cada eixo
 
@@ -66,6 +70,11 @@ func andando() -> bool:
 	return jogador() != null and jogador().ativo and not get_tree().paused
 
 
+func na_briga() -> bool:
+	var perigo := da_cena("Perigo")
+	return perigo != null and perigo.briga.vila != null and perigo.briga.adversario() != null
+
+
 # A abertura é a única cena com um texto "Pular" e sem jogador.
 func na_abertura() -> bool:
 	return jogador() == null and da_cena("%Pular") != null
@@ -84,9 +93,13 @@ func botoes_visiveis() -> Array:
 		return ["pular"]
 	if not andando():
 		return ["usar"] if aparece("Encenacao/Interface") else []  # pular a cena
-	var lista := ["menu"]
+	var lista := ["menu", "mapa"]
 	if jogador().cavalo == null:  # montado não dá para bater
 		lista.append("bater")
+		if na_briga():
+			lista.append("defender")
+		if not Partida.armas().is_empty():
+			lista.append("arma")
 	if aparece("%Dica"):
 		lista.append("usar")
 	if not Partida.tem_paciente():
@@ -122,7 +135,11 @@ func encostar(dedo: int, lugar: Vector2) -> void:
 	for botao: String in botoes_visiveis():
 		# Um dedo é menos preciso que um mouse: aceita 20% além da borda.
 		if lugar.distance_to(lugar_do_botao(botao)) <= BOTOES[botao].raio * 1.2:
-			apertar(BOTOES[botao].acao)
+			if botao == "defender":
+				dedo_da_guarda = dedo
+				Input.action_press("defender")
+			else:
+				apertar(BOTOES[botao].acao)
 			return
 	if not andando():
 		return
@@ -147,6 +164,9 @@ func levantar(dedo: int) -> void:
 		empurrar(Vector2.ZERO)
 	elif dedo == dedo_da_camera:
 		dedo_da_camera = NENHUM
+	elif dedo == dedo_da_guarda:
+		dedo_da_guarda = NENHUM
+		Input.action_release("defender")
 
 
 # Transforma a distância do dedo ao centro num vetor de tamanho 0 a 1.
@@ -201,6 +221,8 @@ func ligar(sim: bool) -> void:
 
 func soltar_tudo() -> void:
 	dedo_da_camera = NENHUM
+	if dedo_da_guarda != NENHUM:
+		levantar(dedo_da_guarda)
 	levantar(dedo_de_andar)
 
 
@@ -211,7 +233,7 @@ func _process(_delta: float) -> void:
 		return
 	arrumar_a_tela()
 	# Uma conversa abriu com o dedo na tela: o médico não pode sair andando depois.
-	if not andando() and (dedo_de_andar != NENHUM or dedo_da_camera != NENHUM):
+	if not andando() and (dedo_de_andar != NENHUM or dedo_da_camera != NENHUM or dedo_da_guarda != NENHUM):
 		soltar_tudo()
 	queue_redraw()
 
@@ -262,6 +284,8 @@ func _draw() -> void:
 
 
 func desenhar_botao(botao: String) -> void:
+	if botao == "mapa":
+		return  # o mapinha já está desenhado ali
 	var meio := lugar_do_botao(botao)
 	var raio: float = BOTOES[botao].raio
 	draw_circle(meio, raio, FUNDO)
@@ -289,12 +313,14 @@ func palavra(botao: String) -> String:
 		return primeira_palavra(da_cena("%Dica").text)
 	if botao == "bater" and da_cena(".").get("na_mao") != null:
 		return "Lançar"
-	return {"usar": "Pular", "bater": "Soco", "dormir": "Dormir", "pular": "Pular"}[botao]
+	if botao == "bater" and Partida.arma:
+		return "Atirar" if Partida.arma == "garrucha" else "Bater"
+	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "arma": "Arma", "dormir": "Dormir", "pular": "Pular"}[botao]
 
 
 # As dicas são escritas para o teclado: "E   Montar no cavalo".
 static func primeira_palavra(dica: String) -> String:
-	return dica.trim_prefix("E ").strip_edges().get_slice(" ", 0)
+	return dica.trim_prefix("E ").strip_edges().get_slice(" ", 0).trim_suffix(":")
 
 
 # Escreve no meio do botão. Palavra comprida ganha letra menor, para não vazar do círculo.

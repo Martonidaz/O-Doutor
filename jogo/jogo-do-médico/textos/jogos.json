@@ -1,0 +1,122 @@
+{
+ "dica": "E   Jogar {jogo} com {rival}",
+ "ausente": "A mesa está vazia. Quem joga também dorme.",
+ "amizade": "Jogar por amizade",
+ "apostar": "Apostar {n} moedas",
+ "marcado": "Trocar o baralho pelo marcado, e apostar {n}",
+ "conversar": "Só olhar e conversar",
+ "sair": "Ir embora",
+ "chega": "Hoje já valeu dinheiro que chegue. Daqui para a frente é por amizade.",
+ "saldo": "Você ganhou {ganhas} e perdeu {perdidas} nesta mesa. Tem {dinheiro} moedas.",
+ "recebeu": "Você recebeu {n} moedas.",
+ "pagou": "Você pagou {n} moedas.",
+ "apanhado": "{rival} vira uma carta contra a luz, vê o risquinho e mostra para a praça inteira. Ninguém grita. É pior: todo mundo cala.",
+ "nomes": {"xadrez": "xadrez", "bisca": "baralho", "domino": "dominó"},
+ "mesas": {
+  "praca": {
+   "rival": "Mestre Aristides",
+   "falas": ["Sente, doutor. No xadrez o rei anda pouco e manda muito. Qualquer semelhança com o coronel é do jogo.", "Estou há vinte anos esperando alguém que saiba mexer o cavalo. O último queria dar milho a ele."],
+   "ganhou": "Xeque-mate... Doutor, me dê a revanche ou me dê um chá.",
+   "perdeu": "Não fique triste. O peão também perde, e perde andando para a frente.",
+   "empatou": "Empate. É o jeito educado de os dois perderem.",
+   "conversa": ["Dizem que o xadrez veio da Índia num barco. Deve ter vindo devagar, porque aqui só chegou semana passada.", "Conserto relógio de dia e perco a hora de noite, neste tabuleiro."]
+  },
+  "bodega": {
+   "rival": "Tonico Sete-Dedos",
+   "falas": ["Uma bisquinha, doutor? São sete dedos, mas todos são ligeiros.", "O dez é o sete, e o sete vale dez. Se o doutor entendeu, já ganha da metade da vila."],
+   "ganhou": "O senhor esconde carta na maleta, é? Ganhou limpo, e isso é que dói.",
+   "perdeu": "Ô doutor, assim eu fico sem jeito. Fico, mas a moeda eu levo.",
+   "empatou": "Sessenta a sessenta! Nem combinado, doutor.",
+   "conversa": ["Os três dedos? Foi aposta. Mas não foi no baralho, foi com um jacaré.", "Quem conta as cartas que já saíram joga sabendo. Quem não conta joga rezando."]
+  },
+  "feira": {
+   "rival": "Compadre Zuza",
+   "falas": ["Dominó, doutor! Aqui a pedra bate na mesa e a feira toda sabe quem ganhou.", "Eu jogo dominó desde menino. Nunca aprendi, mas nunca parei."],
+   "ganhou": "Bateu! Doutor, o senhor bate pedra feito quem bate carimbo.",
+   "perdeu": "Bati! Escute só o barulho, doutor. Isso é música.",
+   "empatou": "Fechou o jogo e deu igual. Vou contar em casa que ganhei.",
+   "conversa": ["São vinte e oito pedras, e eu sempre fico com as sete piores.", "Quando o jogo tranca, ganha quem tem menos ponto na mão. É igual à herança: quem tem pouco sai rindo."]
+  },
+  "pedra_branca": {
+   "rival": "Dona Candinha",
+   "falas": ["Sou viúva de três jogadores, doutor. Todos perderam para mim. Pode cortar o baralho.", "Aqui a gente aposta alto e fala baixo."],
+   "ganhou": "Olhe só. O senhor me lembra o meu segundo. Ele ganhou uma vez também.",
+   "perdeu": "Não se avexe. Eu também choro quando ganho, mas choro em casa.",
+   "empatou": "Empatou. Sente de novo, que eu não durmo com isso.",
+   "conversa": ["O trunfo pequeno ganha do rei de outro naipe. Foi assim que eu comprei esta casa.", "Guarde o ás até o fim, doutor. No jogo e na vida."]
+  },
+  "serra_dourada": {
+   "rival": "Comendador Rosalvo",
+   "falas": ["Ouro eu já tenho. O que me falta é adversário. O senhor pensa antes de mexer?", "Avise quando for sacrificar a dama. Gosto de ver as pessoas errarem de perto."],
+   "ganhou": "Hum. O tabuleiro está torto. A mesa também. E eu estava com sol no olho.",
+   "perdeu": "Mate. Não foi pessoal, doutor. Foi um pouco pessoal.",
+   "empatou": "Empate? Eu não empato. Eu adio.",
+   "conversa": ["Este tabuleiro veio de Lisboa. As peças, também. A paciência é daqui.", "O bom jogador vê três lances adiante. O rico compra o tabuleiro."]
+  }
+ },
+ "xadrez": {
+  "titulo": "Xadrez",
+  "comeca": "Você joga com as brancas. Toque numa peça para ver aonde ela vai.",
+  "placar": "Contra {rival}. Peças a seu favor: {saldo}",
+  "sua_vez": "Escolha uma casa marcada.",
+  "sem_lance": "Esta peça não tem para onde ir agora.",
+  "promove": "O peão chegou ao fim do tabuleiro. Ele vira o quê?",
+  "pecas": {"2": "Cavalo", "3": "Bispo", "4": "Torre", "5": "Dama"},
+  "pensando": "{rival} está pensando...",
+  "xeque": "Xeque! Tire o rei do perigo.",
+  "respondeu": "{rival} jogou de {de} para {para}. É a sua vez.",
+  "conselho": "Pedir conselho ao livro",
+  "folheando": "Você folheia o livro debaixo da mesa...",
+  "aconselhou": "O livro jogaria de {de} para {para}.",
+  "ganhou": "Xeque-mate! Você ganhou de {rival}.",
+  "perdeu": "Xeque-mate. {rival} ganhou.",
+  "empatou": "Empate: ninguém consegue mais ganhar.",
+  "desistir": "Desistir da partida",
+  "levantar": "Levantar da mesa"
+ },
+ "bisca": {
+  "titulo": "Bisca",
+  "comeca": "O trunfo é {trunfo}: ele ganha de qualquer outro naipe. Toque numa carta sua para jogar. São 120 pontos no baralho, e com 61 você ganha.",
+  "placar": "Você: {meus} pontos\n{rival}: {dele} pontos\nNo monte: {monte} cartas",
+  "sua_vez": "{rival} jogou o {carta}. Responda.",
+  "vaza_sua": "A mão é sua, e vale {pontos}. Você sai.",
+  "vaza_dele": "{rival} leva a mão, de {pontos} pontos, e sai.",
+  "ganhou": "Você ganhou de {rival}, por {meus} a {dele}.",
+  "perdeu": "{rival} ganhou, por {dele} a {meus}.",
+  "empatou": "Sessenta a sessenta. Empate!",
+  "desistir": "Largar as cartas",
+  "levantar": "Levantar da mesa"
+ },
+ "domino": {
+  "titulo": "Dominó",
+  "comeca": "Encoste números iguais. Quem ficar sem pedras ganha. As pedras claras são as que servem agora.",
+  "placar": "Você: {minhas} pedras\n{rival}: {dele} pedras\nNo monte: {monte}",
+  "comprar": "Comprar uma pedra",
+  "passar": "Passar a vez",
+  "nao_encaixa": "Esta pedra não encaixa em nenhuma ponta.",
+  "qual_ponta": "Ela serve dos dois lados. Em qual ponta?",
+  "pontas": ["Na ponta do {numero}, à esquerda", "Na ponta do {numero}, à direita"],
+  "comprou": "Você pegou uma pedra do monte.",
+  "pensando": "{rival} olha as pedras e coça o queixo...",
+  "passou": "{rival} bateu na mesa: passou. É a sua vez.",
+  "comprou_ele": "{rival} comprou {quantas} e jogou. É a sua vez.",
+  "sua_vez": "{rival} jogou. É a sua vez.",
+  "ganhou": "Você ganhou! Sobraram {minha} pontos na sua mão e {dele} na de {rival}.",
+  "perdeu": "{rival} ganhou. Sobraram {minha} pontos na sua mão e {dele} na dele.",
+  "empatou": "O jogo fechou com {minha} pontos para cada um. Empate!",
+  "desistir": "Entregar as pedras",
+  "levantar": "Levantar da mesa"
+ },
+ "pescaria": {
+  "titulo": "Pescaria",
+  "comeca": "Três tentativas. Aperte quando a linha passar em cima de um peixe. Os pequenos valem mais.",
+  "placar": "Tentativas: {restam}\nPontos: {pontos}",
+  "fisgar": "Fisgar!",
+  "escapou": "Escapou. Peixe de madeira também tem vontade própria.",
+  "pegou": "Pegou! Vale {valor}.",
+  "ganhou": "Acabou a linha. Você fez {pontos} pontos.",
+  "perdeu": "Acabou a linha, e o balde ficou seco.",
+  "desistir": "Largar a vara",
+  "levantar": "Buscar a prenda"
+ }
+}

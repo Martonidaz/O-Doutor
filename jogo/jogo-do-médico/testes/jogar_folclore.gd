@@ -1,9 +1,10 @@
 extends SceneTree
-# Vive os oito encontros com os seres do folclore, do causo ao caderno.
+# Vive os quinze encontros com os seres do folclore, do causo ao caderno.
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar_folclore.gd
 # Com a variável SO, vive só uma parte: SO=mula. Com janela e a variável FOTOS apontando para uma pasta, guarda uma imagem de cada um.
 
-const PARTES: Array[String] = ["causos", "saci", "caipora", "fulozinha", "mula", "lobisomem", "fogo", "mae_dagua", "botija", "caderno"]
+const PARTES: Array[String] = ["causos", "saci", "caipora", "fulozinha", "mula", "lobisomem", "fogo", "mae_dagua", "botija", "caderno",
+	"contadores", "moca", "papa_figo", "mae_da_lua", "cabriola", "corpo_seco", "mae_do_ouro", "labatut"]
 
 var falhas := 0
 var partida: Node
@@ -88,6 +89,7 @@ func viver(id: String, resposta: int, marca: String) -> bool:
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_folclore/partida.save"
 	for parte: String in PARTES:
 		if OS.get_environment("SO") in ["", parte]:
@@ -283,11 +285,148 @@ func caderno() -> void:
 	conferir("o caderno fica em casa", vila.alvo_perto().dica == vila.folclore.textos.caderno.dica)
 	vila.alvo_perto().acao.call()
 	await foto("caderno")
-	for i in 8:
+	for i in regras.IDS.size():
 		await escolher(0)
-	conferir("com os oito, há uma última página", vila.painel.get_node("%Texto").text == vila.folclore.textos.caderno.fim)
+	conferir("com os quinze, há uma última página", vila.painel.get_node("%Texto").text == vila.folclore.textos.caderno.fim)
 	await escolher(0)
 	conferir("e o caderno fecha", livre())
 	vila.folclore.prosear("Elias")
 	await esperar(func() -> bool: return vila.painel.visible)
 	conferir("Padre Elias reage ao que você fez", vila.painel.get_node("%Texto").text == vila.folclore.textos.seres.mula.conto.mula_livre)
+
+
+# --- Longe da vila -----------------------------------------------------------
+
+const CLARA := "1878-04-17"
+const ESCURA := "1878-04-03"
+
+
+func abrir_longe(data: String, onde: Vector3, noite := true, itens: Array[String] = []) -> void:
+	await abrir(data, noite, itens)
+	partida.fama = 100
+	partida.cidades_abertas = 3
+	await perto(onde)
+	await quadros(40)
+
+
+func contadores() -> void:
+	await abrir_longe(CLARA, Vector3(-3, 0, 51), false)
+	conferir("o tropeiro tem um causo", vila.alvo_perto().no == vila.folclore.contadores.Zeferino and "causo" in vila.alvo_perto().dica)
+	await foto("tropeiro")
+	vila.alvo_perto().acao.call()
+	await escolher(0)
+	await escolher(0)
+	conferir("quem ouviu fica com a pista no caderno", await esperar(livre) and vila.folclore.textos.seres.moca.pista in vila.folclore.paginas()[0])
+	conferir("e com a conta do que falta", "14" in vila.folclore.paginas()[-1])
+	conferir("depois do causo, ele ainda conversa", not "causo" in vila.alvo_perto().dica and vila.alvo_perto().no == vila.folclore.contadores.Zeferino)
+	for quem: String in ["Donana", "Zabele", "Amalia"]:
+		var alguem: Node3D = vila.folclore.contadores[quem]
+		await perto(alguem.global_position + Vector3(-2 * signf(alguem.position.x), 0, 0))
+		await foto(quem)
+		conferir("%s também tem o seu" % quem, vila.alvo_perto().no == alguem and "causo" in vila.alvo_perto().dica)
+	for quem: String in ["quirino", "bernarda", "anselmo"]:
+		var alguem: Node3D = vila.sertao.get_node(quem)
+		await perto(alguem.global_position + Vector3(1.4, 0, 0))
+		conferir("%s: primeiro a conversa do dia" % quem, vila.alvo_perto().no == alguem and not "causo" in vila.alvo_perto().dica)
+		partida.feito_hoje.append(quem)
+		conferir("%s: depois, o causo" % quem, "causo" in vila.alvo_perto().dica)
+		vila.alvo_perto().acao.call()
+		await escolher(0)
+		await escolher(0)
+		await esperar(livre)
+	partida.atendidos_hoje = 2
+	vila.andar_o_dia(true)
+	conferir("de noite, a estrada fica sem ninguém", await esperar(func() -> bool: return not vila.folclore.contadores.Zeferino.visible))
+
+
+func moca() -> void:
+	await abrir_longe(CLARA, Vector3(0, 0, 60))
+	conferir("a pé, a beira da estrada está vazia", not vila.folclore.seres.has("moca"))
+	vila.cavalo.global_position = Vector3(-3, 0, 60)
+	await quadros(40)
+	conferir("com o cavalo, a moça espera", vila.folclore.seres.has("moca"))
+	conferir("ela desce em Pedra Branca e deixa o xale", await viver("moca", 0, "moca_garupa") and "xale" in partida.itens)
+	conferir("você e o cavalo chegaram juntos", vila.jogador.global_position.z > 97 and vila.distancia(vila.cavalo) < 4.0)
+
+
+func papa_figo() -> void:
+	await abrir_longe(CLARA, Vector3(0, 0, 112))
+	var velho: Node3D = vila.folclore.seres.papa_figo
+	var antes := velho.global_position
+	await quadros(120)
+	conferir("o velho do saco anda pela rua", velho.global_position.distance_to(antes) > 1.0)
+	conferir("tratar dele rende o saco", await viver("papa_figo", 0, "figo_tratou") and "saco" in partida.itens)
+
+
+func mae_da_lua() -> void:
+	await abrir_longe(ESCURA, Vector3(-20, 0, 134))
+	conferir("em noite escura ela não vem", not vila.folclore.seres.has("mae_da_lua"))
+	await abrir_longe(CLARA, Vector3(-21, 0, 137))
+	var toco: Node3D = vila.folclore.seres.mae_da_lua
+	conferir("de olho fechado, é só um toco", not toco.pronto)
+	await foto("mae_da_lua-toco")
+	conferir("quem fica quieto vê os olhos", await esperar(func() -> bool: return toco.pronto, 400))
+	conferir("ouvir até o fim rende a pena", await viver("mae_da_lua", 0, "lua_ouviu") and "pena" in partida.itens)
+
+
+func cabriola() -> void:
+	await abrir_longe(CLARA, Vector3(35, 0, 214))
+	var cabra: Node3D = vila.folclore.seres.cabriola
+	var portas: Array = vila.folclore.Seres.PORTAS
+	conferir("ela bate na primeira porta", cabra.global_position.distance_to(portas[0]) < 0.5)
+	conferir("e depois na segunda", await esperar(func() -> bool: return cabra.global_position.distance_to(portas[1]) < 0.4, 1200))
+	for vez in 20:  # a conversa pode falhar: sorteia de novo, como se fosse outra noite
+		if "viu_cabriola" in partida.marcas:
+			break
+		partida.feito_hoje.erase("ser_cabriola")
+		await quadros(40)
+		await viver("cabriola", 0, "cabra_silencio")
+	conferir("um ano de silêncio rende o chocalho", "chocalho" in partida.itens and "cabra_silencio" in partida.marcas)
+
+
+func corpo_seco() -> void:
+	await abrir_longe(CLARA, Vector3(-9, 0, 188))
+	var seco: Node3D = vila.folclore.seres.corpo_seco
+	var casa: Vector3 = vila.folclore.Seres.LUGARES.corpo_seco
+	seco.global_position = casa
+	vila.jogador.braco.rotation.y = PI  # a câmera olha para o sul, onde ele está
+	await quadros(90)
+	conferir("quem olha para ele o segura", seco.global_position.distance_to(casa) < 0.1)
+	await foto("corpo_seco-longe")
+	vila.jogador.braco.rotation.y = 0.0
+	await quadros(90)
+	conferir("quem dá as costas o traz para perto", seco.global_position.distance_to(casa) > 1.5)
+	conferir("e leva um encostão", await esperar(func() -> bool: return partida.vida < 100, 900) and vila.noticias.text == vila.folclore.textos.seres.corpo_seco.encostou)
+	vila.jogador.braco.rotation.y = PI
+	await quadros(5)
+	conferir("dar cova aos quarenta rende a terra", await viver("corpo_seco", 0, "seco_enterrou") and "terra" in partida.itens)
+
+
+func mae_do_ouro() -> void:
+	await abrir_longe(ESCURA, Vector3(18, 0, 260))
+	var luz: Node3D = vila.folclore.seres.mae_do_ouro
+	conferir("no alto, ela não conversa", await esperar(func() -> bool: return luz.global_position.y > 6.0, 400) and not luz.pronto)
+	await foto("mae_do_ouro-voo")
+	conferir("depois ela pousa", await esperar(func() -> bool: return luz.pronto, 600) and absf(luz.global_position.y) < 0.01)
+	conferir("pedir a balança certa rende o peso", await viver("mae_do_ouro", 0, "ouro_balanca") and "peso" in partida.itens)
+
+
+func labatut() -> void:
+	await abrir_longe(CLARA, Vector3(-30, 0, 300))
+	var gigante: Node3D = vila.folclore.seres.labatut
+	var casa := gigante.global_position
+	vila.jogador.braco.rotation.y = 0.0
+	Input.action_press("frente")
+	await quadros(60)
+	conferir("devagar, ele não escuta", gigante.global_position == casa)
+	Input.action_press("correr")
+	conferir("correndo, ele investe", await esperar(func() -> bool: return partida.vida < 100, 600))
+	Input.action_release("correr")
+	Input.action_release("frente")
+	for vez in 20:
+		if "viu_labatut" in partida.marcas:
+			break
+		partida.feito_hoje.erase("ser_labatut")
+		await quadros(40)
+		await viver("labatut", 0, "labatut_paz")
+	conferir("convencer o gigante rende o botão", "botao" in partida.itens and "labatut_paz" in partida.marcas)

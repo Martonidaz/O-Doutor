@@ -83,6 +83,9 @@ var tremor := 0.0
 var agachado := 0.0
 # Quando verdadeiro, uma cena manda nos braços, e andar não mexe neles.
 var posando := false
+# Numa briga: 0 é nada, 1 segura só os braços (as pernas andam), 2 segura o corpo todo. Quem mexe é vila/luta.gd.
+var luta := 0
+var torcao := 0.0  # quanto o tronco gira no golpe, em radianos
 var fase := 0.0
 var tempo := 0.0
 var prosa := ""  # quem é, na lista "prosa" de vila.json: o que diz quando o médico puxa conversa
@@ -116,6 +119,9 @@ func _process(delta: float) -> void:
 	%Tronco.rotation.x = curvatura + postura
 	# O tremor da febre: uma onda rápida e pequena.
 	%Tronco.rotation.z = 0.012 * tremor * sin(tempo * 38.0)
+	if luta > 0:
+		%Tronco.rotation.y = torcao
+		return
 	if not feicoes.is_empty() and posando:
 		%Tronco.rotation.y = move_toward(%Tronco.rotation.y, 0.0, delta)
 	elif not feicoes.is_empty():
@@ -141,13 +147,15 @@ func andar_do_seu_jeito(velocidade: float, delta: float) -> void:
 	var arqueia: float = jeito.get("arqueia", 0.0) * passo
 	%PernaE.rotation = Vector3(balanco, 0, arqueia)
 	%PernaD.rotation = Vector3(-balanco * (1.0 - 0.45 * float(jeito.get("manca", 0.0))), 0, -arqueia)
+	if luta > 0:
+		return
 	%BracoE.rotation.x = -balanco * float(jeito.bracos)
 	%BracoD.rotation.x = balanco * float(jeito.bracos) * (0.3 if tem_maleta or feicoes.get("bengala", false) else 1.0)
 
 
 # Balança pernas e braços conforme a velocidade, em metros por segundo.
 func animar(velocidade: float, delta: float) -> void:
-	if posando:
+	if posando or luta == 2:
 		return
 	if not feicoes.is_empty():
 		andar_do_seu_jeito(velocidade, delta)
@@ -156,6 +164,8 @@ func animar(velocidade: float, delta: float) -> void:
 	var balanco := sin(fase) * ABERTURA * clampf(velocidade / 3.0, 0.0, 1.3)
 	%PernaE.rotation.x = balanco
 	%PernaD.rotation.x = -balanco
+	if luta > 0:
+		return
 	%BracoE.rotation.x = -balanco * 0.7
 	%BracoD.rotation.x = balanco * 0.7 * (0.3 if tem_maleta else 1.0)
 

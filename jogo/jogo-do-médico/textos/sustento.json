@@ -1,0 +1,13 @@
+{
+	"comer": "E: comer feijão com farinha (1 moeda)",
+	"beber": "E: beber água do pote",
+	"beber_do_acude": "E: beber do açude",
+	"comeu": "Feijão, farinha e um pedaço de rapadura. O corpo agradece.",
+	"sem_fome": "Você não está com fome.",
+	"sem_moeda": "Nem uma moeda para o feijão.",
+	"bebeu": "Água fresca do pote. A sede passa.",
+	"sem_sede": "Você não está com sede.",
+	"bebeu_do_acude": "Água morna, com gosto de barro. A sede passa.",
+	"cansou": "Você perdeu o fôlego.",
+	"cansou_fraco": "Você perdeu o fôlego depressa demais. O corpo pede comida, água ou cama."
+}

@@ -10,6 +10,9 @@ const FOLHA = preload("res://vila/icones.svg")
 const ICONES: Array[String] = ["consultorio", "bento", "capela", "poco", "loja", "acude", "roca", "cemiterio",
 	"feira", "curral", "cavalo", "paciente", "historia", "entrega", "porteira", "fogueira",
 	"lajedo", "arraial", "mina"]
+# A segunda folha, com o que veio depois. O mapa grande usa as duas.
+const MAIS = preload("res://vila/icones_do_mapa.svg")
+const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento", "junta", "abarracamento", "passeio"]
 
 var vila: Node3D
 var espera := 0.0
@@ -50,8 +53,12 @@ func icone(nome: String, lugar: Vector3, tamanho := 17.0, prende := false) -> vo
 		if not prende:
 			return
 		onde = onde.normalized() * borda
+	var folha: Texture2D = FOLHA
 	var i := ICONES.find(nome)
-	draw_texture_rect_region(FOLHA, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
+	if i < 0:
+		folha = MAIS
+		i = MAIS_ICONES.find(nome)
+	draw_texture_rect_region(folha, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
 
 
 # As missões: "?" é uma história que ninguém começou, e "!" é uma que espera por você.
@@ -91,13 +98,26 @@ func _draw() -> void:
 		icone("porteira", Vector3(0, 0, z))
 	for id: String in Lugares.LISTA:
 		icone(id, Lugares.LISTA[id].centro, 19.0)
+	for onde: Vector3 in Lugares.SAGRADOS.values():
+		icone("fe", onde, 17.0)
+	for id: String in Lugares.CAPITAL:
+		icone(id, Lugares.CAPITAL[id].centro, 19.0)
+	for alguem: Node3D in vila.jornada.gente.values():
+		if alguem.has_node("Sinal") and alguem.get_node("Sinal").visible:
+			icone("missao", alguem.global_position, 20.0)
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
+	for dono: Node3D in vila.comercio.donos.values():
+		icone("loja", dono.global_position, 15.0)
+	for rival: Node3D in vila.jogos.rivais.values():
+		ponto(rival.global_position, Color("e3b23c"), 3.0)
 	icone("bento", vila.get_node("PortaDoBento").global_position, 22.0, true)
 	if vila.forro.ligado:
 		icone("fogueira", vila.forro.salao.global_position, 19.0, true)
-	if vila.cavalo.get_parent() == vila:
-		icone("cavalo", vila.cavalo.global_position, 15.0, true)
+	for animal: Node3D in vila.montarias.animais:
+		if animal != vila.jogador.cavalo:
+			# Só o seu cavalo fica preso na borda. Os outros aparecem quando estão perto.
+			icone("jumento" if animal.tipo == "jumento" else "cavalo", animal.global_position, 15.0, animal == vila.cavalo)
 	if Partida.tem_paciente():
 		icone("paciente", vila.tonho.global_position, 20.0, true)
 	if vila.cultura.entrega:
@@ -108,6 +128,9 @@ func _draw() -> void:
 	for id: String in vila.folclore.seres:
 		if "ouviu_" + id in Partida.marcas and vila.folclore.seres[id].pronto:
 			ponto(vila.folclore.seres[id].global_position, Color("9fe8ff"), 4.0)
+	for quem: String in vila.folclore.contadores:
+		if vila.folclore.contadores[quem].visible and vila.folclore.tem_assunto(quem):
+			ponto(vila.folclore.contadores[quem].global_position, Color("9fe8ff"), 2.5)
 	for visita: Dictionary in vila.visitas:
 		if not visita.caso.visitado:
 			ponto(visita.porta.global_position, Color("ffe08a"), 3.5, true)
@@ -121,7 +144,7 @@ func _draw() -> void:
 		match alguem.papel:
 			"soldado":
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
-			"capanga":
+			"capanga", "valentao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)

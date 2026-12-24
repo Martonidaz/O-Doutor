@@ -38,7 +38,10 @@ func virar(quem: Node3D, ponto: Vector3, tempo := 0.25) -> void:
 	var de := quem.global_rotation.y
 	var ate: float = Movimento.giro_para(ponto - quem.global_position)
 	var giro := animacao()
-	giro.tween_method(func(t: float) -> void: quem.global_rotation.y = lerp_angle(de, ate, t), 0.0, 1.0, tempo)
+	# Quem sumiu da rua no meio da volta não tem mais para onde virar.
+	giro.tween_method(func(t: float) -> void:
+		if is_instance_valid(quem):
+			quem.global_rotation.y = lerp_angle(de, ate, t), 0.0, 1.0, tempo)
 	await giro.finished
 
 
@@ -219,20 +222,6 @@ func arremessar(objeto: RigidBody3D, rua: Node3D, frente: Vector3) -> void:
 	boneco.posando = false
 
 
-func socar() -> void:
-	var boneco: Node3D = jogador.boneco
-	boneco.posando = true
-	var gesto := animacao()
-	gesto.tween_property(boneco.get_node("%BracoE"), "rotation_degrees:x", -95.0, 0.1)
-	gesto.parallel().tween_property(boneco.get_node("%Tronco"), "rotation:y", -0.35, 0.1)
-	await gesto.finished
-	var volta := animacao().set_parallel()
-	volta.tween_property(boneco.get_node("%Tronco"), "rotation:y", 0.0, 0.2)
-	braco(boneco, "E", "solto", 0.2)
-	await volta.finished
-	boneco.posando = false
-
-
 # --- Portas ------------------------------------------------------------------
 
 # "frente" é o lugar no chão diante da porta.
@@ -254,16 +243,19 @@ func mexer_na_porta(porta: Node3D, frente: Vector3, abrir: bool) -> void:
 # --- Conversa ----------------------------------------------------------------
 
 # Os dois se olham, e a câmera desce para perto deles.
-func aproximar(outro: Node3D) -> void:
+# "deslocamento" é quanto a câmera foge do painel: zero quando ele fica embaixo.
+func aproximar(outro: Node3D, deslocamento := 1.55) -> void:
 	await chegar(outro.global_position, 1.25)
+	if not is_instance_valid(outro):
+		return  # foi embora enquanto o médico chegava
 	virar(outro, jogador.global_position)
-	enquadrar(jogador.global_position, outro.global_position)
+	enquadrar(jogador.global_position, outro.global_position, deslocamento)
 	await esperar(0.45)
 
 
 # Põe a câmera de lado, um pouco atrás do médico. O painel cobre a direita,
 # então h_offset empurra os dois para a parte livre da tela.
-func enquadrar(medico: Vector3, outro: Vector3) -> void:
+func enquadrar(medico: Vector3, outro: Vector3, deslocamento := 1.55) -> void:
 	var meio := (medico + outro) / 2 + Vector3.UP * 1.3
 	var frente := (outro - medico).normalized()
 	var lado := frente.cross(Vector3.UP)
@@ -282,7 +274,7 @@ func enquadrar(medico: Vector3, outro: Vector3) -> void:
 			ponto = antes
 	var fim := Transform3D(Basis.IDENTITY, ponto).looking_at(meio)
 	camera.h_offset = 0.0
-	filmar(fim, 1.55)
+	filmar(fim, deslocamento)
 
 
 # Sai de onde está a câmera atual, sem corte.

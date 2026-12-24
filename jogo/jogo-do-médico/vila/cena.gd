@@ -263,6 +263,7 @@ func tocar() -> void:
 	var de_onde := jogador.global_position
 	vila.abrir_painel()
 	await vila.escurecer(1.0)
+	vila.festa.desarmar()
 	vila.forro.parar()  # o forró de hoje pode estar no mesmo lugar, ou em outra cidade
 	vila.legenda.text = ""
 	if cena.quando == "noite":
@@ -358,7 +359,7 @@ func despedida() -> void:
 	await vila.escurecer(1.0)
 	Som.musica("")
 	Som.fundo("ambiente_chuva")
-	var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas)
+	var lembrados: Array = historia.epilogos.keys().filter(func(marca: String) -> bool: return marca in Partida.marcas or marca == Partida.Reputacao.mao(Partida.acertos, Partida.tratados))
 	var linhas: Array = lembrados.map(func(marca: String) -> String: return historia.epilogos[marca])
 	for i in range(0, linhas.size(), 7):
 		var cartao: Array = linhas.slice(i, i + 7)
@@ -373,6 +374,8 @@ func esconder_a_rua(escondida: bool) -> void:
 		no.process_mode = PROCESS_MODE_DISABLED if escondida else PROCESS_MODE_INHERIT
 	for alguem: Node3D in vila.cultura.pessoas:
 		alguem.visible = not escondida
+	vila.comercio.recolher(escondida)
+	vila.jogos.recolher(escondida)
 	if convite:
 		convite.visible = not escondida
 	vila.pacientes.visible = not escondida and Partida.tem_paciente()

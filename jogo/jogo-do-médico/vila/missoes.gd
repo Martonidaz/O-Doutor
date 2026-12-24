@@ -394,9 +394,10 @@ func vigiar_emboscada(id: String, cena: Dictionary) -> void:
 	for homem: Variant in cena.homens:
 		if not is_instance_valid(homem) or homem.is_queued_for_deletion() or homem in cena.caidos:
 			continue
-		if homem.estado == "caido":
+		if homem.estado in ["caido", "rendido"]:
 			cena.caidos.append(homem)
 			ultima_luta = homem.global_position
+			homem.set_physics_process(false)  # este não se levanta para a segunda volta
 			continue
 		de_pe += 1
 		perto = perto or homem.ate_o_medico().length() < LONGE_DA_BRIGA
@@ -420,6 +421,7 @@ func atacar(id: String, cena: Dictionary) -> void:
 		homem.quem = cena.ficha.de
 		homem.vestir(Aparencia.uniforme("capanga", hash(id) + i))
 		homem.golpeou.connect(vila.perigo.sofrer)
+		homem.empunhar("cacete")
 		homem.falta = 1.5
 		cena.homens.append(homem)
 	vila.noticias.text = cena.ficha.grito

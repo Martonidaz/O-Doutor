@@ -74,6 +74,14 @@ def contado(texto, voz):
             for parte in re.findall(r'"[^"]*"|[^"]+', texto)]
 
 
+# O mesmo, só para conversas.json, onde as aspas de Bento e de quem passa são muitas.
+DE_OUTRO = {f'"{frase}"': voz for voz, frases in FICHAS["aspas_de_outro"].items() for frase in frases}
+
+
+def conversado(texto, voz):
+    return [(DE_OUTRO.get(parte, dono), parte) for dono, parte in contado(texto, voz)]
+
+
 def pedacos(texto, nome):
     """A mesma conta de Som.pedacos: o nome é gravado à parte e entra no meio na hora."""
     partes = (parte.strip().lstrip("., ") for parte in texto.replace("{nome}", f"|{nome}|").split("|"))
@@ -85,10 +93,36 @@ def fins(respostas):
     return [fim["fim"] for resposta in respostas for fim in (resposta, resposta.get("falha")) if fim]
 
 
+def todos_os_fins(respostas):
+    """O mesmo, entrando nas rodadas que uma resposta puxa."""
+    ditos = fins(respostas)
+    for resposta in respostas:
+        for fim in (resposta, resposta.get("falha", {})):
+            ditos += todos_os_fins(fim.get("respostas", []))
+    return ditos
+
+
 def de_noite(frase):
     """A mesma troca de Tempo.saudar, em regras/tempo.gd."""
     frase = re.sub("^Dia, ", "Noite, ", frase)
     return frase.replace("Bom dia", "Boa noite").replace("Boa tarde", "Boa noite")
+
+
+def falas_da_briga(por, briga):
+    """Cada humor tem uma voz só, a mesma de VOZES em vila/briga.gd."""
+    vozes = {"bebado": "passante homem 1", "bravo": "passante homem 2", "medroso": "passante homem 3", "frio": "capanga"}
+    for humor, voz in vozes.items():
+        for texto in briga["gritos"][humor] + briga["falas"][humor] + [briga["gritos"]["fugiu"]]:
+            por(voz, texto, em_cena)
+        for resposta in briga["respostas"]:
+            if resposta["jeito"] not in briga["fechado"][humor] or humor == "bravo":  # o bravo abre depois de apanhar
+                for fim in fins([resposta]):
+                    por(voz, fim, contado)
+    # Quem revida é qualquer um que passava.
+    for voz in FICHAS["vozes"]:
+        if voz.startswith("passante"):
+            for texto in briga["revidou"]:
+                por(voz, texto, em_cena)
 
 
 def falas_do_jogo():
@@ -139,12 +173,12 @@ def falas_do_jogo():
 
     vila = ler("vila")
     for quem, conversas in ler("conversas").items():
-        nome = vila["nomes"][quem]
+        nome = vila["nomes"].get(quem, quem)
         for conversa in conversas:
-            por(nome, conversa["fala"], em_cena)
-            for resposta in conversa["respostas"]:
-                for fim in (resposta, resposta.get("falha", {})):
-                    por(nome, fim.get("fim", ""), contado)
+            for comeco in [conversa, *conversa.get("lembra", [])]:
+                por(nome, comeco["fala"], em_cena)
+            for fim in todos_os_fins(conversa["respostas"]):
+                por(nome, fim, conversado)
     for achado in ler("sertao")["achados"].values():
         # A mesma regra de quem_fala, em vila/sertao.gd: planta não fala, quem conta é o narrador.
         quem = achado["nome"] if "veste" in achado else "Narrador"
@@ -185,10 +219,12 @@ def falas_do_jogo():
     for papel, grito in vila["gritos"].items():
         por(papel, grito, em_cena)
 
+    falas_do_comercio(por)
+
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
     for ser in lendas["seres"].values():
-        nome = vila["nomes"][ser["conta"]]
+        nome = {**vila["nomes"], **lendas["nomes"]}[ser["conta"]]
         for texto in [ser["causo"]["fala"], *(r["fim"] for r in ser["causo"]["respostas"]), *ser["conto"].values()]:
             por(nome, texto, em_cena)
         for texto in [ser["encontro"], *(r["fim"] for resposta in ser["respostas"] for r in (resposta, resposta.get("falha")) if r)]:
@@ -197,6 +233,21 @@ def falas_do_jogo():
             if voz.startswith("passante"):
                 por(voz, ser["boato"], em_cena)
     por("um menino", lendas["papa_figo"], em_cena)
+    for quem, frases in lendas["contadores"].items():
+        for frase in frases:
+            por(lendas["nomes"][quem], frase, em_cena)
+
+    # A viagem até a capital: o narrador conta, e entre aspas fala quem está na missão.
+    jornada = ler("jornada")
+    for missao in jornada["missoes"]:
+        for etapa in missao["etapas"]:
+            for texto in [etapa["texto"], *fins(etapa["respostas"])]:
+                por(etapa["quem"], texto, contado)
+        for frase in missao.get("volta", []):
+            for dita in {frase, de_noite(frase)}:
+                por(missao["etapas"][0]["quem"], dita, em_cena)
+    for final in jornada["finais"].values():
+        narrar(final["texto"])
 
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
@@ -206,6 +257,7 @@ def falas_do_jogo():
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
+    falas_da_briga(por, ler("perigo")["briga"])
 
     for paciente in pacientes:
         nome = paciente["nome"]
@@ -229,6 +281,33 @@ def falas_do_jogo():
                 nome = paciente["nome"]
                 por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
     return todas
+
+
+def falas_do_comercio(por):
+    """Quem vende, quem joga e quem faz a festa junina."""
+    for loja in ler("comercio")["lojas"].values():
+        for texto in [*loja["falas"], *loja["levou"], loja["sim"], loja["nao"]]:
+            por(loja["dono"], texto, em_cena)
+    for mesa in ler("jogos")["mesas"].values():
+        for texto in [*mesa["falas"], mesa["ganhou"], mesa["perdeu"], mesa["empatou"], *mesa["conversa"]]:
+            por(mesa["rival"], texto, em_cena)
+    festa = ler("festa")
+    beijo, pescaria, elenco = festa["beijo"], festa["pescaria"], festa["elenco"]
+    for texto in (beijo["convite"], beijo["bebado"], beijo["render"]):
+        por(beijo["voz"], texto, em_cena)
+    for pessoa in beijo["gente"].values():
+        por(pessoa["nome"], pessoa["fim"], em_cena)
+    for texto in (pescaria["convite"], pescaria["chega"], *(prenda["fim"] for prenda in pescaria["prendas"])):
+        por(pescaria["voz"], texto, em_cena)
+    for casamento in festa["casamentos"]:
+        for passo in casamento["passos"]:
+            por(elenco[passo["quem"]]["nome"], passo["fala"], em_cena)
+            for resposta in passo["respostas"]:
+                for fim in (resposta, resposta.get("falha")):
+                    if fim:
+                        por(elenco[fim.get("quem", passo["quem"])]["nome"], fim["fim"], em_cena)
+    for grito in festa["quadrilha"]:
+        por(festa["marcador"], grito, em_cena)
 
 
 def falas_das_casas(todas, por, nomes):
@@ -257,12 +336,12 @@ def falas_das_casas(todas, por, nomes):
         for texto in [*ficha["falas"].values(), *ficha["cafe"], *textos["favor"]["nada"],
                       textos["favor"]["ocupado"].split(".")[0] + "."]:
             por(quem, texto, em_cena)
-        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), *textos["errou"].values(),
+        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), textos["engrossou"]["nao"], *textos["errou"].values(),
                       *(f'"{texto}"' for texto in textos["saude"])]:
             por(quem, texto, contado)
 
     flagra, briga = textos["flagra"], textos["briga"]
-    for texto in [textos["recado"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
+    for texto in [textos["recado"], textos["engrossou"]["sim"], textos["vassoura"], flagra["amigo"], flagra["outro"], briga["venceu"],
                   *fins(flagra["respostas"]), *fins(briga["respostas"])]:
         de_todos(texto)
     for cena in casas["cenas"] + casas["objetos"]:

@@ -47,7 +47,7 @@ func acompanhar(delta: float) -> void:
 		else:
 			sentar()
 		return
-	if medico.cavalo and longe < SOBE:
+	if medico.cavalo and medico.cavalo.leva == "" and longe < SOBE:
 		subir()
 		return
 	destino = medico.global_position
@@ -63,6 +63,7 @@ func subir() -> void:
 	collision_mask = 0
 	velocity = Vector3.ZERO
 	boneco.posando = true
+	boneco.get_node("%Saia").hide()  # sentada, ela passaria por dentro do cavalo
 	boneco.get_node("%PernaE").rotation = Vector3(-0.75, 0, 0.55)
 	boneco.get_node("%PernaD").rotation = Vector3(-0.75, 0, -0.55)
 	sentar()
@@ -81,6 +82,7 @@ func descer() -> void:
 	collision_layer = 4
 	collision_mask = 7
 	boneco.posando = false
+	boneco.get_node("%Saia").visible = boneco.usa_saia
 	boneco.position.y = 0.0
 	boneco.get_node("%PernaE").rotation = Vector3.ZERO
 	boneco.get_node("%PernaD").rotation = Vector3.ZERO

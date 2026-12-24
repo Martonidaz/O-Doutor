@@ -85,6 +85,7 @@ func velocidade() -> float:
 func jogar() -> void:
 	await process_frame
 	var partida: Node = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_toque/partida.save"  # nunca a partida de verdade
 	if "historia_ligada" in partida:
 		partida.historia_ligada = false
@@ -152,11 +153,18 @@ func jogar() -> void:
 	await tocar_em(continuar.get_global_rect().get_center())
 	conferir("tocar em Continuar também fecha", not paused)
 
+	await botao("mapa")
+	conferir("tocar no mapinha abre o mapa inteiro", vila.mapa_grande.visible)
+	await foto("mapa")
+	await tocar_em(Vector2(640, 360))
+	conferir("tocar no mapa inteiro o fecha", not vila.mapa_grande.visible and jogador.ativo)
+
 	# Conversa inteira por toque, com o dedo de andar ainda na tela.
 	jogador.global_position = vila.tonho.global_position + Vector3(-1.5, 0, 0)
 	jogador.velocity = Vector3.ZERO
 	await quadros(5)
 	conferir("o botão diz a ação, sem letra de teclado", toque.palavra("usar") == "Falar")
+	conferir("nem os dois-pontos da dica", toque.primeira_palavra("E   Comprar: remédios") == "Comprar")
 	conferir("a dica na tela também", vila.dica.tr(vila.dica.text).begins_with("Falar com"))
 	await foto("perto")
 	await dedo(3, apoio, true)
@@ -187,6 +195,7 @@ func jogar() -> void:
 	conferir("tocar em voltar devolve a rua", await esperar(func() -> bool: return toque.andando()))
 	await quadros(30)
 
+	await testar_briga(partida)
 	partida.atendidos_hoje = partida.PACIENTES_POR_DIA
 	await quadros(3)
 	await foto("noite")
@@ -215,6 +224,36 @@ func jogar() -> void:
 	await testar_abertura()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
+
+
+func testar_briga(partida: Node) -> void:
+	conferir("sem briga, não há botão de defender", not "defender" in toque.botoes_visiveis())
+	partida.ganhar_arma("cacete")
+	jogador.global_position = Vector3(0, 0.1, 6)
+	var ele: CharacterBody3D = vila.perigo.briga.mandar("bravo")
+	ele.global_position = Vector3(0, 0.1, 3.5)
+	vila.perigo.briga.partir(ele, false)
+	ele.falta = 60.0
+	await quadros(5)
+	conferir("na briga aparecem defender e arma", toque.botoes_visiveis().has("defender") and toque.botoes_visiveis().has("arma"))
+	await dedo(4, toque.lugar_do_botao("defender"), true)
+	await quadros(10)
+	conferir("segurar o botão levanta a guarda", jogador.guarda_ha > 0.1)
+	await foto("briga")
+	await dedo(4, toque.lugar_do_botao("defender"), false)
+	await quadros(3)
+	conferir("e soltar abaixa", jogador.guarda_ha < 0)
+	var botoes: Array = ["usar", "bater", "defender", "arma"]
+	for i in botoes.size():
+		for j in i:
+			var longe: float = toque.lugar_do_botao(botoes[i]).distance_to(toque.lugar_do_botao(botoes[j]))
+			if longe < toque.BOTOES[botoes[i]].raio + toque.BOTOES[botoes[j]].raio:
+				conferir("%s e %s não se encostam" % [botoes[i], botoes[j]], false)
+	await tocar_em(toque.lugar_do_botao("arma"))
+	conferir("o botão de arma guarda a que está na mão", partida.arma == "")
+	ele.queue_free()
+	partida.brigas = {}
+	await quadros(30)
 
 
 # Nenhum texto do jogo pode citar uma tecla quando os controles de toque estão ligados.

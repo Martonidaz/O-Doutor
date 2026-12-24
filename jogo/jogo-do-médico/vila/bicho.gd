@@ -3,6 +3,7 @@ extends Node3D
 # e o comportamento é uma máquina de estados: um estado por vez.
 
 const Movimento = preload("res://regras/movimento.gd")
+const Habilidades = preload("res://regras/habilidades.gd")
 
 # Velocidades em metros por segundo. "medo" é a distância que faz fugir.
 const JEITOS := {
@@ -18,6 +19,9 @@ const JEITOS := {
 const PASSOS := {"calango": 26.0, "cachorro": 8.0, "gato": 13.0, "galinha": 16.0, "jumento": 3.5, "caititu": 12.0, "asa_branca": 18.0, "urubu": 0.0}
 const ALTO := 5.0  # metros que a asa-branca sobe quando foge
 const PERTO_DO_DONO := 1.7
+const NADAR := 1.4  # o médico nada a 1,7: o cachorro fica um pouco para trás
+const BOIA := 0.3  # metros de água: daqui para o fundo as patas dele não alcançam
+const MOLHA := 0.1  # com mais água que isto, ninguém se abaixa para fazer carinho
 const SUSTO := 4.0  # o gato só foge de quem chega mais rápido que isto
 
 @export_enum("calango", "cachorro", "gato", "galinha", "jumento", "caititu", "asa_branca", "urubu") var tipo := "calango"
@@ -38,6 +42,9 @@ var cabeca := Node3D.new()
 var rabo := Node3D.new()
 var patas: Array[Node3D] = []
 var asas: Array[Node3D] = []
+var agua := 0.0  # metros de água onde ele está
+var altura := 0.0  # do chão até o meio do corpo, em pé
+var sacudindo := 0.0  # segundos que faltam para acabar de se sacudir
 var voo := 0.0  # de 0 (no chão) a 1 (lá em cima)
 
 
@@ -61,10 +68,20 @@ func _ready() -> void:
 			add_to_group("asa_branca")
 		"urubu":
 			montar_ave(0.0, 0.13, Color("4a3a3a"))
+	altura = corpo.position.y
 
 
 func manso() -> bool:
 	return tipo in ["cachorro", "gato", "jumento"]
+
+
+# Molhado ele não recebe carinho, e o médico dentro da água não faz.
+func quer_carinho() -> bool:
+	return manso() and agua <= MOLHA and medico.arredores.fundura(medico.global_position) <= MOLHA
+
+
+func nadando() -> bool:
+	return agua > BOIA
 
 
 func receber_carinho(quem: CharacterBody3D) -> void:
@@ -99,9 +116,22 @@ func _process(delta: float) -> void:
 		return planar()
 	falta -= delta
 	contente -= delta
+	if tipo == "cachorro" and medico:
+		molhar(delta)
 	decidir()
 	mover(delta)
 	animar(delta)
+
+
+# Só o cachorro amigo entra no açude, atrás do dono. Ao sair, ele se sacode.
+func molhar(delta: float) -> void:
+	var antes := agua
+	agua = medico.arredores.fundura(global_position)
+	if antes <= BOIA and nadando():
+		Som.tocar("liquido", self, 1.2)
+	elif antes > 0.0 and agua == 0.0:
+		sacudindo = 1.2
+	sacudindo = maxf(0.0, sacudindo - delta)
 
 
 func decidir() -> void:
@@ -111,7 +141,7 @@ func decidir() -> void:
 	var ate_ele := medico.global_position - global_position
 	ate_ele.y = 0
 	var longe := ate_ele.length()
-	var assustou: bool = longe < jeito.medo and (tipo != "gato" or medico.velocity.length() > SUSTO)
+	var assustou: bool = longe < Habilidades.distancia_do_medo(jeito.medo, Partida.nivel("animais")) and (tipo != "gato" or medico.velocity.length() > SUSTO)
 	if assustou:
 		if estado != "fugindo" or falta <= 0:
 			estado = "fugindo"
@@ -143,6 +173,8 @@ func mover(delta: float) -> void:
 		quer = jeito.correr
 	elif estado == "andando" or estado == "seguindo":
 		quer = jeito.andar if caminho.length() < 2.5 else jeito.andar * 2.0
+	if nadando():
+		quer = minf(quer, NADAR)
 	if caminho.length() < 0.1:
 		quer = 0.0
 		if estado == "andando":
@@ -186,6 +218,7 @@ func animar(delta: float) -> void:
 	elif tipo == "cachorro":
 		rabo.rotation.y = sin(tempo * (16.0 if contente > 0 else 5.0)) * (0.7 if contente > 0 else 0.25)
 		cabeca.rotation.x = -0.25 if contente > 0 else 0.05 * sin(tempo)
+		nadar_ou_andar()
 	elif tipo in ["galinha", "asa_branca"]:
 		# Parada, ela bica o chão. Assustada, a asa-branca sobe e a galinha só bate as asas.
 		cabeca.rotation.x = 1.5 * maxf(0.0, sin(tempo * 1.4)) * absf(sin(tempo * 7.0)) * (1.0 - passada)
@@ -200,6 +233,18 @@ func animar(delta: float) -> void:
 	else:
 		rabo.rotation.z = sin(tempo * 1.7) * 0.35
 		cabeca.rotation.y = sin(tempo * 0.6) * 0.5 * (1.0 - passada)
+
+
+# O chão continua plano: quem desce é o corpo, até boiar com o lombo e a cabeça de fora.
+func nadar_ou_andar() -> void:
+	corpo.position.y = altura - minf(agua, BOIA)
+	corpo.rotation.x = -0.2 if nadando() else 0.0  # nada de focinho para cima
+	corpo.rotation.z = 0.3 * sin(tempo * 45.0) * minf(sacudindo, 1.0)
+	if nadando():
+		corpo.position.y += 0.02 * sin(tempo * 3.0)
+		# As patas remam mesmo quando ele não sai do lugar.
+		for i in patas.size():
+			patas[i].rotation.x = 0.8 * sin(tempo * 9.0 + (0.0 if i in [0, 3] else PI))
 
 
 func peca(forma: Mesh, tinta: Color, lugar: Vector3, graus := Vector3.ZERO, pai: Node3D = corpo) -> void:

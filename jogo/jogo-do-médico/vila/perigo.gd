@@ -7,7 +7,11 @@ const Cidades = preload("res://regras/cidades.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
-const PASSANTES := {0: 9, 1: 5, 2: 5}
+const PASSANTES := {0: 9, 1: 5, 2: 5, 3: 5, 4: 9}
+# O número do primeiro vizinho de cada cidade. Os das duas últimas começam em 40, porque
+# entre 19 e 39 o sorteio repete o tom de pele de gente que já mora nas outras.
+const PRIMEIRO := {0: 0, 1: 9, 2: 14, 3: 40, 4: 45}
+const DORME := 95.0  # metros: quem está mais longe que isto para, e poupa o celular
 # Quanto da vila sobrou depois da bexiga.
 const SOBROU := {"peste_ferida": 0.67, "peste_morta": 0.34}
 
@@ -15,6 +19,7 @@ var vila: Node3D
 var textos: Dictionary
 var rua: Node3D  # o nó Gente, onde todos ficam
 var frases_da_rua: Array = []
+var briga := preload("res://vila/briga.gd").new()
 var encerrado := false  # preso ou caído: nada mais acontece hoje
 
 @onready var estrelas: Label = %Estrelas
@@ -25,22 +30,22 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	rua = vila.get_node("Gente")
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
+	add_child(briga)
+	briga.comecar(vila, textos)
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
-	var primeiro := 0  # o número do primeiro vizinho desta cidade
 	for i in Cidades.LISTA.size():
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
 		for n in passantes(i):
 			var alguem := chamar("passante", pontos[n], i)
 			# Cada número é sempre a mesma pessoa: amanhã ela muda de roupa, mas não de rosto nem de voz.
-			var numero := primeiro + n
+			var numero: int = PRIMEIRO[i] + n
 			alguem.vestir(Aparencia.sortear(numero, Partida.dia))
 			alguem.voz = "passante %s %d" % ["mulher" if alguem.boneco.usa_saia else "homem", numero % 3 + 1]
 			alguem.falta = randf_range(0.0, 4.0)
 			alguem.frases = frases_da_rua
-		primeiro += PASSANTES[i]  # conta também quem a bexiga levou, para ninguém trocar de rosto
 	for nome in Partida.fieis:
 		var devoto := chamar("devoto", vila.jogador.global_position + Vector3(randf_range(-3, 3), 0, 3), Partida.cidade)
 		devoto.quem = nome
@@ -50,6 +55,8 @@ func comecar(dona: Node3D) -> void:
 		capanga.quem = nome
 		capanga.vestir(Aparencia.uniforme("capanga", hash(nome)))
 		capanga.golpeou.connect(sofrer)
+		capanga.empunhar("cacete")
+		briga.preparar(capanga, "frio" if hash(nome) % 2 else "bravo")
 	policiar()
 
 
@@ -105,12 +112,22 @@ func perseguido() -> bool:
 	return rua.get_children().any(func(alguem: Node) -> bool:
 		if alguem.papel == "soldado":
 			return alguem.estado == "perseguir"
-		return alguem.papel in ["capanga", "brigao"] and alguem.estado != "caido" and alguem.ate_o_medico().length() < 12.0)
+		return alguem.papel in alguem.LUTADORES and alguem.estado != "caido" and (alguem.brigando or alguem.papel == "capanga") and alguem.ate_o_medico().length() < 12.0)
+
+
+# Quem passa em outra cidade não é visto por ninguém. Só volta a andar quando o médico chega perto.
+func adormecer() -> void:
+	for alguem: Node3D in rua.get_children():
+		if alguem.papel == "passante":
+			var longe: bool = alguem.global_position.distance_to(vila.jogador.global_position) > DORME
+			alguem.process_mode = PROCESS_MODE_DISABLED if longe else PROCESS_MODE_INHERIT
 
 
 func _process(_delta: float) -> void:
 	if vila == null or encerrado:
 		return
+	if Engine.get_process_frames() % 30 == 0:
+		adormecer()
 	var nivel: int = Partida.procurado()
 	estrelas.visible = nivel > 0
 	estrelas.text = "★".repeat(nivel) + "☆".repeat(3 - nivel)
@@ -129,12 +146,14 @@ func _process(_delta: float) -> void:
 # --- Golpes ------------------------------------------------------------------
 
 # O médico levou um golpe.
-func sofrer(dano: int) -> void:
+func sofrer(dano: int, quem: Node = null) -> void:
 	# Numa conversa ou consulta o médico não pode se defender, então ninguém bate.
 	if encerrado or vila.conversando or vila.jogador.global_position.x > 60:
 		return
+	dano = briga.defender(dano, quem)
+	if dano == 0:
+		return
 	Partida.levar_golpe(dano)
-	Som.tocar("golpe")
 	vila.jogador.tremer()
 	if Partida.vida == 0:
 		cair_ou_levantar()
@@ -143,6 +162,7 @@ func sofrer(dano: int) -> void:
 # Quase sempre, zero é o fim do dia. Às vezes, sem explicação, ele levanta.
 func cair_ou_levantar() -> void:
 	if Partida.dado.randf() >= Partida.chance_de_levantar():
+		briga.perder()
 		encerrar("caiu")
 		return
 	Partida.vida = 40
@@ -151,8 +171,8 @@ func cair_ou_levantar() -> void:
 	vila.ceu.clarao = 1.5
 	for alguem in rua.get_children():
 		alguem.segurar(4.0)
-		if alguem.papel == "capanga":
-			alguem.falta = 4.0  # até o capanga para, com medo
+		if alguem.papel in alguem.LUTADORES:
+			alguem.ficar_tonto(4.0)  # até o capanga para, com medo
 
 
 # O médico acertou alguém, com a mão ou com um objeto.
@@ -160,12 +180,31 @@ func atingir(quem: Node) -> void:
 	if quem.papel == "passante" or quem.papel == "devoto":
 		Partida.agredir()
 		vila.noticias.text = textos.agrediu
+		if quem.papel == "passante" and Partida.valentoes_ligados and not quem.caiu.is_connected(vai_revidar):
+			quem.caiu.connect(vai_revidar.bind(quem), CONNECT_ONE_SHOT)
 	elif quem.papel == "soldado":
 		Partida.levantar_suspeita(20)
 	for outro in rua.get_children():
 		if outro != quem and outro.global_position.distance_to(quem.global_position) < 10.0:
 			outro.assustar()
 	policiar()
+
+
+# Metade engole o soco. A outra metade levanta e devolve.
+func vai_revidar(quem: Node) -> void:
+	if randf() < 0.5:
+		return
+	quem.falta = 2.0
+	while is_inside_tree() and is_instance_valid(quem) and quem.estado == "caido":
+		await get_tree().process_frame
+	# O dia virou enquanto ele estava no chão: a vila já saiu da tela.
+	if is_inside_tree() and is_instance_valid(quem) and quem.papel == "passante" and briga.adversario() == null and not encerrado:
+		briga.revidar(quem)
+
+
+# Para quem vende armas: Nicolau, o ferreiro.
+func abrir_arsenal(titulo: String, fala: String, voltar: Callable) -> void:
+	briga.abrir_arsenal(titulo, fala, voltar)
 
 
 func encerrar(como: String) -> void:
@@ -206,6 +245,9 @@ func encontrar_soldado(soldado: Node) -> void:
 
 
 func abordar(alguem: Node) -> void:
+	if alguem.papel in alguem.LUTADORES:
+		briga.encarar(alguem)
+		return
 	var volta: String = "passear"
 	alguem.estado = "conversa"
 	vila.abrir_painel()
@@ -258,8 +300,6 @@ func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) 
 				# O médico ganha alguns segundos de vantagem.
 				alguem.segurar(3.0)
 				alguem.estado = "perseguir" if alguem.papel == "soldado" else volta
-			"briga":
-				alguem.falta = 1.0
 		policiar()
 	var opcoes: Array[Dictionary] = [{"texto": textos.seguir, "acao": fechar}]
 	vila.painel.mostrar(nome, resultado.fim.format({"nome": nome}), opcoes)

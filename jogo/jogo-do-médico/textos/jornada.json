@@ -1,0 +1,1694 @@
+{
+ "seguir": "Seguir",
+ "depois": "Agora não",
+ "aviso": "Procuram por você aqui: {quem} ({titulo}). O lugar está no mapa.",
+ "amanha": "{quem} já disse o que tinha a dizer. Volte amanhã.",
+ "sem_carga": "Falta trazer {nome} até aqui. O animal tem de chegar junto com você.",
+ "falta": {
+  "moedas": "faltam moedas",
+  "honra": "falta honra",
+  "provas": "o sertão ainda não tem o que contar de você"
+ },
+ "ajuda": {
+  "pessoa": "(Traga um cavalo para perto e aperte E ao lado de quem vai viajar.)",
+  "carga": "(Traga um jumento ou um cavalo para perto e aperte E ao lado da carga.)"
+ },
+ "todas_as_casas": "Você já se sentou nas seis casas. Nenhuma pediu que você saísse da outra.",
+ "porteira_aberta": "A porteira de {nome} está aberta para você.",
+ "carta_falta": "O guarda não levanta a cancela. \"Fortaleza está cheia de gente fugida da seca. Só passa quem traz carta de recomendação. Fale com o desembargador, em Barra das Almas.\"",
+ "fim_da_capital": "O exame da Junta",
+ "finais": {
+  "licenca": {
+   "nome": "A licença",
+   "texto": "A Junta não pode fazer de Bento um doutor. Pode fazer dele um prático licenciado, e faz. O papel é pequeno e não tem fita. Na estrada de volta, ele lê o próprio nome sete vezes, só para conferir que é mesmo o dele."
+  },
+  "aprendiz": {
+   "nome": "O aprendiz",
+   "texto": "Não há licença. Há um avental, uma sala no abarracamento e um médico de verdade, que ensina e resmunga. Uma semana por mês, Bento volta à capital para aprender o que já fazia. É a primeira vez que ele erra com alguém olhando."
+  },
+  "farsa": {
+   "nome": "O doutor da capital",
+   "texto": "O diploma tem selo, fita e moldura. Pendurado na parede, ele cobre exatamente o tamanho de uma mancha. Todos chamam Bento de doutor, e ele atende por esse nome. De noite, às vezes, alguém bate na porta. Nunca é ninguém."
+  },
+  "prisao": {
+   "nome": "O homem da maleta",
+   "preso": true,
+   "texto": "O jornal dá quatro linhas. Falso médico, maleta apreendida, sem família na capital. O jornal não conta que, na manhã seguinte, onze pessoas do sertão estavam na porta da cadeia, com o próprio dinheiro da fiança."
+  }
+ },
+ "passageiros": {
+  "Rosinha": {
+   "usa_saia": true,
+   "usa_chapeu": false,
+   "idade": "jovem",
+   "cor_pele": "7d4d34",
+   "altura": 1.22,
+   "cor_roupa": "b5533f",
+   "cor_calca": "b5533f",
+   "cabelo": "trancas",
+   "pe": "descalco",
+   "porte": 0.8
+  },
+  "Benedita": {
+   "usa_saia": true,
+   "usa_chapeu": false,
+   "idade": "jovem",
+   "cor_pele": "4b2b1e",
+   "cor_roupa": "e0d6bf",
+   "cor_calca": "e0d6bf",
+   "lenco": "3f6b62",
+   "pe": "descalco",
+   "cabelo": "crespo"
+  }
+ },
+ "montaria": {
+  "cavalo": "E   Montar no cavalo",
+  "jumento": "E   Montar no jumento",
+  "mula": "E   Montar na mula sem cabeça",
+  "pessoa": "E   Pôr {nome} na garupa",
+  "carga": "E   Amarrar a carga no animal",
+  "sem_nivel": "Ela empina antes de o senhor chegar perto. Só monta nesta mula quem já cavalgou muito. (Montaria nível 3)",
+  "montou_na_mula": "Onde devia haver cabeça, há fogo, e ele não queima quem segura o freio. A rua sai da frente.",
+  "sem_animal": "Falta um animal por perto para levar {nome}.",
+  "nao_aceita": "Este animal não serve para levar {nome}. Gente vai na garupa do cavalo. Carga vai no cavalo ou no jumento.",
+  "subiu": {
+   "pessoa": "{nome} vai na sua garupa. Segure firme.",
+   "carga": "Os barris estão amarrados. Com peso, o animal anda mais devagar."
+  },
+  "aviso_da_mula": "Há um clarão no mato, ao sul da vila. Outra mula sem cabeça pasta sozinha, e o senhor tem um freio de ferro na mala.",
+  "mula_sem_freio": "Há um clarão no mato, ao sul da vila. Outra mula sem cabeça pasta sozinha. Sem um freio de ferro, ninguém chega perto."
+ },
+ "mapa": {
+  "titulo": "Do Olho d'Água ao mar",
+  "visto": "%d%% descoberto",
+  "norte": "NORTE",
+  "sul": "SUL, O MAR",
+  "nada": "Nenhuma missão em andamento. Quem precisa de você aparece no mapa com um sinal azul.",
+  "fechar": "Tab, Esc ou clique: fechar o mapa"
+ },
+ "missoes": [
+  {
+   "id": "crentes",
+   "fe": true,
+   "titulo": "A casa do livro",
+   "etapas": [
+    {
+     "quem": "Seu Gaspar",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "d2a07b",
+      "barba": "cheia",
+      "cor_roupa": "e0d6bf",
+      "pecas": [
+       "colete"
+      ],
+      "cor2": "4a3b2a",
+      "usa_chapeu": false,
+      "pe": "sapato"
+     },
+     "onde": [
+      30,
+      122.4
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Seu Gaspar",
+     "diario": "",
+     "texto": "Um homem de colete vende Bíblias de porta em porta e, aos domingos, lê para seis pessoas nesta sala. \"A lei deixa a gente crer, doutor. Só não deixa a casa ter cara de igreja. Por isso não tem sino, e a cruz está dentro do livro.\"",
+     "respostas": [
+      {
+       "texto": "Pedir que ele leia um pedaço",
+       "fim": "Ele lê devagar, com o dedo na linha, a história de um homem ferido na estrada e de quem parou para ajudar. \"O senhor reparou? O livro nem diz qual era a religião do ferido.\"",
+       "honra": 2,
+       "pratica": {
+        "oratoria": 2
+       },
+       "marcas": [
+        "fe_crentes"
+       ]
+      },
+      {
+       "texto": "Perguntar como ele ensina a ler",
+       "fim": "\"Uma letra por domingo. Em meio ano, a pessoa lê o próprio nome. Em um ano, lê o contrato que assinou, e aí começa o problema do patrão.\"",
+       "pratica": {
+        "oratoria": 3,
+        "medicina": 1
+       },
+       "marcas": [
+        "fe_crentes"
+       ]
+      },
+      {
+       "texto": "Comprar um livro por três moedas",
+       "fim": "Ele embrulha o livro em papel pardo, para ninguém ver na rua. \"Leve sem compromisso. Quem lê uma folha por noite dorme melhor. Isso é medicina, não é?\"",
+       "dinheiro": -3,
+       "honra": 3,
+       "vida": 10,
+       "marcas": [
+        "fe_crentes"
+       ]
+      }
+     ]
+    }
+   ],
+   "volta": [
+    "Domingo tem leitura. O senhor pode ficar perto da porta, como quem está de passagem.",
+    "Hoje uma lavadeira leu a primeira linha sozinha. Eu chorei mais do que ela."
+   ]
+  },
+  {
+   "id": "terreiro",
+   "fe": true,
+   "titulo": "O terreiro de Mãe Firmina",
+   "etapas": [
+    {
+     "quem": "Mãe Firmina",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "velho",
+      "cor_pele": "35201a",
+      "cor_roupa": "f2ede2",
+      "cor_calca": "f2ede2",
+      "lenco": "f2ede2",
+      "cor3": "b5533f",
+      "pecas": [
+       "colar"
+      ],
+      "roda": 1.15,
+      "pe": "descalco"
+     },
+     "onde": [
+      -40,
+      262.4
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Mãe Firmina",
+     "diario": "",
+     "texto": "Uma mulher toda de branco varre a frente da casa. Lá dentro há flores, água limpa e três tambores deitados. \"O senhor é o doutor novo. Aqui também se cuida de gente. A diferença é que eu pergunto o nome da mãe da pessoa antes de perguntar onde dói.\"",
+     "respostas": [
+      {
+       "texto": "Tirar o chapéu e pedir licença para entrar",
+       "fim": "Ela joga um pouco de água no chão, na sua frente. \"Quem pede licença já entrou.\" O senhor bebe água fresca e ouve um canto que veio da África dentro da cabeça de alguém, porque mais nada deixaram trazer.",
+       "honra": 3,
+       "vida": 20,
+       "marcas": [
+        "fe_terreiro"
+       ]
+      },
+      {
+       "texto": "Perguntar que folhas ela usa",
+       "fim": "\"Esta é para banho, esta é para chá, e esta ninguém bebe.\" Ela põe um maço na sua mão. \"Folha tem dono e tem hora. O senhor chama de dose. É a mesma conversa.\"",
+       "ervas": 2,
+       "pratica": {
+        "plantas": 4,
+        "ervas": 4
+       },
+       "marcas": [
+        "fe_terreiro"
+       ]
+      },
+      {
+       "texto": "Perguntar se ela não tem medo da polícia",
+       "fim": "\"Medo eu tenho. Todo ano vem um e leva um tambor. Todo ano a gente faz outro.\" Ela volta a varrer. \"Quem cansa primeiro é quem carrega.\"",
+       "honra": 2,
+       "pratica": {
+        "oratoria": 2
+       },
+       "marcas": [
+        "fe_terreiro"
+       ]
+      }
+     ]
+    }
+   ],
+   "volta": [
+    "Entre pela frente, doutor. Quem entra pelos fundos é o medo.",
+    "A água da quartinha é de hoje. Sirva-se."
+   ]
+  },
+  {
+   "id": "velas",
+   "fe": true,
+   "titulo": "As velas de sexta-feira",
+   "etapas": [
+    {
+     "quem": "Dona Ester",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "velho",
+      "cor_pele": "dfb594",
+      "cor_roupa": "3a3f55",
+      "cor_calca": "3a3f55",
+      "lenco": "d8cdb4",
+      "pecas": [
+       "xale"
+      ],
+      "cor2": "6a5a4a",
+      "pe": "sapato"
+     },
+     "onde": [
+      34.5,
+      294
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Dona Ester",
+     "diario": "",
+     "texto": "Atrás da cortina fechada há duas velas acesas, dentro de um pote de barro. A dona da casa demora a decidir se confia no senhor. \"Minha avó acendia toda sexta. A avó dela também. Ninguém nunca explicou. Só disseram que era para acender escondido.\"",
+     "respostas": [
+      {
+       "texto": "Contar o que você já leu sobre isso",
+       "fim": "Você conta dos judeus que vieram fugidos e tiveram de trocar de nome. Ela fica um tempo olhando a chama. \"Então não era mania. Era saudade.\" Na sexta seguinte, ela abre dois dedos da cortina.",
+       "honra": 3,
+       "pratica": {
+        "oratoria": 3
+       },
+       "marcas": [
+        "fe_velas"
+       ]
+      },
+      {
+       "texto": "Perguntar o que mais a família faz",
+       "fim": "\"Varremos a casa da porta para dentro. Não comemos porco. Lavamos o morto com água da bilha.\" Ela conta nos dedos. \"Eu achava que toda família tinha esquisitice. A nossa tem calendário.\"",
+       "pratica": {
+        "medicina": 2
+       },
+       "honra": 2,
+       "marcas": [
+        "fe_velas"
+       ]
+      },
+      {
+       "texto": "Fechar melhor a cortina e não perguntar nada",
+       "fim": "Ela põe um pão trançado na sua mala. \"O senhor não perguntou. Há trezentos anos a gente reza para encontrar quem não pergunte.\"",
+       "honra": 3,
+       "vida": 20,
+       "marcas": [
+        "fe_velas"
+       ]
+      }
+     ]
+    }
+   ],
+   "volta": [
+    "Sexta-feira, antes de escurecer, tem pão. Não conte o motivo a ninguém.",
+    "Contei à minha neta. Ela disse que já sabia."
+   ]
+  },
+  {
+   "id": "aldeia",
+   "fe": true,
+   "titulo": "O toré na beira do rio",
+   "etapas": [
+    {
+     "quem": "Mestre Tomé",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "986143",
+      "cabelo": "liso",
+      "cor_cabelo": "8d8680",
+      "cor_roupa": "8a5a44",
+      "usa_chapeu": false,
+      "pecas": [
+       "colar"
+      ],
+      "pe": "descalco",
+      "cor_calca": "8a7a62"
+     },
+     "onde": [
+      -34,
+      374.5
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Mestre Tomé",
+     "diario": "",
+     "texto": "Um velho de maracá na mão está sentado diante de três ocas de palha. \"Faz quinze anos, o governo escreveu num relatório que não existe mais índio no Ceará. Eu li. Quer dizer, leram para mim. Fiquei preocupado com a minha família.\"",
+     "respostas": [
+      {
+       "texto": "Dançar o toré com eles",
+       "fim": "A roda gira, o pé bate no chão e o maracá conta o tempo. Quando para, o senhor está sem fôlego e muito bem acordado. \"Agora o chão também conhece o senhor\", diz o velho.",
+       "vida": 20,
+       "honra": 2,
+       "pratica": {
+        "vigor": 4,
+        "oratoria": 1
+       },
+       "marcas": [
+        "fe_aldeia"
+       ]
+      },
+      {
+       "texto": "Aprender o remédio da jurema",
+       "fim": "\"Esta árvore é mais velha que a sua faculdade.\" Ele mostra a casca e diz o que serve e o que mata. Não aceita dinheiro. \"Quem compra segredo acha que ficou dono.\"",
+       "ervas": 1,
+       "pratica": {
+        "plantas": 4,
+        "ervas": 4
+       },
+       "marcas": [
+        "fe_aldeia"
+       ]
+      },
+      {
+       "texto": "Escrever numa folha que eles existem",
+       "fim": "O senhor escreve os nomes, um por um, e assina embaixo. São trinta e sete. Mestre Tomé guarda a folha dentro de uma cabaça. \"Papel se vence com papel\", diz ele.",
+       "honra": 4,
+       "pratica": {
+        "oratoria": 2
+       },
+       "marcas": [
+        "fe_aldeia",
+        "lista_da_aldeia"
+       ]
+      }
+     ]
+    }
+   ],
+   "volta": [
+    "O governo ainda não veio conferir. A gente continua existindo enquanto espera.",
+    "De noite o maracá vai mais longe que a voz. Escute lá da ponte."
+   ]
+  },
+  {
+   "id": "mesa",
+   "fe": true,
+   "titulo": "A mesa de Dona Adelaide",
+   "etapas": [
+    {
+     "quem": "Dona Adelaide",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "adulto",
+      "cor_pele": "d2a07b",
+      "cabelo": "coque",
+      "oculos": true,
+      "cor_roupa": "4f6a78",
+      "cor_calca": "4f6a78",
+      "pecas": [
+       "babado"
+      ],
+      "pe": "sapato",
+      "brincos": true
+     },
+     "onde": [
+      -33.5,
+      556
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Dona Adelaide",
+     "diario": "",
+     "texto": "Seis cadeiras em volta de uma mesa redonda, papel, lápis e um livro francês traduzido faz pouco tempo. \"Não é teatro, doutor. A gente senta, faz silêncio e escreve o que vier. Metade das vezes não vem nada, e eu anoto também.\"",
+     "respostas": [
+      {
+       "texto": "Sentar à mesa e ficar em silêncio",
+       "fim": "Ninguém escreve nada. Mas, em dez minutos de silêncio, o senhor lembra de uma pessoa que passou o ano evitando lembrar. Dona Adelaide lhe passa um lenço, sem perguntar o nome.",
+       "vida": 20,
+       "honra": 1,
+       "marcas": [
+        "fe_mesa"
+       ]
+      },
+      {
+       "texto": "Elogiar que ela anota as vezes em que falha",
+       "fim": "\"É claro que anoto. Se eu contar só os acertos, qualquer moeda jogada para cima vira profeta.\" O senhor pensa nos seus tônicos e em quantas falhas nunca anotou.",
+       "honra": 2,
+       "pratica": {
+        "medicina": 4
+       },
+       "marcas": [
+        "fe_mesa"
+       ]
+      },
+      {
+       "texto": "Perguntar o que ela faz pelos vivos",
+       "fim": "Ela abre um armário cheio de frascos. \"Remédio de graça às quintas. O livro diz que, fora da caridade, não há salvação. Os mortos esperam. Quem tem febre, não.\"",
+       "honra": 3,
+       "pratica": {
+        "farmacia": 4,
+        "alquimia": 2
+       },
+       "marcas": [
+        "fe_mesa"
+       ]
+      }
+     ]
+    }
+   ],
+   "volta": [
+    "Quinta-feira é dia de remédio. A fila é grande, e nenhum fantasma ajuda a carregar.",
+    "Ontem a mesa respondeu que sim. Ninguém tinha perguntado nada. Anotei."
+   ]
+  },
+  {
+   "id": "alufa",
+   "fe": true,
+   "titulo": "As letras do alufá",
+   "etapas": [
+    {
+     "quem": "Alufá Salu",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "35201a",
+      "barba": "cheia",
+      "cor_cabelo": "c9c4bc",
+      "cor_roupa": "f2ede2",
+      "cor_calca": "f2ede2",
+      "usa_chapeu": true,
+      "chapeu": "gorro",
+      "cor_chapeu": "f2ede2",
+      "pe": "alpercata",
+      "pecas": [
+       "rosario"
+      ]
+     },
+     "onde": [
+      33.5,
+      583.5
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Alufá Salu",
+     "diario": "",
+     "texto": "Um velho de túnica branca escreve numa tábua de madeira, da direita para a esquerda. \"Isto é letra de reza. Na Bahia, em trinta e cinco, prenderam gente por saber ler assim. Tinham razão de ter medo: escravo que lê já saiu pela metade.\"",
+     "respostas": [
+      {
+       "texto": "Pedir que ele escreva o seu nome",
+       "fim": "Ele escreve, sopra a tinta e lhe mostra. O senhor não reconhece uma só letra. \"Assim o senhor sabe como é\", diz ele, sem maldade. \"Quase todo mundo olha para o seu papel desse jeito.\"",
+       "honra": 2,
+       "pratica": {
+        "oratoria": 3
+       },
+       "marcas": [
+        "fe_alufa"
+       ]
+      },
+      {
+       "texto": "Perguntar da revolta dos malês",
+       "fim": "Ele não levanta os olhos. \"Meu tio foi. Levava um papel destes costurado na roupa. Não parou bala. Mas o delegado mandou traduzir, e era uma oração por justiça.\"",
+       "honra": 3,
+       "pratica": {
+        "medicina": 1
+       },
+       "marcas": [
+        "fe_alufa"
+       ]
+      },
+      {
+       "texto": "Esperar com ele a hora da oração",
+       "fim": "Ele lava as mãos, os braços e o rosto, e estende a esteira para o lado do mar. O senhor espera na porta. Cinco vezes por dia, este homem para de carregar peso. Parece uma boa receita.",
+       "vida": 25,
+       "honra": 1,
+       "pratica": {
+        "saude": 3
+       },
+       "marcas": [
+        "fe_alufa"
+       ]
+      }
+     ]
+    }
+   ],
+   "volta": [
+    "Paz para o senhor. A esteira é pequena, mas cabe a sombra dos dois.",
+    "Hoje um menino escreveu a primeira letra. Levou a tarde toda. Não tem pressa nenhuma nisso."
+   ]
+  },
+  {
+   "id": "menina",
+   "titulo": "A menina do arraial",
+   "etapas": [
+    {
+     "quem": "Dona Socorro",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "adulto",
+      "cor_pele": "7d4d34",
+      "cor_roupa": "7d6a4a",
+      "cor_calca": "7d6a4a",
+      "lenco": "b5533f",
+      "pe": "alpercata"
+     },
+     "onde": [
+      37,
+      211
+     ],
+     "giro": 200,
+     "dica": "E   Falar com Dona Socorro",
+     "diario": "",
+     "texto": "\"O senhor é o doutor? Minha Rosinha pisou num espinho faz uma semana. O pé inchou, e agora a febre não baixa. Em Pedra Branca tem uma parteira que sabe abrir ferida, mas são cem metros de chão quente que essa menina não anda.\"",
+     "respostas": [
+      {
+       "texto": "Levar Rosinha a cavalo",
+       "fim": "Ela enrola a menina num pano limpo e põe um beiju na sua mão. \"Vá no passo, doutor. Mas vá.\"",
+       "vai": 1,
+       "leva": {
+        "tipo": "pessoa",
+        "nome": "Rosinha"
+       },
+       "honra": 2
+      },
+      {
+       "texto": "Abrir a ferida aqui mesmo",
+       "fim": "Você ferve a faca, conta até três e corta no dois, para ela não prender o fôlego. Sai um espinho do tamanho de uma unha. À noite, a febre cede. Dona Socorro passa a mão no seu rosto, como se o senhor também tivesse sete anos.",
+       "convencer": "medicina",
+       "honra": 6,
+       "fama": 4,
+       "marcas": [
+        "menina_salva"
+       ],
+       "pratica": {
+        "examinar": 3
+       },
+       "falha": {
+        "texto": "",
+        "fim": "Você corta no lugar errado. Rosinha grita, a mãe puxa a menina de volta, e o espinho continua lá. \"Agora o senhor leva ela a quem sabe. E leva hoje.\"",
+        "vai": 1,
+        "leva": {
+         "tipo": "pessoa",
+         "nome": "Rosinha"
+        },
+        "honra": -2
+       }
+      },
+      {
+       "texto": "Vender um tônico para a febre",
+       "fim": "Ela paga com as seis moedas que tinha. Dois dias depois, a parteira de Pedra Branca vem a pé e salva o pé da menina. Não salva a sua fama naquele arraial.",
+       "dinheiro": 6,
+       "honra": -9,
+       "fama": -3,
+       "marcas": [
+        "menina_tonico"
+       ]
+      }
+     ]
+    },
+    {
+     "quem": "Dona Marta, a parteira",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "adulto",
+      "cor_pele": "b27a54",
+      "cor_roupa": "e9e4d6",
+      "cor_calca": "5c4a61",
+      "pecas": [
+       "avental"
+      ],
+      "cor2": "e9e4d6",
+      "cabelo": "coque"
+     },
+     "onde": [
+      3.6,
+      126
+     ],
+     "giro": -90,
+     "dica": "E   Falar com Dona Marta, a parteira",
+     "diario": "leve Rosinha na garupa até Dona Marta, a parteira de Pedra Branca.",
+     "texto": "Dona Marta olha o pé, cheira o pano e já está com a água no fogo. \"Trouxe a tempo. Mais dois dias, e eu ia ter de chamar o serrador em vez do senhor. Quer ajudar ou quer ficar bonito na porta?\"",
+     "respostas": [
+      {
+       "texto": "Lavar as mãos e ajudar",
+       "fim": "Ela mostra onde cortar e por que ali. Lava antes, lava depois, e ferve até a linha. \"Vocês, doutores, acham que é o corte que cura. É a água fervida, meu filho.\" O senhor escreve isso na primeira página do caderno.",
+       "entrega": true,
+       "vai": 2,
+       "honra": 4,
+       "pratica": {
+        "medicina": 6,
+        "examinar": 4
+       }
+      },
+      {
+       "texto": "Segurar a mão da menina",
+       "fim": "Rosinha aperta o seu dedo até ele ficar roxo. Quando acaba, ela pergunta se doeu. No senhor. O senhor diz que um pouco.",
+       "entrega": true,
+       "vai": 2,
+       "honra": 6,
+       "vida": 5
+      }
+     ],
+     "espera_carga": true
+    },
+    {
+     "quem": "Dona Socorro",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "adulto",
+      "cor_pele": "7d4d34",
+      "cor_roupa": "7d6a4a",
+      "cor_calca": "7d6a4a",
+      "lenco": "b5533f",
+      "pe": "alpercata"
+     },
+     "onde": [
+      37,
+      211
+     ],
+     "giro": 200,
+     "dica": "E   Falar com Dona Socorro",
+     "diario": "volte ao arraial e conte a Dona Socorro que Rosinha está bem.",
+     "texto": "Ela vê o senhor chegar sozinho e senta no chão, antes de ouvir a primeira palavra.",
+     "respostas": [
+      {
+       "texto": "Dizer depressa que a menina está salva",
+       "fim": "Ela ri, chora e lhe dá um tapa no braço, nessa ordem. \"Da próxima vez, o senhor grita da estrada!\" O arraial inteiro junta oito moedas num lenço.",
+       "dinheiro": 8,
+       "honra": 5,
+       "fama": 5,
+       "marcas": [
+        "menina_salva"
+       ]
+      },
+      {
+       "texto": "Dizer que salvou o pé dela sozinho",
+       "fim": "O arraial faz festa para o senhor. Na semana seguinte, Dona Marta traz a menina de volta e conta como foi. Ninguém devolve a festa, mas ninguém repete.",
+       "dinheiro": 8,
+       "honra": -5,
+       "fama": 3,
+       "marcas": [
+        "menina_gabou"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agua",
+   "titulo": "Duas cargas d'água",
+   "etapas": [
+    {
+     "quem": "Seu Crispim",
+     "veste": {
+      "usa_saia": false,
+      "idade": "adulto",
+      "cor_pele": "c8926b",
+      "cor_roupa": "4a5f6a",
+      "pecas": [
+       "colete"
+      ],
+      "cor2": "6b4a2a",
+      "usa_chapeu": true,
+      "chapeu": "feltro",
+      "cor_chapeu": "4a3626",
+      "barba": "bigode",
+      "pe": "bota",
+      "barriga": 0.12
+     },
+     "onde": [
+      -4.4,
+      268
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Seu Crispim",
+     "diario": "",
+     "texto": "\"Tenho dois barris de água boa e uma freguesa que paga bem em Pedra Branca. Só me falta quem leve. O senhor põe num jumento, entrega na mão de Dona Quinha e traz o dinheiro. Um terço é seu. E não me dê água a quem não paga, que rio não é santo.\"",
+     "respostas": [
+      {
+       "texto": "Levar os barris",
+       "fim": "Ele amarra os barris com três nós. \"Jumento aguenta melhor que cavalo. E é mais honesto.\"",
+       "vai": 1,
+       "leva": {
+        "tipo": "carga",
+        "nome": "os barris"
+       },
+       "pratica": {
+        "montaria": 1
+       }
+      },
+      {
+       "texto": "Perguntar quanto a água custou a ele",
+       "fim": "\"Custou? Nada. O poço é do vizinho, e o vizinho está viajando desde que morreu.\" Ele ri. O senhor já pode dizer que sabia. Ele amarra os barris.",
+       "vai": 1,
+       "leva": {
+        "tipo": "carga",
+        "nome": "os barris"
+       },
+       "marcas": [
+        "agua_sabia"
+       ],
+       "pratica": {
+        "oratoria": 2
+       }
+      },
+      {
+       "texto": "Recusar",
+       "fim": "\"Então levo eu mesmo, e cobro o dobro.\" Ele cobra o triplo.",
+       "honra": 1,
+       "fica": true
+      }
+     ]
+    },
+    {
+     "quem": "Dona Quinha",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "velho",
+      "cor_pele": "633a27",
+      "cor_roupa": "93805f",
+      "cor_calca": "93805f",
+      "lenco": "e0d6bf",
+      "pe": "descalco"
+     },
+     "onde": [
+      -14.5,
+      134
+     ],
+     "giro": 120,
+     "dica": "E   Falar com Dona Quinha",
+     "diario": "leve os barris, num jumento ou cavalo, até Dona Quinha, em Pedra Branca.",
+     "texto": "Atrás de Dona Quinha há uma fila de onze pessoas com cuias na mão. Ela conta o dinheiro na palma. \"Juntamos o que deu. São doze moedas. Ele pediu vinte e quatro.\" Um menino passa o dedo na madeira molhada do barril e põe na boca.",
+     "respostas": [
+      {
+       "texto": "Dar a água toda e não cobrar nada",
+       "fim": "A fila anda sem empurrão. A última é Dona Quinha, que bebe devagar, de olhos fechados. \"Doutor, o senhor acaba de curar onze pessoas de uma vez. Nenhuma estava doente.\"",
+       "entrega": true,
+       "vai": 2,
+       "honra": 8,
+       "fama": 4,
+       "marcas": [
+        "agua_povo"
+       ]
+      },
+      {
+       "texto": "Aceitar as doze moedas pelos dois barris",
+       "fim": "\"Metade do preço, água inteira.\" Ela entrega as moedas e abre a torneira. Seu Crispim não vai gostar, mas ele também não está com sede.",
+       "entrega": true,
+       "vai": 2,
+       "dinheiro": 12,
+       "honra": 3,
+       "marcas": [
+        "agua_metade"
+       ]
+      },
+      {
+       "texto": "Cobrar o preço combinado",
+       "fim": "Eles pagam a metade agora e deixam um pilão, uma rede e uma aliança pelo resto. A fila bebe calada. O jumento é o único que não olha para o senhor, e era o único que podia.",
+       "entrega": true,
+       "vai": 2,
+       "dinheiro": 24,
+       "honra": -8,
+       "fama": -2,
+       "marcas": [
+        "agua_patrao"
+       ]
+      }
+     ],
+     "espera_carga": true
+    },
+    {
+     "quem": "Seu Crispim",
+     "veste": {
+      "usa_saia": false,
+      "idade": "adulto",
+      "cor_pele": "c8926b",
+      "cor_roupa": "4a5f6a",
+      "pecas": [
+       "colete"
+      ],
+      "cor2": "6b4a2a",
+      "usa_chapeu": true,
+      "chapeu": "feltro",
+      "cor_chapeu": "4a3626",
+      "barba": "bigode",
+      "pe": "bota",
+      "barriga": 0.12
+     },
+     "onde": [
+      -4.4,
+      268
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Seu Crispim",
+     "diario": "volte a Seu Crispim, em Serra Dourada, e preste contas da água.",
+     "texto": "\"Voltou inteiro. E o meu dinheiro? São dezesseis moedas para mim, oito para o senhor. Eu contei antes, para não haver poesia.\"",
+     "respostas": [
+      {
+       "texto": "Pagar as dezesseis moedas",
+       "fim": "Ele conta duas vezes e morde a terceira. \"Gosto de homem certo. Se quiser, tenho mais poços de vizinho.\"",
+       "dinheiro": -16,
+       "honra": -1
+      },
+      {
+       "texto": "Dizer que o vizinho morto mandou lembranças",
+       "fim": "Seu Crispim perde a cor. \"Quem lhe contou...\" Ele não termina a pergunta. Nunca mais vende daquele poço, e no domingo a cerca aparece aberta.",
+       "se": [
+        "agua_sabia"
+       ],
+       "honra": 4,
+       "fama": 2,
+       "marcas": [
+        "poco_aberto"
+       ],
+       "pratica": {
+        "persuasao": 3,
+        "intimidacao": 3
+       }
+      },
+      {
+       "texto": "Dizer que a água secou na estrada",
+       "fim": "\"Secou? Dois barris?\" Você aponta para o céu, que ajuda, porque não tem uma nuvem. Ele olha, olha, e acaba xingando o sol.",
+       "convencer": true,
+       "honra": -1,
+       "marcas": [
+        "agua_secou"
+       ],
+       "falha": {
+        "texto": "",
+        "fim": "\"Secou.\" Ele cheira o barril, que está molhado. Dois empregados saem de trás da porta. O senhor perde seis moedas e uma parte do orgulho.",
+        "dinheiro": -6,
+        "vida": -20
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tambor",
+   "titulo": "O tambor proibido",
+   "depois_de": [
+    "terreiro"
+   ],
+   "etapas": [
+    {
+     "quem": "Sargento Peixoto",
+     "veste": {
+      "cor_roupa": "2f4468",
+      "cor3": "a83a32",
+      "cor_calca": "2a3148",
+      "usa_chapeu": true,
+      "usa_saia": false,
+      "chapeu": "quepe",
+      "cor_chapeu": "1f2a44",
+      "pe": "bota",
+      "manga": "comprida",
+      "pecas": [
+       "farda"
+      ],
+      "idade": "adulto",
+      "barba": "bigode",
+      "barriga": 0.1,
+      "cor_pele": "b27a54"
+     },
+     "onde": [
+      -4.2,
+      260.5
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Sargento Peixoto",
+     "diario": "",
+     "texto": "\"Recebi ordem de recolher os tambores da Firmina. Perturbação do sossego. O problema é que ela curou a minha mãe em março. Preciso de um papel de doutor dizendo que o barulho faz mal à saúde. Ou de um papel dizendo que não faz. O senhor é que é o doutor.\"",
+     "respostas": [
+      {
+       "texto": "Escrever que tambor não faz mal a ninguém",
+       "fim": "O senhor escreve: \"Examinei o batuque e não achei doença.\" O sargento lê, dobra e guarda no quepe. \"Com isto eu durmo. E ela toca.\" Naquela noite, a cidade inteira dorme, com tambor e tudo.",
+       "honra": 6,
+       "fama": 2,
+       "marcas": [
+        "tambor_livre"
+       ]
+      },
+      {
+       "texto": "Escrever que faz mal",
+       "fim": "Três tambores vão para o porão da cadeia. No sábado, Serra Dourada fica tão quieta que dá para ouvir o senhor pensando. A mãe do sargento manda devolver a sua receita.",
+       "dinheiro": 10,
+       "honra": -10,
+       "fama": -1,
+       "marcas": [
+        "tambor_preso"
+       ]
+      },
+      {
+       "texto": "Convencer o sargento a perder a ordem",
+       "fim": "\"Perder como?\" O senhor explica que papel, no sertão, é comida de bode. Ele chama um bode. A ordem dura quatro segundos.",
+       "convencer": true,
+       "honra": 5,
+       "fama": 3,
+       "marcas": [
+        "tambor_livre",
+        "ordem_do_bode"
+       ],
+       "pratica": {
+        "persuasao": 4
+       },
+       "falha": {
+        "texto": "",
+        "fim": "\"O senhor quer que eu minta para o meu capitão?\" Ele leva um tambor, só um, e pede desculpa a cada degrau. Mãe Firmina começa outro no mesmo dia.",
+        "honra": -1,
+        "suspeita": 10,
+        "marcas": [
+         "tambor_um"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "terra",
+   "titulo": "O papel que não enxerga",
+   "depois_de": [
+    "aldeia"
+   ],
+   "etapas": [
+    {
+     "quem": "Doutor Valadão, o agrimensor",
+     "veste": {
+      "usa_saia": false,
+      "idade": "adulto",
+      "cor_pele": "dfb594",
+      "cor_roupa": "c9b48a",
+      "cor_calca": "4a3b2a",
+      "usa_chapeu": true,
+      "chapeu": "coco",
+      "cor_chapeu": "2c2624",
+      "oculos": true,
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "pe": "bota"
+     },
+     "onde": [
+      -4.2,
+      398
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Doutor Valadão, o agrimensor",
+     "diario": "",
+     "texto": "\"Colega! Vim medir a beira do rio para o coronel daqui. No papel, aquela terra está vazia. Só que o meu ajudante jura que viu fumaça. O senhor, que anda por lá, assina comigo que não mora ninguém? São vinte moedas por uma linha.\"",
+     "respostas": [
+      {
+       "texto": "Dizer que vai olhar antes de assinar",
+       "fim": "\"Olhar?\" Ele parece achar a ideia original. \"Pois olhe. Fale com quem achar, se achar alguém, e procure o marco velho de pedra. O papel espera. Papel não come.\"",
+       "vai": 1
+      },
+      {
+       "texto": "Assinar agora e receber",
+       "fim": "O senhor assina. Em maio, uma cerca atravessa a aldeia pelo meio. Mestre Tomé pergunta ao soldado como se expulsa quem não existe. O soldado também não sabe.",
+       "dinheiro": 20,
+       "honra": -15,
+       "marcas": [
+        "terra_vendida"
+       ]
+      }
+     ]
+    },
+    {
+     "quem": "Vó Jandira",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "velho",
+      "cor_pele": "986143",
+      "cabelo": "liso",
+      "cor_cabelo": "c9c4bc",
+      "cor_roupa": "8a5a44",
+      "cor_calca": "8a5a44",
+      "pecas": [
+       "colar"
+      ],
+      "pe": "descalco"
+     },
+     "onde": [
+      -33,
+      376
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Vó Jandira",
+     "diario": "pergunte a Vó Jandira, na aldeia do rio, desde quando eles moram ali.",
+     "texto": "\"Desde quando? Minha mãe nasceu ali, naquela oca. A mãe dela também. O rei de Portugal deu papel desta terra a nós, e ainda botou pedra. A pedra está no mato, perto do rio. O papel, o rato comeu. O rato não comeu a pedra.\"",
+     "respostas": [
+      {
+       "texto": "Ir procurar a pedra",
+       "fim": "\"Vá com o sol na nuca\", ela diz. \"E limpe o musgo com carinho, que ela é mais velha que eu.\"",
+       "vai": 2
+      },
+      {
+       "texto": "Contar quantas pessoas moram ali",
+       "fim": "São trinta e sete, e um para nascer. Ela conta com o senhor e corrige duas vezes. \"Agora, a pedra\", diz ela. \"Gente eles não veem. Pedra, eles veem.\"",
+       "vai": 2,
+       "pratica": {
+        "medicina": 2
+       },
+       "marcas": [
+        "lista_da_aldeia"
+       ]
+      }
+     ]
+    },
+    {
+     "quem": "o marco de pedra",
+     "veste": {},
+     "onde": [
+      -20,
+      366
+     ],
+     "giro": 0,
+     "dica": "E   Limpar o musgo da pedra",
+     "diario": "ache o marco de pedra no mato, perto do rio.",
+     "texto": "Debaixo do musgo há uma coroa gravada, uma cruz e um ano: 1707. A pedra está exatamente onde Vó Jandira disse que estaria.",
+     "respostas": [
+      {
+       "texto": "Copiar tudo no caderno",
+       "fim": "O senhor põe o papel sobre a pedra e esfrega o carvão. A coroa aparece sozinha, ao contrário do governo.",
+       "vai": 3,
+       "marcas": [
+        "marco_copiado"
+       ]
+      },
+      {
+       "texto": "Arrancar a pedra e vender",
+       "fim": "Ela é pesada e vale quinze moedas para um colecionador de Barra das Almas. Quando o senhor volta, o buraco ainda tem a forma dela.",
+       "dinheiro": 15,
+       "honra": -14,
+       "marcas": [
+        "terra_vendida"
+       ]
+      }
+     ],
+     "pedra": true
+    },
+    {
+     "quem": "Doutor Valadão, o agrimensor",
+     "veste": {
+      "usa_saia": false,
+      "idade": "adulto",
+      "cor_pele": "dfb594",
+      "cor_roupa": "c9b48a",
+      "cor_calca": "4a3b2a",
+      "usa_chapeu": true,
+      "chapeu": "coco",
+      "cor_chapeu": "2c2624",
+      "oculos": true,
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "pe": "bota"
+     },
+     "onde": [
+      -4.2,
+      398
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Doutor Valadão, o agrimensor",
+     "diario": "leve a cópia do marco ao agrimensor, em Barra das Almas.",
+     "texto": "Ele segura o papel contra a luz. \"Mil setecentos e sete. Colega, isto é uma maçada. Se eu puser isto no mapa, o coronel não me paga. Se eu não puser, o senhor vai contar, não vai?\"",
+     "respostas": [
+      {
+       "texto": "Ditar o mapa certo, com nome e tudo",
+       "fim": "Ele escreve: \"Terra da aldeia. Trinta e sete moradores.\" Assina com raiva e letra bonita. É o primeiro papel do governo, em quinze anos, que enxerga aquela gente.",
+       "honra": 8,
+       "fama": 5,
+       "marcas": [
+        "terra_dita"
+       ]
+      },
+      {
+       "texto": "Dizer que vai ao jornal da capital",
+       "fim": "\"Jornal?\" Ele tira os óculos, limpa e põe de volta. O mapa muda de ideia ali mesmo, na sua frente. O coronel manda dizer que o senhor tem coragem. Não é um elogio.",
+       "honra": 6,
+       "fama": 6,
+       "suspeita": 12,
+       "marcas": [
+        "terra_dita"
+       ],
+       "pratica": {
+        "intimidacao": 4
+       }
+      },
+      {
+       "texto": "Vender o silêncio por trinta moedas",
+       "fim": "\"Homem prático.\" O papel do marco vira cinza na lamparina. Naquela noite, o senhor sonha com uma pedra que sabe o seu nome.",
+       "dinheiro": 30,
+       "honra": -16,
+       "marcas": [
+        "terra_vendida"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carta",
+   "titulo": "A carta de recomendação",
+   "etapas": [
+    {
+     "quem": "Desembargador Nogueira",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "e9c6ab",
+      "barba": "cheia",
+      "cor_cabelo": "e4e0d8",
+      "cor_roupa": "1f1b1a",
+      "cor_calca": "1f1b1a",
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "usa_chapeu": true,
+      "chapeu": "coco",
+      "cor_chapeu": "1b1411",
+      "pe": "sapato",
+      "bengala": true
+     },
+     "onde": [
+      4.2,
+      405.5
+     ],
+     "giro": -90,
+     "dica": "E   Falar com Desembargador Nogueira",
+     "diario": "",
+     "texto": "\"O senhor quer ir a Fortaleza. Todos querem. Desde a seca, a capital só abre a porteira a quem leva carta. Eu escrevo cartas. Só me diga o que devo pôr nesta, porque eu assino com o meu nome, e ele é mais velho que o senhor.\"",
+     "respostas": [
+      {
+       "texto": "Pedir que ele conte o que o senhor fez pelo sertão",
+       "fim": "Ele já tinha perguntado por aí. Escreve sem parar, e lê a última linha em voz alta: \"Não sei se este homem é doutor. Sei que é útil.\" O senhor pede para tirar a primeira parte. Ele não tira.",
+       "provas": [
+        "menina_salva",
+        "agua_povo",
+        "poco_aberto",
+        "tambor_livre",
+        "terra_dita",
+        "bexiga_isolou",
+        "retirantes_acolhidos",
+        "mapa_publico",
+        "peste_salva",
+        "iria_saiu",
+        "seis_portas"
+       ],
+       "quantas": 2,
+       "honra": 3,
+       "marcas": [
+        "carta_da_capital",
+        "carta_honesta"
+       ]
+      },
+      {
+       "texto": "Pagar quarenta moedas pela carta",
+       "fim": "A pena anda mais depressa. A carta diz que o senhor é notável, ilustre e insigne. O senhor procura uma coisa que tenha feito. Não há. Custaria mais.",
+       "dinheiro": -40,
+       "honra": -4,
+       "marcas": [
+        "carta_da_capital",
+        "carta_comprada"
+       ]
+      },
+      {
+       "texto": "Distrair o velho e falsificar a assinatura",
+       "fim": "O senhor elogia a vista da janela. Ele vira o rosto por um minuto inteiro, porque gosta mesmo da vista. A carta fica perfeita. Nem o desembargador assina tão bem.",
+       "convencer": true,
+       "honra": -10,
+       "marcas": [
+        "carta_da_capital",
+        "carta_falsa"
+       ],
+       "falha": {
+        "texto": "",
+        "fim": "\"A janela dá para um muro, doutor.\" Ele guarda o tinteiro na gaveta e a gaveta na chave. \"Volte amanhã, com outra história. Ou com esta, mas verdadeira.\"",
+        "honra": -4,
+        "suspeita": 15,
+        "fica": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "conta",
+   "titulo": "Os que não entram na conta",
+   "etapas": [
+    {
+     "quem": "Dona Carlota",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "adulto",
+      "cor_pele": "c8926b",
+      "cor_roupa": "77505a",
+      "cor_calca": "77505a",
+      "pecas": [
+       "avental"
+      ],
+      "cor2": "e9e4d6",
+      "cabelo": "coque",
+      "pe": "sapato"
+     },
+     "onde": [
+      -34.5,
+      516
+     ],
+     "giro": 90,
+     "dica": "E   Falar com Dona Carlota",
+     "diario": "",
+     "texto": "\"O governo manda comida para cinquenta pessoas. Olhe em volta, doutor. São quarenta barracas, e ninguém para quieto para ser contado. Eu entrei em quatro, sorteadas, e achei três, cinco, duas e quatro crianças com fome. Que número eu escrevo?\"",
+     "respostas": [
+      {
+       "texto": "Cento e quarenta: a média das quatro, vezes quarenta",
+       "fim": "Três mais cinco mais duas mais quatro são catorze. Catorze dividido por quatro barracas dá três e meia. Três e meia vezes quarenta dá cento e quarenta. Dona Carlota faz a conta de novo no chão, com um graveto. \"Não preciso bater em toda porta. Preciso é sortear direito.\"",
+       "vai": 1,
+       "honra": 4,
+       "pratica": {
+        "medicina": 5
+       },
+       "marcas": [
+        "conta_certa"
+       ]
+      },
+      {
+       "texto": "Catorze: só as que ela viu",
+       "fim": "\"Catorze eu vi. E as outras trinta e seis barracas estão vazias?\" Não estão. O senhor refaz a conta: catorze em quatro barracas dá três e meia em cada uma. Em quarenta, são cento e quarenta. Contar só o que se vê é o jeito mais educado de esquecer o resto.",
+       "vai": 1,
+       "honra": 1,
+       "pratica": {
+        "medicina": 3
+       }
+      },
+      {
+       "texto": "Quinhentas e sessenta: catorze vezes quarenta",
+       "fim": "\"Catorze é o que eu achei em quatro barracas, não em uma.\" Ela tem razão. Antes de multiplicar, é preciso dividir: catorze por quatro, três e meia. Vezes quarenta, cento e quarenta. Se o governo descobre um número inflado, corta até o certo.",
+       "vai": 1,
+       "honra": 1,
+       "pratica": {
+        "medicina": 3
+       }
+      }
+     ]
+    },
+    {
+     "quem": "Fiscal Abreu",
+     "veste": {
+      "usa_saia": false,
+      "idade": "adulto",
+      "cor_pele": "d2a07b",
+      "cor_roupa": "2f3440",
+      "cor_calca": "2f3440",
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "oculos": true,
+      "usa_chapeu": false,
+      "cabelo": "calvo",
+      "pe": "sapato",
+      "barriga": 0.1
+     },
+     "onde": [
+      -6,
+      571
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Fiscal Abreu",
+     "diario": "leve o número de Dona Carlota, cento e quarenta crianças, ao fiscal Abreu, na praça da Junta.",
+     "texto": "\"Cento e quarenta? No meu livro são cinquenta. O resto da comida o armazém já vendeu, quer dizer, já guardou.\" Ele fecha o livro sobre o dedo, para não perder a página. \"O senhor é novo aqui. Trinta moedas costumam ajudar um homem a arredondar.\"",
+     "respostas": [
+      {
+       "texto": "Mostrar a conta e pedir o livro",
+       "fim": "O senhor explica o sorteio, a média e a multiplicação, alto o bastante para a praça ouvir. Quando termina, há doze pessoas em volta fazendo a conta nos dedos. No dia seguinte chegam cento e quarenta pratos.",
+       "honra": 8,
+       "fama": 6,
+       "marcas": [
+        "conta_aberta"
+       ],
+       "pratica": {
+        "oratoria": 4
+       }
+      },
+      {
+       "texto": "Arredondar para cinquenta e receber",
+       "fim": "Cinquenta pratos para cento e quarenta crianças. Dona Carlota não grita. Ela só pergunta ao senhor quais noventa.",
+       "dinheiro": 30,
+       "honra": -18,
+       "marcas": [
+        "conta_vendida"
+       ]
+      },
+      {
+       "texto": "Pedir cem, para ele não perder a pose",
+       "fim": "Ele escreve cem e chama isso de generosidade. São cinquenta pratos a mais que ontem e quarenta a menos que a fome. O senhor escreve os dois números no caderno, um ao lado do outro.",
+       "honra": 2,
+       "fama": 2,
+       "marcas": [
+        "conta_cem"
+       ],
+       "pratica": {
+        "persuasao": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "passageira",
+   "titulo": "Uma passageira",
+   "ate_ano": 1883,
+   "etapas": [
+    {
+     "quem": "Benedita",
+     "veste": {
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "idade": "jovem",
+      "cor_pele": "4b2b1e",
+      "cor_roupa": "e0d6bf",
+      "cor_calca": "e0d6bf",
+      "lenco": "3f6b62",
+      "pe": "descalco",
+      "cabelo": "crespo"
+     },
+     "onde": [
+      33,
+      553
+     ],
+     "giro": -90,
+     "dica": "E   Falar com Benedita",
+     "diario": "",
+     "texto": "Uma moça está sentada atrás do banco, e não no banco. \"O senhor não me viu. Amanhã eu embarco para o sul, vendida. O meu nome já está no livro do navio. Mestre Libânio, da praia, disse que me esconde na jangada dele, se eu chegar lá. Mas na rua tem guarda.\"",
+     "respostas": [
+      {
+       "texto": "Levá-la na garupa, como se fosse sua paciente",
+       "fim": "Ela amarra o lenço na testa e começa a tossir. Tosse muito bem. \"Doutor nenhum guarda para\", ela diz. \"Têm medo de pegar.\"",
+       "vai": 1,
+       "leva": {
+        "tipo": "pessoa",
+        "nome": "Benedita"
+       },
+       "honra": 4
+      },
+      {
+       "texto": "Dizer que não pode se envolver",
+       "fim": "\"Eu sei. Quase todo mundo não pode.\" Quando o senhor olha de novo, o banco está vazio dos dois lados.",
+       "honra": -5,
+       "marcas": [
+        "benedita_so"
+       ]
+      },
+      {
+       "texto": "Avisar o guarda e receber a recompensa",
+       "fim": "Pagam vinte moedas, em notas novas. O navio sai às seis. O senhor descobre que dá para ouvir o apito de qualquer rua da cidade.",
+       "dinheiro": 20,
+       "honra": -30,
+       "marcas": [
+        "benedita_entregue"
+       ]
+      }
+     ]
+    },
+    {
+     "quem": "Mestre Libânio",
+     "veste": {
+      "usa_saia": false,
+      "idade": "adulto",
+      "cor_pele": "4b2b1e",
+      "cor_roupa": "e9e4d6",
+      "cor_calca": "8a7a62",
+      "calca": "arregacada",
+      "manga": "arregacada",
+      "usa_chapeu": true,
+      "chapeu": "palha",
+      "cor_chapeu": "cdb06e",
+      "pe": "descalco"
+     },
+     "onde": [
+      -18,
+      605
+     ],
+     "giro": 180,
+     "dica": "E   Falar com Mestre Libânio",
+     "diario": "leve Benedita na garupa até Mestre Libânio, na praia, perto das jangadas.",
+     "texto": "\"Chegaram.\" Ele já está com a vela solta. \"Seis paus, um pano, e o mar inteiro. Navio de vender gente não chega perto de onde jangada passa.\" Benedita pisa na madeira molhada e olha para o senhor. \"E o que eu digo, se perguntarem quem me trouxe?\"",
+     "respostas": [
+      {
+       "texto": "Dizer que foi um doutor de mentira",
+       "fim": "Ela ri pela primeira vez. \"Então era de verdade.\" A vela sobe. Mestre Libânio não aceita dinheiro. \"Ainda vai chegar o dia em que jangadeiro nenhum desta praia embarca escravo. Guarde a minha palavra.\"",
+       "entrega": true,
+       "honra": 12,
+       "fama": 2,
+       "marcas": [
+        "benedita_livre"
+       ]
+      },
+      {
+       "texto": "Dar dez moedas para ela recomeçar",
+       "fim": "Ela amarra as moedas no lenço. \"Eu devolvo.\" O senhor diz que não precisa. \"Precisa\", diz ela. \"Agora eu posso dever.\"",
+       "entrega": true,
+       "dinheiro": -10,
+       "honra": 14,
+       "marcas": [
+        "benedita_livre"
+       ]
+      }
+     ],
+     "espera_carga": true
+    }
+   ]
+  },
+  {
+   "id": "exame",
+   "tipo": "final",
+   "titulo": "O exame da Junta",
+   "se": [
+    "carta_da_capital"
+   ],
+   "depois_de": [
+    "conta"
+   ],
+   "etapas": [
+    {
+     "quem": "Seu Anacleto, o porteiro",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "b27a54",
+      "cor_roupa": "2f3440",
+      "cor_calca": "2f3440",
+      "pecas": [
+       "paleto"
+      ],
+      "usa_chapeu": false,
+      "barba": "bigode",
+      "cor_cabelo": "8d8680",
+      "pe": "sapato"
+     },
+     "onde": [
+      3,
+      572
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Seu Anacleto, o porteiro",
+     "diario": "",
+     "texto": "\"Junta de Higiene da Província. Aqui se decide quem é médico e quem só tem a maleta.\" Ele lê a sua carta de cabeça para baixo, por costume. \"O conselheiro Moura está recebendo hoje. O senhor entra agora ou prefere continuar sendo doutor mais um pouco?\"",
+     "respostas": [
+      {
+       "texto": "Entrar",
+       "fim": "Ele abre a porta com as duas mãos. \"Limpe os pés. Se perguntarem, fui eu que mandei.\"",
+       "vai": 1
+      },
+      {
+       "texto": "Deixar para outro dia",
+       "fim": "\"Muito prudente. Tem um que está pensando desde sessenta e quatro.\"",
+       "fica": true
+      }
+     ]
+    },
+    {
+     "quem": "Conselheiro Moura",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "dfb594",
+      "barba": "cheia",
+      "cor_cabelo": "e4e0d8",
+      "cor_roupa": "1b1411",
+      "cor_calca": "1b1411",
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "oculos": true,
+      "usa_chapeu": false,
+      "cabelo": "calvo",
+      "pe": "sapato"
+     },
+     "onde": [
+      -3,
+      572
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Conselheiro Moura",
+     "diario": "fale com o conselheiro Moura, na Junta de Higiene, e responda ao exame.",
+     "texto": "O conselheiro não levanta os olhos do papel. \"Primeira pergunta. Um homem treme de frio, queima de febre e depois sua. No dia seguinte, está bom. No outro, começa tudo de novo, à mesma hora. O que ele tem, e o que o senhor dá?\"",
+     "respostas": [
+      {
+       "texto": "Maleita. Quinino, e na dose certa",
+       "fim": "\"Muito bem.\" Ele levanta os olhos. \"Metade dos que sentam aqui responde sangria. A outra metade já é professor.\"",
+       "vai": 2,
+       "marcas": [
+        "exame_febre"
+       ],
+       "pratica": {
+        "medicina": 3
+       }
+      },
+      {
+       "texto": "Bexiga. Isolar a casa",
+       "fim": "\"Bexiga não vai embora no dia seguinte, doutor. Febre que marca hora é maleita, e maleita pede quinino.\" Ele risca alguma coisa. O risco é comprido.",
+       "vai": 2
+      },
+      {
+       "texto": "Fraqueza do sangue. Um tônico especial",
+       "fim": "\"Um tônico.\" Ele escreve a palavra e a sublinha. \"O senhor sabe que eu tenho uma prateleira só disso? Está cheia. O cemitério também.\"",
+       "vai": 2,
+       "honra": -1
+      }
+     ]
+    },
+    {
+     "quem": "Conselheiro Moura",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "dfb594",
+      "barba": "cheia",
+      "cor_cabelo": "e4e0d8",
+      "cor_roupa": "1b1411",
+      "cor_calca": "1b1411",
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "oculos": true,
+      "usa_chapeu": false,
+      "cabelo": "calvo",
+      "pe": "sapato"
+     },
+     "onde": [
+      -3,
+      572
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Conselheiro Moura",
+     "diario": "responda à segunda pergunta do conselheiro Moura.",
+     "texto": "\"Segunda. Dei um tônico a quarenta doentes, e trinta sararam. O fabricante quer pôr no rótulo que ele cura três em cada quatro. Mas dei água com açúcar a outros quarenta, da mesma doença, e sararam vinte e nove. O tônico cura?\"",
+     "respostas": [
+      {
+       "texto": "Quase nada: sem ele, já saravam vinte e nove",
+       "fim": "\"Exato.\" Ele larga a pena. \"Trinta menos vinte e nove é um. Um, em quarenta, a sorte faz sozinha. Quem não olha para os que tomaram água acredita em qualquer rótulo.\" O senhor pensa nos seus, que eram bonitos.",
+       "vai": 3,
+       "marcas": [
+        "exame_conta"
+       ],
+       "pratica": {
+        "medicina": 5
+       }
+      },
+      {
+       "texto": "Cura: trinta em quarenta são três quartos",
+       "fim": "\"A divisão está certa. A pergunta é que está errada. Setenta e cinco por cento, comparado com o quê? Com água, sararam vinte e nove em quarenta, que é quase o mesmo. O corpo é que curou. O frasco assistiu.\"",
+       "vai": 3,
+       "pratica": {
+        "medicina": 2
+       }
+      },
+      {
+       "texto": "Depende do preço do frasco",
+       "fim": "O secretário ri e finge que tossiu. O conselheiro não finge nada. \"Essa resposta é a mais sincera da semana. E está errada.\"",
+       "vai": 3,
+       "honra": -1
+      }
+     ]
+    },
+    {
+     "quem": "Conselheiro Moura",
+     "veste": {
+      "usa_saia": false,
+      "idade": "velho",
+      "cor_pele": "dfb594",
+      "barba": "cheia",
+      "cor_cabelo": "e4e0d8",
+      "cor_roupa": "1b1411",
+      "cor_calca": "1b1411",
+      "pecas": [
+       "paleto",
+       "gravata"
+      ],
+      "oculos": true,
+      "usa_chapeu": false,
+      "cabelo": "calvo",
+      "pe": "sapato"
+     },
+     "onde": [
+      -3,
+      572
+     ],
+     "giro": 0,
+     "dica": "E   Falar com Conselheiro Moura",
+     "diario": "responda à última pergunta do conselheiro Moura.",
+     "texto": "Ele fecha a pasta, cruza as mãos em cima dela e fala mais baixo. \"Última. Não está no regulamento. Escrevi à Bahia e ao Rio, e ninguém lá se lembra do senhor. Onde foi que o senhor se formou?\"",
+     "respostas": [
+      {
+       "texto": "\"Em lugar nenhum. Aprendi no sertão, errando.\"",
+       "fim": "Faz-se um silêncio que dá para examinar. \"Eu sei\", diz o conselheiro. \"Queria ver se o senhor sabia.\"",
+       "se": [
+        "exame_febre",
+        "exame_conta"
+       ],
+       "honra": 15,
+       "fama": 5,
+       "marcas": [
+        "final_licenca"
+       ],
+       "final": "licenca"
+      },
+      {
+       "texto": "\"Em lugar nenhum. Aprendi no sertão, errando.\"",
+       "fim": "\"E ainda erra\", diz ele, olhando os seus riscos. \"Mas é o primeiro que me diz isso sem que eu precise chamar o delegado.\"",
+       "se_nao": [
+        "exame_febre",
+        "exame_conta"
+       ],
+       "honra": 12,
+       "marcas": [
+        "final_aprendiz"
+       ],
+       "final": "aprendiz"
+      },
+      {
+       "texto": "\"Em Salvador, com distinção.\"",
+       "fim": "O senhor descreve a escada da faculdade, o cheiro do anfiteatro, um professor manco. O conselheiro ouve tudo. O secretário pega o carimbo. O senhor nunca foi a Salvador.",
+       "convencer": true,
+       "honra": -15,
+       "fama": 15,
+       "marcas": [
+        "final_farsa"
+       ],
+       "final": "farsa",
+       "falha": {
+        "texto": "",
+        "fim": "\"Em Salvador\", ele repete. \"Eu dei aula em Salvador por vinte e dois anos.\" A porta atrás do senhor já estava aberta. Quem a segura é um soldado.",
+        "honra": -8,
+        "fama": -20,
+        "marcas": [
+         "final_prisao"
+        ],
+        "final": "prisao"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

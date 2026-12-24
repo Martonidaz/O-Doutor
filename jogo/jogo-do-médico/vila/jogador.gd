@@ -5,9 +5,7 @@ const Movimento = preload("res://regras/movimento.gd")
 const ANDAR := 3.0  # metros por segundo
 const CORRER := 6.0
 const ACELERACAO := 20.0  # metros por segundo, a cada segundo
-const GRAVIDADE := 9.8
-const CAVALO := 2.1  # quantas vezes o cavalo é mais rápido
-const COM_FITA := 1.2  # a fita da Comadre Fulozinha
+const COM_XALE := 1.1  # o xale da moça da estrada
 const FORCA := 260.0  # newtons: a força para empurrar objetos
 const ALTURA_DA_CAMERA := 1.55
 const PERTO_DEMAIS := 0.8  # metros: com a câmera mais perto que isto, só se vê a cabeça dele por dentro
@@ -15,25 +13,34 @@ const NADAR := 1.7
 const FUNDO := 0.95  # metros de água: daqui para baixo o pé não alcança
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
 const GIRO_TECLADO := 2.0  # radianos por segundo
+const EM_GUARDA := 1.5  # com os braços levantados se anda devagar
 const CAMERA_BAIXO := -0.9  # limites para a câmera não dar cambalhota
 const CAMERA_CIMA := 0.25
 
 signal atacou
+signal levantou_a_guarda
+signal cansou  # correu até perder o fôlego
 
 # Quando falso, o médico fica parado (durante a consulta).
 var ativo := true
 # Quando uma cena leva o médico andando sozinho, o lugar aonde ele vai.
 var destino := Vector3.INF
 var cavalo: Node3D  # quando montado, o cavalo que leva o médico
+var guarda_ha := -1.0  # há quantos segundos a guarda está levantada; negativo é abaixada
 var tremida := 0.0
 var na_frente := false  # encostado na parede, ele some para não tapar a câmera
 var arredores: Node3D  # quem sabe onde há água
 var nadando := false
+var exausto := false  # sem fôlego: só volta a correr depois de recuperar um terço
 var fase_do_nado := 0.0
 var tempo := 0.0
 
 @onready var boneco: Node3D = $Boneco
 @onready var braco: SpringArm3D = $BracoDaCamera
+
+
+func _ready() -> void:
+	axis_lock_linear_y = true  # nenhuma batida empurra para cima
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -53,8 +60,13 @@ func _physics_process(delta: float) -> void:
 		entrada = Input.get_vector("esquerda", "direita", "frente", "tras")
 		girar_camera(Input.get_axis("camera_direita", "camera_esquerda") * GIRO_TECLADO * delta, 0)
 
+	var defende: bool = ativo and cavalo == null and not nadando and Input.is_action_pressed("defender")
+	if defende and guarda_ha < 0:
+		levantou_a_guarda.emit()
+	guarda_ha = maxf(guarda_ha, 0.0) + delta if defende else -1.0
+
 	var direcao: Vector3 = Movimento.direcao_no_chao(entrada, braco.rotation.y)
-	var rapidez := CORRER if Input.is_action_pressed("correr") else ANDAR
+	var rapidez := EM_GUARDA if defende else correndo(direcao != Vector3.ZERO, delta)
 	# Bêbado, o rumo balança: a direção gira para um lado e para o outro.
 	var tonto: float = Partida.embriaguez
 	tempo += delta
@@ -66,8 +78,12 @@ func _physics_process(delta: float) -> void:
 		var falta := destino - global_position
 		direcao = Vector3(falta.x, 0, falta.z).normalized()
 		rapidez = ANDAR
+	if "botas" in Partida.itens and cavalo == null:
+		rapidez *= 1.1  # botas de couro, da selaria
 	if cavalo:
-		rapidez *= CAVALO * (COM_FITA if "fita" in Partida.itens else 1.0)
+		rapidez *= cavalo.fator()
+	elif "xale" in Partida.itens:
+		rapidez *= COM_XALE
 	var agua: float = arredores.fundura(global_position) if arredores else 0.0
 	# A água pela cintura já pesa: cada metro tira metade da pressa.
 	rapidez *= 1.0 - 0.5 * minf(agua, 1.0)
@@ -78,7 +94,10 @@ func _physics_process(delta: float) -> void:
 		rapidez = NADAR * (1.5 if Input.is_action_pressed("correr") else 1.0)
 	var no_chao := Vector3(velocity.x, 0, velocity.z)
 	no_chao = no_chao.move_toward(direcao * rapidez, (ACELERACAO if cavalo == null else 9.0) * delta)
-	velocity = Vector3(no_chao.x, velocity.y - GRAVIDADE * delta, no_chao.z)
+	# O chão do jogo é todo plano, na altura zero. A cápsula é redonda embaixo e em cima, e bater correndo
+	# numa pessoa, num barril ou na quina de uma casa a fazia escorregar para cima, até o telhado.
+	global_position.y = 0.0
+	velocity = no_chao
 	move_and_slide()
 	empurrar(delta)
 
@@ -92,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		cavalo.rotation.y = boneco.rotation.y
 		cavalo.animar(andou, delta)
 		cavalo.position.y -= minf(agua, 0.7)
-		boneco.position.y = cavalo.GARUPA - 0.42 + cavalo.position.y
+		boneco.position.y = cavalo.altura_da_sela() - 0.42 + cavalo.position.y
 	elif nadando:
 		nadar(andou, delta)
 	else:
@@ -100,7 +119,7 @@ func _physics_process(delta: float) -> void:
 			boneco.position.y = -agua
 		var antes := floori(boneco.fase / PI)
 		boneco.animar(andou, delta)
-		if floori(boneco.fase / PI) != antes and is_on_floor():
+		if floori(boneco.fase / PI) != antes:
 			Som.tocar("passo%d" % randi_range(0, 3), null, 1.0, -9.0 if rapidez <= ANDAR else -5.0)
 	tremida = move_toward(tremida, 0.0, delta)
 	braco.position = Vector3(sin(tremida * 90.0), sin(tremida * 70.0), 0) * tremida * 0.2
@@ -110,6 +129,23 @@ func _physics_process(delta: float) -> void:
 	if tapa != na_frente:
 		na_frente = tapa
 		boneco.visible = not tapa
+
+
+# A velocidade de quem anda ou corre. A cavalo quem se cansa é o cavalo, e a nado o ritmo é outro.
+func correndo(anda: bool, delta: float) -> float:
+	var quer := Input.is_action_pressed("correr")
+	if cavalo or nadando:
+		Partida.descansar(delta)
+		return CORRER if quer else ANDAR
+	if quer and anda and ativo and not exausto:
+		if not Partida.correr(delta):
+			exausto = true
+			cansou.emit()
+		return CORRER * Partida.Habilidades.pressa(Partida.nivel("vigor"))
+	Partida.descansar(delta)
+	if Partida.folego > 0.33:
+		exausto = false
+	return ANDAR
 
 
 # Força é massa vezes aceleração: com a mesma força, o caixote anda mais que o barril.
@@ -179,7 +215,9 @@ func apear() -> void:
 	animal.corpo.process_mode = PROCESS_MODE_INHERIT
 	animal.reparent(get_parent())
 	animal.position.y = 0
-	global_position += animal.global_basis.x * 0.9
+	# Desce pela esquerda, como todo cavaleiro. Se houver parede ali, desce pela direita.
+	var para_o_lado := animal.global_basis.x.normalized() * 0.9
+	move_and_collide(-para_o_lado if test_move(global_transform, para_o_lado) else para_o_lado)
 	boneco.position.y = 0
 	boneco.posando = false
 	boneco.get_node("%PernaE").rotation = Vector3.ZERO

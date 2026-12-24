@@ -6,6 +6,8 @@ extends Translation
 const TROCAS := {
 	"^E {2,}": "",
 	"Aperte F ou clique": "Toque em Lançar",
+	"^F ou clique: bater": "Toque em Soco para bater",
+	"^Segure C ou o botão direito: defender": "Segure Defender para se defender",
 	"Aperte N": "Toque em Dormir",
 	"aperte N": "toque em Dormir",
 	"Aperte E": "Toque no botão da ação",
@@ -13,6 +15,7 @@ const TROCAS := {
 	"^E ou clique: avançar.*$": "Toque na tela para avançar",
 	"^E ou Enter: pular$": " ",
 	"\\nF3 esconde$": "",
+	"^Tab, Esc ou clique": "Toque na tela",
 	"voz do computador": "voz do celular",
 }
 
