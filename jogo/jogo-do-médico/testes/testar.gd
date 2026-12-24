@@ -20,6 +20,7 @@ const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
+const Briga = preload("res://regras/briga.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -66,6 +67,7 @@ func _init() -> void:
 	testar_fichas()
 	testar_vizinhanca()
 	testar_passada()
+	testar_briga()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -1129,4 +1131,41 @@ func testar_corpo() -> void:
 	partida.descansar(3.0)
 	conferir("três segundos devolvem metade", is_equal_approx(partida.folego, 0.5), true)
 	conferir("vigor segura o golpe", [Habilidades.dano_sofrido(20, 1), Habilidades.dano_sofrido(20, 5)], [20, 15])
+	partida.free()
+
+
+func testar_briga() -> void:
+	conferir("guarda: abaixada, em cima da hora e levantada antes", [-1.0, 0.1, 0.8].map(func(ha: float) -> int: return Briga.dano_que_passa(25, ha)), [25, 0, 7])
+	conferir("com o bêbado não adianta conversa", [Briga.fechado("bebado", "persuadir"), Briga.fechado("bebado", "intimidar")], [true, false])
+	conferir("o bravo só escuta depois de apanhar", [Briga.fechado("bravo", "pagar"), Briga.fechado("bravo", "pagar", true)], [true, false])
+	# As contas do docs/passo-17: 25 + 30 do medroso + 20 do facão + 2 vitórias = 79.
+	conferir("a soma do medo", Briga.chance("intimidar", "medroso", 25, 20, 2), 79)
+	conferir("nunca é certo nem impossível", [Briga.chance("intimidar", "medroso", 90, 30, 5, true), Briga.chance("persuadir", "bravo", 0)], [95, 5])
+	conferir("se defender rende fama", Briga.fim("venceu"), {"dinheiro": 0, "honra": 0, "fama": 4, "suspeita": 0})
+	conferir("começar a briga gasta tudo o que ela rendeu", Briga.fim("venceu", true), {"dinheiro": 0, "honra": -5, "fama": 0, "suspeita": 20})
+	conferir("facão contra mão vazia pesa", Briga.fim("venceu", false, "facao"), {"dinheiro": 0, "honra": -3, "fama": 4, "suspeita": 15})
+	conferir("contra outro armado, não", Briga.fim("venceu", false, "facao", true).suspeita, 0)
+	conferir("ninguém vem nos dois primeiros dias, e o primeiro vem com certeza",
+		[Briga.vem_alguem(2, false, 0, 0.0), Briga.vem_alguem(3, false, 0, 0.99), Briga.vem_alguem(4, true, 0, 0.4), Briga.vem_alguem(4, true, -20, 0.4)], [false, true, false, true])
+	var perigo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
+	var t: Dictionary = perigo.briga
+	for humor: String in Briga.HUMORES:
+		conferir("o %s tem nome, grito, fala e motivos" % humor, t.nomes.has(humor) and t.gritos.has(humor) and t.falas.has(humor)
+			and t.fechado[humor].has_all(Briga.HUMORES[humor].fecha), true)
+	conferir("toda arma tem texto na venda", t.arsenal.has_all(Briga.ARMAS.keys()), true)
+	conferir("todo fim de briga tem frase", t.fins.has_all(Briga.FINS.keys().filter(func(como: String) -> bool: return como != "comecou")), true)
+	conferir("todo jeito de conversar é conhecido", (t.respostas + perigo.encontros.capanga.respostas).all(func(r: Dictionary) -> bool:
+		return r.jeito in ["persuadir", "intimidar", "desculpar", "pagar"]), true)
+	var partida := nova_partida()
+	partida.dinheiro = 50
+	conferir("sem garrucha não se compra chumbo", partida.comprar_arma("chumbo"), false)
+	conferir("a garrucha já vem carregada", [partida.comprar_arma("garrucha"), partida.arma, partida.chumbo, partida.dinheiro], [true, "garrucha", 1, 5])
+	conferir("e o chumbo vem de três em três", [partida.comprar_arma("chumbo"), partida.chumbo, partida.dinheiro], [true, 4, 1])
+	partida.trocar_de_arma()
+	conferir("depois da última arma vem a mão vazia", partida.arma, "")
+	conferir("o fôlego acaba depois de alguns golpes", range(6).map(func(_i: int) -> bool: return partida.gastar_folego(16)), [true, true, true, false, false, false])
+	partida.fama = 50
+	partida.acabar_briga("venceu")
+	partida.acabar_briga("fugiu")
+	conferir("a vila conta as brigas", [partida.fama, partida.brigas], [52, {"venceu": 1, "fugiu": 1}])
 	partida.free()

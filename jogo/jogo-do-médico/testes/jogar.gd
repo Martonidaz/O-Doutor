@@ -49,6 +49,7 @@ func jogar() -> void:
 	vila = current_scene
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false
 	# Quem passeia pode chegar perto do médico parado, e E puxaria conversa com ele.

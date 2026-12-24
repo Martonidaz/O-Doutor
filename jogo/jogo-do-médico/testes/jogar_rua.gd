@@ -75,6 +75,7 @@ func do_papel(papel: String) -> Array:
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_rua/partida.save"
 	partida.historia_ligada = false
 	DirAccess.remove_absolute(partida.arquivo)
@@ -373,6 +374,9 @@ func testar_capanga() -> void:
 	vila.perigo.sofrer(25)
 	conferir("ninguém bate em quem está conversando", partida.vida == 100)
 	vila.fechar_painel()
+	conferir("ele chega e pergunta antes de bater", await esperar(func() -> bool: return vila.painel.visible) and partida.vida == 100)
+	botoes()[1].pressed.emit()
+	capanga.guarda = 0.0  # aqui quem se testa é o soco
 	conferir("o golpe tira vida", await esperar(func() -> bool: return partida.vida == 75))
 	jogador.boneco.rotation.y = atan2(capanga.global_position.x - jogador.global_position.x, capanga.global_position.z - jogador.global_position.z)
 	for i in 3:
@@ -382,9 +386,16 @@ func testar_capanga() -> void:
 		await tocar("atacar")
 		await quadros(10)
 	conferir("três socos derrubam o capanga", capanga.estado == "caido")
-	await quadros(80)
+	conferir("e a rua espera a decisão do médico", await esperar(func() -> bool: return vila.painel.visible))
+	botoes()[-1].pressed.emit()
+	await esperar(livre)
+	await quadros(260)
+	conferir("depois dela o capanga vai embora, mas quem o mandou não esquece", do_papel("capanga").is_empty() and partida.inimigos.size() == 1)
+	await abrir_vila()
+	capanga = do_papel("capanga")[0]
 	partida.vida = 25
-	capanga.levantar()
+	capanga.global_position = jogador.global_position + Vector3(0, 0, 2)
+	vila.perigo.briga.partir(capanga, false)
 	partida.dinheiro = 30
 	var dia: int = partida.dia
 	await esperar(func() -> bool: return vila.perigo.encerrado)

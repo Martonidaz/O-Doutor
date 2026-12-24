@@ -13,7 +13,7 @@ const Luta = preload("res://vila/luta.gd")
 const PAPEIS := {
 	"passante": {"andar": 1.4, "correr": 4.5, "vida": 1},
 	"soldado": {"andar": 1.6, "correr": 4.9, "vida": 4},
-	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3},
+	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3, "dano": 21},
 	"brigao": {"andar": 2.0, "correr": 3.8, "vida": 3, "dano": 14},  # o dono da casa, quando a visita dá errado
 	"valentao": {"andar": 2.3, "correr": 4.4, "vida": 4, "dano": 12},  # quem procura briga na rua
 	"devoto": {"andar": 2.4, "correr": 5.2, "vida": 1},
@@ -68,7 +68,7 @@ var solto := INF  # segundos desde que encostou nele
 
 func _ready() -> void:
 	vida = PAPEIS[papel].vida
-	brigando = papel == "brigao"
+	brigando = papel in ["brigao", "capanga"]  # quem vem conversar antes passa por briga.preparar
 	collision_layer = 4
 	collision_mask = 7  # 1 é o mundo, 2 é o médico, 4 são as outras pessoas: 1 + 2 + 4
 	add_child(boneco)

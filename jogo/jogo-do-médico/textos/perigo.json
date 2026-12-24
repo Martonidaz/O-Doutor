@@ -61,11 +61,11 @@
           "honra": 10,
           "perdoa": true,
           "fim": "Ele não esperava por isso. \"Vou dizer que o senhor teve coragem.\"",
-          "depois": "some"
+          "depois": "some",
+          "jeito": "pagar"
         },
         {
           "texto": "Oferecer tratamento de verdade, sem cobrar",
-          "convencer": true,
           "honra": 6,
           "perdoa": true,
           "fim": "\"Se for mentira de novo, eu volto.\"",
@@ -73,11 +73,11 @@
           "falha": {
             "fim": "\"Mais uma promessa.\" Ele fecha a mão.",
             "depois": "briga"
-          }
+          },
+          "jeito": "persuadir"
         },
         {
           "texto": "Pôr a culpa no fornecedor do tônico",
-          "convencer": true,
           "honra": -8,
           "perdoa": true,
           "fim": "Ele guarda o nome de um inocente e vai embora.",
@@ -86,12 +86,18 @@
             "honra": -8,
             "fim": "\"O senhor não sabe nem mentir.\"",
             "depois": "briga"
-          }
+          },
+          "jeito": "persuadir"
         },
         {
-          "texto": "Não dizer nada e se preparar",
-          "fim": "Ele também se prepara.",
-          "depois": "briga"
+          "texto": "Olhar nos olhos dele e mandar que volte",
+          "jeito": "intimidar",
+          "fim": "Ele mede você de cima a baixo. \"Eu digo que não achei o senhor.\"",
+          "depois": "some",
+          "falha": {
+            "fim": "Ele ri pelo nariz. \"Doutor, eu já fui ameaçado por gente grande.\"",
+            "depois": "briga"
+          }
         }
       ]
     },
@@ -132,5 +138,189 @@
     "titulo": "APAGOU",
     "texto": "Você acorda na calçada, com um cachorro dormindo na sua barriga, sem cinco moedas e com uma tatuagem de carvão que diz \"viva o Barão\"."
   },
-  "levantou": "Você já estava no chão quando ouviu um sino, e não havia ninguém no sino. Levantou. Não sabe como."
+  "levantou": "Você já estava no chão quando ouviu um sino, e não havia ninguém no sino. Levantou. Não sabe como.",
+  "briga": {
+    "nomes": {
+      "bebado": "Um bêbado valente",
+      "bravo": "Um valentão",
+      "medroso": "Um rapaz nervoso",
+      "frio": "Um jagunço"
+    },
+    "gritos": {
+      "bebado": [
+        "Ô doutorzinho! Vem cá que eu lhe curo!",
+        "Doutor! O senhor me deve uma dança ou um soco!"
+      ],
+      "bravo": [
+        "Ei, doutor! É com o senhor mesmo!",
+        "Doutor! Pare aí, que hoje a gente se acerta!"
+      ],
+      "medroso": [
+        "Do-doutor! O senhor fique aí parado!",
+        "Doutor! Eu não tenho medo do senhor, visse?"
+      ],
+      "frio": [
+        "Doutor Bento. Um minuto do seu tempo."
+      ],
+      "fugiu": "Isso, doutor! Corra, que a vila está vendo!"
+    },
+    "falas": {
+      "bebado": [
+        "O seu remédio não me deu sono, doutor. Me deu foi raiva. E sono também, mas a raiva veio primeiro."
+      ],
+      "bravo": [
+        "Minha mãe tomou a sua garrafa e passou três dias cantando. Ela não canta, doutor. Ninguém merecia aquilo."
+      ],
+      "medroso": [
+        "Disseram que quem derruba o doutor ganha respeito. Eu preciso muito de respeito, doutor. O senhor me desculpe."
+      ],
+      "frio": [
+        "Não é nada pessoal, doutor. Pagaram metade antes e pagam a outra quando o senhor estiver no chão."
+      ]
+    },
+    "opcoes": {
+      "correr": "Correr",
+      "brigar": "Brigar",
+      "conversar": "Conversar",
+      "voltar": "Voltar"
+    },
+    "respostas": [
+      {
+        "texto": "Acalmar com boa conversa",
+        "jeito": "persuadir",
+        "fim": "Ele abre a mão, olha para ela e parece não lembrar por que estava fechada.",
+        "falha": {
+          "fim": "\"Bonito. Agora fale isso sem dente.\""
+        }
+      },
+      {
+        "texto": "Falar grosso e dar um passo à frente",
+        "jeito": "intimidar",
+        "fim": "Ele dá dois passos para trás e finge que era para lá que ia.",
+        "falha": {
+          "fim": "\"O senhor fez essa cara no espelho antes de sair?\""
+        }
+      },
+      {
+        "texto": "Pedir desculpa, mesmo sem saber do quê",
+        "jeito": "desculpar",
+        "honra": 1,
+        "fama": -1,
+        "fim": "\"Desculpa aceita.\" Ele também não sabia do quê.",
+        "falha": {
+          "fama": -1,
+          "fim": "\"Desculpa não enche barriga, doutor.\""
+        }
+      },
+      {
+        "texto": "Oferecer 6 moedas",
+        "jeito": "pagar",
+        "custo": 6,
+        "dinheiro": -6,
+        "honra": -2,
+        "fim": "Ele conta as moedas, devolve o seu chapéu, que nem tinha caído, e vai embora.",
+        "falha": {
+          "dinheiro": -6,
+          "fim": "Ele guarda as moedas. \"Isso foi pelo incômodo. Agora vamos ao assunto.\""
+        }
+      }
+    ],
+    "fechado": {
+      "bebado": {
+        "persuadir": "está bêbado demais para ouvir"
+      },
+      "bravo": {
+        "pagar": "dinheiro só o ofende"
+      },
+      "medroso": {},
+      "frio": {
+        "intimidar": "esse já viu coisa pior",
+        "desculpar": "ele não veio por desculpa"
+      }
+    },
+    "ja_tentou": "já tentou",
+    "correu": "Corra! Ele demora um instante para entender.",
+    "ensina": "F ou clique: bater.\nSegure C ou o botão direito: defender. Levantar a guarda em cima da hora devolve o golpe.",
+    "revidou": [
+      "Agora o senhor vai ver!",
+      "Bateu em quem não devia, doutor!"
+    ],
+    "sem_chumbo": "A garrucha faz clique. Falta chumbo.",
+    "sem_arma": "Você não tem arma nenhuma. Só a mala, que já é pesada.",
+    "empunhou": "Na mão: %s.",
+    "guardou": "Mãos limpas.",
+    "desarmou": "O relho leva a arma da mão dele.",
+    "estalos": {
+      "acertou": [
+        "POF!",
+        "TOME!",
+        "PÁ!",
+        "VIXE!"
+      ],
+      "segurou": "TOC!",
+      "aparou": "ÊPA!",
+      "tiro": "BUM!"
+    },
+    "caiu": "Ele está no chão, olhando o céu como quem procura o erro. A rua inteira parou para ver o que o doutor faz agora.",
+    "rendeu": "Ele levanta as duas mãos. \"Chega, doutor! Chega, que eu tenho mãe!\"",
+    "depois": [
+      {
+        "texto": "Abrir a mala e cuidar dele",
+        "cuida": true,
+        "honra": 6,
+        "fama": 3,
+        "perdoa": true,
+        "fim": "\"O senhor quebra e conserta.\" A rua acha graça, e acha justo."
+      },
+      {
+        "texto": "Estender a mão",
+        "honra": 3,
+        "fama": 1,
+        "fim": "Ele aceita a mão. Pesa mais do que parecia."
+      },
+      {
+        "texto": "Tomar a arma dele",
+        "toma": true,
+        "honra": -2,
+        "fim": "Agora ela é sua. Ele não pede de volta."
+      },
+      {
+        "texto": "Bater mais uma vez",
+        "so": "rendeu",
+        "bate": true,
+        "honra": -10,
+        "fama": -6,
+        "suspeita": 15,
+        "fim": "Ninguém na rua diz nada. É assim que você fica sabendo."
+      },
+      {
+        "texto": "Dar as costas e ir embora",
+        "fim": "Você ajeita o chapéu e não olha para trás. Dá vontade."
+      }
+    ],
+    "fins": {
+      "venceu": "A vila fala do doutor que não abaixou a cabeça.",
+      "conversou": "A vila fala do doutor que desarmou um homem com conversa.",
+      "intimidou": "A vila fala mais baixo quando você passa.",
+      "pagou": "Saiu barato. A vila já sabe o preço.",
+      "fugiu": "Você escapou. A vila viu as suas costas.",
+      "perdeu": "A vila viu você cair."
+    },
+    "fama": "Fama: %s",
+    "arsenal": {
+      "cacete": "Cacete de jucá, que resolve conversa comprida",
+      "relho": "Relho de couro cru, que alcança longe e desarma",
+      "facao": "Facão de mato, que assusta antes de cortar",
+      "garrucha": "Garrucha de um tiro, com um chumbo dentro",
+      "chumbo": "Chumbo para três tiros",
+      "tem": "já é sua",
+      "moedas": "%d moedas",
+      "bolso": "Você tem {dinheiro} moedas e {chumbo} tiros."
+    },
+    "arsenal_de_nicolau": {
+      "titulo": "Debaixo da banca",
+      "fala": "\"Isto aqui eu não vendo, doutor. Eu guardo para os amigos. Por um preço.\"",
+      "opcao": "Ver as armas que ele esconde debaixo da banca"
+    }
+  }
 }
