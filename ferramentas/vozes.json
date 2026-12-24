@@ -120,6 +120,17 @@
   "Luzimar": {"mistura": {"af_sarah": 0.6, "pf_dora": 0.4}, "tom": 1.1, "ritmo": 0.92},
   "Cícero": {"mistura": {"bm_daniel": 0.6, "pm_santa": 0.4}, "tom": 1.1, "ritmo": 0.93},
   "A mãe-d'água": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 0.88},
-  "A velha do sonho": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 0.9, "ritmo": 0.86}
+  "A velha do sonho": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 0.9, "ritmo": 0.86},
+  "Seu Zeferino": {"mistura": {"bm_daniel": 0.6, "pm_alex": 0.4}, "tom": 0.88, "ritmo": 0.92},
+  "Donana": {"mistura": {"bf_emma": 0.6, "pf_dora": 0.4}, "tom": 0.9, "ritmo": 0.88},
+  "Zabelê": {"mistura": {"jm_kumo": 0.5, "pm_alex": 0.5}, "tom": 1.0, "ritmo": 0.94},
+  "Mestra Amália": {"mistura": {"bf_alice": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 0.96},
+  "A moça da estrada": {"mistura": {"af_heart": 0.5, "pf_dora": 0.5}, "tom": 1.0, "ritmo": 0.86},
+  "O velho do saco": {"mistura": {"em_alex": 0.5, "pm_santa": 0.5}, "tom": 0.88, "ritmo": 0.86},
+  "A mãe-da-lua": {"mistura": {"jf_alpha": 0.5, "pf_dora": 0.5}, "tom": 0.9, "ritmo": 0.82},
+  "A Cabriola": {"mistura": {"am_fenrir": 0.6, "ef_dora": 0.4}, "tom": 1.1, "ritmo": 0.95},
+  "O corpo-seco": {"mistura": {"am_onyx": 0.5, "pm_santa": 0.5}, "tom": 0.85, "ritmo": 0.82},
+  "A mãe do ouro": {"mistura": {"af_river": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 0.92},
+  "O Labatut": {"mistura": {"am_fenrir": 0.5, "pm_alex": 0.5}, "tom": 0.8, "ritmo": 0.88}
  }
 }

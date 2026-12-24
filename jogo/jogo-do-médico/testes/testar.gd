@@ -276,7 +276,11 @@ func testar_folclore() -> void:
 	var quem := func(muda: Dictionary) -> Array:
 		var agora := calmo.duplicate()
 		agora.merge(muda, true)
-		return Folclore.IDS.filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
+		return Folclore.IDS.slice(0, 8).filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
+	var longe := func(muda: Dictionary) -> Array:
+		var agora := calmo.duplicate()
+		agora.merge(muda, true)
+		return Folclore.IDS.slice(8).filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
 	conferir("ao meio-dia, só o Saci", quem.call({}), ["saci"])
 	conferir("na chuva, nem ele", quem.call({"tempo": "chuva"}), [])
 	conferir("quem colhe demais encontra a Caipora", quem.call({"hora": 8.0, "ervas": 3}), ["caipora"])
@@ -287,6 +291,20 @@ func testar_folclore() -> void:
 	conferir("com o açude cheio, a mãe-d'água", quem.call({"hora": 19.2, "noite": true, "tempo": "verde", "data": quinta + 3}), ["fogo", "mae_dagua"])
 	conferir("a botija só depois do sonho", quem.call({"hora": 19.2, "noite": true, "data": quinta + 3, "marcas": ["viu_fogo", "sonhou_botija"]}), ["botija"])
 	conferir("quem já foi visto não volta", quem.call({"marcas": ["viu_saci"]}), [])
+
+	# 17 de abril de 1878 teve lua cheia, e 3 de abril, quase nova.
+	var cheia := Calendario.ler("1878-04-17")
+	var escura := Calendario.ler("1878-04-03")
+	conferir("a lua cheia está quase toda acesa, e a nova, quase apagada", [Folclore.luz_da_lua(cheia) > 0.97, Folclore.luz_da_lua(escura) < 0.03], [true, true])
+	var claras := range(3000).filter(func(i: int) -> bool: return Folclore.lua_clara(cheia + i)).size()
+	conferir("metade das noites tem lua clara", absf(claras / 3000.0 - 0.5) < 0.01, true)
+	conferir("longe da vila, ao meio-dia, ninguém", longe.call({}), [])
+	conferir("no fim da tarde, o corpo-seco", longe.call({"hora": 16.5}), ["corpo_seco"])
+	conferir("noite de lua clara", longe.call({"hora": 19.2, "noite": true, "data": cheia}), ["papa_figo", "mae_da_lua", "cabriola", "corpo_seco", "labatut"])
+	conferir("noite escura, com o cavalo", longe.call({"hora": 19.2, "noite": true, "cavalo": true, "data": escura}), ["moca", "papa_figo", "cabriola", "corpo_seco", "mae_do_ouro", "labatut"])
+	conferir("na chuva, três se escondem", longe.call({"hora": 19.2, "noite": true, "cavalo": true, "tempo": "chuva", "data": escura}), ["moca", "cabriola", "corpo_seco", "labatut"])
+	var pontos: Array = [0.0, 0.25, 0.5, 1.0].map(func(parte: float) -> Vector3: return Folclore.voo(Vector3.ZERO, Vector3(8, 0, 0), parte, 9.0))
+	conferir("a mãe do ouro voa em parábola", pontos, [Vector3.ZERO, Vector3(2, 6.75, 0), Vector3(4, 9, 0), Vector3(8, 0, 0)])
 
 	var partida := nova_partida()
 	partida.colher("Erva1")
@@ -305,6 +323,50 @@ func testar_folclore() -> void:
 	Folclore.viver(partida, "mae_dagua", {"marca": "mae_mergulho", "dinheiro": -10, "vida": -200, "fim": ""})
 	conferir("um encontro não deixa dívida nem mata", [partida.dinheiro, partida.vida], [0, 10])
 	partida.free()
+	testar_tesouros_de_longe()
+
+
+# A mesma conta, sem e com cada item.
+func testar_tesouros_de_longe() -> void:
+	var contas := func(itens: Array[String]) -> Array:
+		var partida := nova_partida()
+		partida.itens = itens
+		partida.mala.ervas = 1
+		var antes: int = partida.mala.doses
+		partida.preparar("dose")
+		var doses: int = partida.mala.doses - antes
+		var fala: int = partida.pontos.oratoria
+		partida.praticar("oratoria", 2)
+		fala = partida.pontos.oratoria - fala
+		partida.levantar_suspeita(20)
+		var suspeita: int = partida.suspeita
+		partida.fama = 60
+		partida.dinheiro = 0
+		partida.pendentes.assign([{"dia": partida.dia + 1, "desfecho": "certo", "acao": "tratar", "descoberto": false, "paciente": "Tonho"}])
+		partida.dormir()
+		var pago: int = partida.dinheiro
+		partida.fama = 60
+		partida.pendentes.assign([{"dia": partida.dia + 1, "desfecho": "outra", "acao": "admitir", "descoberto": true, "paciente": "Tonho"}])
+		partida.dormir()
+		var fama: int = partida.fama
+		partida.free()
+		return [doses, fala, suspeita, pago, fama]
+	conferir("sem os itens de longe, as contas de sempre", contas.call([] as Array[String]), [1, 2, 20, 10, 30])
+	conferir("saco, chocalho, botão, peso e terra mudam uma conta cada", contas.call(["saco", "chocalho", "botao", "peso", "terra"] as Array[String]), [2, 3, 15, 11, 40])
+	# Mil casos perdidos, com e sem a pena. O esperado é a chance vezes mil.
+	var milagres := func(itens: Array[String]) -> int:
+		var partida := nova_partida()
+		partida.itens = itens
+		var casos: Array[Dictionary] = []
+		for i in 1000:
+			casos.append({"dia": partida.dia + 1, "desfecho": "errado", "acao": "tratar", "descoberto": false, "paciente": "Tonho"})
+		partida.pendentes = casos
+		partida.dormir()
+		var quantos: int = casos.filter(func(caso: Dictionary) -> bool: return caso.desfecho == "milagre").size()
+		partida.free()
+		return quantos
+	conferir("sem a pena, perto de 80 milagres em mil", absi(milagres.call([] as Array[String]) - 80) < 30, true)
+	conferir("com ela, perto de 160", absi(milagres.call(["pena"] as Array[String]) - 160) < 40, true)
 
 
 # Um texto que falta só apareceria no meio do jogo, então o teste passa por todos.
@@ -312,7 +374,8 @@ func testar_textos_do_folclore() -> void:
 	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/folclore.json"))
 	var estrofes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/cultura.json")).cordel.estrofes
 	var nomes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json")).nomes
-	conferir("as oito lendas têm texto", textos.seres.keys(), Folclore.IDS)
+	nomes.merge(textos.nomes)
+	conferir("as quinze lendas têm texto", textos.seres.keys(), Folclore.IDS)
 	var narradores := {}
 	for id: String in textos.seres:
 		var ficha: Dictionary = textos.seres[id]
@@ -323,7 +386,7 @@ func testar_textos_do_folclore() -> void:
 			return resposta.has("tesouro")).map(func(resposta: Dictionary) -> String: return resposta.tesouro), [Folclore.TESOUROS[id]])
 		conferir("%s: há saída sem precisar de nada" % id, ficha.respostas.any(func(resposta: Dictionary) -> bool: return not resposta.has("precisa")), true)
 		conferir("%s: tem estrofe de seis versos" % id, estrofes["viu_" + id].split("\n").size(), 6)
-	conferir("cada morador conta a sua", narradores.size() == 8 and nomes.has_all(narradores.keys()), true)
+	conferir("cada morador conta a sua", narradores.size() == Folclore.IDS.size() and nomes.has_all(narradores.keys()), true)
 
 
 func testar_compras_e_bancada() -> void:
@@ -471,12 +534,15 @@ func testar_falas() -> void:
 	var contadas: Array = [["um menino", lendas.papa_figo]]
 	for ser: Dictionary in lendas.seres.values():
 		for texto: String in [ser.causo.fala] + ser.conto.values() + ser.causo.respostas.map(func(r: Dictionary) -> String: return r.fim):
-			contadas.append([vila.nomes[ser.conta], texto])
+			contadas.append([lendas.nomes.get(ser.conta, vila.nomes.get(ser.conta)), texto])
 		contadas += [[ser.voz, ser.encontro], ["passante homem 1", ser.boato], ["passante mulher 3", ser.boato]]
 		for resposta: Dictionary in ser.respostas:
 			contadas.append([ser.voz, resposta.fim])
 			if resposta.has("falha"):
 				contadas.append([ser.voz, resposta.falha.fim])
+	for quem: String in lendas.contadores:
+		for frase: String in lendas.contadores[quem]:
+			contadas.append([lendas.nomes[quem], frase])
 	conferir("as lendas e quem conta têm voz", contadas.filter(func(dita: Array) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
@@ -946,6 +1012,7 @@ func testar_fichas() -> void:
 	for achado: Dictionary in ler_json("sertao").achados.values():
 		if achado.has("veste"):
 			nomes.append(achado.nome)
+	nomes.append_array(ler_json("folclore").nomes.values())
 	for cena: Dictionary in ler_json("historia").cenas + ler_json("historia").tardes:
 		for ator: Dictionary in cena.get("elenco", []):
 			nomes.append(Aparencia.na_cena(cena.id, ator.nome))

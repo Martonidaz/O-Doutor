@@ -7,7 +7,9 @@ const NOMES := {"medicina": "Medicina", "oratoria": "Oratória", "plantas": "Pla
 const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique",
 	"peneira": "peneira", "fumo": "fumo de corda", "mingau": "cuia de mingau", "pente": "pente de osso",
 	"assobio": "assobio do Saci", "cipo": "cipó da Caipora", "fita": "fita da Comadre", "freio": "freio da mula",
-	"figa": "figa de Cícero", "lamparina": "lamparina azul", "concha": "concha do açude", "caco": "caco da botija"}
+	"figa": "figa de Cícero", "lamparina": "lamparina azul", "concha": "concha do açude", "caco": "caco da botija",
+	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
+	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
 
 
 var mouse_antes := Input.MOUSE_MODE_CAPTURED
