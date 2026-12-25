@@ -90,7 +90,7 @@ static func livre(ponto: Vector3) -> bool:
 		if ponto.distance_to(lugar.centro) < lugar.raio:
 			return false
 	for casa: Dictionary in CASAS_GRANDES.values():
-		if ponto.distance_to(casa.centro) < 10.0:
+		if ponto.distance_to(casa.centro) < 14.0:
 			return false
 	if not Trem.livre(ponto):
 		return false

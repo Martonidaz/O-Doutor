@@ -47,7 +47,6 @@ func lugar_novo(nome: String, onde: Vector3, giro := 0.0) -> Node3D:
 # --- O que fica --------------------------------------------------------------
 
 func camara() -> void:
-	mapa.estrada(Vector3(26, 0.007, -30.6), Vector2(15, 3.4))
 	var lugar := lugar_novo("Camara", Lugares.PODER.camara.centro)
 	var cal := Materiais.cal(Color("ece2c8"))
 	var barra := Materiais.cal(Color("7a4030"))
@@ -70,6 +69,7 @@ func camara() -> void:
 	mapa.bloco(Vector3(0.08, 1.7, 1.25), Vector3(4.52, 2.0, 0), madeira, false, lugar)
 	mapa.bloco(Vector3(0.08, 4.4, 0.08), Vector3(3.6, 6.4, 2.6), Materiais.madeira(Color("6b4a30")), false, lugar)
 	mapa.juntar(lugar)
+	mapa.estrada(Vector3(-5, 0.007, 6.4), Vector2(15, 3.4), lugar)  # o caminho desde a rua de trás
 	vila.comercio.placa(lugar, textos.camara.placa, Vector3(0, 3.5, 5.03), 1.25)
 	bandeira = mapa.bloco(Vector3(0.03, 0.9, 1.4), Vector3(3.6, 8.0, 3.35), Materiais.pano(Color("d8c8a0")), false, lugar)
 	luz = mapa.bloco(Vector3(0.05, 1.4, 0.95), Vector3(4.57, 2.0, 0), brilho(Color("ffc76a"), 2.2), false, lugar)
@@ -220,11 +220,15 @@ func estatua(largo: Node3D) -> void:
 	bronze.albedo_color = BRONZE
 	bronze.metallic = 0.6
 	bronze.roughness = 0.45
-	for parte: MeshInstance3D in finado.find_children("*", "MeshInstance3D", true, false):
-		parte.material_override = bronze
+	banhar.call_deferred(finado, bronze)  # o corpo só fica pronto no fim do quadro
 	vila.comercio.placa(largo, textos.placas.finado, Vector3(0, 1.3, 1.03), 0.52)
 	for i in 6:
 		mapa.bloco(Vector3(0.08, 0.26, 0.08), Vector3(-1.4 + 0.56 * i, 0.53, 1.5), brilho(Color("fff0c0"), 1.0), false, largo)
+
+
+func banhar(finado: Node3D, bronze: Material) -> void:
+	for parte: MeshInstance3D in finado.find_children("*", "MeshInstance3D", true, false):
+		parte.material_override = bronze
 
 
 func coreto(largo: Node3D) -> void:
@@ -306,7 +310,7 @@ func mudou_a_campanha() -> void:
 	if Partida.politica.apoio:  # o cartaz do seu candidato fica na sua porta
 		cartaz(Partida.politica.apoio, Vector3(1.9, 0, -18.3), -PI / 2)
 	for i in lista.size():
-		cartaz(lista[i], Vector3([23.0, 25.0, 33.5, 35.4, 37.3][i], 0, -28.6), 0.0)
+		cartaz(lista[i], Vector3([23.0, 25.0, 37.2, 39.1, 41.0][i], 0, -28.6), 0.0)
 		cartaz(lista[i], Vector3(4.9 if i % 2 else -4.9, 0, 13.0 - 7.5 * i), -PI / 2 if i % 2 else PI / 2)
 	if Partida.politica.bode:
 		bode(Vector3(26.6, 0, -30.6), 0.6, campanha)
