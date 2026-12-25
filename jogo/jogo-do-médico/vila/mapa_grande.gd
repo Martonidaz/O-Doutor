@@ -186,7 +186,7 @@ func desenhar_os_lugares() -> void:
 			icone("trem", estacao)
 	icone("capela", vila.get_node("Capela").global_position, 22.0)
 	icone("bento", vila.get_node("PortaDoBento").global_position, 24.0)
-	for animal: Node3D in vila.montarias.animais:
+	for animal: Node3D in vila.montarias.todos():
 		if visto(animal.global_position):
 			icone(Minimapa.DE_MONTAR.get(animal.tipo, "cavalo"), animal.global_position, 20.0)
 	for id: String in vila.jornada.gente:

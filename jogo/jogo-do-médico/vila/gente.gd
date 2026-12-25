@@ -16,11 +16,14 @@ const PAPEIS := {
 	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3, "dano": 21},
 	"brigao": {"andar": 2.0, "correr": 3.8, "vida": 3, "dano": 14},  # o dono da casa, quando a visita dá errado
 	"valentao": {"andar": 2.3, "correr": 4.4, "vida": 4, "dano": 12},  # quem procura briga na rua
+	"bebado": {"andar": 1.0, "correr": 3.4, "vida": 4, "dano": 9},  # os do boteco: textos/acasos.json
+	"ladrao": {"andar": 3.4, "correr": 5.5, "vida": 1},  # leva as moedas e corre, um pouco menos que o médico
+	"visita": {"andar": 2.0, "correr": 3.6, "vida": 1},  # quem vem dizer ao doutor o que sente
 	"devoto": {"andar": 2.4, "correr": 5.2, "vida": 1},
 }
 const ALCANCE_DO_GOLPE := 1.5
 const PREPARO := 0.55  # o golpe demora isto para sair: dá tempo de recuar
-const LUTADORES: Array[String] = ["capanga", "brigao", "valentao"]
+const LUTADORES: Array[String] = ["capanga", "brigao", "valentao", "bebado"]
 # Quanto a arma dele soma no dano, e o golpe que ele dá com ela.
 const DANO_DA_ARMA := {"": 0, "cacete": 4, "facao": 8}
 const DE_MAO_VAZIA: Array[String] = ["soco", "cruzado", "soco", "chute", "cabecada"]
@@ -34,6 +37,8 @@ signal encarou  # chegou perto e quer satisfação
 signal caiu
 signal rendeu
 signal viu
+signal roubou
+signal acabou_com_o_rival  # derrubou quem não era o médico
 
 var papel := "passante"
 var quem := ""  # o nome do paciente, quando é alguém conhecido
@@ -41,6 +46,11 @@ var frases: Array = []  # o que comenta quando o médico passa perto
 var voz := ""  # quem não tem nome fala com uma das vozes de passante
 var calado := randf_range(0.0, 10.0)  # segundos até poder falar de novo
 var medico: CharacterBody3D
+var rival: Node3D  # com quem ele briga, quando não é com o médico
+var alheia := false  # a briga dele não é com o médico
+var bateu_nele: Node3D  # quem deu o último golpe, ou nulo se foi o médico
+var levou := 0  # moedas do médico no bolso do ladrão
+var emendou := 0  # golpes seguidos, sem recuar
 var caminhos: Array[Vector3] = []  # os pontos da cidade por onde passa
 var boneco := Pessoa.instantiate()
 var fala := Label3D.new()
@@ -59,6 +69,7 @@ var gesto := "soco"
 var tonto := 0.0  # segundos sem reagir, depois de um golpe aparado
 var roda := 1.0  # para que lado ele anda em volta do médico
 var gritou := false
+var cobrando := false  # o bêbado que resolveu tirar satisfação
 var preso := false  # alguém está segurando
 var travado := 0.0
 var parede := Vector3.ZERO  # para onde aponta o último obstáculo tocado
@@ -111,9 +122,26 @@ func dizer(texto: String, segundos := 2.5) -> void:
 
 
 func ate_o_medico() -> Vector3:
-	var reta := medico.global_position - global_position
+	return ate(medico)
+
+
+func ate(alguem: Node3D) -> Vector3:
+	var reta := alguem.global_position - global_position
 	reta.y = 0
 	return reta
+
+
+# Com quem é a briga: o rival, enquanto ele estiver de pé, ou o médico.
+func alvo() -> Node3D:
+	return rival if tem_rival() else medico
+
+
+func tem_rival() -> bool:
+	return is_instance_valid(rival) and not rival.is_queued_for_deletion() and rival.estado != "caido" and rival.brigando
+
+
+func contra_o_medico() -> bool:
+	return brigando and not alheia
 
 
 # --- Decidir -----------------------------------------------------------------
@@ -133,6 +161,13 @@ func _physics_process(delta: float) -> void:
 				rapidez = decidir_soldado(delta)
 			"capanga", "brigao", "valentao":
 				rapidez = decidir_lutador(delta) if brigando else cobrar()
+			"bebado":
+				comentar(delta)
+				rapidez = decidir_lutador(delta) if brigando else cobrar() if cobrando else passear()
+			"ladrao":
+				rapidez = decidir_ladrao()
+			"visita":
+				rapidez = visitar()
 			"devoto":
 				rapidez = decidir_devoto()
 	andar(rapidez, delta)
@@ -142,7 +177,8 @@ func comentar(delta: float) -> void:
 	calado -= delta
 	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0 and not Som.alguem_fala():
 		calado = randf_range(14.0, 30.0)
-		dizer(medico.get_parent().textos.passantes.bebado.pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
+		var assunto := Partida.Estado.comentario(Partida.estados())
+		dizer((medico.get_parent().textos.passantes[assunto] if assunto else frases).pick_random())
 
 
 func decidir_passante() -> float:
@@ -227,9 +263,25 @@ func cobrar() -> float:
 	return PAPEIS[papel].correr if longe > 14.0 else PAPEIS[papel].andar
 
 
+# Vem até o doutor e para na frente dele. Se ele monta ou entra em casa, espera por ali.
+func visitar() -> float:
+	var longe := ate_o_medico().length()
+	if longe > 45.0:
+		return passear()
+	destino = medico.global_position
+	if longe > 1.9:
+		return PAPEIS[papel].correr if longe > 8.0 else PAPEIS[papel].andar
+	if falta <= 0:
+		falta = 1.0
+		encarou.emit()
+	return 0.0
+
+
 # Arma o golpe, bate, recua um passo e roda em volta até a próxima vez.
 func decidir_lutador(delta: float) -> float:
-	var longe := ate_o_medico().length()
+	var outro := alvo()
+	var ate_ele := ate(outro)
+	var longe := ate_ele.length()
 	if tonto > 0:
 		tonto -= delta
 		return 0.0
@@ -237,12 +289,22 @@ func decidir_lutador(delta: float) -> float:
 		golpe += delta
 		if golpe >= PREPARO:
 			golpe = -1.0
-			falta = 0.9 if papel != "valentao" else randf_range(0.7, 1.5)
-			Luta.bater(boneco, gesto)
-			if longe <= ALCANCE_DO_GOLPE:
-				golpeou.emit(PAPEIS[papel].get("dano", 25) + DANO_DA_ARMA[arma], self)
+			falta = 0.9 if papel != "valentao" else randf_range(0.7, 1.4)
+			# Um golpe puxa o outro: quem acerta às vezes emenda mais um, e a luta não fica contada em passos.
+			if papel == "valentao" and emendou < 2 and longe <= ALCANCE_DO_GOLPE and randf() < 0.35:
+				emendou += 1
+				falta = 0.12
 			else:
+				emendou = 0
+			Luta.bater(boneco, gesto)
+			if longe > ALCANCE_DO_GOLPE:
 				Som.tocar("folhas", self, 0.6)
+			elif outro != medico:
+				outro.apanhar(ate_ele.normalized() * 2.5, 1, false, self)
+				if outro.estado == "caido":
+					acabou_com_o_rival.emit()
+			else:
+				golpeou.emit(PAPEIS[papel].get("dano", 25) + DANO_DA_ARMA[arma], self)
 		return 0.0
 	if longe > 30.0:
 		if boneco.luta > 0:
@@ -250,7 +312,10 @@ func decidir_lutador(delta: float) -> float:
 		return passear()
 	if longe < 5.0 and boneco.luta == 0:
 		Luta.pose(boneco, "guarda")
-	destino = medico.global_position
+	destino = outro.global_position
+	# Numa emboscada um bate por vez. Os outros rodam em volta, esperando a brecha.
+	if longe < ALCANCE_DO_GOLPE * 1.6 and falta <= 0 and alguem_ja_bate(outro):
+		falta = 0.3
 	if longe < ALCANCE_DO_GOLPE * 0.85:
 		if falta <= 0:
 			golpe = 0.0
@@ -259,9 +324,43 @@ func decidir_lutador(delta: float) -> float:
 			roda = [-1.0, 1.0].pick_random()
 			return 0.0
 		# Uma seta para o médico, girada um quarto de volta, aponta para o lado: é andar em círculo.
-		destino = global_position + ate_o_medico().normalized().rotated(Vector3.UP, roda * PI / 2) * 2.0
+		destino = global_position + ate_ele.normalized().rotated(Vector3.UP, roda * PI / 2) * 2.0
 		return 0.7
 	return PAPEIS[papel].correr if longe > 4.0 else PAPEIS[papel].andar
+
+
+func alguem_ja_bate(em_quem: Node3D) -> bool:
+	return get_parent().get_children().any(func(outro: Node) -> bool:
+		return outro != self and outro.brigando and outro.golpe >= 0 and outro.alvo() == em_quem)
+
+
+# Chega por trás, mete a mão no bolso e corre para longe até sumir.
+func decidir_ladrao() -> float:
+	if estado != "fugir":
+		destino = medico.global_position
+		if ate_o_medico().length() < 1.0:
+			estado = "fugir"
+			destino = Vector3.INF
+			roubou.emit()
+		return PAPEIS[papel].andar
+	# Foge para o ponto da cidade que mais afasta do médico, sem voltar por cima dele.
+	if destino == Vector3.INF or ate_o_ponto(destino) < 1.2:
+		var melhor := -INF
+		for ponto in caminhos:
+			var perto := ate_o_ponto(ponto)
+			if perto < 2.0 or perto > 16.0:
+				continue
+			var nota := ponto.distance_to(medico.global_position) - perto * 0.3
+			if nota > melhor:
+				melhor = nota
+				destino = ponto
+		if melhor == -INF:
+			destino = global_position - ate_o_medico().normalized() * 8.0
+	return PAPEIS[papel].correr
+
+
+func ate_o_ponto(ponto: Vector3) -> float:
+	return Vector2(ponto.x - global_position.x, ponto.z - global_position.z).length()
 
 
 func empunhar(qual: String) -> void:
@@ -272,6 +371,12 @@ func empunhar(qual: String) -> void:
 # Acabou a briga: ele vai embora como qualquer um que passa.
 func ir_embora(novas_frases: Array) -> void:
 	brigando = false
+	cobrando = false
+	alheia = false
+	rival = null
+	for nota: String in ["bando", "exige", "fala", "nome", "aliado"]:
+		if has_meta(nota):
+			remove_meta(nota)
 	humor = ""
 	empunhar("")
 	Luta.soltar(boneco)
@@ -344,9 +449,9 @@ func andar(rapidez: float, delta: float) -> void:
 	if estado == "caido":
 		return
 	var olhar := direcao
-	if brigando and boneco.luta > 0 and medico and ate_o_medico().length() < 4.0:
-		olhar = ate_o_medico()  # em guarda, ninguém dá as costas
-	if direcao == Vector3.ZERO and medico and (papel != "passante" and papel != "soldado" or estado == "conversa"):
+	if brigando and boneco.luta > 0 and medico and ate(alvo()).length() < 4.0:
+		olhar = ate(alvo())  # em guarda, ninguém dá as costas
+	if direcao == Vector3.ZERO and medico and (not papel in ["passante", "soldado", "bebado"] or estado == "conversa"):
 		olhar = ate_o_medico()
 	if olhar.length() > 0.05:
 		boneco.rotation.y = lerp_angle(boneco.rotation.y, Movimento.giro_para(olhar), Movimento.suavizar(9.0, delta))
@@ -359,10 +464,11 @@ func machucado() -> bool:
 	return vida * 2 <= PAPEIS[papel].vida
 
 
-# "fura" é o golpe que passa pela guarda. Devolve falso se ele segurou.
-func apanhar(empurrao: Vector3, dano := 1, fura := false) -> bool:
+# "fura" é o golpe que passa pela guarda. "de" é quem bateu, quando não foi o médico. Devolve falso se ele segurou.
+func apanhar(empurrao: Vector3, dano := 1, fura := false, de: Node3D = null) -> bool:
 	if estado == "caido":
 		return false
+	bateu_nele = de
 	if brigando and golpe < 0 and tonto <= 0 and not fura and randf() < guarda:
 		Luta.reagir(boneco, "bloqueou")
 		Som.tocar("madeira", self, 1.2)
@@ -370,16 +476,19 @@ func apanhar(empurrao: Vector3, dano := 1, fura := false) -> bool:
 		return false
 	vida -= dano
 	velocity += empurrao
+	if de and brigando and not tem_rival() and randf() < 0.5:
+		rival = de  # quem apanha dos dois lados escolhe um para olhar
 	golpe = -1.0
 	falta = 0.8
 	boneco.posando = false
 	Som.tocar("golpe", self)
 	if brigando:
 		Luta.reagir(boneco, "apanhou_forte" if dano > 1 else "apanhou")
-	foi_atingido.emit(self)
+	if de == null:
+		foi_atingido.emit(self)  # só o médico responde pelo que o médico fez
 	if vida <= 0:
 		cair()
-	elif brigando and vida == 1 and randf() < medo:
+	elif de == null and brigando and vida == 1 and randf() < medo:
 		estado = "rendido"
 		Luta.pose(boneco, "rendido", 0.5)
 		rendeu.emit()

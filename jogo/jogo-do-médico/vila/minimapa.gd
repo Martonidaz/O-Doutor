@@ -15,7 +15,7 @@ const MAIS = preload("res://vila/icones_do_mapa.svg")
 const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento", "junta", "abarracamento", "passeio",
 	"trem", "carro"]
 # Cada animal ou veículo de montar tem o seu desenho. Quem não está aqui usa o do cavalo.
-const DE_MONTAR := {"jumento": "jumento", "jangada": "jangada", "carro_de_boi": "carro"}
+const DE_MONTAR := {"jumento": "jumento", "jangada": "jangada", "carro_de_boi": "carro", "carroca": "carro", "charrete": "carro", "velocipede": "carro"}
 const Trem = preload("res://regras/trem.gd")
 
 var vila: Node3D
@@ -109,7 +109,7 @@ func _draw() -> void:
 	icone("bento", vila.get_node("PortaDoBento").global_position, 22.0, true)
 	if vila.forro.ligado:
 		icone("fogueira", vila.forro.salao.global_position, 19.0, true)
-	for animal: Node3D in vila.montarias.animais:
+	for animal: Node3D in vila.montarias.todos():
 		if animal != vila.jogador.cavalo:
 			# Só o seu cavalo fica preso na borda. Os outros aparecem quando estão perto.
 			icone(DE_MONTAR.get(animal.tipo, "cavalo"), animal.global_position, 15.0, animal == vila.cavalo)
@@ -137,8 +137,10 @@ func _draw() -> void:
 		match alguem.papel:
 			"soldado":
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
-			"capanga", "valentao":
+			"capanga", "valentao", "ladrao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
+			"visita":  # quem vem dizer o que sente: vermelho é encrenca
+				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
 	draw_arc(meio, RAIO, 0, TAU, 48, Color(0.15, 0.1, 0.07, 0.9), 3.0, true)

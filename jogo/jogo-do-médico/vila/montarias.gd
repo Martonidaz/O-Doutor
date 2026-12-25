@@ -50,9 +50,12 @@ func comecar(dona: Node3D) -> void:
 	# Quem ia na garupa ontem continua hoje. O animal amanhece onde o médico dormiu.
 	if Partida.levando.get("animal", "") != "":
 		var quem: Node3D = de_id(Partida.levando.get("id", "canela" if Partida.levando.animal == "jumento" else "alazao"))
+		if quem == null:  # a carroça foi vendida de madrugada, e a carga ficou com o Alazão
+			quem = vila.cavalo
 		if quem != vila.cavalo and not Posse.e_seu(quem.id, Partida):
 			quem.global_position = chegada + Vector3(2.4, 0, 0)
-			Partida.emprestados.append(quem.id)
+			if Posse.LISTA.has(quem.id):
+				Partida.emprestados.append(quem.id)
 		por_em(quem)
 	quem_espera()
 	for bicho: Node3D in vila.get_node("Bichos").get_children():
@@ -78,8 +81,15 @@ func criar(id: String) -> Node3D:
 	return novo
 
 
+# Os animais e também o que o seleiro vendeu: a carroça, a charrete e o velocípede são de vila/propriedade.gd.
+func todos() -> Array[Node3D]:
+	var lista := animais.duplicate()
+	lista.append_array(vila.propriedade.estacionados.values())
+	return lista
+
+
 func de_id(id: String) -> Node3D:
-	for animal in animais:
+	for animal in todos():
 		if animal.id == id:
 			return animal
 	return null
@@ -122,7 +132,7 @@ func por_em(animal: Node3D) -> void:
 
 
 func quem_leva() -> Node3D:
-	for animal in animais:
+	for animal in todos():
 		if animal.leva != "":
 			return animal
 	return null
@@ -343,7 +353,7 @@ func agradar(animal: Node3D, como: String) -> void:
 func subir() -> void:
 	var melhor: Node3D
 	var perto := false
-	for animal in animais:
+	for animal in todos():
 		if animal.global_position.distance_to(volume.global_position) > PERTO:
 			continue
 		perto = true

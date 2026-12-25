@@ -89,6 +89,25 @@
    "sim": "Para um colega que atende de graça, eu também posso perder um pouco.",
    "nao": "Vem de navio da Alemanha, colega. O navio não me deu desconto."
   },
+  "engenho": {
+   "placa": "Engenho do Inocêncio", "dono": "Seu Inocêncio",
+   "falas": ["Trinta anos eu movi moenda dos outros, doutor. Esta aqui range igual, mas range para mim.", "Aguardente é para o licor, viu? Quem bebe a matéria-prima não chega no produto."],
+   "levou": ["Leve. E me traga uma garrafa do que fizer, que eu dou nota.", "Fogo baixo e paciência. Fogo alto é para quem tem pressa de errar."],
+   "sim": "O senhor pediu direito, olhando no olho. Pronto, tiro um pedaço.",
+   "nao": "Doutor, eu já trabalhei de graça tempo demais nesta vida."
+  },
+  "marcenaria": {
+   "placa": "Marcenaria do Jurandir", "dono": "Mestre Jurandir",
+   "falas": ["Cedro, umburana ou imburana de cheiro, doutor? As duas últimas são a mesma, eu só gosto de falar.", "Casa sem móvel é eco com telhado. Vamos resolver isso."],
+   "levou": [], "sim": "Está bem. Mas o verniz fica por conta do sol.",
+   "nao": "Madeira boa demora cem anos para crescer, doutor. Eu não consigo descontar isso."
+  },
+  "coletoria": {
+   "placa": "Coletoria do Império", "dono": "Seu Epaminondas",
+   "dica": "E   Tratar de impostos e da escritura",
+   "falas": ["Próximo! Ah, doutor. Sente. Não, essa cadeira é tributada. Pode ficar em pé.", "Só duas coisas são certas nesta vida, doutor, e a outra é com o senhor."],
+   "levou": [], "sim": "", "nao": ""
+  },
   "festa": {
    "placa": "Comidas de São João", "dono": "Dona Esmeralda",
    "falas": ["Milho assado, canjica, pamonha! O regime do doutor começa amanhã, e hoje é hoje!", "Prove o pé de moleque. Mas mastigue de lado, que eu não vendo dente."],
@@ -134,6 +153,23 @@
   "livro_de_xadrez": "O livro do xadrez: pedir conselho na partida",
   "baralho_marcado": "Um baralho... com sinais. Ele não disse nada",
   "alianca": "Aliança de ouro. Sempre alguém esquece a sua",
+  "lupa": "Lupa, para ver a pele de perto",
+  "martelo_de_reflexo": "Martelo de reflexo, para bater no joelho",
+  "pincas": "Pinças de aço",
+  "lampiao_de_exame": "Lampião de exame, para olhar a garganta",
+  "microscopio": "Microscópio de latão, vindo da Alemanha",
+  "aguardente": "Aguardente da casa, para o seu tacho",
+  "acucar": "Açúcar mascavo, para o seu tacho",
+  "fruta": "Cesto de umbu, caju e jenipapo",
+  "sebo": "Sebo de boi, para vela, sabão e pomada",
+  "colete": "Colete listrado",
+  "panama": "Chapéu panamá, de palha fina",
+  "boina": "Boina de feltro",
+  "flor": "Flor de mandacaru, para a lapela",
+  "lenco_de_chita": "Lenço de chita florida",
+  "poncho": "Poncho de lã, para a noite do sertão",
+  "monoculo": "Monóculo com cordão",
+  "fraque": "Fraque de baile",
   "enxada": "Enxada para quem perdeu a roça na seca",
   "agasalhos": "Panos e agasalhos para os retirantes",
   "cartilhas": "Cartilhas para os meninos da olaria"

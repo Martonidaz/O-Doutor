@@ -5,6 +5,7 @@ extends SceneTree
 
 const Folclore = preload("res://regras/folclore.gd")
 const Convivio = preload("res://regras/convivio.gd")
+const Prosa = preload("res://regras/prosa.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
@@ -19,6 +20,7 @@ const Calendario = preload("res://regras/calendario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Estado = preload("res://regras/estado.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Briga = preload("res://regras/briga.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
@@ -40,6 +42,10 @@ func _init() -> void:
 	testar_bayes()
 	testar_sorteio()
 	testar_convivio()
+	testar_afinidade()
+	testar_jeitos()
+	testar_amizade()
+	testar_sentimentos()
 	testar_moradas()
 	testar_movimento()
 	testar_consequencias()
@@ -75,6 +81,7 @@ func _init() -> void:
 	testar_habilidades()
 	testar_receitar()
 	testar_corpo()
+	testar_estado()
 	testar_reputacao()
 	testar_sertao()
 	testar_fichas()
@@ -104,12 +111,12 @@ func testar_convivio() -> void:
 		conferir("período das %.1f" % par[0], Convivio.periodo(par[0]), par[1])
 	conferir("a terceira visita da noite já é de madrugada", [Convivio.periodo(Convivio.hora_do_serao(2)), Convivio.periodo(Convivio.hora_do_serao(3))], ["noite", "madrugada"])
 	conferir("o serão tem fim", Convivio.hora_do_serao(50), Convivio.FIM_DO_SERAO)
-	for par: Array in [[-16, "inimigo"], [-15, "estranho"], [14, "estranho"], [15, "conhecido"], [44, "conhecido"], [45, "amigo"]]:
+	for par: Array in [[-16, "inimigo"], [-15, "estranho"], [14, "estranho"], [15, "conhecido"], [44, "conhecido"], [45, "amigo"], [74, "amigo"], [75, "compadre"], [100, "compadre"], [-100, "inimigo"]]:
 		conferir("nível com %d" % par[0], Convivio.nivel(par[0]), par[1])
 	# As contas do docs/passo-15: 20 + 10 + 8 + 3 = 41, e de madrugada 41 - 45 = -4.
 	conferir("a soma da porta", Convivio.acolhida(20, 10, 70, 30, "tarde"), 41)
 	conferir("a mesma soma de madrugada", Convivio.acolhida(20, 10, 70, 30, "madrugada"), -4)
-	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde", true), 21)
+	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde") + Estado.soma(["bebado"] as Array[String], "porta"), 21)
 	conferir("os três jeitos de receber", [30, 29, 0, -1].map(Convivio.reacao), ["convida", "porta", "porta", "frio"])
 	var vezes := 0
 	for dia in 2000:
@@ -128,6 +135,141 @@ func testar_convivio() -> void:
 	partida.dinheiro = 2
 	conferir("sem dinheiro, a escolha fica apagada", [partida.pode_viver({"dinheiro": -3}), partida.pode_viver({"dinheiro": -2})], [false, true])
 	conferir("a falha também cobra", partida.pode_viver({"falha": {"dinheiro": -3}}), false)
+	partida.free()
+
+
+func testar_afinidade() -> void:
+	var partida := nova_partida()
+	var mudancas: Array = []
+	partida.afinidade_mudou.connect(func(quem: String, antes: String, agora: String) -> void: mudancas.append([quem, antes, agora]))
+	conferir("quem você nunca viu é um estranho", [partida.afinidade("Ze"), partida.nivel_de_afinidade("Ze")], [0, "estranho"])
+	partida.aproximar("Ze", 50)
+	partida.aproximar("Ze", 5)
+	partida.aproximar("Juca", 80)
+	partida.aproximar("Honorio", -40)
+	conferir("o aviso só sai quando o degrau muda", mudancas, [["Ze", "estranho", "amigo"], ["Juca", "estranho", "compadre"], ["Honorio", "estranho", "inimigo"]])
+	conferir("compadre também é amigo", [partida.tem_afinidade("Juca", "amigo"), partida.tem_afinidade("Ze", "compadre")], [true, false])
+	conferir("quem compra a sua briga, do mais próximo ao menos", partida.aliados(), ["Juca", "Ze"] as Array[String])
+	conferir("e quem compra briga com você", partida.desafetos(), ["Honorio"] as Array[String])
+	partida.free()
+
+
+func testar_jeitos() -> void:
+	# As contas do docs/passo-19: 45 + 50 ÷ 5 = 55, 45 + 50 ÷ 10 = 50 e 25 - 50 ÷ 5 = 15.
+	conferir("o mesmo pedido a um amigo", ["convencer", "mentir", "intimidar", "ignorar"].map(Prosa.chance.bind(45, 25, 50)), [55, 50, 15, 100])
+	conferir("e a quem não gosta de você", ["convencer", "mentir", "intimidar"].map(Prosa.chance.bind(45, 25, -50)), [35, 40, 25])
+	conferir("nada é certo nem impossível", [Prosa.chance("convencer", 200, 0, 0), Prosa.chance("intimidar", 0, 0, 100)], [95, 5])
+	conferir("amigo espera mais", Prosa.paciencia("Então, doutor?", 80) > Prosa.paciencia("Então, doutor?", -80), true)
+	var partida := nova_partida()
+	partida.dado.seed = 7
+	var colaram := 0
+	for i in 1000:
+		partida.intimidade.Juca = 0
+		partida.pontos.oratoria = 0
+		colaram += int(partida.tentar_jeito("mentir", "Juca"))
+	conferir("a chance do botão é a que vale (%d de 1000)" % colaram, absi(colaram - 10 * partida.chance_do_jeito("mentir", "Zefa")) < 60, true)
+	conferir("só fica guardada a mentira que colou", partida.mentiras.size(), colaram)
+	partida.pontos.oratoria = 0
+	partida.intimidade.Juca = 100
+	partida.mentiras.assign(partida.mentiras.slice(0, 200))
+	partida.dia = 50
+	partida.cobrar_mentiras()
+	conferir("de cada 100, umas 20 aparecem (%d de 200)" % partida.avisos.size(), absi(partida.avisos.size() - 40) < 18, true)
+	conferir("e cada uma se cobra uma vez só", [partida.mentiras.size(), partida.afinidade("Juca")], [0, -100])
+	partida.free()
+
+
+func testar_amizade() -> void:
+	var tudo := ler_json("prosas")
+	var nomes := ler_json("vila").nomes as Dictionary
+	conferir("os oito da rua e o resto da vila têm o que dizer", tudo.gente.keys(), ["Juca", "Zefa", "Inacia", "Elias", "Honorio", "Nicolau", "Celeste", "Salustiano", "qualquer"])
+	conferir("e os nomes são os da vila", nomes.has_all(tudo.gente.keys().slice(0, 8)), true)
+	var partida := nova_partida()
+	const PEDIDO := ["texto", "fim", "dinheiro", "honra", "fama", "suspeita", "vida", "ervas", "garrafas", "especiais", "doses", "pratica", "pontos"]
+	for id: String in tudo.gente:
+		var quem: Dictionary = tudo.gente[id]
+		for degrau: String in ["amigo", "compadre"]:
+			var pedido: Dictionary = quem.pedidos[degrau]
+			if pedido.size() < 3 or not pedido.keys().all(func(chave: String) -> bool: return chave in PEDIDO) or pedido.has("pratica") != pedido.has("pontos") or not pedido.get("pratica", "medicina") in partida.pontos:
+				conferir("pedido de %s a %s" % [degrau, id], pedido, {})
+		for jeito: String in ["convencer", "mentir", "intimidar"]:
+			if not quem[jeito].has_all(["sim", "nao"]):
+				conferir("%s com %s" % [jeito, id], quem[jeito], {})
+	partida.dia = 3
+	partida.pedir_a("Zefa", "amigo", tudo.gente.Zefa.pedidos.amigo)
+	conferir("Zefa dá três ervas, e de novo só em cinco dias", [partida.mala.ervas, partida.dias_para_pedir("Zefa", "amigo"), partida.dias_para_pedir("Juca", "amigo")], [3, 5, 0])
+	partida.dia = 8
+	conferir("cinco dias depois, pode", partida.dias_para_pedir("Zefa", "amigo"), 0)
+	partida.vida = 5
+	partida.pedir_a("Celeste", "compadre", {"vida": -10})
+	conferir("ajudar cansa, mas não derruba", partida.vida, 5)
+	partida.ignorar("Juca")
+	conferir("calar gasta o assunto e esfria a amizade", [partida.proxima_conversa("Juca", [{}, {"fala": "a"}]), partida.conversas.Juca, partida.afinidade("Juca")], [{}, 1, -4])
+	partida.dinheiro = 0
+	partida.dado.seed = 3
+	while not partida.falar_solto("intimidar", "Honorio"):
+		partida.dinheiro = 0
+	conferir("quem intimida leva as moedas e perde a amizade", [partida.dinheiro, partida.nivel_de_afinidade("Honorio") == "estranho" or partida.nivel_de_afinidade("Honorio") == "inimigo"], [5, true])
+	partida.arquivo = "user://teste_amizade.save"
+	partida.mentiras.append({"quem": "Juca", "dia": 99})
+	partida.guardar()
+	partida.comecar()
+	conferir("mentiras e pedidos ficam guardados", [partida.carregar(), partida.mentiras.size(), partida.pedidos.size()], [true, 1, 2])
+	DirAccess.remove_absolute(partida.arquivo)
+	partida.free()
+
+
+func testar_sentimentos() -> void:
+	const Sentimentos = preload("res://regras/sentimentos.gd")
+	# id, afinidade, honra, fama, dinheiro e o que a pessoa sente
+	for caso: Array in [
+		["Zefa", 0, 0, 50, 10, "ignora"], ["Zefa", 14, 0, 50, 10, "ignora"], ["Zefa", 15, 0, 50, 10, "gosta"],
+		["Zefa", 15, 30, 50, 10, "admira"], ["Zefa", 14, 90, 50, 10, "ignora"],
+		["Zefa", -15, 0, 50, 10, "ignora"], ["Zefa", -16, 0, 50, 10, "raiva"], ["Zefa", -45, 0, 50, 10, "odeia"],
+		["Zefa", -100, 0, 50, 10, "odeia"], ["Firmino", -74, 0, 50, 10, "odeia"], ["Firmino", -75, 0, 50, 10, "quer_matar"],
+		["Salustiano", 0, 0, 69, 10, "ignora"], ["Salustiano", 0, 0, 70, 10, "inveja"], ["Salustiano", 20, 90, 50, 80, "inveja"],
+		["Salustiano", 45, 0, 100, 10, "gosta"], ["Salustiano", -16, 0, 100, 10, "raiva"], ["Zefa", 0, 0, 100, 500, "ignora"]]:
+		conferir("%s com %d de afinidade, %d de honra, %d de fama e %d moedas" % caso.slice(0, 5),
+			Sentimentos.sentimento(caso[0], caso[1], caso[2], caso[3], caso[4]), caso[5])
+	conferir("a gorjeta cresce com a honra", [0, 24, 25, 60, 100].map(Sentimentos.gorjeta), [2, 2, 3, 4, 6])
+	var tudo := ler_json("sentimentos")
+	var casas: Dictionary = ler_json("moradas").moradores
+	conferir("invejosos e vingativos moram na vila", casas.has_all(Sentimentos.INVEJOSOS + Sentimentos.VINGATIVOS), true)
+	conferir("há o que fazer por cada sentimento", tudo.atos.keys(), ["gosta", "admira", "inveja", "raiva", "odeia"])
+	const ATO := ["fala", "conta", "fome", "sede", "ervas", "fama", "suspeita", "vida", "gorjeta"]
+	for sente: String in tudo.atos:
+		for ato: Dictionary in tudo.atos[sente]:
+			if ato.size() != 3 or not ato.keys().all(func(chave: String) -> bool: return chave in ATO):
+				conferir("ato de quem %s" % sente, ato, {})
+		var usados := {}
+		for id: String in casas:
+			usados[Sentimentos.costume(id, tudo.atos[sente].size())] = true
+		conferir("todo ato de quem %s é de alguém" % sente, usados.size(), tudo.atos[sente].size())
+
+	var partida := nova_partida()
+	partida.fama = 50
+	partida.intimidade = {"Zefa": 20, "Juca": 60, "Rita": 5, "Neves": -50, "Firmino": -80, "Chico": 90}
+	partida.fieis = ["Chico"] as Array[String]
+	conferir("vem primeiro quem sente mais, e o devoto já anda atrás", partida.quem_quer_vir(), ["Juca", "Neves", "Zefa"])
+	partida.fome = 50
+	partida.demonstrar("Juca", {"fome": 30})
+	conferir("a comida mata a fome, e uma vez por dia", [partida.fome, partida.quem_quer_vir()], [20, ["Neves", "Zefa"]])
+	partida.honra = 50
+	var moedas: int = partida.dinheiro
+	conferir("com 50 de honra, a gorjeta é de quatro", [partida.demonstrar("Zefa", {"gorjeta": true}), partida.dinheiro - moedas], [4, 4])
+	partida.demonstrar("Rita", {})
+	conferir("três por dia bastam", partida.quem_quer_vir(), [])
+	partida.dormir()
+	conferir("Firmino jura de morte e manda alguém", ["Firmino" in partida.inimigos, "jurou:Firmino" in partida.avisos], [true, true])
+	partida.dormir()
+	conferir("uma vez só", [partida.inimigos.count("Firmino"), "jurou:Firmino" in partida.avisos], [1, false])
+	partida.resolver_encontro({"perdoa": true}, "Firmino")
+	partida.dormir()
+	conferir("feitas as pazes, sobra a raiva", [partida.inimigos, partida.sentimento("Firmino")], [[], "raiva"])
+	partida.intimidade.Osorio = -100
+	partida.dormir()
+	partida.apanhou()
+	conferir("quem mandou bater se dá por satisfeito", [partida.inimigos, partida.afinidade("Osorio")], [[], Sentimentos.PAZES])
 	partida.free()
 
 
@@ -159,12 +301,13 @@ func testar_moradas() -> void:
 	var partida := nova_partida()
 	var habilidades: Array = partida.pontos.keys()
 	partida.free()
-	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "falha", "depois", "marca"]
+	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "jeito", "falha", "depois", "marca"]
 	var ruins := respostas.filter(func(resposta: Dictionary) -> bool:
 		var falha: Dictionary = resposta.get("falha", {"fim": ""})
 		return not (resposta.keys() + falha.keys()).all(func(chave: String) -> bool: return chave in EFEITOS) \
 			or not resposta.has_all(["texto", "fim"]) or not falha.has("fim") \
-			or resposta.has("convencer") != resposta.has("falha") \
+			or (resposta.has("convencer") or resposta.has("jeito")) != resposta.has("falha") \
+			or not resposta.get("jeito", "mentir") in ["convencer", "mentir", "intimidar"] \
 			or not resposta.get("depois", "sai") in ["sai", "briga"] or not falha.get("depois", "sai") in ["sai", "briga"] \
 			or not resposta.get("pratica", "oratoria") in habilidades)
 	conferir("as %d respostas estão bem escritas" % respostas.size(), ruins, [])
@@ -945,6 +1088,20 @@ func testar_tardes() -> void:
 	conferir("Joana volta em 1885", Historia.tarde(historia.tardes, partida).id, "tarde_jangada")
 	partida.marcas.append("cena_porta")
 	conferir("e não volta depois da última consulta", Historia.tarde(historia.tardes, partida), {})
+	# Quem é cativo em 1878 não pode aparecer assim em 1885: a conversa tem prazo.
+	var abre := {"tarde_preco": ["retirantes", "dose"], "tarde_conta": ["peste_terra", "capela"], "tarde_livro": ["iria", "capela"],
+		"tarde_remo": ["irma", "capela"], "tarde_dragao": ["capela", "porta"], "tarde_carta": ["capela", "porta"]}
+	for id: String in abre:
+		var so_ela: Array = historia.tardes.filter(func(conversa: Dictionary) -> bool: return conversa.id == id)
+		partida.marcas.assign(["cena_" + abre[id][0]])
+		conferir("%s abre depois de %s" % [id, abre[id][0]], Historia.tarde(so_ela, partida).get("id", ""), id)
+		partida.marcas.append("cena_" + abre[id][1])
+		conferir("%s fecha com %s" % [id, abre[id][1]], Historia.tarde(so_ela, partida), {})
+	# Há cenas que só um dos caminhos vê, e a conversa que espera uma delas some no outro.
+	var de_um_caminho: Array = historia.cenas.filter(func(cena: Dictionary) -> bool: return cena.has("se")).map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	conferir("nenhuma conversa de fim de tarde some num dos caminhos",
+		historia.tardes.filter(func(conversa: Dictionary) -> bool: return conversa.depois_de in de_um_caminho), [])
+	conferir("a conta de Sabino: 6 anos e meio, 52 semanas, 2 mil-réis", int(6.5 * 52 * 2), 676)
 	for conversa: Dictionary in historia.tardes:
 		for joana: Array in [[], ["joana_entregue"]]:
 			var quantas := Historia.filtrar(conversa.escolhas, joana).size()
@@ -971,7 +1128,8 @@ func testar_partida_guardada() -> void:
 
 func testar_trilha() -> void:
 	var musicas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/musicas.json"))
-	var cenas: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json")).cenas
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var cenas: Array = historia.cenas + historia.tardes
 	conferir("toda cena da história tem música escolhida, ou silêncio de propósito", cenas.filter(func(cena: Dictionary) -> bool:
 		return not musicas.cenas.has(cena.id) or (musicas.cenas[cena.id] == "") != cena.get("forro", false)), [])
 	conferir("e o lugar dela existe", musicas.cenas.values().filter(func(lugar: String) -> bool:
@@ -1061,7 +1219,7 @@ func testar_guarda_roupa() -> void:
 	conferir("não dá para vestir o que não ganhou", partida.aparencia.roupa, "anselmo")
 	partida.dia = 11
 	partida.marcas.append("sereno_vive")
-	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia"])
+	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia", "cheio", "trancas"])
 	conferir("cada uma é anunciada uma vez só", GuardaRoupa.novas(partida), [])
 	GuardaRoupa.usar("roupa", "gibao", partida)
 	conferir("agora veste", partida.aparencia.roupa, "gibao")
@@ -1288,7 +1446,7 @@ func testar_briga() -> void:
 	conferir("guarda: abaixada, em cima da hora e levantada antes", [-1.0, 0.1, 0.8].map(func(ha: float) -> int: return Briga.dano_que_passa(25, ha)), [25, 0, 7])
 	conferir("com o bêbado não adianta conversa", [Briga.fechado("bebado", "persuadir"), Briga.fechado("bebado", "intimidar")], [true, false])
 	conferir("o bravo só escuta depois de apanhar", [Briga.fechado("bravo", "pagar"), Briga.fechado("bravo", "pagar", true)], [true, false])
-	# As contas do docs/passo-17: 25 + 30 do medroso + 20 do facão + 2 vitórias = 79.
+	# As contas do docs/passo-18: 25 + 30 do medroso + 20 do facão + 2 vitórias = 79.
 	conferir("a soma do medo", Briga.chance("intimidar", "medroso", 25, 20, 2), 79)
 	conferir("nunca é certo nem impossível", [Briga.chance("intimidar", "medroso", 90, 30, 5, true), Briga.chance("persuadir", "bravo", 0)], [95, 5])
 	conferir("se defender rende fama", Briga.fim("venceu"), {"dinheiro": 0, "honra": 0, "fama": 4, "suspeita": 0})
@@ -1390,6 +1548,9 @@ func testar_posse() -> void:
 	conferir("o Alazão não se vende", [Posse.vender("alazao", partida), Posse.meus(partida).size()], [false, 0])
 	conferir("comprar uma vez, e não duas", [Posse.comprar("canela", partida), Posse.comprar("canela", partida), Posse.meus(partida)[0].preco], [true, false, 12])
 	conferir("o que é seu sai da lista da loja", Posse.a_venda(partida).any(func(um: Dictionary) -> bool: return um.id == "canela"), false)
+	partida.levando = {"missao": "agua", "tipo": "carga", "nome": "", "animal": "jumento", "id": "canela"}
+	conferir("animal carregado não se vende, nem aparece para vender", [Posse.vender("canela", partida), Posse.meus(partida).size()], [false, 0])
+	partida.levando = {}
 	conferir("vender devolve ao dono", [Posse.vender("canela", partida), Posse.e_seu("canela", partida)], [true, false])
 	partida.dinheiro = 1
 	conferir("sem moedas não há aluguel", [Posse.alugar("mansinha", partida), Posse.alugar("sereno", partida), partida.dinheiro], [false, true, 0])
@@ -1408,6 +1569,8 @@ func testar_posse() -> void:
 	partida.bichos.mansinha = {"amizade": -40, "fome": 100}
 	Posse.passar_a_noite(partida)
 	conferir("maltratado demais, foge", [Posse.e_seu("mansinha", partida), "bicho_fugiu" in partida.avisos], [false, true])
+	conferir("a charrete leva gente e não leva carga, e o velocípede não leva nada",
+		[Montaria.aceita("charrete", "pessoa"), Montaria.aceita("charrete", "carga"), Montaria.aceita("carroca", "carga"), Montaria.aceita("velocipede", "pessoa")], [true, false, true, false])
 	var textos := ler_json("animais")
 	conferir("todo animal e veículo tem dica", Posse.LISTA.values().all(func(um: Dictionary) -> bool: return textos.dicas.montar.has(um.tipo)), true)
 	partida.free()
@@ -1472,3 +1635,49 @@ func testar_jornada() -> void:
 	partida.jornada.passageira = 1
 	conferir("mas quem começou pode acabar", Jornada.aberta(partida, passageira), true)
 	partida.free()
+
+
+func testar_estado() -> void:
+	var partida := nova_partida()
+	conferir("no primeiro dia nada pesa", partida.estados(), [] as Array[String])
+	conferir("uma dose solta a língua, muitas enrolam", ["", "alegre", "tonto", "bebado"], [0.0, 0.3, 0.4, 0.6].map(Estado.de_bebida))
+	var chance: int = partida.chance_de_convencer()
+	partida.embriaguez = 0.6
+	partida.de_pijama = true
+	conferir("bêbado e de pijama: 25 pontos a menos", chance - partida.chance_de_convencer(), 25)
+	conferir("e uma pergunta a menos", partida.perguntas_por_consulta(), 1)
+	var antes := [partida.honra, partida.fama]
+	partida.atender("Rita", "admitir", "resfriado")
+	var custou := [partida.honra - antes[0], partida.fama - antes[1]]
+	var sobrio := nova_partida()
+	antes = [sobrio.honra, sobrio.fama]
+	sobrio.atender("Rita", "admitir", "resfriado")
+	conferir("atender assim custa 3 de honra e 6 de fama a mais", [sobrio.honra - antes[0] - custou[0], sobrio.fama - antes[1] - custou[1]], [3, 6])
+	partida.dormir()
+	conferir("dorme bêbado, acorda de ressaca e de pijama", partida.estados(), ["ressaca", "pijama"] as Array[String])
+	partida.alimentar(0, 80)
+	conferir("água cura a ressaca", partida.ressaca, false)
+	partida.de_pijama = false
+	for i in 2:
+		partida.dormir()
+		partida.de_pijama = false
+	conferir("com quatro noites sem banho a manhã avisa", [partida.asseio.banho, "falta_banho" in partida.avisos], [4, true])
+	conferir("sujo, o risco de adoecer cresce", snappedf(Estado.vezes(partida.estados(), "risco"), 0.01), 1.3)
+	partida.guardar()
+	var outra := nova_partida()
+	outra.carregar()
+	conferir("o estado fica guardado", [outra.asseio, outra.de_pijama], [partida.asseio, partida.de_pijama])
+	partida.foi_preso()
+	conferir("a cadeia suja três noites de uma vez e não dá pijama", [partida.asseio.banho, partida.de_pijama], [7, false])
+	partida.cuidar_de_si("banho")
+	partida.fome = 0
+	partida.sede = 0
+	partida.asseio.barba = 0
+	conferir("de banho tomado e alimentado, fica bem", partida.estados(), ["bem"] as Array[String])
+	conferir("e convence 5 pontos mais", partida.chance_de_convencer(), 40 + roundi(0.2 * partida.fama) + RegrasPartida.Reputacao.palavra(partida.honra))
+	DirAccess.remove_absolute(partida.arquivo)
+	for uma: Node in [partida, sobrio, outra]:
+		uma.free()
+	var textos := ler_json("asseio")
+	conferir("todo estado que se vê tem nome no menu", Estado.PESOS.keys().filter(func(estado: String) -> bool: return not textos.estados.has(estado)), ["doente"])
+	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.fala_pijama)), true)

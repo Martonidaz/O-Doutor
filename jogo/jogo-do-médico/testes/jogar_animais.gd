@@ -40,6 +40,8 @@ func abrir(mudar := Callable()) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
+	partida.acorda_em_casa = false  # o dia começa na rua, ao lado do Alazão
 	partida.dia = 8
 	partida.cidades_abertas = 5
 	partida.cidades_vistas = 5
@@ -166,6 +168,31 @@ func testar_donos() -> void:
 		vila.jogador.apear()
 		await quadros(3)
 
+	# O que o seleiro vende também serve nas missões.
+	partida.levando = {"missao": "menina", "tipo": "pessoa", "nome": "Rosinha", "animal": ""}
+	partida.jornada.menina = 1
+	partida.veiculos.append("charrete")
+	vila.propriedade.estacionar("charrete")
+	vila.montarias.quem_espera()
+	var charrete := animal("charrete")
+	charrete.global_position = vila.montarias.volume.global_position + Vector3(2, 0, 0)
+	vila.montarias.subir()
+	conferir("a menina sobe na charrete", charrete.leva == "pessoa" and partida.levando.id == "charrete")
+	partida.guardar()
+	partida.carregar()
+	await recomecar()
+	charrete = animal("charrete")
+	conferir("e no dia seguinte continua nela, ao lado do doutor", charrete.leva == "pessoa" and charrete.global_position.distance_to(vila.cavalo.global_position) < 4.0)
+	vila.jogador.montar(charrete)
+	await quadros(10)
+	vila.jogador.apear()
+	partida.veiculos.erase("charrete")
+	vila.propriedade.mudou_de_dono()
+	conferir("vendida a charrete, a menina volta a esperar", vila.montarias.volume != null and partida.levando.animal == "")
+	partida.levando = {}
+	partida.jornada.erase("menina")
+	vila.montarias.quem_espera()
+
 	partida.dormir()
 	conferir("de noite o emprestado volta", partida.emprestados.is_empty() and Posse.e_seu("corisco", partida))
 	partida.guardar()
@@ -217,6 +244,8 @@ func testar_bichos() -> void:
 	vila.jogador.atacou.emit()
 	conferir("um golpe faz a onça recuar", onca.estado == "fugindo")
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
+	partida.acorda_em_casa = false  # o dia começa na rua, ao lado do Alazão
 
 	# Um cachorro bravo vira amigo com comida.
 	var bravo := solto("cachorro")

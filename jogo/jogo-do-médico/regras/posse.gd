@@ -36,6 +36,11 @@ static func pode_usar(id: String, partida: Object) -> bool:
 	return e_seu(id, partida) or id in partida.emprestados
 
 
+# Este animal está com a pessoa ou a carga de uma missão.
+static func levando(id: String, partida: Object) -> bool:
+	return partida.levando.get("animal", "") != "" and partida.levando.get("id", "") == id
+
+
 # --- Para a loja: [{id, nome, preco, especie}] --------------------------------
 
 static func a_venda(partida: Object) -> Array[Dictionary]:
@@ -49,7 +54,7 @@ static func a_venda(partida: Object) -> Array[Dictionary]:
 static func meus(partida: Object) -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
 	for id: String in partida.posses:
-		if LISTA[id].preco > 0:
+		if LISTA[id].preco > 0 and not levando(id, partida):  # o que não se pode vender nem entra na lista
 			lista.append({"id": id, "nome": LISTA[id].nome, "preco": int(LISTA[id].preco), "especie": especie(id)})
 	return lista
 
@@ -64,7 +69,7 @@ static func comprar(id: String, partida: Object) -> bool:
 
 # O Alazão veio com Bento e não se vende. Nem o animal que está carregando alguém.
 static func vender(id: String, partida: Object) -> bool:
-	if not e_seu(id, partida) or LISTA[id].preco <= 0 or partida.levando.get("animal", "") == LISTA[id].tipo:
+	if not e_seu(id, partida) or LISTA[id].preco <= 0 or levando(id, partida):
 		return false
 	partida.posses.erase(id)
 	return true

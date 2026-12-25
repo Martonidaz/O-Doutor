@@ -125,6 +125,21 @@ def falas_da_briga(por, briga):
                 por(voz, texto, em_cena)
 
 
+def falas_dos_acasos(por, acasos):
+    """Os bêbados do boteco, o ladrão, o assaltante e quem arma a emboscada."""
+    for ficha in acasos["bebados"].values():
+        for texto in ficha["frases"] + [ficha["defende"], ficha["ataca"], ficha["agradece"]] + acasos["briga"]["comeca"]:
+            por(ficha["voz"], texto, em_cena)
+        for fim in ("conselho_sim", "conselho_nao"):
+            por(ficha["voz"], acasos["bebado"][fim], contado)
+    for texto in acasos["briga"]["comeca"]:
+        por("passante homem 2", texto, em_cena)
+    por(acasos["roubo"]["voz"], acasos["roubo"]["pego"], contado)
+    por("capanga", acasos["assalto"]["fala"], em_cena)
+    por("capanga", acasos["assalto"]["entregou"], contado)
+    por("capanga", acasos["emboscada"]["fala"], em_cena)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -197,6 +212,7 @@ def falas_do_jogo():
             por(vila["nomes"][quem], texto, em_cena)
 
     falas_das_casas(todas, por, vila["nomes"])
+    falas_das_prosas(por, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
@@ -263,10 +279,13 @@ def falas_do_jogo():
     for papel, encontro in ler("perigo")["encontros"].items():
         for paciente in pacientes:
             por(papel, encontro["fala"].replace("{nome}", paciente["nome"]), em_cena)
+        if "fala_pijama" in encontro:
+            por(papel, encontro["fala_pijama"], em_cena)
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
     falas_da_briga(por, ler("perigo")["briga"])
+    falas_dos_acasos(por, ler("acasos"))
 
     for paciente in pacientes:
         nome = paciente["nome"]
@@ -297,6 +316,9 @@ def falas_do_comercio(por):
     for loja in ler("comercio")["lojas"].values():
         for texto in [*loja["falas"], *loja["levou"], loja["sim"], loja["nao"]]:
             por(loja["dono"], texto, em_cena)
+    for loja in ("marcenaria", "coletoria"):
+        for texto in ler("propriedade")[loja]["falas"].values():
+            por(ler("comercio")["lojas"][loja]["dono"], texto, em_cena)
     for mesa in ler("jogos")["mesas"].values():
         for texto in [*mesa["falas"], mesa["ganhou"], mesa["perdeu"], mesa["empatou"], *mesa["conversa"]]:
             por(mesa["rival"], texto, em_cena)
@@ -317,6 +339,31 @@ def falas_do_comercio(por):
                         por(elenco[fim.get("quem", passo["quem"])]["nome"], fim["fim"], em_cena)
     for grito in festa["quadrilha"]:
         por(festa["marcador"], grito, em_cena)
+
+
+def falas_das_prosas(por, nomes):
+    """O que cada um responde em vila/prosa.gd. Quem não tem frases suas usa as de "qualquer"."""
+    prosas, casas = ler("prosas"), ler("moradas")
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    donos = {id: nomes.get(id) or ficha.get("nome") or pacientes[id] for id, ficha in casas["moradores"].items()}
+    donos["Inacia"] = nomes["Inacia"]  # mora com o pai, e por isso não está na lista das casas
+    donos |= {vizinho["voz"]: vizinho["voz"] for vizinho in casas["vizinhos"]}
+    for id, quem in donos.items():
+        dela = prosas["gente"].get(id, prosas["gente"]["qualquer"])
+        for texto in [dela["ignorar"], dela["deixado"], *prosas["textos"]["perdao"].values(),
+                      *(frase for jeito in ("convencer", "mentir", "intimidar") for frase in dela[jeito].values()),
+                      *(pedido["fim"] for pedido in dela["pedidos"].values())]:
+            por(quem, texto, em_cena)
+    # Quem passa ou trabalha na rua também repara no silêncio e na pressa.
+    for quem in ler("conversas").keys() - donos.keys():
+        for jeito in ("ignorar", "deixado"):
+            por(quem, prosas["gente"]["qualquer"][jeito], em_cena)
+    # Na loja, Nicolau conversa com as frases que diz em casa.
+    # De cada sentimento, cada pessoa só tem um costume: a mesma conta de regras/sentimentos.gd.
+    for id, quem in donos.items():
+        if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
+            for atos in ler("sentimentos")["atos"].values():
+                por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
 
 
 def falas_das_casas(todas, por, nomes):

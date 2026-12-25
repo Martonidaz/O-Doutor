@@ -1,6 +1,8 @@
 extends RefCounted
 # Quanto cada animal corre e o que cada um aceita levar. Só contas: quem desenha é vila/cavalo.gd.
 
+const Veiculos = preload("res://regras/veiculos.gd")
+
 # "rapidez" multiplica o passo do médico, que é 3 m/s andando e 6 correndo.
 const ANIMAIS := {
 	"cavalo": {"rapidez": 2.1, "leva": ["pessoa", "carga"], "nivel": 1},
@@ -39,4 +41,4 @@ static func fator(tipo: String, nivel_dele: int, leva: String, itens: Array) -> 
 
 
 static func aceita(tipo: String, leva: String) -> bool:
-	return leva in ANIMAIS[tipo].leva
+	return leva in (ANIMAIS.get(tipo, Veiculos.LISTA.get(tipo, {"leva": []})).leva as Array)

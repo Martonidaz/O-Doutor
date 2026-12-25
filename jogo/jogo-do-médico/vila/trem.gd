@@ -354,8 +354,8 @@ func viajar(daqui: int, para_la: int) -> void:
 	jogador.ativo = false
 	await vila.escurecer(1.0)
 	# O animal do médico viaja no vagão de carga, se estiver perto da estação.
-	var juntos: Array = vila.montarias.animais.filter(func(animal: Node3D) -> bool:
-		return Posse.pode_usar(animal.id, Partida) and not animal.flutua and animal.global_position.distance_to(jogador.global_position) < 25.0)
+	var juntos: Array = vila.montarias.todos().filter(func(animal: Node3D) -> bool:
+		return (Posse.pode_usar(animal.id, Partida) or animal.id in Partida.veiculos) and not animal.flutua and animal.global_position.distance_to(jogador.global_position) < 25.0)
 	de = daqui
 	trem.position.z = Regras.ESTACOES[daqui].z
 	jogador.set_physics_process(false)
