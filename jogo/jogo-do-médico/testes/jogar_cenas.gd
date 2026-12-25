@@ -198,7 +198,10 @@ func parado() -> void:
 		correu = maxf(correu, vila.jogador.velocity.length())
 	conferir("andar interrompe na hora", ocio.fazendo == "" and correu > 1.0 and vila.jogador.boneco.luta == 0)
 	Input.action_release("frente")
-	conferir("parado de novo, ele pensa na sede", await esperar(func() -> bool: return "sede" in ocio.falando or "água" in ocio.falando, 12000))
+	# Ele sorteia entre pensar e só se mexer. Com menos espera entre um sorteio e outro, a sede chega sempre.
+	conferir("parado de novo, ele pensa na sede", await esperar(func() -> bool:
+		ocio.proximo = minf(ocio.proximo, ocio.parado + 3.0)
+		return "sede" in ocio.falando or "água" in ocio.falando, 12000))
 	conferir("e a frase aparece", vila.legenda.text == ocio.falando)
 	vila.abrir_painel()
 	for i in 3:
