@@ -113,6 +113,8 @@ func demonstrar(id: String, pessoa: Node3D) -> void:
 
 
 func ato_de(sente: String, id: String) -> Dictionary:
+	if textos.proprios.get(id, {}).has(sente):
+		return textos.proprios[id][sente]  # Seu João não faz nada igual aos outros
 	var lista: Array = textos.atos.get(sente, [])
 	return {} if lista.is_empty() else lista[Sentimentos.costume(id, lista.size())]
 

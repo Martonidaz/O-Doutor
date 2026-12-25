@@ -99,9 +99,9 @@ static func garantir(p: Object) -> Dictionary:
 
 # --- Perguntas ---------------------------------------------------------------
 
-# Está viva e mora aqui? Pergunta também à medicina, que tem a lista dela de quem morreu.
+# Está viva e mora aqui? Pergunta também à medicina, que tem a lista dela de quem morreu, e à história.
 static func mora(p: Object, id: String) -> bool:
-	if p.povo.get("foram", {}).has(id) or "obitos" in p and id in p.get("obitos"):
+	if p.povo.get("foram", {}).has(id) or "obitos" in p and id in p.get("obitos") or id.to_lower() + "_morreu" in p.marcas:
 		return false
 	return not ler().vindos.has(id) or p.povo.get("gente", {}).has(id)
 
@@ -307,7 +307,7 @@ static func fechar_cenas(p: Object) -> void:
 			"casamento":
 				casar(p, cena.quem, cena.com)
 	# Quem morreu esta noite nas mãos do doutor ainda vai ser velado hoje.
-	p.povo.cenas = p.povo.cenas.filter(func(cena: Dictionary) -> bool: return cena.get("dia", 0) == p.dia)
+	p.povo.cenas = p.povo.cenas.filter(func(cena: Dictionary) -> bool: return cena.get("data", 0) == p.data)
 
 
 # "visivel" é a última quinzena: só ela põe gente na rua esperando o doutor. As outras acontecem longe dos olhos.
@@ -526,7 +526,7 @@ static func sair(p: Object, id: String, como: String, visivel := false) -> void:
 	p.povo.foram[id] = {"como": como, "data": p.data, "idade": idade(p, id)}
 	contar(p, "morreu" if como == "morreu" and visivel else "morreu_longe" if como == "morreu" else "partiu", id)
 	if como == "morreu" and visivel:
-		p.povo.cenas.append({"tipo": "velorio", "quem": id, "dia": p.dia})
+		p.povo.cenas.append({"tipo": "velorio", "quem": id, "data": p.data})
 	if outro != "" and mora(p, outro):
 		p.povo.gente[outro].merge({"estado": "viuvo", "com": "", "luto": LUTO}, true)
 	# Os amigos também ficam de luto, por menos tempo.

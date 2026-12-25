@@ -81,7 +81,11 @@
   "remo_um": "Em janeiro de 1881, a praia parou inteira. Simoa tinha contado certo.",
   "remo_lei": "Em janeiro de 1881, a praia parou. Ninguém esperou a lei.",
   "remo_pao": "Em janeiro de 1881, a praia parou três dias. O pão deu.",
-  "dragao_nomes": "De vez em quando, alguém em Olho d'Água diz os outros nomes."
+  "dragao_nomes": "De vez em quando, alguém em Olho d'Água diz os outros nomes.",
+  "joao_morreu": "No túmulo de Seu João está escrito: e ainda não acabou.",
+  "joao_vive": "Seu João jura que esteve presente em todos os finais desta história. Ninguém conseguiu provar que não.",
+  "joao_menino": "O menino da janela hoje cria um jumento. O bicho tem medo da própria orelha.",
+  "joao_mudo": "Seu João parou de contar histórias. A praça ficou mais séria, e não ficou mais certa."
  },
  "cenas": [
   {
@@ -6126,6 +6130,317 @@
   }
  },
  "tardes": [
+  {
+   "id": "tarde_joao",
+   "capitulo": "Fim de tarde",
+   "titulo": "O fim da história",
+   "quando": "noite",
+   "depois_de": "cena_capela",
+   "ate": "cena_porta",
+   "exige": [
+    "joao_rosa"
+   ],
+   "compadre": "Joao",
+   "lugar": "praca",
+   "onde": [
+    0,
+    0
+   ],
+   "dica": "E   Falar com Seu João",
+   "hora": 17.9,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Joao",
+     "nome": "Seu João",
+     "como": "Joao",
+     "x": -0.5,
+     "z": 0.5,
+     "giro": 50
+    },
+    {
+     "id": "Homem",
+     "nome": "Um homem de longe",
+     "x": 2.3,
+     "z": -0.3,
+     "giro": -75,
+     "arma": "fuzil"
+    },
+    {
+     "id": "Juca",
+     "nome": "Seu Juca",
+     "como": "Juca",
+     "x": -1.9,
+     "z": -2.3
+    },
+    {
+     "id": "Zefa",
+     "nome": "Dona Zefa",
+     "como": "Zefa",
+     "x": -0.7,
+     "z": -2.7
+    },
+    {
+     "id": "Elias",
+     "nome": "Padre Elias",
+     "como": "Elias",
+     "x": 0.6,
+     "z": -2.6
+    }
+   ],
+   "medico": [
+    -2.0,
+    1.3
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Um homem de longe apeou na praça e não cumprimentou ninguém. Seu João está de pé, coisa que ele só faz para mentir melhor.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Joao",
+     "fala": "Doutor, fique aqui atrás de mim e não diga nada. Já contei três ao homem, e ele não riu de nenhuma."
+    },
+    {
+     "quem": "Homem",
+     "fala": "Me pagaram para achar um doutor. Disseram que fala bonito e mente muito bem."
+    },
+    {
+     "quem": "Homem",
+     "fala": "Qual dos dois é?",
+     "armas": "sobem"
+    },
+    {
+     "quem": "Joao",
+     "fala": "Pois achou. O doutor sou eu."
+    },
+    {
+     "quem": "Homem",
+     "fala": "O senhor?"
+    },
+    {
+     "quem": "Joao",
+     "fala": "Fala bonito e mente muito bem. Está vendo outro nesta praça?"
+    },
+    {
+     "quem": "Homem",
+     "fala": "(Ele mede Seu João, do chapéu às alpercatas, como quem confere uma conta.) Está certo. É o senhor."
+    },
+    {
+     "quem": "Joao",
+     "fala": "(Baixinho, sem se virar.) Repare, doutor. Quarenta anos de mentira, e é a primeira que alguém compra."
+    }
+   ],
+   "pergunta": "O que você faz?",
+   "escolhas": [
+    {
+     "texto": "Ficar calado, como ele pediu",
+     "efeitos": {
+      "honra": -4,
+      "suspeita": -60
+     },
+     "marca": "joao_calou",
+     "marca2": "joao_morreu",
+     "caderno": "Um homem disse que era eu. Eu deixei.",
+     "recado": "Mataram um doutor na praça, e a polícia parou de procurar. A vila inteira foi ao enterro de Seu João. Três pessoas beliscaram o defunto, por garantia.",
+     "passos": [
+      {
+       "quem": "Joao",
+       "fala": "Moço, um condenado tem direito a acabar uma história. É curta. Faz quarenta anos que estou no fim dela."
+      },
+      {
+       "quem": "Homem",
+       "fala": "Depressa."
+      },
+      {
+       "quem": "Joao",
+       "fala": "Havia uma menina com sede, e o pai dela era canoeiro de rio seco. Um dia ele correu três léguas para buscar água. Correu tanto que, quando voltou, o rio tinha vindo atrás."
+      },
+      {
+       "quem": "Joao",
+       "fala": "Cheio, moço. De barranco a barranco. A menina estava na beira. Subiu na canoa e disse: rema, pai. E ele remou."
+      },
+      {
+       "quem": "Joao",
+       "fala": "(Ele destampa o vidrinho e vira a boca para baixo. Não cai nada. Ele sorri.) Pronto. Acabou-se a história."
+      },
+      {
+       "quem": "Bento",
+       "fala": "(Um tiro só. O homem monta e vai embora sem olhar para trás. Leva a certeza de que matou o doutor.)",
+       "som": "tiro",
+       "cai": "Joao",
+       "plano": "geral",
+       "armas": "descem"
+      },
+      {
+       "quem": "Joao",
+       "fala": "Viu a cara dele, doutor? Acreditou em tudo."
+      },
+      {
+       "quem": "Bento",
+       "fala": "E depois, Seu João?",
+       "plano": "medico"
+      },
+      {
+       "quem": "Bento",
+       "fala": "(Ele abre a boca para responder. Pela primeira vez, deixa a parte de inventar para você.)",
+       "plano": "Joao"
+      }
+     ]
+    },
+    {
+     "texto": "\"Mentira dele. O doutor sou eu.\"",
+     "convencer": true,
+     "efeitos": {
+      "honra": 10,
+      "fama": 8
+     },
+     "marca": "joao_onze",
+     "marca2": "joao_vive",
+     "caderno": "Uma mentira contada por onze pessoas pesa mais que um fuzil.",
+     "recado": "Um pistoleiro devolveu o dinheiro do serviço. Disse que em Olho d'Água há doutor demais.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "Mentira dele. O doutor sou eu.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Joao",
+       "fala": "Não ligue, moço! Esse aí caiu da rede e desde então acha que é doutor!"
+      },
+      {
+       "quem": "Juca",
+       "fala": "Doutor o quê! O doutor sou eu, e ainda devo a sela!"
+      },
+      {
+       "quem": "Zefa",
+       "fala": "Vocês dois não sabem nem ferver água. A doutora sou eu!"
+      },
+      {
+       "quem": "Elias",
+       "fala": "(O padre levanta o dedo e olha para o céu.) Deus me perdoe. Sou eu."
+      },
+      {
+       "quem": "Bento",
+       "fala": "(As janelas vão se abrindo. São onze doutores, contando com quem respondeu de dentro da bodega, e era o bode.)",
+       "plano": "geral",
+       "som": "bode"
+      },
+      {
+       "quem": "Homem",
+       "fala": "(Ele conta nos dedos. Para. Conta outra vez.) Me pagaram por um. Por onze é outro preço.",
+       "armas": "descem"
+      },
+      {
+       "quem": "Joao",
+       "fala": "Está vendo, doutor? Eu passo a vida contando mentira sozinho. Hoje vocês contaram comigo, e ela virou verdade."
+      }
+     ],
+     "falha": {
+      "efeitos": {
+       "honra": 6,
+       "vida": -15
+      },
+      "marca": "joao_correu",
+      "marca2": "joao_morreu",
+      "recado": "A vila inteira foi ao enterro de Seu João. Três pessoas beliscaram o defunto, por garantia. No tamborete ficou o chapéu, e ninguém senta.",
+      "passos": [
+       {
+        "quem": "Bento",
+        "fala": "Mentira dele. O doutor sou eu.",
+        "plano": "medico"
+       },
+       {
+        "quem": "Homem",
+        "fala": "Agora, sim. Esse treme feito doutor."
+       },
+       {
+        "quem": "Bento",
+        "fala": "(O tiro sai na sua direção. Ninguém nunca tinha visto Seu João correr. Desta vez ele não chega tarde.)",
+        "som": "tiro",
+        "cai": "Joao",
+        "plano": "geral"
+       },
+       {
+        "quem": "Bento",
+        "fala": "(A bala passa por ele e só lhe risca o braço. A praça avança com pedra, enxada e panela, e o homem foge a pé, sem o cavalo.)",
+        "armas": "descem"
+       },
+       {
+        "quem": "Joao",
+        "fala": "Doutor. Na hora de contar... diga que foram sete tiros."
+       },
+       {
+        "quem": "Bento",
+        "fala": "Foram onze, Seu João.",
+        "plano": "medico"
+       },
+       {
+        "quem": "Joao",
+        "fala": "Onze! (Ele sorri.) O senhor aprendeu."
+       }
+      ]
+     }
+    },
+    {
+     "texto": "Contar ao homem a história dos catorze camelos",
+     "se": "joao_aprendiz",
+     "efeitos": {
+      "honra": 6,
+      "fama": 5
+     },
+     "marca": "joao_catorze",
+     "marca2": "joao_vive",
+     "caderno": "Ninguém atira antes de saber o fim.",
+     "recado": "Um pistoleiro foi visto na estrada perguntando a todo mundo por um camelo.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "Antes de atirar, moço: o senhor sabe o que desceu de um navio em Fortaleza, em 1859?",
+       "plano": "medico"
+      },
+      {
+       "quem": "Homem",
+       "fala": "O quê?"
+      },
+      {
+       "quem": "Bento",
+       "fala": "Catorze camelos.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Homem",
+       "fala": "(O fuzil baixa um palmo.) Camelo? No Ceará?",
+       "armas": "descem"
+      },
+      {
+       "quem": "Joao",
+       "fala": "E um deles era canhoto, moço! Escrevia cartas para casa!"
+      },
+      {
+       "quem": "Homem",
+       "fala": "E depois?"
+      },
+      {
+       "quem": "Bento",
+       "fala": "(Seu João olha para você. Puxa o tamborete, ajeita o chapéu e abre os braços, como quem abre uma venda.)",
+       "plano": "Joao"
+      },
+      {
+       "quem": "Joao",
+       "fala": "Sente, moço. Essa é comprida."
+      },
+      {
+       "quem": "Bento",
+       "fala": "(De madrugada, o homem foi embora com dor na barriga de tanto rir. Esqueceu o serviço. No outro dia, voltou para buscar o cavalo.)",
+       "plano": "geral"
+      }
+     ]
+    }
+   ]
+  },
   {
    "id": "tarde_preco",
    "capitulo": "Fim de tarde",

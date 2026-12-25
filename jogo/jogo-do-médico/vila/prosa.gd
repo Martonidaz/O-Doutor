@@ -199,6 +199,8 @@ func tem_caminho(id: String) -> bool:
 
 func caminhos(id: String) -> Array[Dictionary]:
 	var opcoes: Array[Dictionary] = []
+	if id == "Joao" and vila.joao.espera_pergunta():
+		opcoes.append({"texto": vila.joao.textos.depois, "acao": perguntar_o_resto})
 	var favor: Dictionary = vila.moradas.favor_daqui(id)
 	if favor and favor.has("intimidade") and Partida.favor == "":
 		opcoes.append({"texto": textos.favor.format({"nome": apelido(id)}), "acao": vila.moradas.pedir.bind(favor)})
@@ -219,6 +221,12 @@ func caminhos(id: String) -> Array[Dictionary]:
 	if not opcoes.any(func(opcao: Dictionary) -> bool: return opcao.get("ativa", true)):
 		opcoes.clear()
 	return opcoes
+
+
+# Quem desmascarou Seu João conserta com a pergunta que ele mais gosta de ouvir.
+func perguntar_o_resto() -> void:
+	Partida.ouvir_conto("perguntou")
+	seguir("Joao", vila.joao.textos.curou)
 
 
 func pedir(id: String, degrau: String, pedido: Dictionary) -> void:

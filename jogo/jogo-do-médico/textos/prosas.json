@@ -267,6 +267,34 @@
         }
       }
     },
+    "Joao": {
+      "convencer": {
+        "sim": "O senhor fala direitinho, doutor. Só falta uma onça no meio.",
+        "nao": "Bonito, mas sem jumento. Sem jumento eu não me convenço."
+      },
+      "mentir": {
+        "sim": "Essa é boa! Posso usar? Eu troco o doente por um bispo.",
+        "nao": "Mal contada, doutor. Mentira tem que ter um detalhe besta. Ponha uma sombrinha."
+      },
+      "intimidar": {
+        "sim": "Calma, doutor! Leve. Isso era para o milho da pensão do galo.",
+        "nao": "O senhor me mete medo? Eu moro com Dona Genoveva!"
+      },
+      "ignorar": "Pode calar, doutor. Eu faço a sua parte também. (Ele engrossa a voz.) E depois, Seu João?",
+      "deixado": "Vá, doutor. A história fica aqui, segurando o seu lugar.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir que ele conte na feira uma história sobre você",
+          "fim": "Pronto. O senhor agora curou um rio. O rio passa bem, e o povo quer conhecer o senhor.",
+          "fama": 6
+        },
+        "compadre": {
+          "texto": "Pedir que ele despiste os soldados",
+          "fim": "Já contei ao cabo que o senhor fugiu montado num espirro. Ele anotou! Está procurando em Sobral.",
+          "suspeita": -50
+        }
+      }
+    },
     "qualquer": {
       "convencer": {
         "sim": "Pode deixar, doutor. Se perguntarem, eu digo que o senhor presta.",

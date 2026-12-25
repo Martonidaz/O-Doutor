@@ -3448,5 +3448,532 @@
         }
       ]
     }
+  ],
+  "Joao": [
+    {
+      "gancho": "Doutor! O senhor sabe nadar no seco?",
+      "fala": "Eu fui canoeiro, doutor. No ano em que o rio secou, não perdi um cliente. Botava a canoa na cabeça, o homem sentado dentro, e ia andando pelo leito. Cobrava meia passagem, por causa da poeira.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Depois a canoa virou.\" Ele baixa a voz. \"No seco, doutor! Bateu numa lavadeira. Eu gritei: mulheres e crianças primeiro! Só tinha o padre. Ele foi de criança.\"",
+          "respostas": [
+            {
+              "texto": "\"E o senhor, escapou como?\"",
+              "fim": "\"Nadando. Três léguas de areia, de costas, para não perder a praia de vista. Cheguei tão molhado que a minha sogra me pendurou no varal.\" Ele mostra um vidrinho no pescoço. \"E aqui está a água daquele rio.\"",
+              "respostas": [
+                {
+                  "texto": "Olhar o vidrinho contra a luz e dizer que a água é bonita",
+                  "fim": "\"Não é?\" Ele limpa o vidro na camisa, com muito cuidado. \"Eu mesmo só vejo às terças.\"",
+                  "conto": "acreditou"
+                },
+                {
+                  "texto": "\"Eu conheço esse rio. Vi lá um bagre andando a pé.\"",
+                  "fim": "Ele aperta a sua mão com as duas. \"É o Valdir! Se o senhor encontrar com ele, não empreste nada. Me deve dinheiro!\"",
+                  "conto": "aumentou",
+                  "fama": 1
+                },
+                {
+                  "texto": "\"Esse vidro está vazio, Seu João.\"",
+                  "fim": "\"Está.\" Ele guarda o vidrinho dentro da camisa. \"O rio estava seco, doutor. O senhor queria que aparecesse o quê?\" E olha para o outro lado da rua.",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "\"Ninguém naufraga no seco. Isso é mentira.\"",
+              "fim": "\"O senhor vende garrafa e eu vendo rio.\" Ele ajeita o chapéu. \"Só que eu nunca cobrei.\"",
+              "conto": "desmascarou"
+            }
+          ]
+        },
+        {
+          "texto": "Dar duas moedas pela viagem",
+          "fim": "\"Duas?\" Ele devolve uma. \"Essa paga a viagem. A outra é para eu não cantar, e eu ainda não decidi.\"",
+          "conto": "acreditou",
+          "dinheiro": -1,
+          "honra": 1
+        },
+        {
+          "texto": "\"Canoa se usa na água, Seu João.\"",
+          "fim": "\"É o que dizem os canoeiros sem imaginação.\" Ele vira o tamborete um pouco para lá. \"Estou trabalhando, doutor. O senhor me dá licença?\"",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "O dia de hoje nasceu torto, doutor, e a culpa é minha!",
+      "fala": "O galo da vila pegou um resfriado e ficou três noites sem cantar. E sem galo, doutor, o sol não sabe a hora. Foram três noites emendadas. O povo já estava jantando por cima do jantar.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Depois eu subi no telhado e cantei no lugar dele. O sol veio, mas veio de costas. Nasceu na capela e se pôs na bodega, que é o caminho que eu faço.\"",
+          "respostas": [
+            {
+              "texto": "\"O galo não reclamou?\"",
+              "fim": "\"Reclamou na Justiça! Levou um peru de advogado. Falava bonito, inchava, ficava vermelho. Perdi. Pago pensão até hoje, em milho.\"",
+              "respostas": [
+                {
+                  "texto": "\"Três noites? Então está explicado o meu sono daquela semana.\"",
+                  "fim": "\"Eu sabia que o senhor era homem de ciência!\" Ele olha em volta, para ver se alguém mais ouviu.",
+                  "conto": "acreditou"
+                },
+                {
+                  "texto": "\"Eu tomei café e jantei na mesma xícara. A culpa foi sua?\"",
+                  "fim": "\"Foi. Me perdoe.\" Ele tira o chapéu. \"Houve um homem que almoçou de pijama. Eu carrego essa culpa há vinte anos.\"",
+                  "conto": "aumentou",
+                  "fama": 1
+                },
+                {
+                  "texto": "\"Se não amanheceu, como o senhor contou três noites?\"",
+                  "fim": "\"Pela fome, doutor. Foram três jantas seguidas e nenhum almoço.\" Mas ele perdeu o fio, e não procura mais.",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "\"É a Terra que gira, Seu João. O galo não manda em nada.\"",
+              "fim": "\"Gira?\" Ele segura o tamborete com as duas mãos. \"Então é por isso que eu chego cansado sem ter saído.\" E não diz mais nada.",
+              "conto": "desmascarou"
+            }
+          ]
+        },
+        {
+          "texto": "Pedir que ele cante, para ver se o sol obedece",
+          "fim": "Ele enche o peito, canta, e um cachorro responde. O sol continua onde está. \"Está vendo? Nem se mexeu. É respeito.\"",
+          "conto": "acreditou"
+        },
+        {
+          "texto": "Receitar xarope para o galo",
+          "fim": "\"Já dei. Agora ele canta, mas cobra hora extra.\" Ele cospe para o lado. \"E o peru vem receber.\"",
+          "conto": "aumentou"
+        }
+      ]
+    },
+    {
+      "gancho": "O senhor já segurou um espirro por onze anos, doutor?",
+      "depois_de": "cena_defunto",
+      "fala": "Foi na missa de 1851, bem na hora do sermão. Me veio um espirro. Eu sou homem educado: segurei. Aí tomei gosto. Fui segurando, fui segurando, e quando dei por mim, tinham passado onze anos.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Em 62 me ofereceram rapé. Doutor... levou a porta da igreja. Os presos da cadeia disseram saúde. Um boi que estava na feira do Icó foi vendido no Crato, sem ter andado.\"",
+          "respostas": [
+            {
+              "texto": "\"E o bispo, o que disse?\"",
+              "fim": "\"O bispo já tinha morrido. Mesmo assim se ouviu lá de dentro do jazigo: Deus lhe crie.\" Ele mostra o vidrinho. \"Guardei um pedaço do espirro aqui. Não abra perto de criança.\"",
+              "respostas": [
+                {
+                  "texto": "Dar um passo para trás do vidrinho, por segurança",
+                  "fim": "\"Homem prudente.\" Ele aperta a rolha com o polegar. \"O delegado quis cheirar. Hoje é delegado em outra vila.\"",
+                  "conto": "acreditou"
+                },
+                {
+                  "texto": "\"Então foi o senhor! Meu guarda-chuva voou de casa nesse ano.\"",
+                  "fim": "\"Um preto, de cabo torto? Casou em Sobral, doutor! Tem três sombrinhas!\"",
+                  "conto": "aumentou",
+                  "fama": 1
+                },
+                {
+                  "texto": "\"Morto não responde, Seu João.\"",
+                  "fim": "\"Educação não morre, doutor.\" Ele guarda o vidrinho. \"Pelo visto, também não se pega.\"",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "Pedir para examinar o nariz dele",
+              "fim": "Você olha com atenção de médico. \"É um nariz histórico\", ele avisa. \"Não aperte.\"",
+              "conto": "acreditou"
+            }
+          ]
+        },
+        {
+          "texto": "\"Isso é impossível.\"",
+          "fim": "Ele não discute. Só aponta com o queixo para Zé Meia-Garrafa, que já acordou no próprio velório. \"Está certo, doutor. Aqui nunca acontece nada impossível.\"",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "Hoje a história é curta, doutor. E é das que ninguém gosta.",
+      "depois_de": "cena_bode",
+      "fala": "Em 1859 desceram catorze camelos de um navio, em Fortaleza. Vieram da Argélia, para carregar carga no sertão. O povo olhou de longe, e ninguém quis chegar perto. Não durou. Voltamos para o jumento. Acabou.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Não tem depois. Não teve incêndio, não teve bispo, não caí de nenhum.\" Ele coça a barba. \"É por isso que ninguém acredita nessa.\"",
+          "respostas": [
+            {
+              "texto": "\"O senhor não me mostrou o vidrinho.\"",
+              "fim": "\"Dessa eu não tenho prova.\" Ele parece envergonhado. \"Para as outras eu tenho. Engraçado, não é?\"",
+              "respostas": [
+                {
+                  "texto": "\"Eu acredito.\"",
+                  "fim": "Ele fica olhando para você, à espera do resto da piada. O resto não vem. \"Nem a minha mãe acreditou nessa, doutor.\"",
+                  "conto": "acreditou",
+                  "honra": 1
+                },
+                {
+                  "texto": "\"E um deles entrou na Câmara e pediu a palavra.\"",
+                  "fim": "\"Não.\" Ele levanta a mão. \"Nessa, não aumente. Nessa eu não preciso.\" Mas está sorrindo.",
+                  "conto": "aumentou"
+                },
+                {
+                  "texto": "\"Se não tem prova, é a sua pior mentira.\"",
+                  "fim": "\"É a pior, sim. Porque não tem graça.\" Ele se levanta do tamborete, coisa rara. \"E não tem graça porque foram catorze.\"",
+                  "conto": "desmascarou",
+                  "marca": "joao_ofendido"
+                }
+              ]
+            },
+            {
+              "texto": "\"Camelo no Ceará? Essa passou da conta.\"",
+              "fim": "\"Do rio seco o senhor riu. Do galo também.\" Ele fala baixo. \"Logo na verdadeira o senhor me chama de mentiroso.\"",
+              "conto": "desmascarou",
+              "marca": "joao_ofendido"
+            }
+          ]
+        },
+        {
+          "texto": "\"Catorze? O senhor contou?\"",
+          "fim": "\"Contei. Duas vezes, porque andavam.\" Ele fecha a cara, muito sério. \"Catorze, doutor. Se fosse mentira, eram cem.\"",
+          "conto": "acreditou"
+        }
+      ]
+    },
+    {
+      "gancho": "Repare bem no chão atrás de mim, doutor. Falta alguma coisa?",
+      "depois_de": "cena_retirantes",
+      "fala": "Eu vendi a minha sombra, doutor. Foi na seca, para um mascate do Recife. Três prestações. Ele enrolou, botou debaixo do braço e foi embora. Eu passei um verão inteiro sem ter onde descansar de mim.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Ele não pagou a última prestação, e a danada voltou sozinha. Mas voltou outra! Fumando, falando de teatro. Diz que aqui não tem ambiente.\"",
+          "respostas": [
+            {
+              "texto": "\"Ela está aí agora?\"",
+              "fim": "\"Está, mas não me fala desde domingo. Repare que ao meio-dia ela encolhe. É a parte que o homem não pagou.\" Ele ergue o vidrinho. \"Aqui tem uma amostra.\"",
+              "respostas": [
+                {
+                  "texto": "Cumprimentar a sombra, tirando o chapéu",
+                  "fim": "No chão, a sombra de Seu João também tira o chapéu. Um instante depois da mão dele, você podia jurar. \"Viu? Com o senhor ela é educada.\"",
+                  "conto": "acreditou"
+                },
+                {
+                  "texto": "\"Eu a vi dançando num baile, em Sobral. Com a sombra de um padre.\"",
+                  "fim": "\"Com quem?\" Ele se vira para o chão, furioso. \"Você me disse que ia à novena!\"",
+                  "conto": "aumentou",
+                  "fama": 1
+                },
+                {
+                  "texto": "\"Isso é o sol a pino. É geometria.\"",
+                  "fim": "\"Geometria.\" Ele olha para o chão com pena. \"Ela vai ficar arrasada, doutor. Achava que era temperamento.\"",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "\"Quem é que compra uma sombra?\"",
+              "fim": "\"Quem não tem, doutor.\" Ele olha os retirantes que passam na estrada, no sol. \"Repare. Nunca vi tanta gente sem uma.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "Mostrar a sombra dele no chão",
+          "fim": "\"Essa é emprestada.\" Ele põe o pé em cima, para ela não aparecer tanto. \"E o senhor é muito reparador.\"",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "Doutor! O senhor cobra consulta de quem já morreu?",
+      "depois_de": "cena_damiao",
+      "fala": "Morei de aluguel numa casa mal-assombrada. O fantasma era um rapaz ótimo. Pagava a parte dele em dia e só dormia de luz acesa, porque tinha medo. Medo de quê? Da minha sogra, Dona Genoveva.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Depois ele não aguentou. Chamou o padre para benzer a casa e tirar a minha sogra! O padre jogou água benta. Ela secou com a toalha e perguntou se era só isso.\"",
+          "respostas": [
+            {
+              "texto": "\"E o fantasma?\"",
+              "fim": "\"Mudou para Quixadá. Me pagou o último mês com um suspiro.\" Ele mostra o vidrinho. \"Está aqui. Nos dias frios, embaça.\"",
+              "respostas": [
+                {
+                  "texto": "Encostar o ouvido no vidrinho",
+                  "fim": "Você escuta. Não há nada, e é um nada muito triste. \"Coitado\", diz Seu João, com respeito. \"Era novo.\"",
+                  "conto": "acreditou"
+                },
+                {
+                  "texto": "\"Eu o atendi em Quixadá. Está bem melhor, e mandou isto.\"",
+                  "fim": "Você põe duas moedas na mão dele. \"Eu sabia!\" Ele quase chora. \"Rapaz honesto. Morto, mas honesto.\"",
+                  "conto": "aumentou",
+                  "dinheiro": -2,
+                  "honra": 2
+                },
+                {
+                  "texto": "\"Já foi água, já foi espirro e já foi sombra. O que tem nesse vidro?\"",
+                  "fim": "Ele demora. \"O senhor presta atenção.\" A mão fecha em volta do vidrinho. \"Cuidado, doutor. Quem presta atenção acaba sabendo.\"",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "\"Fantasma não paga aluguel.\"",
+              "fim": "\"Foi o que eu disse a ele. Ficou uma semana sem comer.\" Seu João suspira. \"O senhor é duro com os mortos, doutor. Imagine com os vivos.\"",
+              "conto": "desmascarou"
+            }
+          ]
+        },
+        {
+          "texto": "Perguntar quanto era o aluguel de cada um",
+          "fim": "\"Metade. Eu pagava a parte de dentro das paredes, e ele, a de dentro e a de fora.\" Ele faz a conta nos dedos. \"Pensando bem, saí ganhando.\"",
+          "conto": "acreditou"
+        }
+      ]
+    },
+    {
+      "gancho": "Doutor, hoje quem precisa de remédio sou eu. Me falta uma história.",
+      "depois_de": "cena_bexiga",
+      "fala": "Tem um menino com febre naquela janela. Eu conto daqui, e ele ri de lá. Mas hoje me deu um branco, e ele está esperando. O senhor que estudou: me empreste uma. Tem que ter um jumento. Ele exige.",
+      "respostas": [
+        {
+          "texto": "\"Era uma vez um jumento que tinha medo de altura...\"",
+          "fim": "\"De altura!\" Ele já está de pé. \"E a altura era de quem?\"",
+          "respostas": [
+            {
+              "texto": "\"Da orelha dele. Olhava para cima, via a ponta da orelha e desmaiava.\"",
+              "fim": "\"A PRÓPRIA ORELHA!\", Seu João grita para a janela. De lá vem uma risada fina, e depois tosse, e depois outra risada. \"E depois, doutor? Ele quer saber o que veio depois!\"",
+              "respostas": [
+                {
+                  "texto": "\"Depois uma formiga subiu na orelha e gritou: daqui se vê o mar!\"",
+                  "fim": "Seu João conta à janela, com voz de formiga. A risada demora a parar. \"Essa é sua, doutor. Quando eu contar, digo o nome do senhor. Só não digo a verdade.\"",
+                  "conto": "aumentou",
+                  "honra": 3,
+                  "marca": "joao_menino"
+                },
+                {
+                  "texto": "\"Depois eu conto amanhã.\"",
+                  "fim": "\"Isso.\" Ele fecha os olhos um instante. \"É assim que se faz. Quem espera o resto, amanhece.\"",
+                  "conto": "acreditou",
+                  "honra": 2,
+                  "marca": "joao_menino"
+                }
+              ]
+            },
+            {
+              "texto": "\"Não sei. Não sou bom nisso.\"",
+              "fim": "\"Ninguém é, no começo.\" Ele se vira para a janela e emenda sozinho. O jumento já está de asas. \"Vá ouvindo, doutor. É como nadar.\"",
+              "conto": "acreditou"
+            }
+          ]
+        },
+        {
+          "texto": "Pedir que ele repita uma que o menino já conhece",
+          "fim": "\"Criança gosta mesmo é da repetida.\" Ele para um pouco. \"Eu tive... eu conheci uma menina que pedia sempre a mesma.\" E conta a do galo, inteira, para a janela.",
+          "conto": "acreditou"
+        },
+        {
+          "texto": "\"Ele precisa de água fervida e de sono. História não baixa febre.\"",
+          "fim": "\"Água ele já tem, doutor.\" Ele nem levanta a voz. \"A minha é para o resto.\"",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "Excelência manda lembranças, doutor. Excelência é o meu jumento.",
+      "depois_de": "cena_cadeia",
+      "fala": "O meu jumento já foi vereador em Quixeramobim. Botaram o nome dele na urna por pilhéria, e ele ganhou por três votos. Tomou posse de gravata. O primeiro discurso dele durou quarenta minutos, e ninguém reparou.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Depois veio o escândalo. Descobriram que ele era inteligente. A Câmara não perdoa: abriram processo. E na noite do julgamento, Excelência comeu as atas.\"",
+          "respostas": [
+            {
+              "texto": "\"Comeu as provas?\"",
+              "fim": "\"Todas. E a acusação de sobremesa.\" Ele mostra o vidrinho. \"Isto aqui é o que sobrou do orçamento.\"",
+              "respostas": [
+                {
+                  "texto": "\"Pelo que sobrou, a gestão foi honesta.\"",
+                  "fim": "\"A mais honesta da província. Saiu do cargo com o mesmo capim com que entrou.\"",
+                  "conto": "acreditou"
+                },
+                {
+                  "texto": "\"Não comeu, Seu João. Arquivou.\"",
+                  "fim": "\"ARQUIVOU!\" Ele ri até perder o chapéu. \"Doutor, o senhor me dá essa? Eu lhe pago com um coice dele, dos bons.\"",
+                  "conto": "aumentou",
+                  "fama": 1
+                },
+                {
+                  "texto": "\"Jumento não assina ata. Como tomou posse?\"",
+                  "fim": "\"Assinava com o casco, e a letra era melhor que a do senhor.\" Ele espera você rir. Você não ri. \"O senhor ganhou, doutor. Eu só fui engraçado.\"",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "\"Os vereadores de agora também comem as atas.\"",
+              "fim": "\"Também. Mas antes eles leem, para saber qual.\" Ele cutuca você com o cotovelo. \"O senhor devia ficar mais tempo sentado aqui.\"",
+              "conto": "aumentou"
+            }
+          ]
+        },
+        {
+          "texto": "Mandar os seus respeitos ao vereador",
+          "fim": "\"Eu transmito.\" Ele fica solene. \"Ele não recebe em casa, por causa dos pedidos.\"",
+          "conto": "acreditou"
+        },
+        {
+          "texto": "\"O senhor é que devia ir preso, por enganar o povo.\"",
+          "fim": "\"Eu engano de graça e aviso antes.\" Ele olha para o casarão do coronel. \"Comece por quem cobra.\"",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "Ande depressa, doutor, que hoje é quinta. Quinta eu tenho visita.",
+      "depois_de": "cena_dose",
+      "fala": "Toda quinta a Morte vem me buscar. Faz trinta e três anos. Ela senta aí onde o senhor está, e eu digo: espere só eu acabar esta história. E ela espera, doutor, porque é curiosa. Aí amanhece, e ela tem mais gente para ver.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"É isso!\" Ele bate na perna. \"É isso que ela pergunta! O que mais atrasa a danada é quando alguém diz: e depois? Ela já trouxe até o crochê. Está fazendo uma colcha.\"",
+          "respostas": [
+            {
+              "texto": "\"E que história é essa, que não acaba em trinta e três anos?\"",
+              "fim": "\"A de uma menina e de um rio.\" Ele gira o vidrinho entre os dedos, sem mostrar. \"Mas essa eu só conto para ela.\"",
+              "respostas": [
+                {
+                  "texto": "\"Então não acabe nunca.\"",
+                  "fim": "\"Estou fazendo o possível.\" Ele olha para a porta do consultório, onde nem todos puderam esperar. \"O senhor também, doutor. Eu reparo.\"",
+                  "conto": "acreditou",
+                  "honra": 1
+                },
+                {
+                  "texto": "\"Ela passou no consultório ontem, reclamando de dor nas costas.\"",
+                  "fim": "\"É do crochê!\" Ele se dobra de rir. \"O senhor receitou o quê? Diga que foi viagem! Diga que foi uma viagem bem comprida!\"",
+                  "conto": "aumentou",
+                  "fama": 1
+                },
+                {
+                  "texto": "\"A Morte não espera ninguém. Eu vejo isso toda semana.\"",
+                  "fim": "O riso dele vai embora de uma vez. \"Eu sei, doutor. Eu só queria que o senhor risse.\" Ele tira o chapéu. \"Errei a dose.\"",
+                  "conto": "desmascarou"
+                }
+              ]
+            },
+            {
+              "texto": "Sentar bem devagar, para não amassar a colcha dela",
+              "fim": "\"Mais para lá.\" Ele puxa você pela manga. \"Aí. Ela é ciumenta com o cantinho dela.\"",
+              "conto": "acreditou"
+            }
+          ]
+        },
+        {
+          "texto": "\"Com a morte não se brinca, Seu João.\"",
+          "fim": "\"Não brinco com ela. Brinco na frente dela.\" Ele cruza os braços. \"É bem diferente, e dá mais trabalho.\"",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "Reparou na chuva, doutor? Fui eu que encomendei!",
+      "depois_de": "cena_iria",
+      "fala": "Essa chuva eu encomendei em 1877! Escrevi a carta, paguei o selo. O correio atrasou. Quando a primeira gota chegou, estava tão velha que tinha barba. Bateu no meu chapéu e pediu desculpa pela demora.",
+      "respostas": [
+        {
+          "texto": "\"E depois?\"",
+          "fim": "\"Depois veio o resto. Mas veio trocado: a de março caiu em julho, e a de julho está perdida em Teresina.\" Ele ergue o vidrinho para o céu, como quem vai enchê-lo.",
+          "respostas": [
+            {
+              "texto": "Esperar que ele encha o vidrinho",
+              "fim": "Ele não enche. Fecha a rolha e guarda. \"Este, não. Este já tem dono.\" Por um momento ele não está contando história nenhuma.",
+              "conto": "acreditou"
+            },
+            {
+              "texto": "\"A de julho eu vi. Estava numa pensão em Teresina, de pé na bacia.\"",
+              "fim": "\"De pé na bacia! De resguardo!\" Ele limpa os olhos. \"Mande dizer que aqui tem quem queira.\"",
+              "conto": "aumentou",
+              "fama": 1
+            },
+            {
+              "texto": "\"Chegou tarde para muita gente. Não tem graça.\"",
+              "fim": "\"Eu sei quem morreu, doutor. Eu sei de cor.\" Ele diz sete nomes, devagar. Nenhum deles é invenção.",
+              "conto": "desmascarou"
+            }
+          ]
+        },
+        {
+          "texto": "Mostrar a ele um jornal de 1859: \"Eram catorze. Eu li. Me desculpe.\"",
+          "fim": "Ele não sabe ler, mas passa o dedo no desenho do camelo. \"Catorze\", ele diz. \"Catorze!\", grita para a rua inteira. Depois dobra o jornal como se fosse um diploma.",
+          "conto": "desculpou",
+          "honra": 3,
+          "se": "joao_ofendido"
+        },
+        {
+          "texto": "Pagar o selo que ele gastou com a carta",
+          "fim": "\"Um vintém, doutor. Chuva é barata.\" Ele guarda a moeda no chapéu. \"O que sai caro é a falta.\"",
+          "conto": "acreditou",
+          "dinheiro": -1,
+          "honra": 1
+        },
+        {
+          "texto": "\"Chuva não se encomenda. É o vento que traz.\"",
+          "fim": "\"E quem o senhor acha que era o carteiro?\" Mas ele já se virou para a rua.",
+          "conto": "desmascarou"
+        }
+      ]
+    },
+    {
+      "gancho": "Sente, doutor. Hoje eu não tenho gancho.",
+      "depois_de": "cena_sao_joao",
+      "amizade": "amigo",
+      "fala": "O senhor nunca me perguntou uma coisa. Todo mundo pergunta de onde veio o que está no vidrinho. Ninguém pergunta para quem era.",
+      "respostas": [
+        {
+          "texto": "\"Para quem era?\"",
+          "fim": "\"Rosa. Minha filha. Seis anos.\" Ele fala sem enfeite nenhum. \"Foi na seca de 45. Eu contava a da canoa no seco, para ela esquecer a fome. Ela ria e dizia: e depois, pai? Aí eu tinha que inventar mais.\"",
+          "respostas": [
+            {
+              "texto": "Não dizer nada. Esperar.",
+              "fim": "\"Um dia ela quis água de verdade. A mais perto ficava a três léguas. Eu levei este vidrinho e fui correndo.\" Ele abre a mão. \"Voltei com ele cheio, doutor. Ninguém corre três léguas como eu corri. Cheguei tarde.\"",
+              "marca": "joao_rosa",
+              "respostas": [
+                {
+                  "texto": "\"Me conte outra vez o naufrágio.\"",
+                  "fim": "Ele olha para você por um tempo. Depois ajeita o chapéu, e a voz volta, primeiro pequena. \"Bateu numa lavadeira, doutor. No seco!\" Conta inteira, e melhor do que nunca. No fim, você pergunta: e depois?",
+                  "conto": "aumentou",
+                  "honra": 3
+                },
+                {
+                  "texto": "Sentar no chão, ao lado do tamborete, até escurecer",
+                  "fim": "Passa um cachorro, passa a tarde. Quando acendem a primeira lamparina, ele se levanta. \"Obrigado por não ter receitado nada, doutor.\"",
+                  "conto": "acreditou",
+                  "honra": 3
+                },
+                {
+                  "texto": "\"Então era tudo mentira, esse tempo todo.\"",
+                  "fim": "\"Era.\" Ele vira o tamborete para a parede e se senta de costas. \"Quem vende rio seco não pode reclamar quando lhe pedem para ver a água.\"",
+                  "conto": "desmascarou",
+                  "honra": -4
+                }
+              ]
+            },
+            {
+              "texto": "\"O senhor devia ter me contado antes.\"",
+              "fim": "\"Eu contei, doutor. Contei todo dia.\" Ele toca o vidrinho. \"É que eu ponho um galo no meio.\"",
+              "conto": "acreditou",
+              "marca": "joao_rosa"
+            }
+          ]
+        },
+        {
+          "texto": "\"Deixe eu adivinhar: é lágrima de sereia?\"",
+          "fim": "Ele ri, mas é por educação. \"Podia ser, doutor. Podia ser.\" Seu João guarda o vidrinho. Amanhã tem outra história. Hoje, não.",
+          "conto": "acreditou"
+        }
+      ]
+    }
   ]
 }

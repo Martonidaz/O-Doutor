@@ -98,5 +98,29 @@
         "fama": -5
       }
     ]
+  },
+  "proprios": {
+    "Joao": {
+      "gosta": {
+        "fala": "Doutor, tome este peixe. Pesquei no rio seco. Já vem salgado.",
+        "conta": "{nome} trouxe peixe salgado para você. A fome passa um pouco.",
+        "fome": 30
+      },
+      "admira": {
+        "fala": "Contei que o senhor me ressuscitou duas vezes. Duas! Uma só parecia sorte.",
+        "conta": "{nome} aumentou os seus feitos na praça: +3 de fama.",
+        "fama": 3
+      },
+      "raiva": {
+        "fala": "Choveu, não choveu, é isso. Passar bem, doutor.",
+        "conta": "{nome} passou por você sem contar nada, e a rua estranhou: -1 de fama.",
+        "fama": -1
+      },
+      "odeia": {
+        "fala": "Hoje eu contei uma história do senhor, doutor. E dessa vez não aumentei nada.",
+        "conta": "{nome} contou a verdade sobre você: -4 de fama.",
+        "fama": -4
+      }
+    }
   }
 }

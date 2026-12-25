@@ -161,7 +161,9 @@ func recolher() -> void:
 	for id: String in todos:
 		var boneco := na_rua(id)
 		var foi: bool = em_casa(id) if fichas.has(id) else filha_em_casa()
-		if foi:
+		if not Partida.vivo(id):
+			boneco.hide()
+		elif foi:
 			boneco.hide()
 			boneco.set_meta("recolhido", true)
 		elif boneco.has_meta("recolhido"):

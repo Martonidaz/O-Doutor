@@ -38,7 +38,10 @@ static func tarde(conversas: Array, partida: Object) -> Dictionary:
 	for conversa: Dictionary in conversas:
 		var abriu: bool = conversa.depois_de in partida.marcas
 		var fechou: bool = "cena_" + String(conversa.id) in partida.marcas or conversa.get("ate", "") in partida.marcas
-		if abriu and not fechou:
+		# A última de Seu João só vem para quem ouviu a verdade dele e virou compadre.
+		var pode: bool = conversa.get("exige", []).all(func(marca: String) -> bool: return marca in partida.marcas) \
+			and (not conversa.has("compadre") or partida.tem_afinidade(conversa.compadre, "compadre"))
+		if abriu and not fechou and pode:
 			return conversa
 	return {}
 

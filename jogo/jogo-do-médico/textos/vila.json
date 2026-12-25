@@ -44,6 +44,11 @@
       "alta": "Colega! Com o seu nome e o meu tônico, ninguém segura nós dois!",
       "media": "Psiu. Doutor. Venha cá.",
       "baixa": "Ninguém confia? Oxente, isso se conserta com um sorriso."
+    },
+    "Joao": {
+      "alta": "Doutor! Sente aqui, que eu guardei o pedaço mais bonito desta calçada para o senhor!",
+      "media": "Boa tarde, doutor! O senhor quer a verdade ou quer uma coisa boa?",
+      "baixa": "Está tarde, doutor. É só isso. Não tenho mais nada a declarar."
     }
   },
   "visitar": "E   Visitar {nome}",
@@ -59,7 +64,8 @@
     "Honorio": "Coronel Honório",
     "Nicolau": "Nicolau, o mascate",
     "Celeste": "Irmã Celeste",
-    "Salustiano": "Salustiano, o curandeiro de feira"
+    "Salustiano": "Salustiano, o curandeiro de feira",
+    "Joao": "Seu João"
   },
   "conversar": "E   Conversar com {nome}",
   "comprar": "E   Comprar de Nicolau",
@@ -430,6 +436,10 @@
       "Doutor, o Mimoso piscou para mim!",
       "Eu já sei aboiar. O boi é que ainda não sabe que sou eu.",
       "Gonçalo disse para eu não conversar. Bom dia, doutor!"
+    ],
+    "Joao": [
+      "Por hoje acabou, doutor. A história, não. Eu.",
+      "Volte amanhã, que eu estou deixando a próxima de molho."
     ]
   },
   "chamar_para_dancar": {

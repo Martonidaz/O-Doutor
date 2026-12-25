@@ -780,14 +780,6 @@ func enfeitar() -> void:
 			mapa.bloco(Vector3(0.05, 0.5 + 0.08 * (i % 3), 0.02), CRUZEIRO + Vector3(-0.5 + 0.11 * (i * 3 % 10), 1.55, 0.08), Materiais.pano(cores[i % 5]), false, self)
 	if "parede_riscada" in Partida.mudancas:
 		escrever("XARLATÃO", vila.get_node("Consultorio"), Vector3(0, 2.42, 2.06), 84, Color("2a2422")).rotation.z = 0.05
-	# Uma cruz com flor para cada pessoa que morreu depois de passar pelo médico.
-	var cemiterio: Node3D = vila.get_node("Mapa").arredores.get_node("cemiterio")
-	for i in mini(Partida.aconteceu("morreu"), 8):
-		var onde := Vector3(-3.9 + 2.6 * (i % 4), 0, -4.4 + 5.2 * (i / 4))
-		mapa.bloco(Vector3(0.7, 0.16, 1.5), onde + Vector3(0, 0.08, 0.8), Materiais.areia(Color("7a5236")), false, cemiterio)
-		mapa.bloco(Vector3(0.09, 1.2, 0.09), onde + Vector3(0, 0.6, 0), madeira, false, cemiterio)
-		mapa.bloco(Vector3(0.6, 0.09, 0.09), onde + Vector3(0, 0.85, 0), madeira, false, cemiterio)
-		mapa.bloco(Vector3(0.18, 0.1, 0.18), onde + Vector3(0, 0.2, 0.4), Materiais.pano(Color("d8607a")), false, cemiterio)
 
 
 # A casa dos retirantes, com gente na frente.

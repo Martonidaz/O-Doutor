@@ -1,0 +1,40 @@
+{
+  "depois": "\"E depois, Seu João?\"",
+  "curou": "(Ele finge que não ouviu. Depois arrasta o tamborete um dedo mais perto.) Amanhã, doutor. Amanhã eu digo o que veio depois.",
+  "magoado": [
+    "Hoje eu só tenho verdade, doutor. Está calor.",
+    "O senhor quer saber as horas? Eu digo as horas. Mais que isso eu não digo.",
+    "Vi um pássaro hoje. Era um pássaro."
+  ],
+  "chegou": {
+    "1": "Doutor! Demorou! Eu vim por um atalho que passa por ontem.",
+    "2": "Eu ia voltar para casa, doutor, mas a serra não saiu da frente.",
+    "3": "O rio me atravessou, doutor. Ele estava com mais pressa.",
+    "4": "Foi bem ali que desceram os camelos, doutor. O cais ainda está com medo."
+  },
+  "cronicas": {
+    "cena_defunto": "Eu também já fui ao meu velório, doutor. Saí no meio. O discurso era comprido e o morto não era simpático.",
+    "cena_bode": "Aquele bode me deve um favor. Fui eu que ensinei ele a berrar em latim.",
+    "cena_pipa": "Eu já soltei uma pipa tão alta que ela voltou com a barra da saia de um anjo. Tive que devolver.",
+    "cena_cozinha": "Cravina cozinha tão bem que uma vez eu comi o prato e a fome veio pedir desculpa.",
+    "cena_retirantes": "Dei o meu chapéu a um retirante, doutor. Era só o chapéu. A cabeça foi junto e ainda não voltou.",
+    "cena_meninos": "Aqueles meninos me roubaram o relógio. Fiquei com dó e corri atrás para dar a corrente.",
+    "cena_damiao": "Esse Damião eu carreguei no colo. Ele tinha trinta anos, mas estava cansado.",
+    "cena_bexiga": "A bexiga bateu na minha porta, doutor. Mandei a minha sogra atender. Nunca mais voltou.",
+    "cena_mapa": "O senhor e a menina desenharam um mapa. Eu já caí dentro de um. Saí pela dobra.",
+    "cena_bando": "O cangaceiro me levou a história da canoa, doutor. E agora conta como se fosse dele!",
+    "cena_cadeia": "Já fui preso. A cela era tão pequena que eu tinha que sair para mudar de ideia.",
+    "cena_dose": "Hoje eu não invento nada, doutor. Hoje eu só fico aqui do lado.",
+    "cena_peste_terra": "O coronel quis comprar a terra dos mortos. Eu disse que eles ainda estavam usando.",
+    "cena_iria": "Dona Iria conversa com o marido morto. Eu também conversei. Ele acha o senhor magro.",
+    "cena_sao_joao": "Dancei a noite toda, doutor. Quando olhei, o par era o mastro. Dança bem, mas não fala.",
+    "cena_eleicao": "Votei duas vezes, doutor. Uma por mim, e outra pelo homem que me pagou para votar.",
+    "cena_capela": "Fizeram uma capela para o senhor. Para mim fizeram um banco. Do banco o povo usa."
+  },
+  "sentar": "E   Sentar no tamborete de Seu João",
+  "tamborete": [
+    "Você se senta no tamborete. Uma menina para na sua frente e espera. Você conta a do galo, e conta mal. Ela pergunta: e depois?",
+    "Você se senta no tamborete. Daqui se vê a rua inteira, e a janela de um menino. Ele escolheu bem o lugar.",
+    "Você se senta no tamborete. Alguém passa e diz que viu Seu João em Sobral, casado com uma sombrinha. Você não desmente."
+  ]
+}
