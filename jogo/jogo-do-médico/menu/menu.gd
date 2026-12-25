@@ -39,6 +39,12 @@ func _ready() -> void:
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
+	%AbrirJunto.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Junto.abrir())
+	%Junto.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirJunto.grab_focus())
 	%IrAoInicio.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().paused = false
@@ -62,10 +68,12 @@ func alternar() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		%Opcoes.hide()
 		%Arvore.hide()
+		%Junto.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
 	else:
+		Rede.parar_de_procurar_se_sozinho()
 		Input.mouse_mode = mouse_antes
 
 

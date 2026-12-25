@@ -54,6 +54,8 @@ func _notification(aviso: int) -> void:
 			apertar("ui_cancel")
 		elif aparece("%Opcoes"):  # as opções do menu inicial
 			apertar("ui_cancel")
+		elif aparece("%Junto"):  # jogar junto, no menu inicial
+			apertar("ui_cancel")
 		else:
 			get_tree().quit()
 
