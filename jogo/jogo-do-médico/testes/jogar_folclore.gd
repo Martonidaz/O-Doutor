@@ -76,6 +76,10 @@ func foto(nome: String) -> void:
 
 # Chega perto, aperta E, escolhe e segue. Devolve se o ser foi embora com a marca certa.
 func viver(id: String, resposta: int, marca: String) -> bool:
+	# Um passante sorteado pode estar mais perto que a visagem e tomar a vez dela na tecla E.
+	for alguem: Node3D in vila.get_node("Gente").get_children():
+		if alguem.global_position.distance_to(vila.folclore.seres[id].global_position) < 6.0:
+			alguem.queue_free()
 	await perto(vila.folclore.seres[id].global_position + Vector3(1.0, 0, 1.0))
 	await foto(id)
 	vila.alvo_perto().acao.call()
