@@ -59,6 +59,7 @@ func jogar() -> void:
 	partida.arquivo = "user://teste_habilidades/partida.save"
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.casos_ligados = false
 	partida.dado.seed = 7
 	partida.dinheiro = 50
 	change_scene_to_file("res://vila/vila.tscn")

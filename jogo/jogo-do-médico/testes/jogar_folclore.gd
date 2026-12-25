@@ -89,6 +89,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
 	partida.arquivo = "user://teste_folclore/partida.save"
 	for parte: String in PARTES:
 		if OS.get_environment("SO") in ["", parte]:
