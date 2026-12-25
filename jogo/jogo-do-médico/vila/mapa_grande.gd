@@ -162,8 +162,8 @@ func desenhar_os_trilhos() -> void:
 func desenhar_os_lugares() -> void:
 	for i in Cidades.LISTA.size():
 		var centro: Vector3 = Cidades.LISTA[i].centro
-		var topo := Vector2(no_papel(centro).x, folha().position.y + 22)
-		escrever(Cidades.LISTA[i].nome if visto(centro) else "?", topo, 19 if visto(centro) else 26)
+		var pe := Vector2(no_papel(centro).x, folha().end.y - 10)  # embaixo, longe dos trilhos
+		escrever(Cidades.LISTA[i].nome if visto(centro) else "?", pe, 19 if visto(centro) else 26)
 		if visto(centro):
 			icone("consultorio", centro + vila.get_node("Consultorio").position, 20.0)
 	for z: float in Cidades.PORTEIRAS:
