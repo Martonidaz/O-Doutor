@@ -14,25 +14,32 @@ const LOJAS := {
 	"bodega": {"cidade": 0, "onde": Vector3(8.4, 0, 18.6), "giro": -1.0, "cor": "d9a58a", "fixo": {"usa_saia": true, "idade": "velho"},
 		"itens": ["cuscuz", "carne_de_sol", "rapadura", "cafe", "cajuina", "rede"]},
 	"ferraria": {"cidade": 0, "onde": Vector3(20, 0, -33), "giro": 0.0, "cor": "8a7a6a", "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "5a4a38"},
-		"itens": ["almofariz", "balanca", "enxada"], "armas": true},
+		"itens": ["almofariz", "balanca", "enxada", "martelo_de_reflexo", "pincas"], "armas": true},
 	"feira": {"cidade": 0, "onde": Vector3(46, 0, 17.5), "giro": 0.0, "barraca": true, "fixo": {"usa_saia": true, "idade": "adulto"},
-		"itens": ["caju", "melancia", "queijo", "mel", "ervas"]},
+		"itens": ["caju", "melancia", "queijo", "mel", "ervas", "flor", "lenco_de_chita"]},
 	"selaria": {"cidade": 0, "onde": Vector3(45, 0, 5), "giro": -1.0, "cor": "c9a070", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "7a5230"},
-		"itens": ["botas", "sela", "alforje"]},
+		"itens": ["botas", "sela", "alforje", "poncho"], "animais": true, "veiculos": true},
 	"botica": {"cidade": 1, "onde": Vector3(8.4, 0, 155), "giro": -1.0, "cor": "a9c2c4", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "e8e2d4"},
-		"itens": ["dose", "unguento", "caderneta", "guia_de_plantas", "manual_de_quimica"], "compra_ervas": true},
+		"itens": ["dose", "unguento", "caderneta", "lupa", "pincas", "guia_de_plantas", "manual_de_quimica"], "compra_ervas": true},
 	"armarinho": {"cidade": 1, "onde": Vector3(-8.4, 0, 155), "giro": 1.0, "cor": "c98aa0", "fixo": {"usa_saia": true, "idade": "adulto"},
-		"itens": ["camisa_xadrez", "gravata", "cartola", "agasalhos"]},
+		"itens": ["camisa_xadrez", "colete", "gravata", "panama", "boina", "agasalhos"]},
 	"ourives": {"cidade": 2, "onde": Vector3(8.4, 0, 290), "giro": -1.0, "cor": "e3c069", "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a2f4a"},
-		"itens": ["relogio", "alianca", "baralho_marcado"]},
+		"itens": ["relogio", "monoculo", "lupa", "microscopio", "lampiao_de_exame", "alianca", "baralho_marcado"]},
 	"livraria": {"cidade": 2, "onde": Vector3(-8.4, 0, 290), "giro": 1.0, "cor": "7f9a7a", "fixo": {"usa_saia": true, "idade": "velho"},
 		"itens": ["livro_de_retorica", "livro_de_xadrez", "cartilhas"]},
 	"armazem": {"cidade": 3, "onde": Vector3(22, 0, 400), "giro": -1.0, "cor": "9ab0a0", "fixo": {"usa_saia": false, "idade": "adulto"},
 		"itens": ["peixe", "carne_de_sol", "cajuina", "unguento", "botas", "rede"]},
 	"modista": {"cidade": 4, "onde": Vector3(28, 0, 507), "giro": -1.0, "cor": "d8b0c0", "fixo": {"usa_saia": true, "idade": "adulto"},
-		"itens": ["cartola", "gravata", "relogio", "agasalhos"]},
+		"itens": ["fraque", "cartola", "panama", "gravata", "monoculo", "relogio", "agasalhos"]},
 	"drogaria": {"cidade": 4, "onde": Vector3(28, 0, 517), "giro": -1.0, "cor": "efe6d2", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "e8e2d4"},
-		"itens": ["termometro", "dose", "unguento", "manual_de_quimica", "caderneta"]},
+		"itens": ["termometro", "microscopio", "lampiao_de_exame", "martelo_de_reflexo", "dose", "unguento", "manual_de_quimica"]},
+	"engenho": {"cidade": 0, "onde": Vector3(28, 0, 30), "giro": -1.0, "cor": "b9905a", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "d8cdb4"},
+		"itens": ["aguardente", "acucar", "fruta", "sebo"], "compra_produtos": true},
+	# Estas duas não têm balcão de mercadoria: o painel delas está em vila/propriedade.gd.
+	"marcenaria": {"cidade": 0, "onde": Vector3(-9, 0, 33), "giro": 1.0, "cor": "a98a62", "painel": "marcenaria", "itens": [],
+		"mostra": ["cadeira", "caixa", "banco", "cabide"], "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6a7a4a"}},
+	"coletoria": {"cidade": 0, "onde": Vector3(-9, 0, 38.6), "giro": 1.0, "cor": "d8d4c4", "painel": "coletoria", "itens": [],
+		"mostra": ["papelada", "livro_caixa", "papelada", "carimbo"], "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "2c2f3a"}},
 	# A barraca de comidas da festa junina: quem a constrói é vila/festa.gd, e só nas noites de festa.
 	"festa": {"cidade": 0, "da_festa": true, "fixo": {"usa_saia": true, "idade": "velho"},
 		"itens": ["milho_assado", "canjica", "pamonha", "pe_de_moleque", "bolo_de_milho", "quentao"]},
@@ -66,6 +73,17 @@ const ITENS := {
 	"balanca": {"preco": 22, "vez": "uma"},  # todo remédio comprado custa 1 moeda a menos, e no mínimo 1
 	"caderneta": {"preco": 15, "vez": "uma"},  # uma pergunta a mais por consulta
 	"termometro": {"preco": 35, "vez": "uma"},  # outra pergunta a mais
+	# Para examinar melhor. O que cada um mostra na consulta está em regras/doencas.gd.
+	"lupa": {"preco": 14, "vez": "uma"},
+	"martelo_de_reflexo": {"preco": 12, "vez": "uma"},
+	"pincas": {"preco": 10, "vez": "uma"},
+	"lampiao_de_exame": {"preco": 20, "vez": "uma"},
+	"microscopio": {"preco": 60, "vez": "uma"},
+	# Para a despensa de casa, em regras/oficio.gd.
+	"aguardente": {"preco": 3, "vez": "sempre", "efeito": {"despensa": "aguardente"}},
+	"acucar": {"preco": 1, "vez": "sempre", "efeito": {"despensa": "acucar"}},
+	"fruta": {"preco": 1, "vez": "sempre", "efeito": {"despensa": "fruta"}},
+	"sebo": {"preco": 1, "vez": "sempre", "efeito": {"despensa": "sebo"}},
 	"guia_de_plantas": {"preco": 18, "vez": "uma", "efeito": {"pratica": "plantas", "pontos": 10}},
 	"manual_de_quimica": {"preco": 18, "vez": "uma", "efeito": {"pratica": "alquimia", "pontos": 10}},
 	"livro_de_retorica": {"preco": 18, "vez": "uma", "efeito": {"pratica": "oratoria", "pontos": 10}},
@@ -75,9 +93,17 @@ const ITENS := {
 	"sela": {"preco": 25, "vez": "uma"},  # o efeito mora na frente da montaria
 	"alforje": {"preco": 15, "vez": "uma"},
 	"relogio": {"preco": 30, "vez": "uma"},  # 5 pontos a mais na chance de convencer
-	"camisa_xadrez": {"preco": 8, "vez": "uma"},  # estas três vão para o baú de roupas
+	"camisa_xadrez": {"preco": 8, "vez": "uma"},  # daqui até o fraque, vai para o baú de roupas
 	"gravata": {"preco": 12, "vez": "uma"},
 	"cartola": {"preco": 20, "vez": "uma"},
+	"colete": {"preco": 10, "vez": "uma"},
+	"panama": {"preco": 14, "vez": "uma"},
+	"boina": {"preco": 6, "vez": "uma"},
+	"flor": {"preco": 2, "vez": "uma"},
+	"lenco_de_chita": {"preco": 4, "vez": "uma"},
+	"poncho": {"preco": 14, "vez": "uma"},
+	"monoculo": {"preco": 16, "vez": "uma"},
+	"fraque": {"preco": 35, "vez": "uma"},
 	# Para o jogo e para a festa.
 	"livro_de_xadrez": {"preco": 8, "vez": "uma"},  # dá para pedir conselho durante a partida
 	"baralho_marcado": {"preco": 10, "vez": "uma"},  # mostra as cartas do outro, e pode ser descoberto
@@ -111,7 +137,10 @@ static func pechincha(loja: String, partida: Object) -> String:
 
 # Primeiro o carisma, se o jogo já tem carisma, e depois a pechincha. Nada sai de graça.
 static func preco(item: String, loja: String, partida: Object) -> int:
-	var moedas: int = ITENS[item].preco
+	return com_desconto(ITENS[item].preco, loja, partida)
+
+
+static func com_desconto(moedas: int, loja: String, partida: Object) -> int:
 	if partida.has_method("preco_para"):
 		moedas = partida.preco_para(moedas)
 	if pechincha(loja, partida) == "sim":
@@ -134,13 +163,18 @@ static func comprar(item: String, loja: String, partida: Object) -> bool:
 	if not pode(item, loja, partida):
 		return false
 	partida.dinheiro -= preco(item, loja, partida)
+	entregar(item, partida)
+	return true
+
+
+# A coisa muda de mão, tenha sido paga com moeda ou com outra coisa.
+static func entregar(item: String, partida: Object) -> void:
 	match ITENS[item].vez:
 		"uma":
 			partida.itens.append(item)
 		"dia":
 			partida.feito_hoje.append("comprou_" + item)
 	sentir(ITENS[item].get("efeito", {}), partida)
-	return true
 
 
 # Uma tentativa por loja, por dia. Quem convence leva tudo com 20% de desconto até amanhã.
@@ -170,6 +204,8 @@ static func sentir(efeito: Dictionary, partida: Object) -> void:
 		partida.praticar(efeito.pratica, int(efeito.get("pontos", partida.PONTOS_POR_USO)))
 	if (efeito.has("fome") or efeito.has("sede")) and partida.has_method("alimentar"):
 		partida.alimentar(int(efeito.get("fome", 0)), int(efeito.get("sede", 0)))
+	if efeito.has("despensa"):
+		partida.despensa[efeito.despensa] = int(partida.despensa.get(efeito.despensa, 0)) + 1
 	if efeito.has("marca") and not efeito.marca in partida.marcas:
 		partida.marcas.append(efeito.marca)
 

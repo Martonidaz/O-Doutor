@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://telas/painel.gd" id="1"]
 
@@ -21,6 +21,12 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.72, 0.6, 0.42, 1)
+
+[sub_resource type="StyleBoxFlat" id="vazia"]
+bg_color = Color(0.2, 0.165, 0.13, 1)
+
+[sub_resource type="StyleBoxFlat" id="cheia"]
+bg_color = Color(0.72, 0.6, 0.42, 1)
 
 [node name="Painel" type="Control"]
 visible = false
@@ -76,11 +82,29 @@ theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.93, 0.9, 0.84, 1)
 autowrap_mode = 3
 
+[node name="Paciencia" type="ProgressBar" parent="Margem/Coluna"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+theme_override_styles/background = SubResource("vazia")
+theme_override_styles/fill = SubResource("cheia")
+
 [node name="Opcoes" type="GridContainer" parent="Margem/Coluna"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
+
+[node name="Ajuda" type="Label" parent="Margem/Coluna"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.72, 0.65, 0.54, 1)
 
 [node name="Modelo" type="Button" parent="Margem/Coluna"]
 unique_name_in_owner = true
