@@ -1310,9 +1310,9 @@ func testar_trilha() -> void:
 	for lista: Array in musicas.lugares.values():
 		sem_arquivo += lista.filter(func(nome: String) -> bool: return not ResourceLoader.exists("res://som/arquivos/musica_%s.ogg" % nome))
 	conferir("todas as músicas existem", sem_arquivo, [])
-	var dia := {"consulta": false, "perseguido": false, "em_casa": false, "forro": false, "noite": false, "tempo": "estio", "cidade": 0}
+	var dia := {"consulta": false, "perseguido": false, "em_casa": false, "forro": false, "roda": false, "noite": false, "tempo": "estio", "cidade": 0}
 	for caso: Array in [[{}, "olho_dagua"], [{"cidade": 1}, "pedra_branca"], [{"cidade": 2}, "serra_dourada"], [{"tempo": "verde"}, "verde"],
-			[{"noite": true}, "noite"], [{"noite": true, "forro": true}, ""], [{"forro": true, "perseguido": true}, "perseguicao"],
+			[{"noite": true}, "noite"], [{"noite": true, "forro": true}, ""], [{"forro": true, "perseguido": true}, "perseguicao"], [{"roda": true}, ""], [{"roda": true, "perseguido": true}, "perseguicao"],
 			[{"em_casa": true, "forro": true}, "casa"], [{"consulta": true}, "consulta"]]:
 		var agora := dia.merged(caso[0], true)
 		conferir("trilha com %s" % [caso[0]], Trilha.do_momento(agora), caso[1])

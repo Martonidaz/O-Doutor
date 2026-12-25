@@ -79,6 +79,33 @@ func jogar() -> void:
 	await quadros(150)
 	conferir("duas trocas seguidas deixam uma música só", soando().size() == 1)
 
+	# A roda de capoeira: um canta, a roda responde, e a trilha da vila se cala por perto.
+	var roda: Node3D = vila.perigo.roda
+	conferir("de longe a trilha toca, e a letra não aparece", not roda.perto and vila.legenda.text == "")
+	vila.jogador.global_position = roda.LUGAR + Vector3(0, 0.1, 4.0)
+	await quadros(100)
+	roda.som.seek(0.0)
+	await quadros(5)
+	conferir("na roda de capoeira a trilha se cala", roda.som.playing and roda.perto and soando().is_empty())
+	conferir("a música é a de olhar, e o nome aparece", roda.som.stream.resource_path.ends_with("roda_angola.ogg") and vila.legenda.text == "♪ " + roda.musica.titulo)
+	for verso: int in [1, roda.musica.coro[0]]:
+		roda.som.seek((roda.musica.entrada + (verso + 0.4) * roda.musica.batidas_por_verso) * 60.0 / roda.musica.bpm)
+		conferir("o verso %d aparece na hora em que é cantado" % verso, await esperar(func() -> bool: return vila.legenda.text == "♪ " + roda.musica.letra[verso]))
+	for ficha: Dictionary in roda.textos.musicas.values():
+		var dura: float = (ficha.entrada + ficha.letra.size() * ficha.batidas_por_verso) * 60.0 / ficha.bpm
+		conferir("%s dura o que a letra pede" % ficha.titulo, absf(som.carregar(ficha.arquivo, true).get_length() - dura) < 0.1)
+	roda.ligada = true
+	roda.mudar("jogar")
+	await quadros(10)
+	conferir("dentro da aula a música é a rápida, sem letra na tela", roda.som.playing and roda.som.stream.resource_path.ends_with("roda_sao_bento.ogg") and vila.legenda.text == "")
+	roda.ligada = false
+	roda.mudar("olhar")
+	await quadros(10)
+	var tinha: bool = vila.legenda.text.begins_with("♪")
+	vila.jogador.global_position = Vector3(0, 0.1, -20)
+	await quadros(100)
+	conferir("quem vai embora não leva o verso, e a trilha volta", tinha and vila.legenda.text == "" and not roda.perto and soando().size() == 1)
+
 	await vila.abrir_consulta()
 	await quadros(100)
 	conferir("na consulta a música é outra", soando() == ["consulta"])

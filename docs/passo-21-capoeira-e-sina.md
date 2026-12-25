@@ -7,7 +7,8 @@ Este passo tem duas partes. Na primeira, o doutor aprende três golpes com Mestr
 | Arquivo | O que faz |
 |---|---|
 | `regras/capoeira.gd` | os golpes, a aula e a lei de 1890, só com números |
-| `vila/roda.gd` | o mestre, o berimbau, as palmas e a aula |
+| `vila/roda.gd` | o mestre, a música, as palmas e a aula |
+| `ferramentas/gerar_roda.py` | fabrica as duas músicas da roda |
 | `regras/sina.gd` | quem jura, por quê e quando vem |
 | `vila/sina.gd` | acertar as contas, o matador e a tela do fim |
 | `vila/briga.gd` | `jogar_capoeira`, `quem_leva` e `gingar` |
@@ -68,9 +69,72 @@ Quem aprendeu o primeiro golpe também **ginga** quando briga de mãos limpas, e
 
 **A lei.** O Código Penal de 1890 tornou crime a capoeira na rua. A partir desse ano, usá-la numa briga soma 8 de suspeita, uma vez por briga.
 
-### O berimbau
+### A música da roda
 
-O som é fabricado em `ferramentas/gerar_sons.py`. Um arame vibra na nota e nos múltiplos dela. A função soma oito senos, e os mais agudos somem antes. O berimbau tem duas notas, de 146 e 164 hertz, e um chiado, que é a pedra encostada no arame.
+Antes, a roda tinha só um berimbau repetindo, e a viola da vila tocava por cima dele. Agora são duas músicas cantadas, compostas para o jogo na forma tradicional: um puxa o verso, e a roda responde.
+
+| Ficha | Música | Quando toca | Toque do berimbau |
+|---|---|---|---|
+| `olhar` | "Balança, maré", 88 batidas por minuto | o dia todo, enquanto você assiste | Angola, lento |
+| `jogar` | "O chão ensina", 112 batidas por minuto | da entrada na roda até o fim da aula ou do jogo | São Bento Grande, rápido |
+
+A primeira conta a vida de Mestre Aniceto, que comprou a própria liberdade carregando saco no porto.
+
+**A ficha**, em `textos/capoeira.json`:
+
+| Campo | O que é |
+|---|---|
+| `bpm` | batidas por minuto |
+| `entrada` | quantas batidas só de instrumentos, antes da voz |
+| `batidas_por_verso` | 8: todo verso ocupa dois compassos de 4 |
+| `palmas` | 4, uma em cada batida, ou 3, com a quarta em silêncio |
+| `coro` | os números dos versos que a roda responde. O primeiro verso é o 0 |
+| `letra` | os versos, na ordem |
+
+**Que verso está sendo cantado?** A conta está em `regras/trilha.gd`, e o forró usa a mesma:
+
+```gdscript
+static func verso(musica: Dictionary, segundos: float) -> int:
+	var numero := floori((segundos * musica.bpm / 60.0 - musica.entrada) / musica.batidas_por_verso)
+	return clampi(numero, -1, musica.letra.size() - 1)
+```
+
+- **`segundos * musica.bpm / 60.0`**: em que batida a gravação está. Um minuto tem 60 segundos, então 88 batidas por minuto são 88 ÷ 60 = 1,47 batida por segundo. Aos 20 segundos, 20 × 1,47 = 29,3 batidas.
+- **`- musica.entrada`**: tira as 16 batidas sem voz. Sobram 13,3.
+- **`/ musica.batidas_por_verso`**: 13,3 ÷ 8 = 1,67 verso.
+- **`floori`**: arredonda para baixo. Dá 1, o segundo verso, porque a contagem começa no 0.
+- **`clampi(numero, -1, ...)`**: prende o resultado entre −1 e o último verso. O −1 quer dizer "ainda não começou a cantar".
+
+**As mãos batem junto com o som**, em `acompanhar()`, de `vila/roda.gd`:
+
+```gdscript
+var batida: float = som.get_playback_position() * musica.bpm / 60.0
+var aberta := absf(sin(PI * batida))
+```
+
+- **Linha 1**: a batida sai da posição da gravação. Um relógio separado se atrasaria aos poucos.
+- **Linha 2**: o seno de π vezes um número inteiro é zero. Então, nas batidas 0, 1, 2 e 3, `aberta` é 0 e as mãos se encontram. No meio do caminho, em 0,5, o seno vale 1 e elas estão abertas. `absf` tira o sinal de menos.
+
+**Quem se cala para quem.** A 11 metros da roda, a trilha da vila para. Ela só volta a 13 metros. Se os dois números fossem iguais, quem parasse bem na beirada ouviria a música ligar e desligar.
+
+```gdscript
+perto = som.playing and not som.stream_paused and distancia() < (VOLTA if perto else CALA)
+```
+
+- **`VOLTA if perto else CALA`**: quem já está perto precisa passar dos 13 metros para sair. Quem está longe precisa chegar a 11 para entrar. O nome disso é **histerese**, e o termostato da geladeira faz igual.
+
+O som está no canal `Forro`, que obedece ao volume da Música e abaixa quando alguém fala.
+
+### Como a música é fabricada
+
+`ferramentas/gerar_roda.py` faz tudo com contas, sem gravação de ninguém:
+
+- **Berimbau**: um arame vibra na nota e nos múltiplos dela. A função `arame` soma oito senos, e os mais agudos somem antes. São duas notas, de 146,8 e 164,8 hertz, e um chiado, que é a pedra encostada no arame.
+- **Atabaque**: a função `couro` faz uma nota que escorrega para baixo, como a pele que relaxa depois do tapa.
+- **Pandeiro e palmas**: ruído filtrado que some depressa. Cada palma são três estalos quase juntos, porque três pessoas nunca batem no mesmo instante.
+- **Vozes**: a mesma técnica do forró, em `gerar_canto.py`. O coro são quatro vozes, três de homem e uma de mulher, com até 35 milésimos de segundo de atraso entre elas.
+
+Para mudar um verso, edite `textos/capoeira.json` e rode `python ferramentas/gerar_roda.py angola`, ou `sao_bento`. Leva cerca de um minuto.
 
 ## 2. O risco de morrer
 

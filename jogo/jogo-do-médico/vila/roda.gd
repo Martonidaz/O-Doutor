@@ -1,5 +1,5 @@
 extends Node3D
-# A roda de capoeira no largo: Mestre Aniceto ensina, um toca berimbau e dois batem palma.
+# A roda de capoeira no largo: Mestre Aniceto ensina, um canta e toca berimbau, e a roda responde.
 # A aula é um jogo de verdade: ele ataca, o médico esquiva e responde na brecha. Nada para a rua.
 # As contas estão em regras/capoeira.gd, os golpes do médico em vila/briga.gd e as frases em textos/capoeira.json.
 
@@ -9,7 +9,11 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const LUGAR := Vector3(-5, 0, 25)
-const RITMO := 96.0  # batidas por minuto: a mesma de ferramentas/gerar_sons.py
+const Trilha = preload("res://regras/trilha.gd")
+const VOLUME := 4.0  # decibéis a mais que a trilha
+const CALA := 11.0  # metros: daqui para dentro a trilha da vila se cala. O médico chega à vila a 13
+const VOLTA := 13.0  # e daqui para fora ela volta. A folga evita um liga e desliga na beirada
+const LE := 9.0  # e daqui para dentro a letra aparece
 const PERTO := 2.7  # metros: daqui para dentro o pé dele alcança, e o do médico também
 const SAIU := 6.5
 const AVISO := 0.62  # segundos entre ele armar o golpe e o golpe chegar
@@ -18,6 +22,10 @@ const BRECHA := 1.9  # e quanto ele espera pela resposta
 var vila: Node3D
 var textos: Dictionary
 var mestre: Node3D
+var tocador: Node3D
+var musica: Dictionary  # a ficha da que está tocando, em textos/capoeira.json
+var letra := ""  # o verso que esta roda pôs na tela
+var perto := false  # o médico está onde se ouve a roda
 var palmas: Array[Node3D] = []
 var ligada := false  # há uma aula, ou um jogo, acontecendo
 var ensinando := -1  # o número do golpe que ele está pedindo
@@ -25,7 +33,6 @@ var esperando := false  # a brecha está aberta
 var respondeu := false
 var lado := false
 var ginga := 0.0
-var tempo := 0.0
 var olha := 0.0  # segundos até conferir de novo se é hora de roda
 var som := AudioStreamPlayer3D.new()
 
@@ -34,19 +41,21 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/capoeira.json"))
 	mestre = vila.cultura.boneco(LUGAR, "Mestre Aniceto", "")
-	var tocador := gente(Vector3(0.2, 0, -2.6), 906, "e0d6bf")
+	tocador = gente(Vector3(0.2, 0, -2.6), 906, "e0d6bf")
 	tocador.add_child(berimbau())
 	por_braco(tocador, "E", Vector3(-62, 0, 14), -58)
 	por_braco(tocador, "D", Vector3(-46, 0, -6), -78)
 	for lugar: Vector3 in [Vector3(-2.7, 0, -0.6), Vector3(2.7, 0, -0.9)]:
 		var quem := gente(lugar, 914 if lugar.x < 0 else 925, "b9ad92" if lugar.x < 0 else "b5533f")
 		palmas.append(quem)
-	som.stream = Som.carregar("berimbau", true)
-	som.bus = "Efeitos"
+	som.bus = "Forro"  # obedece ao volume da Música e abaixa quando alguém fala
+	som.volume_db = VOLUME
+	som.max_db = VOLUME + 3.0
 	som.unit_size = 5.0
-	som.max_distance = 38.0
+	som.max_distance = 26.0
 	som.position = LUGAR + Vector3(0.2, 1.2, -2.6)
 	add_child(som)
+	mudar("olhar")
 	abrir_ou_fechar()
 	if som.playing and Partida.capoeira == 0 and Partida.dia > 1 and not "roda" in Partida.marcas:
 		vila.noticias.text += "\n" + textos.chamado
@@ -118,6 +127,63 @@ func abrir_ou_fechar() -> void:
 		som.stop()
 
 
+# --- A música ----------------------------------------------------------------
+
+# "olhar" é a lenta, do toque de Angola. "jogar" é a de São Bento Grande, quando o médico entra na roda.
+func mudar(qual: String) -> void:
+	musica = textos.musicas[qual]
+	var tocava := som.playing
+	som.stream = Som.carregar(musica.arquivo, true)
+	if tocava:
+		som.play()
+
+
+# Quem canta mexe a boca, as palmas batem na batida, e a letra aparece. Quem manda é a posição da gravação.
+func acompanhar() -> void:
+	var batida: float = som.get_playback_position() * musica.bpm / 60.0
+	var no_compasso := fmod(batida, 4.0)
+	var aberta := absf(sin(PI * batida))  # zero na batida: as mãos se encontram
+	if musica.palmas == 3 and no_compasso > 2.5 and no_compasso < 3.5:
+		aberta = 1.0  # três palmas e um silêncio
+	for quem in palmas:
+		for qual: String in ["E", "D"]:
+			por_braco(quem, qual, Vector3(-58, 0, (4.0 + 22.0 * aberta) * (1.0 if qual == "E" else -1.0)), -56)
+		quem.position.y = 0.03 * aberta
+	por_braco(tocador, "D", Vector3(-46, 0, -6), -78 + 9.0 * aberta)  # a vareta
+	var verso := Trilha.verso(musica, som.get_playback_position())
+	var cantando := som.playing and verso >= 0
+	var coro: bool = cantando and float(verso) in musica.coro
+	var boca := 1.0 + 2.5 * absf(sin(TAU * batida))
+	tocador.get_node("Tronco/Pescoco/Boca").scale.x = boca if cantando and not coro else 1.0
+	for quem in palmas:
+		quem.get_node("Tronco/Pescoco/Boca").scale.x = boca if coro else 1.0
+	legendar(verso if cantando else -1)
+
+
+func legendar(verso: int) -> void:
+	var na_tela: String = vila.legenda.text
+	if vila.conversando or vila.forro.ligado or not (na_tela == "" or na_tela.begins_with("♪")):
+		return  # um recado com hora marcada é mais importante que a letra
+	var frase := ""
+	# Na aula e na conversa, os olhos do jogador têm mais o que ler.
+	if som.playing and not ligada and not vila.perigo.escolha.visible and distancia() < LE:
+		frase = "♪ " + (musica.titulo if verso < 0 else musica.letra[verso])
+	if na_tela != frase:
+		vila.legenda.text = frase
+	letra = frase
+
+
+# Quem entra numa casa, ou vê a noite chegar, não leva um verso preso na tela.
+func apagar_letra() -> void:
+	if letra != "" and vila.legenda.text == letra:
+		vila.legenda.text = ""
+	letra = ""
+
+
+func distancia() -> float:
+	return vila.jogador.global_position.distance_to(LUGAR)
+
+
 func alvos() -> Array[Dictionary]:
 	if ligada or not mestre.is_visible_in_tree() or vila.perigo.briga.adversario():
 		return []
@@ -131,20 +197,19 @@ func _process(delta: float) -> void:
 	if olha <= 0:
 		olha = 1.0
 		abrir_ou_fechar()
-	if not mestre.visible or vila.jogador.global_position.distance_to(LUGAR) > 35.0:
+	perto = som.playing and not som.stream_paused and distancia() < (VOLTA if perto else CALA)
+	# Numa perseguição, a roda para de tocar até ela acabar.
+	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)
+	if not mestre.visible or distancia() > 35.0:
+		apagar_letra()
 		return  # de longe ninguém vê a palma
-	tempo += delta
-	var batida := absf(sin(PI * tempo * RITMO / 60.0))
-	for quem in palmas:
-		for qual: String in ["E", "D"]:
-			por_braco(quem, qual, Vector3(-58, 0, (4.0 + 22.0 * batida) * (1.0 if qual == "E" else -1.0)), -56)
-		quem.position.y = 0.03 * batida
+	acompanhar()
 	ginga -= delta
 	if ginga <= 0 and mestre.luta < 2 and not esperando and not mestre.has_meta("golpe"):
 		ginga = 0.62
 		lado = not lado
 		Luta.pose(mestre, "ginga_e" if lado else "ginga_d", 0.5)
-	if vila.jogador.global_position.distance_to(LUGAR) < 8.0 and mestre.luta < 2:
+	if distancia() < 8.0 and mestre.luta < 2:
 		var ate: Vector3 = vila.jogador.global_position - mestre.global_position
 		mestre.rotation.y = lerp_angle(mestre.rotation.y, atan2(ate.x, ate.z), minf(1.0, delta * 6.0))
 
@@ -167,7 +232,7 @@ func conversar() -> void:
 	var ola: String = textos.ola.pick_random()
 	Som.falar(textos.nome, ola)
 	vila.perigo.escolha.mostrar(textos.nome, ola, opcoes, INF, Callable(),
-		func() -> bool: return vila.jogador.global_position.distance_to(LUGAR) < SAIU)
+		func() -> bool: return distancia() < SAIU)
 
 
 func dizer(frase: String) -> void:
@@ -183,6 +248,7 @@ func treinar(qual: int) -> void:
 	ligada = true
 	Partida.feito_hoje.append("roda")
 	ensinando = maxi(qual, 0)
+	mudar("jogar")
 	vila.noticias.text = textos.comecou
 	var certos := 0
 	var erros := 0
@@ -199,6 +265,7 @@ func treinar(qual: int) -> void:
 	var fim := Regras.aula(certos, erros)
 	var ficou := na_roda()
 	ligada = false
+	mudar("olhar")
 	ensinando = -1
 	esperando = false
 	mestre.remove_meta("golpe")
@@ -223,7 +290,7 @@ func treinar(qual: int) -> void:
 
 func na_roda() -> bool:
 	return not vila.perigo.encerrado and not vila.conversando and vila.jogador.cavalo == null \
-		and vila.jogador.global_position.distance_to(LUGAR) < SAIU and vila.perigo.briga.adversario() == null
+		and distancia() < SAIU and vila.perigo.briga.adversario() == null
 
 
 # Espera sem travar nada, e devolve cedo se a aula acabou.
