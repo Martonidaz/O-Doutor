@@ -45,6 +45,8 @@ func jogar() -> void:
 		if not pedidos.is_empty() and not caminho in pedidos:
 			continue
 		await percorrer(caminho)
+		# Um erro de script interrompe o caminho sem contar falha.
+		conferir("%s foi até a última cena" % caminho, "cena_epilogo" in partida.marcas)
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -62,6 +64,7 @@ func percorrer(caminho: String) -> void:
 		partida.atendidos_hoje = 9
 		partida.feito_hoje.clear()
 		partida.vida = 100
+		partida.suspeita = 0  # aqui ninguém dorme, e sem as noites a polícia prenderia Bento no meio da cena
 		change_scene_to_file("res://vila/vila.tscn")
 		await scene_changed
 		var vila := current_scene
@@ -78,7 +81,7 @@ func percorrer(caminho: String) -> void:
 		await conversar_a_tarde(vila, caminho)  # nos dias de cena na rua, a conversa vem depois
 	conferir("%s chega ao fim, em %d" % [caminho, partida.ano], ultima == "epilogo" and partida.ano == 1885)
 	var tardes: Array = partida.marcas.filter(func(marca: String) -> bool: return marca.begins_with("cena_tarde_"))
-	conferir("%s teve as seis conversas de fim de tarde" % caminho, tardes.size() == 6)
+	conferir("%s teve as doze conversas de fim de tarde: %s" % [caminho, tardes], tardes.size() == 12)
 	conferir("%s: a vila que sobrou, com %d protegidos" % [caminho, partida.protegidos], ("peste_ferida" if caminho == "menino" else "peste_morta") in partida.marcas)
 	conferir("e a folhinha acompanha", Time.get_date_dict_from_unix_time(partida.data * 86400).year == 1885)
 	conferir("%s lembra quem foi salvo" % caminho, ("salvou_menino" in partida.marcas) == (caminho == "menino") and ("salvou_rico" in partida.marcas) == (caminho != "menino"))

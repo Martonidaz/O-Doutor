@@ -700,6 +700,38 @@
       ]
     },
     {
+      "depois_de": "cena_iria",
+      "fala": "Minha avó era cativa e fazia parto na casa-grande e na senzala, com a mesma mão. Os meninos da casa-grande foram para o livro. Os outros, ela guardou na cabeça e passou para mim. São quarenta e três nomes. Quer ouvir?",
+      "respostas": [
+        {
+          "texto": "\"Quero. Devagar.\"",
+          "fim": "Ela diz os quarenta e três de olhos fechados, batendo o dedo na mesa. Erra um e volta ao começo. O café esfria, e ninguém liga.",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"Deixe eu escrever.\"",
+              "fim": "\"Escreva. Mas eu continuo dizendo. Papel pega fogo.\"",
+              "honra": 2
+            },
+            {
+              "texto": "\"Me ensine de cor.\"",
+              "fim": "Você decora onze. Toda semana ela toma a lição, e toda semana pede mais um.",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "\"Para que guardar tudo isso?\"",
+          "fim": "\"Porque um dia alguém vai perguntar, meu fi. E quem vendeu não vai se lembrar.\""
+        },
+        {
+          "texto": "\"E o nome da sua avó?\"",
+          "fim": "Ela para com a mão no ar. \"Quitéria Maria\", diz. \"Quarenta e quatro. Eu nunca tinha contado ela.\"",
+          "honra": 4
+        }
+      ]
+    },
+    {
       "depois_de": "cena_eleicao",
       "fala": "Um moço da capital veio me perguntar se eu tenho licença para fazer parto. Licença, meu fi! Eu peguei esse moço pelo pé, de cabeça para baixo, em mil oitocentos e cinquenta e seis.",
       "respostas": [
@@ -1442,6 +1474,35 @@
       ]
     },
     {
+      "depois_de": "cena_iria",
+      "fala": "Eu já batizei muito filho de escrava, doutor. No livro a gente põe o nome da criança, o da mãe e o do dono. Pai, ninguém nunca me mandou escrever. E eu também nunca perguntei.",
+      "respostas": [
+        {
+          "texto": "\"Pergunte agora.\"",
+          "fim": "Ele sai de porta em porta, com o livro debaixo do braço. Volta com nove nomes e um olho roxo. \"O nono\", explica, \"mora na casa-grande.\"",
+          "honra": 5,
+          "fama": 1
+        },
+        {
+          "texto": "\"A Igreja sabia.\"",
+          "fim": "\"A Igreja teve escravos, doutor.\" Ele fecha o livro. \"Pode dizer mais alto. Deus está acostumado.\"",
+          "honra": 1,
+          "respostas": [
+            {
+              "texto": "\"E o senhor, dormia?\"",
+              "fim": "\"Dormia. É disso que eu me confesso.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Quem pergunta é que apanha. Deixe.\"",
+          "fim": "\"É o que eu venho fazendo.\" Ele molha a pena no tinteiro, e a tinta seca no ar.",
+          "honra": -2
+        }
+      ]
+    },
+    {
       "depois_de": "cena_eleicao",
       "fala": "O coronel quer que eu diga no sermão que votar contra ele é votar contra Deus. Em troca, ele conserta o telhado. O senhor já viu o tamanho da goteira?",
       "respostas": [
@@ -1801,6 +1862,48 @@
           "fim": "Ele não parece contente. \"Eu esperava mais luta.\" Ele empurra o prato. \"Todo mundo concorda comigo, doutor. É uma solidão danada.\"",
           "honra": -4,
           "fama": 2
+        }
+      ]
+    },
+    {
+      "depois_de": "cena_peste_terra",
+      "fala": "Os meus cativos são como da família, doutor. Comem da minha panela. Vão aos meus enterros. O senhor faz essa cara, mas pergunte a eles.",
+      "respostas": [
+        {
+          "texto": "\"Da família? Então estão no testamento.\"",
+          "fim": "\"Estão.\" Ele demora a ouvir a própria resposta. \"Na parte dos bens.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"Leia essa parte em voz alta.\"",
+              "fim": "Ele abre a gaveta e lê. São doze nomes, entre um tacho de cobre e duas mulas. No quinto, baixa a voz. No nono, para. \"A letra do tabelião é muito ruim\", diz.",
+              "honra": 3
+            },
+            {
+              "texto": "\"E o senhor vai aos enterros deles?\"",
+              "fim": "\"Mando rezar missa.\" \"Não foi isso que eu perguntei.\" Ele acerta o relógio parado. O relógio continua parado.",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Vou perguntar. Posso?\"",
+          "fim": "\"Pode.\" Ele chama o velho Tomé e fica ao lado, de braços cruzados. Tomé olha para o chão e diz que come da panela, sim senhor. Depois levanta os olhos para você. É outra resposta.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "Voltar de noite, sem o coronel",
+              "fim": "\"A panela é a mesma\", diz Tomé. \"A gente é que lava.\"",
+              "honra": 4
+            }
+          ]
+        },
+        {
+          "texto": "Atestar por escrito que são bem tratados, por dez moedas",
+          "fim": "Ele manda emoldurar. Meses depois, um jornal da capital cita \"o ilustre médico\" em defesa dos senhores de escravos. Escreveram o seu nome certinho.",
+          "dinheiro": 10,
+          "honra": -8,
+          "fama": 3
         }
       ]
     },
