@@ -376,6 +376,7 @@ func esconder_a_rua(escondida: bool) -> void:
 		alguem.visible = not escondida
 	vila.comercio.recolher(escondida)
 	vila.jogos.recolher(escondida)
+	vila.vida.esconder(escondida)
 	if convite:
 		convite.visible = not escondida
 	vila.pacientes.visible = not escondida and Partida.tem_paciente()

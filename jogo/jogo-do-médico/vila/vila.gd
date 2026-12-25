@@ -61,6 +61,7 @@ var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultó
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
+var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
@@ -88,6 +89,8 @@ func _ready() -> void:
 	sertao.comecar(self)
 	add_child(prosa)
 	add_child(sentimentos)
+	add_child(vida)
+	vida.comecar(self)  # antes de vestir os moradores: a idade e o peso mudam o corpo
 	prosa.comecar(self)
 	Partida.afinidade_mudou.connect(avisar_afinidade)
 	for no: Node3D in [pacientes, lugar_do_medico, camera_da_conversa]:
@@ -253,6 +256,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(festa.alvos())
 	lista.append_array(propriedade.alvos())
 	lista.append_array(asseio.alvos())
+	lista.append_array(vida.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -470,6 +474,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 		festa.armar()
 	elif not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
+	vida.povoar()
 	moradas.recolher()
 	comercio.recolher()
 	jogos.recolher()

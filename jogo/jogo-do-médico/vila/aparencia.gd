@@ -19,6 +19,7 @@ const CALCAS: Array[String] = ["3a3128", "4a3b2a", "5a4a38", "6d5a43", "2f3440",
 const CHAPEUS := {"palha": "cdb06e", "couro": "7a4c2a", "feltro": "4a3626", "gorro": "6a4a3a", "coco": "2c2624"}
 
 static var fichas := {}
+static var mudancas := {}  # o que o tempo fez com cada um, em regras/vida.gd: o nome e o que somar à ficha
 
 
 static func ler() -> Dictionary:
@@ -44,13 +45,32 @@ static func tem(nome: String) -> bool:
 static func vestir(boneco: Node3D, nome: String, por_cima := {}, semente := 0) -> void:
 	var do_paciente := nome.trim_prefix("parente de ")
 	if tem(nome):
-		por(boneco, ler().pessoas[chave(nome)], por_cima)
+		por(boneco, envelhecer(ler().pessoas[chave(nome)], mudancas.get(chave(nome), {})), por_cima)
 	elif nome != do_paciente and ler().parentes.has(do_paciente):
 		por(boneco, parente(do_paciente), por_cima)
 	elif ler().papeis.has(nome):
 		por(boneco, uniforme(ler().papeis[nome], semente, por_cima))
 	else:
 		por(boneco, sortear(semente + hash(nome), 0, por_cima))
+
+
+# A ficha é a pessoa em 1878. Aqui entram os anos, o peso, a gravidez e o luto.
+static func envelhecer(ficha: Dictionary, mudou: Dictionary) -> Dictionary:
+	if mudou.is_empty():
+		return ficha
+	var agora := ficha.duplicate()
+	agora.porte = clampf(ficha.get("porte", 1.0) + mudou.porte, 0.72, 1.5)
+	agora.barriga = ficha.get("barriga", 0.0) + mudou.barriga
+	agora.altura = ficha.get("altura", 1.65) + mudou.altura
+	agora.postura = minf(ficha.get("postura", 0.0) + mudou.postura, 0.35)
+	agora.rugas = ficha.get("rugas", false) or mudou.rugas
+	if ficha.has("cor_cabelo"):
+		agora.cor_cabelo = Color(ficha.cor_cabelo).lerp(Color("e4e0d8"), mudou.branco).to_html(false)
+	if mudou.luto:
+		agora.cor_roupa = "24222a"
+		if agora.get("usa_saia", false):
+			agora.cor_calca = "24222a"
+	return agora
 
 
 # O corpo é sorteado, e a roupa é a do papel: todo soldado usa farda, mas nenhum é igual ao outro.

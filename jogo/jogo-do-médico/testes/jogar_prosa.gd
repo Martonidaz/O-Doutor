@@ -74,6 +74,7 @@ func tecla(codigo: Key) -> void:
 func abrir(dia := 2) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.visitas_ligadas = false
 	partida.dia = dia

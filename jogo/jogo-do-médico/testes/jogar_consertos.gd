@@ -46,6 +46,7 @@ func abrir(dia := 1, marcas: Array[String] = [], fim_do_dia := false, cidade := 
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_consertos/partida.save"

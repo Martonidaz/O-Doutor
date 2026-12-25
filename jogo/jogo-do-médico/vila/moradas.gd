@@ -6,6 +6,7 @@ const Convivio = preload("res://regras/convivio.gd")
 const Gente = preload("res://vila/gente.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Vida = preload("res://regras/vida.gd")
 const Interior = preload("res://vila/interior.gd")
 const LONGE := Vector3(80, 0.04, -45)  # fora do mapa, como a casa do Bento, e um dedo acima da areia
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
@@ -22,6 +23,8 @@ var dentro := ""  # o id de quem mora na casa onde o médico está
 var sala: Node3D
 var dono: Node3D  # o boneco de quem mora aqui, se está em casa
 var bem_vindo := false
+var companheiro: Node3D  # quem casou com o dono da casa e veio morar aqui
+var id_do_companheiro := ""
 var brigao: CharacterBody3D
 var pediu_calma := false
 var objeto := {}
@@ -39,11 +42,22 @@ func comecar(dona: Node3D) -> void:
 		ficha.nome = ficha.get("nome", vila.textos.nomes.get(id, paciente.get("nome", id)))
 		ficha.apelido = ficha.nome.split(",")[0]  # "Nicolau, o mascate" é Nicolau
 		ficha.voz = ficha.nome
-		instalar(id, ficha, casas[int(ficha.casa)])
+		morar(id, ficha, casas)
+	# Os de fora que já chegaram.
+	for id: String in Vida.ler().vindos:
+		if Vida.mora(Partida, id):
+			var ficha: Dictionary = Vida.ler().vindos[id].duplicate()
+			ficha.apelido = ficha.nome
+			ficha.voz = ficha.nome
+			morar(id, ficha, casas)
 	# As outras casas são de gente que não aparece na história, mas também abre a porta.
 	var n := 0
+	var com_nome: Array = Vida.casas_do_comeco().values()
 	for i in casas.size():
-		if i == CASA_DO_BENTO or casas[i] in portas.values():
+		if i == CASA_DO_BENTO or i in com_nome:
+			continue
+		if casas[i] in portas.values() or not Vida.mora(Partida, "vizinho_%d" % i):
+			n += 1  # a casa mudou de dono, mas os vizinhos seguintes continuam os mesmos
 			continue
 		var modelo: Dictionary = tudo.vizinhos[n % tudo.vizinhos.size()]
 		var ficha := modelo.duplicate()
@@ -60,14 +74,46 @@ func instalar(id: String, ficha: Dictionary, casa: Node3D) -> void:
 	portas[id] = casa
 
 
+# Quem foi embora continua com ficha, porque ainda se fala dele, mas fica sem porta.
+# Quem casou e mudou também: a porta é do outro.
+func morar(id: String, ficha: Dictionary, casas: Array) -> void:
+	if ficha.get("vida", {}).has("trabalho"):
+		ficha.sai = ficha.vida.trabalho.quando
+	var casa: int = Vida.casa_de(Partida, id)
+	if casa >= 0 and Vida.mora(Partida, id):
+		instalar(id, ficha, casas[casa])
+	else:
+		ficha.dica = ""
+		fichas[id] = ficha
+
+
 func casa_de(id: String) -> Node3D:
-	return portas[id]
+	if portas.has(id):
+		return portas[id]
+	var com: String = Partida.povo.gente.get(id, {}).get("mora", "")
+	return portas.get(com, vila.get_node("Casas").get_child(maxi(0, int(fichas[id].get("casa", 0)))))
+
+
+# Quem casou e veio morar na casa desta pessoa, ou "".
+func quem_mora_junto(id: String) -> String:
+	for outro: String in Partida.povo.gente:
+		if Partida.povo.gente[outro].mora == id and Vida.mora(Partida, outro):
+			return outro
+	return ""
+
+
+# Bateu na porta: atende o dono ou, se ele saiu, quem mora com ele.
+func quem_atende(id: String) -> String:
+	var junto := quem_mora_junto(id)
+	return junto if junto != "" and not em_casa(id) and em_casa(junto) else id
 
 
 # --- Quem está em casa -------------------------------------------------------
 
 # Quem tem um boneco na rua: os oito moradores, Inácia e Zé.
 func na_rua(id: String) -> Node3D:
+	if vila.vida.na_lida.has(id):
+		return vila.vida.na_lida[id].boneco
 	return vila.cultura.ze if id == "Ze" else vila.get_node("Moradores").get_node_or_null(id)
 
 
@@ -78,6 +124,8 @@ func quando() -> String:
 func em_casa(id: String) -> bool:
 	var ficha: Dictionary = fichas[id]
 	var hora := quando()
+	if not Vida.mora(Partida, id) or vila.vida.na_lida.has(id):
+		return false  # morreu, foi embora ou está no trabalho, à vista de todos
 	if em_cena(id):
 		return false  # está na cena da história que espera na rua
 	if Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(id):
@@ -155,6 +203,9 @@ func alvos_de_dentro() -> Array[Dictionary]:
 		lista.append({"no": dono, "dica": textos.falar.format({"nome": fichas[dentro].apelido}), "acao": falar})
 		if bem_vindo and not "cafe:" + dentro in Partida.feito_hoje:
 			lista.append({"no": sala.mesa, "dica": textos.cachaca if fichas[dentro].get("cachaca", false) else textos.cafe, "acao": tomar_cafe, "alcance": 1.6})
+		if companheiro:
+			lista.append({"no": companheiro, "dica": textos.falar.format({"nome": fichas[id_do_companheiro].apelido}),
+				"acao": func() -> void: vila.prosa.solta(id_do_companheiro, fichas[id_do_companheiro].cafe.pick_random())})
 	elif objeto and not "objeto:" + dentro in Partida.feito_hoje:
 		lista.append({"no": sala.objeto, "dica": objeto.dica, "acao": mexer, "alcance": 1.6})
 	return lista
@@ -225,6 +276,7 @@ func uma_vez_por_dia(chave: String, id: String, efeito: Dictionary) -> void:
 # --- Na porta ----------------------------------------------------------------
 
 func chamar(id: String) -> void:
+	id = quem_atende(id)
 	var folha: Node3D = casa_de(id).get_node("%Porta")
 	await vila.agir(func() -> void:
 		await vila.jogador.caminhar_ate(casa_de(id).get_node("Frente").global_position)
@@ -431,6 +483,30 @@ func montar_sala(como: String) -> void:
 	for id: String in fichas[dentro].get("junto", []):
 		if filha_em_casa():
 			trazer(id, Interior.JUNTO)
+	receber_a_familia()
+
+
+# Quem mora junto e as crianças que nasceram aqui.
+func receber_a_familia() -> void:
+	var gente: Dictionary = Partida.povo.gente
+	if not gente.has(dentro):
+		return
+	var outro: String = quem_mora_junto(dentro) if gente[dentro].mora == "" else gente[dentro].mora
+	if outro != "" and dono and em_casa(outro) and na_rua(outro) == null:
+		companheiro = trazer(outro, Interior.JUNTO)
+		id_do_companheiro = outro
+	var lugar := 0
+	for filho: Dictionary in gente[dentro].filhos:
+		var anos := floori((Partida.data - int(filho.nasceu)) / 365.25)
+		if anos < 2:
+			sala.por_berco()
+		elif anos < 14 and lugar < 2:
+			var crianca := Pessoa.instantiate()
+			Aparencia.vestir(crianca, filho.nome + dentro, {"usa_saia": filho.ela, "idade": "jovem", "altura": Vida.altura_de_crianca(anos),
+				"barba": "limpa", "bengala": false, "usa_chapeu": false, "porte": 0.9})
+			sala.add_child(crianca)
+			crianca.position = Vector3(-0.6 - 0.9 * lugar, 0, 1.7)
+			lugar += 1
 
 
 # Os oito moradores vêm da rua com tudo o que já sabem conversar. Os outros são bonecos novos.
@@ -474,6 +550,8 @@ func desmontar() -> void:
 	if sala:
 		sala.queue_free()
 	sala = null
+	companheiro = null
+	id_do_companheiro = ""
 	dentro = ""
 	recolher()
 
@@ -701,7 +779,7 @@ func favor_na_mao() -> Dictionary:
 func favor_daqui(id := dentro) -> Dictionary:
 	if "favor:" + id in Partida.feito_hoje:
 		return {}
-	return Convivio.favor_de(tudo.favores, id, Partida.afinidade(id), Partida.marcas, Partida.favores)
+	return Convivio.favor_de(tudo.favores.filter(func(favor: Dictionary) -> bool: return Vida.favor_vale(Partida, favor)), id, Partida.afinidade(id), Partida.marcas, Partida.favores)
 
 
 # Aonde levar: até a pessoa, se ela está na rua, ou até a porta dela. O minimapa também pergunta.

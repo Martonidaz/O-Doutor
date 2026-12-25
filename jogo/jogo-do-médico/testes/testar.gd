@@ -29,6 +29,7 @@ const Lugares = preload("res://regras/lugares.gd")
 const Mapa = preload("res://regras/descoberta.gd")
 const Montaria = preload("res://regras/montaria.gd")
 const Jornada = preload("res://regras/jornada.gd")
+const Vida = preload("res://regras/vida.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -43,6 +44,8 @@ func _init() -> void:
 	testar_amizade()
 	testar_sentimentos()
 	testar_moradas()
+	testar_vida()
+	testar_anos_da_vila()
 	testar_movimento()
 	testar_consequencias()
 	testar_niveis()
@@ -1629,3 +1632,150 @@ func testar_estado() -> void:
 	var textos := ler_json("asseio")
 	conferir("todo estado que se vê tem nome no menu", Estado.PESOS.keys().filter(func(estado: String) -> bool: return not textos.estados.has(estado)), ["doente"])
 	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.fala_pijama)), true)
+
+
+# --- A vida dos moradores ----------------------------------------------------
+
+func testar_vida() -> void:
+	# As contas, com os números da lei de Gompertz feitos à mão.
+	conferir("aos 30 anos o risco é de 4 em mil", is_equal_approx(Vida.risco_por_ano(30), 0.004), true)
+	conferir("aos 70 é de 8 em cem", absf(Vida.risco_por_ano(70) - 0.0803) < 0.0001, true)
+	conferir("o risco dobra em 9 anos", absf(Vida.risco_por_ano(60) / Vida.risco_por_ano(51) - 2.0) < 0.05, true)
+	conferir("24 quinzenas juntas dão o risco do ano", is_equal_approx(1.0 - pow(1.0 - Vida.risco_por_quinzena(70), 24), Vida.risco_por_ano(70)), true)
+	conferir("cabelo: preto aos 35, meio branco aos 55, branco aos 75", [Vida.brancura(35), Vida.brancura(55), Vida.brancura(75)], [0.0, 0.5, 1.0])
+	conferir("criança cresce de 85 cm a 1,55 m", [Vida.altura_de_crianca(2), Vida.altura_de_crianca(14)].map(func(m: float) -> float: return snappedf(m, 0.01)), [0.85, 1.55])
+
+	var p := nova_partida()
+	conferir("os moradores do começo", p.povo.gente.size(), Vida.ler().gente.size())
+	var gente: Array = Vida.moradores(p)
+	var tortos: Array = []
+	for a: String in gente:
+		for b: String in gente:
+			if a != b and (Vida.laco(p, a, b) != Vida.laco(p, b, a) or absf(Vida.afinidade_de_ideias(a, b)) > 60.001):
+				tortos.append([a, b])
+	conferir("o laço é o mesmo dos dois lados e não passa do teto", tortos, [])
+
+	# Uma gravidez inteira.
+	p.povo.gente.Rita.merge({"estado": "casado", "com": "Juca", "gravida": Vida.GRAVIDEZ}, true)
+	p.povo.gente.Juca.merge({"estado": "casado", "com": "Rita"}, true)
+	for i in Vida.GRAVIDEZ - 1:
+		Vida.viver_quinzena(p, "Rita", false)
+	conferir("dezessete noites depois ainda não nasceu", [p.povo.gente.Rita.gravida, p.povo.gente.Rita.filhos.size()], [1, 0])
+	Vida.viver_quinzena(p, "Rita", false)
+	conferir("na décima oitava nasce, e é filho dos dois", [p.povo.gente.Rita.filhos.size(), p.povo.gente.Juca.filhos.size()], [1, 1])
+
+	# Casar muda de casa, e a casa de quem saiu fica vaga.
+	p = nova_partida()
+	Vida.casar(p, "Juca", "Rita")
+	var muda: String = "Juca" if p.povo.gente.Juca.mora != "" else "Rita"
+	conferir("um dos dois muda para a casa do outro", [p.povo.gente.Juca.com, p.povo.gente.Rita.com, Vida.casa_de(p, muda)], ["Rita", "Juca", -1])
+	conferir("e a casa antiga fica vaga", p.povo.vagas.keys(), [str(int(Vida.casas_do_comeco()[muda]))])
+	conferir("quem casou não pede mais o bilhete", Vida.favor_vale(p, {"id": "bilhete_do_juca", "quem": "Juca", "leva_a": "Rita"}), false)
+
+	# Morte: viúvo, luto, fila do consultório e cena.
+	Vida.sair(p, muda, "morreu", true)
+	var fica: String = "Rita" if muda == "Juca" else "Juca"
+	conferir("quem fica é viúvo e de luto", [p.povo.gente[fica].estado, p.povo.gente[fica].com, p.povo.gente[fica].luto], ["viuvo", "", Vida.LUTO])
+	conferir("quem morreu não mora mais aqui", [Vida.mora(p, muda), Vida.posicao_na_fila(muda) in p.fichas_da_vila()], [false, false])
+	conferir("e há um velório", p.povo.cenas.map(func(cena: Dictionary) -> String: return cena.tipo), ["velorio"])
+
+	# Alguém chega numa casa vaga, e pedir para ficar segura quem ia.
+	p = nova_partida()
+	p.povo.vagas["30"] = Vida.DESCANSO_DA_CASA
+	while p.povo.gente.size() == Vida.ler().gente.size():
+		Vida.chegar(p, true)
+	var novo: String = p.povo.gente.keys()[-1]
+	conferir("o morador novo fica com a casa vaga", [Vida.casa_de(p, novo), p.povo.vagas.size(), Vida.mora(p, novo)], [30, 0, true])
+	p.povo.cenas = [{"tipo": "partida", "quem": novo}]
+	Vida.ficar(p, novo)
+	Vida.fechar_cenas(p)
+	conferir("convencido, ele fica", [p.povo.cenas, Vida.mora(p, novo)], [[], true])
+	p.povo.cenas = [{"tipo": "partida", "quem": novo}]
+	Vida.fechar_cenas(p)
+	conferir("sem o doutor, ele vai", [Vida.mora(p, novo), p.povo.vagas.keys()], [false, ["30"]])
+
+	# Uma partida de antes deste sistema.
+	p.povo = {}
+	p.dormir()
+	conferir("partida antiga ganha a sua gente", p.povo.gente.size() >= Vida.ler().gente.size(), true)
+
+	# O envelhecer do corpo soma, nunca troca a ficha.
+	var antes: Dictionary = {"porte": 1.0, "altura": 1.7, "cor_cabelo": "000000"}
+	var depois := Aparencia.envelhecer(antes, {"porte": 0.1, "barriga": 0.03, "altura": -0.02, "postura": 0.1, "rugas": true, "luto": false, "branco": 1.0})
+	conferir("o corpo muda e a ficha não", [antes.porte, snappedf(depois.porte, 0.01), depois.cor_cabelo, depois.rugas], [1.0, 1.1, "e4e0d8", true])
+
+	# Toda fala que eles podem dizer tem gravação, para qualquer par que se encontre.
+	var mudas := {}
+	gente = Vida.ler().gente.keys() + Vida.ler().vindos.keys()
+	gente = gente.filter(func(id: String) -> bool: return id != "vizinho_30")
+	for a: String in gente:
+		for b: String in gente:
+			if a == b:
+				continue
+			var falas: Array = Vida.conversa(a, b)
+			for i in falas.size():
+				gravada(mudas, a if i % 2 == 0 else b, falas[i])
+			gravada(mudas, a, Vida.costume(a, Vida.ler().replicas.ataca))
+			gravada(mudas, a, Vida.costume(a, Vida.ler().replicas.revida))
+			gravada(mudas, a, Vida.costume(a, Vida.ler().replicas.pazes))
+		gravada(mudas, a, Vida.ficha(a).dor)
+	for id: String in Vida.ler().vindos:
+		var ficha: Dictionary = Vida.ler().vindos[id]
+		for fala: String in ficha.cafe + ficha.falas.values() + [ficha.chega, ficha.grato]:
+			gravada(mudas, id, fala)
+	conferir("toda fala da vida deles tem voz", mudas.keys(), [])
+
+
+func gravada(mudas: Dictionary, id: String, fala: String) -> void:
+	var quem: String = ler_json("vila").nomes.get(id, Vida.nome(id))  # a voz de Nicolau é a de "Nicolau, o mascate"
+	if not ResourceLoader.exists(Som.arquivo_da_fala(quem, fala)):
+		mudas["%s: %s" % [id, fala]] = true
+
+
+# Dez vilas diferentes, cento e sessenta noites cada uma, com os pulos de ano da história. Nenhuma pode quebrar.
+func testar_anos_da_vila() -> void:
+	var soma := {}
+	var problemas: Array = []
+	for semente in 10:
+		var p := nova_partida()
+		p.destino.seed = semente
+		p.corpo.seed = semente
+		for noite in 160:
+			Vida.amanhecer(p)
+			p.data += 1 if noite % 40 != 39 else 500
+			for cena: Dictionary in p.povo.cenas:
+				soma[cena.tipo] = soma.get(cena.tipo, 0) + 1
+			problemas.append_array(vila_torta(p, semente, noite))
+		for nova: Dictionary in p.povo.novidades:
+			soma["(livro) " + nova.tipo] = soma.get("(livro) " + nova.tipo, 0) + 1
+		soma.gente = soma.get("gente", 0) + Vida.moradores(p).size()
+		soma.foram = soma.get("foram", 0) + p.povo.foram.size()
+	print("dez vilas: ", soma)
+	conferir("nenhuma vila ficou torta", problemas.slice(0, 5), [])
+	for tipo: String in ["casamento", "velorio", "partida", "chegada", "briga"]:
+		conferir("%s acontece" % tipo, soma.get(tipo, 0) > 0, true)
+	conferir("a vila não se esvazia", soma.gente / 10.0 > 22.0, true)
+
+
+# O que tem de valer sempre, aconteça o que acontecer.
+func vila_torta(p: RegrasPartida, semente: int, noite: int) -> Array:
+	var ruins: Array = []
+	var casas := {}
+	for id: String in Vida.moradores(p):
+		var dele: Dictionary = p.povo.gente[id]
+		var casa := Vida.casa_de(p, id)
+		if casa < 0 and dele.mora == "":
+			continue  # Zé dorme onde dá
+		if casa >= 0 and (casas.has(casa) or p.povo.vagas.has(str(casa))):
+			ruins.append([semente, noite, "casa com dois donos", id, casa, casas.get(casa, "vaga")])
+		casas[casa] = id
+		if dele.mora != "" and not Vida.mora(p, dele.mora):
+			ruins.append([semente, noite, "mora com quem não está", id])
+		if dele.com != "" and (not Vida.mora(p, dele.com) or p.povo.gente[dele.com].com != id):
+			ruins.append([semente, noite, "casado com quem não está", id])
+	for id: String in Vida.NAO_SAEM:
+		if not Vida.mora(p, id):
+			ruins.append([semente, noite, "a história perdeu alguém", id])
+	if p.fila.is_empty() or p.fila.any(func(i: int) -> bool: return not i in p.fichas_da_vila()):
+		ruins.append([semente, noite, "fila", p.fila])
+	return ruins

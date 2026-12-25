@@ -3,6 +3,7 @@ extends Control
 
 const Doencas = preload("res://regras/doencas.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
+const Vida = preload("res://regras/vida.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
@@ -64,7 +65,7 @@ func comecar() -> void:
 	perguntas_feitas = 0
 	examinou = false
 	jeito = "simples"
-	historia.text = ficha.chegada + "\n\n" + textos.pergunta.format(ficha)
+	historia.text = Vida.chegada(Partida, ficha) + "\n\n" + textos.pergunta.format(ficha)
 	Som.falar("Narrador", historia.text)
 	ver_de_longe()
 	%Tonico.text = textos.opcoes.tonico % Partida.preco_do_tonico() if Partida.tem_tonico() else textos.opcoes.sem_tonico

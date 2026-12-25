@@ -21,6 +21,7 @@ const Descoberta = preload("res://regras/descoberta.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
+const Vida = preload("res://regras/vida.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -131,6 +132,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"casa", "despensa", "descansando", "veiculos",
+	"povo",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 var arquivo := "user://partida.save"
@@ -209,12 +211,16 @@ var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
 var arma: String  # a que está na mão, como em regras/briga.gd, ou ""
 var chumbo: int  # tiros para a garrucha
 var brigas: Dictionary  # quantas brigas acabaram de cada jeito
+var povo: Dictionary  # a vida dos moradores, como em regras/vida.gd: idade, peso, família, laços e quem já se foi
+var destino := RandomNumberGenerator.new()  # o dado da vida dos moradores, separado para não mudar os outros sorteios
+var vida_ligada := true  # o tempo passa para os moradores e eles saem à rua. Os testes desligam
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
 
 func _init() -> void:
 	corpo.seed = 1878
+	destino.seed = 1878
 	comecar()
 
 
@@ -222,6 +228,7 @@ func _init() -> void:
 func _ready() -> void:
 	if get_tree().get_script() == null:
 		corpo.randomize()
+		destino.randomize()
 
 
 func comecar() -> void:
@@ -295,6 +302,7 @@ func comecar() -> void:
 	arma = ""
 	chumbo = 0
 	brigas = {}
+	povo = Vida.nova(self)
 
 
 # --- Guardar -----------------------------------------------------------------
@@ -418,7 +426,7 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 	consultas[acao] += 1
 	fila.pop_front()
 	if fila.is_empty():
-		fila = embaralhar(range(TOTAL_DE_FICHAS))
+		fila = embaralhar(fichas_da_vila())
 	return {
 		"agora": moedas,
 		"acertou": null if acao == "admitir" else certo,
@@ -566,7 +574,14 @@ func dormir(na_cama := true) -> void:
 	atendidos_hoje = 0
 	vagas = doentes_por_dia()
 	prontos = Oficio.amanhecer(self)
+	if vida_ligada:
+		Vida.amanhecer(self)
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
+
+
+# Quem morreu ou foi embora não volta ao consultório.
+func fichas_da_vila() -> Array:
+	return Vida.fichas_da_vila(self)
 
 
 # Gente comum só comenta. Gente perigosa faz alguma coisa.
