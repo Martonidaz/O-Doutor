@@ -23,6 +23,7 @@ const Descoberta = preload("res://regras/descoberta.gd")
 const Casos = preload("res://regras/casos.gd")
 const Posse = preload("res://regras/posse.gd")
 const Borboleta = preload("res://regras/borboleta.gd")
+const Segredo = preload("res://regras/segredo.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
@@ -142,6 +143,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"mapa_visto", "jornada", "levando",
 	"posses", "emprestados", "bichos",
 	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "acaso_de_hoje", "acasos_vistos",
+	"missoes", "sabem", "boato", "rival",
 	"casa", "despensa", "descansando", "veiculos",
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
 	"capoeira", "juras", "cobrancas",
@@ -150,6 +152,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 const LUGARES_DE_GUARDAR := 3
 
 var arquivo := "user://partida.save"  # o da partida de agora, um dos três de arquivo_da()
+var falas_da_noite: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/missoes.json")).noite
 var dado := RandomNumberGenerator.new()
 var dia: int
 # Toda moeda que entra conta como renda, venha de onde vier. É sobre ela que se paga imposto.
@@ -205,6 +208,10 @@ var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em 
 var posses: Array[String]  # os animais e veículos do médico, pelo id de regras/posse.gd
 var emprestados: Array[String]  # os que alguém deixou usar hoje
 var bichos: Dictionary  # a amizade e a fome de cada um, como em regras/bichos.gd
+var missoes: Dictionary  # cada missão começada: o passo em que está ("" se acabou), o dia e como acabou
+var sabem: Dictionary  # quem conhece o segredo do Bento, e a postura: ajuda, cala, cobra ou ataca
+var boato: int  # de 0 a 100: quanta gente da vila ouviu que o doutor não é doutor
+var rival: int  # de 0 a 100: o nome do doutor Praxedes. -1 enquanto ele não está na vila
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var asseio: Dictionary  # quantas noites desde o último banho, a última barba e o último corte
 var de_pijama: bool
@@ -329,6 +336,10 @@ func comecar() -> void:
 	posses = ["alazao"]
 	emprestados = []
 	bichos = {"alazao": {"amizade": 40, "fome": 20}}
+	missoes = {}
+	sabem = {}
+	boato = 0
+	rival = -1
 	asseio = {"banho": 1, "barba": 1, "cabelo": 1}
 	de_pijama = false
 	ressaca = false
@@ -713,6 +724,7 @@ func dormir(na_cama := true) -> void:
 	atendidos_hoje = 0
 	vagas = doentes_por_dia()
 	chamar_quem_piorou()
+	Segredo.noite(self, falas_da_noite)
 	prontos = Oficio.amanhecer(self)
 	acaso.seed = hash([semente, dia])
 	Borboleta.passar_a_noite(self, de_ontem)

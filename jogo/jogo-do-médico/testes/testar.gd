@@ -36,6 +36,8 @@ const Bichos = preload("res://regras/bichos.gd")
 const Trem = preload("res://regras/trem.gd")
 const Ritos = preload("res://regras/ritos.gd")
 const Borboleta = preload("res://regras/borboleta.gd")
+const Missoes = preload("res://regras/missoes.gd")
+const Segredo = preload("res://regras/segredo.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -96,6 +98,9 @@ func _init() -> void:
 	testar_fichas()
 	testar_vizinhanca()
 	testar_passada()
+	testar_missoes()
+	testar_textos_das_missoes()
+	testar_segredo()
 	testar_briga()
 	testar_mapa_visto()
 	testar_montaria()
@@ -1904,6 +1909,132 @@ func testar_acasos() -> void:
 	Borboleta.responder(p, Borboleta.acaso("retratista").respostas[0])
 	conferir("responder cobra, anota e encerra", [p.dinheiro, p.aconteceu("ajudou", "retratista"), p.acaso_de_hoje.aberto], [16, 1, false])
 	p.free()
+
+
+# --- Missões secundárias -----------------------------------------------------
+
+func testar_missoes() -> void:
+	var partida := nova_partida()
+	partida.comecar()
+	var agora := Missoes.retrato(partida, "tarde", "seca")
+	conferir("sem exigência, a missão se oferece", Missoes.pode({}, agora), true)
+	conferir("dia 1 não basta para quem pede o dia 3", Missoes.pode({"dia": 3}, agora), false)
+	conferir("honra é uma faixa, e as pontas entram", [Missoes.pode({"honra": [0, 10]}, agora), Missoes.pode({"honra": [1, 10]}, agora)], [true, false])
+	conferir("a hora do dia conta", Missoes.pode({"periodo": ["noite"]}, agora), false)
+	partida.sabem.Zefa = "ataca"
+	conferir("a emboscada pede que alguém ataque", Missoes.pode({"alguem_ataca": true}, Missoes.retrato(partida, "noite", "seca")), true)
+
+	var lista: Array = ler_json("missoes").missoes
+	partida.dia = 9
+	agora = Missoes.retrato(partida, "tarde", "seca")
+	var hoje := Missoes.ofertas(lista, agora).map(func(m: Dictionary) -> String: return m.id)
+	conferir("o dia inteiro oferece as mesmas", Missoes.ofertas(lista, agora).map(func(m: Dictionary) -> String: return m.id), hoje)
+	var vistas := {}
+	var demais := 0
+	for dia in range(9, 39):
+		agora.dia = dia
+		var destas := Missoes.ofertas(lista, agora)
+		demais += int(destas.filter(func(m: Dictionary) -> bool: return m.tipo == "estranho").size() > Missoes.ESTRANHOS_POR_DIA)
+		for m: Dictionary in destas:
+			vistas[m.id] = true
+	conferir("nunca mais que dois estranhos por dia", demais, 0)
+	var podem := lista.filter(func(m: Dictionary) -> bool: return m.tipo in ["estranho", "pedido"] and Missoes.pode(m.quando, agora))
+	conferir("em trinta dias, todos os que podem aparecem", podem.filter(func(m: Dictionary) -> bool: return not vistas.has(m.id)), [])
+
+	Missoes.ir_para(partida, "farinha", "seguir")
+	conferir("começada, está andando", [Missoes.andando(partida.missoes, "farinha"), Missoes.acabou(partida.missoes, "farinha")], [true, false])
+	Missoes.ir_para(partida, "farinha", "", "justica")
+	conferir("sem passo, acabou", Missoes.acabou(partida.missoes, "farinha"), true)
+	conferir("esperar dois dias são dois dias", [Missoes.esperou({"tipo": "esperar", "dias": 2}, {"dia": 5}, 6), Missoes.esperou({"tipo": "esperar", "dias": 2}, {"dia": 5}, 7)], [false, true])
+
+	partida.dinheiro = 5
+	conferir("sem dinheiro para a resposta, ela fica fechada", Missoes.pode_escolher(partida, {"dinheiro": -6}), false)
+	partida.vida = 12
+	Missoes.aplicar(partida, {"dinheiro": -9, "vida": -40, "boato": 130, "sabe": {"Luzia": "ajuda"}})
+	conferir("ninguém deve moeda, cai ou passa de cem por causa de uma missão", [partida.dinheiro, partida.vida, partida.boato, partida.sabem.Luzia], [0, 10, 100, "ajuda"])
+	conferir("mentir: 50 + 40/5 - 20/4", Missoes.chance_de_mentir(50, 40, 20), 53)
+	conferir("intimidar: 30 + 50/2,5 + 20/5", Missoes.chance_de_intimidar(-50, 20), 54)
+	var fins := [{"minimo": 5}, {"minimo": 3}, {"minimo": 0}]
+	conferir("a soma dos pontos escolhe o fim", [Missoes.resultado(fins, 6).minimo, Missoes.resultado(fins, 4).minimo, Missoes.resultado(fins, 0).minimo], [5, 3, 0])
+
+	conferir("a 3 m/s o barro não racha", Missoes.rachar(0.2, 3.0, 1.0), 0.2)
+	conferir("a 6 m/s racha 0,55 por segundo", is_equal_approx(Missoes.rachar(0.2, 6.0, 1.0), 0.75), true)
+	conferir("um segundo e um quarto à vista e ele vê você", Missoes.desconfiar(0.0, true, 1.25), 1.0)
+	conferir("fora da vista ele esquece", is_equal_approx(Missoes.desconfiar(0.5, false, 1.0), 0.3), true)
+	partida.free()
+
+
+# Um nome errado no texto deixaria uma missão sem fim. Aqui se anda por todos os caminhos.
+func testar_textos_das_missoes() -> void:
+	var tudo := ler_json("missoes")
+	var agora := Missoes.retrato(nova_partida_descartavel(), "tarde", "seca")
+	var moradores: Dictionary = ler_json("moradas").moradores
+	var soltos: Array[String] = []
+	var ilhas: Array[String] = []
+	for missao: Dictionary in tudo.missoes:
+		Missoes.pode(missao.quando, agora)  # uma exigência desconhecida vira erro na tela
+		var chegam := {"inicio": true}
+		for nome: String in missao.passos:
+			var passo: Dictionary = missao.passos[nome]
+			var onde := "%s/%s" % [missao.id, nome]
+			var destinos: Array = ["vai", "falhou", "venceu", "fugiu", "perdeu", "sim", "nao"].filter(func(k: String) -> bool: return passo.has(k)).map(func(k: String) -> String: return passo[k])
+			for resposta: Dictionary in passo.get("respostas", []) + passo.get("resultados", []):
+				for fim: Dictionary in [resposta, resposta.falha] if resposta.has("falha") else [resposta]:
+					if int(fim.has("vai")) + int(fim.has("acaba")) + int(fim.has("fica")) != 1:
+						soltos.append(onde + ": uma resposta sem destino, ou com dois")
+					if fim.has("vai"):
+						destinos.append(fim.vai)
+			for destino: String in destinos:
+				chegam[destino] = true
+				if destino != "" and not missao.passos.has(destino):
+					soltos.append(onde + " vai para " + destino)
+			for quem: String in [passo.get("com", ""), passo.get("chega", ""), passo.get("leva", ""), passo.get("quem", "")]:
+				if quem != "" and not passo.has("gente") and not moradores.has(quem) and not tudo.gente.has(quem):
+					soltos.append(onde + " fala de " + quem)
+		ilhas.append_array(missao.passos.keys().filter(func(nome: String) -> bool: return not chegam.has(nome)).map(func(nome: String) -> String: return missao.id + "/" + nome))
+	conferir("todo caminho das %d missões leva a algum lugar" % tudo.missoes.size(), soltos, [] as Array[String])
+	conferir("e todo passo tem quem chegue nele", ilhas, [] as Array[String])
+
+
+func nova_partida_descartavel() -> RegrasPartida:
+	var partida := nova_partida()
+	partida.comecar()
+	partida.queue_free()
+	return partida
+
+
+func testar_segredo() -> void:
+	conferir("a soma: 20 + 50/5 + 0 = 30, ajuda", Segredo.postura(20, 50, 0), "ajuda")
+	conferir("os degraus: cala, cobra, ataca", [Segredo.postura(0, 0, 0), Segredo.postura(-1, 0, 0), Segredo.postura(-36, 0, 0)], ["cala", "cobra", "ataca"])
+	conferir("sem boato, não nasce boato", Segredo.boato_amanha(0, 0), 0)
+	conferir("de 50, 0,45 x 0,5 x 0,5 x 100 = 11,25 e esfria 4", Segredo.boato_amanha(50, 0), 57)
+	conferir("com três defensores ele encolhe", Segredo.boato_amanha(50, 3), 49)
+	var fim_do_boato := func(boato: int, defensores: int) -> int:
+		for noite in 200:
+			boato = Segredo.boato_amanha(boato, defensores)
+		return boato
+	conferir("boato de 8 morre sozinho", fim_do_boato.call(8, 0), 0)
+	conferir("o de 12 pega, e para perto de 90", absi(fim_do_boato.call(12, 0) - 90) <= 2, true)
+	conferir("três defensores acabam com qualquer um", fim_do_boato.call(100, 3), 0)
+	conferir("sem rival, ninguém cresce", Segredo.rival_amanha(-1, 10), -1)
+	conferir("fama baixa alimenta o rival, e alta o encolhe", [Segredo.rival_amanha(40, 30), Segredo.rival_amanha(40, 84)], [45, 36])
+	conferir("rival mais famoso leva um doente, mas nunca o último", [Segredo.doentes_que_sobram(3, 60, 50), Segredo.doentes_que_sobram(1, 60, 50), Segredo.doentes_que_sobram(3, 50, 50)], [2, 1, 3])
+
+	var partida := nova_partida()
+	partida.comecar()
+	partida.marcas.append("cena_mapa")
+	partida.missoes = {"farinha": {"passo": "seguir", "dia": 4, "fim": ""}}
+	partida.rival = 40
+	partida.dormir()
+	conferir("o coronel descobre pela história", partida.sabem.has("Honorio"), true)
+	partida.guardar()
+	var outra := nova_partida()
+	outra.comecar()
+	outra.carregar()
+	conferir("missões, segredo e rival voltam do arquivo", [outra.missoes.farinha.passo, outra.sabem, outra.rival], ["seguir", partida.sabem, partida.rival])
+	DirAccess.remove_absolute(partida.arquivo)
+	partida.free()
+	outra.free()
 
 
 func testar_estado() -> void:

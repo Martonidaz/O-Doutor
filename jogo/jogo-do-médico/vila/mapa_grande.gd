@@ -196,6 +196,9 @@ func desenhar_os_lugares() -> void:
 		# Missão começada aparece até no escuro: alguém explicou o caminho.
 		if not m.get("fe", false) and (visto(alguem.global_position) or Partida.jornada.get(id, 0) > 0):
 			icone("missao", alguem.global_position, 28.0)
+	for marca: Dictionary in vila.missoes.no_mapa():
+		if visto(marca.lugar) or marca.prende:
+			icone("missao", marca.lugar)
 	if vila.cena.espera_na_rua():
 		icone("historia", vila.cena.palco.global_position, 28.0)
 	eu()
@@ -222,7 +225,7 @@ func desenhar_a_legenda(textos: Dictionary) -> void:
 	escrever(textos.norte, Vector2(MARGEM, y), 14, TINTA, false)
 	var sul: float = FONTE.get_string_size(tr(textos.sul), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	escrever(textos.sul, Vector2(size.x - MARGEM - sul, y), 14, TINTA, false)
-	var linhas: Array[String] = vila.jornada.andamento()
+	var linhas: Array[String] = vila.jornada.andamento() + vila.missoes.diario()
 	if linhas.is_empty():
 		linhas.append(textos.nada)
 	var letra := get_theme_default_font()

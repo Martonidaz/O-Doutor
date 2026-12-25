@@ -68,6 +68,7 @@ var ritos := preload("res://vila/ritos.gd").new()
 var borboleta := preload("res://vila/borboleta.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
+var missoes := preload("res://vila/missoes.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
@@ -89,6 +90,7 @@ func _ready() -> void:
 	add_child(sertao)
 	add_child(caderno)
 	add_child(sustento)
+	add_child(missoes)
 	add_child(asseio)
 	caderno.comecar(self)
 	sustento.comecar(self)
@@ -179,6 +181,7 @@ func _ready() -> void:
 	$Interface.move_child(mapa_grande, $Interface/Cortina.get_index())  # a cortina preta cobre até o mapa
 	add_child(ocio)
 	ocio.comecar(self)
+	missoes.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -280,6 +283,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(perigo.sina.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(assombros.alvos())
+	lista.append_array(missoes.alvos())
 	lista.append_array(sertao.alvos())
 	lista.append_array(sustento.alvos())
 	lista.append_array(comercio.alvos())

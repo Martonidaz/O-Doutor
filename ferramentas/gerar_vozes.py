@@ -260,6 +260,7 @@ def falas_do_jogo():
 
     falas_das_casas(todas, por, vila["nomes"])
     falas_da_borboleta(por, falas_das_prosas(por, vila["nomes"]))
+    falas_das_missoes(todas, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
@@ -498,6 +499,35 @@ def falas_das_casas(todas, por, nomes):
             de(destino, favor["chega"])
         for fim in fins(favor["respostas"]):
             de(destino or dono, fim)
+
+
+def falas_das_missoes(todas, nomes):
+    """O que se ouve em vila/missoes.gd. A carta não tem voz: quem lê é o jogador."""
+    missoes = ler("missoes")
+    casas = ler("moradas")["moradores"]
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+
+    def quem_fala(passo):
+        """A mesma conta de voz(), em vila/missoes.gd."""
+        id = "" if passo["tipo"] in ("procurar", "seguir") else passo.get("chega", passo.get("com", ""))
+        if id == "":
+            return "Narrador"
+        if id in casas:
+            return casas[id].get("nome") or nomes.get(id) or pacientes[id]
+        return passo.get("gente", missoes["gente"].get(id))["nome"]
+
+    for missao in missoes["missoes"]:
+        for passo in missao["passos"].values():
+            if "fala" not in passo:
+                continue
+            quem = quem_fala(passo)
+            voz = voz_de(quem)
+            # Quem espia não conversa com ninguém: a cena inteira é contada.
+            todas[quem, passo["fala"]] = (conversado if quem == "Narrador" else em_cena)(passo["fala"], voz)
+            for rodada in passo.get("rodadas", []):
+                todas[quem, rodada["pede"]] = em_cena(rodada["pede"], voz)
+            for fim in fins(passo.get("respostas", []) + passo.get("resultados", [])):
+                todas[quem, fim] = conversado(fim, voz)
 
 
 # --- Gravar ------------------------------------------------------------------

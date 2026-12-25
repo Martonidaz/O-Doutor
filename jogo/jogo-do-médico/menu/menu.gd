@@ -95,7 +95,7 @@ func agora() -> String:
 	if objetivo == null:
 		return ""
 	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.jornada.andamento()
-	return "\n".join(linhas).strip_edges()
+	return "\n".join(linhas).strip_edges() + vila.missoes.para_o_menu()
 
 
 func preencher() -> void:
