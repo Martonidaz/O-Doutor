@@ -151,6 +151,7 @@ func _process(_delta: float) -> void:
 		"perseguido": perseguido(),
 		"em_casa": vila.jogador.global_position.x > 60,
 		"forro": vila.forro.ligado,
+		"roda": roda.perto,
 		"noite": Tempo.de_noite(vila.ceu.hora_certa),
 		"tempo": vila.ceu.tempo,
 		"cidade": Partida.cidade}))

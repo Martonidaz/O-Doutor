@@ -7,6 +7,7 @@ const Aparencia = preload("res://vila/aparencia.gd")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Materiais = preload("res://vila/materiais.gd")
+const Trilha = preload("res://regras/trilha.gd")
 const VOLUME := 8.0  # decibéis a mais que a trilha: na praça, a festa ganha do vento e dos grilos
 const CORES: Array[String] = ["c8503c", "e0a03a", "4f8a7a", "8a4a72", "3f6f9a", "d07a8a", "6f8a3f", "b8643a"]
 
@@ -292,7 +293,7 @@ func legendar() -> void:
 	if musica.letra.is_empty():
 		return
 	var batida: float = som.get_playback_position() * musica.bpm / 60.0
-	var numero := floori((batida - musica.entrada) / musica.batidas_por_verso)
+	var numero := Trilha.verso(musica, som.get_playback_position())
 	var cantando: bool = som.playing and numero >= 0
 	# A boca abre e fecha a cada meia batida, que é o tempo de uma sílaba.
 	cantor.get_node("%Pescoco").rotation.x = -0.12 if cantando else 0.05
@@ -302,6 +303,6 @@ func legendar() -> void:
 		return  # um recado com hora marcada é mais importante que a letra
 	var frase := ""
 	if som.playing:
-		frase = "♪ " + (musica.titulo if numero < 0 else musica.letra[mini(numero, musica.letra.size() - 1)])
+		frase = "♪ " + (musica.titulo if numero < 0 else musica.letra[numero])
 	if na_tela != frase:
 		vila.legenda.text = frase

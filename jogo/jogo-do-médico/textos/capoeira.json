@@ -46,5 +46,42 @@
   ],
   "ganhou": "Você aprendeu: {golpe}. Numa briga, tecla {tecla}, ou toque no nome dele na tela.",
   "amanha": "Hoje não entrou. Beba água, durma e volte amanhã.",
-  "jogou": "Bonito jogo, doutor. O senhor já cai feito gente."
+  "jogou": "Bonito jogo, doutor. O senhor já cai feito gente.",
+  "musicas": {
+    "olhar": {"arquivo": "roda_angola", "titulo": "Balança, maré", "bpm": 88, "batidas_por_verso": 8, "entrada": 16, "palmas": 4,
+      "coro": [6, 8, 10, 12, 14, 16], "letra": [
+      "Iê!",
+      "Carregou saco no porto, onze anos sem parar",
+      "Comprou sua liberdade, ninguém veio lhe dar",
+      "O papel diz que ele é livre, mas a perna já sabia",
+      "Quem ginga com o pé no chão não espera a alforria",
+      "Iê, viva a maré!",
+      "Iê, viva a maré, camará!",
+      "Iê, viva quem caiu!",
+      "Iê, viva quem caiu, camará!",
+      "Quem cai e levanta cedo não deixa rastro no chão",
+      "Balança, maré, balança!",
+      "Quem bate com raiva erra, quem ginga pede perdão",
+      "Balança, maré, balança!",
+      "O vento dobra o coqueiro, mas não consegue arrancar",
+      "Balança, maré, balança!",
+      "A roda dá sua volta e me devolve ao lugar",
+      "Balança, maré, balança!"
+    ]},
+    "jogar": {"arquivo": "roda_sao_bento", "titulo": "O chão ensina", "bpm": 112, "batidas_por_verso": 8, "entrada": 8, "palmas": 3,
+      "coro": [1, 3, 5, 7, 9, 11], "letra": [
+      "O doutor entrou na roda, cheio de medicina",
+      "Cuidado que o chão ensina!",
+      "Tem remédio para tosse, não tem para perna fina",
+      "Cuidado que o chão ensina!",
+      "Quem olha só para o pé não vê o ombro chegar",
+      "Cuidado que o chão ensina!",
+      "A perna faz a pergunta, o corpo vai esquivar",
+      "Cuidado que o chão ensina!",
+      "Não machuque o camarada, que o jogo é conversa boa",
+      "Cuidado que o chão ensina!",
+      "Quem sabe derrubar gente também levanta a pessoa",
+      "Cuidado que o chão ensina!"
+    ]}
+  }
 }
