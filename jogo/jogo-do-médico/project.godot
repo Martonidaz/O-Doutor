@@ -25,6 +25,7 @@ Partida="*res://regras/partida.gd"
 Som="*res://som/som.gd"
 Preferencias="*res://menu/preferencias.gd"
 Toque="*res://toque/toque.tscn"
+Rede="*res://rede/rede.gd"
 
 [display]
 

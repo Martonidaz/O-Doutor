@@ -22,6 +22,12 @@ func _ready() -> void:
 	opcoes.fechou.connect(func() -> void:
 		%Coluna.show()
 		%AbrirOpcoes.grab_focus())
+	%AbrirJunto.pressed.connect(func() -> void:
+		%Coluna.hide()
+		%Junto.abrir())
+	%Junto.fechou.connect(func() -> void:
+		%Coluna.show()
+		%AbrirJunto.grab_focus())
 	%Sair.pressed.connect(get_tree().quit)
 	%Barbante.draw.connect(desenhar_barbante)
 	(%Continuar if %Continuar.visible else %Novo).grab_focus()
@@ -30,6 +36,9 @@ func _ready() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("ui_cancel") and opcoes.visible:
 		opcoes.fechar()
+		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("ui_cancel") and %Junto.visible:
+		%Junto.fechar()
 		get_viewport().set_input_as_handled()
 
 

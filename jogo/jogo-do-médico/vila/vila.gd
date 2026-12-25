@@ -278,6 +278,7 @@ func alvos() -> Array[Dictionary]:
 		if alguem.is_visible_in_tree():
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
 				"acao": conversar.bind(alguem.prosa, alguem) if tem_conversa(alguem.prosa) else prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
+	lista.append_array(Rede.alvos())
 	lista.append_array(cultura.alvos())
 	lista.append_array(perigo.roda.alvos())
 	lista.append_array(perigo.sina.alvos())

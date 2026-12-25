@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://menu/inicio.gd" id="1"]
 [ext_resource type="Script" path="res://menu/capa.gd" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://menu/folheto.gd" id="4"]
 [ext_resource type="FontFile" path="res://varal/alfa_slab_one.woff2" id="5"]
 [ext_resource type="Theme" path="res://menu/tema_cordel.tres" id="6"]
+[ext_resource type="Script" path="res://rede/painel.gd" id="junto"]
 
 [sub_resource type="StyleBoxEmpty" id="vazio"]
 
@@ -136,6 +137,13 @@ script = ExtResource("4")
 gravura = 3
 papel = Color(0.937, 0.886, 0.753, 1)
 
+[node name="AbrirJunto" type="Button" parent="Coluna"]
+unique_name_in_owner = true
+offset_top = 456.0
+offset_right = 269.0
+offset_bottom = 504.0
+text = "Jogar junto"
+
 [node name="Lugar" type="Label" parent="."]
 layout_mode = 1
 anchor_top = 1.0
@@ -164,3 +172,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("3")
+
+[node name="Junto" type="PanelContainer" parent="CentroDasOpcoes"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("junto")
