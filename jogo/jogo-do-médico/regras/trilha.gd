@@ -12,13 +12,19 @@ static func do_momento(agora: Dictionary) -> String:
 		return "perseguicao"
 	if agora.em_casa:
 		return "casa"
-	if agora.forro:
-		return ""  # quem toca são os músicos da praça, e a trilha não toca por cima deles
+	if agora.forro or agora.roda:
+		return ""  # quem toca são os músicos da praça, ou a roda de capoeira. A trilha não toca por cima deles
 	if agora.noite:
 		return "noite"
 	if agora.tempo in ["chuva", "verde"]:
 		return "verde"
 	return Cidades.LISTA[agora.cidade].id
+
+
+# Que verso a gravação está cantando neste segundo. Antes da voz, -1.
+static func verso(musica: Dictionary, segundos: float) -> int:
+	var numero := floori((segundos * musica.bpm / 60.0 - musica.entrada) / musica.batidas_por_verso)
+	return clampi(numero, -1, musica.letra.size() - 1)
 
 
 # Uma música da lista, menos a que acabou de tocar.

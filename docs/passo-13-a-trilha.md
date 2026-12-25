@@ -92,7 +92,7 @@ A letra continua na tela.
 |---|---|
 | `static func do_momento(agora)` | Recebe um dicionário com o que acontece agora e devolve o nome do lugar musical. |
 | `if agora.consulta: return "consulta"` | A ordem importa: a primeira resposta que serve ganha. |
-| `if agora.forro: return ""` | Vazio é silêncio. A trilha se cala para os músicos. |
+| `if agora.forro or agora.roda: return ""` | Vazio é silêncio. A trilha se cala para os músicos e para a roda de capoeira. |
 | `return Cidades.LISTA[agora.cidade].id` | De dia, sem nada de especial, é a música da cidade. |
 | `lista.filter(... item != anterior)` | Tira do sorteio a que acabou de tocar. |
 
