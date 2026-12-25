@@ -67,7 +67,7 @@ func comecar(dona: Node3D, de_quem: Node3D) -> void:
 	veu.hide()
 	quadro.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	quadro.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	quadro.position.y = 132
+	quadro.position.y = 168
 	quadro.add_theme_font_size_override("font_size", 24)
 	quadro.add_theme_color_override("font_color", Color("ffd257"))
 	quadro.add_theme_color_override("font_outline_color", Color("1a120d"))
