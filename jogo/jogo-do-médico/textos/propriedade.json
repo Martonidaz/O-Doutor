@@ -117,7 +117,7 @@
   "descansando": "\nDescansando: {lista}.",
   "tacho": "{nome}, até o dia {dia}",
   "despensa_titulo": "A despensa",
-  "despensa_texto": "O que você fez e ainda não vendeu. Quem compra é o engenho.",
+  "despensa_texto": "O que você fez, colheu ou pescou e ainda não vendeu. Quem compra é o engenho e a feira.",
   "despensa_vazia": "A despensa está vazia. Nem o rato veio olhar.",
   "consumir": "{nome}, você tem {n}     ({efeito})",
   "so_vender": "serve para vender",
@@ -125,7 +125,7 @@
   "vender": "Vender o que você fez",
   "vender_texto": "A primeira vale mais. Cada uma igual, no mesmo dia, baixa 15% do preço da próxima.",
   "vender_opcao": "{nome}, você tem {n}     (recebe {valor})",
-  "nada": "Você ainda não fez nada para vender. A bancada fica na sua casa.",
+  "nada": "Você não tem nada para vender. A bancada fica na sua casa, e a roça, perto do açude.",
   "dar_sabao": "Dar um sabão às lavadeiras do poço",
   "sabao": "Você deu sabão às lavadeiras. Elas riram, cheiraram e guardaram na trouxa, que sabão de cheiro não se gasta à toa.",
   "efeitos": {"vida": "vida", "fome": "fome", "sede": "sede", "embriaguez": "embriaga"}
@@ -134,5 +134,9 @@
  "produtos": {
   "refresco": "Refresco de umbu", "alua": "Aluá de abacaxi", "licor": "Licor de jenipapo", "vinho_de_caju": "Vinho de caju", "raizada": "Raizada na cachaça",
   "xarope": "Xarope de casca", "pomada": "Pomada de sebo e erva", "sabao": "Sabão de cheiro", "vela": "Vela de sebo"
+ },
+ "colheitas": {
+  "feijao": "Feijão-de-corda", "milho": "Milho verde", "mandioca": "Mandioca", "jerimum": "Jerimum", "gergelim": "Gergelim", "algodao": "Algodão em caroço",
+  "peixe": "Peixe fresco", "caca": "Carne de caça", "leite": "Leite de vaca"
  }
 }

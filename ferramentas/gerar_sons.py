@@ -277,6 +277,16 @@ def lendas():
     guardar("canto_da_lua", lamento, 0.6)
 
 
+def campo():
+    """O mugido: começa fechado, com a boca quase sem abrir, sobe meia oitava e cai devagar."""
+    t = np.linspace(0, 1, int(1.7 * TAXA))
+    nota = 82 + 46 * np.minimum(1, t * 4) - 34 * np.maximum(0, t - 0.45)
+    fechado = garganta(nota, [(260, 120, 1)], 1.7, 0.12)
+    aberto = garganta(nota, [(420, 200, 1), (820, 260, 0.45), (2100, 500, 0.12)], 1.7, 0.18)
+    boca = np.clip((t - 0.12) * 5, 0, 1)
+    guardar("mugido", (1 - boca) * fechado + boca * aberto, 0.7)
+
+
 def berimbau():
     """O toque de Angola: dois chiados com a pedra encostada e dois sons limpos, com caxixi e palmas."""
     batida = 60 / 96  # segundos: o mesmo RITMO de vila/roda.gd
@@ -353,5 +363,5 @@ def estrada():
 
 
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, berimbau, assombros, estrada]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, berimbau, assombros, estrada, campo]:
         fabrica()

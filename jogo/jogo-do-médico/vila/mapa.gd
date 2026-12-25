@@ -331,6 +331,8 @@ func capim(folha: Mesh, de: float) -> void:
 		var moita := ponto_na_faixa(de, de + 59)
 		if moita == Vector3.INF:
 			moita = Vector3(50, 0, de + 50)
+		if Lugares.na_lavoura(moita):
+			moita.y = -20.0
 		for k in 8:
 			var inclinada := Basis(Vector3(dado.randf_range(-1, 1), 0, dado.randf_range(-1, 1)).normalized(), dado.randf_range(0.1, 0.55))
 			var lugar := moita + Vector3(dado.randf_range(-0.16, 0.16), 0.17, dado.randf_range(-0.16, 0.16))

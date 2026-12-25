@@ -25,6 +25,7 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	comercio = vila.comercio
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/propriedade.json"))
+	textos.produtos.merge(textos.colheitas)  # na despensa e na venda, o da roça e o do tacho são uma lista só
 	add_child(reforma)
 	reforma.comecar(vila)
 	for tipo: String in Partida.veiculos:
@@ -434,7 +435,7 @@ func fazer(produto: String, foco: int) -> void:
 
 
 func efeito(produto: String) -> String:
-	var regra: Dictionary = Oficio.PRODUTOS[produto].get("efeito", {})
+	var regra: Dictionary = Oficio.regra(produto).get("efeito", {})
 	var partes: Array = []
 	for coisa: String in regra:
 		if textos.oficio.efeitos.has(coisa) and (coisa in ["vida", "embriaguez"] or Partida.has_method("alimentar")):
@@ -445,11 +446,11 @@ func efeito(produto: String) -> String:
 func despensa(foco := 0) -> void:
 	var t: Dictionary = textos.oficio
 	var opcoes: Array[Dictionary] = []
-	for produto: String in Oficio.PRODUTOS:
+	for produto: String in Oficio.tudo():
 		var tem := Oficio.quanto_tem(produto, Partida)
 		if tem > 0:
 			opcoes.append({"texto": t.consumir.format({"nome": textos.produtos[produto], "n": tem, "efeito": efeito(produto)}),
-				"ativa": Oficio.PRODUTOS[produto].has("efeito"), "acao": func(qual: int) -> void:
+				"ativa": Oficio.regra(produto).has("efeito"), "acao": func(qual: int) -> void:
 					Oficio.usar(produto, Partida)
 					Som.tocar("liquido", null, 1.2)
 					despensa(qual)})
@@ -467,7 +468,7 @@ func despensa(foco := 0) -> void:
 func vender_produtos(loja: String, foco := 0) -> void:
 	var t: Dictionary = textos.oficio
 	var opcoes: Array[Dictionary] = []
-	for produto: String in Oficio.PRODUTOS:
+	for produto: String in Oficio.tudo():
 		var tem := Oficio.quanto_tem(produto, Partida)
 		if tem > 0:
 			opcoes.append({"texto": t.vender_opcao.format({"nome": textos.produtos[produto], "n": tem, "valor": moedas(Oficio.preco(produto, Partida))}),
