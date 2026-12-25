@@ -27,7 +27,7 @@ const LUTADORES: Array[String] = ["capanga", "brigao", "valentao", "bebado"]
 # Quanto a arma dele soma no dano, e o golpe que ele dá com ela.
 const DANO_DA_ARMA := {"": 0, "cacete": 4, "facao": 8}
 const DE_MAO_VAZIA: Array[String] = ["soco", "cruzado", "soco", "chute", "cabecada"]
-const FUROU := ["chute"]  # contra este, a guarda não segura
+const FUROU := ["chute", "rasteira", "meia_lua", "martelo"]  # contra este, a guarda não segura
 const DESISTE := 8.0  # segundos sem ver o médico até parar de procurar
 
 signal prendeu
@@ -374,7 +374,7 @@ func ir_embora(novas_frases: Array) -> void:
 	cobrando = false
 	alheia = false
 	rival = null
-	for nota: String in ["bando", "exige", "fala", "nome", "aliado"]:
+	for nota: String in ["bando", "exige", "fala", "nome", "aliado", "mata"]:
 		if has_meta(nota):
 			remove_meta(nota)
 	humor = ""

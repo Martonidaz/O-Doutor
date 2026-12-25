@@ -106,6 +106,8 @@ func _draw() -> void:
 		if animal != vila.jogador.cavalo:
 			# Só o seu cavalo fica preso na borda. Os outros aparecem quando estão perto.
 			icone("jumento" if animal.tipo == "jumento" else "cavalo", animal.global_position, 15.0, animal == vila.cavalo)
+	if vila.perigo.roda.mestre and vila.perigo.roda.mestre.visible:
+		ponto(vila.perigo.roda.LUGAR, Color("e8963c"), 4.0)
 	if Partida.tem_paciente():
 		icone("paciente", vila.tonho.global_position, 20.0, true)
 	if vila.cultura.entrega:

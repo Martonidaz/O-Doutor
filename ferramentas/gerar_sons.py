@@ -277,6 +277,33 @@ def lendas():
     guardar("canto_da_lua", lamento, 0.6)
 
 
+def berimbau():
+    """O toque de Angola: dois chiados com a pedra encostada e dois sons limpos, com caxixi e palmas."""
+    batida = 60 / 96  # segundos: o mesmo RITMO de vila/roda.gd
+    compassos = 8
+    total = compassos * 4 * batida
+
+    def arame(nota, segundos, chia=0.0):
+        # Um arame de aço vibra na nota e nos múltiplos dela. Os múltiplos somem antes.
+        som = sum(cair(onda(nota * k * (1 + 0.0006 * k * k), segundos), 0.32 / k ** 0.7) / k for k in range(1, 9))
+        if chia:  # a pedra só encosta: o arame bate nela e zumbe
+            som = cair(som, 0.05) + chia * cair(filtro(ruido(segundos), 1500, 6000), 0.03)
+        return som * np.minimum(1, np.arange(len(som)) / 60)
+
+    som = np.zeros(int((total + 0.5) * TAXA))
+    for c in range(compassos + 1):
+        inicio = c * 4 * batida
+        toque = [(0, 160, 0.5), (0.5, 160, 0.5), (1, 146, 0), (2, 164, 0)]
+        if c % 4 == 3:  # a virada
+            toque += [(3, 164, 0), (3.5, 146, 0)]
+        for quando, nota, chia in toque:
+            somar(som, arame(nota, 1.0, chia), inicio + quando * batida, 0.5 if chia else 1.0)
+        for b in range(4):
+            somar(som, cair(filtro(ruido(0.12), 3500, 9000), 0.02), inicio + b * batida, 0.35)  # caxixi
+            somar(som, cair(filtro(ruido(0.1), 900, 2600), 0.012), inicio + b * batida, 1.1)  # palmas
+    guardar("berimbau", emendar(som, 0.5), 0.6)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, berimbau]:
         fabrica()

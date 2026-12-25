@@ -1,0 +1,50 @@
+{
+  "nome": "Mestre Aniceto",
+  "dica": "E   Falar com Mestre Aniceto",
+  "chamado": "Um berimbau toca no largo, atrás da vila. É a roda de Mestre Aniceto.",
+  "ola": [
+    "Chegue, doutor. A roda é redonda para ninguém ficar atrás.",
+    "O senhor anda duro, doutor. Quem anda duro quebra."
+  ],
+  "opcoes": {
+    "aula": "Entrar na roda e aprender: {golpe}",
+    "jogar": "Jogar com o mestre",
+    "historia": "Perguntar de onde vem a capoeira",
+    "embora": "Só olhar"
+  },
+  "recusa": {
+    "honra": "Eu ensino a cair, doutor. Quem gosta de derrubar os outros já sabe o que quer, e eu não ensino.",
+    "amanha": "Por hoje chega. O corpo aprende dormindo.",
+    "vida": "O senhor está mais para maca do que para roda. Sare primeiro."
+  },
+  "historias": [
+    "Aprendi menino, no Recôncavo da Bahia, com gente que veio de Angola. Diziam que era dança. O feitor acreditava, e a gente dançava.",
+    "Eu comprei a minha liberdade carregando saco no porto. Levei onze anos. A perna eu já tinha, e essa ninguém me vendeu.",
+    "Na capital, a polícia prende quem ginga. Aqui o soldado é meu afilhado. Ele prende de costas."
+  ],
+  "crime": "Capoeira na rua agora é crime, desde a lei nova. Alguém viu, e a polícia vai saber.",
+  "comecou": "Quando ele vier, saia do caminho: Espaço. Quando ele chamar, responda com o golpe.",
+  "vem": "Ele vem!",
+  "responda": "Agora: {golpe}!",
+  "saiu": "Você saiu da roda.",
+  "pegou": [
+    "Olhe o meu ombro, doutor, não o meu pé.",
+    "Essa era para assustar. A próxima também."
+  ],
+  "demorou": [
+    "Demorou. A brecha é feito porta de trem: fecha.",
+    "Não pense, doutor. Pensar o senhor pensa no consultório."
+  ],
+  "certo": [
+    "Isso! De novo!",
+    "Eita! Quem foi que ensinou esse homem?"
+  ],
+  "aprendeu": [
+    "A rasteira não derruba ninguém, doutor. Ela só tira o chão, e a pessoa cai sozinha.",
+    "Meia-lua se dá com o mundo inteiro em volta. Quando cercarem o senhor, rode.",
+    "O martelo é o último, e o melhor uso dele é não usar. Agora vá, e gingue."
+  ],
+  "ganhou": "Você aprendeu: {golpe}. Numa briga, tecla {tecla}, ou toque no nome dele na tela.",
+  "amanha": "Hoje não entrou. Beba água, durma e volte amanhã.",
+  "jogou": "Bonito jogo, doutor. O senhor já cai feito gente."
+}

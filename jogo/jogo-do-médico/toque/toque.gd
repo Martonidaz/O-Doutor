@@ -75,7 +75,7 @@ func andando() -> bool:
 
 func na_briga() -> bool:
 	var perigo := da_cena("Perigo")
-	return perigo != null and perigo.briga.vila != null and perigo.briga.adversario() != null
+	return perigo != null and perigo.briga.vila != null and (perigo.briga.adversario() != null or perigo.roda.ligada)
 
 
 func no_filme() -> bool:
@@ -143,6 +143,8 @@ func _input(evento: InputEvent) -> void:
 func encostar(dedo: int, lugar: Vector2) -> void:
 	# As escolhas que aparecem com o jogo andando passam na frente do direcional.
 	if andando() and da_cena("Perigo") and da_cena("Perigo").escolha.tocar(lugar):
+		return
+	if andando() and da_cena("Perigo") and da_cena("Perigo").briga.placar.tocar(lugar):
 		return
 	for botao: String in botoes_visiveis():
 		# Um dedo é menos preciso que um mouse: aceita 20% além da borda.

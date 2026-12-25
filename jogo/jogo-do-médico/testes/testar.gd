@@ -93,6 +93,8 @@ func _init() -> void:
 	testar_mapa_visto()
 	testar_montaria()
 	testar_jornada()
+	testar_capoeira()
+	testar_sina()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -1449,6 +1451,65 @@ func testar_corpo() -> void:
 	partida.descansar(3.0)
 	conferir("três segundos devolvem metade", is_equal_approx(partida.folego, 0.5), true)
 	conferir("vigor segura o golpe", [Habilidades.dano_sofrido(20, 1), Habilidades.dano_sofrido(20, 5)], [20, 15])
+	partida.free()
+
+
+func testar_capoeira() -> void:
+	const Capoeira = preload("res://regras/capoeira.gd")
+	const Luta = preload("res://vila/luta.gd")
+	conferir("três certas ensinam, três erradas mandam para casa", [Capoeira.aula(2, 2), Capoeira.aula(3, 2), Capoeira.aula(2, 3)], ["seguir", "aprendeu", "amanha"])
+	conferir("por que o mestre recusa", [Capoeira.recusa(0, -21, false, 100), Capoeira.recusa(0, 0, true, 100), Capoeira.recusa(0, 0, false, 19), Capoeira.recusa(3, 0, false, 100), Capoeira.recusa(0, 0, false, 100)],
+		["honra", "amanha", "vida", "sabe_tudo", ""])
+	conferir("a lei é de 1890", [Capoeira.suspeita(1889), Capoeira.suspeita(1890)], [0, Capoeira.SUSPEITA])
+	conferir("o descanso enche de 0 a 1", [Capoeira.pronto(0, 4.0), Capoeira.pronto(0, 2.0), Capoeira.pronto(0, 0.0)], [0.0, 0.5, 1.0])
+	conferir("todo golpe tem animação", Capoeira.GOLPES.all(func(golpe: Dictionary) -> bool: return Luta.GOLPES.has(golpe.gesto) and golpe.gesto in Luta.PERNAS), true)
+	var falas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/capoeira.json"))
+	conferir("e uma frase do mestre", falas.aprendeu.size(), Capoeira.GOLPES.size())
+
+
+# A promessa mais importante: ninguém morre sem um dia inteiro de aviso.
+func testar_sina() -> void:
+	const Sina = preload("res://regras/sina.gd")
+	var partida: Node = load("res://regras/partida.gd").new()
+	conferir("o motivo sai do que foi feito", [Sina.motivo("povo", true, true), Sina.motivo("x", true, true), Sina.motivo("x", false, true), Sina.motivo("x", false, false)], ["povo", "veneno", "odio", "engano"])
+	conferir("vem primeiro quem jurou primeiro", [Sina.quem_vem({"a": {"dia": 5}, "b": {"dia": 4}}, 6), Sina.quem_vem({"a": {"dia": 5}}, 4)], ["b", ""])
+	partida.inimigos.append("Osorio")
+	partida.dormir()
+	partida.dormir()
+	conferir("dois recados sem resposta ainda são recados", [partida.juras.size(), "Osorio" in partida.inimigos], [0, true])
+	partida.dormir()
+	conferir("no terceiro, a jura, e o aviso de manhã", [partida.juras.Osorio.motivo, "jura:Osorio" in partida.avisos, partida.inimigos], ["engano", true, []])
+	conferir("no dia do aviso ninguém vem", partida.quem_manda_matar(), "")
+	partida.dormir()
+	conferir("no dia seguinte, vem", partida.quem_manda_matar(), "Osorio")
+	partida.adiar_a_jura("Osorio")
+	conferir("quem foge ganha um dia", partida.quem_manda_matar(), "")
+	partida.aproximar("Osorio", 100)
+	conferir("quem volta a gostar desiste", partida.juras.size(), 0)
+	partida.honra = -100
+	for i in 60:
+		if partida.juras.is_empty():
+			partida.contar_as_cobrancas()
+	conferir("a vila também se junta contra quem não presta", partida.juras.get("povo", {}).get("motivo", ""), "povo")
+	partida.honra = 0
+	partida.contar_as_cobrancas()
+	conferir("e perdoa quem muda", partida.juras.size(), 0)
+	partida.inimigos.clear()
+	partida.intimidade = {"Firmino": -90}
+	partida.obitos.append("Firmino")
+	partida.jurar_de_morte()
+	conferir("morto não jura ninguém", partida.inimigos, [])
+	partida.obitos.append("Salustiano")
+	partida.fama = 100
+	conferir("nem sai da cova por inveja", "Salustiano" in partida.quem_quer_vir(), false)
+	partida.obitos.clear()
+	conferir("mas o invejoso vivo vem", "Salustiano" in partida.quem_quer_vir(), true)
+	partida.jurar_de_morte()
+	conferir("e o mesmo homem vivo jura", partida.inimigos, ["Firmino"])
+	conferir("ao enterro vai quem gostava, na ordem", Sina.quem_chora({"Zefa": 80, "Juca": 95, "Tonho": 10}), ["Juca", "Zefa"])
+	var falas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/sina.json"))
+	conferir("cada motivo tem aviso, fala, matador e fim", ["veneno", "odio", "engano", "povo"].all(func(motivo: String) -> bool:
+		return falas.avisos.has(motivo) and falas.falas.has(motivo) and falas.matador.has(motivo) and falas.morto.has(motivo)), true)
 	partida.free()
 
 
