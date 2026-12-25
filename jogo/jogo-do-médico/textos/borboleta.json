@@ -31,7 +31,7 @@
   "encher": "E   Encher o balde",
   "encheu": "Balde cheio. O que está molhado não pega fogo.",
   "jogar_agua": "E   Jogar a água no fogo",
-  "sem_balde": "O balde está vazio. Tem água no poço da praça.",
+  "sem_balde": "Buscar água no poço da praça: o balde está vazio.",
   "apagou": "O fogo morreu. Quem carregou água olha para você de outro jeito.",
   "apagou_sozinho": "A rua apagou o fogo sem você. Todo mundo reparou em quem não carregou água.",
   "chamuscou": "Foi mais susto do que estrago: só a parede ficou preta.",
