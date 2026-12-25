@@ -21,6 +21,10 @@ const POSES := {
 	"bateu_no_peito": {"e": [Vector3(-24, -40, -24), -112.0], "d": [Vector3(-24, -40, -24), -112.0], "c": -0.12},
 	"esquivou": {"e": [Vector3(-60, 20, 40), -60.0], "d": [Vector3(-50, 20, 44), -60.0], "t": 34.0, "c": 0.42, "a": 0.5},
 	"festejou": {"e": [Vector3(-172, 0, 16), -12.0], "d": [Vector3(-60, 0, 10), -100.0], "c": -0.16},
+	# A ginga: o peso vai de um lado para o outro sem parar, e ninguém sabe de onde vem o pé.
+	"ginga_e": {"e": [Vector3(-84, -30, -14), -96.0], "d": [Vector3(26, 0, 34), -30.0], "t": -26.0, "c": 0.34, "a": 0.34},
+	"ginga_d": {"e": [Vector3(26, 0, 34), -30.0], "d": [Vector3(-84, -30, -14), -96.0], "t": 26.0, "c": 0.28, "a": 0.14},
+	"palma_aberta": {"e": [Vector3(-62, -4, 6), -52.0], "d": [Vector3(-62, -4, 6), -52.0]},
 	"recarregou": {"e": [Vector3(-38, -20, -14), -86.0], "d": [Vector3(-42, -44, -20), -84.0], "c": 0.3},
 }
 
@@ -40,6 +44,12 @@ const GOLPES := {
 	"rasteira": {
 		"antes": {"e": [Vector3(-60, 10, 30), -30.0], "d": [Vector3(-20, 10, 40), -30.0], "t": 40.0, "c": 0.3},
 		"bate": {"e": [Vector3(-20, 10, 60), -20.0], "d": [Vector3(-70, 10, 20), -30.0], "pd": -58.0, "pe": 22.0, "t": -46.0, "c": 0.44}},
+	"meia_lua": {  # as mãos descem para o chão e a perna passa por cima, enquanto o corpo dá uma volta: girar()
+		"antes": {"e": [Vector3(-70, 20, 20), -30.0], "d": [Vector3(-40, 0, 30), -40.0], "t": 48.0, "c": 0.5, "pe": -12.0, "pd": 26.0},
+		"bate": {"e": [Vector3(-120, 0, 10), -6.0], "d": [Vector3(-104, 0, 24), -10.0], "t": -20.0, "c": 1.12, "pe": 14.0, "pd": 104.0}},
+	"martelo": {
+		"antes": {"e": [Vector3(-60, -10, 20), -90.0], "d": [Vector3(-30, 0, 40), -60.0], "t": 44.0, "c": 0.2, "pd": 38.0, "pe": -8.0},
+		"bate": {"e": [Vector3(-30, 0, 62), -30.0], "d": [Vector3(34, 0, 46), -16.0], "t": -56.0, "c": -0.52, "pd": -112.0, "pe": 12.0}},
 	"cabecada": {
 		"antes": {"e": [Vector3(-60, -10, 0), -60.0], "d": [Vector3(-60, -10, 0), -60.0], "c": -0.4},
 		"bate": {"e": [Vector3(20, 0, 24), -30.0], "d": [Vector3(20, 0, 24), -30.0], "c": 0.78}},
@@ -60,7 +70,7 @@ const GOLPES := {
 		"bate": {"e": [Vector3(-124, -12, -4), -22.0], "d": [Vector3(0, 0, 18), -20.0], "t": 6.0, "c": -0.14}},
 }
 const DA_ARMA := {"cacete": "pancada", "relho": "relhada", "facao": "corte", "garrucha": "tiro"}
-const PERNAS := ["chute", "rasteira"]  # nestes o corpo todo é do golpe, e as pernas não andam
+const PERNAS := ["chute", "rasteira", "meia_lua", "martelo"]  # nestes o corpo todo é do golpe, e as pernas não andam
 
 static var gestos := {}  # o Tween de cada boneco: um golpe novo interrompe o anterior
 
@@ -126,6 +136,8 @@ static func bater(boneco: Node3D, nome: String, tempo := 0.08, volta := 0.22) ->
 	ir(gesto, boneco, POSES.guarda, volta)
 	if boneco.luta == 2:
 		gesto.tween_callback(func() -> void: boneco.luta = 1)
+	if nome == "meia_lua":  # uma volta inteira, e termina olhando para onde começou
+		boneco.create_tween().tween_property(boneco, "rotation:y", TAU, 0.34).as_relative()
 
 
 # Fim da briga: os braços descem e o boneco volta a andar como sempre.

@@ -140,6 +140,21 @@ def falas_dos_acasos(por, acasos):
     por("capanga", acasos["emboscada"]["fala"], em_cena)
 
 
+def falas_da_capoeira(por, capoeira):
+    """Tudo o que Mestre Aniceto diz, na conversa e no meio da roda."""
+    listas = ["ola", "historias", "pegou", "demorou", "certo", "aprendeu"]
+    for texto in sum((capoeira[lista] for lista in listas), []) + list(capoeira["recusa"].values()) + [capoeira["amanha"], capoeira["jogou"]]:
+        por(capoeira["nome"], texto, em_cena)
+
+
+def falas_da_sina(por, sina):
+    """O narrador conta a conversa com quem jurou, e o matador diz a que veio."""
+    for texto in list(sina["falas"].values()) + list(sina["fins"].values()):
+        por("Narrador", texto, contado)
+    for motivo in sina["falas"]:
+        por("capanga", sina["matador"][motivo], em_cena)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -258,6 +273,8 @@ def falas_do_jogo():
                 por(papel, fim.get("fim", ""), contado)
     falas_da_briga(por, ler("perigo")["briga"])
     falas_dos_acasos(por, ler("acasos"))
+    falas_da_capoeira(por, ler("capoeira"))
+    falas_da_sina(por, ler("sina"))
 
     for paciente in pacientes:
         nome = paciente["nome"]

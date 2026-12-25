@@ -1,0 +1,62 @@
+{
+  "avisos": {
+    "veneno": "{nome} jurou você de morte pelo remédio que matou. Há um dia para acertar as contas. Depois vem um homem.",
+    "odio": "{nome} cansou de mandar recado e jurou você de morte. Há um dia para acertar as contas. Depois vem um homem.",
+    "engano": "{nome} cobrou três vezes e você não ouviu. Agora jurou você de morte. Há um dia para acertar as contas.",
+    "povo": "A vila juntou moedas num chapéu para pagar um homem de fora. É para você. O padre ainda escuta quem se arrepende."
+  },
+  "dica": "E   Acertar as contas com {nome}",
+  "dica_povo": "E   Pedir ao padre que fale por você",
+  "nome_povo": "O povo da vila",
+  "falas": {
+    "veneno": "\"O seu remédio foi a última coisa que ele bebeu.\" A mão não larga a porta.",
+    "odio": "\"O senhor tem coragem de aparecer. Diga logo, que eu já paguei o homem.\"",
+    "engano": "\"Eu mandei recado três vezes, doutor. O senhor é surdo ou é só ruim?\"",
+    "povo": "\"Eles não querem missa, meu filho. Querem ver o senhor diferente. Eu posso falar, mas preciso ter o que dizer.\""
+  },
+  "opcoes": {
+    "devolver": "Confessar e devolver {n} moedas",
+    "perdao": "Pedir perdão, sem desculpa nenhuma  ({chance}%)",
+    "ameacar": "Dizer que o próximo homem volta carregado  ({chance}%)",
+    "doar": "Dar {n} moedas para os pobres, na frente de todos",
+    "sermao": "Confessar tudo no meio da missa",
+    "embora": "Ir embora"
+  },
+  "fins": {
+    "devolver": "\"Dinheiro não traz ninguém de volta. Mas o senhor veio.\" A porta fecha devagar. O homem vai ser dispensado.",
+    "perdao": "O silêncio dura muito. \"Vá. Antes que eu me lembre de novo.\"",
+    "perdao_nao": "\"Guarde isso para o padre, que é pago para ouvir.\"",
+    "ameacar": "A cor some do rosto. O homem vai ser dispensado, por medo, e medo tem memória.",
+    "ameacar_nao": "\"Então ele vai hoje mesmo.\" A porta bate.",
+    "doar": "O padre conta as moedas em voz alta, para todos ouvirem. Naquela noite, o chapéu volta vazio para a cabeça do dono.",
+    "sermao": "Você conta tudo, até o que ninguém sabia. Uns vão embora no meio. Os que ficam desistem do homem."
+  },
+  "chegou": "Um homem de fora pergunta por você de porta em porta. Ninguém disse onde você mora. Ninguém precisou.",
+  "matador": {
+    "nome": "O matador",
+    "veneno": "Doutor Bento? Eu vim por causa de um remédio. Disseram que o senhor ia entender.",
+    "odio": "Doutor Bento? Me pagaram para o senhor não envelhecer. Não me contaram o motivo, e eu não pergunto.",
+    "engano": "Doutor Bento? Mandaram três recados. Eu sou o quarto.",
+    "povo": "Doutor Bento? Quem me pagou foi a vila inteira. Veio até moeda de menino.",
+    "pagar": "Pagar o dobro para ele ir embora ({n} moedas)"
+  },
+  "acabou": {
+    "ganhou": "O matador some na estrada. Em qualquer vila, quem perde um serviço desses muda de ofício.",
+    "falou": "O matador some na estrada. Amanhã ele diz que não achou o doutor.",
+    "fugiu": "Você escapou, mas a jura continua. Amanhã ele volta."
+  },
+  "desistiu": "{nome} mandou o homem embora. Ninguém mais foi pago para matar você.",
+  "desistiu_povo": "A vila mandou o homem embora. Ninguém mais foi pago para matar você.",
+  "morto": {
+    "titulo": "MORTO",
+    "veneno": "Você deu veneno a quem pediu cura. {nome} não esqueceu.",
+    "odio": "Você fez {nome} odiar você. Odiar cansa, e um dia alguém resolve.",
+    "engano": "Você enganou {nome} e não ouviu nenhum recado.",
+    "povo": "Você tratou a vila como freguesia. Ela pagou a última conta."
+  },
+  "lapide": "Aqui jaz Bento, doutor desta vila até {ano}.\n{curou}\n{chora}",
+  "curou": ["Não curou ninguém.", "Curou uma pessoa.", "Curou {n} pessoas."],
+  "chora": ["Ninguém veio ao enterro.", "Veio {nomes}.", "Vieram {nomes}."],
+  "voltar": "Voltar ao último dia guardado",
+  "outra": "Começar outra vida"
+}

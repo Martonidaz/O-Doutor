@@ -153,6 +153,9 @@ func avisar_afinidade(quem: String, _antes: String, agora: String) -> void:
 func aviso(chave: String) -> String:
 	if chave.begins_with("jurou:"):
 		return sentimentos.textos.jurou.format({"nome": prosa.apelido(chave.get_slice(":", 1))})
+	if chave.begins_with("jura:"):
+		perigo.sina.vila = self  # as notícias saem antes de o perigo começar
+		return perigo.sina.aviso(chave.get_slice(":", 1))
 	if chave.begins_with("mentira:"):
 		var quem := chave.get_slice(":", 1)
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
@@ -218,6 +221,8 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
 				"acao": conversar.bind(alguem.prosa, alguem) if tem_conversa(alguem.prosa) else prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
+	lista.append_array(perigo.roda.alvos())
+	lista.append_array(perigo.sina.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
 	lista.append_array(sustento.alvos())
@@ -584,6 +589,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 			alvo.acao.call()
 	elif evento.is_action_pressed("arma"):
 		perigo.briga.trocar_de_arma()
+	elif evento is InputEventKey and evento.pressed and not evento.echo and evento.physical_keycode in [KEY_1, KEY_2, KEY_3]:
+		perigo.briga.jogar_capoeira(evento.physical_keycode - KEY_1)  # com uma pergunta na tela, quem ouve é escolha.gd
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 

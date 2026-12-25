@@ -84,6 +84,8 @@ func _draw() -> void:
 	icone("bento", vila.get_node("PortaDoBento").global_position, 22.0, true)
 	if vila.forro.ligado:
 		icone("fogueira", vila.forro.salao.global_position, 19.0, true)
+	if vila.perigo.roda.mestre and vila.perigo.roda.mestre.visible:
+		ponto(vila.perigo.roda.LUGAR, Color("e8963c"), 4.0)
 	if vila.cavalo.get_parent() == vila:
 		icone("cavalo", vila.cavalo.global_position, 15.0, true)
 	if Partida.tem_paciente():

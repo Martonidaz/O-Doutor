@@ -10,6 +10,8 @@ const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
+const Capoeira = preload("res://regras/capoeira.gd")
+const Sina = preload("res://regras/sina.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Convivio = preload("res://regras/convivio.gd")
@@ -18,6 +20,8 @@ const Sentimentos = preload("res://regras/sentimentos.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
+# Quem tinha jurado o doutor de morte desistiu.
+signal desistiu(quem: String)
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -120,7 +124,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"protegidos",
 	"mentiras", "pedidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
-	"arma", "chumbo", "brigas"]
+	"arma", "chumbo", "brigas",
+	"capoeira", "juras", "cobrancas"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -180,12 +185,18 @@ var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
 var arma: String  # a que está na mão, como em regras/briga.gd, ou ""
 var chumbo: int  # tiros para a garrucha
 var brigas: Dictionary  # quantas brigas acabaram de cada jeito
+var morto := false  # não vai para o arquivo, e enquanto vale nada mais vai
+var capoeira: int  # quantos golpes o mestre já ensinou: regras/capoeira.gd
+var juras: Dictionary  # quem quer o doutor morto: {"Firmino": {"motivo": "veneno", "dia": 12}}
+var cobrancas: Dictionary  # há quantas noites cada inimigo manda recado sem resposta
+var sina := RandomNumberGenerator.new()  # um dado só disto, para não mudar os outros sorteios
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
 
 func _init() -> void:
 	corpo.seed = 1878
+	sina.seed = 1878
 	comecar()
 
 
@@ -193,9 +204,11 @@ func _init() -> void:
 func _ready() -> void:
 	if get_tree().get_script() == null:
 		corpo.randomize()
+		sina.randomize()
 
 
 func comecar() -> void:
+	morto = false
 	dia = 1
 	dinheiro = DINHEIRO_INICIAL
 	honra = 0
@@ -253,6 +266,9 @@ func comecar() -> void:
 	arma = ""
 	chumbo = 0
 	brigas = {}
+	capoeira = 0
+	juras = {}
+	cobrancas = {}
 
 
 # --- Guardar -----------------------------------------------------------------
@@ -262,6 +278,8 @@ func tem_guardada() -> bool:
 
 
 func guardar() -> void:
+	if morto:
+		return
 	var tudo := {}
 	for campo in GUARDADOS:
 		tudo[campo] = get(campo)
@@ -489,6 +507,7 @@ func dormir() -> void:
 	cobrar_promessa()
 	cobrar_mentiras()
 	jurar_de_morte()
+	contar_as_cobrancas()
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50))
 	passar_a_noite()
@@ -509,6 +528,8 @@ func reagir(caso: Dictionary) -> void:
 	caso["reacao"] = ""
 	if caso.desfecho == Receitas.VENENO and jeito == "vinganca" and not caso.paciente in inimigos:
 		inimigos.append(caso.paciente)
+		cobrancas[caso.paciente] = Sina.COM_VENENO
+		marcas.append("veneno:" + caso.paciente)
 		caso.reacao = "vinganca"
 	if caso.descoberto:
 		levantar_suspeita(45 if jeito == "policia" else 20)
@@ -604,7 +625,7 @@ func chance_na_briga(jeito: String, humor: String, machucado := false) -> int:
 func falar_na_briga(jeito: String, humor: String, machucado := false) -> bool:
 	var chance := chance_na_briga(jeito, humor, machucado)  # antes de a prática mudar o nível
 	if jeito in ["intimidar", "persuadir"]:
-		praticar("intimidacao" if jeito == "intimidar" else "persuasao", PONTOS_POR_USO)
+		praticar("intimidacao" if jeito == "intimidar" else "oratoria", PONTOS_POR_USO)
 	if dado.randf() * 100 < chance:
 		return true
 	if jeito == "intimidar":
@@ -639,8 +660,7 @@ func resolver_encontro(resultado: Dictionary, quem: String) -> void:
 	})
 	levantar_suspeita(int(resultado.get("suspeita", 0)))
 	if resultado.get("perdoa", false):
-		inimigos.erase(quem)
-		fazer_as_pazes(quem)
+		perdoar(quem)
 	if resultado.get("larga", false):
 		fieis.erase(quem)
 
@@ -891,6 +911,8 @@ func aproximar(quem: String, quanto: int) -> void:
 	var agora := nivel_de_afinidade(quem)
 	if agora != antes:
 		afinidade_mudou.emit(quem, antes, agora)
+	if juras.has(quem) and afinidade(quem) >= Sentimentos.PAZES:
+		perdoar(quem)  # quem deixou de odiar manda o homem embora
 
 
 # --- Afinidade: para o resto do jogo consultar -------------------------------
@@ -965,10 +987,60 @@ func demonstrar(quem: String, ato: Dictionary) -> int:
 # De noite, no máximo um: o capanga dele chega pela manhã, como o dos pacientes enganados.
 func jurar_de_morte() -> void:
 	for quem: String in intimidade:
-		if sentimento(quem) == "quer_matar" and not quem in inimigos:
+		if sentimento(quem) == "quer_matar" and not quem in inimigos and not juras.has(quem):
 			inimigos.append(quem)
 			avisos.append("jurou:" + quem)
 			return
+
+
+# Quem manda recado três noites e não é ouvido para de mandar recado.
+func contar_as_cobrancas() -> void:
+	for quem: String in cobrancas.keys():
+		if not quem in inimigos:
+			cobrancas.erase(quem)
+	for quem: String in inimigos.duplicate():
+		cobrancas[quem] = cobrancas.get(quem, 0) + 1
+		if cobrancas[quem] >= Sina.COBRANCAS:
+			jurar(quem)
+	if juras.has("povo") and honra > Sina.PERDAO_DO_POVO:
+		perdoar("povo")
+	elif honra <= Sina.HONRA_DO_POVO and juras.is_empty() and sina.randf() < Sina.CHANCE_DO_POVO:
+		jurar("povo")
+
+
+# O aviso sai de manhã, e o matador só vem no dia seguinte: há um dia para consertar.
+func jurar(quem: String) -> void:
+	if juras.has(quem):
+		return
+	var envenenou := "veneno:" + quem in marcas
+	juras[quem] = {"motivo": Sina.motivo(quem, envenenou, afinidade(quem) <= Sentimentos.MORTE), "dia": dia + Sina.PREVINE}
+	inimigos.erase(quem)  # agora é outro homem que vem
+	cobrancas.erase(quem)
+	if quem != "povo":
+		intimidade[quem] = mini(afinidade(quem), Sina.ODIO)
+	avisos.append("jura:" + quem)
+
+
+# "" ou o nome de quem mandou o matador de hoje.
+func quem_manda_matar() -> String:
+	return Sina.quem_vem(juras, dia)
+
+
+# Fugir compra um dia. A jura continua de pé.
+func adiar_a_jura(quem: String) -> void:
+	if juras.has(quem):
+		juras[quem].dia = dia + 1
+
+
+func perdoar(quem: String) -> void:
+	var tinha := juras.has(quem)
+	juras.erase(quem)
+	cobrancas.erase(quem)
+	inimigos.erase(quem)
+	if quem != "povo":
+		fazer_as_pazes(quem)
+	if tinha:
+		desistiu.emit(quem)
 
 
 func fazer_as_pazes(quem: String) -> void:

@@ -39,6 +39,7 @@
   "Ismael": {"mistura": {"am_eric": 0.6, "pm_alex": 0.4}, "tom": 1.1, "ritmo": 1.03},
   "Clara Vidal": {"mistura": {"af_sky": 0.6, "pf_dora": 0.4}, "tom": 1.1, "ritmo": 0.98, "sotaque": "capital"},
   "Damião": {"mistura": {"am_adam": 0.6, "pm_alex": 0.4}, "tom": 0.88, "ritmo": 1.0},
+  "Mestre Aniceto": {"mistura": {"am_adam": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.94},
   "Leôncio Brandão": {"mistura": {"bm_fable": 0.6, "pm_alex": 0.4}, "tom": 1.0, "ritmo": 1.0},
   "Comendador Eustáquio": {"mistura": {"im_nicola": 0.6, "pm_santa": 0.4}, "tom": 1.1, "ritmo": 0.93},
   "Faísca": {"mistura": {"if_sara": 1.0}, "tom": 1.1, "ritmo": 1.02},

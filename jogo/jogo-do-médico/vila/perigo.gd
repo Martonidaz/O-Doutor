@@ -17,6 +17,8 @@ var rua: Node3D  # o nó Gente, onde todos ficam
 var frases_da_rua: Array = []
 var briga := preload("res://vila/briga.gd").new()
 var acasos := preload("res://vila/acasos.gd").new()
+var roda := preload("res://vila/roda.gd").new()
+var sina := preload("res://vila/sina.gd").new()
 var escolha := preload("res://vila/escolha.gd").new()
 var encerrado := false  # preso ou caído: nada mais acontece hoje
 
@@ -35,6 +37,10 @@ func comecar(dona: Node3D) -> void:
 	briga.comecar(vila, textos)
 	add_child(acasos)
 	acasos.comecar(vila, briga)
+	add_child(roda)
+	roda.comecar(vila)
+	add_child(sina)
+	sina.comecar(vila, briga)
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), [])
@@ -151,12 +157,16 @@ func sofrer(dano: int, quem: Node = null) -> void:
 	Partida.levar_golpe(dano)
 	vila.jogador.tremer()
 	if Partida.vida == 0:
-		cair_ou_levantar()
+		cair_ou_levantar(quem)
 
 
 # Quase sempre, zero é o fim do dia. Às vezes, sem explicação, ele levanta.
-func cair_ou_levantar() -> void:
+# Se quem derrubou foi pago para matar, é o fim da vida.
+func cair_ou_levantar(quem: Node = null) -> void:
 	if Partida.dado.randf() >= Partida.chance_de_levantar():
+		if is_instance_valid(quem) and quem.has_meta("mata"):
+			sina.morrer(quem.get_meta("mata"))
+			return
 		briga.perder()
 		encerrar("caiu")
 		return
@@ -213,12 +223,15 @@ func encerrar(como: String) -> void:
 		vila.jogador.cair()
 	Som.musica("")
 	Som.tocar("sino")
-	aviso.text = textos[como].titulo
-	%Explicacao.text = textos[como].texto
+	if textos.has(como):
+		aviso.text = textos[como].titulo
+		%Explicacao.text = textos[como].texto
 	%Encerramento.show()
 	%Encerramento.modulate.a = 0.0
 	var entra := create_tween()
 	entra.tween_property(%Encerramento, "modulate:a", 1.0, 0.8)
+	if como == "morto":
+		return  # daqui em diante quem cuida é vila/sina.gd
 	# "false": com o menu aberto o relógio também para. Senão, o dia novo começaria parado.
 	await get_tree().create_timer(4.5, false).timeout
 	match como:
