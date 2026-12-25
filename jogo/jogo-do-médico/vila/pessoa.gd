@@ -97,7 +97,7 @@ func _ready() -> void:
 	for peca: MeshInstance3D in find_children("*", "MeshInstance3D"):
 		var miudo := peca.name in MIUDOS
 		# Mão e sapato somem antes do tronco: 141 metros para cada metro de tamanho dá uns 4 pontos na tela.
-		peca.visibility_range_end = 20.0 if miudo else clampf(141.0 * peca.get_aabb().size.length(), 25.0, 70.0)
+		peca.visibility_range_end = 20.0 if miudo else clampf(141.0 * peca.get_aabb().size.length(), 25.0, 50.0 if OS.has_feature("mobile") else 70.0)
 		if miudo or peca.name in SEM_SOMBRA:
 			peca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -196,7 +196,7 @@ static func dar_corpo(dono: Node3D, forma: Shape3D, altura: float) -> StaticBody
 	# Quem some da rua também sai do caminho.
 	var ligar := func() -> void:
 		corpo.process_mode = PROCESS_MODE_INHERIT if dono.is_visible_in_tree() else PROCESS_MODE_DISABLED
-	dono.visibility_changed.connect(ligar)
+	corpo.visibility_changed.connect(ligar)  # vem junto com a do dono, e acaba se o corpo for tirado
 	ligar.call()
 	return corpo
 
