@@ -36,12 +36,17 @@ func na_tela(lugar: Vector3) -> Vector2:
 	return Vector2(reta.x, reta.z) * RAIO / METROS
 
 
-func ponto(lugar: Vector3, cor: Color, raio: float, prende := false) -> void:
+func ponto(lugar: Vector3, cor: Color, raio: float, prende := false, perigo := false) -> void:
 	var onde := na_tela(lugar)
 	if onde.length() > RAIO - 5:
 		if not prende:
 			return
 		onde = onde.normalized() * (RAIO - 5)  # o que importa fica preso na borda
+	if perigo and Preferencias.valores.daltonico != "nao":  # quem não separa as cores separa as formas
+		var canto := Vector2.ONE * (raio + 1.0)
+		draw_rect(Rect2(Vector2.ONE * RAIO + onde - canto, canto * 2), Color.BLACK)
+		draw_rect(Rect2(Vector2.ONE * RAIO + onde - canto + Vector2.ONE, canto * 2 - Vector2.ONE * 2), cor)
+		return
 	draw_circle(Vector2.ONE * RAIO + onde, raio, cor)
 
 
@@ -129,11 +134,11 @@ func _draw() -> void:
 	for alguem in vila.get_node("Gente").get_children():
 		match alguem.papel:
 			"soldado":
-				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
+				ponto(alguem.global_position, Color("ff5040"), 4.0, true, true)
 			"capanga", "valentao", "ladrao":
-				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
+				ponto(alguem.global_position, Color("b03cff"), 4.0, true, true)
 			"visita":  # quem vem dizer o que sente: vermelho é encrenca
-				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true)
+				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true, Partida.afinidade(alguem.quem) < 0)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
 	draw_arc(meio, RAIO, 0, TAU, 48, Color(0.15, 0.1, 0.07, 0.9), 3.0, true)

@@ -4,18 +4,28 @@ extends Control
 const VILA := "res://vila/vila.tscn"
 const ABERTURA := "res://abertura/abertura.tscn"
 
+const LETRA_DO_TITULO := 108
+const LARGURA_DO_TITULO := 640.0
+
 @onready var opcoes: PanelContainer = %Opcoes
+@onready var partidas: PanelContainer = %Partidas
 
 
 func _ready() -> void:
 	get_tree().paused = false
+	caber_o_titulo()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Som.musica("menu")
 	Som.fundo("ambiente_dia", -10.0)
 	%Continuar.visible = Partida.tem_guardada()
-	%Continuar.pressed.connect(continuar)
+	%Continuar.pressed.connect(abrir_partidas.bind(false))
 	%Novo.pressed.connect(novo_jogo)
-	%Novo.focus_exited.connect(avisar.bind(""))
+	partidas.continuou.connect(continuar)
+	partidas.comecou.connect(comecar)
+	partidas.fechou.connect(func() -> void:
+		%Coluna.show()
+		%Continuar.visible = Partida.tem_guardada()  # a última pode ter sido apagada ali
+		(%Continuar if %Continuar.visible else %Novo).grab_focus())
 	%AbrirOpcoes.pressed.connect(func() -> void:
 		%Coluna.hide()
 		opcoes.abrir())
@@ -27,10 +37,25 @@ func _ready() -> void:
 	(%Continuar if %Continuar.visible else %Novo).grab_focus()
 
 
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		caber_o_titulo()
+
+
+# "THE DOCTOR" é mais comprido que "O DOUTOR". A letra encolhe na mesma proporção, para não cobrir o sol.
+func caber_o_titulo() -> void:
+	var ocupa: float = %Titulo.get_theme_font("font").get_string_size(tr(%Titulo.text), HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA_DO_TITULO).x
+	%Titulo.add_theme_font_size_override("font_size", mini(LETRA_DO_TITULO, floori(LETRA_DO_TITULO * LARGURA_DO_TITULO / ocupa)))
+
+
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento.is_action_pressed("ui_cancel") and opcoes.visible:
-		opcoes.fechar()
-		get_viewport().set_input_as_handled()
+	if not evento.is_action_pressed("ui_cancel"):
+		return
+	for painel: PanelContainer in [opcoes, partidas]:
+		if painel.visible:
+			painel.fechar()
+			get_viewport().set_input_as_handled()
+			return
 
 
 # O cordão que segura os folhetos cede no meio, em parábola.
@@ -43,28 +68,26 @@ func desenhar_barbante() -> void:
 	%Barbante.draw_polyline(pontos, Color("1d1512"), 3.0, true)
 
 
-func continuar() -> void:
+func abrir_partidas(para_comecar: bool) -> void:
+	%Coluna.hide()
+	partidas.abrir(para_comecar)
+
+
+func continuar(lugar: int) -> void:
+	Partida.escolher(lugar)
 	if Partida.carregar():
 		get_tree().change_scene_to_file(VILA)
-		return
-	# O arquivo existe, mas está estragado. O folheto diz isso, em vez de não fazer nada.
-	%Continuar.aviso = "Esta partida não abre mais"
-	%Continuar.disabled = true
-	%Continuar.focus_mode = FOCUS_NONE
-	%Continuar.queue_redraw()
-	%Novo.grab_focus()
 
 
-# Um jogo guardado só é apagado no segundo clique.
+# Sem nenhuma partida guardada, não há o que escolher: a história começa logo.
 func novo_jogo() -> void:
-	if Partida.tem_guardada() and %Novo.aviso == "":
-		avisar("Apagar a partida guardada?")
-		return
+	if Partida.tem_guardada():
+		abrir_partidas(true)
+	else:
+		comecar(1)
+
+
+func comecar(lugar: int) -> void:
+	Partida.escolher(lugar)
 	Partida.comecar()
 	get_tree().change_scene_to_file(ABERTURA)
-
-
-func avisar(texto: String) -> void:
-	%Novo.aviso = texto
-	%Novo.text = "Apagar" if texto != "" else "Novo jogo"
-	%Novo.queue_redraw()

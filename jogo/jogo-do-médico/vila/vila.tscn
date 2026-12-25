@@ -1,5 +1,6 @@
-[gd_scene load_steps=75 format=3]
+[gd_scene load_steps=76 format=3]
 
+[ext_resource type="Script" path="res://vila/legenda.gd" id="legenda_gd"]
 [ext_resource type="Script" path="res://vila/aviso.gd" id="aviso"]
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
 [ext_resource type="Script" path="res://vila/gestos.gd" id="gestos"]
@@ -868,6 +869,7 @@ theme_override_constants/outline_size = 6
 
 [node name="Legenda" type="Label" parent="Interface"]
 unique_name_in_owner = true
+script = ExtResource("legenda_gd")
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0

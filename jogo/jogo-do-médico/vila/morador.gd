@@ -66,3 +66,4 @@ func cumprimentar() -> void:
 	fala.text = novidade if novidade else Tempo.saudar(frase, medico.get_parent().ceu.hora)
 	novidade = ""
 	legenda = maxf(3.0, Som.falar_na_rua(self, nome, fala.text))
+	fala.layers = 0 if Preferencias.ja_se_ouve(fala.text) else 1
