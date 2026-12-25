@@ -36,6 +36,13 @@
   "iria_saiu": "Dona Iria abriu uma pensão. Na porta não tem tranca.",
   "iria_ficou": "A janela de Dona Iria nunca mais abriu.",
   "politica_aceitou": "O hospital tem o seu nome e a fila de sempre.",
+  "governo_Honorio": "O guarda do poço envelheceu sentado. A cadeira é da Câmara até hoje.",
+  "governo_Teodorico": "Ainda há flores na porta da Câmara. Ninguém mais pergunta de quem são. Olham o dia.",
+  "governo_Hermengarda": "A estátua do finado continua no largo. Dona Hermengarda pôs outra ao lado, com o próprio nome.",
+  "governo_Florencio": "O trem nunca veio. Mas a vila acende seis lampiões todas as noites, e isso também é ir a algum lugar.",
+  "governo_Barao": "Nos livros da Câmara falta um mandato inteiro. Dizem que foi o melhor.",
+  "complo_desfeito": "Os coronéis nunca mais jantaram juntos. O senhor nunca mais jantou sem trancar a janela.",
+  "complo_venceu": "Na ata do júri, a palavra \"culpado\" foi escrita antes da data.",
   "politica_denunciou": "Na eleição seguinte, o coronel perdeu. Por três votos.",
   "rasgou": "Cinquenta famílias têm o seu nome em algum filho.",
   "assinou": "Seu Juca morreu duas vezes. Só foi ao enterro da segunda.",
@@ -4236,6 +4243,42 @@
     {
      "quem": "Honorio",
      "fala": "O senhor ganha a cadeira, um hospital com o seu nome, e eu escolho quem entra nele. Só isso."
+    },
+    {
+     "quem": "Honorio",
+     "fala": "O povo gostou de mim em 78. Povo que gosta é mais barato do que povo que deve. Mas eu tenho os dois.",
+     "plano": "Honorio",
+     "se": "governo_Honorio"
+    },
+    {
+     "quem": "Honorio",
+     "fala": "Em 78 o Teodorico me tirou a cadeira e me mandou flores. Guardei as flores. Hoje eu devolvo.",
+     "plano": "Honorio",
+     "se": "governo_Teodorico"
+    },
+    {
+     "quem": "Honorio",
+     "fala": "Em 78 eu perdi para um defunto. Um defunto, doutor! Não há discurso que se faça contra um defunto.",
+     "plano": "Honorio",
+     "se": "governo_Hermengarda"
+    },
+    {
+     "quem": "Honorio",
+     "fala": "O Florêncio deixou a vila com seis lampiões e nenhum azeite. Alguém tem de acender alguma coisa.",
+     "plano": "Honorio",
+     "se": "governo_Florencio"
+    },
+    {
+     "quem": "Honorio",
+     "fala": "Eu perdi para o meu próprio bode. Isso não vai se repetir. O bode está preso.",
+     "plano": "Honorio",
+     "se": "governo_Barao"
+    },
+    {
+     "quem": "Juca",
+     "fala": "Tá preso nada, doutor. Tá ali atrás, comendo a urna.",
+     "plano": "Juca",
+     "se": "governo_Barao"
     },
     {
      "quem": "Honorio",

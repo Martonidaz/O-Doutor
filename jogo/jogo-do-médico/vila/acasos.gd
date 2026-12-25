@@ -400,7 +400,8 @@ func acontecer(qual := "") -> void:
 		return
 	if qual == "":
 		var mal_queridos: int = Partida.inimigos.size() + Partida.desafetos().size()
-		qual = Regras.sortear(Regras.pesos(Partida.dia, Tempo.de_noite(vila.ceu.hora_certa), Partida.dinheiro, Partida.honra, mal_queridos), randf())
+		qual = Regras.sortear(Regras.pesos(Partida.dia, Tempo.de_noite(vila.ceu.hora_certa), Partida.dinheiro, Partida.honra, mal_queridos,
+			Partida.Politica.muda("ladrao", 1, Partida), Partida.Politica.muda("assalto", 1, Partida)), randf())
 	if qual == "":
 		return
 	Partida.feito_hoje.append("acaso")
