@@ -13,6 +13,7 @@
     "soldado": {
       "nome": "Soldado",
       "fala": "Doutor, há queixa contra o senhor. Dizem que o seu remédio é cachaça. O senhor vem comigo.",
+      "fala_pijama": "Doutor, isso são trajes? Há família na rua. Do jeito que o senhor está, o seu lugar é na delegacia.",
       "respostas": [
         {
           "texto": "Entregar-se",
@@ -240,7 +241,7 @@
     },
     "ja_tentou": "já tentou",
     "correu": "Corra! Ele demora um instante para entender.",
-    "ensina": "F ou clique: bater.\nSegure C ou o botão direito: defender. Levantar a guarda em cima da hora devolve o golpe.",
+    "ensina": "F ou clique: bater.\nSegure C ou o botão direito: defender. Levantar a guarda em cima da hora devolve o golpe.\nEspaço: esquivar.",
     "revidou": [
       "Agora o senhor vai ver!",
       "Bateu em quem não devia, doutor!"
@@ -259,6 +260,7 @@
       ],
       "segurou": "TOC!",
       "aparou": "ÊPA!",
+      "esquivou": "VUPT!",
       "tiro": "BUM!"
     },
     "caiu": "Ele está no chão, olhando o céu como quem procura o erro. A rua inteira parou para ver o que o doutor faz agora.",

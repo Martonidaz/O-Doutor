@@ -96,9 +96,9 @@ func esqueleto(cor: Color) -> void:
 	var ladeira := atan2(agua.y, agua.x)
 	var caibros: Array[Transform3D] = []
 	var telhas: Array[Transform3D] = []
-	for lado: float in [-1.0, 1.0]:
-		for i in 7:
-			var x := -l + medidas.x * i / 6.0
+	for i in 7:
+		var x := -l + medidas.x * i / 6.0
+		for lado: float in [-1.0, 1.0]:  # aos pares: um caibro escora o outro
 			caibros.append(em(Vector3(x, ALTURA + agua.y / 2, agua.x / 2 * lado), Vector3(0.08, 0.08, agua.length()), ladeira * lado))
 	for fila in 6:  # da beira para o cume
 		for lado: float in [-1.0, 1.0]:

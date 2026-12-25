@@ -87,6 +87,7 @@ func jogar() -> void:
 	var partida: Node = root.get_node("Partida")
 	partida.valentoes_ligados = false
 	partida.acasos_ligados = false
+	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_toque/partida.save"  # nunca a partida de verdade
 	if "historia_ligada" in partida:
 		partida.historia_ligada = false
@@ -271,7 +272,7 @@ func testar_frases() -> void:
 func juntar_sobras(valor: Variant, tecla: RegEx, sobras: Array[String]) -> void:
 	if valor is String:
 		# A legenda do teclado some inteira no toque, então não conta.
-		if tecla.search(toque.tr(valor)) and not valor.begins_with("W A S D"):
+		if tecla.search(toque.tr(valor)) and not valor.begins_with("W A S D") and not valor.begins_with("1 a {n}"):
 			sobras.append(valor)
 	elif valor is Array or valor is Dictionary:
 		for item: Variant in (valor if valor is Array else valor.values()):

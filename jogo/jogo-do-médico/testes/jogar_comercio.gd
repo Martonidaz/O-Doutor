@@ -130,10 +130,13 @@ func lojas() -> void:
 		var loja: Node3D = vila.comercio.get_node(id)
 		partida.cidade = Comercio.LOJAS[id].cidade
 		await retrato("loja_" + id, loja.to_global(Vector3(2.6, 2.3, 7.5)), loja.to_global(Vector3(0, 1.5, 0)))
-		await chegar(dono, "Comprar")
+		await chegar(dono, "impostos" if id == "coletoria" else "Comprar")
 		conferir("%s abre o painel" % id, await esperar(func() -> bool: return vila.painel.visible))
 		await quadros(30)
 		await foto("painel_" + id)
+		if Comercio.LOJAS[id].has("painel"):  # sem mercadoria: quem confere é jogar_posses.gd
+			await apertar("Ir embora")
+			continue
 		var item: String = Comercio.a_venda(id)[0]
 		var antes: int = partida.dinheiro
 		var preco := Comercio.preco(item, id, partida)
@@ -145,7 +148,8 @@ func lojas() -> void:
 		await apertar("Ir embora")
 		conferir("e o controle volta", vila.jogador.ativo and not vila.conversando)
 	conferir("o almofariz ficou na mala", "almofariz" in partida.itens)
-	conferir("a camisa xadrez já saiu no corpo", partida.aparencia.roupa == "xadrez")
+	conferir("a última roupa comprada, o fraque, já saiu no corpo", partida.aparencia.roupa == "fraque")
+	vila.bau.usar("roupa", "xadrez")
 	vila.jogador.global_position = Vector3(0, 0.05, 6)
 	await quadros(5)
 	await retrato("camisa_xadrez", vila.jogador.global_position + Vector3(0, 1.5, 0) + vila.jogador.boneco.global_basis.z * 1.9, vila.jogador.global_position + Vector3(0, 1.2, 0))

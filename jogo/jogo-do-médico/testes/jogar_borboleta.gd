@@ -57,6 +57,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	partida.acasos_ligados = false
 	partida.arquivo = "user://teste_borboleta/partida.save"
 	await pedra_na_janela()

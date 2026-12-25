@@ -13,6 +13,9 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"rede": "rede de algodão", "botas": "botas de couro", "sela": "sela", "alforje": "alforje", "relogio": "relógio de bolso",
 	"camisa_xadrez": "camisa xadrez", "gravata": "gravata de seda", "cartola": "cartola", "livro_de_xadrez": "livro de xadrez",
 	"baralho_marcado": "baralho marcado", "alianca": "aliança",
+	"lupa": "lupa", "martelo_de_reflexo": "martelo de reflexo", "pincas": "pinças", "lampiao_de_exame": "lampião de exame", "microscopio": "microscópio",
+	"colete": "colete listrado", "panama": "chapéu panamá", "boina": "boina", "flor": "flor de lapela", "lenco_de_chita": "lenço de chita",
+	"poncho": "poncho", "monoculo": "monóculo", "fraque": "fraque",
 	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
 	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
 
@@ -113,3 +116,6 @@ func preencher() -> void:
 	for item in Partida.itens:
 		mala += ", " + ITENS[item]
 	%Mala.text = mala
+	var vila := get_tree().current_scene
+	%Gente.text = vila.prosa.quem_gosta() if "prosa" in vila else ""
+	%TituloGente.visible = %Gente.text != ""

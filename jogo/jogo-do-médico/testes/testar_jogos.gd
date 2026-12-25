@@ -245,6 +245,9 @@ func testar_vozes() -> void:
 	for loja: Dictionary in ler("comercio").lojas.values():
 		for frase: String in loja.falas + loja.levou + ([loja.sim, loja.nao] if loja.sim else []):
 			ouvir.call(loja.dono, frase)
+	for loja: String in ["marcenaria", "coletoria"]:
+		for frase: String in ler("propriedade")[loja].falas.values():
+			ouvir.call(ler("comercio").lojas[loja].dono, frase)
 	for mesa: Dictionary in ler("jogos").mesas.values():
 		for frase: String in mesa.falas + mesa.conversa + [mesa.ganhou, mesa.perdeu, mesa.empatou]:
 			ouvir.call(mesa.rival, frase)
