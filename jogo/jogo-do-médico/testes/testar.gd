@@ -29,6 +29,7 @@ const Lugares = preload("res://regras/lugares.gd")
 const Mapa = preload("res://regras/descoberta.gd")
 const Montaria = preload("res://regras/montaria.gd")
 const Jornada = preload("res://regras/jornada.gd")
+const Contador = preload("res://regras/contador.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -50,6 +51,7 @@ func _init() -> void:
 	testar_receitas()
 	testar_conversas()
 	testar_dialogos()
+	testar_seu_joao()
 	testar_textos()
 	testar_falas()
 	testar_nome()
@@ -176,7 +178,7 @@ func testar_jeitos() -> void:
 func testar_amizade() -> void:
 	var tudo := ler_json("prosas")
 	var nomes := ler_json("vila").nomes as Dictionary
-	conferir("os oito da rua e o resto da vila têm o que dizer", tudo.gente.keys(), ["Juca", "Zefa", "Inacia", "Elias", "Honorio", "Nicolau", "Celeste", "Salustiano", "qualquer"])
+	conferir("os nove da rua e o resto da vila têm o que dizer", tudo.gente.keys(), ["Juca", "Zefa", "Inacia", "Elias", "Honorio", "Nicolau", "Celeste", "Salustiano", "Joao", "qualquer"])
 	conferir("e os nomes são os da vila", nomes.has_all(tudo.gente.keys().slice(0, 8)), true)
 	var partida := nova_partida()
 	const PEDIDO := ["texto", "fim", "dinheiro", "honra", "fama", "suspeita", "vida", "ervas", "garrafas", "especiais", "doses", "pratica", "pontos"]
@@ -667,6 +669,7 @@ func percorrer(quem: String, respostas: Array, tudo: Dictionary, fundo := 1) -> 
 	for resposta: Dictionary in respostas:
 		tudo.fundo = maxi(tudo.fundo, fundo)
 		tudo.pedidas.append_array([resposta.get("se", ""), resposta.get("se_nao", "")])
+		tudo.nascem.append_array([resposta.get("marca", ""), resposta.get("falha", {}).get("marca", "")])
 		for fim: Dictionary in [resposta, resposta.get("falha", {})]:
 			if fim.has("fim"):
 				tudo.ditas.append([quem, fim.fim])
@@ -680,7 +683,7 @@ func testar_dialogos() -> void:
 	var ordem: Array = historia.cenas.map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
 	var so_num_caminho: Array = historia.cenas.filter(func(cena: Dictionary) -> bool: return cena.has("se")).map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
 	var texto_da_historia := FileAccess.get_file_as_string("res://textos/historia.json") + FileAccess.get_file_as_string("res://regras/historia.gd")
-	var tudo := {"ditas": [], "pedidas": [], "fundo": 0}
+	var tudo := {"ditas": [], "pedidas": [], "nascem": [], "fundo": 0}
 	var fora_de_ordem: Array = []
 	for quem: String in conversas:
 		var nome: String = vila.nomes.get(quem, quem)
@@ -697,10 +700,93 @@ func testar_dialogos() -> void:
 			ultima = agora
 	conferir("as conversas esperam cenas que todos veem, na ordem da história", fora_de_ordem, [])
 	conferir("toda marca lembrada existe", tudo.pedidas.filter(func(marca: String) -> bool:
-		return marca != "" and not "\"%s\"" % marca in texto_da_historia), [])
+		return marca != "" and not marca in tudo.nascem and not "\"%s\"" % marca in texto_da_historia), [])
 	conferir("há conversa de três rodadas", tudo.fundo, 3)
 	conferir("as %d falas das conversas têm voz" % tudo.ditas.size(), tudo.ditas.filter(func(dita: Array) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
+
+
+# Seu João: o que pesa acreditar, por quanto tempo ele se cala e quem chega ao fim da história.
+func testar_seu_joao() -> void:
+	var historias: Array = ler_json("conversas").Joao
+	conferir("Seu João tem onze histórias", historias.size(), 11)
+	var textos := ler_json("contador")
+	var da_rua: Array = historias.map(func(conversa: Dictionary) -> String: return conversa.gancho)
+	da_rua += textos.magoado + textos.chegou.values() + textos.cronicas.values() + [textos.curou]
+	conferir("tudo o que Seu João diz na rua tem voz", da_rua.filter(func(texto: String) -> bool:
+		return not ResourceLoader.exists(Som.arquivo_da_fala("Seu João", texto))), [])
+	var cenas: Array = ler_json("historia").cenas.map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	conferir("as crônicas comentam cenas que existem", textos.cronicas.keys().filter(func(marca: String) -> bool: return not marca in cenas), [])
+	# Toda história dá para acreditar, e toda história dá para desmascarar.
+	for conversa: Dictionary in historias:
+		var jeitos: Array = []
+		juntar_contos(conversa.respostas, jeitos)
+		conferir("em \"%s\" há os dois lados" % conversa.gancho.left(30), "acreditou" in jeitos and "desmascarou" in jeitos, true)
+		conferir("e nenhum jeito desconhecido", jeitos.filter(func(jeito: String) -> bool: return not Contador.PESA.has(jeito)), [])
+
+	conferir("a mágoa dobra até o teto", range(5).map(Contador.silencio), [0, 2, 4, 8, 8])
+
+	# Quem acredita em tudo vira compadre. A última história só abre para um amigo.
+	var partida := nova_partida()
+	partida.marcas.append_array(cenas.slice(0, cenas.find("cena_sao_joao") + 1))
+	for i in 10:
+		partida.feito_hoje.clear()
+		partida.responder("Joao", {"fim": ""})
+		partida.responder("Joao", {"fim": "", "conto": "acreditou"})
+	conferir("dez histórias ouvidas até o fim: 100 de afinidade", [partida.afinidade("Joao"), partida.nivel_de_afinidade("Joao")], [100, "compadre"])
+	partida.feito_hoje.clear()
+	conferir("e ele conta a verdade", partida.proxima_conversa("Joao", historias).get("amizade", ""), "amigo")
+	partida.intimidade.Joao = 44
+	conferir("a quem não é amigo, não conta", partida.proxima_conversa("Joao", historias), {})
+	partida.free()
+
+	# Quem desmascara perde a companhia dele, e a pergunta conserta.
+	partida = nova_partida()
+	partida.marcas.append("cena_defunto")  # abre a terceira história
+	partida.responder("Joao", {"fim": "", "conto": "desmascarou"})
+	conferir("desmascarar esfria", partida.afinidade("Joao"), -14)
+	var calado: Array = []
+	for dia in range(2, 6):
+		partida.dia = dia
+		partida.feito_hoje.clear()
+		calado.append(partida.proxima_conversa("Joao", historias).is_empty())
+	conferir("dois dias sem história, e no terceiro ele volta", calado, [true, true, false, false])
+	partida.responder("Joao", {"fim": "", "conto": "desmascarou"})
+	partida.dia += 1
+	partida.feito_hoje.clear()
+	partida.ouvir_conto("perguntou")
+	conferir("perguntar o resto não traz a história no mesmo dia", partida.proxima_conversa("Joao", historias).is_empty(), true)
+	partida.dia += 1
+	conferir("mas traz no outro", partida.proxima_conversa("Joao", historias).is_empty(), false)
+	partida.ouvir_conto("desmascarou")
+	conferir("na terceira vez ele desiste", "joao_mudo" in partida.marcas, true)
+	partida.ouvir_conto("acreditou")
+	conferir("e quem acredita traz de volta", "joao_mudo" in partida.marcas, false)
+	for i in 3:
+		partida.ouvir_conto("aumentou")
+	conferir("quem aumenta três vezes aprende a contar", partida.marcas.count("joao_aprendiz"), 1)
+	partida.free()
+
+	# O fim da história.
+	partida = nova_partida()
+	var tardes: Array = ler_json("historia").tardes
+	partida.atendidos_hoje = partida.vagas
+	partida.marcas.append_array(["cena_capela", "joao_rosa"] as Array[String])
+	conferir("sem ser compadre, o fim não vem", Historia.tarde(tardes, partida).id, "tarde_jangada")
+	partida.intimidade.Joao = 75
+	conferir("para o compadre, vem antes de tudo", Historia.tarde(tardes, partida).id, "tarde_joao")
+	partida.marcas.erase("joao_rosa")
+	conferir("mas não para quem não soube de Rosa", Historia.tarde(tardes, partida).id, "tarde_jangada")
+	partida.marcas.append("joao_morreu")
+	conferir("quem morreu sai das listas", ["Joao" in partida.gente_com("amigo"), "Joao" in partida.quem_quer_vir()], [false, false])
+	partida.free()
+
+
+func juntar_contos(respostas: Array, jeitos: Array) -> void:
+	for resposta: Dictionary in respostas:
+		if resposta.has("conto"):
+			jeitos.append(resposta.conto)
+		juntar_contos(resposta.get("respostas", []), jeitos)
 
 
 # Os textos e as regras precisam falar dos mesmos nomes.
@@ -1010,8 +1096,10 @@ func testar_finais() -> void:
 	var ditas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/conversas.json"))
 	for quem: String in ditas:
 		for fala: Dictionary in ditas[quem]:
-			for resposta: Dictionary in fala.respostas:
-				nascem.append(resposta.get("marca", ""))
+			var ramos := {"ditas": [], "pedidas": [], "nascem": [], "fundo": 0}
+			percorrer(quem, fala.respostas, ramos)
+			nascem.append_array(ramos.nascem)
+	nascem.append_array(Contador.marcas({"aumentou": Contador.APRENDE_COM, "desistiu": true}))
 	var pedidas: Array = historia.epilogos.keys()
 	nascem.append("seis_portas")  # nasce em vila/jornada.gd, na sexta casa de fé
 	for m: Dictionary in ler_json("jornada").missoes:

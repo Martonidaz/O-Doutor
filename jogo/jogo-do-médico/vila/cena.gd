@@ -252,6 +252,7 @@ func conversar() -> void:
 	cena = da_noite
 	Partida.ultima_cena = ultima
 	vila.andar_o_dia(true)
+	await vila.escurecer(0.0)
 
 
 # --- Tocar -------------------------------------------------------------------
@@ -352,6 +353,8 @@ func tocar() -> void:
 		vila.andar_o_dia(true)  # o relógio volta para a hora do expediente
 	vila.fechar_painel()
 	terminou.emit()
+	if era_de_dia:
+		await vila.escurecer(0.0)  # de noite a tela fica preta, porque quem vem depois é o sono
 
 
 # O que ficou de cada escolha, sete linhas por cartão, ao som da chuva.
@@ -406,6 +409,8 @@ func falas(passos: Array) -> void:
 			filmar(passo, 0.6)
 		if passo.has("som"):
 			Som.tocar(passo.som)
+		if passo.has("cai"):
+			tombar(atores[passo.cai])
 		if passo.has("sentar"):
 			levantar(atores[passo.sentar])
 		if not ator.posando and ator != vila.jogador.boneco:
@@ -477,6 +482,15 @@ func sentar(quem: Node3D) -> void:
 	quem.position.y -= 0.72
 	for perna: String in ["%PernaE", "%PernaD"]:
 		quem.get_node(perna).rotation.x = -1.35
+
+
+# Cai de costas: um quarto de volta, como em "deitado". Ele ainda fala dali.
+func tombar(quem: Node3D) -> void:
+	vila.gestos.calar(quem)
+	quem.posando = true
+	var queda := create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	queda.tween_property(quem, "rotation:x", -PI / 2, 0.55)
+	queda.tween_property(quem, "position:y", 0.12, 0.55)
 
 
 # --- Armas e gestos ----------------------------------------------------------

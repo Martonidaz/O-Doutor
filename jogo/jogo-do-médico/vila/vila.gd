@@ -63,6 +63,7 @@ var montarias := preload("res://vila/montarias.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
+var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -128,6 +129,8 @@ func _ready() -> void:
 	$Pacientes/Filha.ficar_na_rua()
 	moradas.comecar(self)
 	sentimentos.comecar(self)
+	add_child(joao)
+	joao.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
 	for novo: Node3D in [comercio, jogos, festa, propriedade]:
@@ -253,6 +256,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(festa.alvos())
 	lista.append_array(propriedade.alvos())
 	lista.append_array(asseio.alvos())
+	lista.append_array(joao.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -288,9 +292,10 @@ func alvos() -> Array[Dictionary]:
 		elif morador.visible and folclore.tem_assunto(quem):
 			lista.append({"no": morador, "dica": folclore.dica(quem), "acao": folclore.prosear.bind(quem)})
 		elif morador.visible:  # o assunto de hoje acabou, mas ninguém fica mudo
+			var frases: Array = joao.frases() if quem == "Joao" else textos.prosa[quem]
 			lista.append({"no": morador, "dica": textos.falar.format({"nome": textos.nomes[quem]}),
-				"acao": prosa.solta.bind(quem, textos.prosa[quem].pick_random()) if prosa.tem_caminho(quem)
-					else prosear.bind(morador, textos.nomes[quem], textos.prosa[quem])})
+				"acao": prosa.solta.bind(quem, frases.pick_random()) if prosa.tem_caminho(quem)
+					else prosear.bind(morador, textos.nomes[quem], frases)})
 	for i in $Mapa.cancelas.size():
 		if Partida.cidades_abertas <= i + 1:
 			lista.append({"no": $Mapa.cancelas[i], "dica": textos.porteira, "alcance": 4.5,
@@ -471,6 +476,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	elif not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
 	moradas.recolher()
+	joao.arrumar()
 	comercio.recolher()
 	jogos.recolher()
 
@@ -588,6 +594,7 @@ func mudar_de_cidade(nova: int, anunciar := true) -> void:
 	for no: Node3D in lugares_do_atendimento:
 		no.position = lugares_do_atendimento[no] + centro
 	$Encenacao.position = centro
+	joao.arrumar()
 	if Partida.tem_paciente():
 		receber_paciente()
 	if anunciar:

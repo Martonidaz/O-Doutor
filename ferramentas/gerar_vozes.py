@@ -64,6 +64,11 @@ DE_OUTRA_PESSOA = {
     '"Muito engraçado, doutor."': "Coronel Honório",
     '"Ela está morta."': "Bento",
     '"Podia."': "Bento",
+    # Dona Genoveva, a sogra de Seu João, de trás da cortina.
+    '"João! É você ou é gente?"': "Uma velha",
+    '"Então sente, que genro eu não recebo a esta hora."': "Uma velha",
+    '"Mentira! O João bate o pé antes de mentir!"': "Uma velha",
+    '"Frouxo"': "Uma velha",
     '"Não é maldição, Cícero. É doença, e tem nome."': "Bento",
 }
 
@@ -236,6 +241,7 @@ def falas_do_jogo():
         por(papel, grito, em_cena)
 
     falas_do_comercio(por)
+    falas_do_contador(por, vila["nomes"]["Joao"])
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
@@ -302,6 +308,18 @@ def falas_do_jogo():
     return todas
 
 
+def falas_do_contador(por, joao):
+    """O que Seu João diz fora das conversas marcadas, em vila/joao.gd."""
+    textos = ler("contador")
+    chamadas = [conversa["gancho"] for conversa in ler("conversas")["Joao"]]
+    for frase in [*chamadas, *textos["magoado"], *textos["chegou"].values(), *textos["cronicas"].values()]:
+        for dita in {frase, de_noite(frase)}:
+            por(joao, dita, em_cena)
+    por(joao, textos["curou"], em_cena)
+    for frase in textos["tamborete"]:
+        por("Narrador", frase, em_cena)
+
+
 def falas_do_comercio(por):
     """Quem vende, quem joga e quem faz a festa junina."""
     for loja in ler("comercio")["lojas"].values():
@@ -353,8 +371,9 @@ def falas_das_prosas(por, nomes):
     # De cada sentimento, cada pessoa só tem um costume: a mesma conta de regras/sentimentos.gd.
     for id, quem in donos.items():
         if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
-            for atos in ler("sentimentos")["atos"].values():
-                por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
+            proprios = ler("sentimentos")["proprios"].get(id, {})
+            for sente, atos in ler("sentimentos")["atos"].items():
+                por(quem, proprios.get(sente, atos[sum(id.encode()) % len(atos)])["fala"], em_cena)
 
 
 def falas_das_casas(todas, por, nomes):

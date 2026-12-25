@@ -767,6 +767,28 @@
         "O café é do padre. A xícara é do padre. Eu sou só o guarda.",
         "Toco o sino de nascimento e de enterro. É a mesma corda, doutor."
       ]
+    },
+    "Joao": {
+      "casa": 30,
+      "nome": "Seu João",
+      "jeito": 40,
+      "em_casa": [
+        "madrugada"
+      ],
+      "enfeites": [
+        "potes",
+        "trouxas"
+      ],
+      "falas": {
+        "convida": "Entre, doutor! Cuidado com a canoa, que ela dorme atrás da porta.",
+        "porta": "Pode falar daí, doutor. Minha sogra está dormindo, e eu quero que continue.",
+        "frio": "A porta é uma porta, doutor. Está fechada. É só o que eu tenho a dizer.",
+        "sono": "Doutor? A esta hora só vem a Morte, e ela tem dia certo!"
+      },
+      "cafe": [
+        "Esse café é tão forte que ontem ele se levantou e foi trabalhar.",
+        "Beba, doutor. A xícara está rachada desde o espirro."
+      ]
     }
   },
   "vizinhos": [
@@ -1605,6 +1627,31 @@
           "intimidade": -25,
           "suspeita": 15,
           "pratica": "medicina"
+        }
+      ]
+    },
+    {
+      "id": "sogra_do_joao",
+      "quem": "Joao",
+      "como": "vazia",
+      "senao": "joao_morreu",
+      "fala": "Uma rede balança sozinha. Atrás da porta há mesmo uma canoa. E de trás da cortina vem uma voz de mulher: \"João! É você ou é gente?\"",
+      "respostas": [
+        {
+          "texto": "Dizer que é gente",
+          "fim": "\"Então sente, que genro eu não recebo a esta hora.\" Ela não aparece, mas uma mão empurra um prato por baixo da cortina. Dona Genoveva existe. Seu João não aumentou nada.",
+          "intimidade": 8
+        },
+        {
+          "texto": "Dizer que é o João",
+          "fim": "\"Mentira! O João bate o pé antes de mentir!\" Uma chinela atravessa a cortina e acerta você na testa. A pontaria é de quem treina.",
+          "vida": -3,
+          "intimidade": 5
+        },
+        {
+          "texto": "Sair de costas, sem fazer barulho",
+          "fim": "A rede para de balançar. \"Frouxo\", diz a voz. É o jeito dela de dizer até logo.",
+          "intimidade": 2
         }
       ]
     }
@@ -2774,6 +2821,47 @@
           "honra": -18,
           "intimidade_la": -5,
           "intimidade": -25
+        }
+      ]
+    },
+    {
+      "id": "remo_do_joao",
+      "quem": "Joao",
+      "intimidade": 45,
+      "pede": "Doutor, leve este remo a Mestre Firmino e peça que ele troque o aro do cabo. Estou de viagem marcada. O rio é que ainda não confirmou.",
+      "aceitar": {
+        "texto": "Levar o remo",
+        "fim": "\"Cuidado, doutor. Ele puxa para a esquerda, mesmo no seco.\""
+      },
+      "recusar": {
+        "texto": "Dizer que aqui não há rio para remo nenhum",
+        "fim": "\"Eu sei, doutor. É por isso que ele está parado.\"",
+        "intimidade": -4
+      },
+      "leva_a": "Firmino",
+      "dica": "E   Entregar o remo",
+      "chega": "Mestre Firmino passa a mão no cabo e para. \"Este aro foi meu pai que botou, em 44. Eu segurava o fole. É o remo de João Canoeiro, o melhor do Jaguaribe.\" Ele olha para você. \"O senhor pensou que era invenção?\"",
+      "respostas": [
+        {
+          "texto": "Contar a ele a história da canoa no seco",
+          "fim": "\"Essa ele já contava quando ainda tinha rio.\" O ferreiro sorri para o fogo. \"Só que era com a menina no colo.\" Ele troca o aro e não cobra.",
+          "honra": 2,
+          "intimidade": 12,
+          "intimidade_la": 6
+        },
+        {
+          "texto": "Perguntar o que houve com ele",
+          "fim": "\"Pergunte a ele, doutor. Mas pergunte sentado. Eu só entendo de ferro.\"",
+          "honra": 1,
+          "intimidade": 10,
+          "intimidade_la": 4
+        },
+        {
+          "texto": "Dizer que, tirando o remo, é tudo mentira",
+          "fim": "\"O rio era verdade. A canoa era verdade.\" Ele bate o aro com força demais. \"O que ele inventou foi o que veio depois.\"",
+          "honra": -2,
+          "intimidade": -8,
+          "intimidade_la": -4
         }
       ]
     }

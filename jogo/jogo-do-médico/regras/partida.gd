@@ -21,6 +21,7 @@ const Descoberta = preload("res://regras/descoberta.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
+const Contador = preload("res://regras/contador.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -131,6 +132,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"casa", "despensa", "descansando", "veiculos",
+	"contos",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 var arquivo := "user://partida.save"
@@ -169,6 +171,7 @@ var historia_ligada := true  # os testes desligam para jogar só a rotina
 var consultas: Dictionary  # quantas vezes tratou, admitiu e vendeu tônico, desde o começo
 var intimidade: Dictionary  # o que cada morador sente pelo médico, de -100 a 100
 var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
+var contos: Dictionary  # o que você fez com as histórias de Seu João, como em regras/contador.gd
 var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
 var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
@@ -259,6 +262,7 @@ func comecar() -> void:
 	ultima_cena = 0
 	consultas = {"tratar": 0, "admitir": 0, "tonico": 0}
 	intimidade = {}
+	contos = Contador.novo()
 	vividas = []
 	favor = ""
 	favores = []
@@ -919,6 +923,10 @@ func proxima_conversa(quem: String, lista: Array) -> Dictionary:
 	var i: int = conversas.get(quem, 0)
 	if quem in feito_hoje or i >= lista.size():
 		return {}
+	if quem == Contador.QUEM and Contador.calado(contos, dia):
+		return {}  # quem foi desmascarado não conta nada por uns dias
+	if lista[i].has("amizade") and not tem_afinidade(quem, lista[i].amizade):
+		return {}
 	return lista[i] if not lista[i].has("depois_de") or lista[i].depois_de in marcas else {}
 
 
@@ -944,11 +952,29 @@ func responder(quem: String, resposta: Dictionary) -> Dictionary:
 	levantar_suspeita(int(efeito.get("suspeita", 0)))
 	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
 	praticar("plantas", int(efeito.get("plantas", 0)))
-	if not resposta.has("jeito") and (primeira or pesa < 0):  # o jeito já mudou a afinidade
+	if efeito.has("conto"):
+		ouvir_conto(efeito.conto)  # acreditar ou desmascarar pesa mais do que a resposta de sempre
+	elif not resposta.has("jeito") and (primeira or pesa < 0):  # o jeito já mudou a afinidade
 		aproximar(quem, 6 if pesa >= 0 else -6)
 	if efeito.has("marca") and not efeito.marca in marcas:
 		marcas.append(efeito.marca)
 	return efeito
+
+
+# --- Seu João ----------------------------------------------------------------
+
+# O que você fez com a história: "acreditou", "aumentou", "desmascarou", "desculpou" ou "perguntou".
+func ouvir_conto(como: String) -> void:
+	Contador.anotar(contos, como, dia)
+	aproximar(Contador.QUEM, Contador.PESA[como])
+	for marca: String in ["joao_aprendiz", "joao_mudo"]:
+		marcas.erase(marca)
+	marcas.append_array(Contador.marcas(contos))
+
+
+# Quem morreu não anda na rua, não visita e não abre a porta.
+func morreu(quem: String) -> bool:
+	return quem.to_lower() + "_morreu" in marcas
 
 
 # --- Convivência: o que acontece dentro das casas ----------------------------
@@ -983,7 +1009,7 @@ func tem_afinidade(quem: String, degrau: String) -> bool:
 # Quem chegou a esse degrau ou passou dele, do mais próximo ao menos.
 func gente_com(degrau: String) -> Array[String]:
 	var lista: Array[String] = []
-	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return tem_afinidade(quem, degrau)))
+	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return tem_afinidade(quem, degrau) and not morreu(quem)))
 	lista.sort_custom(func(a: String, b: String) -> bool: return intimidade[a] > intimidade[b])
 	return lista
 
@@ -1013,7 +1039,7 @@ func quem_quer_vir() -> Array[String]:
 		return lista
 	# Um invejoso pode nunca ter falado com o doutor.
 	for quem: String in intimidade.keys() + Sentimentos.INVEJOSOS.filter(func(id: String) -> bool: return not intimidade.has(id)):
-		if not "veio:" + quem in feito_hoje and not quem in fieis and not quem in inimigos \
+		if not "veio:" + quem in feito_hoje and not quem in fieis and not quem in inimigos and not morreu(quem) \
 				and not sentimento(quem) in ["ignora", "quer_matar"]:
 			lista.append(quem)
 	lista.sort_custom(func(a: String, b: String) -> bool: return absi(afinidade(a)) > absi(afinidade(b)))

@@ -80,6 +80,8 @@ func em_casa(id: String) -> bool:
 	var hora := quando()
 	if em_cena(id):
 		return false  # está na cena da história que espera na rua
+	if Partida.morreu(id):
+		return false
 	if Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(id):
 		return false  # está no alpendre do consultório
 	if hora == "noite" and vila.forro.ligado and not ficha.get("caseiro", false):
@@ -104,7 +106,9 @@ func recolher() -> void:
 	for id: String in todos:
 		var boneco := na_rua(id)
 		var foi: bool = em_casa(id) if fichas.has(id) else filha_em_casa()
-		if foi:
+		if Partida.morreu(id):
+			boneco.hide()
+		elif foi:
 			boneco.hide()
 			boneco.set_meta("recolhido", true)
 		elif boneco.has_meta("recolhido"):
