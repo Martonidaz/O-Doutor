@@ -354,6 +354,12 @@ func testar_caminho() -> void:
 		for batida in espaco.intersect_shape(pergunta):
 			if not batida.collider is CharacterBody3D:  # quem anda sai do caminho
 				batidas[ponto.snapped(Vector3.ONE * 0.1)] = batida.collider.get_path()
+	# Do último da fila até a trilha: é onde a boiada começa o dia.
+	var folga := INF
+	for onde: Vector3 in Gado.SUMIDOUROS:
+		for ponto: Vector3 in pontos.slice(14, 50) + campo.gado.NO_CURRAL:
+			folga = minf(folga, ponto.distance_to(onde))
+	conferir("nenhum bezerro se perde ao lado da boiada (%.1f m)" % folga, folga > campo.gado.ENTREGA + 1.0)
 	conferir("nada no caminho dos bois, nos canteiros nem nos rastros %s" % [batidas], batidas.is_empty())
 
 

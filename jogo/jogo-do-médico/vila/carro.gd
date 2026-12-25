@@ -2,7 +2,7 @@ extends "res://vila/cavalo.gd"
 # O carro de boi e a jangada. A carroça e a charrete da selaria ficam em vila/veiculo.gd. Para quem monta, são iguais a um animal: têm sela, passo e carga.
 # O banco fica no meio de tudo, e o bicho que puxa vai na frente, preso no varal.
 
-const Cavalo = preload("res://vila/cavalo.gd")
+const Boi = preload("res://vila/boi.gd")
 const MADEIRA := Color("7a5638")
 
 var rodas: Array[Node3D] = []
@@ -117,10 +117,8 @@ func carro_de_boi() -> void:
 	caixote(2.6, 1.4, 0.84)
 	for lado: float in [-1.0, 1.0]:
 		roda(0.84 * lado, -0.5)
-		var boi := Cavalo.bode(Color("c9b79a") if lado < 0 else Color("8a5f42"))
-		boi.scale = Vector3(1.05, 0.9, 0.95)
+		var boi := Boi.novo(Color("c9b79a") if lado < 0 else Color("8a5f42"), Color("efe6d4") if lado < 0 else Color("5a3a26"))
 		puxa(boi, Vector3(0.55 * lado, 0, 2.6))
-		boi.pescoco.scale = Vector3(1.4, 0.7, 0.95)  # boi tem pescoço curto e grosso
 	tabua(Vector3(0.1, 0.1, 2.6), Vector3(0, 0.95, 2.1))
 	tabua(Vector3(1.7, 0.12, 0.14), Vector3(0, 1.42, 3.05), Color("5a3f2a"))  # a canga
 

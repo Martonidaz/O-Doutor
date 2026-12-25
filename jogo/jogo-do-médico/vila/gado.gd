@@ -13,12 +13,13 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const PELOS := [["8a4a28", "efe6d4"], ["3a2a22", "3a2a22"], ["b07a48", "b07a48"], ["6a3420", "e8dcc6"], ["c9b48e", "8a5a38"]]
 # Onde cada um para no açude (x, z, para onde olha), e onde dorme, ao lado do curral.
 const NO_ACUDE := [Vector3(-38.4, 0, -4.2), Vector3(-38.2, 0, -7.2), Vector3(-36.6, 0, -9.8), Vector3(-36.0, 0, -5.6), Vector3(-37.2, 0, -12.6)]
-const NO_CURRAL := [Vector3(36.4, 0, -6.4), Vector3(34.6, 0, -8.6), Vector3(36.8, 0, -10.8), Vector3(34.4, 0, -12.4), Vector3(36.6, 0, -14.8)]
+const NO_CURRAL := [Vector3(34.8, 0, -7.0), Vector3(33.4, 0, -9.2), Vector3(35.0, 0, -11.4), Vector3(33.4, 0, -13.6), Vector3(35.0, 0, -15.8)]
 const GENTE_NO_ACUDE := [Vector3(-35.4, 0, -2.4), Vector3(-34.2, 0, -8.6)]  # Dimas e Gonçalo
-const GENTE_NO_CURRAL := [Vector3(34.4, 0, -4.6), Vector3(33.4, 0, -10.6)]
+const GENTE_NO_CURRAL := [Vector3(34.0, 0, -4.6), Vector3(32.9, 0, -11.4)]
 const PRESSA := 1.7  # quantas vezes mais depressa anda quem ficou para trás
 const NO_CAMINHO := 1.7  # metros: com alguém a esta distância na frente, a boiada espera
 const OUVE := 15.0  # metros: mais longe que isto, a conversa deles não chega
+const GRITO := 25.0  # e o aboio vai até aqui: a voz da rua não alcança mais que isto
 const PERTO_DE_FALAR := 11.0
 const ENTREGA := 7.0
 const AMIGO := 12  # afinidade para ganhar leite
@@ -167,7 +168,7 @@ func ouvir(delta: float) -> void:
 		return
 	conversar_no_caminho()
 	aboio -= delta
-	if aboio <= 0 and not falando:
+	if aboio <= 0 and not falando and vila.distancia(bois[2]) < GRITO:
 		aboio = randf_range(12.0, 20.0)
 		var quem: Node3D = [dimas, goncalo].pick_random()
 		Som.falar_na_rua(quem, quem.prosa, textos.aboio.pick_random())
