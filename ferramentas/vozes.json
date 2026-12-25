@@ -11,17 +11,28 @@
   "capanga": "Capanga",
   "parente de Seu Tonho": "Inácia",
   "parente de Dona Iria": "Seu Amaro",
-  "Um devoto ferido": "Um devoto"
+  "Um devoto ferido": "Um devoto",
+  "Virgílio": "Virgílio Dedo-de-Ouro"
  },
  "aspas_de_outro": {
-  "Bento": ["E quando for parto com febre?", "Não. É meu.", "E se for menino?", "Não. Como você se chama.", "É para quando a pessoa sarar.", "E agora?", "Às vezes.", "Eu sei.", "Para você lembrar que tentou.", "Eu contei errado, padre.", "Com sopa.", "Dormir.", "Hoje, eu.", "Todos.", "Para enterro.", "É dominó.", "Dois.", "Então ela é igual em toda parte.", "Já lavei", "Depende do dia.", "Isso é conta.", "A senhora já fala demais e anda demais.", "Este remédio cura...", "Pedreiro", "Parede não mente.", "Pode ser verdade.", "De graça.", "E o seu?", "Bu!", "Não.", "Está dormindo bem?", "De catorze anos", "Leva tempo para passar.", "Quase sempre.", "Varro.", "Provou que o senhor fez uma experiência.", "Sei.", "Um pouco.", "Virei.", "Hoje, não.", "Viver.", "E como era?"],
+  "Bento": ["E quando for parto com febre?", "Não. É meu.", "E se for menino?", "Não. Como você se chama.", "É para quando a pessoa sarar.", "E agora?", "Às vezes.", "Eu sei.", "Para você lembrar que tentou.", "Eu contei errado, padre.", "Com sopa.", "Dormir.", "Hoje, eu.", "Todos.", "Para enterro.", "É dominó.", "Dois.", "Então ela é igual em toda parte.", "Já lavei", "Depende do dia.", "Isso é conta.", "A senhora já fala demais e anda demais.", "Este remédio cura...", "Pedreiro", "Parede não mente.", "Pode ser verdade.", "De graça.", "E o seu?", "Bu!", "Não.", "Está dormindo bem?", "De catorze anos", "Leva tempo para passar.", "Quase sempre.", "Varro.", "Provou que o senhor fez uma experiência.", "Sei.", "Um pouco.", "Virei.", "Hoje, não.", "Viver.", "E como era?", "Então é o boi", "Eu não sou doutor", "Eu carregava a mala.", "É tudo verdade. Eu carregava a mala.", "O imperador é igual a qualquer um", "só que mais comprido.", "O morto não colaborava", "Mexia-se.", "Atesto, para os devidos fins, que este homem respira.", "Atesto que chove."],
   "Narrador": ["sim, senhor", "Consta que há serragem.", "Melancia oca, metade", "Não está à venda.", "Zefa", "sopa", "frágil", "Autor desconhecido", "Joca"],
-  "Zé Meia-Garrafa": ["Eu só estava bêbado, gente!"],
+  "Zé Meia-Garrafa": ["Eu só estava bêbado, gente!", "Empate técnico"],
   "Uma velha": ["Que humildade!", "Meu joelho!"],
   "passante mulher 1": ["Meu genro!", "Então me dê duas", "Que doutor!"],
   "passante mulher 3": ["Essa pelo menos esquenta"],
   "passante homem 2": ["O senhor acha que eu gosto?", "Eu acho que ela ia beber água todo dia.", "Doutor cura gente. Não manda em casa."],
-  "Vintém": ["Já me paguei, doutor.", "Qual?"]
+  "Vintém": ["Já me paguei, doutor.", "Qual?"],
+  "passante mulher 2": ["Foram três dias bons, doutor. Eu pago por eles."],
+  "passante homem 1": ["E que flores havia, doutor?"],
+  "passante homem 3": ["Com este preço?"],
+  "um menino": ["Raimundo, Totonha, Zé do Poço..."],
+  "Luzia": ["E de que lado fica o fígado do imperador?"],
+  "Dona Belmira": ["E amanhã, o senhor atende?"],
+  "Seu Juca": ["Trouxe a corda?", "Ele desconfia?", "Olhem só", "curamos o doutor da fala.", "Isto sim!"],
+  "Dona Zefa": ["Trouxe. E a faca está amolada.", "Aquele ali só desconfia de si mesmo. Amanhã de noite, na praça. Ele não escapa.", "Água. Pano. Agora fique quieto e segure a lamparina.", "Hoje o senhor foi doutor. Não disse uma palavra.", "Pois agora parteira somos duas."],
+  "Coronel Honório": ["Na capital, a farinha de graça vale oito mil-réis", "O senhor me ameaça com um livro? E quem é que vai ler? Eu nunca deixei que aprendessem."],
+  "Doutor Praxedes": ["Com distinção", "Com distinção.", "Ah. É o colega."]
  },
  "vozes": {
   "Narrador": {"mistura": {"pm_santa": 1.0}, "tom": 0.88, "ritmo": 0.85},
@@ -187,6 +198,20 @@
   "Benedita": {"mistura": {"af_bella": 0.6, "pf_dora": 0.4}, "tom": 1.04, "ritmo": 0.98},
   "Mestre Libânio": {"mistura": {"am_fenrir": 0.6, "pm_alex": 0.4}, "tom": 0.96, "ritmo": 0.95},
   "Seu Anacleto": {"mistura": {"am_echo": 0.5, "pm_santa": 0.5}, "tom": 1.06, "ritmo": 0.92},
-  "Conselheiro Moura": {"mistura": {"bm_george": 0.5, "am_michael": 0.5}, "tom": 0.9, "ritmo": 0.88, "sotaque": "capital"}
+  "Conselheiro Moura": {"mistura": {"bm_george": 0.5, "am_michael": 0.5}, "tom": 0.9, "ritmo": 0.88, "sotaque": "capital"},
+  "Mestre Procópio": {"mistura": {"am_puck": 0.5, "pm_santa": 0.5}, "tom": 1.02, "ritmo": 0.95},
+  "Seu Felisberto": {"mistura": {"em_alex": 0.5, "pm_alex": 0.5}, "tom": 1.12, "ritmo": 0.98},
+  "Seu Isidoro": {"mistura": {"am_michael": 0.4, "pm_santa": 0.6}, "tom": 1.08, "ritmo": 0.84},
+  "Frei Sebastião das Pedras": {"mistura": {"am_echo": 0.5, "pm_santa": 0.5}, "tom": 0.86, "ritmo": 0.98},
+  "Ciço Rima-Torta": {"mistura": {"am_eric": 0.5, "pm_santa": 0.5}, "tom": 0.98, "ritmo": 1.05},
+  "Virgílio Dedo-de-Ouro": {"mistura": {"am_onyx": 0.4, "pm_alex": 0.6}, "tom": 0.96, "ritmo": 0.9},
+  "Galdino do Barbante": {"mistura": {"am_liam": 0.4, "pm_alex": 0.6}, "tom": 1.18, "ritmo": 1.0},
+  "Dona Memória": {"mistura": {"af_nicole": 0.3, "pf_dora": 0.7}, "tom": 0.84, "ritmo": 0.82},
+  "Seu Anastácio": {"mistura": {"bm_fable": 0.4, "pm_santa": 0.6}, "tom": 1.06, "ritmo": 0.84},
+  "Carminha": {"mistura": {"af_sky": 0.5, "pf_dora": 0.5}, "tom": 1.2, "ritmo": 1.05},
+  "Jacinta": {"mistura": {"af_heart": 0.4, "pf_dora": 0.6}, "tom": 1.14, "ritmo": 0.98},
+  "Doutor Praxedes": {"mistura": {"bm_daniel": 0.5, "pm_alex": 0.5}, "tom": 0.92, "ritmo": 0.98, "sotaque": "capital"},
+  "Dona Miúda": {"mistura": {"af_kore": 0.4, "pf_dora": 0.6}, "tom": 1.16, "ritmo": 1.08},
+  "Olegário": {"mistura": {"im_nicola": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.92}
  }
 }
