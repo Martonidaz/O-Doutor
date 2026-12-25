@@ -25,6 +25,9 @@
   "Vintém": ["Já me paguei, doutor.", "Qual?"]
  },
  "vozes": {
+  "Zenóbia": {"mistura": {"af_heart": 0.6, "pf_dora": 0.4}, "tom": 0.92, "ritmo": 0.92},
+  "o retratista": {"mistura": {"im_nicola": 0.7, "pm_alex": 0.3}, "tom": 1.05, "ritmo": 1.05, "sotaque": "capital"},
+  "o vendedor de quinino": {"mistura": {"em_alex": 0.7, "pm_alex": 0.3}, "tom": 1.12, "ritmo": 1.12},
   "Narrador": {"mistura": {"pm_santa": 1.0}, "tom": 0.88, "ritmo": 0.85},
   "Bento": {"mistura": {"pm_alex": 0.6, "am_fenrir": 0.4}, "tom": 1.12, "ritmo": 1.06},
   "Seu Juca": {"mistura": {"bm_lewis": 0.6, "pm_alex": 0.4}, "tom": 1.1, "ritmo": 1.0},
