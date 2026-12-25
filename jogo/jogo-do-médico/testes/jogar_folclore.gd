@@ -322,6 +322,8 @@ func contadores() -> void:
 	conferir("depois do causo, ele ainda conversa", not "causo" in vila.alvo_perto().dica and vila.alvo_perto().no == vila.folclore.contadores.Zeferino)
 	for quem: String in ["Donana", "Zabele", "Amalia"]:
 		var alguem: Node3D = vila.folclore.contadores[quem]
+		for passante in vila.get_node("Gente").get_children():  # quem passa na frente dela tem conversa própria
+			passante.queue_free()
 		await perto(alguem.global_position + Vector3(-2 * signf(alguem.position.x), 0, 0))
 		await foto(quem)
 		conferir("%s também tem o seu" % quem, vila.alvo_perto().no == alguem and "causo" in vila.alvo_perto().dica)

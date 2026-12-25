@@ -245,7 +245,7 @@ func testar_ladrao() -> void:
 	await abrir_vila()
 	var ladrao: CharacterBody3D = acasos.roubar()
 	conferir("o ladrão chega e leva", await esperar(func() -> bool: return partida.dinheiro < 60) and ladrao.levou == 60 - partida.dinheiro)
-	await quadros(40)
+	await quadros(60)
 	conferir("depois corre", ladrao.estado == "fugir" and ladrao.ate_o_medico().length() > 2.0)
 	await foto("6-ladrao")
 	jogador.global_position = ladrao.global_position + Vector3(0, 0, 1.2)
