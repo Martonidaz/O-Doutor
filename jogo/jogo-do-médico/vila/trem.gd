@@ -332,7 +332,7 @@ func abrir(i: int) -> void:
 	opcoes.append({"texto": textos.ficar, "acao": vila.fechar_painel})
 	var fala: String = textos.fala if destinos else textos.sem_destino
 	Som.falar("Chefe da estação", fala)
-	var texto := fala + ("\n\n" + textos.cavalo if destinos else "")
+	var texto: String = fala + ("\n\n" + textos.cavalo if destinos else "")
 	if not Regras.funciona(0, Partida):
 		texto += "\n\n" + textos.obra
 	vila.painel.mostrar(textos.titulo.format({"cidade": nome_da(i)}), texto, opcoes)

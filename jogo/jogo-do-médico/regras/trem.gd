@@ -1,5 +1,5 @@
 extends RefCounted
-# A estrada de ferro. A de verdade, de Fortaleza a Baturité, começou a rodar em 1873 e chegou a Baturité em 1882.
+# A estrada de ferro. A de verdade, de Fortaleza a Baturité, começou a rodar no começo da década de 1870 e chegou a Baturité em 1882.
 # Aqui ela liga Fortaleza a Barra das Almas desde o começo, e chega a Serra Dourada em 1882.
 
 const TRILHO := 53.5  # o x dos trilhos, em metros
