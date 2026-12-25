@@ -6,7 +6,7 @@ pronta mais cedo na semana que vem.
 ## O que mudou ao jogar
 
 - **Consequências:** 58 "ondas" mudam a sua honra, a sua fama, as pessoas, o mapa e o fim da história. Não visitar quem piorou também conta.
-- **O que você mudou:** o menu (Esc) mostra as últimas ligações: "Porque no dia 5... No dia 8...".
+- **O que você mudou:** no menu (Esc), este botão mostra cada causa e o seu efeito: "Dia 5. Você curou Mestre Firmino. Por isso, no dia 8...".
 - **Obras:** uma casa destruída volta em etapas: esteios, varas, barro, caibros e telhas. Os vizinhos martelam na sua frente.
 - **Ajudar:** você pode martelar, pagar mais mãos ou convencer quem desistiu.
 - **Pedras:** jogue uma pedra numa casa. A resposta depende de quem mora ali, da hora e da amizade entre vocês.

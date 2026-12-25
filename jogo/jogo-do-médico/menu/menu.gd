@@ -36,6 +36,12 @@ func _ready() -> void:
 	%Arvore.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirHabilidades.grab_focus())
+	%AbrirTeia.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Teia.abrir())
+	%Teia.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirTeia.grab_focus())
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
@@ -62,6 +68,7 @@ func alternar() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		%Opcoes.hide()
 		%Arvore.hide()
+		%Teia.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
@@ -88,15 +95,7 @@ func agora() -> String:
 	if objetivo == null:
 		return ""
 	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.jornada.andamento()
-	return "\n".join(linhas).strip_edges() + o_que_mudou()
-
-
-# As últimas ligações entre o que o doutor fez e o que aconteceu dias depois, da mais nova para a mais antiga.
-func o_que_mudou() -> String:
-	var linhas := Partida.teia.slice(-4)
-	linhas.reverse()
-	return "".join(linhas.map(func(fio: Dictionary) -> String:
-		return "\n\nPorque no dia %d: %s\nNo dia %d: %s" % [fio.de, fio.causa, fio.dia, fio.efeito]))
+	return "\n".join(linhas).strip_edges()
 
 
 func preencher() -> void:

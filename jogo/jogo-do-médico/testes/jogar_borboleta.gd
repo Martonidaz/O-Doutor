@@ -272,6 +272,14 @@ func o_que_a_vila_ganhou() -> void:
 	vila.jogador.global_position = b.zenobia.global_position + Vector3(0.9, 0.1, 0)
 	await quadros(3)
 	conferir("dá para conversar com Zenóbia", "Zenóbia" in vila.alvo_perto().get("dica", ""))
+	partida.teia.assign([{"de": 2, "causa": "A.", "dia": 4, "efeito": "B."}, {"de": 3, "causa": "C.", "dia": 6, "efeito": "D."}])
+	var menu: Control = vila.find_children("Menu", "Control", true, false)[0]
+	menu.alternar()
+	menu.get_node("%AbrirTeia").pressed.emit()
+	conferir("o menu mostra a causa e o efeito, do mais novo ao mais antigo", menu.get_node("%Teia").fios.text == "Dia 3. C.\nPor isso, no dia 6: D.\n\nDia 2. A.\nPor isso, no dia 4: B.")
+	menu.get_node("%Teia").voltar.pressed.emit()
+	conferir("e volta para o menu", menu.get_node("%Centro").visible and not menu.get_node("%Teia").visible)
+	menu.alternar()
 
 
 # Guardar e abrir no meio não muda o que vem depois.

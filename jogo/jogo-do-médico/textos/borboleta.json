@@ -43,7 +43,11 @@
   "varrer": "E   Varrer os cacos",
   "varreu": "Você juntou os cacos. O chão nem lembra.",
   "varreram": "{nome} já varreu os cacos.",
-  "janela": "A janela quebrou."
+  "janela": "A janela quebrou.",
+  "carta": "O que você mudou",
+  "carta_fio": "Dia {de}. {causa}\nPor isso, no dia {dia}: {efeito}",
+  "carta_vazia": "Nada do que você fez voltou ainda. Espere uns dias.",
+  "carta_voltar": "Voltar"
  },
  "pedrada": {
   "ninguem": {"conta": "A pedra bateu na casa vazia. Ninguém viu."},
