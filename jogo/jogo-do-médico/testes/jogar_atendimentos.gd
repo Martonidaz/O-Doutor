@@ -52,6 +52,7 @@ func jogar() -> void:
 	partida.arquivo = "user://teste_atendimentos/partida.save"
 	partida.historia_ligada = false
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	partida.dia = 5
 	partida.vagas = 99
 	partida.dinheiro = 50

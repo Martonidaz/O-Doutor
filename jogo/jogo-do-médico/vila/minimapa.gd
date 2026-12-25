@@ -107,8 +107,10 @@ func _draw() -> void:
 		match alguem.papel:
 			"soldado":
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
-			"capanga", "valentao":
+			"capanga", "valentao", "ladrao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
+			"visita":  # quem vem dizer o que sente: vermelho é encrenca
+				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
 	draw_arc(meio, RAIO, 0, TAU, 48, Color(0.15, 0.1, 0.07, 0.9), 3.0, true)

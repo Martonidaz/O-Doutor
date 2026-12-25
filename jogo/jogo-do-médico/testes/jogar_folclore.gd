@@ -90,6 +90,7 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
+	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_folclore/partida.save"
 	for parte: String in PARTES:
 		if OS.get_environment("SO") in ["", parte]:
@@ -113,7 +114,7 @@ func causos() -> void:
 	conferir("ouvir o causo põe o fumo à venda", livre() and vila.folclore.a_venda("fumo"))
 	conferir("e ela não repete a história", not vila.folclore.tem_assunto("Zefa"))
 	vila.abrir_loja()
-	var convite: int = vila.painel.get_node("%Opcoes").get_child_count() - 2  # o último botão é o de ir embora
+	var convite: int = vila.painel.get_node("%Opcoes").get_child_count() - 3  # depois dele, só conversar e ir embora
 	conferir("Nicolau também conta um", vila.painel.get_node("%Opcoes").get_child(convite).text == vila.folclore.textos.loja_ouvir)
 	await escolher(convite)
 	await escolher(0)
