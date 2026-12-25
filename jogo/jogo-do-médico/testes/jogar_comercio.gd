@@ -74,7 +74,7 @@ func chegar(no: Node3D, dica: String, metros := 1.5) -> void:
 	vila.jogador.braco.rotation.y = atan2(frente.x, frente.z)
 	await quadros(8)
 	var alvo: Dictionary = vila.alvo_perto()
-	conferir("perto dali a dica é \"%s\"" % dica, alvo.get("dica", "").contains(dica))
+	conferir("perto dali a dica é \"%s\" (%s)" % [dica, alvo.get("dica", "nada")], alvo.get("dica", "").contains(dica))
 	if alvo:
 		alvo.acao.call()
 
