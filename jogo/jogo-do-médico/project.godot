@@ -26,6 +26,7 @@ Som="*res://som/som.gd"
 Preferencias="*res://menu/preferencias.gd"
 Toque="*res://toque/toque.tscn"
 Controle="*res://controle/controle.gd"
+Rede="*res://rede/rede.gd"
 
 [display]
 

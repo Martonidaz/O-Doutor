@@ -70,6 +70,8 @@ func foto(nome: String, de := Vector3.INF, para := Vector3.ZERO) -> void:
 func abrir(arrumar := Callable(), atendidos := 0, dia := 2) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.casos_ligados = false
+	partida.acasos_ligados = false
 	partida.dia = dia
 	partida.dado.seed = 7
 	partida.destino.seed = 7

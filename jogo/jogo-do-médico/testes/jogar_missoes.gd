@@ -55,6 +55,9 @@ func foto(nome: String) -> void:
 func abrir(dia: int, atendidos: int, passos := {}, mudar := {}) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.casos_ligados = false
+	partida.vida_ligada = false
+	partida.acasos_ligados = false
 	partida.dia = dia
 	partida.dinheiro = 60
 	partida.atendidos_hoje = atendidos

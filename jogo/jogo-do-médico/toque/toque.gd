@@ -50,7 +50,7 @@ func _notification(aviso: int) -> void:
 			apertar("menu")
 		elif na_abertura():
 			apertar("ui_cancel")
-		elif aparece("%Opcoes"):  # as opções do menu inicial
+		elif ["%Opcoes", "%Partidas", "%Junto"].any(aparece):  # as páginas do menu inicial
 			apertar("ui_cancel")
 		else:
 			get_tree().quit()

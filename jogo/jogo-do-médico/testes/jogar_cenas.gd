@@ -57,6 +57,9 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
+	partida.vida_ligada = false
+	partida.acasos_ligados = false
 	partida.arquivo = "user://teste_cenas/partida.save"
 	root.get_node("Preferencias").valores.cenas = "sozinhas"
 	Cena = load("res://vila/cena.gd")

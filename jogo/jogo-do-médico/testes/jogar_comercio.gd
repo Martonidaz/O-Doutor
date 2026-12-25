@@ -100,6 +100,7 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_comercio/partida.save"
 	partida.acasos_ligados = false
+	partida.vida_ligada = false
 	partida.historia_ligada = false
 	partida.dinheiro = 400
 	partida.dia = 5

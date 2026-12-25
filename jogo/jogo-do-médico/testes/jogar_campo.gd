@@ -41,6 +41,9 @@ func ate(pronto: Callable, limite: int) -> bool:
 func abrir(dia: int, ano := 1878, atendidos := 0) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.casos_ligados = false
+	partida.vida_ligada = false
+	partida.acasos_ligados = false
 	partida.dia = dia
 	partida.ano = ano
 	partida.vagas = 2

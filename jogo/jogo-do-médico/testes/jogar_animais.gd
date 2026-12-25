@@ -39,6 +39,9 @@ func esperar(condicao: Callable, limite := 1500) -> bool:
 func abrir(mudar := Callable()) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.casos_ligados = false
+	partida.vida_ligada = false
+	partida.acasos_ligados = false
 	partida.valentoes_ligados = false
 	partida.visitas_ligadas = false
 	partida.acorda_em_casa = false  # o dia começa na rua, ao lado do Alazão

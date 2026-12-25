@@ -38,6 +38,9 @@ func esperar(condicao: Callable, limite := 1500) -> bool:
 func abrir(id: String, marcas: Array[String] = []) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.casos_ligados = false
+	partida.vida_ligada = false
+	partida.acasos_ligados = false
 	partida.valentoes_ligados = false
 	partida.dia = 5
 	partida.cidades_abertas = 5

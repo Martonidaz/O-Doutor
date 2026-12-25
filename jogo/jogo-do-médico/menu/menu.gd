@@ -45,6 +45,12 @@ func _ready() -> void:
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
+	%AbrirJunto.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Junto.abrir())
+	%Junto.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirJunto.grab_focus())
 	%IrAoInicio.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().paused = false
@@ -59,7 +65,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventJoypadButton and not visible and not evento.is_action_pressed("menu"):
 		return
 	if evento.is_action_pressed("ui_cancel"):  # das opções e das habilidades, volta um passo só
-		for pagina: Control in [%Opcoes, %Arvore]:
+		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Junto]:
 			if visible and pagina.visible:
 				pagina.fechar()
 				get_viewport().set_input_as_handled()
@@ -78,10 +84,12 @@ func alternar() -> void:
 		%Opcoes.hide()
 		%Arvore.hide()
 		%Teia.hide()
+		%Junto.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
 	else:
+		Rede.parar_de_procurar_se_sozinho()
 		Input.mouse_mode = mouse_antes
 
 

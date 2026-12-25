@@ -37,6 +37,7 @@ func esperar(condicao: Callable, limite := 1200) -> bool:
 func abrir(antes := Callable()) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.vida_ligada = false
 	partida.dia = 2
 	if antes.is_valid():
 		antes.call()

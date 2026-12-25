@@ -32,6 +32,12 @@ func _ready() -> void:
 	opcoes.fechou.connect(func() -> void:
 		%Coluna.show()
 		%AbrirOpcoes.grab_focus())
+	%AbrirJunto.pressed.connect(func() -> void:
+		%Coluna.hide()
+		%Junto.abrir())
+	%Junto.fechou.connect(func() -> void:
+		%Coluna.show()
+		%AbrirJunto.grab_focus())
 	%Sair.pressed.connect(get_tree().quit)
 	%Barbante.draw.connect(desenhar_barbante)
 	(%Continuar if %Continuar.visible else %Novo).grab_focus()
@@ -51,7 +57,7 @@ func caber_o_titulo() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if not evento.is_action_pressed("ui_cancel"):
 		return
-	for painel: PanelContainer in [opcoes, partidas]:
+	for painel: PanelContainer in [opcoes, partidas, %Junto]:
 		if painel.visible:
 			painel.fechar()
 			get_viewport().set_input_as_handled()

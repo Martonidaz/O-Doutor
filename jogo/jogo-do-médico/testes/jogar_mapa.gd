@@ -40,6 +40,7 @@ func esperar(condicao: Callable, limite := 1500) -> bool:
 func abrir(mudar := Callable()) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.vida_ligada = false
 	partida.dia = 8
 	partida.cidades_abertas = 5
 	partida.cidades_vistas = 5

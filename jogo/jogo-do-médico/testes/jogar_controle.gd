@@ -101,6 +101,9 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	controle = root.get_node("Controle")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
+	partida.vida_ligada = false
+	partida.acasos_ligados = false
 	partida.visitas_ligadas = false
 	partida.historia_ligada = false
 	partida.arquivo = "user://teste_controle/partida.save"  # nunca a partida de verdade
