@@ -1,0 +1,139 @@
+{
+  "bebados": {
+    "Gaspar": {
+      "nome": "Gaspar Caneco",
+      "voz": "passante homem 1",
+      "numero": 811,
+      "frases": [
+        "Eu bebo para esquecer, doutor. Só não lembro o quê.",
+        "O senhor receita água. Eu respeito a sua opinião."
+      ],
+      "defende": "Ninguém bate no meu doutor! Só eu, e só de vez em quando!",
+      "ataca": "Foi esse aí que me vendeu juízo vencido!",
+      "agradece": "Ao doutor! Que Deus lhe dê em dobro, e que o dobro seja em garrafa."
+    },
+    "Belarmino": {
+      "nome": "Belarmino Cambito",
+      "voz": "passante homem 2",
+      "numero": 823,
+      "frases": [
+        "Estou de pé, doutor. O chão é que está deitado errado.",
+        "Minha mulher disse: ou eu, ou a cachaça. Sinto saudade dela às vezes."
+      ],
+      "defende": "Largue o doutor! Ele ainda vai me curar da ressaca!",
+      "ataca": "Doutor de meia pataca! Venha cá que eu lhe mostro a outra metade!",
+      "agradece": "O senhor é um santo. Um santo com mala, mas um santo."
+    },
+    "Deodato": {
+      "nome": "Deodato Pé de Mesa",
+      "voz": "passante homem 3",
+      "numero": 837,
+      "frases": [
+        "Eu já fui rico, doutor. Foi num sonho, mas eu gastei tudo.",
+        "Se o senhor vir dois de mim, cumprimente o da esquerda."
+      ],
+      "defende": "Segure aí, doutor, que eu já chego! Onde é que o senhor está?",
+      "ataca": "Hoje eu acerto um dos dois doutores que estou vendo!",
+      "agradece": "Essa eu bebo pela sua saúde. A minha já foi."
+    },
+    "Ze": {
+      "nome": "Zé Meia-Garrafa",
+      "voz": "Zé Meia-Garrafa",
+      "numero": 0,
+      "frases": [
+        "Eu estou de pé, doutor. Aproveite, que não acontece todo dia."
+      ],
+      "defende": "Segure o meu copo, que eu vou defender a medicina!",
+      "ataca": "Até eu, doutor? Até eu.",
+      "agradece": "À saúde, que é o ramo do senhor!"
+    }
+  },
+  "abordar_bebado": "E   Falar com {nome}",
+  "bebado": {
+    "pagar": "Pagar uma dose (1 moeda)",
+    "pagou_hoje": "Já pagou uma dose hoje",
+    "prosa": "Puxar conversa",
+    "conselho": "Pedir que largue a cachaça     (convencer: {chance}%)",
+    "conselho_sim": "\"Amanhã eu paro, doutor.\" Pela primeira vez, ele disse amanhã olhando para você.",
+    "conselho_nao": "\"O senhor me ofende e a cachaça não. Pense nisso.\"",
+    "como": {
+      "inimigo": "Ele não pode nem ver você.",
+      "estranho": "Ele mal sabe quem você é.",
+      "conhecido": "Ele já conhece o seu chapéu.",
+      "amigo": "Ele compraria uma briga por você.",
+      "compadre": "Ele chama você de irmão. Chama todo mundo, mas com você ele chora."
+    }
+  },
+  "entrou_na_briga": "{nome} entrou na briga do seu lado.",
+  "entrou_contra": "{nome} aproveitou para entrar na briga contra você.",
+  "acudiu": "{nome} apanhou por você. Isso não se esquece.",
+  "briga": {
+    "no_boteco": "Briga no boteco!",
+    "na_rua": "Dois homens se pegam no meio da rua!",
+    "comeca": [
+      "Repita! Repita se for homem!",
+      "A sua mãe é quem deve!",
+      "Solte o meu chapéu!"
+    ],
+    "motivos": [
+      "Um diz que o outro bebeu do copo dele. O copo está no chão, vazio, sem dar razão a ninguém.",
+      "A discussão começou por causa de um bode. O bode já foi embora.",
+      "Um chamou o outro de honesto. O outro entendeu como deboche."
+    ],
+    "apartar": "Entrar no meio e apartar     ({chance}%)",
+    "ajudar": "Ficar do lado de {nome}",
+    "olhar": "Deixar que se resolvam",
+    "apartou": "Vocês têm dois braços cada um e nenhum motivo, você diz. Eles contam os braços e concordam.",
+    "nao_apartou": "\"E o doutor, quem chamou?\" Agora são dois problemas, e um deles é seu.",
+    "ajudou": "Você tomou partido. A rua anotou qual.",
+    "de_camisa": [
+      "o de cá",
+      "o de lá"
+    ],
+    "acabou": "{nome} está no chão. O outro já esqueceu por quê.",
+    "cuidar": "Abrir a mala e cuidar dele",
+    "deixar": "Deixar que durma ali mesmo",
+    "cuidou": "\"Foi o senhor que me bateu?\" Não foi. \"Então obrigado.\""
+  },
+  "roubo": {
+    "levou": "Levaram {n} moedas do seu bolso! Pega ladrão!",
+    "agarrar": "E   Agarrar o ladrão",
+    "voz": "passante homem 3",
+    "pego": "\"Está tudo aqui, doutor, eu ia devolver! Eu só estava guardando!\"",
+    "titulo": "O ladrão",
+    "opcoes": [
+      {
+        "texto": "Entregar aos soldados",
+        "honra": 1,
+        "fama": 3,
+        "suspeita": -15,
+        "fim": "Os soldados agradecem. É a primeira vez que você e eles estão do mesmo lado."
+      },
+      {
+        "texto": "Pegar o que é seu e deixar ir",
+        "honra": 3,
+        "fama": 0,
+        "fim": "Ele corre sem olhar para trás. Devia ter olhado: havia uma cerca."
+      },
+      {
+        "texto": "Deixar 3 moedas com ele",
+        "custo": 3,
+        "dinheiro": -3,
+        "honra": 6,
+        "fama": 1,
+        "fim": "Ele fica olhando as moedas. \"Doutor, o senhor está fazendo errado.\" E chora."
+      }
+    ],
+    "escapou": "O ladrão sumiu entre as casas com {n} moedas suas."
+  },
+  "assalto": {
+    "nome": "Um assaltante",
+    "fala": "A mala fica. Eu quero é o que está no bolso, e quero ligeiro.",
+    "entregar": "Entregar {n} moedas",
+    "entregou": "\"Muito agradecido.\" Ladrão educado custa o mesmo."
+  },
+  "emboscada": {
+    "fala": "Tem gente nesta vila que não esqueceu o que o senhor fez, doutor. E gente que lembra paga bem.",
+    "aviso": "É uma emboscada! São {n}."
+  }
+}

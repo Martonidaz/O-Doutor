@@ -147,7 +147,10 @@ func responder(vila: Node3D) -> void:
 	var botoes := onde.find_children("*", "Button", true, false).filter(func(botao: Button) -> bool:
 		return botao.is_visible_in_tree() and not botao.disabled)
 	if botoes.is_empty():
-		if vila.painel.visible:
+		if vila.cena.falta > 0.0:  # a fala passa sozinha, e o robô às vezes a adianta
+			if randf() < 0.05:
+				await tocar("falar")
+		elif vila.painel.visible:
 			reclamar("painel sem saída: " + vila.painel.get_node("%Titulo").text)
 		elif randf() < 0.02:
 			await tocar("falar")  # pula a cena da consulta

@@ -181,7 +181,9 @@ func perguntar(id: String, fala: String, respostas: Array, depois: Callable, de_
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in respostas:
 		var texto: String = resposta.texto
-		if resposta.get("convencer", false):
+		if resposta.has("jeito"):
+			texto = vila.prosa.escrever_chance(id, texto, resposta.jeito)
+		elif resposta.get("convencer", false):
 			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
 		opcoes.append(opcao(texto, resolver.bind(id, resposta, depois, de_todos), Partida.pode_viver(resposta)))
 	if opcoes.all(func(item: Dictionary) -> bool: return not item.ativa):
@@ -191,7 +193,10 @@ func perguntar(id: String, fala: String, respostas: Array, depois: Callable, de_
 
 func resolver(id: String, resposta: Dictionary, depois: Callable, de_todos := false) -> void:
 	var valeu := resposta
-	if resposta.get("convencer", false) and not Partida.convencer():
+	if resposta.has("jeito"):
+		if not Partida.tentar_jeito(resposta.jeito, id):
+			valeu = resposta.falha
+	elif resposta.get("convencer", false) and not Partida.convencer():
 		valeu = resposta.falha
 	mudar(id, valeu)
 	if int(valeu.get("dinheiro", 0)) != 0:
@@ -205,13 +210,9 @@ func resolver(id: String, resposta: Dictionary, depois: Callable, de_todos := fa
 	vila.painel.mostrar(fichas[id].nome, fim, opcoes)
 
 
-# Aplica o efeito e avisa quando a pessoa passa a ver o médico de outro jeito.
+# Quando a pessoa passa a ver o médico de outro jeito, quem avisa é vila.avisar_afinidade.
 func mudar(id: String, efeito: Dictionary) -> void:
-	var antes := Convivio.nivel(Partida.intimidade.get(id, 0))
 	Partida.conviver(id, efeito)
-	var agora := Convivio.nivel(Partida.intimidade.get(id, 0))
-	if agora != antes:
-		vila.noticias.text = escrever(textos.mudou[agora], id)
 	vila.perigo.policiar()
 
 
@@ -249,7 +250,7 @@ func ninguem_responde(id: String, como: String) -> void:
 		opcao(textos.opcoes.recado, func() -> void:
 			uma_vez_por_dia("recado:", id, {"intimidade": 3})
 			dizer_na_porta(id, textos.recado, "Narrador")),
-		opcao(textos.opcoes.embora, despedir.bind(id))]
+		opcao(textos.opcoes.embora, despedir.bind(id)).merged({"sai": true})]
 	vila.painel.mostrar(fichas[id].nome, textos.vazia if como == "vazia" else textos.ocupado, opcoes)
 
 
@@ -270,7 +271,7 @@ func chegar_perto(pessoa: Node3D) -> void:
 	if "atento" in pessoa:
 		vila.interlocutor = pessoa
 		pessoa.atento = true
-	await vila.gestos.aproximar(pessoa)
+	vila.gestos.aproximar(pessoa)  # sem esperar: a conversa começa enquanto ele chega
 
 
 func acolhida(id: String) -> int:
@@ -306,13 +307,13 @@ func receber(id: String) -> void:
 		opcoes.append(opcao(textos.opcoes.saude, func() -> void:
 			uma_vez_por_dia("saude:", id, {"intimidade": 5})
 			dizer_na_porta(id, "\"%s\"" % textos.saude.pick_random())))
-	opcoes.append(opcao(textos.opcoes.embora, despedir.bind(id)))
+	opcoes.append(opcao(textos.opcoes.embora, despedir.bind(id)).merged({"sai": true}))
 	vila.painel.mostrar(fichas[id].nome, fala + "\n\n" + como_vai(id), opcoes)
 
 
 # Uma linha para o jogador saber em que pé está a amizade.
 func como_vai(id: String) -> String:
-	return "(%s %s.)" % [fichas[id].apelido, textos.intimidade[Convivio.nivel(Partida.intimidade.get(id, 0))]]
+	return vila.prosa.como_vai(id)
 
 
 func dizer_na_porta(id: String, texto: String, quem: String = fichas[id].voz) -> void:
@@ -514,7 +515,7 @@ func falar() -> void:
 	var id := dentro
 	var fala: String = fichas[id].falas[Convivio.reacao(acolhida(id))]
 	var opcoes: Array[Dictionary] = []
-	if vila.conversas.has(id) and Partida.pode_conversar(id, vila.conversas[id].size()):
+	if vila.tem_conversa(id):
 		opcoes.append(opcao(textos.opcoes.assunto, func() -> void:
 			vila.fechar_painel()
 			vila.conversar(id)))
@@ -522,21 +523,21 @@ func falar() -> void:
 		opcoes.append(opcao(textos.opcoes.loja, vila.abrir_loja))
 	opcoes.append(opcao(textos.opcoes.prosa, func() -> void:
 		uma_vez_por_dia("prosa:", id, {"intimidade": 3})
-		responder(fichas[id].cafe.pick_random())))
+		vila.prosa.solta(id, fichas[id].cafe.pick_random())))
 	opcoes.append(opcao(textos.opcoes.favor, oferecer_ajuda))
-	opcoes.append(opcao(textos.opcoes.voltar, vila.fechar_painel))
+	opcoes.append(opcao(textos.opcoes.voltar, vila.fechar_painel).merged({"sai": true}))
 	Som.falar(fichas[id].voz, fala)
 	vila.painel.mostrar(fichas[id].nome, fala + "\n\n" + como_vai(id), opcoes)
 
 
-func responder(texto: String) -> void:
-	Som.falar(fichas[dentro].voz, texto)
-	mostrar(texto)
+func responder(texto: String, id := dentro) -> void:
+	Som.falar(fichas[id].voz, texto)
+	mostrar(texto, id)
 
 
-func mostrar(texto: String) -> void:
+func mostrar(texto: String, id := dentro) -> void:
 	var opcoes: Array[Dictionary] = [opcao(textos.opcoes.voltar, vila.fechar_painel)]
-	vila.painel.mostrar(fichas[dentro].nome, texto, opcoes)
+	vila.painel.mostrar(fichas[id].nome, texto, opcoes)
 
 
 # Café descansa e aproxima. Na casa de Zé não há café.
@@ -695,10 +696,10 @@ func favor_na_mao() -> Dictionary:
 	return tudo.favores.filter(func(favor: Dictionary) -> bool: return favor.id == Partida.favor)[0]
 
 
-func favor_daqui() -> Dictionary:
-	if "favor:" + dentro in Partida.feito_hoje:
+func favor_daqui(id := dentro) -> Dictionary:
+	if "favor:" + id in Partida.feito_hoje:
 		return {}
-	return Convivio.favor_de(tudo.favores, dentro, Partida.intimidade.get(dentro, 0), Partida.marcas, Partida.favores)
+	return Convivio.favor_de(tudo.favores, id, Partida.afinidade(id), Partida.marcas, Partida.favores)
 
 
 # Aonde levar: até a pessoa, se ela está na rua, ou até a porta dela. O minimapa também pergunta.
@@ -730,7 +731,7 @@ func pedir(favor: Dictionary) -> void:
 	var recusar := func() -> void:
 		Partida.feito_hoje.append("favor:" + id)
 		mudar(id, favor.recusar)
-		responder(favor.recusar.fim)
+		responder(favor.recusar.fim, id)
 	if favor.leva_a == null:
 		# Resolve ali mesmo: as respostas do favor e, no fim, a recusa.
 		var respostas: Array = favor.respostas + [favor.recusar.merged({"recusa": true})]
@@ -744,7 +745,7 @@ func pedir(favor: Dictionary) -> void:
 	var opcoes: Array[Dictionary] = [
 		opcao(favor.aceitar.texto, func() -> void:
 			Partida.favor = favor.id
-			responder(favor.aceitar.fim + "\n\n" + textos.favor.leva.format({"nome": fichas[favor.leva_a].apelido}))),
+			responder(favor.aceitar.fim + "\n\n" + textos.favor.leva.format({"nome": fichas[favor.leva_a].apelido}), id)),
 		opcao(favor.recusar.texto, recusar)]
 	vila.painel.mostrar(fichas[id].nome, favor.pede, opcoes)
 

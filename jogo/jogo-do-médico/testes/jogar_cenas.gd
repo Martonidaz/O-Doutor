@@ -3,8 +3,8 @@ extends SceneTree
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar_cenas.gd
 
 const Ocio = preload("res://regras/ocio.gd")
-const Cena = preload("res://vila/cena.gd")
 
+var Cena: GDScript  # carregada depois, quando os nós Partida e Som já existem
 var falhas := 0
 var partida: Node
 var vila: Node3D
@@ -59,6 +59,7 @@ func jogar() -> void:
 	partida.valentoes_ligados = false
 	partida.arquivo = "user://teste_cenas/partida.save"
 	root.get_node("Preferencias").valores.cenas = "sozinhas"
+	Cena = load("res://vila/cena.gd")
 	contas()
 	await sozinha()
 	await adiantada()
@@ -200,6 +201,7 @@ func parado() -> void:
 	conferir("uma conversa corta o pensamento", ocio.falando == "" and ocio.fazendo == "" and vila.legenda.text == "")
 	vila.fechar_painel()
 	for gesto: String in ocio.GESTOS:
+		ocio.proximo = INF  # nenhum outro gesto começa sozinho no meio da conta
 		ocio.fazer(gesto)
 		var acabou := await esperar(func() -> bool: return ocio.fazendo == "", 600)
 		for i in 40:

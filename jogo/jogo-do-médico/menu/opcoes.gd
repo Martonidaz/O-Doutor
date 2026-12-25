@@ -5,8 +5,8 @@ signal fechou
 
 const PAGINAS: Array[String] = ["Som", "Tela", "Textos", "Controles", "Sobre"]
 const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
-const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E", "Falar e usar"],
-	["F ou clique", "Bater ou arremessar"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu"]]
+const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E, ou 1 a 9", "Falar e usar, ou responder"],
+	["F ou clique", "Bater ou arremessar"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu, ou encerrar a conversa"]]
 const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado direito da tela", "Girar a câmera"], ["Botões", "O que está escrito neles"]]
 # A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
 const SOBRE: Array[String] = [
@@ -79,6 +79,7 @@ func mostrar(nome: String) -> void:
 			lista("Avisos na tela", "textos")
 			lista("Letra das falas", "letras")
 			lista("Tamanho do varal", "varal")
+			lista("Nas conversas, as pessoas", "conversas")
 			explicar("Na hora certa, cada aviso aparece, espera você ler e some. O menu do jogo guarda os últimos.")
 		"Controles":
 			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))

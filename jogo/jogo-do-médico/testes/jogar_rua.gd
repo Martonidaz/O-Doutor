@@ -76,6 +76,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_rua/partida.save"
 	partida.historia_ligada = false
 	DirAccess.remove_absolute(partida.arquivo)
@@ -374,8 +375,8 @@ func testar_capanga() -> void:
 	vila.perigo.sofrer(25)
 	conferir("ninguém bate em quem está conversando", partida.vida == 100)
 	vila.fechar_painel()
-	conferir("ele chega e pergunta antes de bater", await esperar(func() -> bool: return vila.painel.visible) and partida.vida == 100)
-	botoes()[1].pressed.emit()
+	conferir("ele chega e pergunta antes de bater", await esperar(func() -> bool: return vila.perigo.escolha.visible) and partida.vida == 100)
+	vila.perigo.escolha.escolher(vila.perigo.escolha.opcoes.size() - 2)  # brigar
 	capanga.guarda = 0.0  # aqui quem se testa é o soco
 	conferir("o golpe tira vida", await esperar(func() -> bool: return partida.vida == 75))
 	jogador.boneco.rotation.y = atan2(capanga.global_position.x - jogador.global_position.x, capanga.global_position.z - jogador.global_position.z)
@@ -386,8 +387,8 @@ func testar_capanga() -> void:
 		await tocar("atacar")
 		await quadros(10)
 	conferir("três socos derrubam o capanga", capanga.estado == "caido")
-	conferir("e a rua espera a decisão do médico", await esperar(func() -> bool: return vila.painel.visible))
-	botoes()[-1].pressed.emit()
+	conferir("e a rua espera a decisão do médico", await esperar(func() -> bool: return vila.perigo.escolha.visible))
+	vila.perigo.escolha.escolher(vila.perigo.escolha.opcoes.size() - 1)
 	await esperar(livre)
 	await quadros(260)
 	conferir("depois dela o capanga vai embora, mas quem o mandou não esquece", do_papel("capanga").is_empty() and partida.inimigos.size() == 1)
@@ -502,7 +503,8 @@ func testar_corpos() -> void:
 
 # Chega perto de cada pessoa da vila e confere se a tecla E serve para ela.
 func testar_conversas_de_rua() -> void:
-	partida.conversas = {"Juca": 99, "Zefa": 99, "Elias": 99, "Honorio": 99}
+	for quem: String in vila.conversas:
+		partida.conversas[quem] = 99  # acabaram as conversas longas: sobram as frases curtas
 	var pessoas: Array = vila.get_node("Moradores").get_children() + get_nodes_in_group("prosa") + do_papel("passante")
 	var mudos: Array[String] = []
 	for alguem: Node3D in pessoas:
@@ -521,13 +523,14 @@ func testar_conversas_de_rua() -> void:
 	for bicho in vila.get_node("Bichos").get_children():
 		bicho.queue_free()
 	partida.marcas.append("ouviu_fulozinha")  # sem lenda para contar, Juca diz a prosa de sempre
+	partida.feito_hoje.append("jeito:Juca")
 	for alguem: Node3D in [vila.get_node("Moradores/Juca"), do_papel("passante")[0], get_nodes_in_group("prosa").filter(func(p: Node3D) -> bool: return p.prosa == "um feirante")[0]]:
 		vila.legenda.text = ""
 		jogador.global_position = alguem.global_position * Vector3(1, 0, 1) + Vector3(0.9, 0.05, 0)
 		await quadros(2)
 		await tocar("falar")
-		conferir("E conversa com %s: %s" % [alguem.name, vila.legenda.text], vila.conversando and "\"" in vila.legenda.text)
-		conferir("e a conversa acaba", await esperar(livre) and alguem.get("estado") in [null, "passear"])
+		conferir("E conversa com %s: %s" % [alguem.name, vila.legenda.text], jogador.ativo and "\"" in vila.legenda.text)
+		conferir("e a conversa acaba", await esperar(func() -> bool: return vila.proseando == null) and alguem.get("estado") in [null, "passear"])
 	for alguem: Node3D in do_papel("passante"):
 		alguem.queue_free()
 	await quadros(2)

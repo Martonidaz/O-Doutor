@@ -78,7 +78,8 @@ func livre() -> bool:
 	return medico.ativo and not vila.conversando and not vila.ocupado and vila.na_mao == null \
 		and medico.cavalo == null and not medico.nadando and medico.guarda_ha < 0 and medico.destino == Vector3.INF \
 		and medico.velocity.length() < 0.2 and not vila.tiroteio.ligado and not vila.perigo.encerrado \
-		and vila.perigo.briga.adversario() == null and not vila.perigo.perseguido()
+		and vila.perigo.briga.adversario() == null and not vila.perigo.perseguido() \
+		and vila.proseando == null and vila.perigo.escolha.opcoes.is_empty()
 
 
 # Girar a câmera também é comando: quem olha em volta está jogando.
