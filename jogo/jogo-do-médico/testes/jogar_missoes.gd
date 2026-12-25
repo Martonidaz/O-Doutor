@@ -3,8 +3,9 @@ extends SceneTree
 #   godot --headless --path . --fixed-fps 60 --script res://testes/jogar_missoes.gd
 # SO=carta joga só uma parte. Com "-- pasta" no fim, e sem --headless, guarda imagens nessa pasta.
 
+const Som = preload("res://som/som.gd")
 const Regras = preload("res://regras/missoes.gd")
-const PARTES: Array[String] = ["lugares", "ofertas", "carta", "fragil", "conduzir", "seguir", "procurar", "emboscada", "festa", "tudo"]
+const PARTES: Array[String] = ["lugares", "ofertas", "carta", "fragil", "conduzir", "seguir", "procurar", "emboscada", "festa", "tudo", "vozes"]
 
 var falhas := 0
 var partida: Node
@@ -337,3 +338,26 @@ func tudo() -> void:
 			if not await esperar(livre, 300):
 				ruins.append(missao.id + "/" + nome + " não soltou o controle")
 	conferir("as %d conversas abrem e acabam: %s" % [vistas, ruins], ruins.is_empty())
+
+
+# O jogo e ferramentas/gerar_vozes.py têm de concordar sobre quem diz cada frase.
+func vozes() -> void:
+	await abrir(5, 1)
+	var mudas := []
+	var ditas := 0
+	for missao: Dictionary in missoes.tudo.missoes:
+		for este: Dictionary in missao.passos.values():
+			if not este.has("fala"):
+				continue
+			var frases: Array = [este.fala]
+			for vez: Dictionary in este.get("rodadas", []):
+				frases.append(vez.pede)
+			for resposta: Dictionary in este.get("respostas", []) + este.get("resultados", []):
+				frases.append(resposta.fim)
+				if resposta.has("falha"):
+					frases.append(resposta.falha.fim)
+			for frase: String in frases:
+				ditas += 1
+				if not ResourceLoader.exists(Som.arquivo_da_fala(missoes.voz(este), frase)):
+					mudas.append([missoes.voz(este), frase.left(30)])
+	conferir("as %d falas das missões têm voz: %s" % [ditas, mudas], mudas.is_empty())

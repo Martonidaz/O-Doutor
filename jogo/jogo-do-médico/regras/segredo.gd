@@ -2,6 +2,8 @@ extends RefCounted
 # O segredo do Bento: quem sabe, o que cada um faz com ele, como um boato corre e quanto o rival cresce.
 # Roda uma vez por noite, no fim de Partida.dormir().
 
+const Missoes = preload("res://regras/missoes.gd")
+
 # O que a pessoa já é, antes de conhecer o doutor. Entra na soma da postura.
 const INDOLE := {"Zefa": 25, "Damiao": 0, "Honorio": -40, "Salustiano": -5, "Praxedes": -15, "Luzia": 10, "Memoria": 60}
 # Quem descobre sozinho, e a marca da história em que isso acontece.
@@ -45,10 +47,6 @@ static func doentes_que_sobram(vagas: int, rival: int, fama: int) -> int:
 	return maxi(1, vagas - 1) if rival > fama else vagas
 
 
-static func sorte(quem: String, dia: int) -> int:
-	return absi(hash("%s sabe no dia %d" % [quem, dia])) % 100
-
-
 # A noite inteira. "falas" são as frases da manhã, de textos/missoes.json.
 static func noite(partida: Object, falas: Dictionary) -> void:
 	for marca: String in DESCOBRE:
@@ -61,7 +59,7 @@ static func noite(partida: Object, falas: Dictionary) -> void:
 		partida.sabem[quem] = agora
 		if agora == "ajuda":
 			defensores += 1
-		elif agora == "ataca" and not agiu and sorte(quem, partida.dia) < CHANCE_DE_AGIR and not "confessou" in partida.marcas:
+		elif agora == "ataca" and not agiu and Missoes.sorte(quem + " sabe", partida.dia) < CHANCE_DE_AGIR and not "confessou" in partida.marcas:
 			agiu = true  # uma maldade por noite basta
 			partida.boato = mini(100, partida.boato + 15)
 			partida.avisos.append(falas.semeou)

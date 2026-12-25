@@ -585,6 +585,11 @@ func responder(id: String, resposta: Dictionary) -> void:
 # Aplica, mostra o fim da escolha e, no botão, segue para o próximo passo.
 func concluir(id: String, valeu: Dictionary) -> void:
 	Regras.aplicar(Partida, valeu)
+	if valeu.has("acaba") and Partida.has_method("anotar"):  # o registro de acontecimentos, quando o jogo tem um
+		if valeu.acaba == "recusou":
+			Partida.anotar("recusou", id)
+		elif int(valeu.get("honra", 0)) > 0:
+			Partida.anotar("ajudou", id)
 	if int(valeu.get("dinheiro", 0)) != 0:
 		Som.tocar("moeda")
 	if int(valeu.get("vida", 0)) < 0:

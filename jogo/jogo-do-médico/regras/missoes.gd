@@ -95,8 +95,10 @@ static func ofertas(lista: Array, agora: Dictionary) -> Array:
 
 
 # Um número de 0 a 99 que parece ao acaso, mas é sempre o mesmo para o mesmo nome e o mesmo dia.
+# hash() sozinho não serve: de um dia para o outro todos os nomes andam juntos, e a ordem quase não muda.
+# rand_from_seed() embaralha o número, e a fila de amanhã não tem nada a ver com a de hoje.
 static func sorte(nome: String, dia: int) -> int:
-	return absi(hash("%s no dia %d" % [nome, dia])) % 100
+	return rand_from_seed(hash("%s no dia %d" % [nome, dia]))[0] % 100
 
 
 # --- O que uma escolha muda --------------------------------------------------

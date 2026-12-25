@@ -27,16 +27,16 @@
 },
 "gente": {
 	"Procopio": {"nome": "Mestre Procópio", "lugar": [3.0, 24.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "4f6a78", "usa_chapeu": true}},
-	"Belarmino": {"nome": "Seu Belarmino", "lugar": [-4.4, -17.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "e0d6bf"}},
-	"Teodoro": {"nome": "Seu Teodoro", "lugar": [13.5, 14.2], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "24222a"}},
+	"Felisberto": {"nome": "Seu Felisberto", "lugar": [-4.4, -17.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "e0d6bf"}},
+	"Isidoro": {"nome": "Seu Isidoro", "lugar": [13.5, 14.2], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "24222a"}},
 	"Sebastiao": {"nome": "Frei Sebastião das Pedras", "lugar": [-18.0, 130.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6b2f26", "usa_chapeu": false}},
 	"Cico": {"nome": "Ciço Rima-Torta", "lugar": [3.0, 9.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "c08a4a", "usa_chapeu": true}},
-	"Laurindo": {"nome": "Laurindo Dedo-de-Ouro", "lugar": [-12.0, 14.4], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a3128", "usa_chapeu": true}},
+	"Virgilio": {"nome": "Virgílio Dedo-de-Ouro", "lugar": [-12.0, 14.4], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a3128", "usa_chapeu": true}},
 	"Galdino": {"nome": "Galdino do Barbante", "lugar": [2.4, -9.5], "veste": {"usa_saia": false, "idade": "jovem", "cor_roupa": "5d7664"}},
 	"Memoria": {"nome": "Dona Memória", "lugar": [-38.4, -25.0], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "2c2624", "cor_calca": "2c2624"}},
 	"Anastacio": {"nome": "Seu Anastácio", "lugar": [-3.0, 17.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "93805f", "usa_chapeu": true}},
 	"Carminha": {"nome": "Carminha", "lugar": [40.0, 21.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "b5533f"}},
-	"Lindalva": {"nome": "Lindalva", "lugar": [-40.0, 20.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "8a5a44"}},
+	"Jacinta": {"nome": "Jacinta", "lugar": [-40.0, 20.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "8a5a44"}},
 	"Praxedes": {"nome": "Doutor Praxedes", "lugar": [-2.8, 11.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2230", "cor_calca": "1f2230", "usa_chapeu": true, "tem_maleta": true}},
 	"Damiao": {"nome": "Damião", "como": "Damião", "lugar": [2.8, 19.0]},
 	"Fofoqueira": {"nome": "Dona Miúda", "lugar": [2.6, 1.5], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "77505a"}},
@@ -193,20 +193,20 @@
 	"passos": {
 		"inicio": {
 			"tipo": "conversa", "com": "Zulmira",
-			"fala": "Doutor, é Lindalva, lá na roça! A criança resolveu nascer hoje, e nasce sentada, que nem o pai. Ela só quer Dona Zefa. Leve a velha depressa, a pé, no cavalo, do jeito que der!",
+			"fala": "Doutor, é Jacinta, lá na roça! A criança resolveu nascer hoje, e nasce sentada, que nem o pai. Ela só quer Dona Zefa. Leve a velha depressa, a pé, no cavalo, do jeito que der!",
 			"respostas": [
 				{"texto": "Buscar Dona Zefa", "fim": "\"Deus lhe acompanhe, e corra mais do que ele!\"", "vai": "buscar"},
 				{"texto": "Dizer que você mesmo faz o parto", "fim": "\"O senhor já fez algum?\" Você olha para o teto. \"Pois então busque a velha!\"", "honra": -1, "vai": "buscar"},
-				{"texto": "Dizer que está ocupado", "fim": "\"Ocupado com quê, criatura?\"", "honra": -4, "intimidade": {"Zulmira": -6}, "acaba": "recusou", "recado": "Lindalva teve a criança sozinha, mordendo um pano. As duas vivem. Nenhuma das duas perguntou por você."}
+				{"texto": "Dizer que está ocupado", "fim": "\"Ocupado com quê, criatura?\"", "honra": -4, "intimidade": {"Zulmira": -6}, "acaba": "recusou", "recado": "Jacinta teve a criança sozinha, mordendo um pano. As duas vivem. Nenhuma das duas perguntou por você."}
 			]
 		},
 		"buscar": {
 			"tipo": "conversa", "com": "Zefa", "objetivo": "Chamar Dona Zefa para o parto na roça.",
-			"fala": "Lindalva? Sentada? Eu avisei aquela menina que o sétimo mês engana. Me dê o braço, doutor. E não ande que nem procissão!",
+			"fala": "Jacinta? Sentada? Eu avisei aquela menina que o sétimo mês engana. Me dê o braço, doutor. E não ande que nem procissão!",
 			"respostas": [{"texto": "Levar Dona Zefa até a roça", "fim": "Ela já está na sua frente. \"Se tiver cavalo, monte. Eu vou na garupa. Se não tiver, eu tenho perna.\"", "vai": "conduzir"}]
 		},
 		"conduzir": {
-			"tipo": "conduzir", "leva": "Zefa", "com": "Lindalva", "prazo": 150, "falhou": "tarde", "objetivo": "Levar Dona Zefa até Lindalva, na roça. Com o cavalo é mais rápido.",
+			"tipo": "conduzir", "leva": "Zefa", "com": "Jacinta", "prazo": 150, "falhou": "tarde", "objetivo": "Levar Dona Zefa até Jacinta, na roça. Com o cavalo é mais rápido.",
 			"fala": "Dona Zefa! Doutor! Eu acho que ele não quer sair. Eu acho que ele ouviu falar daqui.",
 			"respostas": [
 				{"texto": "Fazer o que Dona Zefa mandar", "honra": 8, "fama": 2, "pratica": "medicina", "intimidade": {"Zefa": 18, "Zulmira": 10}, "fim": "\"Água. Pano. Agora fique quieto e segure a lamparina.\" É menino. Chora como quem reclama do preço. Dona Zefa olha para você por cima dele. \"Hoje o senhor foi doutor. Não disse uma palavra.\"", "acaba": "ajudou"},
@@ -214,7 +214,7 @@
 			]
 		},
 		"tarde": {
-			"tipo": "conversa", "com": "Lindalva", "objetivo": "O tempo acabou. Ir até a roça saber de Lindalva.",
+			"tipo": "conversa", "com": "Jacinta", "objetivo": "O tempo acabou. Ir até a roça saber de Jacinta.",
 			"fala": "Nasceu, doutor. Eu fiz sozinha. Ele nasceu roxo, eu virei de cabeça para baixo e bati, que nem a gente faz com tapete.",
 			"respostas": [
 				{"texto": "Examinar a criança sem dizer nada", "pratica": "medicina", "honra": 3, "fim": "O coração corre como bicho pequeno. Está tudo no lugar. Dona Zefa chega depois, olha a criança, olha a mãe e tira o próprio lenço para dar a ela. \"Pois agora parteira somos duas.\"", "intimidade": {"Zefa": 3}, "acaba": "sozinha"},
@@ -344,11 +344,11 @@
 	}
 },
 {
-	"id": "homem_morto", "tipo": "estranho", "titulo": "O defunto em pé", "quem": "Belarmino",
+	"id": "homem_morto", "tipo": "estranho", "titulo": "O defunto em pé", "quem": "Felisberto",
 	"quando": {"dia": 4, "cidade": 0, "periodo": ["manha", "tarde"]},
 	"passos": {
 		"inicio": {
-			"tipo": "conversa", "com": "Belarmino",
+			"tipo": "conversa", "com": "Felisberto",
 			"fala": "Doutor, eu morri. Está no cartório, com carimbo. Foi erro do escrivão, mas o escrivão não erra. Não posso vender a minha vaca, porque é de um morto. Fui reclamar, e me deram os pêsames. Preciso de um papel dizendo que eu vivo.",
 			"respostas": [
 				{"texto": "Examinar e atestar que ele está vivo", "honra": 5, "fama": 2, "pratica": "medicina", "fim": "Você escuta o peito dele. \"Atesto, para os devidos fins, que este homem respira.\" Ele lê, comovido. \"Está melhor que a minha certidão de batismo.\"", "vai": "espera_vivo"},
@@ -356,19 +356,19 @@
 				{"texto": "Dar os pêsames", "fim": "\"Obrigado\", diz ele, por costume. E sai muito ofendido.", "fama": 1, "acaba": "pesames"}
 			]
 		},
-		"espera_vivo": {"tipo": "esperar", "dias": 2, "vai": "vivo", "objetivo": "O cartório vai examinar o atestado de Seu Belarmino."},
+		"espera_vivo": {"tipo": "esperar", "dias": 2, "vai": "vivo", "objetivo": "O cartório vai examinar o atestado de Seu Felisberto."},
 		"vivo": {
-			"tipo": "conversa", "com": "Belarmino", "aviso": "Seu Belarmino voltou do cartório. Continua morto.", "objetivo": "Seu Belarmino voltou do cartório.",
+			"tipo": "conversa", "com": "Felisberto", "aviso": "Seu Felisberto voltou do cartório. Continua morto.", "objetivo": "Seu Felisberto voltou do cartório.",
 			"fala": "O escrivão leu o seu papel e disse: \"Isto prova que alguém está vivo. Não prova que é o senhor.\" E pediu duas testemunhas que tivessem ido ao meu enterro.",
 			"respostas": [
-				{"texto": "Ir ao cartório jurar que foi ao enterro e que foi muito ruim", "jeito": "mentir", "honra": 1, "fama": 5, "fim": "\"O morto não colaborava\", você declara. \"Mexia-se.\" O escrivão, que respeita detalhe, carimba. Seu Belarmino sai do cartório com quarenta e dois anos e um minuto de idade.", "acaba": "ressuscitou",
+				{"texto": "Ir ao cartório jurar que foi ao enterro e que foi muito ruim", "jeito": "mentir", "honra": 1, "fama": 5, "fim": "\"O morto não colaborava\", você declara. \"Mexia-se.\" O escrivão, que respeita detalhe, carimba. Seu Felisberto sai do cartório com quarenta e dois anos e um minuto de idade.", "acaba": "ressuscitou",
 					"falha": {"fim": "\"E que flores havia, doutor?\" Você diz rosas. Na seca. O escrivão carimba os dois como suspeitos.", "suspeita": 15, "fama": -2, "acaba": "suspeito"}},
-				{"texto": "Sugerir que ele nasça de novo, com outro nome", "honra": 3, "fim": "Ele pensa a tarde inteira num nome. Escolhe Belarmino. \"É que eu já estava acostumado.\"", "acaba": "renasceu"}
+				{"texto": "Sugerir que ele nasça de novo, com outro nome", "honra": 3, "fim": "Ele pensa a tarde inteira num nome. Escolhe Felisberto. \"É que eu já estava acostumado.\"", "acaba": "renasceu"}
 			]
 		},
-		"espera_mortos": {"tipo": "esperar", "dias": 3, "vai": "mortos", "objetivo": "Seu Belarmino descobriu as vantagens de estar morto."},
+		"espera_mortos": {"tipo": "esperar", "dias": 3, "vai": "mortos", "objetivo": "Seu Felisberto descobriu as vantagens de estar morto."},
 		"mortos": {
-			"tipo": "conversa", "com": "Belarmino", "aviso": "Há seis homens de braços cruzados na frente do cemitério. Dizem que querem morrer no papel.", "objetivo": "Seu Belarmino trouxe amigos que também querem morrer.",
+			"tipo": "conversa", "com": "Felisberto", "aviso": "Há seis homens de braços cruzados na frente do cemitério. Dizem que querem morrer no papel.", "objetivo": "Seu Felisberto trouxe amigos que também querem morrer.",
 			"fala": "Doutor, falei bem do senhor no além. Tenho aqui seis amigos que também querem falecer antes do imposto de agosto. Pagam três moedas por cabeça. O Quincas pergunta se dá para morrer só até sexta.",
 			"respostas": [
 				{"texto": "Matar os seis, no papel", "dinheiro": 18, "honra": -9, "suspeita": 20, "fim": "Seis viúvas recebem visita de pêsames no mesmo dia. Uma delas gosta da ideia e não desfaz.", "acaba": "matou"},
@@ -379,11 +379,11 @@
 	}
 },
 {
-	"id": "galinha_francisca", "tipo": "estranho", "titulo": "Dona Francisca", "quem": "Teodoro",
+	"id": "galinha_francisca", "tipo": "estranho", "titulo": "Dona Francisca", "quem": "Isidoro",
 	"quando": {"dia": 3, "cidade": 0, "periodo": ["manha", "tarde"]},
 	"passos": {
 		"inicio": {
-			"tipo": "conversa", "com": "Teodoro",
+			"tipo": "conversa", "com": "Isidoro",
 			"fala": "Boa tarde, doutor. Esta é minha senhora, Dona Francisca. (Ele levanta uma galinha com as duas mãos.) Ela morreu em abril e voltou em maio, um pouco mudada. Não dorme bem. O senhor pode ver o que ela tem?",
 			"respostas": [
 				{"texto": "Examinar a galinha com todo o respeito", "honra": 4, "pratica": "medicina", "fim": "Você ouve o peito, olha a língua e prescreve milho e sossego. \"Ela sempre dizia que lhe faltava sossego\", ele responde. A galinha põe um ovo na sua mala. Parece pagamento.", "vida": 5, "vai": "espera"},
@@ -392,9 +392,9 @@
 					"falha": {"fim": "\"A Francisca acha que o senhor é ladrão. Ela sempre foi boa de gente.\"", "honra": -6, "vai": "espera"}}
 			]
 		},
-		"espera": {"tipo": "esperar", "dias": 2, "vai": "sumiu", "objetivo": "Seu Teodoro levou Dona Francisca para casa."},
+		"espera": {"tipo": "esperar", "dias": 2, "vai": "sumiu", "objetivo": "Seu Isidoro levou Dona Francisca para casa."},
 		"sumiu": {
-			"tipo": "conversa", "com": "Teodoro", "aviso": "Seu Teodoro anda pela rua chamando a mulher pelo nome. Ela não responde.", "objetivo": "Seu Teodoro perdeu Dona Francisca.",
+			"tipo": "conversa", "com": "Isidoro", "aviso": "Seu Isidoro anda pela rua chamando a mulher pelo nome. Ela não responde.", "objetivo": "Seu Isidoro perdeu Dona Francisca.",
 			"fala": "Ela sumiu, doutor. Deixei a porta aberta, porque a Francisca nunca gostou de porta fechada. Dessa vez eu não aguento. Uma vez a gente aguenta. Duas é falta de educação de Deus.",
 			"respostas": [
 				{"texto": "Sair para procurar Dona Francisca", "honra": 3, "fim": "\"Ela gosta de lugar com sombra e com assunto.\"", "vai": "procurar"},
@@ -407,10 +407,10 @@
 			"respostas": [{"texto": "Levar a mãe e os sete ovos no paletó", "fim": "Você atravessa a vila com uma galinha debaixo do braço e o paletó cheio de ovos. Ninguém pergunta nada. É pior quando não perguntam.", "fama": 2, "vai": "devolver"}]
 		},
 		"devolver": {
-			"tipo": "conversa", "com": "Teodoro", "objetivo": "Devolver Dona Francisca a Seu Teodoro.",
+			"tipo": "conversa", "com": "Isidoro", "objetivo": "Devolver Dona Francisca a Seu Isidoro.",
 			"fala": "Francisca! Mulher! E com sete? (Ele senta no chão, porque as pernas não esperam.) Trinta anos a gente tentou, doutor. Trinta anos.",
 			"respostas": [
-				{"texto": "\"Parabéns, Seu Teodoro. São a cara do pai\"", "honra": 7, "vida": 20, "fama": 3, "fim": "Ele ri, chora e escolhe sete nomes, tudo ao mesmo tempo. O mais bagunceiro vai se chamar Doutor.", "acaba": "pai", "recado": "Nasceram sete pintos na casa de Seu Teodoro. Ele passou de porta em porta para avisar."},
+				{"texto": "\"Parabéns, Seu Isidoro. São a cara do pai\"", "honra": 7, "vida": 20, "fama": 3, "fim": "Ele ri, chora e escolhe sete nomes, tudo ao mesmo tempo. O mais bagunceiro vai se chamar Doutor.", "acaba": "pai", "recado": "Nasceram sete pintos na casa de Seu Isidoro. Ele passou de porta em porta para avisar."},
 				{"texto": "Entregar a galinha e não dizer nada", "honra": 4, "fim": "Há silêncios que também são remédio. Este não custou nada.", "acaba": "calou"}
 			]
 		}
@@ -480,11 +480,11 @@
 	}
 },
 {
-	"id": "dedo_de_ouro", "tipo": "estranho", "titulo": "Dedo-de-Ouro", "quem": "Laurindo",
+	"id": "dedo_de_ouro", "tipo": "estranho", "titulo": "Dedo-de-Ouro", "quem": "Virgilio",
 	"quando": {"dia": 7, "cidade": 0, "periodo": ["tarde", "noite"]},
 	"passos": {
 		"inicio": {
-			"tipo": "conversa", "com": "Laurindo",
+			"tipo": "conversa", "com": "Virgilio",
 			"fala": "O senhor corta dedo? Este aqui. (É o indicador da mão direita.) Matou dezenove. O resto da mão é boa gente. Sem ele eu não atiro mais, e ninguém pode mandar em mim. Pago bem. Não vou gritar.",
 			"respostas": [
 				{"texto": "Cortar", "dinheiro": 15, "honra": 2, "pratica": "medicina", "marca": "cortou_o_dedo", "fim": "Ele não grita. Olha o dedo na bacia como quem olha um parente difícil. \"Enterre longe de mim. Ele puxa conversa.\"", "vai": "espera"},
@@ -493,10 +493,10 @@
 				{"texto": "Entregar o homem aos soldados", "dinheiro": 25, "honra": -8, "suspeita": -30, "fim": "Ele vê os soldados e não corre. \"O senhor podia ter cortado, doutor. Dava menos trabalho.\"", "acaba": "entregou"}
 			]
 		},
-		"espera": {"tipo": "esperar", "dias": 4, "vai": "roca", "objetivo": "Laurindo foi embora pela estrada da roça."},
+		"espera": {"tipo": "esperar", "dias": 4, "vai": "roca", "objetivo": "Virgílio foi embora pela estrada da roça."},
 		"roca": {
-			"tipo": "conversa", "com": "Laurindo", "gente": {"nome": "Laurindo", "como": "Laurindo Dedo-de-Ouro", "lugar": [-39.0, 30.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "cdb06e", "usa_chapeu": true}},
-			"aviso": "Laurindo plantou uma roça de feijão. Manda dizer que o senhor vá ver.", "objetivo": "Laurindo quer mostrar a roça dele.",
+			"tipo": "conversa", "com": "Virgilio", "gente": {"nome": "Virgílio", "como": "Virgílio Dedo-de-Ouro", "lugar": [-39.0, 30.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "cdb06e", "usa_chapeu": true}},
+			"aviso": "Virgílio plantou uma roça de feijão. Manda dizer que o senhor vá ver.", "objetivo": "Virgílio quer mostrar a roça dele.",
 			"fala": "Dezenove covas, doutor. Fiz uma para cada um. Em cada cova, três feijões. Eu digo o nome e depois planto. O Zeca de Aurora brotou ontem.",
 			"respostas": [
 				{"texto": "Ajudar a plantar o vigésimo", "honra": 8, "vida": 10, "pratica": "plantas", "ervas": 2, "fim": "\"E este é de quem?\", ele pergunta. Você diz um nome: Anselmo. Ele não estranha. Abre a cova com cuidado e espera você pôr a terra.", "acaba": "plantou"},
