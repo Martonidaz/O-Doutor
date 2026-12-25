@@ -27,6 +27,10 @@ const Lugares = preload("res://regras/lugares.gd")
 const Mapa = preload("res://regras/descoberta.gd")
 const Montaria = preload("res://regras/montaria.gd")
 const Jornada = preload("res://regras/jornada.gd")
+const Posse = preload("res://regras/posse.gd")
+const Bichos = preload("res://regras/bichos.gd")
+const Trem = preload("res://regras/trem.gd")
+const Ritos = preload("res://regras/ritos.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -80,6 +84,8 @@ func _init() -> void:
 	testar_mapa_visto()
 	testar_montaria()
 	testar_jornada()
+	testar_posse()
+	testar_trem_e_ritos()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -1376,6 +1382,47 @@ func testar_montaria() -> void:
 	conferir("quem monta bem quase não sente o peso", Montaria.fator("cavalo", 5, "pessoa", []) > Montaria.fator("cavalo", 1, "", []), true)
 	conferir("com alforje a carga não pesa", Montaria.fator("cavalo", 1, "carga", ["alforje"]), 2.1)
 	conferir("gente não vai no jumento, nem carga na mula", [Montaria.aceita("jumento", "pessoa"), Montaria.aceita("mula", "carga"), Montaria.aceita("mula", "pessoa")], [false, false, true])
+
+
+func testar_posse() -> void:
+	var partida := nova_partida()
+	conferir("Bento começa só com o Alazão", [Posse.pode_usar("alazao", partida), Posse.pode_usar("canela", partida)], [true, false])
+	conferir("o Alazão não se vende", [Posse.vender("alazao", partida), Posse.meus(partida).size()], [false, 0])
+	conferir("comprar uma vez, e não duas", [Posse.comprar("canela", partida), Posse.comprar("canela", partida), Posse.meus(partida)[0].preco], [true, false, 12])
+	conferir("o que é seu sai da lista da loja", Posse.a_venda(partida).any(func(um: Dictionary) -> bool: return um.id == "canela"), false)
+	conferir("vender devolve ao dono", [Posse.vender("canela", partida), Posse.e_seu("canela", partida)], [true, false])
+	partida.dinheiro = 1
+	conferir("sem moedas não há aluguel", [Posse.alugar("mansinha", partida), Posse.alugar("sereno", partida), partida.dinheiro], [false, true, 0])
+	# As contas do docs/passo-22: 20 de fome no começo e 20 por noite.
+	partida.ano = 1878
+	for noite in 3:
+		Bichos.passar_a_noite(partida, "alazao", "cavalo")
+	conferir("três noites sem comida: 80, e ele enfraquece", [Bichos.fome(partida, "alazao"), Bichos.pressa(partida, "alazao")], [80, 0.7])
+	Bichos.passar_a_noite(partida, "alazao", "cavalo")
+	conferir("na quarta ele se magoa", [Bichos.fome(partida, "alazao"), Bichos.amizade(partida, "alazao")], [100, 25])
+	partida.ano = 1881
+	partida.bichos.alazao.fome = 0
+	Bichos.passar_a_noite(partida, "alazao", "cavalo")
+	conferir("depois da seca ele pasta sozinho, e a fome cresce a metade", Bichos.fome(partida, "alazao"), 10)
+	Posse.comprar("mansinha", partida)
+	partida.bichos.mansinha = {"amizade": -40, "fome": 100}
+	Posse.passar_a_noite(partida)
+	conferir("maltratado demais, foge", [Posse.e_seu("mansinha", partida), "bicho_fugiu" in partida.avisos], [false, true])
+	var textos := ler_json("animais")
+	conferir("todo animal e veículo tem dica", Posse.LISTA.values().all(func(um: Dictionary) -> bool: return textos.dicas.montar.has(um.tipo)), true)
+	partida.free()
+
+
+func testar_trem_e_ritos() -> void:
+	conferir("o trem sai e chega parado, e no meio está no meio", [Trem.lugar(0, 100, 0.0), Trem.lugar(0, 100, 0.5), Trem.lugar(0, 100, 1.0)], [0.0, 50.0, 100.0])
+	conferir("no primeiro décimo da viagem anda só 2,8% do caminho", is_equal_approx(Trem.lugar(0, 100, 0.1), 2.8), true)
+	conferir("nada nasce em cima dos trilhos", [Lugares.livre(Vector3(Trem.TRILHO, 0, 420)), Lugares.livre(Vector3(46, 0, 470))], [false, true])
+	var textos := ler_json("ritos")
+	conferir("todo rito tem os textos de que precisa", Ritos.LISTA.keys().all(func(id: String) -> bool:
+		return textos.ritos[id].has_all(["titulo", "hora", "quem", "texto", "bem", "vexame", "olhou"]) and textos.ritos[id].has("batida") == Ritos.LISTA[id].has("batida_policial")), true)
+	conferir("toda casa de fé tem a sua reunião", Lugares.SAGRADOS.keys().all(func(casa: String) -> bool:
+		return Ritos.LISTA.values().any(func(rito: Dictionary) -> bool: return rito.casa == casa)), true)
+	conferir("a polícia bate em uma noite de cada cinco", [Ritos.como_foi("toque", 0.0, 0.19), Ritos.como_foi("toque", 0.0, 0.21), Ritos.como_foi("missa", 0.0, 0.0)], ["batida", "bem", "bem"])
 
 
 func testar_jornada() -> void:

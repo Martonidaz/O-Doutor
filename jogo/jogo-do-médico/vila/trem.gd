@@ -330,7 +330,9 @@ func abrir(i: int) -> void:
 		opcoes.append({"texto": textos.bilhete.format({"cidade": nome_da(para_la), "preco": Regras.preco(i, para_la)}),
 			"ativa": Partida.dinheiro >= Regras.preco(i, para_la), "acao": viajar.bind(i, para_la)})
 	opcoes.append({"texto": textos.ficar, "acao": vila.fechar_painel})
-	var texto: String = textos.fala if destinos else textos.sem_destino
+	var fala: String = textos.fala if destinos else textos.sem_destino
+	Som.falar("Chefe da estação", fala)
+	var texto := fala + ("\n\n" + textos.cavalo if destinos else "")
 	if not Regras.funciona(0, Partida):
 		texto += "\n\n" + textos.obra
 	vila.painel.mostrar(textos.titulo.format({"cidade": nome_da(i)}), texto, opcoes)

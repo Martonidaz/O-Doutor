@@ -1,7 +1,8 @@
 {
  "dica": "E   Falar com o chefe da estação",
  "titulo": "Estação de {cidade}",
- "fala": "\"O trem sai quando chega, doutor, e chega quando sai. Nos outros dias, atrasa.\"\n\nSeu cavalo viaja no vagão de carga, se estiver perto da plataforma.",
+ "fala": "\"O trem sai quando chega, doutor, e chega quando sai. Nos outros dias, atrasa.\"",
+ "cavalo": "Seu cavalo viaja no vagão de carga, se estiver perto da plataforma.",
  "sem_destino": "\"O senhor ainda não tem para onde ir de trem. Em Fortaleza só entra quem leva carta de recomendação. Eu mesmo já pedi a minha.\"",
  "obra": "\"Até 1882 a linha chega em Serra Dourada. É o que diz o papel. Quem assenta os trilhos é gente fugida da seca, e a paga é comida.\"",
  "bilhete": "Bilhete para {cidade}     (moedas: {preco})",
