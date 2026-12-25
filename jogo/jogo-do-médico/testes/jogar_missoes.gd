@@ -149,6 +149,14 @@ func lugares() -> void:
 						livres.append([absf(x) + absf(z), pergunta.transform.origin.x, pergunta.transform.origin.z])
 			livres.sort()
 			presos.append([nome, livres.slice(0, 2)])  # e onde haveria lugar por perto
+	# Quem espera em cima da mesa de jogo ou da loja rouba o E do dono dela.
+	var em_cima := []
+	for quem: String in missoes.tudo.gente:
+		var lugar := Vector3(missoes.tudo.gente[quem].lugar[0], 0, missoes.tudo.gente[quem].lugar[1])
+		for dono: Node3D in vila.jogos.rivais.values() + vila.comercio.donos.values():
+			if Vector2(dono.global_position.x - lugar.x, dono.global_position.z - lugar.z).length() < 3.5:
+				em_cima.append([quem, dono.global_position])
+	conferir("ninguém espera em cima de uma loja ou mesa: %s" % [em_cima], em_cima.is_empty())
 	conferir("nenhum lugar fica dentro de parede: %s" % [presos], presos.is_empty())
 
 

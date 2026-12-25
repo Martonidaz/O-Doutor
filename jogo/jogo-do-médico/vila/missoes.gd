@@ -44,8 +44,8 @@ func montar_placar() -> void:
 	placar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	placar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	placar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	placar.offset_left = -330
-	placar.offset_right = -20
+	placar.offset_left = -420
+	placar.offset_right = -104  # as folhas de ervas, tônicos e doses ficam na beirada
 	placar.offset_top = 196
 	placar.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	vila.get_node("Interface").add_child(placar)
@@ -112,12 +112,16 @@ func entre_paredes() -> bool:
 	return vila.jogador.global_position.x > 60
 
 
-# Durante uma conversa ou dentro de casa, ninguém desta parte do jogo sai andando.
+# Durante uma conversa ou dentro de casa, ninguém desta parte do jogo sai andando, e os sinais somem.
 func congelar(sim: bool) -> void:
 	for cena: Dictionary in cenas.values():
 		for alguem: Node in cena.gente:
 			if is_instance_valid(alguem) and alguem is CharacterBody3D:
 				alguem.set_physics_process(not sim)
+			elif is_instance_valid(alguem) and alguem is Label3D:
+				alguem.visible = not sim  # de perto, o "?" taparia o rosto de quem fala
+			elif is_instance_valid(alguem) and alguem is Marker3D:
+				alguem.get_child(0).visible = not sim
 
 
 # Põe na rua as missões em andamento e as ofertas do dia, e tira o que já não vale.

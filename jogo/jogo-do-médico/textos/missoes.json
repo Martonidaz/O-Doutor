@@ -26,7 +26,7 @@
 	"rival": "Um dos seus doentes amanheceu na porta do doutor Praxedes."
 },
 "gente": {
-	"Procopio": {"nome": "Mestre Procópio", "lugar": [3.0, 24.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "4f6a78", "usa_chapeu": true}},
+	"Procopio": {"nome": "Mestre Procópio", "lugar": [-2.8, 24.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "4f6a78", "usa_chapeu": true}},
 	"Felisberto": {"nome": "Seu Felisberto", "lugar": [-4.4, -17.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "e0d6bf"}},
 	"Isidoro": {"nome": "Seu Isidoro", "lugar": [13.5, 14.2], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "24222a"}},
 	"Sebastiao": {"nome": "Frei Sebastião das Pedras", "lugar": [-18.0, 130.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6b2f26", "usa_chapeu": false}},

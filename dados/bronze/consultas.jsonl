@@ -15,3 +15,4 @@
 {"id_evento":"b6eafa4e8a84af87e871824e517d2414","dia":12,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"disenteria","remedio":null}
 {"id_evento":"330a8b8de0df115c80e017f8b76fd91e","dia":12,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"maleita","remedio":null}
 {"id_evento":"73a3b0878bc5cd1bb08fb02441f3179c","dia":13,"paciente":"Firmino","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"pneumonia","remedio":null}
+{"id_evento":"bf1bdbe1b23961c78ccfa3fd37857eab","dia":10,"paciente":"Tonho","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"resfriado","remedio":null}
