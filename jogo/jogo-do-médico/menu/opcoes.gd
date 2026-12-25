@@ -37,7 +37,7 @@ func _ready() -> void:
 		aba.size_flags_horizontal = SIZE_EXPAND_FILL
 		abas[nome] = aba
 	conteudo.add_theme_constant_override("separation", 6)
-	conteudo.custom_minimum_size.y = 372  # a página mais alta; assim o painel não muda de tamanho
+	conteudo.custom_minimum_size.y = 388  # a página mais alta; assim o painel não muda de tamanho
 	coluna.add_child(conteudo)
 	var rodape := HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 8)
@@ -75,11 +75,13 @@ func mostrar(nome: String) -> void:
 			chave("Sombras do sol", Preferencias.valores.sombras, func(sim: bool) -> void: Preferencias.mudar("sombras", sim))
 			chave("Mostrar quadros por segundo", Preferencias.valores.medidor, func(sim: bool) -> void: Preferencias.mudar("medidor", sim))
 		"Textos":
+			lista("Falas nas cenas", "cenas")
 			lista("Avisos na tela", "textos")
 			lista("Letra das falas", "letras")
 			lista("Tamanho do varal", "varal")
 			lista("Nas conversas, as pessoas", "conversas")
-			explicar("Na hora certa, cada aviso aparece, espera você ler e some. O menu do jogo guarda os últimos.")
+			chave("Assombrações de noite (sem elas, a noite é só noite)", Preferencias.valores.assombros, func(sim: bool) -> void: Preferencias.mudar("assombros", sim))
+			explicar("Cada aviso espera você ler e some. O menu guarda os últimos.")
 		"Controles":
 			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))
 			chave("Inverter a câmera para cima e para baixo", Preferencias.valores.inverter, func(sim: bool) -> void: Preferencias.mudar("inverter", sim))

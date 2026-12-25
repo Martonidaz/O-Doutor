@@ -37,6 +37,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_historia/partida.save"
 	# Um nome depois de "--" joga só aquele caminho.

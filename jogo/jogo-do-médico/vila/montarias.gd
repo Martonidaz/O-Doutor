@@ -35,7 +35,7 @@ func comecar(dona: Node3D) -> void:
 	donos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/animais.json"))
 	animais.append(vila.cavalo)
 	var chegada: Vector3 = vila.cavalo.global_position
-	var vagas := 0  # os que são do médico esperam em fila, atrás do Alazão
+	var vagas := 0  # os que são do médico esperam atrás do Alazão, dois a dois: em fila, eles entravam na roda de capoeira
 	for id: String in Posse.LISTA:
 		if id == "alazao":
 			continue
@@ -43,7 +43,8 @@ func comecar(dona: Node3D) -> void:
 		novo.position = Posse.LISTA[id].pasto
 		if Posse.e_seu(id, Partida) and not novo.flutua:
 			vagas += 1
-			novo.position = chegada + Vector3(-0.4, 0, 3.4 * vagas)
+			@warning_ignore("integer_division")
+			novo.position = chegada + Vector3(-0.4 + 2.2 * ((vagas - 1) / 2), 0, 3.4 * ((vagas - 1) % 2 + 1))
 		vila.add_child(novo)
 		vila.get_node("Mapa").so_de_perto(novo)
 		animais.append(novo)

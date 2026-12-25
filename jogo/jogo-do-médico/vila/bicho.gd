@@ -15,6 +15,7 @@ const JEITOS := {
 	"cachorro": {"andar": 1.3, "correr": 4.6, "medo": 0.0, "passeio": 6.0, "pausa": 4.0},
 	"gato": {"andar": 0.9, "correr": 5.5, "medo": 2.0, "passeio": 4.0, "pausa": 7.0},
 	"galinha": {"andar": 0.7, "correr": 3.6, "medo": 1.5, "passeio": 2.5, "pausa": 2.5},
+	"cabra": {"andar": 0.8, "correr": 4.0, "medo": 0.0, "passeio": 3.0, "pausa": 6.0},
 	"jumento": {"andar": 0.7, "correr": 3.0, "medo": 0.0, "passeio": 3.0, "pausa": 12.0},
 	"caititu": {"andar": 1.1, "correr": 6.0, "medo": 6.0, "passeio": 5.0, "pausa": 4.0},
 	"asa_branca": {"andar": 0.4, "correr": 7.0, "medo": 6.0, "passeio": 1.5, "pausa": 3.0},
@@ -28,7 +29,7 @@ const JEITOS := {
 	"tatu": {"andar": 0.6, "correr": 4.0, "medo": 4.0, "passeio": 3.0, "pausa": 4.0},
 	"veado": {"andar": 1.2, "correr": 8.5, "medo": 10.0, "passeio": 6.0, "pausa": 5.0},
 }
-const PASSOS := {"calango": 26.0, "cachorro": 8.0, "gato": 13.0, "galinha": 16.0, "jumento": 3.5, "caititu": 12.0, "asa_branca": 18.0, "urubu": 0.0,
+const PASSOS := {"calango": 26.0, "cachorro": 8.0, "gato": 13.0, "galinha": 16.0, "jumento": 3.5, "cabra": 9.0, "caititu": 12.0, "asa_branca": 18.0, "urubu": 0.0,
 	"bode": 6.5, "ovelha": 8.0, "porco": 11.0, "onca": 5.0, "cobra": 9.0, "raposa": 10.0, "tatu": 16.0, "veado": 4.5}
 const ALTO := 5.0  # metros que a asa-branca sobe quando foge
 const PERTO_DO_DONO := 1.7
@@ -40,7 +41,7 @@ const PACIENCIA := 15.0  # segundos até ele voltar a pensar em atacar
 const PERSEGUE := 5.0  # segundos correndo atrás
 const SUSTO := 4.0  # o gato só foge de quem chega mais rápido que isto
 
-@export_enum("calango", "cachorro", "gato", "galinha", "jumento", "caititu", "asa_branca", "urubu", "bode", "ovelha", "porco", "onca", "cobra", "raposa", "tatu", "veado") var tipo := "calango"
+@export_enum("calango", "cachorro", "gato", "galinha", "jumento", "cabra", "caititu", "asa_branca", "urubu", "bode", "ovelha", "porco", "onca", "cobra", "raposa", "tatu", "veado") var tipo := "calango"
 @export var cor := Color("7a6a45")
 
 var centro := Vector3.ZERO  # o meio da cidade onde ele mora
@@ -78,6 +79,8 @@ func _ready() -> void:
 			montar_quadrupede(0.2, 0.075, 0.38, 0.1)
 		"jumento":
 			montar_quadrupede(0.72, 0.21, 1.15, 0.3)
+		"cabra":
+			montar_quadrupede(0.42, 0.15, 0.7, 0.18)
 		"caititu":
 			montar_quadrupede(0.32, 0.15, 0.62, 0.2)
 		"bode":
@@ -124,6 +127,17 @@ func receber_carinho(quem: CharacterBody3D) -> void:
 	falta = 4.0
 	contente = 8.0
 	medico = quem
+
+
+# Alguém assobiou: ele larga o que fazia e vem ver.
+func atender(quem: CharacterBody3D) -> void:
+	medico = quem
+	estado = "andando"
+	var volta := global_position - quem.global_position
+	volta.y = 0
+	destino = na_rua(quem.global_position + volta.normalized() * 1.2)
+	falta = 6.0
+	contente = 4.0
 
 
 func amigo() -> bool:
@@ -422,6 +436,14 @@ func montar_quadrupede(altura: float, grossura: float, comprimento: float, crane
 			peca(capsula(0.045, 0.34), cor.darkened(0.25), Vector3(0.1 * lado, 0.28, -0.04), Vector3(0, 0, -14 * lado), cabeca)
 		peca(capsula(0.03, 0.9), cor.darkened(0.55), Vector3(0, grossura * 0.93, 0), Vector3(90, 0, 0))
 		peca(capsula(0.03, 0.4), cor.darkened(0.55), Vector3(0, grossura * 0.93, 0.25), Vector3(0, 0, 90))
+	elif tipo == "cabra":
+		# Chifre para trás, barbicha e o rabo curto de pé.
+		rabo.scale = Vector3.ONE * 0.35
+		peca(capsula(0.07, 0.3), cor, Vector3(0, -0.1, -0.1), Vector3(40, 0, 0), cabeca)
+		peca(cone(0.02, 0.09), cor.darkened(0.35), Vector3(0, -0.12, 0.13), Vector3(180, 0, 0), cabeca)
+		for lado: float in [1.0, -1.0]:
+			peca(cone(0.022, 0.17), Color("5a5046"), Vector3(0.045 * lado, 0.14, -0.05), Vector3(-35, 0, -10 * lado), cabeca)
+			peca(capsula(0.025, 0.13), cor.darkened(0.2), Vector3(0.11 * lado, 0.02, -0.02), Vector3(0, 0, 65 * lado), cabeca)
 	elif tipo == "caititu":
 		# O colar de pelo claro no pescoço dá o outro nome dele: porco-do-mato-de-coleira.
 		rabo.scale = Vector3.ONE * 0.25

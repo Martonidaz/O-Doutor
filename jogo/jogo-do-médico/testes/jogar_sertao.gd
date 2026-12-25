@@ -41,6 +41,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_sertao/partida.save"
 	await abrir(8, 1878)

@@ -140,6 +140,21 @@ def falas_dos_acasos(por, acasos):
     por("capanga", acasos["emboscada"]["fala"], em_cena)
 
 
+def falas_da_capoeira(por, capoeira):
+    """Tudo o que Mestre Aniceto diz, na conversa e no meio da roda."""
+    listas = ["ola", "historias", "pegou", "demorou", "certo", "aprendeu"]
+    for texto in sum((capoeira[lista] for lista in listas), []) + list(capoeira["recusa"].values()) + [capoeira["amanha"], capoeira["jogou"]]:
+        por(capoeira["nome"], texto, em_cena)
+
+
+def falas_da_sina(por, sina):
+    """O narrador conta a conversa com quem jurou, e o matador diz a que veio."""
+    for texto in list(sina["falas"].values()) + list(sina["fins"].values()):
+        por("Narrador", texto, contado)
+    for motivo in sina["falas"]:
+        por("capanga", sina["matador"][motivo], em_cena)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -187,6 +202,14 @@ def falas_do_jogo():
         narrar(texto)
 
     vila = ler("vila")
+    # O filme do tiroteio, como ele acaba e o que Bento pensa quando fica parado.
+    for fala in vila["tiroteio"]["filme"]:
+        por(fala["quem"], fala["fala"], em_cena)
+    for texto in vila["tiroteio"]["fim"]:
+        narrar(texto)
+    for ideia in ler("ocio")["pensamentos"]:
+        for texto in ideia["falas"]:
+            por("Bento", texto, em_cena)
     for quem, conversas in ler("conversas").items():
         nome = vila["nomes"].get(quem, quem)
         for conversa in conversas:
@@ -253,6 +276,14 @@ def falas_do_jogo():
         for frase in frases:
             por(lendas["nomes"][quem], frase, em_cena)
 
+    # As assombrações: o narrador conta, e entre aspas fala quem apareceu.
+    for assombro in ler("assombros")["assombros"].values():
+        for texto in (assombro["encontro"], assombro["viveu"]["fim"], assombro["explicou"]["fim"]):
+            por(assombro["voz"], texto, contado)
+    por("Narrador", ler("assombros")["foi"], contado)
+    for nome in ("crente", "cetico", "meio"):
+        por("Narrador", ler("assombros")["fechos"][nome], contado)
+
     # A viagem até a capital: o narrador conta, e entre aspas fala quem está na missão.
     jornada = ler("jornada")
     for missao in jornada["missoes"]:
@@ -286,6 +317,8 @@ def falas_do_jogo():
                 por(papel, fim.get("fim", ""), contado)
     falas_da_briga(por, ler("perigo")["briga"])
     falas_dos_acasos(por, ler("acasos"))
+    falas_da_capoeira(por, ler("capoeira"))
+    falas_da_sina(por, ler("sina"))
 
     for paciente in pacientes:
         nome = paciente["nome"]
@@ -298,7 +331,9 @@ def falas_do_jogo():
                 # Entre aspas, o paciente responde. Sem aspas, é o que o exame mostra.
                 por(nome if '"' in texto else "Narrador", texto, contado)
 
-    remedios = [remedio["fala"] for remedio in consulta["remedios"].values()]
+    casos = ler("atendimentos")
+    falas_dos_atendimentos(por, casos, [paciente["nome"] for paciente in pacientes])
+    remedios = [remedio["fala"] for remedio in [*consulta["remedios"].values(), *casos["remedios"].values()]]
     for falas in (fila for fila in ler("cenas").values() if isinstance(fila, list)):
         for dono, texto in (fala.split(": ", 1) for fala in falas):
             if dono == "Você":
@@ -364,6 +399,25 @@ def falas_das_prosas(por, nomes):
         if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
             for atos in ler("sentimentos")["atos"].values():
                 por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
+
+
+def falas_dos_atendimentos(por, casos, nomes):
+    """Quem conta é sempre o narrador. O nome do paciente é gravado à parte, como nas casas."""
+    modelos = [*casos["lembra"].values(), *casos["chegada_ferida"].values(), *(pedido["fala"] for pedido in casos["pedidos"])]
+    for lista in casos["chegada"].values():
+        modelos += lista
+    for modelo in modelos:
+        for nome in nomes:
+            for parte in pedacos(modelo, nome):
+                por("Narrador", parte, em_cena)
+    for sinal in casos["sinais"].values():
+        por("Narrador", sinal["sim"], em_cena)
+        por("Narrador", sinal["nao"], em_cena)
+    for passo in casos["ferida"]["passos"].values():
+        por("Narrador", passo["feito"], em_cena)
+    for pedido in casos["pedidos"]:
+        for fim in fins(pedido["respostas"]):
+            por("Narrador", fim, em_cena)
 
 
 def falas_das_casas(todas, por, nomes):

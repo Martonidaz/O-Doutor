@@ -12,7 +12,7 @@ const Veiculo = preload("res://vila/veiculo.gd")
 const Reforma = preload("res://vila/reforma.gd")
 const Figurino = preload("res://vila/figurino.gd")
 const POR_PAGINA := 7
-const PARADAS: Array[Vector3] = [Vector3(-3.9, 0, 31.0), Vector3(-3.9, 0, 26.0), Vector3(-3.9, 0, 21.5)]  # onde cada veículo amanhece
+const PARADAS: Array[Vector3] = [Vector3(3.9, 0, 39.0), Vector3(3.9, 0, 34.0), Vector3(3.9, 0, 29.0)]  # onde cada veículo amanhece: do lado de lá da rua fica a roda de capoeira
 
 var vila: Node3D
 var textos: Dictionary

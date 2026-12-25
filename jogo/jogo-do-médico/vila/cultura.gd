@@ -99,7 +99,7 @@ func forno() -> void:
 	var mapa := vila.get_node("Mapa")
 	mapa.parede(Vector3(4.2, 3, 4.2), cupula.position + Vector3.UP * 1.5, self)
 	mapa.bloco(Vector3(1.3, 1.7, 0.5), OLARIA + Vector3(0, 0.85, -3.0), Materiais.cal(Color("1c1512")), false, self)
-	mapa.bloco(Vector3(0.8, 2.4, 0.8), OLARIA + Vector3(1.1, 4.4, -6.2), barro, false, self)
+	mapa.bloco(Vector3(0.8, 4.4, 0.8), OLARIA + Vector3(1.1, 2.9, -6.2), barro, false, self)
 	for i in 9:
 		mapa.bloco(Vector3(0.5, 0.22, 0.26), OLARIA + Vector3(3.6 + 0.55 * (i % 3), 0.11 + 0.23 * floorf(i / 3.0), -2.4), barro, i < 3, self)
 	if "meninos_amigos" in Partida.marcas or "meninos_usados" in Partida.marcas:

@@ -1,0 +1,644 @@
+{
+  "objetivo": {
+    "demorado": "{nome} espera no alpendre, com um mal que já dura meses.",
+    "nervos": "{nome} espera no alpendre e não diz o que sente.",
+    "bebado": "{nome} mal para em pé no alpendre. Pode ser cachaça, e pode não ser.",
+    "bicho": "{nome} espera no alpendre com {bicho}.",
+    "ferida": "Depressa: {nome} chegou no alpendre com {ferida}.",
+    "pedido": "{nome} espera no alpendre. Não parece doente.",
+    "volta": "{nome} voltou ao alpendre, e pior."
+  },
+  "bichos": {
+    "cabra": "uma cabra",
+    "jumento": "um jumento",
+    "cachorro": "um cachorro"
+  },
+  "chegada": {
+    "demorado": [
+      "Faz meses que {nome} se cansa por nada. Já tentou reza, garrafada e paciência. A consulta de hoje não é de febre: é de mal que chega devagar e não vai embora.",
+      "{nome} conta que nem lembra o dia em que começou. A família é que notou, de tanto ver a rede ocupada de dia. Um mal assim pede calma, e pede que você olhe onde ninguém olhou."
+    ],
+    "nervos": [
+      "{nome} fica de pé perto da porta, sem saber onde pôr as mãos. Não há tosse nem ferida. Quem veio junto diz baixo que o problema não é no corpo, e espera que você ria. Você não ri.",
+      "{nome} demora a sentar e demora mais a falar. Na vila já chamaram isso de preguiça, de manha e de coisa feita. Aqui dentro é uma consulta como as outras."
+    ],
+    "bebado": [
+      "{nome} entra apoiando a mão na parede e pede desculpa à cadeira. A rua inteira riu no caminho. O riso não é exame: gente com fome, com sol na cabeça e com pancada também anda assim.",
+      "Trouxeram {nome} da porta da venda, falando com a língua mole. Todos já decidiram que é cachaça. Falta alguém olhar."
+    ],
+    "bicho": [
+      "{nome} pede licença e puxa um bicho pela corda. Não há outro doutor num raio de vinte léguas, nem de gente nem de bicho. É o que a casa tem de mais valor.",
+      "\"Sei que o doutor é de gente\", diz {nome}, com a mão no pelo do bicho. Bicho não responde a pergunta. Só resta olhar."
+    ],
+    "volta": [
+      "{nome} está de volta. O mal não foi embora: cresceu. O que não serviu da outra vez já está riscado no seu caderno, e isso também é uma pista.",
+      "Trouxeram {nome} nos braços desta vez. O tempo perdido aparece no rosto. Ainda dá para acertar, mas o remédio certo agora já não é garantia."
+    ],
+    "volta_ferida": [
+      "{nome} voltou com o curativo solto. A ferida esquentou e abriu. É preciso fazer tudo de novo, com menos folga."
+    ]
+  },
+  "chegada_ferida": {
+    "corte": "{nome} chega com a mão apertada no braço e o pano já vermelho. O facão escapou na cerca. O corte é fundo, mas está à vista: aqui não há o que adivinhar, há o que fazer.",
+    "queimadura": "{nome} chega de braço esticado, sem deixar ninguém encostar. O tacho de rapadura virou. A pele está vermelha e começa a empolar.",
+    "osso": "{nome} segura um braço com o outro. Caiu do telhado, e o braço tem uma curva onde não devia.",
+    "cobra": "{nome} chega nos ombros de dois vizinhos. Foi cobra, no roçado, e o pé já incha. Ninguém em 1878 tem remédio contra veneno de cobra. Dá para ajudar o corpo, ou para atrapalhar.",
+    "bala": "Batem na porta com força. {nome} levou um tiro na estrada, e ninguém quer dizer de quem. O sangue pinga no degrau. O livro que você leu pela metade parava antes desta página."
+  },
+  "lembra": {
+    "boa": "{nome} já se tratou com você, e deu certo. Desta vez entra sem bater e escolhe a cadeira.",
+    "ma": "{nome} já se tratou com você, e o remédio não serviu. Fica perto da porta e conta as moedas antes de falar.",
+    "franca": "Da outra vez você disse a {nome} que não sabia. A franqueza ficou na memória, e foi por ela que voltaram.",
+    "enganado": "{nome} sabe o que havia naquela garrafa. Só voltou porque não há outro doutor, e não tira os olhos das suas mãos."
+  },
+  "prontuario": {
+    "titulo": "Prontuário: {quantas} antes desta. ",
+    "linha": "Dia {dia}: {doenca}, {fim}.",
+    "fins": {
+      "certo": "curou",
+      "milagre": "curou, e ninguém sabe como",
+      "serviu": "curou com a garrafa",
+      "errado": "o remédio não serviu",
+      "doente": "foi à cidade",
+      "tonico_doente": "o tônico não serviu",
+      "outra": "passou sozinho",
+      "veneno": "quase morreu da garrafa",
+      "morreu": "não resistiu"
+    },
+    "vez": [
+      "uma consulta",
+      "consultas"
+    ],
+    "fase": "Fase {fase} de 3. Mesmo com o remédio certo, {chance}% se salvam.",
+    "riscadas": "Já falhou, e está fora da conta: {doencas}."
+  },
+  "sinais": {
+    "palidez": {
+      "pergunta": "Olhar a cor da pele e dos olhos",
+      "sim": "Por dentro da pálpebra, onde devia ser vermelho, está quase branco.",
+      "nao": "A cor por dentro da pálpebra é boa."
+    },
+    "barriga_alta": {
+      "pergunta": "Medir a barriga",
+      "sim": "A barriga está alta e dura, e os braços, finos.",
+      "nao": "A barriga não tem nada de estranho."
+    },
+    "dormencia": {
+      "pergunta": "Perguntar de dormência",
+      "sim": "Conta que os pés dormem e não acordam, e que anda como quem pisa em algodão.",
+      "nao": "Diz que sente bem os pés e as mãos."
+    },
+    "engolir": {
+      "pergunta": "Perguntar se engole bem",
+      "sim": "Conta que a comida para no meio do peito e só desce com água, aos goles.",
+      "nao": "Diz que come de tudo, quando há."
+    },
+    "mancha": {
+      "pergunta": "Examinar: procurar manchas na pele com a lupa",
+      "sim": "Há uma mancha clara nas costas. Você encosta a ponta da pena, e ali não se sente nada.",
+      "nao": "A pele não tem mancha que não sinta."
+    },
+    "reflexo": {
+      "pergunta": "Examinar: bater no joelho com o martelo",
+      "sim": "Você bate abaixo do joelho, e a perna não responde.",
+      "nao": "Você bate abaixo do joelho, e a perna salta."
+    },
+    "ovos": {
+      "pergunta": "Examinar: olhar no microscópio",
+      "sim": "Na lâmina há ovos de verme, pequenos e muitos.",
+      "nao": "Na lâmina não aparece verme nenhum."
+    },
+    "perda": {
+      "pergunta": "Perguntar se perdeu alguém",
+      "sim": "Faz que sim com a cabeça. Demora, e então diz um nome. Fazia tempo que ninguém deixava dizer.",
+      "nao": "Diz que não, que a família está toda viva."
+    },
+    "aperto": {
+      "pergunta": "Perguntar do aperto no peito",
+      "sim": "Conta que o coração dispara do nada, falta o ar e parece o fim. Depois passa, e fica o medo da próxima vez.",
+      "nao": "Diz que o peito vai bem."
+    },
+    "noites": {
+      "pergunta": "Perguntar das noites",
+      "sim": "Conta que vê o dia clarear todos os dias, de olho aberto na rede.",
+      "nao": "Diz que dorme bem."
+    },
+    "escuta": {
+      "pergunta": "Perguntar se ouve vozes",
+      "sim": "Olha para os lados antes de responder. Escuta, sim. São vozes, e não são boas.",
+      "nao": "Diz que escuta só o que todos escutam."
+    },
+    "testa": {
+      "pergunta": "Examinar: pôr a mão na testa",
+      "sim": "A testa queima. O que parece dos nervos pode ser febre.",
+      "nao": "A testa está fresca."
+    },
+    "bafo": {
+      "pergunta": "Sentir o bafo",
+      "sim": "O cheiro de cachaça chega antes da resposta.",
+      "nao": "Não há cheiro de cachaça nenhum."
+    },
+    "galo": {
+      "pergunta": "Passar a mão na cabeça",
+      "sim": "Atrás da orelha há um galo do tamanho de um ovo, e dói.",
+      "nao": "A cabeça está inteira."
+    },
+    "prato": {
+      "pergunta": "Perguntar quando comeu",
+      "sim": "Faz a conta nos dedos: foi anteontem, e de lá para cá só sol.",
+      "nao": "Comeu hoje, e bem."
+    },
+    "mao_treme": {
+      "pergunta": "Pedir para esticar as mãos",
+      "sim": "As mãos tremem no ar como folha. Conta que largou a garrafa faz três dias.",
+      "nao": "As mãos ficam firmes."
+    },
+    "pupila": {
+      "pergunta": "Examinar: olhar as pupilas com o lampião",
+      "sim": "Uma pupila fecha com a luz. A outra, não.",
+      "nao": "As duas pupilas fecham juntas."
+    },
+    "olha_a_barriga": {
+      "pergunta": "Olhar como o bicho se deita",
+      "sim": "Deita, levanta, olha a própria barriga e deita outra vez.",
+      "nao": "Fica de pé, com sossego."
+    },
+    "mosca": {
+      "pergunta": "Procurar ferida no pelo",
+      "sim": "Debaixo do pelo há uma ferida, e a mosca já chegou nela.",
+      "nao": "O pelo está limpo."
+    },
+    "manca": {
+      "pergunta": "Fazer andar na corda",
+      "sim": "Anda três passos e levanta um pé do chão.",
+      "nao": "Anda sem mancar."
+    },
+    "magro": {
+      "pergunta": "Contar as costelas",
+      "sim": "Dá para contar as costelas, e o dono jura que come bem.",
+      "nao": "Está no peso."
+    },
+    "baba": {
+      "pergunta": "Examinar: olhar a boca, de longe",
+      "sim": "A baba escorre, e a água do balde mete medo. Você recua um passo.",
+      "nao": "A boca está limpa, e bebe água sem susto."
+    }
+  },
+  "remedios": {
+    "ferro": {
+      "nome": "Xarope de ferro, para amarelão",
+      "fala": "É ferro, que falta no seu sangue. E bota no pé, que o mal entra pela terra."
+    },
+    "vermifugo": {
+      "nome": "Purga contra verme",
+      "fala": "É uma purga contra verme. Não tem gosto bom, e não é para ter."
+    },
+    "feijao": {
+      "nome": "Feijão, milho e carne, para beribéri",
+      "fala": "O remédio é comida que não seja só farinha: feijão, milho e um pedaço de carne."
+    },
+    "cuidado": {
+      "nome": "Curativo limpo e visita, para mal de Lázaro",
+      "fala": "Eu não sei curar isto. Sei cuidar, e ninguém vai expulsar você de casa."
+    },
+    "caldo": {
+      "nome": "Caldo aos poucos e alguém por perto",
+      "fala": "Caldo, aos poucos, muitas vezes por dia. E alguém do lado, que sozinho não se passa por isso."
+    },
+    "conversa": {
+      "nome": "Sentar, ouvir e marcar outra conversa",
+      "fala": "Sente aqui. Hoje eu não tenho pressa, e na semana que vem também não."
+    },
+    "respirar": {
+      "nome": "Respirar devagar, e chá",
+      "fala": "Puxe o ar contando até quatro. Agora solte. O peito não vai parar: ele se assustou, e passa."
+    },
+    "sono": {
+      "nome": "Rede no escuro, e nada de café",
+      "fala": "Rede no escuro, a mesma hora toda noite, e café só de manhã."
+    },
+    "companhia": {
+      "nome": "Companhia da família, e porta destrancada",
+      "fala": "Ninguém vai ser trancado. Vai ter gente por perto, trabalho leve e a porta aberta."
+    },
+    "asilo": {
+      "nome": "Mandar para o asilo da capital",
+      "fala": "Na capital há uma casa para isso. Eles sabem o que fazer."
+    },
+    "vigia": {
+      "nome": "Vigiar a noite inteira, para pancada na cabeça",
+      "fala": "Esta noite ninguém deixa dormir direto. De hora em hora, acordem e perguntem o nome."
+    },
+    "sangria": {
+      "nome": "Sangria, como no tempo antigo",
+      "fala": "Vou tirar um pouco de sangue. Os antigos faziam assim."
+    },
+    "andar": {
+      "nome": "Fazer andar e dar água morna, para cólica",
+      "fala": "Este bicho não pode deitar. Ande com ele até o sol baixar, e dê água morna."
+    },
+    "limpar_ferida": {
+      "nome": "Limpar a ferida, para bicheira",
+      "fala": "Segure firme, que eu vou limpar isto. Depois é pano, e longe de mosca."
+    },
+    "tirar_espinho": {
+      "nome": "Tirar o espinho e enfaixar o pé",
+      "fala": "Achei: é espinho de mandacaru. Um puxão, um pano, e amanhã está no pasto."
+    },
+    "isolar": {
+      "nome": "Separar dos outros e ninguém encostar, para raiva",
+      "fala": "Não encoste. É raiva, e disso ninguém volta. Cerque longe dos outros e das crianças."
+    },
+    "curativo": {
+      "nome": "Curativo",
+      "fala": "Pronto. Agora é não molhar, não mexer e voltar aqui."
+    },
+    "malfeito": {
+      "nome": "Curativo",
+      "fala": "Pronto. Agora é não molhar, não mexer e voltar aqui."
+    }
+  },
+  "ferida": {
+    "terminar": "Terminar o curativo     ({chance}%)",
+    "cidade": "Mandar para a cidade     (chegam {chance}%)",
+    "caderno": "A ferida     (passos que faltam: {faltam})\nChance de salvar: {chance}%",
+    "feitos": "Feito: {passos}.",
+    "treino": "Cada nível de examinar vale 10 pontos.",
+    "suja": "Você fechou a ferida sem limpar antes: menos 15 pontos.",
+    "passos": {
+      "apertar": {
+        "nome": "Apertar com um pano",
+        "feito": "Você aperta o pano com as duas mãos."
+      },
+      "limpar": {
+        "nome": "Lavar com água fervida",
+        "feito": "A água fervida corre limpa sobre a pele."
+      },
+      "costurar": {
+        "nome": "Costurar",
+        "feito": "A linha passa, um ponto de cada vez."
+      },
+      "gole": {
+        "nome": "Dar um gole do tônico, para a dor",
+        "feito": "Um gole do tônico. Para a dor, cachaça ao menos é honesta."
+      },
+      "tala": {
+        "nome": "Pôr uma tala",
+        "feito": "Duas tábuas e uma tira de pano seguram tudo no lugar."
+      },
+      "garrote": {
+        "nome": "Amarrar bem apertado acima",
+        "feito": "A corda aperta, e a pele abaixo dela muda de cor."
+      },
+      "refrescar": {
+        "nome": "Molhar com água fresca",
+        "feito": "A água fresca corre devagar, por muito tempo."
+      },
+      "quieto": {
+        "nome": "Deitar e não deixar mexer",
+        "feito": "Ninguém se mexe. O corpo agradece o sossego."
+      },
+      "banha": {
+        "nome": "Passar banha, como faz a avó",
+        "feito": "A banha brilha na pele e segura o calor lá dentro."
+      },
+      "puxao": {
+        "nome": "Dar um puxão seco",
+        "feito": "O puxão estala. O grito se ouve na praça."
+      },
+      "chupar": {
+        "nome": "Cortar e chupar o veneno",
+        "feito": "Você corta e chupa, como contam na feira. Agora há veneno e há corte."
+      },
+      "pinca": {
+        "nome": "Procurar a bala",
+        "feito": "O metal raspa em metal. A bala cai na bacia e faz um barulho pequeno."
+      }
+    }
+  },
+  "pechincha": {
+    "texto": "{Parente} olha as moedas na mão e pergunta se não dá para fazer por menos.",
+    "opcoes": {
+      "metade": "Aceitar a metade",
+      "firme": "Segurar o preço     (convencer: {chance}%)",
+      "ervas": "Aceitar duas ervas no lugar das moedas"
+    },
+    "fins": {
+      "metade": "Você aceita a metade, se der certo.",
+      "firme": "Você explica o preço, e a família concorda.",
+      "nao_convenceu": "A conversa azeda, e fica pela metade mesmo.",
+      "ervas": "Você guarda duas ervas e fecha o trato."
+    }
+  },
+  "agora": {
+    "tratar": {
+      "demorado": "{nome} escuta tudo e repete, para não esquecer. Um mal de meses não vai embora em uma tarde. Agora é esperar.",
+      "nervos": "{nome} vai embora mais devagar do que veio. Na porta, olha para trás uma vez. Agora é esperar.",
+      "bebado": "Levam {nome} pela sombra. Na venda, vão querer saber o que você disse. Agora é esperar.",
+      "bicho": "{nome} leva o bicho de volta pela corda, sem pressa. Agora é esperar.",
+      "ferida": "Você lava as mãos na bacia, e a água muda de cor. {nome} vai para casa com o curativo no lugar. Agora é esperar."
+    },
+    "admitir": {
+      "ferida": "Põem {nome} numa carroça com palha. A cidade fica longe, e você fica na porta até a poeira baixar.",
+      "bicho": "\"Ao menos o doutor não inventou\", diz {nome}, e sai puxando o bicho pela corda."
+    }
+  },
+  "noticias": {
+    "bicho": {
+      "tratar_certo": "{Bicho} de {nome} já come e já teima: era {doenca}. {nome} veio pagar.",
+      "tratar_errado": "{Bicho} de {nome} não melhorou: era {doenca}.",
+      "tratar_morreu": "{Bicho} de {nome} amanheceu sem vida: era {doenca}. Era o que a casa tinha de valor.",
+      "tratar_veneno": "{Bicho} de {nome} bebeu da sua garrafa e quase não levanta mais.",
+      "admitir_doente": "Um vaqueiro velho cuidou do bicho de {nome}: era {doenca}. {nome} agradece a franqueza.",
+      "admitir_outra": "O bicho de {nome} sarou no pasto: era {doenca}.",
+      "milagre": "{Bicho} de {nome} está de pé, e já fugiu da corda. Pelos livros, não era para estar."
+    },
+    "nervos": {
+      "tratar_certo": "{nome} foi à feira ontem, pela primeira vez em semanas: era {doenca}. {Parente} pagou, e apertou a sua mão.",
+      "tratar_errado": "{nome} continua do mesmo jeito: era {doenca}, e não foi isso que você tratou.",
+      "admitir_doente": "{nome} encontrou quem ouvisse, na cidade: era {doenca}. Lembra que você não riu.",
+      "admitir_outra": "{nome} vai levando, um dia de cada vez: era {doenca}. Lembra que você não riu.",
+      "tonico_outra": "{nome} bebeu a garrafa inteira e dormiu dois dias: era {doenca}. {Parente} jura que foi o tônico."
+    },
+    "demorado": {
+      "admitir_doente": "{nome} foi à cidade por causa da sua franqueza: era {doenca}. Lá sabem um pouco mais, e já é alguma coisa.",
+      "tratar_certo": "{nome} voltou a trabalhar meio dia: era {doenca}. {Parente} veio pagar, sem pressa de ir embora."
+    },
+    "bebado": {
+      "tratar_certo": "{nome} está de pé, e com vergonha de ter dado trabalho: era {doenca}. {Parente} veio pagar.",
+      "tratar_errado": "Não era o que você tratou: {nome} tinha {doenca}. A venda inteira comenta.",
+      "admitir_outra": "{nome} acordou de bem com a vida: era {doenca}."
+    },
+    "ferida": {
+      "tratar_certo": "{nome} mostra a cicatriz a quem quiser ver: foi {doenca}, e foi você que fechou.",
+      "tratar_errado": "O curativo de {nome} não segurou: foi {doenca}, e a ferida esquentou.",
+      "tratar_morreu": "{nome} não resistiu. Foi {doenca}. {Parente} disse que você tentou, e não disse mais nada.",
+      "admitir_doente": "{nome} chegou com vida à cidade: foi {doenca}. O cirurgião de lá fez o resto.",
+      "milagre": "{nome} tirou o curativo e não havia mais nada embaixo. Ninguém sabe explicar, nem você."
+    }
+  },
+  "noticias_da_doenca": {
+    "lazaro": {
+      "tratar_certo": "O mal de Lázaro de {nome} não tem cura, e você não prometeu nenhuma. As feridas estão limpas, e ninguém saiu de casa. {Parente} veio pagar."
+    },
+    "engasgo": {
+      "tratar_certo": "{nome} tem mal de engasgo, e ninguém em 1878 sabe de onde ele vem. Com caldo aos poucos, voltou a ganhar peso. {Parente} veio pagar."
+    },
+    "raiva": {
+      "tratar_certo": "{Bicho} de {nome} morreu de raiva, como você avisou. Nenhum outro bicho pegou, e nenhuma criança. {nome} veio agradecer."
+    }
+  },
+  "evoluiu": {
+    "piora": "O mal piorou, e {nome} vai voltar.",
+    "levado": "A família levou {nome} às pressas para a capital, entre a vida e a morte.",
+    "morre": ""
+  },
+  "crueis": {
+    "asilo": "No asilo, {nome} ficou três dias num pátio, até {parente} ir buscar."
+  },
+  "luto": {
+    "visita": "{Parente} abre a porta de preto. Não há o que dizer sobre {nome}, e você fica assim mesmo.",
+    "porta": "Casa de {nome}, de luto"
+  },
+  "pedidos": [
+    {
+      "id": "vidro",
+      "fala": "{nome} fecha a porta e fala baixo. Quer um vidro de veneno. Diz que é para rato, mas não olha para você quando diz.",
+      "respostas": [
+        {
+          "texto": "Vender um vidro de veneno por 12",
+          "fim": "O vidro muda de mão. Ninguém diz boa tarde.",
+          "id": "vendeu",
+          "veneno": true,
+          "dinheiro": 12,
+          "honra": -12,
+          "suspeita": 20,
+          "recado": "Uma família da vila amanheceu passando mal depois do jantar. Escapou. A polícia pergunta quem vendeu o vidro."
+        },
+        {
+          "texto": "Vender água com açúcar e dizer que é veneno, por 6",
+          "fim": "Você enche o vidro de água com açúcar e faz cara séria. Os ratos vão engordar, e mais ninguém corre perigo.",
+          "id": "enganou",
+          "dinheiro": 6,
+          "honra": -1,
+          "recado": "Na feira, contam que o seu veneno é fraco: alguém tomou e pediu mais. Você respira aliviado."
+        },
+        {
+          "texto": "Perguntar quem é o rato",
+          "fim": "A mão treme, e a história sai inteira: um cunhado, uma dívida, muito medo. Você serve um café, e o vidro não volta ao assunto.",
+          "id": "ouviu",
+          "honra": 6,
+          "intimidade": 12,
+          "pratica": "carisma"
+        },
+        {
+          "texto": "Recusar e abrir a porta",
+          "fim": "Você abre a porta. O silêncio dura até a esquina.",
+          "id": "recusou",
+          "honra": 3,
+          "intimidade": -6
+        }
+      ]
+    },
+    {
+      "id": "ausente",
+      "fala": "{nome} pede remédio para uma criança que ficou em casa. Diz que é febre, que é longe e que não dá para trazer.",
+      "respostas": [
+        {
+          "texto": "Dar uma dose de remédio sem ver a criança",
+          "fim": "Você entrega a dose e explica duas vezes. Receitar sem ver é jogar no escuro.",
+          "id": "as_cegas",
+          "dose": true,
+          "honra": 2,
+          "fama": 2,
+          "recado": "A criança que você não viu passou bem a noite. Foi sorte, e você sabe."
+        },
+        {
+          "texto": "Ir até lá, mesmo longe",
+          "fim": "São duas horas de sol na ida e duas na volta. Era só febre de dente. A família divide com você o almoço que tinha.",
+          "id": "foi",
+          "honra": 7,
+          "fama": 3,
+          "intimidade": 15,
+          "fome": 30,
+          "sede": -25,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Mandar trazer a criança",
+          "fim": "Vão trazer, se puderem. Você olha a estrada até escurecer.",
+          "id": "mandou",
+          "honra": -2,
+          "intimidade": -5
+        }
+      ]
+    },
+    {
+      "id": "amor",
+      "fala": "{nome} pede uma garrafada de amor. Há alguém na vila que não repara, e a festa é no sábado.",
+      "respostas": [
+        {
+          "texto": "Vender uma garrafa do tônico como garrafada de amor, por 12",
+          "fim": "A garrafa vai embora embrulhada em pano bordado.",
+          "id": "vendeu",
+          "garrafas": -1,
+          "dinheiro": 12,
+          "honra": -6,
+          "recado": "A garrafada de amor deu em cantoria embaixo da janela errada. Metade da rua acordou, e sabe quem vendeu."
+        },
+        {
+          "texto": "Dizer que o remédio é banho, roupa limpa e coragem",
+          "fim": "A risada é nervosa, mas a cabeça já faz planos.",
+          "id": "conselho",
+          "honra": 3,
+          "intimidade": 10,
+          "recado": "No sábado, dançaram juntos a noite inteira. O conselho foi seu, e todos já sabem.",
+          "fama": 1
+        },
+        {
+          "texto": "Rir do pedido",
+          "fim": "A porta bate. Foi maldade pequena, das que se lembram.",
+          "id": "riu",
+          "honra": -2,
+          "intimidade": -15
+        }
+      ]
+    },
+    {
+      "id": "atestado",
+      "fala": "{nome} quer um papel assinado dizendo que está de cama. O patrão não dá folga nem para enterro, e amanhã é o enterro da mãe.",
+      "respostas": [
+        {
+          "texto": "Assinar o papel",
+          "fim": "Você assina uma doença que não existe, por um motivo que existe.",
+          "id": "assinou",
+          "honra": 2,
+          "intimidade": 18,
+          "suspeita": 5
+        },
+        {
+          "texto": "Ir falar com o patrão",
+          "fim": "O patrão ouve, coça o queixo e dá os três dias. Diz que é por consideração ao doutor.",
+          "id": "falou",
+          "honra": 5,
+          "fama": 2,
+          "intimidade": 18,
+          "falha": {
+            "id": "falou_e_perdeu",
+            "fim": "O patrão ouve até o fim e diz que não. Mas a vila soube que você foi lá.",
+            "honra": 4,
+            "intimidade": 8
+          }
+        },
+        {
+          "texto": "Cobrar 5 moedas pelo papel",
+          "fim": "O papel custa cinco moedas. São contadas uma a uma na sua mesa.",
+          "id": "cobrou",
+          "dinheiro": 5,
+          "honra": -7,
+          "intimidade": -10,
+          "suspeita": 5
+        },
+        {
+          "texto": "Não assinar mentira",
+          "fim": "Você explica que não assina o que não viu. Do outro lado da mesa, só um aceno de cabeça.",
+          "id": "recusou",
+          "honra": 1,
+          "intimidade": -10
+        }
+      ]
+    },
+    {
+      "id": "herdeiro",
+      "fala": "{nome} senta sem pedir. Há um tio velho, com terra e sem filhos. Quer que o doutor assine que o velho não está bom da cabeça. Paga 25.",
+      "respostas": [
+        {
+          "texto": "Assinar por 25",
+          "fim": "Vinte e cinco moedas, e um velho lúcido deixa de mandar na própria casa.",
+          "id": "assinou",
+          "dinheiro": 25,
+          "honra": -18,
+          "suspeita": 10,
+          "recado": "Um velho da serra perdeu a terra por causa de um papel com a sua letra. Ele sabe ler."
+        },
+        {
+          "texto": "Examinar o velho antes",
+          "fim": "Você vai, conversa e joga uma partida de damas. Perde. O velho está melhor da cabeça que você, e agora sabe quem são os parentes.",
+          "id": "examinou",
+          "honra": 8,
+          "fama": 2,
+          "intimidade": -20,
+          "pratica": "medicina"
+        },
+        {
+          "texto": "Recusar",
+          "fim": "O sorriso some depressa. \"Outro doutor assina.\" Talvez.",
+          "id": "recusou",
+          "honra": 4,
+          "intimidade": -8
+        }
+      ]
+    },
+    {
+      "id": "coragem",
+      "fala": "{nome} vai depor contra um capanga e pede um remédio para não tremer.",
+      "respostas": [
+        {
+          "texto": "Dar uma garrafa do tônico para a coragem",
+          "fim": "Um gole agora, e outro na porta da delegacia. A garrafa vai pela metade antes da esquina.",
+          "id": "tonico",
+          "garrafas": -1,
+          "honra": -3,
+          "recado": "O depoimento foi dado aos gritos e com cheiro de cachaça. O delegado não escreveu uma linha."
+        },
+        {
+          "texto": "Ir junto",
+          "fim": "Você senta no banco do lado. A mão treme, mas a voz sai. Do outro lado da rua, alguém guarda o seu rosto.",
+          "id": "foi_junto",
+          "honra": 9,
+          "fama": 3,
+          "intimidade": 20,
+          "suspeita": -10
+        },
+        {
+          "texto": "Aconselhar a não ir",
+          "fim": "Talvez você tenha salvado uma vida. Talvez tenha salvado o capanga.",
+          "id": "calou",
+          "honra": -4,
+          "intimidade": 4
+        }
+      ]
+    },
+    {
+      "id": "receita_da_avo",
+      "fala": "{nome} traz um caderno velho, com o remédio da avó para dor nas juntas. Pede que você prepare igual.",
+      "respostas": [
+        {
+          "texto": "Preparar com uma erva sua",
+          "fim": "Você segue a letra da avó, até a mancha de café na página.",
+          "id": "preparou",
+          "ervas": -1,
+          "honra": 4,
+          "intimidade": 14,
+          "pratica": "alquimia",
+          "dinheiro": 3
+        },
+        {
+          "texto": "Ler o caderno inteiro e copiar o que presta",
+          "fim": "A avó sabia mais do que muito livro. Você copia três páginas e aprende um nome novo de planta.",
+          "id": "copiou",
+          "honra": 1,
+          "intimidade": 6,
+          "pratica": "plantas"
+        },
+        {
+          "texto": "Dizer que isso é crendice",
+          "fim": "O caderno se fecha com cuidado, como quem fecha uma porta.",
+          "id": "desprezou",
+          "honra": -2,
+          "intimidade": -12
+        }
+      ]
+    }
+  ]
+}

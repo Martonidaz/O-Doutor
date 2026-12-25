@@ -200,6 +200,12 @@ func testar_donos() -> void:
 	conferir("a posse e a amizade ficam guardadas", partida.carregar() and Posse.e_seu("corisco", partida) and partida.bichos.has("corisco"))
 	await recomecar()
 	conferir("o cavalo comprado amanhece ao lado do Alazão", animal("corisco").global_position.distance_to(vila.cavalo.global_position) < 6.0)
+	# Quem tem de tudo ainda acha a roda de capoeira livre.
+	await abrir(func() -> void:
+		partida.posses.append_array(Posse.LISTA.keys().filter(func(id: String) -> bool: return Posse.LISTA[id].preco > 0))
+		partida.veiculos.append_array(["carroca", "velocipede", "charrete"]))
+	conferir("nada estacionado dentro da roda", vila.montarias.todos().all(func(quem: Node3D) -> bool:
+		return quem.global_position.distance_to(vila.perigo.roda.LUGAR) > 4.0))
 
 
 # --- Carinho, recusa e ataque ------------------------------------------------

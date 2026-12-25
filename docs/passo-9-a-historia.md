@@ -133,6 +133,9 @@ Para mudar uma cena, você só precisa deste arquivo. Uma cena tem esta forma:
 | `giro` | Para que lado a pessoa olha, em graus. |
 | `arma`, `armas` | O que a pessoa segura, e se todos levantam ou abaixam. |
 | `gesto` | O que Bento faz com o corpo: `paleto`, `ajoelhar` ou `bracos`. |
+| `entram`, `saem` | Quem chega ou vai embora andando naquela fala, e o ponto de onde vem ou para onde vai: `{"Honorio": [3.6, 2.0]}`. |
+| `faz` | O gesto de quem não está falando: `festejou`, `chamou` ou `apanhou`. |
+| `filme` | Um filme de `vila/filme.gd` antes da escolha (na cena) ou depois dela (na escolha). |
 | `recados` | Notícias da manhã seguinte que dependem de uma marca. |
 | `convencer` | A escolha pode falhar. Nesse caso vale o que está em `falha`. |
 | `recado` | O que a vila conta na manhã seguinte. |
@@ -154,9 +157,9 @@ Para mudar uma cena, você só precisa deste arquivo. Uma cena tem esta forma:
 | Código | O que faz |
 |---|---|
 | `montar()` | Põe o elenco e os objetos no lugar. |
-| `await falas(cena.passos)` | Mostra uma fala por vez. O `await` espera você seguir antes da próxima. |
+| `await falas(cena.passos)` | Mostra uma fala por vez. O `await` espera a voz acabar, ou o seu toque, antes da próxima. Veja o [passo 21](passo-21-as-cenas-fluidas.md). |
 | `filmar(passo, tempo)` | Põe a câmera na frente de quem fala. `looking_at` calcula o giro para ela mirar no rosto. |
-| `v_offset = -0.15 * distância` | A legenda ocupa a parte de baixo, então o assunto sobe na tela. |
+| `v_offset = baixo` | A legenda ocupa a parte de baixo, então o assunto sobe na tela. |
 | `esconder_a_rua(true)` | Para e esconde quem está na rua, para ninguém atravessar a cena. |
 | `Partida.viver(cena, resultado)` | Aplica honra, fama e moedas, e guarda a marca. |
 

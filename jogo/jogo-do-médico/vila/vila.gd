@@ -8,6 +8,7 @@ const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
 const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
 const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
+const Casos = preload("res://regras/casos.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
@@ -21,6 +22,7 @@ const LONGE_DEMAIS := 7.0  # metros: quem se afasta mais que isto encerrou a con
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
+var textos_dos_casos: Dictionary  # os outros tipos de atendimento
 var conversas: Dictionary
 var ficha: Dictionary  # o paciente de hoje
 var conversando := false
@@ -60,9 +62,11 @@ var festa := preload("res://vila/festa.gd").new()
 var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultório, impostos, trocas e veículos
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
+var assombros := preload("res://vila/assombros.gd").new()
 var trem := preload("res://vila/trem.gd").new()
 var ritos := preload("res://vila/ritos.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
+var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
@@ -112,6 +116,7 @@ func _ready() -> void:
 		erva.position.y = 0.0
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
+	textos_dos_casos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/atendimentos.json"))
 	controles.text = textos.controles
 	conversas = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DAS_CONVERSAS))
 	# Uns reagem ao que a vila acredita (fama), outros ao que você fez (honra).
@@ -153,6 +158,8 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	add_child(assombros)
+	assombros.comecar(self)
 	jornada.name = "Jornada"
 	add_child(jornada)
 	jornada.comecar(self)
@@ -166,6 +173,8 @@ func _ready() -> void:
 	mapa_grande.name = "MapaGrande"
 	$Interface.add_child(mapa_grande)
 	$Interface.move_child(mapa_grande, $Interface/Cortina.get_index())  # a cortina preta cobre até o mapa
+	add_child(ocio)
+	ocio.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -185,6 +194,9 @@ func avisar_afinidade(quem: String, _antes: String, agora: String) -> void:
 func aviso(chave: String) -> String:
 	if chave.begins_with("jurou:"):
 		return sentimentos.textos.jurou.format({"nome": prosa.apelido(chave.get_slice(":", 1))})
+	if chave.begins_with("jura:"):
+		perigo.sina.vila = self  # as notícias saem antes de o perigo começar
+		return perigo.sina.aviso(chave.get_slice(":", 1))
 	if chave.begins_with("mentira:"):
 		var quem := chave.get_slice(":", 1)
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
@@ -197,6 +209,13 @@ func receber_paciente() -> void:
 	Aparencia.vestir(tonho, ficha.nome)
 	Aparencia.vestir($Pacientes/Filha, "parente de " + ficha.nome, roupa_de(ficha.veste_parente))
 	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
+	var vez: Dictionary = Partida.atendimento()
+	$Encenacao.preparar(vez, tonho)
+	var t: Dictionary = textos_dos_casos
+	var qual: String = "volta" if vez.volta else vez.tipo
+	if t.objetivo.has(qual):
+		objetivo.text = Cidades.LISTA[Partida.cidade].nome + ". " + t.objetivo[qual].format({"nome": ficha.nome,
+			"bicho": t.bichos.get(vez.get("bicho", ""), ""), "ferida": Casos.nome_de(vez.doenca) if vez.tipo == "ferida" else ""})
 
 
 # A roupa escrita em consulta.json, com os nomes que o boneco usa.
@@ -221,7 +240,7 @@ func preparar_visitas() -> void:
 		var quem := ficha_de(Partida.noticias[i].paciente)
 		var casa_dele: Node3D = moradas.casa_de(quem.id)
 		portas[i].global_position = casa_dele.to_global(Vector3(0, 2.6, 3.3))
-		portas[i].text = textos.casa.format(quem)
+		portas[i].text = (textos.casa if Partida.vivo(quem.id) else textos_dos_casos.luto.porta).format(quem)
 		portas[i].show()
 		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i], "casa": casa_dele})
 
@@ -253,7 +272,10 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": alguem, "dica": textos.falar.format({"nome": alguem.prosa}), "alcance": 2.0, "cede": 0.3,
 				"acao": conversar.bind(alguem.prosa, alguem) if tem_conversa(alguem.prosa) else prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
+	lista.append_array(perigo.roda.alvos())
+	lista.append_array(perigo.sina.alvos())
 	lista.append_array(folclore.alvos())
+	lista.append_array(assombros.alvos())
 	lista.append_array(sertao.alvos())
 	lista.append_array(sustento.alvos())
 	lista.append_array(comercio.alvos())
@@ -533,8 +555,12 @@ func visitar(visita: Dictionary) -> void:
 		await gestos.mexer_na_porta(folha, visita.casa.get_node("Frente").global_position, true)
 		visita.casa.add_child(pessoa)
 		pessoa.position = Vector3(0, 0, 2.3)
-		Aparencia.vestir(pessoa, visita.ficha.nome)
-		noticias.text = textos.visita.format(visita.ficha)
+		if Partida.vivo(visita.ficha.id):
+			Aparencia.vestir(pessoa, visita.ficha.nome)
+			noticias.text = textos.visita.format(visita.ficha)
+		else:
+			Aparencia.vestir(pessoa, "parente de " + visita.ficha.nome, roupa_de(visita.ficha.veste_parente.merged({"roupa": "1c1a1c"}, true)))
+			noticias.text = textos_dos_casos.luto.visita.format(visita.ficha)
 		gestos.falar(pessoa)
 		await gestos.esperar(2.5)
 		gestos.calar(pessoa)
@@ -568,8 +594,13 @@ func contar(caso: Dictionary) -> String:
 	var quem := ficha_de(caso.paciente)
 	var frases: Dictionary = textos_da_consulta.noticias
 	var chave: String = "milagre" if caso.desfecho == "milagre" else caso.acao + "_" + caso.desfecho
-	var frase: String = frases[chave].format(quem).format(
-		{"doenca": Doencas.DOENCAS[caso.doenca].nome})
+	var bicho: String = textos_dos_casos.bichos.get(caso.get("bicho", ""), "").get_slice(" ", 1).capitalize()
+	var modelo: String = textos_dos_casos.noticias.get(caso.get("tipo", ""), {}).get(chave, frases[chave])
+	modelo = textos_dos_casos.noticias_da_doenca.get(caso.doenca, {}).get(chave, modelo)
+	var frase: String = modelo.format(quem).format({"doenca": Casos.nome_de(caso.doenca), "Bicho": bicho})
+	for a_mais: String in [textos_dos_casos.evoluiu.get(caso.get("evoluiu", ""), ""), textos_dos_casos.crueis.get(caso.get("remedio", ""), "")]:
+		if a_mais != "":
+			frase += " " + a_mais.format(quem)
 	if caso.descoberto:
 		var garrafa: String = caso.get("receita", "")
 		frase += " " + (frases.descoberto_receita.replace("{receita}", garrafa) if garrafa else frases.descoberto)
@@ -627,6 +658,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		perigo.briga.trocar_de_arma()
 	elif evento.is_action_pressed("mapa") and not tiroteio.ligado:
 		mapa_grande.abrir()
+	elif evento is InputEventKey and evento.pressed and not evento.echo and evento.physical_keycode in [KEY_1, KEY_2, KEY_3]:
+		perigo.briga.jogar_capoeira(evento.physical_keycode - KEY_1)  # com uma pergunta na tela, quem ouve é escolha.gd
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 
@@ -956,6 +989,7 @@ func abrir_consulta() -> void:
 	var tela := TelaConsulta.instantiate()
 	tela.na_vila = true
 	tela.encenar = encenar
+	tela.gesto = $Encenacao.gesto.bind(jogador.boneco, tonho)
 	tela.terminou.connect(fechar_consulta.bind(tela))
 	lugar_da_consulta.add_child(tela)
 	await escurecer(0.0)

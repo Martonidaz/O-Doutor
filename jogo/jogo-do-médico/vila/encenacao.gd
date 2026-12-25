@@ -1,6 +1,7 @@
 extends Node3D
 # As cenas da consulta. Cada escolha tem um roteiro: uma fila de gestos e falas.
 
+const Materiais = preload("res://vila/materiais.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/cenas.json"
 const CAMERA_DA_CENA := Vector3(2.5, 1.5, -8.1)
 const PASSO := 0.25  # metros que o médico avança para alcançar o paciente
@@ -14,6 +15,7 @@ const POSES := {
 	"peito": [Vector3(-6, -23, -21), -94.0],
 	"exibir": [Vector3(-108, -5, -5), -8.0],
 	"receber": [Vector3(-92, -7, -11), -8.0],
+	"baixo": [Vector3(-52, -10, -8), -18.0],
 }
 
 var textos: Dictionary
@@ -23,6 +25,11 @@ var roteiro: Tween
 var medico: Node3D
 var paciente: Node3D
 var parente: Node3D
+var bicho: Node3D  # o que veio pela corda, quando o doente é um bicho
+var pano: MeshInstance3D  # o pano da ferida: vermelho antes do curativo, branco depois
+var balanco: Tween  # o de quem bebeu, ou parece que bebeu
+var gesto_agora: Tween
+var lugar_do_gesto: Vector3
 
 @onready var quinino: Node3D = $Quinino
 @onready var tonico: Node3D = $Tonico
@@ -36,7 +43,9 @@ func _ready() -> void:
 
 # Toca a cena da ação inteira. Quem chama usa await para esperar o fim.
 func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dictionary) -> void:
+	largar_gesto()
 	medico = elenco[0]
+	medico.tem_maleta = not acao in ["operar", "bicho"]
 	paciente = elenco[1]
 	parente = elenco[2]
 	ficha_da_cena = ficha
@@ -59,6 +68,12 @@ func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dicti
 			roteiro_admitir(chapeu, lugar_do_chapeu)
 		"tonico":
 			roteiro_tonico()
+		"operar":
+			roteiro_operar()
+		"ouvir":
+			roteiro_ouvir()
+		"bicho":
+			roteiro_bicho()
 	# Todos voltam à posição de descanso, e a câmera ao lugar da consulta.
 	for boneco in elenco:
 		for lado: String in ["E", "D"]:
@@ -71,6 +86,9 @@ func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dicti
 	for objeto: Node3D in [quinino, tonico, moeda]:
 		objeto.reparent(self, false)
 		objeto.hide()
+	medico.tem_maleta = true
+	medico.agachado = 0.0
+	medico.curvatura = 0.0
 	for boneco in elenco:
 		boneco.posando = false
 	$Interface.hide()
@@ -85,7 +103,123 @@ func _unhandled_input(evento: InputEvent) -> void:
 		roteiro.custom_step(60.0)
 
 
-# --- Os três roteiros -------------------------------------------------------
+# --- Antes da consulta -------------------------------------------------------
+
+# Põe o corpo de quem espera de acordo com o que trouxe a pessoa: febre, ferida, cachaça ou um bicho na corda.
+func preparar(vez: Dictionary, quem: Node3D) -> void:
+	for sobra: Node in [bicho, pano]:
+		if is_instance_valid(sobra):
+			sobra.queue_free()
+	bicho = null
+	pano = null
+	if balanco:
+		balanco.kill()
+		balanco = null
+	quem.rotation.z = 0.0
+	quem.tem_febre = vez.volta or vez.tipo in ["doente", "demorado"]
+	for lado: String in ["E", "D"]:
+		por_braco(quem, lado, "solto")
+	match vez.tipo:
+		"ferida":
+			quem.curvatura = 0.2
+			por_pano(quem, vez.doenca)
+		"nervos":
+			quem.curvatura = 0.12
+			por_braco(quem, "E", "peito")
+		"bebado":
+			quem.curvatura = 0.1
+			balanco = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			for graus: float in [5.0, -4.0, 3.0, -6.0]:
+				balanco.tween_property(quem, "rotation_degrees:z", graus, 1.1)
+		"bicho":
+			quem.tem_febre = false
+			bicho = load("res://vila/bicho.gd").new()  # só aqui: os testes sem vila não têm a Partida que ele usa
+			bicho.tipo = vez.bicho
+			bicho.cor = {"cabra": Color("d8cbb2"), "jumento": Color("7d7266"), "cachorro": Color("a8763f")}[vez.bicho]
+			quem.get_parent().add_child(bicho)
+			bicho.position = quem.position + Vector3(-0.75, 0, 0.35)
+			bicho.rotation_degrees.y = 200.0
+			bicho.corpo.rotation_degrees.x = 5.0  # de cabeça baixa
+
+
+func por_braco(quem: Node3D, lado: String, pose: String) -> void:
+	var ombro: Vector3 = POSES[pose][0]
+	quem.get_node("%Braco" + lado).rotation_degrees = ombro if lado == "E" else Vector3(ombro.x, -ombro.y, -ombro.z)
+	quem.get_node("%Cotovelo" + lado).rotation_degrees.x = POSES[pose][1]
+
+
+# Um braço machucado fica dobrado no peito, com a outra mão em cima. Na picada de cobra, o pano vai na canela.
+func por_pano(quem: Node3D, ferida: String) -> void:
+	var faixa := CylinderMesh.new()
+	faixa.top_radius = 0.088
+	faixa.bottom_radius = 0.088
+	faixa.height = 0.13
+	faixa.radial_segments = 12
+	pano = MeshInstance3D.new()
+	pano.mesh = faixa
+	pano.material_override = Materiais.pano(Color("cfc4ad") if ferida in ["queimadura", "osso"] else Color("8c2f26"))
+	# O lado direito é o que a câmera da consulta vê.
+	quem.get_node("%PernaD" if ferida == "cobra" else "%CotoveloD").add_child(pano)
+	pano.position = Vector3(0, -0.6, 0) if ferida == "cobra" else Vector3(0, -0.13, 0)
+	if ferida != "cobra":
+		por_braco(quem, "E", "peito")
+		por_braco(quem, "D", "peito")
+
+
+# Durante a consulta, ao lado da tela: o doutor chega perto, encosta a mão e volta. "cuidar" demora mais e usa as duas.
+func gesto(qual: String, quem_faz: Node3D, quem_recebe: Node3D) -> void:
+	if roteiro != null:
+		return
+	largar_gesto()
+	medico = quem_faz
+	paciente = quem_recebe
+	lugar_do_gesto = medico.position
+	medico.posando = true
+	medico.tem_maleta = false  # no chão, para sobrarem as mãos
+	gesto_agora = create_tween().set_trans(Tween.TRANS_SINE)
+	var baixo := 0.7 if bicho else 0.0
+	mexer(["E", "D"] if qual == "cuidar" else ["E"], "baixo" if bicho or qual == "cuidar" else "estender", 0.4)
+	gesto_agora.parallel().tween_property(medico, "position", lugar_do_gesto + medico.basis.z * PASSO, 0.4)
+	gesto_agora.parallel().tween_property(medico, "agachado", baixo, 0.4)
+	gesto_agora.parallel().tween_property(medico, "curvatura", 0.18 + 0.4 * baixo, 0.4)
+	for vai: float in [-6.0, 6.0, -6.0] if qual == "cuidar" else [-4.0, 0.0]:
+		gesto_agora.tween_property(medico.get_node("%Pescoco"), "rotation_degrees", Vector3(12, vai, 0), 0.3)
+	mexer(["E", "D"], "solto", 0.4)
+	gesto_agora.parallel().tween_property(medico, "position", lugar_do_gesto, 0.4)
+	gesto_agora.parallel().tween_property(medico, "agachado", 0.0, 0.4)
+	gesto_agora.parallel().tween_property(medico, "curvatura", 0.0, 0.4)
+	gesto_agora.parallel().tween_property(medico.get_node("%Pescoco"), "rotation_degrees", Vector3.ZERO, 0.4)
+	gesto_agora.finished.connect(largar_gesto)
+
+
+# Os braços do doutor vão juntos para a mesma pose, num passo novo do gesto.
+func mexer(lados: Array, pose: String, tempo: float) -> void:
+	gesto_agora.tween_interval(0.01)
+	for lado: String in lados:
+		var ombro: Vector3 = POSES[pose][0]
+		if lado == "D":
+			ombro = Vector3(ombro.x, -ombro.y, -ombro.z)
+		gesto_agora.parallel().tween_property(medico.get_node("%Braco" + lado), "rotation_degrees", ombro, tempo)
+		gesto_agora.parallel().tween_property(medico.get_node("%Cotovelo" + lado), "rotation_degrees:x", POSES[pose][1], tempo)
+
+
+# Interrompido ou no fim, o doutor volta ao lugar de onde saiu.
+func largar_gesto() -> void:
+	if gesto_agora == null:
+		return
+	gesto_agora.kill()
+	gesto_agora = null
+	medico.position = lugar_do_gesto
+	medico.agachado = 0.0
+	medico.curvatura = 0.0
+	medico.get_node("%Pescoco").rotation = Vector3.ZERO
+	for lado: String in ["E", "D"]:
+		por_braco(medico, lado, "solto")
+	medico.tem_maleta = true
+	medico.posando = false
+
+
+# --- Os roteiros --------------------------------------------------------------
 
 func roteiro_tratar() -> void:
 	dizer(0)
@@ -150,6 +284,79 @@ func roteiro_tonico() -> void:
 	dizer(3)
 	pagar()
 	pausa(0.8)
+
+
+# As duas mãos na ferida. No fim, o pano vermelho já é um curativo branco.
+func roteiro_operar() -> void:
+	var antes := medico.position
+	dizer(0)
+	cabeca(parente, Vector3(10, 40, 0), 0.5)
+	pausa(0.8)
+	roteiro.tween_property(medico, "position", antes + medico.basis.z * PASSO, 0.5)
+	braco(medico, "E", "baixo", 0.5, true)
+	braco(medico, "D", "baixo", 0.5, true)
+	inclinar(medico, 0.25, 0.5)
+	cabeca(medico, Vector3(18, 0, 0), 0.4, true)
+	dizer(1)
+	for vez in 4:
+		# Uma mão puxa a linha enquanto a outra segura.
+		roteiro.tween_property(medico.get_node("%CotoveloE"), "rotation_degrees:x", -62.0, 0.3)
+		roteiro.parallel().tween_property(paciente.get_node("%Pescoco"), "rotation_degrees", Vector3(-14, 18, 0), 0.3)
+		roteiro.tween_property(medico.get_node("%CotoveloE"), "rotation_degrees:x", -18.0, 0.35)
+		roteiro.parallel().tween_property(paciente.get_node("%Pescoco"), "rotation_degrees", Vector3(4, 0, 0), 0.35)
+	roteiro.tween_callback(func() -> void:
+		if pano:
+			pano.material_override = Materiais.pano(Color("efe8d8")))
+	inclinar(medico, 0.0, 0.5)
+	roteiro.parallel().tween_property(medico, "position", antes, 0.5)
+	cabeca(medico, Vector3.ZERO, 0.4, true)
+	cabeca(parente, Vector3.ZERO, 0.4, true)
+	dizer(2)
+	pausa(2.2)
+
+
+# Não há vidro nem moeda nesta cena: só tempo, e uma mão no ombro.
+func roteiro_ouvir() -> void:
+	var antes := medico.position
+	dizer(0)
+	cabeca(medico, Vector3(6, 0, 12), 0.6)
+	pausa(1.4)
+	cabeca(paciente, Vector3(24, 0, 0), 0.7)
+	pausa(1.2)
+	roteiro.tween_property(medico, "position", antes + medico.basis.z * PASSO, 0.7)
+	braco(medico, "E", "estender", 0.7, true)
+	cabeca(paciente, Vector3(-4, 0, 0), 0.8)
+	roteiro.parallel().tween_property(paciente, "curvatura", 0.0, 0.8)
+	dizer(1)
+	for vez in 2:
+		cabeca(medico, Vector3(14, 0, 6), 0.35)
+		cabeca(medico, Vector3(4, 0, 6), 0.35)
+	pausa(1.4)
+	roteiro.tween_property(medico, "position", antes, 0.6)
+
+
+# Ajoelha ao lado do bicho e passa a mão na barriga, devagar, para ele não estranhar.
+func roteiro_bicho() -> void:
+	var antes := medico.position
+	dizer(0)
+	roteiro.tween_property(medico, "position", antes + medico.basis.z * PASSO, 0.6)
+	roteiro.parallel().tween_property(medico, "agachado", 0.8, 0.6)
+	inclinar(medico, 0.4, 0.6)
+	braco(medico, "E", "baixo", 0.6, true)
+	for graus: float in [-22.0, 6.0, -22.0, 6.0]:
+		roteiro.tween_property(medico.get_node("%BracoE"), "rotation_degrees:y", graus, 0.4)
+	roteiro.tween_callback(func() -> void:
+		if bicho:
+			get_node("/root/Som").tocar({"cabra": "bode", "jumento": "cavalo", "cachorro": "latido"}[bicho.tipo], bicho))
+	if bicho:
+		roteiro.tween_property(bicho.corpo, "rotation_degrees:x", 0.0, 0.5)  # levanta a cabeça
+	roteiro.tween_property(medico, "agachado", 0.0, 0.6)
+	inclinar(medico, 0.0, 0.6)
+	roteiro.parallel().tween_property(medico, "position", antes, 0.6)
+	dizer(1)
+	cabeca(paciente, Vector3(14, 0, 0), 0.4)
+	cabeca(paciente, Vector3.ZERO, 0.4)
+	pausa(1.8)
 
 
 # --- Os gestos: cada um entra no fim da fila, ou junto com o anterior --------
