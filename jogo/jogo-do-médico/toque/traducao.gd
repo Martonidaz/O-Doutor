@@ -23,10 +23,10 @@ const TROCAS := {
 var regras := {}
 
 
-func _init() -> void:
+func _init(trocas := TROCAS) -> void:
 	locale = TranslationServer.get_locale()
-	for procura: String in TROCAS:
-		regras[RegEx.create_from_string(procura)] = TROCAS[procura]
+	for procura: String in trocas:
+		regras[RegEx.create_from_string(procura)] = trocas[procura]
 
 
 # Devolver vazio diz ao Godot "não tenho tradução", e ele mostra o texto original.

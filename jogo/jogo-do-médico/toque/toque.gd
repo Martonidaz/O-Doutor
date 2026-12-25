@@ -117,7 +117,7 @@ func _input(evento: InputEvent) -> void:
 	# Vale o que foi usado por último: tocar mostra os controles, teclar esconde.
 	if evento is InputEventScreenTouch and evento.pressed:
 		ligar(true)
-	elif evento is InputEventKey and evento.pressed:
+	elif (evento is InputEventKey and evento.pressed) or Controle.mexeu(evento):
 		ligar(false)
 	if not ligado:
 		return
