@@ -201,7 +201,7 @@
     {"texto": "Dar 5 moedas e mostrar o terreno vazio atrás da rua", "anota": "ajudou", "efeito": {"dinheiro": -5}, "fim": "\"Chão a gente sabe usar.\" Ela apertou as moedas e olhou o terreno como quem já vê a janela."},
     {"texto": "Mostrar o terreno e se oferecer para ajudar na obra", "anota": "ajudou", "efeito": {"honra": 1}, "fim": "\"Doutor que carrega tijolo? Essa eu fico para ver.\""},
     {"texto": "Dizer que a vila já está cheia", "anota": "recusou", "fim": "\"Toda vila está cheia, doutor. Cheia de quem chegou antes.\""}]},
-  {"id": "carta", "se_nao": "leu_a_carta", "lugar": [-2.6, 8.5], "objeto": "carta", "noticia": "O correio passou de madrugada e deixou cair alguma coisa na rua.",
+  {"id": "carta", "se_nao": "leu_a_carta", "lugar": [-1.4, 7.4], "objeto": "carta", "noticia": "O correio passou de madrugada e deixou cair alguma coisa na rua.",
    "dica": "E   Pegar a carta do chão", "titulo": "Carta perdida",
    "texto": "Uma carta fechada, com o nome de Dona Rita. Pelo peso, tem dinheiro dentro.",
    "respostas": [
@@ -235,7 +235,7 @@
    "respostas": [
     {"texto": "Medir com os dois juntos, passo a passo", "anota": "ajudou", "fim": "Deu meio palmo. Os dois acharam que ganharam, e ninguém corrigiu."},
     {"texto": "Dar razão a quem grita mais", "anota": "recusou", "fim": "Um ficou satisfeito. O outro ficou com boa memória."}]},
-  {"id": "quinino_falso", "lugar": [3.0, 9.0], "noticia": "Um homem de colete vende quinino na praça, pela metade do preço.",
+  {"id": "quinino_falso", "lugar": [4.4, 8.2], "noticia": "Um homem de colete vende quinino na praça, pela metade do preço.",
    "gente": [{"nome": "o vendedor de quinino", "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "7a2f5a", "usa_chapeu": true}}], "objeto": "caixa",
    "dica": "E   Olhar o quinino dele", "titulo": "Quinino pela metade",
    "texto": "\"Colega! Prove, não amarga nada!\" Quinino amarga sempre. O dele tem gosto de parede.",
@@ -249,7 +249,7 @@
    "respostas": [
     {"texto": "Sentar e mostrar a diferença folha por folha", "anota": "ajudou", "efeito": {"pratica": "farmacia"}, "fim": "Ele cheirou, mordeu a ponta e cuspiu. \"A que mata é mais bonita.\" É. Quase sempre é."},
     {"texto": "Tomar as ervas dele e mandar embora", "anota": "dispensou", "efeito": {"ervas": 1, "honra": -2}, "fim": "Ele foi. Olhou para trás duas vezes, e não era para você, era para as folhas."}]},
-  {"id": "gafanhotos", "chuva": false, "dia": 4, "lugar": [-3.2, 17.0], "noticia": "Uma nuvem baixou sobre as roças, e não é de chuva: são gafanhotos.",
+  {"id": "gafanhotos", "chuva": false, "dia": 4, "lugar": [-3.2, 17.9], "noticia": "Uma nuvem baixou sobre as roças, e não é de chuva: são gafanhotos.",
    "gente": [{"nome": "uma lavradora", "voz": "passante mulher 1", "veste": {"usa_saia": true, "idade": "adulto", "cor_roupa": "9a8a4a", "cor_calca": "9a8a4a", "usa_chapeu": true}}],
    "dica": "E   Perguntar pela roça", "titulo": "Os gafanhotos",
    "texto": "\"Pegue uma lata e bata, doutor! Eles não gostam de barulho, e barulho a gente tem de sobra!\"",

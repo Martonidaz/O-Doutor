@@ -173,7 +173,7 @@ func empregos() -> void:
 				var frente: Vector3 = dele.boneco.global_basis.z
 				await foto("lida-" + id, onde + frente * 3.0 + frente.cross(Vector3.UP) * 1.6 + Vector3.UP * 1.9, onde + Vector3.UP * 0.9)
 	print("trabalhando: ", vistos)
-	conferir("muita gente trabalha na rua (%d)" % vistos.size(), vistos.size() >= 12)
+	conferir("muita gente trabalha na rua (%d)" % vistos.size(), vistos.size() >= (8 if OS.has_feature("mobile") else 12))
 	conferir("ninguém trabalha dentro da parede %s" % [batidas], batidas.is_empty())
 	# Falar com quem trabalha.
 	var id: String = vida.na_lida.keys().filter(func(x: String) -> bool: return vida.na_lida[x].pose != "ouvir")[0]

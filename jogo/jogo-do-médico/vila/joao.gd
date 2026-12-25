@@ -8,7 +8,7 @@ const Convivio = preload("res://regras/convivio.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const ID := Contador.QUEM
 # Um lugar em cada cidade, contado a partir do centro dela, e para onde ele olha.
-const LUGARES: Array[Vector3] = [Vector3(3.9, 0, 14.5), Vector3(3.8, 0, 13.5), Vector3(3.9, 0, -7.0), Vector3(3.9, 0, -7.0), Vector3(-4.2, 0, 5.0)]
+const LUGARES: Array[Vector3] = [Vector3(3.9, 0, 12.8), Vector3(3.8, 0, 13.5), Vector3(3.9, 0, -7.0), Vector3(3.9, 0, -7.0), Vector3(-4.2, 0, 5.0)]
 const ASSENTO := 0.36  # metros: a altura do tamborete
 const DESCE := 0.5  # quanto o corpo desce para o quadril encostar no assento
 const PERNAS := -1.16  # radianos: esticadas para a frente, com o calcanhar no chão

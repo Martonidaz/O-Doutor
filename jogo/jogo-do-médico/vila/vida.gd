@@ -16,7 +16,7 @@ const LONGE := 48.0  # metros: daqui para lá ninguém se mexe
 const OUVE := 7.5  # metros: a que distância dois começam a conversar
 const DESCANSO := Vector2(18.0, 34.0)  # segundos entre uma conversa e outra
 # Onde param para conversar: longe do cavalo de Bento, das missões em que alguém é seguido e do caminho do gado.
-const RODAS: Array[Vector3] = [Vector3(2.4, 0, 18.6), Vector3(19.4, 0, 2.2), Vector3(-19.4, 0, -9.6)]
+const RODAS: Array[Vector3] = [Vector3(-6.2, 0, 20.2), Vector3(19.4, 0, 2.2), Vector3(-19.4, 0, -9.6)]
 const BRIGA := Vector3(2.7, 0, 8.0)
 const ALTAR := Vector3(0, 0, -23.7)
 const SAIDA := Vector3(3.0, 0, 27.0)

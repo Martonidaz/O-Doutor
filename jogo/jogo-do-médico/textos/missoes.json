@@ -28,19 +28,19 @@
 "gente": {
 	"Procopio": {"nome": "Mestre Procópio", "lugar": [-2.8, 24.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "4f6a78", "usa_chapeu": true}},
 	"Felisberto": {"nome": "Seu Felisberto", "lugar": [-4.4, -17.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "e0d6bf"}},
-	"Isidoro": {"nome": "Seu Isidoro", "lugar": [13.5, 14.2], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "24222a"}},
+	"Isidoro": {"nome": "Seu Isidoro", "lugar": [13.5, 13.1], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "24222a"}},
 	"Sebastiao": {"nome": "Frei Sebastião das Pedras", "lugar": [-18.0, 130.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6b2f26", "usa_chapeu": false}},
-	"Cico": {"nome": "Ciço Rima-Torta", "lugar": [3.0, 9.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "c08a4a", "usa_chapeu": true}},
-	"Virgilio": {"nome": "Virgílio Dedo-de-Ouro", "lugar": [-12.0, 14.4], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a3128", "usa_chapeu": true}},
-	"Galdino": {"nome": "Galdino do Barbante", "lugar": [2.4, -9.5], "veste": {"usa_saia": false, "idade": "jovem", "cor_roupa": "5d7664"}},
+	"Cico": {"nome": "Ciço Rima-Torta", "lugar": [4.6, 10.6], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "c08a4a", "usa_chapeu": true}},
+	"Virgilio": {"nome": "Virgílio Dedo-de-Ouro", "lugar": [-10.2, 13.3], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a3128", "usa_chapeu": true}},
+	"Galdino": {"nome": "Galdino do Barbante", "lugar": [3.4, -11.0], "veste": {"usa_saia": false, "idade": "jovem", "cor_roupa": "5d7664"}},
 	"Memoria": {"nome": "Dona Memória", "lugar": [-38.4, -25.0], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "2c2624", "cor_calca": "2c2624"}},
-	"Anastacio": {"nome": "Seu Anastácio", "lugar": [-3.0, 17.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "93805f", "usa_chapeu": true}},
+	"Anastacio": {"nome": "Seu Anastácio", "lugar": [-2.6, 20.6], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "93805f", "usa_chapeu": true}},
 	"Carminha": {"nome": "Carminha", "lugar": [40.0, 21.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "b5533f"}},
 	"Jacinta": {"nome": "Jacinta", "lugar": [-40.0, 20.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "8a5a44"}},
 	"Praxedes": {"nome": "Doutor Praxedes", "lugar": [-2.8, 11.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2230", "cor_calca": "1f2230", "usa_chapeu": true, "tem_maleta": true}},
-	"Damiao": {"nome": "Damião", "como": "Damião", "lugar": [2.8, 19.0]},
-	"Fofoqueira": {"nome": "Dona Miúda", "lugar": [2.6, 1.5], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "77505a"}},
-	"Vigia": {"nome": "O vigia do curral", "lugar": [40.0, -4.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "4a3b2a", "usa_chapeu": true}}
+	"Damiao": {"nome": "Damião", "como": "Damião", "lugar": [0.2, 22.4]},
+	"Fofoqueira": {"nome": "Dona Miúda", "lugar": [3.6, 3.4], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "77505a"}},
+	"Vigia": {"nome": "O vigia do curral", "lugar": [41.0, -5.6], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "4a3b2a", "usa_chapeu": true}}
 },
 "missoes": [
 {
@@ -641,7 +641,7 @@
 		},
 		"seguir": {
 			"tipo": "seguir", "quem": "Zefa", "periodo": ["noite", "madrugada"], "falhou": "visto", "objetivo": "Seguir Dona Zefa de longe, à noite, sem ser visto.",
-			"rota": [[-3.0, -13.0], [-2.4, -6.0], [2.4, 0.0], [2.2, 7.0], [-2.2, 13.0], [-8.0, 14.5], [-17.0, 14.5]],
+			"rota": [[-3.0, -13.0], [-2.4, -6.0], [0.2, 0.0], [0.2, 7.0], [-0.6, 14.5], [-2.2, 16.0], [-6.0, 16.0], [-8.0, 14.5], [-17.0, 14.5]],
 			"fala": "Dona Zefa entra num terreiro escuro onde já há umas quinze pessoas. \"Trouxe a corda?\", pergunta Juca. \"Trouxe. E a faca está amolada.\" \"Ele desconfia?\" \"Aquele ali só desconfia de si mesmo. Amanhã de noite, na praça. Ele não escapa.\"",
 			"respostas": [{"texto": "Voltar para casa sem fazer barulho", "fim": "Você conhece cada uma daquelas vozes. Já escutou o peito de quase todas.", "vai": "espera"}]
 		},
@@ -745,7 +745,7 @@
 		},
 		"seguir": {
 			"tipo": "seguir", "quem": "Praxedes", "periodo": ["noite", "madrugada"], "falhou": "flagrou", "objetivo": "Seguir o doutor Praxedes de longe, à noite, sem ser visto.",
-			"rota": [[-2.4, 8.0], [-2.4, 14.0], [-9.0, 14.5], [-18.0, 14.5], [-28.0, 14.5], [-36.5, 14.5], [-38.5, 21.0]],
+			"rota": [[-0.6, 8.0], [-0.6, 14.5], [-2.2, 16.0], [-6.0, 16.0], [-9.0, 14.5], [-18.0, 14.5], [-28.0, 14.5], [-36.5, 14.5], [-38.5, 21.0]],
 			"fala": "Ele se senta no chão, atrás da cerca da roça, e abre a maleta. Tira um vidro de láudano e bebe como quem bebe água. Depois fica olhando a mão direita até ela parar de tremer. \"Com distinção\", ele diz para a mão. \"Com distinção.\"",
 			"respostas": [{"texto": "Sair da sombra", "fim": "Ele não se levanta. \"Ah. É o colega.\" Parece quase aliviado.", "vai": "conversa"}]
 		},

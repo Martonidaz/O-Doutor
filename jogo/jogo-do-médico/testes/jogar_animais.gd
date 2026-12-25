@@ -110,7 +110,7 @@ func jogar() -> void:
 func testar_donos() -> void:
 	await abrir()
 	var canela := animal("canela")
-	await ir(canela.global_position + Vector3(-1.2, 0, 0))
+	await ir(canela.global_position + Vector3(0.2, 0, 1.3))  # do lado de lá do caminho dos vaqueiros
 	conferir("o jumento dos outros diz que tem dono", "de quem" in await agir())
 	conferir("o painel dá o nome do dono", "Gerôncio" in vila.painel.get_node("%Texto").text if vila.painel.has_node("%Texto") else vila.painel.visible)
 	vila.fechar_painel()
