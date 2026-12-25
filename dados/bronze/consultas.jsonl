@@ -15,3 +15,8 @@
 {"id_evento":"b6eafa4e8a84af87e871824e517d2414","dia":12,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"disenteria","remedio":null}
 {"id_evento":"330a8b8de0df115c80e017f8b76fd91e","dia":12,"paciente":"Tonho","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"maleita","remedio":null}
 {"id_evento":"73a3b0878bc5cd1bb08fb02441f3179c","dia":13,"paciente":"Firmino","acao":"tonico","acertou":false,"dinheiro":12,"honra":-20,"doenca":"pneumonia","remedio":null}
+{"id_evento":"f36fb43af8ba80280a3b8f7215556d76","dia":3,"paciente":"Tonho","acao":"tratar","acertou":false,"dinheiro":0,"honra":-11,"doenca":"pancada","remedio":"sangria"}
+{"id_evento":"ce302bfc1ab0631461701df9c275292c","dia":3,"paciente":"Luzia","acao":"tonico","acertou":false,"dinheiro":12,"honra":-10,"doenca":"resfriado","remedio":null}
+{"id_evento":"374856da586f2e4d4ea7cfe72ac10c37","dia":11,"paciente":"Tonho","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"maleita","remedio":null}
+{"id_evento":"9b17866e4ff01a2d4b74568461c944ab","dia":5,"paciente":"Tonho","acao":"tratar","acertou":false,"dinheiro":0,"honra":-5,"doenca":"pancada","remedio":"repouso"}
+{"id_evento":"f03b113c72256acd7e42a396789cc027","dia":12,"paciente":"Januario","acao":"admitir","acertou":null,"dinheiro":0,"honra":3,"doenca":"raiva","remedio":null}
