@@ -98,6 +98,7 @@ func jogar() -> void:
 	partida.dinheiro = 60
 	partida.dia = 5
 	partida.dado.seed = 11
+	seed(11)
 	await testar_mesa()
 	await testar_defesa()
 	await testar_ataque()
@@ -140,7 +141,7 @@ func testar_defesa() -> void:
 	ele.guarda = 0.0
 	briga.partir(ele, false)
 	for i in 20:  # cinco vezes em cem, nem o compadre levanta
-		if bebado("Gaspar").has_meta("aliado"):
+		if bebado("Gaspar").has_meta("aliado") and bebado("Ze") != null:
 			break
 		acasos.tomar_partido()
 	var amigo := bebado("Gaspar")
