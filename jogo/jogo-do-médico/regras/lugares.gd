@@ -54,6 +54,7 @@ const CAPITAL := {
 const RESERVADOS := [[Vector3(24, 0, 512), 12.0], [Vector3(22, 0, 400), 10.0], [Vector3(-16, 0, 70), 5.0], [Vector3(-45, 0, 430), 4.0]]
 # A roça do doutor, entre o açude e a roça velha: x, z, largura e comprimento.
 const LAVOURA := Rect2(-54.5, 7.4, 15.0, 7.2)
+const Trem = preload("res://regras/trem.gd")
 const RIO := 357.0  # o rio corta a estrada antes de Barra das Almas
 const MARGEM := 4.5  # metros do meio do rio até a beira
 const TRILHA := 37.0  # a que distância da rua principal passam as trilhas
@@ -82,6 +83,8 @@ static func livre(ponto: Vector3) -> bool:
 	for item: Array in RESERVADOS:
 		if ponto.distance_to(item[0]) < item[1]:
 			return false
+	if not Trem.livre(ponto):
+		return false
 	if absf(ponto.z - RIO) < MARGEM + 1.5 or ponto.z > 590:
 		return false
 	if ponto.z > 498 and absf(ponto.x) < 34:  # as ruas de Fortaleza

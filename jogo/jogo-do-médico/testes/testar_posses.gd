@@ -177,6 +177,11 @@ func testar_escambo() -> void:
 	var lucro: Array = Comercio.ITENS.keys().filter(func(item: String) -> bool:
 		return Escambo.se_vende(item) and Escambo.na_venda({"preco": Comercio.ITENS[item].preco}) > Comercio.preco(item, "ourives", partida))
 	conferir("ninguém enriquece comprando e vendendo a mesma coisa", lucro, [])
+	partida.feito_hoje.append("pechincha_sim_selaria")
+	conferir("nem com animal", Escambo.animais().a_venda(partida).filter(func(um: Dictionary) -> bool:
+		return Escambo.na_venda(um) > Comercio.com_desconto(um.preco, "selaria", partida)), [])
+	var notas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/propriedade.json")).curral.notas
+	conferir("tudo o que o seleiro vende tem descrição", Escambo.animais().a_venda(partida).filter(func(um: Dictionary) -> bool: return not notas.has(um.id)), [])
 	partida.free()
 
 

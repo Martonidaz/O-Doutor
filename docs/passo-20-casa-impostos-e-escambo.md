@@ -192,3 +192,20 @@ Você deve uma conta de 50 e atrasou 4 dias. Quanto paga? Faça na mão e confir
 50 × 1,1 = 55. Depois 55 × 1,05⁴. Como 1,05² = 1,1025, 1,05⁴ = 1,1025 × 1,1025 = 1,21550625. Então 55 × 1,2155 = 66,85, e arredondando para cima são **67 moedas**.
 
 </details>
+
+## Depois: a selaria vende os animais do mapa
+
+`regras/posse.gd` diz de quem é cada animal. A selaria só pergunta a ele o que está à venda, cobra e muda o dono.
+
+- `de_posse("animal", ...)` percorre `a_venda(partida)`, que devolve uma linha por bem: `{id, nome, preco, especie}`.
+- `if bem.especie != especie: continue` pula o que não é da espécie pedida. Por isso o carro de boi e a jangada aparecem na lista de veículos, e não na de animais.
+- `com_desconto(bem.preco, ...)` aplica o carisma, a reputação e a pechincha, como em qualquer loja.
+- `mudou_de_dono()` leva o animal vendido de volta para o `pasto` do dono na mesma hora.
+- `nome_curto(id)` agora conhece os animais. Sem isso, a notícia da penhora mostraria `carro_de_boi`, que é o nome usado no código.
+
+### A matemática, do zero
+
+Vender paga metade do preço cheio, arredondada para baixo. A Mansinha custa 25: 25 × 0,5 = 12,5, e `floori` corta a parte quebrada e dá 12.
+Na troca vale 70%. A Canela custa 12: 12 × 0,7 = 8,4, que vira 8. Um poncho custa 14, então faltam 14 − 8 = 6 moedas.
+
+O teste `testar_posses.gd` compra cada animal pelo menor preço possível, com todos os descontos somados, e confere que a venda nunca passa do que se pagou. Se passasse, daria para comprar e vender sem parar e ficar rico sem trabalhar.

@@ -4,6 +4,8 @@ extends Control
 
 const FONTE = preload("res://varal/alfa_slab_one.woff2")
 const Briga = preload("res://regras/briga.gd")
+const Capoeira = preload("res://regras/capoeira.gd")
+const CASA := Vector2(132, 46)  # o tamanho de cada golpe na tela: cabe um dedo
 const PAPEL := Color("efe2c0")
 const TINTA := Color("1d1512")
 const SANGUE := Color("c8402c")
@@ -24,6 +26,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if briga == null or briga.vila == null or briga.vila.conversando:
 		return
+	for i in golpes().size():
+		desenhar_golpe(i)
 	var ele: CharacterBody3D = briga.adversario()
 	if ele == null:
 		return
@@ -46,6 +50,42 @@ func _draw() -> void:
 	var frase := "Fôlego   ·   " + nome
 	draw_string_outline(FONTE, meio + Vector2(-200, -8), frase, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, 6, TINTA)
 	draw_string(FONTE, meio + Vector2(-200, -8), frase, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, PAPEL)
+
+
+# Os golpes que dá para usar agora: numa briga, os que já sabe; na roda, só o que está treinando.
+func golpes() -> Array:
+	if briga == null or briga.vila == null or briga.vila.conversando or briga.vila.perigo.escolha.visible:
+		return []
+	var roda: Node3D = briga.vila.perigo.roda
+	if roda.ligada:
+		return [roda.ensinando] if roda.ensinando >= 0 else []
+	return range(Partida.capoeira) if briga.adversario() else []
+
+
+func lugar_do_golpe(i: int) -> Rect2:
+	var todos := golpes().size()
+	return Rect2(Vector2(size.x / 2 - todos * (CASA.x + 8) / 2 + i * (CASA.x + 8), size.y - (100 if briga.vila.perigo.roda.ligada else 200)), CASA)  # numa briga, acima da dica
+
+
+# A tecla, o nome e uma barrinha que enche enquanto o golpe descansa.
+func desenhar_golpe(i: int) -> void:
+	var qual: int = golpes()[i]
+	var onde := lugar_do_golpe(i)
+	var cheio := Capoeira.pronto(qual, briga.descanso[qual])
+	draw_rect(onde.grow(2), TINTA)
+	draw_rect(onde, Color("5a3a1e") if cheio >= 1.0 else Color("33241a"))
+	draw_rect(Rect2(onde.position + Vector2(0, CASA.y - 6), Vector2(CASA.x * cheio, 6)), Color("ffd257"))
+	var frase: String = "%d  %s" % [qual + 1, Capoeira.GOLPES[qual].nome]
+	draw_string(FONTE, onde.position + Vector2(0, 28), frase, HORIZONTAL_ALIGNMENT_CENTER, CASA.x, 16, PAPEL if cheio >= 1.0 else Color(PAPEL, 0.5))
+
+
+# O dedo na tela: quem pergunta é toque/toque.gd.
+func tocar(lugar: Vector2) -> bool:
+	for i in golpes().size():
+		if lugar_do_golpe(i).grow(6).has_point(lugar):
+			briga.jogar_capoeira(golpes()[i])
+			return true
+	return false
 
 
 func barra(onde: Rect2, parte: float, cor: Color) -> void:

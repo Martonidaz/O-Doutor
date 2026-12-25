@@ -86,6 +86,7 @@ func jogar() -> void:
 	await process_frame
 	var partida: Node = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_toque/partida.save"  # nunca a partida de verdade
 	if "historia_ligada" in partida:
@@ -261,7 +262,7 @@ func testar_briga(partida: Node) -> void:
 func testar_frases() -> void:
 	await dedo(0, Vector2(900, 300), true)
 	await dedo(0, Vector2(900, 300), false)
-	var tecla := RegEx.create_from_string("^E  |[Aa]perte [A-Z]\\b|\\b(Enter|Esc|Shift|F3|clique|mouse|teclado)\\b")
+	var tecla := RegEx.create_from_string("^E  |[Aa]perte [A-Z]\\b|\\b(Enter|Esc|Shift|F3|clique|mouse|teclado|tecla|Espaço:?)\\b")
 	var sobras: Array[String] = []
 	for arquivo in DirAccess.get_files_at("res://textos"):
 		juntar_sobras(JSON.parse_string(FileAccess.get_file_as_string("res://textos/" + arquivo)), tecla, sobras)

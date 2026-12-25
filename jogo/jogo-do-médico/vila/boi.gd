@@ -18,6 +18,7 @@ var mancha := Color("e6dcc8")
 var pescoco := Node3D.new()
 var rabo := Node3D.new()
 var tronco := Node3D.new()
+var corpo: StaticBody3D
 var patas: Array[Node3D] = []
 var fase := randf() * TAU
 var tempo := randf() * 10.0
@@ -62,7 +63,7 @@ func _ready() -> void:
 		tinta = Plantas.tinta(Color.WHITE, true)
 	var caixa := BoxShape3D.new()
 	caixa.size = Vector3(0.7, 1.4, 1.8) * scale
-	Pessoa.dar_corpo(self, caixa, 0.75)
+	corpo = Pessoa.dar_corpo(self, caixa, 0.75)
 	add_child(tronco)
 	peca(tronco, func(malha: SurfaceTool) -> void:
 		fuso(malha, [Vector3(0, 1.06, -0.84), Vector3(0, 1.0, -0.72), Vector3(0, 0.98, -0.38), Vector3(0, 0.93, 0.02), Vector3(0, 0.95, 0.4), Vector3(0, 1.0, 0.68), Vector3(0, 1.02, 0.84)],

@@ -2,9 +2,9 @@ extends RefCounted
 # O gado do coronel e quem cuida dele: a que horas a boiada vai para onde, e o que dá errado em cada dia.
 # Aqui só há contas. Os bois e os vaqueiros estão em vila/gado.gd.
 
-# O caminho: do curral para a trilha do leste, a rua do meio inteira, a trilha do oeste e o açude.
+# O caminho: do curral, por trás dos animais de sela, para a trilha do leste, a rua do meio inteira, a trilha do oeste e o açude.
 # A barriga no meio da rua é para dar a volta no cavalo do doutor.
-const CAMINHO: Array[Vector3] = [Vector3(36.6, 0, -9), Vector3(37, 0, 14.5), Vector3(3, 0, 14.5), Vector3(0.5, 0, 16.4),
+const CAMINHO: Array[Vector3] = [Vector3(34.9, 0, -9), Vector3(34.9, 0, 1), Vector3(37, 0, 5), Vector3(37, 0, 14.5), Vector3(3, 0, 14.5), Vector3(0.5, 0, 16.4),
 	Vector3(-6, 0, 16.4), Vector3(-8.5, 0, 14.5), Vector3(-37, 0, 14.5), Vector3(-37, 0, -5)]
 const PASSO := 0.9  # metros por segundo: boi não tem pressa
 const FILA := 2.3  # metros entre um boi e o de trás
@@ -21,7 +21,7 @@ const PRECO_DO_TONICO := 10
 # De seis em seis dias a rotina se repete, sem cair sempre no mesmo dia da semana.
 const ACASOS := {2: "bezerro", 5: "vaca"}
 # Onde o bezerro perdido pode estar. Todos a menos de uma rua do caminho.
-const SUMIDOUROS: Array[Vector3] = [Vector3(-30, 0, -14), Vector3(29, 0, -12), Vector3(-31, 0, 8), Vector3(12, 0, 46)]
+const SUMIDOUROS: Array[Vector3] = [Vector3(-30, 0, -14), Vector3(33, 0, -29), Vector3(-31, 0, 8), Vector3(12, 0, 46)]
 
 
 # O comprimento de cada trecho somado: dá uns 118 metros, dois minutos de boi.

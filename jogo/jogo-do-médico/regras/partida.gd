@@ -18,15 +18,21 @@ const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
 const Estado = preload("res://regras/estado.gd")
+const Capoeira = preload("res://regras/capoeira.gd")
+const Sina = preload("res://regras/sina.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Descoberta = preload("res://regras/descoberta.gd")
+const Casos = preload("res://regras/casos.gd")
+const Posse = preload("res://regras/posse.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
+# Quem tinha jurado o doutor de morte desistiu.
+signal desistiu(quem: String)
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -64,12 +70,14 @@ const EFEITOS := {
 		"certo": {"dinheiro": PAGAMENTO, "honra": 10, "fama": 5},
 		"errado": {"dinheiro": 0, "honra": -5, "fama": -3},
 		"veneno": {"dinheiro": 0, "honra": -20, "fama": -12},
+		"morreu": {"dinheiro": 0, "honra": -8, "fama": -8},
 	},
 	"admitir": {
 		"habilidade": "oratoria",
 		"agora": {"honra": 3, "fama": -2},
 		"doente": {"dinheiro": 0, "honra": 0, "fama": 0},
 		"outra": {"dinheiro": 0, "honra": 0, "fama": 0},
+		"morreu": {"dinheiro": 0, "honra": 0, "fama": -4},  # na estrada, a caminho da cidade
 	},
 	"tonico": {
 		"habilidade": "oratoria",
@@ -78,6 +86,7 @@ const EFEITOS := {
 		"outra": {"dinheiro": 0, "honra": 0, "fama": 5},
 		"serviu": {"dinheiro": 0, "honra": 0, "fama": 5},  # a mentira levava remédio de verdade dentro
 		"veneno": {"dinheiro": 0, "honra": -20, "fama": -12},
+		"morreu": {"dinheiro": 0, "honra": -25, "fama": -10},
 	},
 }
 
@@ -86,7 +95,7 @@ const EFEITOS := {
 const CHANCE_DE_MILAGRE := 0.08
 const MILAGRE_COM_PENA := 0.16  # a pena da mãe-da-lua
 # Quem foi seu paciente lembra disso quando você bate na porta.
-const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8, "serviu": 18, "veneno": -30}
+const LEMBRANCA := {"certo": 18, "milagre": 12, "outra": 6, "errado": -12, "doente": -8, "serviu": 18, "veneno": -30, "morreu": -40}
 const CHANCE_DE_LEVANTAR := 0.12  # quando é o médico que cai
 const LEVANTAR_COM_FIGA := 0.25  # a figa de Cícero
 const SUSPEITA_DO_VENENO := 40
@@ -133,8 +142,11 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"asseio", "de_pijama", "ressaca",
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
+	"posses", "emprestados", "bichos",
 	"casa", "despensa", "descansando", "veiculos",
 	"campo",
+	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
+	"capoeira", "juras", "cobrancas",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 var arquivo := "user://partida.save"
@@ -190,6 +202,9 @@ var jogos: Dictionary  # partidas ganhas em cada mesa, em regras/mesas.gd
 var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é visto
 var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
 var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
+var posses: Array[String]  # os animais e veículos do médico, pelo id de regras/posse.gd
+var emprestados: Array[String]  # os que alguém deixou usar hoje
+var bichos: Dictionary  # a amizade e a fome de cada um, como em regras/bichos.gd
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var asseio: Dictionary  # quantas noites desde o último banho, a última barba e o último corte
 var de_pijama: bool
@@ -214,12 +229,27 @@ var pecas_vistas: Array[String]  # as peças que já foram anunciadas de manhã
 var arma: String  # a que está na mão, como em regras/briga.gd, ou ""
 var chumbo: int  # tiros para a garrucha
 var brigas: Dictionary  # quantas brigas acabaram de cada jeito
+var prontuario: Dictionary  # o que já se passou com cada paciente. Quem lê de fora usa resultado_de() e vivo()
+var retornos: Array[Dictionary]  # quem piorou e vai voltar: paciente, ficha, doenca, tipo, fase, riscadas e dia
+var da_vez: Dictionary  # o atendimento de quem espera agora, para fechar o jogo não sortear outro
+var ultimo_tipo: String
+var obitos: Array[String]
+var pedidos_feitos: Array[String]
+var clinica := RandomNumberGenerator.new()  # o dado dos atendimentos, separado pelo mesmo motivo do corpo
+var casos_ligados := true  # os testes desligam para atender só o doente de todo dia
+var morto := false  # não vai para o arquivo, e enquanto vale nada mais vai
+var capoeira: int  # quantos golpes o mestre já ensinou: regras/capoeira.gd
+var juras: Dictionary  # quem quer o doutor morto: {"Firmino": {"motivo": "veneno", "dia": 12}}
+var cobrancas: Dictionary  # há quantas noites cada inimigo manda recado sem resposta
+var sina := RandomNumberGenerator.new()  # um dado só disto, para não mudar os outros sorteios
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
 
 func _init() -> void:
 	corpo.seed = 1878
+	clinica.seed = 1878
+	sina.seed = 1878
 	comecar()
 
 
@@ -227,9 +257,12 @@ func _init() -> void:
 func _ready() -> void:
 	if get_tree().get_script() == null:
 		corpo.randomize()
+		clinica.randomize()
+		sina.randomize()
 
 
 func comecar() -> void:
+	morto = false
 	dia = 1
 	dinheiro = DINHEIRO_INICIAL
 	honra = 0
@@ -281,6 +314,9 @@ func comecar() -> void:
 	mapa_visto = Descoberta.novo()
 	jornada = {}
 	levando = {}
+	posses = ["alazao"]
+	emprestados = []
+	bichos = {"alazao": {"amizade": 40, "fome": 20}}
 	asseio = {"banho": 1, "barba": 1, "cabelo": 1}
 	de_pijama = false
 	ressaca = false
@@ -301,6 +337,15 @@ func comecar() -> void:
 	arma = ""
 	chumbo = 0
 	brigas = {}
+	prontuario = {}
+	retornos = []
+	da_vez = {}
+	ultimo_tipo = ""
+	obitos = []
+	pedidos_feitos = []
+	capoeira = 0
+	juras = {}
+	cobrancas = {}
 
 
 static func campo_novo() -> Dictionary:
@@ -319,6 +364,8 @@ func tem_guardada() -> bool:
 
 
 func guardar() -> void:
+	if morto:
+		return
 	var tudo := {}
 	for nome in GUARDADOS:
 		tudo[nome] = get(nome)
@@ -373,13 +420,14 @@ func carregar() -> bool:
 
 # Aplica o efeito imediato e guarda o resto para um dos três dias seguintes.
 # "receita" é uma do caderno do jogador: aí quem decide o remédio são os ingredientes dela.
+# "extra" é o que a tela sabe do atendimento: tipo, fase, bicho, riscadas e paga (quanto do preço a família aceitou).
 # Devolve "agora", as moedas que mudaram de mão, e o total que vai para o diário.
-func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false, receita := {}, jeito := "simples", minutos := 30) -> Dictionary:
+func atender(paciente: String, acao: String, doenca: String, remedio := "", examinou := false, receita := {}, jeito := "simples", minutos := 30, extra := {}) -> Dictionary:
 	if receita:
 		remedio = Receitas.efeito(receita.ingredientes)
 	var efeito: Dictionary = EFEITOS[acao]
-	var certo: bool = remedio == Doencas.DOENCAS[doenca].remedio
-	var desfecho := "doente" if Doencas.e_grave(doenca) else "outra"
+	var certo: bool = remedio == Casos.remedio_de(doenca)
+	var desfecho := "doente" if Casos.grave(doenca) else "outra"
 	if acao == "tratar":
 		desfecho = "certo" if certo else "errado"
 	elif acao == "tonico" and certo and desfecho == "doente":
@@ -400,7 +448,8 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 	if receita:
 		receita.garrafas -= 1
 	var receitou: Dictionary = Habilidades.JEITOS[jeito if acao == "tratar" else "simples"]
-	aplicar({"dinheiro": moedas, "honra": efeito.agora.honra + receitou.honra, "fama": efeito.agora.fama + receitou.fama})
+	var honra_agora: int = efeito.agora.honra + receitou.honra + Casos.CRUEIS.get(remedio, 0)
+	aplicar({"dinheiro": moedas, "honra": honra_agora, "fama": efeito.agora.fama + receitou.fama})
 	var como := estados()
 	aplicar({"dinheiro": 0, "honra": Estado.soma(como, "honra"), "fama": Estado.soma(como, "fama")})
 	praticar(efeito.habilidade, PONTOS_POR_USO)
@@ -408,6 +457,9 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		praticar("prescrever", PONTOS_POR_USO)
 	if receitou.has("pratica"):
 		praticar(receitou.pratica, PONTOS_POR_USO)
+	var tipo: String = extra.get("tipo", "doente")
+	if Casos.TIPOS[tipo].has("pratica") and acao != "tonico":
+		praticar(Casos.TIPOS[tipo].pratica, PONTOS_POR_USO)
 	# O exame também é medicina, mas cada habilidade conta uma vez por paciente.
 	if examinou and efeito.habilidade != "medicina":
 		praticar("medicina", PONTOS_POR_USO)
@@ -424,33 +476,43 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		"jeito": jeito,
 		"prescrever": nivel("prescrever"),
 		"ritmo": Reputacao.ritmo(minutos),
+		"ficha": fila[0],
+		"remedio": remedio,
 	}
+	caso.merge(extra)
+	anotar_no_prontuario(caso)
 	pendentes.append(caso)
 	var depois := efeito_do_caso(caso)
 	gastar_corpo(POR_DOENTE)
 	arriscar(doenca, Habilidades.CONTAGIO.get(doenca, 0.0))
-	atendidos_hoje += 1
 	consultas[acao] += 1
-	fila.pop_front()
-	if fila.is_empty():
-		fila = embaralhar(range(TOTAL_DE_FICHAS))
+	andar_a_fila()
 	return {
 		"agora": moedas,
 		"acertou": null if acao == "admitir" else certo,
 		"dinheiro": moedas + depois.dinheiro,
-		"honra": efeito.agora.honra + receitou.honra + depois.honra,
+		"honra": honra_agora + depois.honra,
 	}
+
+
+func andar_a_fila() -> void:
+	atendidos_hoje += 1
+	fila.pop_front()
+	if fila.is_empty():
+		fila = embaralhar(range(TOTAL_DE_FICHAS).filter(func(i: int) -> bool: return not i in mortos()))
 
 
 # O que um caso muda quando vira notícia. Partidas antigas não guardavam o jeito de receitar.
 func efeito_do_caso(caso: Dictionary) -> Dictionary:
-	var efeito: Dictionary = EFEITOS[caso.acao].get(caso.desfecho, MILAGRE).duplicate()
+	# Bicho que morre pesa como um erro, e não como uma pessoa.
+	var desfecho: String = "errado" if caso.desfecho == "morreu" and caso.get("tipo", "") == "bicho" and caso.acao == "tratar" else caso.desfecho
+	var efeito: Dictionary = EFEITOS[caso.acao].get(desfecho, MILAGRE).duplicate()
 	if caso.acao == "tratar":
 		efeito = Habilidades.efeito_da_receita(efeito, caso.desfecho, caso.get("jeito", "simples"), caso.get("prescrever", 1))
 		var ritmo: Dictionary = Reputacao.peso(caso.desfecho, caso.get("ritmo", "normal"))
 		efeito.honra += ritmo.honra
 		efeito.fama += ritmo.fama
-	efeito.dinheiro = pagamento(efeito.dinheiro, caso.get("cidade", 0))
+	efeito.dinheiro = pagamento(roundi(efeito.dinheiro * caso.get("paga", 1.0)), caso.get("cidade", 0))
 	# O peso da mina rende uma moeda por cura. Quem tratou de graça não recebe nem essa.
 	if "peso" in itens and caso.desfecho == "certo" and efeito.dinheiro > 0:
 		efeito.dinheiro += 1
@@ -458,7 +520,7 @@ func efeito_do_caso(caso: Dictionary) -> Dictionary:
 
 
 func custo_do_remedio(remedio: String) -> int:
-	var custo: int = CUSTO_DO_QUININO[nivel("plantas") - 1] if remedio == "quinino" else CUSTO_DOS_OUTROS[remedio]
+	var custo: int = CUSTO_DO_QUININO[nivel("plantas") - 1] if remedio == "quinino" else CUSTO_DOS_OUTROS.get(remedio, Casos.CUSTOS.get(remedio, 0))
 	# Com a balança do ferreiro não se desperdiça pó.
 	return maxi(1, custo - 1) if "balanca" in itens and custo > 0 else custo
 
@@ -547,11 +609,13 @@ func dormir(na_cama := true) -> void:
 			caso.desfecho = "milagre"
 			caso.descoberto = false
 		anotar_uso(caso)
+		evoluir(caso)
 		aplicar(efeito_do_caso(caso))
 		if caso.acao == "tratar":
 			tratados += 1
 			acertos += int(caso.desfecho == "certo")
-		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
+		if vivo(caso.paciente):
+			aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
 		if caso.descoberto:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama * 2 / 3.0) if "terra" in itens else floori(fama / 2.0)
@@ -563,9 +627,11 @@ func dormir(na_cama := true) -> void:
 	cobrar_promessa()
 	cobrar_mentiras()
 	jurar_de_morte()
+	contar_as_cobrancas()
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
+	Posse.passar_a_noite(self)
 	if na_cama:  # quem acorda na cadeia ou na sarjeta não aproveita os móveis
 		vida = mini(100, vida + Casa.conforto(self))
 	# Quem tem consultório bonito, ou charrete, é assunto na feira.
@@ -580,6 +646,7 @@ func dormir(na_cama := true) -> void:
 	vendas_hoje = 0
 	atendidos_hoje = 0
 	vagas = doentes_por_dia()
+	chamar_quem_piorou()
 	prontos = Oficio.amanhecer(self)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
@@ -589,8 +656,13 @@ func dormir(na_cama := true) -> void:
 func reagir(caso: Dictionary) -> void:
 	var jeito: String = PERIGOSOS.get(caso.paciente, "")
 	caso["reacao"] = ""
+	if not vivo(caso.paciente):
+		levantar_suspeita(45 if caso.descoberto else 0)
+		return
 	if caso.desfecho == Receitas.VENENO and jeito == "vinganca" and not caso.paciente in inimigos:
 		inimigos.append(caso.paciente)
+		cobrancas[caso.paciente] = Sina.COM_VENENO
+		marcas.append("veneno:" + caso.paciente)
 		caso.reacao = "vinganca"
 	if caso.descoberto:
 		levantar_suspeita(45 if jeito == "policia" else 20)
@@ -688,7 +760,7 @@ func chance_na_briga(jeito: String, humor: String, machucado := false) -> int:
 func falar_na_briga(jeito: String, humor: String, machucado := false) -> bool:
 	var chance := chance_na_briga(jeito, humor, machucado)  # antes de a prática mudar o nível
 	if jeito in ["intimidar", "persuadir"]:
-		praticar("intimidacao" if jeito == "intimidar" else "persuasao", PONTOS_POR_USO)
+		praticar("intimidacao" if jeito == "intimidar" else "oratoria", PONTOS_POR_USO)
 	if dado.randf() * 100 < chance:
 		return true
 	if jeito == "intimidar":
@@ -723,8 +795,7 @@ func resolver_encontro(resultado: Dictionary, quem: String) -> void:
 	})
 	levantar_suspeita(int(resultado.get("suspeita", 0)))
 	if resultado.get("perdoa", false):
-		inimigos.erase(quem)
-		fazer_as_pazes(quem)
+		perdoar(quem)
 	if resultado.get("larga", false):
 		fieis.erase(quem)
 
@@ -827,6 +898,213 @@ func colher(moita := "") -> void:
 	mala.ervas += 2 if "cipo" in itens else 1
 	feito_hoje.append(moita)
 	praticar("plantas", PONTOS_POR_USO)
+
+
+# --- Os tipos de atendimento e o prontuário ----------------------------------
+
+# O atendimento de quem está no alpendre agora. Sorteia uma vez só para cada vez da fila.
+# Devolve tipo, doenca ("" se a consulta ainda vai sortear), fase, riscadas, pechincha e, se for o caso, bicho ou pedido.
+func atendimento() -> Dictionary:
+	var vez := [dia, atendidos_hoje, fila[0]]
+	if da_vez.get("vez") != vez:
+		da_vez = sortear_atendimento()
+		da_vez.vez = vez
+	return da_vez
+
+
+func sortear_atendimento() -> Dictionary:
+	var novo := {"tipo": "doente", "doenca": "", "fase": 1, "riscadas": [], "volta": false}
+	if not casos_ligados:
+		return novo
+	for retorno in retornos:
+		if retorno.ficha == fila[0]:
+			novo.merge(retorno, true)
+			novo.volta = true
+			return novo
+	if dia == 1:
+		return novo
+	novo.tipo = Casos.sortear_por_peso(Casos.pesos_dos_tipos(dia, ultimo_tipo), clinica.randf())
+	ultimo_tipo = novo.tipo
+	if novo.tipo == "ferida":
+		novo.doenca = Casos.sortear_por_peso(Casos.pesos_das_feridas(nivel("medicina")), clinica.randf())
+		novo.fase = Casos.ficha_da(novo.doenca).get("fase", 1)
+	elif novo.tipo == "bicho":
+		novo.bicho = Casos.BICHOS[clinica.randi() % Casos.BICHOS.size()]
+	elif novo.tipo == "pedido":
+		novo.pedido = clinica.randi()
+	return novo
+
+
+# A pessoa quer pagar menos? Sorteia uma vez, na primeira pergunta, e guarda.
+func vai_pechinchar(paciente: String) -> bool:
+	if not casos_ligados or dia == 1:
+		return false
+	if not da_vez.has("pechincha"):
+		da_vez.pechincha = clinica.randf() < Casos.chance_de_pechincha(lembranca_de(paciente), intimidade.get(paciente, 0))
+	return da_vez.pechincha
+
+
+# Fecha o preço. "como" é "metade", "firme" ou "ervas". Devolve quanto do preço vai ser pago e como a conversa acabou.
+func pechinchar(paciente: String, como: String) -> Dictionary:
+	if como == "ervas":
+		mala.ervas += 2
+		aproximar(paciente, 4)
+		return {"paga": 0.0, "fim": "ervas"}
+	if como == "firme":
+		if convencer():
+			return {"paga": 1.0, "fim": "firme"}
+		aproximar(paciente, -5)
+		return {"paga": 0.5, "fim": "nao_convenceu"}
+	aplicar({"dinheiro": 0, "honra": 2, "fama": 0})
+	aproximar(paciente, 5)
+	return {"paga": 0.5, "fim": "metade"}
+
+
+func perguntas_para(tipo: String) -> int:
+	var tabela: Dictionary = Casos.TIPOS[tipo]
+	var quantas := perguntas_por_consulta()
+	if tabela.has("conta"):
+		quantas = 1 + nivel(tabela.conta)
+	if tipo == "nervos" and tem_no_consultorio("biombo"):
+		quantas += 1  # atrás do biombo se fala mais
+	return mini(quantas, tabela.perguntas.size())
+
+
+func exames_para(tipo: String) -> Array[String]:
+	if tipo == "doente":
+		return exames_disponiveis()
+	var lista: Array[String] = []
+	var exames: Dictionary = Casos.TIPOS[tipo].get("exames", {})
+	for exame: String in exames:
+		if nivel("medicina") >= exames[exame].get("nivel", 99) or exames[exame].get("item", "-") in itens:
+			lista.append(exame)
+	return lista
+
+
+# A maca e o biombo entram com a reforma do consultório, que guarda o que há em Partida.casa.consultorio.
+func tem_no_consultorio(movel: String) -> bool:
+	var casa: Variant = get("casa")
+	return casa is Dictionary and casa.get("consultorio", {}).get(movel, false)
+
+
+func chance_da_ferida(ferida: String, passos: Array, fase: int) -> int:
+	return Casos.chance_da_ferida(ferida, passos, nivel("medicina"), itens, tem_no_consultorio("maca"), fase)
+
+
+# Joga a sorte da ferida com a chance que estava na tela. Devolve o que entra em atender() como remédio.
+func operar(ferida: String, passos: Array, fase: int) -> String:
+	return "curativo" if clinica.randf() * 100 < chance_da_ferida(ferida, passos, fase) else "malfeito"
+
+
+# Alguém que veio pedir, e não se tratar. "efeito" é a resposta escolhida ou a falha dela.
+func atender_pedido(paciente: String, pedido: String, efeito: Dictionary) -> Dictionary:
+	conviver(paciente, efeito)
+	if efeito.get("veneno", false):
+		mala.venenos -= 1
+	if efeito.get("dose", false):
+		mala.doses -= 1
+	if efeito.has("recado"):
+		recados.append(efeito.recado)
+	pedidos_feitos.append(pedido)
+	var ficha := abrir_prontuario(paciente)
+	ficha.pedidos.append({"dia": dia, "pedido": pedido, "resposta": efeito.get("id", "")})
+	gastar_corpo(POR_DOENTE)
+	andar_a_fila()
+	return {"agora": int(efeito.get("dinheiro", 0)), "acertou": null, "dinheiro": int(efeito.get("dinheiro", 0)), "honra": int(efeito.get("honra", 0))}
+
+
+func abrir_prontuario(paciente: String) -> Dictionary:
+	if not prontuario.has(paciente):
+		prontuario[paciente] = {"casos": [], "pedidos": []}
+	return prontuario[paciente]
+
+
+# Cada linha: dia, tipo, doenca, acao, remedio, fase, desfecho ("" enquanto a notícia não chega) e descoberto.
+func anotar_no_prontuario(caso: Dictionary) -> void:
+	var casos: Array = abrir_prontuario(caso.paciente).casos
+	caso.linha = casos.size()
+	casos.append({"dia": dia, "tipo": caso.get("tipo", "doente"), "doenca": caso.doenca, "acao": caso.acao,
+		"remedio": caso.remedio, "fase": caso.get("fase", 1), "desfecho": "", "descoberto": false})
+	for i in range(retornos.size() - 1, -1, -1):
+		if retornos[i].ficha == caso.ficha:
+			retornos.remove_at(i)
+
+
+# O último atendimento cujo fim já se sabe, ou {} para quem nunca veio.
+func ultimo_caso(paciente: String) -> Dictionary:
+	var casos: Array = prontuario.get(paciente, {}).get("casos", [])
+	for i in range(casos.size() - 1, -1, -1):
+		if casos[i].desfecho != "":
+			return casos[i]
+	return {}
+
+
+# "certo", "errado", "milagre", "morreu"... ou "" para quem nunca se tratou ou ainda espera.
+func resultado_de(paciente: String) -> String:
+	return ultimo_caso(paciente).get("desfecho", "")
+
+
+func lembranca_de(paciente: String) -> String:
+	return Casos.lembranca(ultimo_caso(paciente))
+
+
+func vivo(paciente: String) -> bool:
+	return not paciente in obitos
+
+
+func mortos() -> Array:
+	return obitos.map(func(quem: String) -> int: return prontuario[quem].ficha)
+
+
+# A noite decide se a doença parou, piorou ou levou o doente. Roda antes de a notícia mexer na honra.
+func evoluir(caso: Dictionary) -> void:
+	caso["evoluiu"] = Casos.depois(caso, clinica.randf()) if casos_ligados and caso.has("ficha") and vivo(caso.paciente) else ""
+	var gente: bool = caso.get("tipo", "doente") != "bicho"
+	if caso.evoluiu == "morre":
+		if gente and caso.paciente in Casos.NAO_MORREM:
+			caso.evoluiu = "" if caso.desfecho in ["certo", "serviu"] else "levado"
+		else:
+			if caso.desfecho == Receitas.VENENO:
+				levantar_suspeita(SUSPEITA_DO_VENENO)
+			caso.desfecho = "morreu"
+			if gente:
+				enterrar(caso)
+	elif caso.evoluiu == "piora":
+		var riscadas: Array = caso.get("riscadas", []).duplicate()
+		riscadas.append_array(Casos.TIPOS[caso.get("tipo", "doente")].doencas.keys().filter(func(outra: String) -> bool:
+			return caso.acao == "tratar" and outra != caso.doenca and Casos.remedio_de(outra) == caso.remedio))
+		var volta := {"paciente": caso.paciente, "ficha": caso.ficha, "tipo": caso.get("tipo", "doente"), "doenca": caso.doenca,
+			"fase": mini(caso.get("fase", 1) + (2 if caso.desfecho == Receitas.VENENO else 1), Casos.FASE_FINAL), "riscadas": riscadas}
+		if caso.has("bicho"):
+			volta.bicho = caso.bicho
+		retornos = retornos.filter(func(outro: Dictionary) -> bool: return outro.ficha != caso.ficha)
+		retornos.append(volta)
+	if caso.has("linha"):
+		prontuario[caso.paciente].casos[caso.linha].merge({"desfecho": caso.desfecho, "descoberto": caso.descoberto}, true)
+
+
+func enterrar(caso: Dictionary) -> void:
+	var quem: String = caso.paciente
+	obitos.append(quem)
+	prontuario[quem].ficha = caso.ficha
+	inimigos.erase(quem)
+	juras.erase(quem)
+	cobrancas.erase(quem)
+	fieis.erase(quem)
+	intimidade.erase(quem)
+	mentiras = mentiras.filter(func(mentira: Dictionary) -> bool: return mentira.quem != quem)
+	fila.erase(caso.ficha)
+	retornos = retornos.filter(func(outro: Dictionary) -> bool: return outro.ficha != caso.ficha)
+	if fila.is_empty():
+		fila = embaralhar(range(TOTAL_DE_FICHAS).filter(func(i: int) -> bool: return not i in mortos()))
+
+
+# Quem piorou passa na frente da fila.
+func chamar_quem_piorou() -> void:
+	for retorno in retornos:
+		fila.erase(retorno.ficha)
+	for i in range(retornos.size() - 1, -1, -1):
+		fila.push_front(retornos[i].ficha)
 
 
 # --- Bancada e loja ----------------------------------------------------------
@@ -975,6 +1253,8 @@ func aproximar(quem: String, quanto: int) -> void:
 	var agora := nivel_de_afinidade(quem)
 	if agora != antes:
 		afinidade_mudou.emit(quem, antes, agora)
+	if juras.has(quem) and afinidade(quem) >= Sentimentos.PAZES:
+		perdoar(quem)  # quem deixou de odiar manda o homem embora
 
 
 # --- Afinidade: para o resto do jogo consultar -------------------------------
@@ -1029,7 +1309,7 @@ func quem_quer_vir() -> Array[String]:
 		return lista
 	# Um invejoso pode nunca ter falado com o doutor.
 	for quem: String in intimidade.keys() + Sentimentos.INVEJOSOS.filter(func(id: String) -> bool: return not intimidade.has(id)):
-		if not "veio:" + quem in feito_hoje and not quem in fieis and not quem in inimigos \
+		if vivo(quem) and not "veio:" + quem in feito_hoje and not quem in fieis and not quem in inimigos \
 				and not sentimento(quem) in ["ignora", "quer_matar"]:
 			lista.append(quem)
 	lista.sort_custom(func(a: String, b: String) -> bool: return absi(afinidade(a)) > absi(afinidade(b)))
@@ -1049,10 +1329,60 @@ func demonstrar(quem: String, ato: Dictionary) -> int:
 # De noite, no máximo um: o capanga dele chega pela manhã, como o dos pacientes enganados.
 func jurar_de_morte() -> void:
 	for quem: String in intimidade:
-		if sentimento(quem) == "quer_matar" and not quem in inimigos:
+		if sentimento(quem) == "quer_matar" and vivo(quem) and not quem in inimigos and not juras.has(quem):
 			inimigos.append(quem)
 			avisos.append("jurou:" + quem)
 			return
+
+
+# Quem manda recado três noites e não é ouvido para de mandar recado.
+func contar_as_cobrancas() -> void:
+	for quem: String in cobrancas.keys():
+		if not quem in inimigos:
+			cobrancas.erase(quem)
+	for quem: String in inimigos.duplicate():
+		cobrancas[quem] = cobrancas.get(quem, 0) + 1
+		if cobrancas[quem] >= Sina.COBRANCAS:
+			jurar(quem)
+	if juras.has("povo") and honra > Sina.PERDAO_DO_POVO:
+		perdoar("povo")
+	elif honra <= Sina.HONRA_DO_POVO and juras.is_empty() and sina.randf() < Sina.CHANCE_DO_POVO:
+		jurar("povo")
+
+
+# O aviso sai de manhã, e o matador só vem no dia seguinte: há um dia para consertar.
+func jurar(quem: String) -> void:
+	if juras.has(quem):
+		return
+	var envenenou := "veneno:" + quem in marcas
+	juras[quem] = {"motivo": Sina.motivo(quem, envenenou, afinidade(quem) <= Sentimentos.MORTE), "dia": dia + Sina.PREVINE}
+	inimigos.erase(quem)  # agora é outro homem que vem
+	cobrancas.erase(quem)
+	if quem != "povo":
+		intimidade[quem] = mini(afinidade(quem), Sina.ODIO)
+	avisos.append("jura:" + quem)
+
+
+# "" ou o nome de quem mandou o matador de hoje.
+func quem_manda_matar() -> String:
+	return Sina.quem_vem(juras, dia)
+
+
+# Fugir compra um dia. A jura continua de pé.
+func adiar_a_jura(quem: String) -> void:
+	if juras.has(quem):
+		juras[quem].dia = dia + 1
+
+
+func perdoar(quem: String) -> void:
+	var tinha := juras.has(quem)
+	juras.erase(quem)
+	cobrancas.erase(quem)
+	inimigos.erase(quem)
+	if quem != "povo":
+		fazer_as_pazes(quem)
+	if tinha:
+		desistiu.emit(quem)
 
 
 func fazer_as_pazes(quem: String) -> void:

@@ -139,6 +139,7 @@ func desenhar_o_chao() -> void:
 	faixa(Vector3(-3, 0, -30), Vector3(3, 0, 598), Color("c79a5c"))
 	for z: float in Lugares.TRAVESSAS:
 		faixa(Vector3(-beira + 18, 0, z - 1.5), Vector3(beira - 18, 0, z + 1.5), Color("c79a5c"))
+	desenhar_os_trilhos()
 	for casa: Node3D in vila.get_node("Casas").get_children():
 		draw_rect(Rect2(no_papel(casa.global_position) - Vector2(4, 7), Vector2(8, 14)), Color("7a4a30"))
 	for lado: float in [-1.0, 1.0]:  # os sobrados
@@ -148,11 +149,21 @@ func desenhar_o_chao() -> void:
 		draw_line(no_papel(Vector3(-beira, 0, z)), no_papel(Vector3(beira, 0, z)), Color(TINTA, 0.45), 1.5)
 
 
+# Uma linha com um traço atravessado a cada 5 metros, como nos mapas de verdade.
+func desenhar_os_trilhos() -> void:
+	var zs: Array = range(Minimapa.Trem.ESTACOES.size()).filter(func(i: int) -> bool:
+		return Minimapa.Trem.funciona(i, Partida)).map(func(i: int) -> float: return Minimapa.Trem.ESTACOES[i].z)
+	draw_line(no_papel(Vector3(Minimapa.Trem.TRILHO, 0, zs.min())), no_papel(Vector3(Minimapa.Trem.TRILHO, 0, zs.max())), TINTA, 2.0)
+	for z in range(int(zs.min()), int(zs.max()), 5):
+		var meio := no_papel(Vector3(Minimapa.Trem.TRILHO, 0, z))
+		draw_line(meio - Vector2(0, 4), meio + Vector2(0, 4), TINTA, 1.5)
+
+
 func desenhar_os_lugares() -> void:
 	for i in Cidades.LISTA.size():
 		var centro: Vector3 = Cidades.LISTA[i].centro
-		var topo := Vector2(no_papel(centro).x, folha().position.y + 22)
-		escrever(Cidades.LISTA[i].nome if visto(centro) else "?", topo, 19 if visto(centro) else 26)
+		var pe := Vector2(no_papel(centro).x, folha().end.y - 10)  # embaixo, longe dos trilhos
+		escrever(Cidades.LISTA[i].nome if visto(centro) else "?", pe, 19 if visto(centro) else 26)
 		if visto(centro):
 			icone("consultorio", centro + vila.get_node("Consultorio").position, 20.0)
 	for z: float in Cidades.PORTEIRAS:
@@ -169,11 +180,15 @@ func desenhar_os_lugares() -> void:
 			icone(id, Lugares.CAPITAL[id].centro)
 	if visto(Vector3(-20, 0, 604)):
 		icone("jangada", Vector3(-20, 0, 604))
+	for i in Minimapa.Trem.ESTACOES.size():
+		var estacao := Vector3(Minimapa.Trem.TRILHO, 0, Minimapa.Trem.ESTACOES[i].z)
+		if Minimapa.Trem.funciona(i, Partida) and visto(estacao):
+			icone("trem", estacao)
 	icone("capela", vila.get_node("Capela").global_position, 22.0)
 	icone("bento", vila.get_node("PortaDoBento").global_position, 24.0)
-	for animal: Node3D in vila.montarias.animais:
+	for animal: Node3D in vila.montarias.todos():
 		if visto(animal.global_position):
-			icone("cavalo" if animal.tipo != "jumento" else "jumento", animal.global_position, 20.0)
+			icone(Minimapa.DE_MONTAR.get(animal.tipo, "cavalo"), animal.global_position, 20.0)
 	for id: String in vila.jornada.gente:
 		var m: Dictionary = vila.jornada.missao(id)
 		var alguem: Node3D = vila.jornada.gente[id]

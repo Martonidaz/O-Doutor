@@ -287,6 +287,81 @@ def campo():
     guardar("mugido", (1 - boca) * fechado + boca * aberto, 0.7)
 
 
+def berimbau():
+    """O toque de Angola: dois chiados com a pedra encostada e dois sons limpos, com caxixi e palmas."""
+    batida = 60 / 96  # segundos: o mesmo RITMO de vila/roda.gd
+    compassos = 8
+    total = compassos * 4 * batida
+
+    def arame(nota, segundos, chia=0.0):
+        # Um arame de aço vibra na nota e nos múltiplos dela. Os múltiplos somem antes.
+        som = sum(cair(onda(nota * k * (1 + 0.0006 * k * k), segundos), 0.32 / k ** 0.7) / k for k in range(1, 9))
+        if chia:  # a pedra só encosta: o arame bate nela e zumbe
+            som = cair(som, 0.05) + chia * cair(filtro(ruido(segundos), 1500, 6000), 0.03)
+        return som * np.minimum(1, np.arange(len(som)) / 60)
+
+    som = np.zeros(int((total + 0.5) * TAXA))
+    for c in range(compassos + 1):
+        inicio = c * 4 * batida
+        toque = [(0, 160, 0.5), (0.5, 160, 0.5), (1, 146, 0), (2, 164, 0)]
+        if c % 4 == 3:  # a virada
+            toque += [(3, 164, 0), (3.5, 146, 0)]
+        for quando, nota, chia in toque:
+            somar(som, arame(nota, 1.0, chia), inicio + quando * batida, 0.5 if chia else 1.0)
+        for b in range(4):
+            somar(som, cair(filtro(ruido(0.12), 3500, 9000), 0.02), inicio + b * batida, 0.35)  # caxixi
+            somar(som, cair(filtro(ruido(0.1), 900, 2600), 0.012), inicio + b * batida, 1.1)  # palmas
+    guardar("berimbau", emendar(som, 0.5), 0.6)
+
+
+def assombros():
+    """A reza da procissão e a gota no poço."""
+    reza = np.zeros(int(7 * TAXA))
+    for voz, (nota, atraso) in enumerate([(50, 0), (50.15, 0.09), (57, 0.05), (45, 0.14)]):
+        for silaba in range(14):  # muitas bocas quase juntas: as palavras se perdem, sobra o murmúrio
+            hertz = 440 * 2 ** ((nota - (2 if silaba % 7 == 6 else 0) - 69) / 12)
+            boca = [(420, 160, 1), (900, 220, 0.4)] if silaba % 2 else [(330, 140, 1), (1500, 300, 0.25)]
+            trecho = garganta(hertz, boca, 0.52, 0.08)
+            somar(reza, trecho * np.sin(np.pi * np.linspace(0, 1, len(trecho))), 0.46 * silaba + atraso, 0.5)
+    guardar("reza", reza, 0.5)
+    poco = np.zeros(int(3.2 * TAXA))
+    t = tempo(0.25)
+    gota = cair(onda(700 + 900 * t / 0.25, 0.25), 0.04)
+    for volta in range(7):  # cada volta entre as paredes chega mais fraca
+        somar(poco, gota, 0.05 + 0.31 * volta, 0.55 ** volta)
+    guardar("gota", poco, 0.6)
+
+
+def estrada():
+    """A onça, o chocalho da cascavel, o eixo do carro de boi, o trem e o atabaque."""
+    global acaso
+    acaso = np.random.default_rng(1880)  # dado próprio: gerar só estes não muda os outros
+    n = int(1.3 * TAXA)
+    rosnado = garganta(np.linspace(85, 62, n), [(300, 160, 1), (650, 250, 0.7), (1500, 500, 0.25)], 1.3, 0.8)
+    guardar("onca", rosnado * (0.7 + 0.3 * onda(23, 1.3)), 0.7)
+    # O chocalho são batidinhas secas, umas 45 por segundo.
+    guardar("chocalho", filtro(ruido(1.6), 3500, 9000) * np.clip(onda(45, 1.6), 0, 1) ** 2 * np.minimum(1, np.linspace(0, 8, int(1.6 * TAXA))), 0.4)
+    t = tempo(2.2)
+    gemido = 240 + 45 * np.sin(2 * np.pi * 0.45 * t) + 9 * np.sin(2 * np.pi * 6 * t)
+    fase = np.cumsum(gemido) / TAXA
+    guardar("carro_de_boi", filtro((fase % 1) ** 3 - 0.25, 250, 2600) * np.sin(np.pi * t / 2.2) ** 0.7, 0.35)
+    # O apito do vapor é um acorde: vários tubos soando juntos, com sopro por cima.
+    t = tempo(2.4)
+    sopro = np.minimum(1, t * 9) * np.minimum(1, (2.4 - t) * 3)
+    acorde = sum(onda(f * (1 + 0.004 * np.sin(2 * np.pi * 5 * t)), 2.4) for f in (311, 370, 466, 554))
+    guardar("trem_apito", (acorde + 0.5 * filtro(ruido(2.4), 800, 4000)) * sopro, 0.5)
+    anda = np.zeros(int(4 * TAXA))
+    for i in range(16):  # quatro bufadas por volta da roda, e a primeira é a mais forte
+        somar(anda, cair(filtro(ruido(0.24), 120, 1700), 0.06), 0.25 * i, 1.0 if i % 4 == 0 else 0.6)
+    guardar("trem_anda", anda, 0.5)
+    couro = cair(onda(np.linspace(150, 92, int(0.5 * TAXA)), 0.5), 0.07)
+    somar(couro, cair(filtro(ruido(0.1), 300, 2600), 0.01), 0, 0.5)
+    batida = np.zeros(int(2.4 * TAXA))
+    for quando, forca in [(0, 1), (0.45, 0.6), (0.75, 0.8), (1.2, 1), (1.5, 0.5), (1.8, 0.8), (2.1, 0.6)]:
+        somar(batida, couro, quando, forca)
+    guardar("atabaque", batida, 0.7)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, campo]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, berimbau, assombros, estrada, campo]:
         fabrica()

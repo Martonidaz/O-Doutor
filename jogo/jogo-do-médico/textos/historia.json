@@ -161,7 +161,12 @@
      "fala": "Atchim!",
      "plano": "geral",
      "som": "golpe",
-     "sentar": "Ze"
+     "sentar": "Ze",
+     "faz": {
+      "Das Neves": "apanhou",
+      "Juca": "apanhou",
+      "Elias": "apanhou"
+     }
     },
     {
      "quem": "Das Neves",
@@ -283,7 +288,17 @@
     {
      "quem": "Honorio",
      "fala": "Doutor! Graças a Deus. O Barão não come desde ontem. Olhe a tristeza desse olhar.",
-     "plano": "geral"
+     "plano": "geral",
+     "entram": {
+      "Honorio": [
+       -4.0,
+       -4.5
+      ],
+      "Januario": [
+       4.0,
+       -5.0
+      ]
+     }
     },
     {
      "quem": "Bento",
@@ -769,7 +784,21 @@
     {
      "quem": "Raimundo",
      "fala": "Vinte e dois dias de estrada, seu doutor. Saímos nove. Comemos o papagaio. Ele não falava mesmo.",
-     "plano": "geral"
+     "plano": "geral",
+     "entram": {
+      "Raimundo": [
+       -2.2,
+       -5.0
+      ],
+      "Das Dores": [
+       -3.4,
+       -5.4
+      ],
+      "Ismael": [
+       -0.6,
+       -6.0
+      ]
+     }
     },
     {
      "quem": "Das Dores",
@@ -1457,7 +1486,13 @@
      "quem": "Honorio",
      "fala": "Com licença. Boa noite, menina.",
      "plano": "Honorio",
-     "som": "porta_abre"
+     "som": "porta_abre",
+     "entram": {
+      "Honorio": [
+       3.6,
+       2.0
+      ]
+     }
     },
     {
      "quem": "Honorio",
@@ -1499,7 +1534,13 @@
       {
        "quem": "Honorio",
        "fala": "É uma pena. O senhor carregava mala tão bem.",
-       "plano": "Honorio"
+       "plano": "Honorio",
+       "saem": {
+        "Honorio": [
+         3.6,
+         2.0
+        ]
+       }
       }
      ]
     },
@@ -1867,7 +1908,13 @@
       {
        "quem": "Luzia",
        "fala": "Eu fui. Eu vi. Não serviu de nada, doutor. Só fiquei com duas mortes em vez de uma.",
-       "plano": "Luzia"
+       "plano": "Luzia",
+       "saem": {
+        "Luzia": [
+         5.6,
+         -3.5
+        ]
+       }
       }
      ]
     },
@@ -2461,7 +2508,13 @@
      "quem": "Bento",
      "fala": "(Nicolau chega sem mercadoria e sem piada. É a segunda coisa que me assusta.)",
      "plano": "geral",
-     "som": "sino"
+     "som": "sino",
+     "entram": {
+      "Nicolau": [
+       3.6,
+       -5.0
+      ]
+     }
     },
     {
      "quem": "Nicolau",
@@ -2640,14 +2693,26 @@
      "fala": "Compro as sessenta. O preço é o senhor quem diz. Medo não pechincha.",
      "plano": "Brandao",
      "som": "porta_abre",
-     "se": "salvou_rico"
+     "se": "salvou_rico",
+     "entram": {
+      "Brandao": [
+       3.6,
+       2.0
+      ]
+     }
     },
     {
      "quem": "Brandao2",
      "fala": "Compro as sessenta. O preço é o senhor quem diz. Medo não pechincha.",
      "plano": "Brandao2",
      "som": "porta_abre",
-     "se": "salvou_menino"
+     "se": "salvou_menino",
+     "entram": {
+      "Brandao2": [
+       3.6,
+       2.0
+      ]
+     }
     }
    ],
    "escolhas": [
@@ -3153,7 +3218,11 @@
      "quem": "Juca",
      "fala": "CHOVEU! Doutor, tire o chapéu, homem, que isso é água de graça!",
      "plano": "geral",
-     "som": "trovao"
+     "som": "trovao",
+     "faz": {
+      "Juca": "festejou",
+      "Zefa": "chamou"
+     }
     },
     {
      "quem": "Zefa",
@@ -3172,7 +3241,10 @@
     },
     {
      "quem": "Ze",
-     "fala": "Eu prometi que, se chovesse, eu tomava banho. Alguém aí tem uma promessa melhor para trocar?"
+     "fala": "Eu prometi que, se chovesse, eu tomava banho. Alguém aí tem uma promessa melhor para trocar?",
+     "faz": {
+      "Honorio": "festejou"
+     }
     },
     {
      "quem": "Honorio",
@@ -3310,7 +3382,11 @@
      "quem": "Juca",
      "fala": "CHOVEU! Doutor, tire o chapéu, homem, que isso é água de graça!",
      "plano": "geral",
-     "som": "trovao"
+     "som": "trovao",
+     "faz": {
+      "Juca": "festejou",
+      "Zefa": "chamou"
+     }
     },
     {
      "quem": "Zefa",
@@ -3329,7 +3405,10 @@
     },
     {
      "quem": "Ze",
-     "fala": "Eu prometi que, se chovesse, eu tomava banho. Alguém aí tem uma promessa melhor para trocar?"
+     "fala": "Eu prometi que, se chovesse, eu tomava banho. Alguém aí tem uma promessa melhor para trocar?",
+     "faz": {
+      "Honorio": "festejou"
+     }
     },
     {
      "quem": "Honorio",
@@ -3545,7 +3624,20 @@
       },
       {
        "quem": "Inacia",
-       "fala": "É assunto de fratura, seu Amaro. Fratura é com a gente."
+       "fala": "É assunto de fratura, seu Amaro. Fratura é com a gente.",
+       "faz": {
+        "Marido": "apanhou"
+       },
+       "saem": {
+        "Iria": [
+         -4.6,
+         -3.4
+        ],
+        "Inacia": [
+         -5.2,
+         -3.8
+        ]
+       }
       }
      ]
     },
@@ -3872,12 +3964,14 @@
        "quem": "Ze",
        "fala": "Chegue para lá, doutor, que esse barril é meu."
       }
-     ]
+     ],
+     "filme": "escondido"
     }
    ],
    "emenda": [
     "danca"
-   ]
+   ],
+   "filme": "tiroteio"
   },
   {
    "id": "irma",

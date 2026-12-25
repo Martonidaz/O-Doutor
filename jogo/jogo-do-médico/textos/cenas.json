@@ -15,5 +15,18 @@
     "Você: Isto cura qualquer mal.",
     "{nome}: Esquenta por dentro, doutor!",
     "{Parente}: Aqui está. É o que a gente tem."
+  ],
+  "operar": [
+    "Você: Segure a mão de alguém e olhe para lá.",
+    "Você: Quase. Respire.",
+    "Você: {fala}"
+  ],
+  "ouvir": [
+    "Você: Pode falar. Ou não. Eu fico aqui.",
+    "Você: {fala}"
+  ],
+  "bicho": [
+    "Você: Calma, calma. Deixe eu ver isso.",
+    "Você: {fala}"
   ]
 }

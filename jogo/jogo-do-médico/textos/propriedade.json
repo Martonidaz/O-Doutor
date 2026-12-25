@@ -85,10 +85,17 @@
  },
  "curral": {
   "animais": "Ver os animais",
-  "animais_texto": "Você tem {dinheiro} moedas. O preço já conta a sua conversa.",
+  "animais_texto": "Depois da compra, o animal espera no pasto onde está hoje. Amanhã ele amanhece atrás do Alazão. Precisa de comida e de carinho.\nVocê tem {dinheiro} moedas.",
   "veiculos": "Ver os veículos",
-  "veiculos_texto": "Ele fica esperando na rua da vila. Você tem {dinheiro} moedas.",
-  "seu": "já é seu"
+  "veiculos_texto": "Os três primeiros esperam na rua da vila. Os outros, onde o dono deixou.\nVocê tem {dinheiro} moedas.",
+  "seu": "já é seu",
+  "notas": {
+   "canela": "Canela, jumenta mansa: leva carga quase sem perder o passo",
+   "mansinha": "Mansinha, égua calma: leva gente e carga",
+   "corisco": "Corisco, cavalo ligeiro e bravo: pede montaria nível 3",
+   "carro_de_boi": "Carro de boi: lento, leva gente e carga, está com Seu Crispim",
+   "jangada": "Jangada: leva gente e carga na água, está com Mestre Libânio"
+  }
  },
  "veiculos": {
   "carroca": "Carroça com burro", "velocipede": "Velocípede de roda alta", "charrete": "Charrete de passeio"

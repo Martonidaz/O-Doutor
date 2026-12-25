@@ -1,0 +1,139 @@
+{
+ "ir_embora": "Ir embora. Hoje não",
+ "foi": "Você segue o seu caminho, e a noite fica sendo só uma noite.",
+ "seguir": "Seguir",
+ "opcao": "Assombrações de noite",
+ "caderno": {
+  "viveu": "Você viveu, e não perguntou por quê.",
+  "explicou": "Você explicou. Quase tudo."
+ },
+ "fechos": {
+  "titulo": "As noites sem resposta",
+  "crente": "Seis noites, e na maioria delas você escolheu ficar e sentir. Não sabe se viu almas. Sabe que, depois disso, parou de dizer aos doentes que era só impressão deles.",
+  "cetico": "Seis noites, e quase todas tinham uma causa. Você escreveu cada uma com letra firme. No fim da página há um espaço em branco, que você não sabe por que deixou.",
+  "meio": "Seis noites: metade explicada, metade vivida. Você relê as duas partes e não acha a costura entre elas. Talvez seja assim com todo mundo."
+ },
+ "assombros": {
+  "sino": {
+   "titulo": "O sino da capela",
+   "voz": "Narrador",
+   "sinal": "A corda da capela balança. Não há vento nem mão, e o padre, ao lado, não ouve nada.",
+   "dica": "E   Chegar perto da corda",
+   "encontro": "O sino bate uma vez, espera, e bate de novo. É o toque que se dá quando alguém morre. Ninguém morreu hoje. A corda vai e vem na sua frente, devagar, como se alguém tivesse acabado de soltar.",
+   "viveu": {
+    "texto": "Segurar a corda e tocar junto",
+    "fim": "A corda está morna, como fica a coisa que saiu agora de outra mão. Você puxa uma vez. O sino responde duas. Depois tudo para, e você percebe que estava chorando por alguém que não atendeu a tempo.",
+    "manha": "Padre Elias jura que o sino não tocou ontem. A vila inteira acordou com ele.",
+    "honra": 4
+   },
+   "explicou": {
+    "texto": "Subir e ver quem mexe no sino",
+    "fim": "Lá em cima há uma coruja branca, a rasga-mortalha, com o pé enrolado na corda. Você corta o nó e ela vai embora sem barulho nenhum. Está explicado. Só na descida você repara: a corda não chega até onde a coruja estava.",
+    "manha": "Uma coruja, foi o que você disse na capela. O padre olhou a corda, mediu com os olhos e não disse nada.",
+    "medicina": 2,
+    "fama": 2
+   }
+  },
+  "procissao": {
+   "titulo": "A procissão das almas",
+   "voz": "A última da fila",
+   "sinal": "Uma fila de velas sobe a rua. Ninguém avisou que hoje tinha procissão.",
+   "dica": "E   Olhar a procissão",
+   "encontro": "Passam de capuz, em fila, e os pés não levantam poeira. A última para na sua frente e estende uma vela. \"Guarde para mim, doutor. Eu volto para buscar.\" Você não vê o rosto. Vê que a cera não pinga.",
+   "viveu": {
+    "texto": "Aceitar a vela",
+    "fim": "Você segura a vela com as duas mãos. \"Obrigada. O senhor foi o primeiro que não fechou a janela.\" De perto, a chama não esquenta. Quando a fila some, você reza um nome. Era de um paciente seu.",
+    "manha": "Em cima da mesa, no lugar da vela, há um osso limpo e leve. Você o enterra antes do café.",
+    "honra": 5
+   },
+   "explicou": {
+    "texto": "Levantar o capuz da última",
+    "fim": "É Dona Perpétua, a beata, de lençol na cabeça. \"Psiu, doutor! É a encomendação das almas. O povo não vem à missa, mas se tranca em casa e reza de medo.\" Você ri baixo e conta as velas que vão embora. Dona Perpétua jura que saíram em sete. Você contou nove.",
+    "manha": "Sete pessoas acordaram roucas na vila. Ninguém sabe quem eram as outras duas.",
+    "medicina": 2,
+    "fama": 1
+   }
+  },
+  "poco": {
+   "titulo": "O poço que responde",
+   "voz": "A voz do poço",
+   "sinal": "Do poço vem uma voz fina, repetindo o que disseram de dia.",
+   "dica": "E   Falar dentro do poço",
+   "encontro": "Você se debruça e chama: tem alguém aí? O poço tem doze metros. O eco devia voltar no mesmo instante. Você conta um, dois, três. Então vem a resposta, com outra voz. \"Tem. E o senhor, está aí?\"",
+   "viveu": {
+    "texto": "Responder a verdade",
+    "fim": "Você diz ao poço o seu nome inteiro, o de antes e o de agora, e o que fez entre um e outro. Lá embaixo a água fica quieta. \"Está certo\", diz a voz. \"Agora somos dois que sabem.\" O balde sobe cheio, sem ninguém puxar.",
+    "manha": "A água do poço de Pedra Branca amanheceu doce. As mulheres da fila dizem que foi alguém que desabafou.",
+    "honra": 5,
+    "vida": 10
+   },
+   "explicou": {
+    "texto": "Descer pela corda com o lampião",
+    "fim": "No meio do poço, num vão das pedras, há um menino encolhido. Fugiu dos homens que levavam gente para trabalhar na estrada. \"Não conte que eu estou aqui.\" Você o tira de lá, dá água, pão e uma direção. Já longe, ele pergunta: \"E a moça que estava comigo?\" Não havia moça nenhuma.",
+    "manha": "Falta um pão no seu armário, e um menino na conta dos homens da estrada. Os dois sumiços lhe fazem bem.",
+    "honra": 3,
+    "medicina": 1
+   }
+  },
+  "tropel": {
+   "titulo": "O cavaleiro que não chega",
+   "voz": "Narrador",
+   "sinal": "Um galope vem pela estrada, cada vez mais perto. A estrada está vazia.",
+   "dica": "E   Esperar na beira da estrada",
+   "encontro": "O galope cresce, passa a um palmo do seu rosto e segue para o sul. A poeira sobe. Não há cavalo. Pouco depois ele volta, com a mesma pressa, como quem esqueceu o recado e não pode chegar sem ele.",
+   "viveu": {
+    "texto": "Tirar o chapéu e dar passagem",
+    "fim": "Você tira o chapéu e diz: pode ir, já entregaram. O galope vira trote, o trote vira passo, e o passo para do seu lado. Um cavalo respira no escuro. Depois, pela primeira vez em muito tempo, alguém apeia.",
+    "manha": "Um tropeiro achou na estrada uma ferradura gasta até ficar fina como moeda. Dizem que é preciso cem anos para isso.",
+    "honra": 3,
+    "fama": 1
+   },
+   "explicou": {
+    "texto": "Encostar o ouvido no chão e pensar",
+    "fim": "De noite o chão esfria antes do ar. O ar frio embaixo e o morno em cima dobram o som de volta para a terra, e um galope a meia légua parece passar aqui. Você fica contente com a conta. Falta explicar a poeira na sua roupa.",
+    "manha": "Você explicou o galope ao guarda da porteira. Ele achou bonito, e continuou se benzendo na hora certa.",
+    "medicina": 3
+   }
+  },
+  "rede": {
+   "titulo": "Os homens da rede",
+   "voz": "O homem da rede",
+   "sinal": "Dois homens estão parados no mato, com uma rede pendurada num pau. É assim que se leva defunto pobre.",
+   "dica": "E   Falar com os homens da rede",
+   "encontro": "São dois, de chapéu baixo, e nenhum dos dois limpa o suor. A rede branca pende entre eles, com um peso dentro. \"O senhor dá uma mão? Falta pouco para o cemitério. Faz muito tempo que falta pouco.\"",
+   "viveu": {
+    "texto": "Pôr o pau no ombro e ajudar",
+    "fim": "Pesa como um homem no começo da ladeira, como um menino no meio e como nada no fim. \"É aqui\", diz um deles. Você se vira, e está sozinho, com uma rede vazia, dobrada com cuidado sobre o braço. Está limpa. Cheira a sabão.",
+    "manha": "No cemitério de Barra das Almas há uma cruz nova, de dois paus amarrados. O coveiro jura que não foi ele.",
+    "honra": 6,
+    "vida": -10
+   },
+   "explicou": {
+    "texto": "Abrir a rede e olhar",
+    "fim": "Não é defunto. É farinha, quatro sacos, com o carimbo do socorro do governo. \"Ninguém para um enterro, doutor\", diz o mais velho, envergonhado. \"Os da comissão roubam de dia. Nós roubamos deles e damos de noite.\" Você fecha a rede. Um dos dois projeta sombra. O outro, não.",
+    "manha": "Três famílias de Barra das Almas acordaram com farinha na porta. A comissão procura dois homens. Só acharam rastro de um.",
+    "honra": 3,
+    "fama": 1
+   }
+  },
+  "pegadas": {
+   "titulo": "Pegadas de luz",
+   "voz": "Narrador",
+   "sinal": "Na areia molhada, pegadas azuis se acendem uma a uma. Não há ninguém andando.",
+   "dica": "E   Seguir as pegadas",
+   "encontro": "São pés pequenos, descalços. Cada pegada acende, espera a seguinte e se apaga. Vão da areia até a beira do mar e param ali, uma ao lado da outra, como quem olha para longe.",
+   "viveu": {
+    "texto": "Ficar parado ao lado delas",
+    "fim": "Você põe os seus pés ao lado dos pequenos e olha para o mesmo lugar. Muita gente embarcou desta praia no tempo da seca, para o norte, e pouca voltou. Uma onda vem e apaga tudo. As suas pegadas somem primeiro.",
+    "manha": "Você acordou com areia nos sapatos e uma vontade de escrever uma carta. Não sabe para quem.",
+    "honra": 4
+   },
+   "explicou": {
+    "texto": "Mexer na água e olhar de perto",
+    "fim": "A água acende na sua mão. São bichinhos menores que um grão de pó, que brilham quando alguém os sacode. Os pescadores chamam isso de ardentia. Você pisa na areia molhada, e o seu pé também acende. Aí olha para trás e vê uma fila só de pegadas grandes. As pequenas seguem na sua frente.",
+    "manha": "Você contou da ardentia aos pescadores. Eles já sabiam. Perguntaram de que tamanho eram os pés.",
+    "medicina": 3
+   }
+  }
+ }
+}

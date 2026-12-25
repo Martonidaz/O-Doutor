@@ -31,6 +31,9 @@ var emprestados: Array[Node3D] = []  # quem veio da rua para a sala. O lugar de 
 func comecar(dona: Node3D) -> void:
 	vila = dona
 	tudo = JSON.parse_string(FileAccess.get_file_as_string("res://textos/moradas.json"))
+	# Quem pediu ou esperava o favor morreu: não há mais a quem entregar.
+	if Partida.favor != "" and Partida.obitos.any(func(quem: String) -> bool: return quem in [favor_na_mao().leva_a, favor_na_mao().quem]):
+		Partida.favor = ""
 	textos = tudo.textos
 	var casas := vila.get_node("Casas").get_children()
 	for id: String in tudo.moradores:
@@ -78,6 +81,8 @@ func quando() -> String:
 func em_casa(id: String) -> bool:
 	var ficha: Dictionary = fichas[id]
 	var hora := quando()
+	if not Partida.vivo(id):
+		return false
 	if em_cena(id):
 		return false  # está na cena da história que espera na rua
 	if Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(id):
@@ -701,7 +706,8 @@ func favor_na_mao() -> Dictionary:
 func favor_daqui(id := dentro) -> Dictionary:
 	if "favor:" + id in Partida.feito_hoje:
 		return {}
-	return Convivio.favor_de(tudo.favores, id, Partida.afinidade(id), Partida.marcas, Partida.favores)
+	var possiveis: Array = tudo.favores.filter(func(favor: Dictionary) -> bool: return favor.leva_a == null or Partida.vivo(favor.leva_a))
+	return Convivio.favor_de(possiveis, id, Partida.afinidade(id), Partida.marcas, Partida.favores)
 
 
 # Aonde levar: até a pessoa, se ela está na rua, ou até a porta dela. O minimapa também pergunta.

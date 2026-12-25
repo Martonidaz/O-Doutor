@@ -4,43 +4,82 @@ extends Node3D
 
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
+const Filme = preload("res://vila/filme.gd")
 const TEMPO_DE_VIDA := 50.0  # segundos que cada ferido aguenta
 const DANO := 14
+
+static var NUVEM := nuvem()
 
 signal acabou
 
 var vila: Node3D
 var ligado := false
+var atirando := false  # no filme há bala, mas o jogo ainda não começou
+var filme := Filme.new()
 var arena := Node3D.new()
 var atiradores: Array[Node3D] = []
 var feridos: Array[Dictionary] = []
 var salvos := 0
 
 
+# Um círculo que vai do branco ao transparente, do meio para a borda.
+static func nuvem() -> GradientTexture2D:
+	var desenho := GradientTexture2D.new()
+	desenho.gradient = Gradient.new()
+	desenho.gradient.set_color(0, Color.WHITE)
+	desenho.gradient.set_color(1, Color(1, 1, 1, 0))
+	desenho.fill = GradientTexture2D.FILL_RADIAL
+	desenho.fill_from = Vector2(0.5, 0.5)
+	desenho.fill_to = Vector2(1.0, 0.5)
+	desenho.width = 64
+	desenho.height = 64
+	return desenho
+
+
 func _ready() -> void:
 	add_child(arena)
+	filme.tiroteio = self
+	add_child(filme)
 
 
-func comecar(lugar: Vector3) -> void:
+# Os soldados vêm da igreja, e o bando, do telhado da venda, como Januário e Pé-de-Vento contaram.
+func montar(lugar: Vector3) -> void:
 	arena.global_position = lugar
-	salvos = 0
 	for x: float in [-3.0, 0.3, 3.2]:
-		atirador(Vector3(x, 0, -13), "Um cangaceiro", 0.0)
-		atirador(Vector3(x * 0.9, 0, 11.5), "Um soldado", PI)
-	ferido("Um soldado", Vector3(-2.2, 0, 4.0))
-	ferido("Um cangaceiro", Vector3(2.4, 0, -6.0))
+		atirador(Vector3(x, 0, -13), "Um soldado", 0.0)
+		atirador(Vector3(x * 0.9, 0, 11.5), "Um cangaceiro", PI)
+	ferido("Um soldado", Vector3(-2.2, 0, -5.0))
+	ferido("Um cangaceiro", Vector3(2.4, 0, 4.0))
 	ferido("Filó", Vector3(0.4, 0, -1.0))
+
+
+# Continua de onde o filme parou, sem cortina: as mesmas pessoas, nos mesmos lugares.
+func comecar(lugar: Vector3) -> void:
+	if feridos.is_empty():
+		montar(lugar)
+	salvos = 0
+	for alguem in feridos:
+		alguem.conta.show()
+	atirando = true
 	Partida.vida = maxi(Partida.vida, 60)
 	vila.legenda.text = vila.textos.tiroteio.comeca
 	Som.musica("tiroteio")
 	ligado = true
 	await acabou
 	ligado = false
-	vila.legenda.text = vila.textos.tiroteio.fim[salvos]
+	atirando = false
 	Partida.aplicar({"dinheiro": 0, "honra": 4 * salvos, "fama": 2 * salvos})
 	Partida.marcas.append("salvou_%d_no_tiroteio" % salvos)
-	await get_tree().create_timer(3.0).timeout
-	vila.legenda.text = ""
+	if vila.perigo.encerrado:
+		await get_tree().create_timer(3.0).timeout
+		return  # caiu no meio das balas: o perigo já cuida do resto
+	await filme.fim(salvos)
+
+
+func desmontar() -> void:
+	atirando = false
+	if feridos.is_empty():
+		return
 	arena.queue_free()
 	arena = Node3D.new()
 	add_child(arena)
@@ -67,6 +106,7 @@ func atirador(lugar: Vector3, quem: String, giro: float) -> void:
 	cano.mesh.size = Vector3(0.045, 0.06, 1.0)
 	cano.material_override = preload("res://vila/materiais.gd").madeira(Color("3a2a1e"))
 	cano.position = Vector3(-0.2, 1.38, 0.65)
+	cano.name = "Cano"
 	novo.add_child(cano)
 	novo.set_meta("falta", randf_range(0.3, 2.0))
 	atiradores.append(novo)
@@ -82,6 +122,7 @@ func ferido(nome: String, lugar: Vector3) -> void:
 	conta.pixel_size = 0.004
 	arena.add_child(conta)
 	conta.position = lugar + Vector3.UP * 1.1
+	conta.hide()
 	var ponto := Marker3D.new()
 	arena.add_child(ponto)
 	ponto.position = lugar
@@ -111,6 +152,14 @@ func socorrer(alguem: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not atirando:
+		return
+	for quem in atiradores:
+		var falta: float = quem.get_meta("falta") - delta
+		if falta <= 0:
+			atirar(quem)
+			falta = randf_range(1.4, 3.4)
+		quem.set_meta("falta", falta)
 	if not ligado:
 		return
 	for alguem in feridos:
@@ -122,12 +171,6 @@ func _physics_process(delta: float) -> void:
 		if alguem.falta <= 0:
 			alguem.pronto = true
 			alguem.conta.text = "†"
-	for quem in atiradores:
-		var falta: float = quem.get_meta("falta") - delta
-		if falta <= 0:
-			atirar(quem)
-			falta = randf_range(1.4, 3.4)
-		quem.set_meta("falta", falta)
 	if feridos.all(func(alguem: Dictionary) -> bool: return alguem.pronto) or Partida.vida <= 0:
 		acabou.emit()
 
@@ -141,7 +184,7 @@ func atirar(quem: Node3D) -> void:
 	var batida := get_world_3d().direct_space_state.intersect_ray(reta)
 	if batida:
 		fim = batida.position
-		if batida.collider == vila.jogador and not vila.perigo.encerrado:
+		if batida.collider == vila.jogador and ligado and not vila.perigo.encerrado:
 			Partida.vida = maxi(0, Partida.vida - DANO)
 			vila.jogador.tremer()
 			Som.tocar("golpe")
@@ -152,8 +195,32 @@ func atirar(quem: Node3D) -> void:
 			batida.collider.apply_impulse(frente * 6.0, batida.position - batida.collider.global_position)
 			if batida.collider.tipo == "pote":
 				batida.collider.quebrar()
+		fumaca(fim, Color("b08a5a"), 0.35)  # a bala levanta terra onde bate
 	Som.tocar("tiro", quem, 1.0, 2.0)
 	rastro(cano, fim)
+	fumaca(cano, Color("d8d4cc"), 0.8)
+
+
+# Pólvora negra faz muita fumaça: uma nuvem que cresce, sobe e some.
+func fumaca(onde: Vector3, cor: Color, tamanho: float) -> void:
+	var nuvem := MeshInstance3D.new()
+	nuvem.mesh = QuadMesh.new()
+	var tinta := StandardMaterial3D.new()
+	tinta.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	tinta.billboard_keep_scale = true
+	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tinta.albedo_texture = NUVEM
+	tinta.albedo_color = Color(cor.darkened(0.45), 0.55)  # é noite: branca, ela brilharia
+	nuvem.material_override = tinta
+	nuvem.scale = Vector3.ONE * tamanho * 0.3
+	arena.add_child(nuvem)
+	nuvem.global_position = onde
+	var some := nuvem.create_tween().set_parallel()
+	some.tween_property(nuvem, "scale", Vector3.ONE * tamanho * 1.8, 1.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	some.tween_property(nuvem, "position:y", nuvem.position.y + 0.5, 1.3)
+	some.tween_property(tinta, "albedo_color:a", 0.0, 1.3)
+	some.chain().tween_callback(nuvem.queue_free)
 
 
 func rastro(de: Vector3, ate: Vector3) -> void:

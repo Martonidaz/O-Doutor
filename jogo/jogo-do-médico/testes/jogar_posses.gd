@@ -116,8 +116,8 @@ func jogar() -> void:
 		RenderingServer.render_loop_enabled = false
 	if "toque" in pedidos:
 		root.get_node("Toque/Controles").ligar(true)
-	# Para ir mais depressa, dá para pedir só uma parte: "-- moveis", "-- fisco", "-- trocas", "-- rodas" ou "-- roupas".
-	var partes := [moveis, fisco, trocas, rodas, roupas]
+	# Para ir mais depressa, dá para pedir só uma parte: "-- moveis", "-- fisco", "-- trocas", "-- curral", "-- rodas" ou "-- roupas".
+	var partes := [moveis, fisco, trocas, curral, rodas, roupas]
 	var pedidas := partes.filter(func(parte: Callable) -> bool: return String(parte.get_method()) in pedidos)
 	for parte: Callable in pedidas if pedidas else partes:
 		await parte.call()
@@ -280,6 +280,58 @@ func trocas() -> void:
 	conferir("o licor rendeu 5", partida.dinheiro == antes + 5)
 	await apertar("Voltar")
 	await apertar("Ir embora")
+
+
+# Comprar um animal na selaria, montar nele, vender e trocar.
+func curral() -> void:
+	const Posse = preload("res://regras/posse.gd")
+	partida.dinheiro = 200
+	partida.itens.clear()
+	var mansinha: Node3D = vila.montarias.de_id("mansinha")
+	await abrir("selaria")
+	await apertar("Ver os animais")
+	conferir("veículo não aparece entre os animais", botao("Carro de boi") == null and botao("Jangada") == null)
+	await foto("animais")
+	await apertar("Mansinha")
+	conferir("a Mansinha é do doutor", Posse.e_seu("mansinha", partida) and partida.dinheiro < 200 and botao("Mansinha") == null)
+	await apertar("Canela")
+	await apertar("Voltar")
+	await apertar("Ver os veículos")
+	await foto("veiculos_do_curral")
+	await apertar("Carro de boi")
+	conferir("o carro de boi é do doutor", Posse.e_seu("carro_de_boi", partida))
+	await apertar("Voltar")
+	await apertar("Ir embora")
+	vila.jogador.global_position = mansinha.global_position + mansinha.global_basis.x * 1.3 + Vector3.UP * 0.05
+	await quadros(8)
+	var alvo: Dictionary = vila.alvo_perto()
+	conferir("perto dela a dica é montar", alvo.get("dica", "").contains("Montar em Mansinha"))
+	vila.montarias.montar(mansinha)
+	conferir("e dá para montar", vila.jogador.cavalo == mansinha)
+	await quadros(20)
+	vila.jogador.apear()
+	await abrir("selaria")
+	await apertar("Vender ou trocar")
+	await apertar("Vender")
+	await foto("vender_animal")
+	conferir("nome de botão começa com maiúscula", botao("O carro de boi") != null)
+	var antes: int = partida.dinheiro
+	await apertar("Mansinha")
+	conferir("a Mansinha de 25 rendeu 12", partida.dinheiro == antes + 12 and not Posse.e_seu("mansinha", partida))
+	conferir("e voltou para o pasto", mansinha.global_position.distance_to(Posse.LISTA.mansinha.pasto) < 0.5)
+	await apertar("Voltar")
+	await apertar("Trocar por mercadoria")
+	await apertar("Poncho")
+	antes = partida.dinheiro
+	await apertar("Canela")
+	await foto("trocar_animal")
+	await apertar("Fechar a troca")
+	conferir("a Canela virou poncho, com 6 moedas por cima", "poncho" in partida.itens and not Posse.e_seu("canela", partida) and partida.dinheiro == antes - 6)
+	await apertar("Ir embora")
+	partida.fisco.recados = [{"chave": "penhora", "dados": {"valor": 5, "levados": ["corisco"]}}]
+	conferir("se o fiscal leva um animal, a notícia diz o nome", vila.propriedade.nome_curto("carro_de_boi") == "o carro de boi")
+	print("     ", vila.propriedade.noticia())
+	partida.fisco.recados = []
 
 
 func rodas() -> void:

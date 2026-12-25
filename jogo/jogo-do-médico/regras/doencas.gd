@@ -25,11 +25,13 @@ const PERGUNTAS: Array[String] = ["calafrio", "barriga", "tosse", "gengiva"]
 
 # A chance de cada doença antes de qualquer pergunta. Na chuva a água empoça, o mosquito
 # nasce e a maleita pesa o dobro. Dividir pelo total faz a soma voltar a ser 1.
-static func de_saida(chove := false) -> Dictionary:
+# "doencas" e "sinais" são os do consultório de todo dia. Os outros tipos de atendimento, em regras/casos.gd,
+# passam as suas tabelas e usam a mesma conta.
+static func de_saida(chove := false, doencas := DOENCAS) -> Dictionary:
 	var pesos := {}
 	var total := 0.0
-	for doenca: String in DOENCAS:
-		pesos[doenca] = DOENCAS[doenca].chance * (2.0 if chove and doenca == "maleita" else 1.0)
+	for doenca: String in doencas:
+		pesos[doenca] = doencas[doenca].chance * (2.0 if chove and doenca == "maleita" else 1.0)
 		total += pesos[doenca]
 	for doenca: String in pesos:
 		pesos[doenca] /= total
@@ -37,29 +39,34 @@ static func de_saida(chove := false) -> Dictionary:
 
 
 # Sorteia a doença e depois cada sinal, que depende dela.
-static func sortear(dado: RandomNumberGenerator, chove := false) -> Dictionary:
-	var saida := de_saida(chove)
+static func sortear(dado: RandomNumberGenerator, chove := false, doencas := DOENCAS, tabela := SINAIS) -> Dictionary:
+	var saida := de_saida(chove, doencas)
 	var doenca := ""
 	var sorteio := dado.randf()
-	for candidata: String in DOENCAS:
+	for candidata: String in doencas:
 		doenca = candidata
 		sorteio -= saida[candidata]
 		if sorteio < 0:
 			break
+	return {"doenca": doenca, "sinais": sinais_de(doenca, dado, tabela)}
+
+
+static func sinais_de(doenca: String, dado: RandomNumberGenerator, tabela := SINAIS) -> Dictionary:
 	var sinais := {}
-	for sinal: String in SINAIS:
-		sinais[sinal] = dado.randf() < SINAIS[sinal][doenca]
-	return {"doenca": doenca, "sinais": sinais}
+	for sinal: String in tabela:
+		sinais[sinal] = dado.randf() < tabela[sinal][doenca]
+	return sinais
 
 
 # A chance de cada doença, dadas as respostas já ouvidas: {"tosse": true, ...}.
-static func chances(respostas: Dictionary, chove := false) -> Dictionary:
-	var pesos := de_saida(chove)
+# "riscadas" são as doenças cujo remédio já falhou neste doente: a chance delas é zero.
+static func chances(respostas: Dictionary, chove := false, doencas := DOENCAS, tabela := SINAIS, riscadas := []) -> Dictionary:
+	var pesos := de_saida(chove, doencas)
 	var total := 0.0
-	for doenca: String in DOENCAS:
-		var peso: float = pesos[doenca]
+	for doenca: String in doencas:
+		var peso: float = 0.0 if doenca in riscadas else pesos[doenca]
 		for sinal: String in respostas:
-			var parte: float = SINAIS[sinal][doenca]
+			var parte: float = tabela[sinal][doenca]
 			peso *= parte if respostas[sinal] else 1.0 - parte
 		pesos[doenca] = peso
 		total += peso

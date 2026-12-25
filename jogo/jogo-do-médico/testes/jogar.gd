@@ -51,6 +51,7 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
 	partida.acorda_em_casa = false  # a manhã de pijama tem o teste dela, em jogar_asseio.gd
+	partida.casos_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_vila/partida.save"  # nunca a partida de verdade
 	partida.historia_ligada = false

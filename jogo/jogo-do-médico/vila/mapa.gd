@@ -9,6 +9,7 @@ const Arredores = preload("res://vila/arredores.gd")
 const Lugares = preload("res://regras/lugares.gd")
 const Comercio = preload("res://regras/comercio.gd")
 const Mesas = preload("res://regras/mesas.gd")
+const Bichos = preload("res://regras/bichos.gd")
 const Bicho = preload("res://vila/bicho.gd")
 const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
@@ -55,20 +56,23 @@ func montar(dona: Node3D) -> void:
 	bichos_do_mato()
 	acampamento()
 	soltos()
+	for item: Array in Bichos.NO_MAPA:  # por último: o sorteio deles não muda o lugar do resto
+		soltar_bicho(item[0], Color(item[1]), item[2], item[3], "%s_da_estrada" % item[0])
 	atualizar_porteiras()
 	for nome: String in ["Casas", "Consultorio", "Poco", "Capela", "Soltos", "Bichos", "Moradores", "Pacientes", "Cavalo", "Mapa"]:
 		so_de_perto(vila.get_node(nome))
 
 
 # O jogo só desenha o que está perto. Cada peça some quando ficaria com menos de 4 pontos
-# na tela, então uma casa aparece de longe e um botão de camisa, só de perto.
+# na tela, ou 6 no celular, que desenha dois terços dos pontos: 6 × 0,67 = 4. Então uma casa aparece de longe e um botão de camisa, só de perto.
 func so_de_perto(raiz: Node) -> void:
+	var pontos := 6.0 if OS.has_feature("mobile") else 4.0
 	for no in raiz.find_children("*", "GeometryInstance3D", true, false):
 		if no.visibility_range_end > 0 or no is Label3D:
 			continue
 		var tamanho: float = (no.get_aabb().size * no.global_basis.get_scale()).length()
 		# A distância é medida até o meio da peça, então soma metade do tamanho dela.
-		no.visibility_range_end = clampf(PONTOS_POR_METRO * tamanho / 4.0, 20.0, LONGE) + tamanho / 2
+		no.visibility_range_end = clampf(PONTOS_POR_METRO * tamanho / pontos, 20.0, LONGE) + tamanho / 2
 		if tamanho < 0.5:
 			no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -176,7 +180,7 @@ func bichos_do_mato() -> void:
 	for item: Array in [
 			["galinha", "b5652f", Vector3(-8.5, 0, 17), 2.0], ["galinha", "3a3230", Vector3(-8.5, 0, 17), 2.0],
 			["galinha", "e8e0cc", Vector3(34, 0, 212), 4.0], ["galinha", "b5652f", Vector3(34, 0, 212), 4.0],
-			["jumento", "8a8078", Vector3(46, 0, 30), 3.0], ["jumento", "6b5a4a", Vector3(36, 0, 220), 3.0],
+			["jumento", "8a8078", Vector3(46, 0, 32.5), 3.0], ["jumento", "6b5a4a", Vector3(36, 0, 220), 3.0],
 			["caititu", "4a423a", Vector3(-26, 0, 64), 7.0], ["caititu", "5a5046", Vector3(-26, 0, 64), 7.0],
 			["asa_branca", "9aa0a8", Vector3(-35.5, 0, -8), 2.5], ["asa_branca", "8d949c", Vector3(-35.5, 0, -8), 2.5],
 			["asa_branca", "a4a9b0", Vector3(-35.5, 0, -8), 2.5],

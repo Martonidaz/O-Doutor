@@ -51,6 +51,7 @@ func jogar() -> void:
 	som = root.get_node("Som")
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.casos_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_ouvir/partida.save"
 	partida.historia_ligada = false
