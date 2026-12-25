@@ -2548,7 +2548,7 @@ func testar_votos() -> void:
 		for parte: float in Politica.partes(bloco, partida).values():
 			soma += parte
 		conferir("as partes de %s somam 1" % bloco, is_equal_approx(soma, 1.0), true)
-	# As contas do docs/passo-24: e^1,4 = 4,055 contra três e^0 = 1. 4,055 / 7,055 = 57%.
+	# As contas do docs/passo-25: e^1,4 = 4,055 contra três e^0 = 1. 4,055 / 7,055 = 57%.
 	conferir("Honório leva 57% dos devedores", roundi(Politica.partes("Juca", partida).Honorio * 100), 57)
 	Politica.mudar("Zefa", "Florencio", 18, partida)
 	var partes := Politica.partes("Zefa", partida)

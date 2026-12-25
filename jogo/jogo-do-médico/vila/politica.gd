@@ -13,7 +13,7 @@ const Apuracao = preload("res://vila/apuracao.gd")
 const ACORDA := 60.0  # metros: mais longe que isto, ninguém nem respira
 # Onde os coronéis esperam os votos, no pátio da Câmara.
 const NO_PATIO := {"Teodorico": Vector3(33.2, 0, -30.6), "Hermengarda": Vector3(26.4, 0, -33.0), "Florencio": Vector3(36.0, 0, -33.4)}
-const DO_TIBURCIO := Vector3(-4.4, 0, 9.6)
+const DO_TIBURCIO := Vector3(3.6, 0, 6.0)
 const OUVINTES := 7  # quem para em volta do caixote
 
 var vila: Node3D
@@ -95,7 +95,7 @@ func arrumar() -> void:
 			pessoa.position = casa.centro + Vector3(1.6, 0, 7.6).rotated(Vector3.UP, casa.giro)
 			pessoa.rotation.y = casa.giro
 	gente.Tiburcio.position = DO_TIBURCIO
-	gente.Tiburcio.rotation.y = PI / 2
+	gente.Tiburcio.rotation.y = -PI / 2
 	juntar_o_povo(Regras.em_campanha(Partida))
 	recolher()
 

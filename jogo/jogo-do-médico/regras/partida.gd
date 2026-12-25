@@ -404,6 +404,7 @@ func comecar() -> void:
 	acaso_de_hoje = {}
 	acasos_vistos = {}
 	povo = Vida.nova(self)
+	politica = Politica.nova()
 
 
 # --- Efeito borboleta: para o resto do jogo usar -----------------------------
@@ -416,7 +417,6 @@ func anotar(o_que: String, quem := "", nome := "") -> void:
 # Quantas vezes aconteceu. Sem "quem", com qualquer um; com "dias", só nos últimos.
 func aconteceu(o_que: String, quem := "", dias := 9999) -> int:
 	return Borboleta.aconteceu(self, o_que, quem, dias)
-	politica = Politica.nova()
 
 
 static func campo_novo() -> Dictionary:
