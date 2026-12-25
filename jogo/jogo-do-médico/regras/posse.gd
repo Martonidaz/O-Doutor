@@ -12,7 +12,7 @@ const LISTA := {
 	"sereno": {"nome": "Sereno", "tipo": "jumento", "dono": "Seu Crispim", "exige": 1, "preco": 0, "aluguel": 1, "cor": "6b5a4a", "pasto": Vector3(-15, 0, 266)},
 	"cuia": {"nome": "Cuia", "tipo": "jumento", "dono": "Vó Jandira", "exige": 1, "preco": 0, "aluguel": 1, "cor": "9a8c7c", "pasto": Vector3(13.5, 0, 386)},
 	"mansinha": {"nome": "Mansinha", "tipo": "cavalo", "dono": "Seu Gerôncio", "exige": 1, "preco": 25, "aluguel": 2, "cor": "cbbfae", "pasto": Vector3(43, 0, -13)},
-	"corisco": {"nome": "Corisco", "tipo": "cavalo", "dono": "Seu Gerôncio", "exige": 3, "preco": 40, "aluguel": 4, "rapidez": 1.2, "cor": "231c1a", "pasto": Vector3(47, 0, -10)},
+	"corisco": {"nome": "Corisco", "tipo": "cavalo", "dono": "Seu Gerôncio", "exige": 3, "preco": 40, "aluguel": 4, "rapidez": 1.2, "cor": "231c1a", "pasto": Vector3(51.3, 0, -8.4)},
 	"carro_de_boi": {"nome": "o carro de boi", "tipo": "carro_de_boi", "dono": "Seu Crispim", "exige": 1, "preco": 45, "aluguel": 3, "pasto": Vector3(-12.5, 0, 276)},
 	"jangada": {"nome": "a jangada", "tipo": "jangada", "dono": "Mestre Libânio", "exige": 1, "preco": 35, "aluguel": 2, "pasto": Vector3(8, 0, 613.6)},
 }
