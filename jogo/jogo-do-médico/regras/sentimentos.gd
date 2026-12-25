@@ -3,7 +3,8 @@ extends RefCounted
 # Só números, para dar para testar sem abrir o jogo. As falas estão em textos/sentimentos.json.
 
 # Estes não deixam para lá: quem chega ao ódio e mora aqui, manda alguém.
-const VINGATIVOS: Array[String] = ["Juca", "Honorio", "Tonho", "Firmino", "Bastiao", "Januario", "Tiao", "Osorio", "Damasio"]
+const VINGATIVOS: Array[String] = ["Juca", "Honorio", "Tonho", "Firmino", "Bastiao", "Januario", "Tiao", "Osorio", "Damasio",
+	"Teodorico", "Hermengarda", "Florencio"]
 # E estes não aguentam ver ninguém subir.
 const INVEJOSOS: Array[String] = ["Honorio", "Nicolau", "Salustiano", "Firmino", "Belmira", "Luzia", "Ambrosio"]
 

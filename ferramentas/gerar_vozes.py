@@ -259,6 +259,7 @@ def falas_do_jogo():
         por(papel, grito, em_cena)
 
     falas_do_comercio(por)
+    falas_da_politica(todas, por, vila["nomes"])
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
@@ -346,6 +347,46 @@ def falas_do_jogo():
     return todas
 
 
+def falas_da_politica(todas, por, nomes):
+    """A eleição, os coronéis, o complô e o júri, em vila/politica.gd."""
+    politica = ler("politica")
+
+    def narrar(texto, voz="passante homem 1"):
+        """Quem grita na praça, o mesário e o jurado são homens da vila."""
+        todas["Narrador", texto] = contado(texto, voz)
+
+    camara, temas, complo, juri = politica["camara"], politica["palanque"]["temas"], politica["complo"], politica["juri"]
+    for chave in ("calada", "votacao", "lista_antes", "lista_depois", "riscou", "alistou", "gravidou"):
+        narrar(camara[chave])
+    for chave in ("nome_falso", "nome_certo", "votou", "nao_votou"):
+        narrar(politica["voto"][chave], "passante homem 3")
+    for texto in [politica["palanque"]["texto"], politica["apuracao"]["anulada"], politica["apuracao"]["empate"], politica["noticias"]["juri"],
+                  juri["abre"], juri["votam"], *(complo[chave] for chave in ("ouviu", "latiu", "ja_foi", "leu")),
+                  *(governo["conta"] for governo in politica["governos"].values()),
+                  *(tema[fim] for tema in temas.values() for fim in ("sim", "nao")),
+                  *(argumento[fim] for argumento in juri["argumentos"].values() for fim in ("bom", "ruim"))]:
+        narrar(texto)
+    for texto in [parte["fala"] for parte in [*temas.values(), *juri["argumentos"].values()]]:
+        por("Bento", texto, em_cena)
+    for gente in (politica["pedir"]["gente"], politica["coronel"]["gente"]):
+        for quem, falas in gente.items():
+            for fala in falas.values():
+                for texto in fala.values() if isinstance(fala, dict) else [fala]:
+                    por(nomes[quem], texto, em_cena)
+    tiburcio = politica["tiburcio"]
+    for texto in [*tiburcio["abre"], *(tiburcio[chave] for chave in ("parado", "bode_sim", "apoiou_bode", "explicou"))]:
+        por(nomes["Tiburcio"], texto, em_cena)
+    # O que cada governo põe na boca do povo.
+    passantes = [voz for voz in FICHAS["vozes"] if voz.startswith("passante")]
+    for vidas in politica["vidas"].values():
+        for quem, vida in vidas.items():
+            frases = vida if quem == "passantes" else [vida["rua"], vida["prosa"]]
+            for frase in frases:
+                for dita in {frase, de_noite(frase)}:
+                    for voz in passantes if quem == "passantes" else [nomes[quem]]:
+                        por(voz, dita, em_cena)
+
+
 def falas_do_comercio(por):
     """Quem vende, quem joga e quem faz a festa junina."""
     for loja in ler("comercio")["lojas"].values():
@@ -382,6 +423,7 @@ def falas_das_prosas(por, nomes):
     pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
     donos = {id: nomes.get(id) or ficha.get("nome") or pacientes[id] for id, ficha in casas["moradores"].items()}
     donos["Inacia"] = nomes["Inacia"]  # mora com o pai, e por isso não está na lista das casas
+    donos |= {id: nomes[id] for id in ("Teodorico", "Hermengarda", "Florencio", "Tiburcio")}
     donos |= {vizinho["voz"]: vizinho["voz"] for vizinho in casas["vizinhos"]}
     for id, quem in donos.items():
         dela = prosas["gente"].get(id, prosas["gente"]["qualquer"])

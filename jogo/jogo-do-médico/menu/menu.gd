@@ -15,6 +15,8 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"baralho_marcado": "baralho marcado", "alianca": "aliança",
 	"lupa": "lupa", "martelo_de_reflexo": "martelo de reflexo", "pincas": "pinças", "lampiao_de_exame": "lampião de exame", "microscopio": "microscópio",
 	"colete": "colete listrado", "panama": "chapéu panamá", "boina": "boina", "flor": "flor de lapela", "lenco_de_chita": "lenço de chita",
+	"patente": "patente de capitão da Guarda", "berrante": "berrante de Teodorico", "bengala_do_finado": "bengala do finado",
+	"jornal_emoldurado": "jornal emoldurado", "sineta": "sineta do Barão",
 	"poncho": "poncho", "monoculo": "monóculo", "fraque": "fraque",
 	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
 	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
@@ -87,7 +89,7 @@ func agora() -> String:
 	var objetivo := vila.get_node_or_null("%Objetivo") as Label
 	if objetivo == null:
 		return ""
-	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.jornada.andamento()
+	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.politica.andamento() + vila.jornada.andamento()
 	return "\n".join(linhas).strip_edges()
 
 

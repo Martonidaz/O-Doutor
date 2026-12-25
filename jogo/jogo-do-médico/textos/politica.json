@@ -1,0 +1,627 @@
+{
+ "candidatos": {
+  "Honorio": {
+   "nome": "Coronel Honório",
+   "curto": "Honório",
+   "cor": "7a1f24",
+   "lema": "Ordem, água e cabresto"
+  },
+  "Teodorico": {
+   "nome": "Coronel Teodorico",
+   "curto": "Teodorico",
+   "cor": "b8742a",
+   "lema": "Boi gordo, povo calmo"
+  },
+  "Hermengarda": {
+   "nome": "Coronel Ataliba, o finado",
+   "curto": "Ataliba",
+   "cor": "4b3a68",
+   "lema": "Ele não bebe, não rouba e não respira"
+  },
+  "Florencio": {
+   "nome": "Coronel Florêncio",
+   "curto": "Florêncio",
+   "cor": "1f6f7a",
+   "lema": "Progresso! Amanhã mesmo!"
+  },
+  "Barao": {
+   "nome": "Barão, o bode",
+   "curto": "Barão",
+   "cor": "5d7a2e",
+   "lema": "Come de tudo, promete nada"
+  }
+ },
+ "blocos": {
+  "Juca": {
+   "nome": "Os que devem ao armazém",
+   "curto": "Devedores"
+  },
+  "Zefa": {
+   "nome": "Os lavradores",
+   "curto": "Lavradores"
+  },
+  "Elias": {
+   "nome": "Os da missa das seis",
+   "curto": "Devotos"
+  },
+  "Nicolau": {
+   "nome": "Os do comércio",
+   "curto": "Comércio"
+  },
+  "Salustiano": {
+   "nome": "Os da feira",
+   "curto": "Feira"
+  },
+  "mortos": {
+   "nome": "Os mortos",
+   "curto": "Mortos"
+  }
+ },
+ "camara": {
+  "dica": "E   Entrar na Câmara Municipal",
+  "titulo": "Câmara Municipal",
+  "placa": "CÂMARA MUNICIPAL",
+  "fechada": "A Câmara está fechada desde o começo da seca. Um papel na porta diz: \"Eleição daqui a {dias}. Traga o título. Opinião, deixe em casa.\"",
+  "calada": "Hoje a Câmara está vazia. A história anda em outro lugar.",
+  "governa": "Quem manda na vila é {nome}, há {ha}. A próxima eleição é daqui a {dias}.\n{efeito}",
+  "campanha": "A eleição é daqui a {dias}.\nAo todo, {votos} votos. {apoio}",
+  "campanha_um": "A eleição é amanhã.\nAo todo, {votos} votos. {apoio}",
+  "votacao": "Hoje se vota. A urna é uma caixa de sabão com um corte na tampa. A mesa pede silêncio e o nome completo.",
+  "sem_apoio": "O senhor ainda não disse de que lado está.",
+  "com_apoio": "O seu nome anda ao lado de {nome}.",
+  "bloco": "{nome}: {votos} votos, {pende}.",
+  "mortos_riscados": "Os mortos: riscados da lista. Descansam, enfim.",
+  "pende": {
+   "firme": "quase todos com {nome}",
+   "pende": "pendem para {nome}",
+   "dividido": "divididos"
+  },
+  "lista": "Ver a lista dos votantes",
+  "lista_titulo": "A lista dos votantes",
+  "lista_antes": "Vota quem tem renda de duzentos mil-réis por ano. Quem confere a renda é quem conta os votos.",
+  "lista_depois": "Desde a lei de 1881, só vota quem sabe ler e prova a renda. A lista tinha quarenta e um nomes. Tem quatro vivos.",
+  "mortos": "Seis nomes desta lista estão também no cemitério. Votam há vinte anos e nunca faltaram.",
+  "mortos_depois": "Três dos sete nomes estão no cemitério. São os que assinam com a letra mais firme.",
+  "riscar": "Riscar os mortos",
+  "alistar": "Falar pelos mortos, a favor de {nome}",
+  "alistar_sem": "Falar pelos mortos     (escolha antes um candidato)",
+  "riscou": "O senhor lê os nomes em voz alta e passa um traço em cada um. O escrivão não olha. Lá fora, alguém montou a cavalo para contar.",
+  "alistou": "O senhor escreve a cruz de cada um. São letras parecidas. Doutor de morto sempre teve boa freguesia.",
+  "discursar": "Subir no caixote e discursar",
+  "discursou_hoje": "Subir no caixote     (a garganta pede um dia)",
+  "votar": "Votar",
+  "votou": "Apurar os votos",
+  "gravida": "Pôr cinco votos a mais na urna, por {nome}",
+  "gravidou": "Cinco papéis dobrados entram juntos. A urna está grávida, como se diz. Resta saber se o parto vai ser discreto.",
+  "denunciar": "Ler em voz alta as provas do complô",
+  "denunciar_falta": "Denunciar o complô     (provas: {provas} de 2)",
+  "juri": "Entrar na sala do júri",
+  "sair": "Ir embora",
+  "voltar": "Voltar",
+  "seguir": "Seguir"
+ },
+ "voto": {
+  "titulo": "O seu voto",
+  "nome_falso": "O mesário procura na lista. \"Doutor Anselmo Vidal. Está aqui.\" Ele empurra a pena. O homem que tem esse voto está enterrado na estrada. Quem vota no lugar de outro, a vila chama de fósforo: risca em qualquer caixa.",
+  "nome_certo": "O mesário procura na lista. \"Bento.\" Ele procura de novo. \"Não tem Bento. Mas o senhor atende a mulher do escrivão. Vote.\"",
+  "opcao": "Votar em {nome}",
+  "branco": "Não votar: este nome não é meu",
+  "branco_certo": "Não votar",
+  "votou": "O papel cai na caixa e não faz barulho nenhum.",
+  "nao_votou": "O senhor devolve a pena. \"Hoje o doutor Vidal está indisposto\", diz o mesário, e escreve isso mesmo."
+ },
+ "apuracao": {
+  "titulo": "A apuração",
+  "ajuda": "E ou toque: contar mais depressa",
+  "ganhou": "{nome}: {votos} de {total} votos",
+  "empate": "Deu empate. Quem preside a mesa desempata, e quem preside a mesa já mandava antes.",
+  "anulada": "O mesário abre a caixa e acha cinco papéis dobrados do mesmo jeito, com a mesma letra. Os cinco são queimados. O senhor é olhado."
+ },
+ "palanque": {
+  "titulo": "Em cima do caixote",
+  "texto": "Vinte pessoas param. Uma cabra também. Sobre o que o senhor vai falar?",
+  "pago": "Falar pelo {nome} rende voto. Falar contra o cabresto rende inimigo.",
+  "sem_lado": "Só o tema do cabresto dispensa candidato.",
+  "temas": {
+   "agua": {
+    "texto": "A água",
+    "fala": "Eu trato a febre, e a febre volta. Sabem onde ela mora? No balde. Água limpa cura mais do que eu, e cobra menos.",
+    "sim": "Um lavrador tira o chapéu. Depois outro. Chapéu, aqui, é meio voto.",
+    "nao": "Alguém pergunta se o senhor trouxe a água. O senhor trouxe o discurso."
+   },
+   "ordem": {
+    "texto": "A ordem",
+    "fala": "Uma vila é como um corpo. Cada parte no seu lugar. O fígado não dá palpite no coração!",
+    "sim": "O comércio bate palmas. Ninguém sabe quem é o fígado, mas todos têm um palpite.",
+    "nao": "\"E eu sou o quê, doutor?\", grita um homem descalço. O senhor pensa em calo e não diz."
+   },
+   "progresso": {
+    "texto": "O progresso",
+    "fala": "Vai ter trem! Vai ter ponte! Vai ter lampião em cada esquina, e esquina em cada rua!",
+    "sim": "A feira grita vivas ao trem. Uma mulher já quer saber o horário.",
+    "nao": "Uma velha pergunta para onde vai o trem. O senhor não sabe. Ela também não, e por isso perguntou."
+   },
+   "cabresto": {
+    "texto": "O cabresto",
+    "fala": "Quem deve a farinha não escolhe, obedece. Isso não é voto, é prestação. Votem em quem quiserem, e venham me contar que doeu menos.",
+    "sim": "Faz um silêncio de igreja. Na janela da Câmara, uma cortina se mexe. Quatro coronéis ouviram a mesma coisa pela primeira vez.",
+    "nao": "O povo olha para os lados antes de olhar para o senhor. Depois vai embora, cada um por uma rua."
+   }
+  }
+ },
+ "pedir": {
+  "abrir": "Falar da eleição",
+  "texto": "{nome}: {votos} votos, {pende}.",
+  "convencer": "Pedir os votos para {nome}",
+  "comprar": "Comprar os votos     ({preco} moedas)",
+  "medo": "Lembrar que doença volta",
+  "livrar": "Dizer: \"Votem em quem quiserem\"",
+  "sem_lado": "(Para pedir votos, primeiro é preciso apoiar um candidato. Fale com um coronel.)",
+  "amanha": "(Com este grupo, por hoje, chega de política.)",
+  "voltar": "Falar de outra coisa",
+  "gente": {
+   "Juca": {
+    "abre": "Doutor, eu devo a sela, a farinha e o caixão da minha mãe. O meu voto já tem dono. Mas se avexe não, pode pedir, que pedir é de graça.",
+    "convencer": {
+     "sim": "O senhor salvou o menino de Tonha e não mandou a conta. Tá certo. Eu falo com os outros, baixinho, que dívida tem ouvido.",
+     "nao": "Bonito, doutor. Bonito mesmo. Mas o senhor não vende farinha."
+    },
+    "comprar": "Vixe. É a primeira vez que o voto me paga, em vez de eu pagar o voto.",
+    "medo": {
+     "sim": "Precisa dizer isso não, doutor. A gente vota. Só não esqueça o caminho lá de casa.",
+     "nao": "Doutor, eu já tive febre, sede e coronel. O senhor vai ter que inventar outra."
+    },
+    "livrar": "Em quem eu quiser? Oxente. Peraí que eu nunca pensei nisso. Me dê uns dois dias."
+   },
+   "Zefa": {
+    "abre": "Eu não voto, meu fi, que mulher não vota. Mas os oito que votam almoçam na minha mesa. E voto de barriga cheia ouve a cozinheira.",
+    "convencer": {
+     "sim": "Pois amanhã tem feijão, e o feijão vai com o nome dele. Mas se esse homem não prestar, quem vai comer o próximo é você.",
+     "nao": "Esse aí? Nem com pimenta, meu fi."
+    },
+    "comprar": "Me dê aqui. Isso vira semente. Voto dá de quatro em quatro anos, milho dá em noventa dias.",
+    "medo": {
+     "sim": "Você ameaçou a minha mesa. Eles votam. Mas o seu prato, daqui em diante, é o de lata.",
+     "nao": "Eu conheço erva que cura e erva que não cura, meu fi. Quer mesmo falar de medo comigo?"
+    },
+    "livrar": "Agora você falou que nem gente. Vou dizer a eles. Vão achar que é pegadinha."
+   },
+   "Elias": {
+    "abre": "A Igreja não tem candidato, doutor. Tem goteira. O homem que olhar para o teto durante a missa terá a nossa simpatia.",
+    "convencer": {
+     "sim": "Direi no sermão que Deus não escolhe lado. E olharei para o seu durante um bom tempo.",
+     "nao": "Vou rezar por ele. É o que se faz por quem não tem jeito."
+    },
+    "comprar": "Uma esmola generosa para as telhas. Que Deus lhe pague, e que ninguém me pergunte por que choveu voto.",
+    "medo": {
+     "sim": "O senhor ameaça um velho dentro da casa de Deus. Está bem. Mas foi Ele quem ouviu, e Ele anota.",
+     "nao": "Meu filho, eu dou a extrema-unção nesta vila há trinta anos. O senhor ameaça quem com a morte?"
+    },
+    "livrar": "Livre-arbítrio. Santo Agostinho escreveu muito sobre isso. O coronel, que eu saiba, não leu."
+   },
+   "Nicolau": {
+    "abre": "Voto? Tenho cinco, frescos, de comerciante estabelecido. Não estou vendendo! Estou só dizendo que tenho, e que são frescos.",
+    "convencer": {
+     "sim": "Fiado, hein? Vou pôr na caderneta: doutor, cinco votos. O senhor me paga em febre de freguês.",
+     "nao": "Conversa eu também vendo, doutor. E a minha tem garantia."
+    },
+    "comprar": "Viu? Quando dois homens falam a mesma língua, a democracia é uma coisa rápida.",
+    "medo": {
+     "sim": "Que é isso, doutor! Somos amigos! Leve os votos, leve um pente, não leve a mal.",
+     "nao": "O senhor compra a sua linha de costurar gente onde mesmo? Ah. Aqui. Pois é."
+    },
+    "livrar": "Cada um escolhe? De graça? Doutor, o senhor vai quebrar o comércio."
+   },
+   "Salustiano": {
+    "abre": "Colega! Política é o meu ramo com outro rótulo. O povo compra a garrafa, bebe a água e melhora sozinho. Quer cinco votos ou quer cinco milagres?",
+    "convencer": {
+     "sim": "Fechado! Vou dizer que ele cura espinhela caída. Se não curar, foi a espinhela que não quis.",
+     "nao": "Não me entusiasma, colega. O homem não tem rótulo."
+    },
+    "comprar": "Ah, o tônico dos tônicos! Isto aqui levanta até defunto. E defunto também vota.",
+    "medo": {
+     "sim": "Calma, colega! Entre charlatães a gente não se denuncia. É a única ética que nós temos.",
+     "nao": "O senhor me entrega, eu entrego o senhor, e a cadeia é uma cela só. Já pensou, nós dois, sem plateia?"
+    },
+    "livrar": "Que coisa mais perigosa de se dizer em público, colega. Já vi homem ser preso por falsificar menos."
+   }
+  }
+ },
+ "coronel": {
+  "abrir": "Falar de política",
+  "campanha": "Disputa a eleição daqui a {dias}.",
+  "governa": "É quem manda na Câmara.",
+  "odio": {
+   "nada": "Não tem nada contra o senhor, que se saiba.",
+   "frio": "Anda reparando no senhor.",
+   "membro": "Quer o senhor fora do caminho."
+  },
+  "apoiar": "Dar a sua palavra: \"Eu apoio o senhor\"",
+  "apoiar_ela": "Dar a sua palavra: \"Eu apoio o seu marido\"",
+  "ja_apoia": "(A sua palavra já foi dada. Nesta eleição, não dá para dar outra.)",
+  "paz": "Propor paz",
+  "presente": "Levar um presente     (25 moedas)",
+  "intriga": "Contar o que os outros coronéis falam dele",
+  "voltar": "Falar de outra coisa",
+  "gente": {
+   "Honorio": {
+    "abre": "Política, doutor, é a arte de o povo querer sozinho aquilo que eu já mandei fazer.",
+    "apoiou": "Sua palavra vale votos. Vou guardá-la na gaveta, junto com as outras coisas suas que eu guardo.",
+    "paz": {
+     "sim": "Paz. Está bem. É mais barata do que bala, e suja menos o paletó.",
+     "nao": "Paz se pede de joelhos, doutor. O senhor ainda está muito alto."
+    },
+    "presente": "Vinho do Porto. O senhor sabe o que se dá a um homem que tem tudo: o trabalho de agradecer.",
+    "intriga": {
+     "sim": "Disseram isso? De mim? Interessante. Hoje o jantar é para três, e um dos pratos vai voltar cheio.",
+     "nao": "Doutor, quem me conta o que falam de mim sou eu quem paga. E eles não me contaram isso."
+    },
+    "venceu": "Obrigado pela confiança. Quem não confiou, eu sei onde mora.",
+    "acusa": "Este homem trata os meus devedores sem me perguntar. Devedor com saúde vai embora, senhores. É assim que se arruína uma vila.",
+    "reuniao": "Não precisamos do sangue dele. Basta o papel. Com papel certo se enterra um homem em pé."
+   },
+   "Teodorico": {
+    "abre": "Fale baixo, doutor. Boi e voto se assustam com a mesma facilidade.",
+    "apoiou": "Que bondade. Vou mandar flores à sua casa. Calma. Desta vez são só flores.",
+    "paz": {
+     "sim": "Fico tão aliviado. Eu já tinha encomendado a coroa. Vou pedir que tirem a fita com o seu nome.",
+     "nao": "O senhor pede com a boca. A mão continua fechada. Eu olho muito as mãos, doutor."
+    },
+    "presente": "Um chocalho antigo. Minha mãe tinha um assim. O senhor vai me fazer chorar, e eu fico perigoso quando choro.",
+    "intriga": {
+     "sim": "Coitados. Que tristeza me dá. Me diga, doutor: eles preferem cravo ou lírio?",
+     "nao": "O senhor mente depressa. Mentira boa se conta devagar, como quem tange boi."
+    },
+    "venceu": "Não quero vivas, por favor. Tem bezerro dormindo.",
+    "acusa": "Eu gosto dele. Gosto muito. Foi por isso que mandei as flores com antecedência.",
+    "reuniao": "Uma queda de cavalo é tão natural. Ninguém culpa ninguém. Só o cavalo, e o cavalo não fala."
+   },
+   "Hermengarda": {
+    "abre": "O candidato é o meu marido, o coronel Ataliba. Ele não veio. Está indisposto há onze anos.",
+    "apoiou": "Ataliba lhe agradece. Se ele pudesse, apertava a sua mão. Se o senhor quiser, eu mostro onde ela está.",
+    "paz": {
+     "sim": "Vou perguntar a Ataliba. Ele não disse que não. No meu casamento, isso sempre quis dizer sim.",
+     "nao": "Ataliba era homem de perdoar. Por isso é que eu enviuvei cedo."
+    },
+    "presente": "Velas. O senhor é o único que traz presente para nós dois.",
+    "intriga": {
+     "sim": "Riram dele? Do Ataliba? Dos vivos eu cuido amanhã. Hoje eu vou limpar a espingarda dele.",
+     "nao": "Eu converso com um morto todas as noites, doutor. Sei muito bem quando alguém está inventando a resposta."
+    },
+    "venceu": "Ataliba está emocionado. Não se mexe. Nunca o vi assim.",
+    "acusa": "O meu marido assinou a acusação ontem à noite. A letra é a minha, mas a raiva é toda dele.",
+    "reuniao": "A mina tem uma galeria que ninguém mais visita. O Ataliba gosta de companhia."
+   },
+   "Florencio": {
+    "abre": "Doutor! O futuro chegou! Está ali na estrada, com a roda quebrada, mas chegou!",
+    "apoiou": "Magnífico! Amanhã o senhor sai no jornal. Depois de amanhã existe um jornal!",
+    "paz": {
+     "sim": "Mas é claro! Inimizade é coisa antiga. Vamos ser moderníssimos: vamos fingir!",
+     "nao": "Paz? Que palavra parada. Eu sou um homem de movimento, doutor. Contra o senhor, por exemplo."
+    },
+    "presente": "Uma lâmpada! Não acende? Não importa. Eu também sou uma ideia à frente do seu tempo.",
+    "intriga": {
+     "sim": "Me chamaram de antigo? De ANTIGO? Cancelem a reunião. Cancelem o século!",
+     "nao": "Doutor, eu invento três notícias antes do café. Essa aí nem eu publicaria."
+    },
+    "venceu": "Povo de Olho d'Água! Eu prometi muito, e vou cumprir a parte de ter prometido!",
+    "acusa": "Este homem lava as mãos entre um doente e outro! Quem se limpa tanto, senhores, está escondendo o quê?",
+    "reuniao": "Eu escrevo que ele fugiu. Sai no jornal na quinta. Na sexta, ele que se vire para estar aqui."
+   }
+  }
+ },
+ "tiburcio": {
+  "dica": "E   Falar com Tibúrcio, o cabalista",
+  "titulo": "Tibúrcio, o cabalista",
+  "abre": [
+   "Tibúrcio, cabo eleitoral, às ordens! Trabalho para os quatro coronéis. Não é traição, doutor, é freguesia.",
+   "Hoje eu já convenci onze homens e fui convencido por três. Estou devendo voto a mim mesmo.",
+   "Título de eleitor, nome de batismo, nome de defunto: tenho todos. O senhor está precisando ser quem?"
+  ],
+  "parado": "Fora de eleição eu descanso, doutor. Vendo promessa usada, a preço de custo. Volte daqui a uns dias, que o povo volta a ter opinião.",
+  "pesquisa": "Perguntar quem está ganhando     (3 moedas)",
+  "pesquisa_hoje": "Perguntar quem está ganhando     (só amanhã)",
+  "pesquisa_texto": "Tibúrcio perguntou a dez homens na feira, e só a quem estava vivo.\n\n{linhas}\n\n\"Dez não são quarenta e um, doutor. Pode errar por uns três para cada lado. E defunto não responde pesquisa, mas vota.\"",
+  "pesquisa_texto_depois": "Tibúrcio perguntou aos quatro eleitores vivos, dez vezes, até cansarem.\n\n{linhas}\n\n\"Pode errar por uns três para cada lado, doutor. E defunto não responde pesquisa, mas vota.\"",
+  "linha": "{nome}: {n} de 10",
+  "bode": "Registrar o bode Barão como candidato     (6 moedas)",
+  "bode_sim": "Nome: Barão. Estado civil: solto. Profissão: come. Doutor, eu já registrei coisa pior. E esse, pelo menos, tem barba de estadista.",
+  "bode_ja": "(O Barão já é candidato. Está comendo o próprio cartaz.)",
+  "apoiar_bode": "Dar a sua palavra ao bode",
+  "apoiou_bode": "O doutor apoia o bode! Ah, isso eu conto de graça. Em quarenta anos de urna, é a primeira aliança que me comove.",
+  "explica": "Perguntar como se ganha uma eleição",
+  "explicou": "É simples, doutor. São seis turmas de votantes. Cada turma tem um dono, e o dono tem um motivo. Uns devem, uns rezam, uns têm fome, e seis estão mortos. O senhor conversa, compra, assusta ou solta. Conversar é bonito, comprar é rápido, assustar é feio. Soltar é o que nenhum coronel perdoa.",
+  "sair": "Ir embora"
+ },
+ "governos": {
+  "Honorio": {
+   "efeito": "Um guarda no poço, tudo mais caro, nenhum ladrão na rua e a polícia sem pressa de esquecer.",
+   "posse": "O Coronel Honório tomou posse. Às sete da manhã já havia um guarda ao lado do poço e um preço ao lado do guarda.",
+   "conta": "O Coronel Honório leu o próprio nome na ata e corrigiu a vírgula. No Largo da Câmara levantaram um posto da guarda. O poço ganhou um soldado. O soldado ganhou uma cadeira. O povo ganhou uma fila."
+  },
+  "Teodorico": {
+   "efeito": "Feira de gado, mais um doente por dia, a polícia mais mansa e mais assalto na estrada.",
+   "posse": "O Coronel Teodorico tomou posse em voz baixa. Chegaram bois, flores e uns homens muito educados que ninguém conhece.",
+   "conta": "O Coronel Teodorico agradeceu e pediu que não batessem palmas. No Largo da Câmara abriram uma feira de gado. Vieram bois de sete fazendas, e os donos de seis."
+  },
+  "Hermengarda": {
+   "efeito": "Uma estátua do finado, mais um doente por dia, vindo da mina, e menos gente na rua.",
+   "posse": "O finado Coronel Ataliba tomou posse. A cadeira ficou vazia, e mesmo assim todos falaram com ela.",
+   "conta": "Dona Hermengarda pôs o chapéu do marido na cadeira da presidência. O chapéu presidiu a sessão. No Largo da Câmara levantaram uma estátua do finado, maior do que ele. Metade dos homens novos desceu para a mina, para pagar o bronze."
+  },
+  "Florencio": {
+   "efeito": "Lampiões, coreto e jornal. Tudo mais caro, imposto maior, e o seu nome na primeira página, para o bem ou para o mal.",
+   "posse": "O Coronel Florêncio tomou posse, com banda. Há lampiões na rua. Há também a conta dos lampiões.",
+   "conta": "O Coronel Florêncio falou por duas horas e inaugurou um coreto, seis lampiões e a palavra telégrafo. O telégrafo mesmo vem depois. O jornal saiu com o título: Olho d'Água amanhece. Já eram três da tarde."
+  },
+  "Barao": {
+   "efeito": "Um chafariz aberto, tudo mais barato, e nenhum imposto: o bode comeu o livro.",
+   "posse": "O bode Barão tomou posse. Comeu a ata, a faixa e o livro dos impostos, nessa ordem.",
+   "conta": "O bode Barão subiu na mesa da Câmara e comeu a ata. A oposição exigiu outra, e ele comeu também. Sem livro, não há imposto. Sem dono, abriram o chafariz. Ninguém mandou, e por isso mesmo a água chegou para todo mundo."
+  }
+ },
+ "noticias": {
+  "abriu": "Tem bandeira na rua: a eleição da Câmara é daqui a {dias}. Tibúrcio, o cabalista, explica tudo, em troca de pouco.",
+  "amanha": "A eleição é amanhã, na Câmara Municipal.",
+  "hoje": "É dia de eleição. A urna está na Câmara, no fim da rua de trás, a leste.",
+  "campanha": "De noite, os homens de {nome} visitaram uma turma: {bloco}. Levaram farinha e deixaram um nome.",
+  "campanha_mortos": "De noite, os homens de {nome} foram vistos no cemitério, com uma lista e um lampião.",
+  "sem_voce": "A eleição passou sem o senhor. {nome} ganhou com {votos} de {total} votos.",
+  "resto": "Ainda tem {dias} de governo pela frente.",
+  "jornal_bem": "O jornal de Florêncio chama o senhor de \"nosso sábio\".",
+  "jornal_mal": "O jornal de Florêncio traz a sua receita na página de humor.",
+  "sussurro": "Dizem que uns coronéis andam jantando juntos. Dizem que o prato é o senhor. Eles se reúnem de noite, na Câmara.",
+  "boicote": "Os coronéis proibiram a gente deles de passar no seu consultório. A fila encolheu.",
+  "denuncia": "Uma carta sem assinatura chegou ao delegado. Tem quatro letras diferentes e um assunto só: o senhor.",
+  "juri": "Uma intimação foi pregada na sua porta com um prego de ferradura. O senhor tem de responder a um júri, hoje, na Câmara.",
+  "revelia": "O senhor não foi ao júri. Foi condenado assim mesmo, e mais depressa. Os soldados já sabem o caminho.",
+  "desfez": "Os coronéis brigaram entre si. Do complô, sobrou a conta do jantar.",
+  "esfriou": "Os coronéis já não jantam juntos.",
+  "mudou": "Em 1885, a Câmara tem outro dono: {nome}. Honório perdeu por três votos.",
+  "honorio_80": "A Câmara voltou para o Coronel Honório."
+ },
+ "complo": {
+  "dica": "E   Escutar na janela",
+  "titulo": "Debaixo da janela",
+  "texto": "Há luz na Câmara. São {n} vozes e um cachorro. O cachorro está do lado de fora, e olha para o senhor.",
+  "membros": "Lá dentro: {nomes}.",
+  "ficar": "Acalmar o cachorro e escutar     ({chance}%)",
+  "ir": "Ir embora sem fazer barulho",
+  "ouviu": "O cachorro se deita no seu pé. Lá dentro, alguém serve um licor.",
+  "prova": "O senhor copia tudo no verso de uma receita. Provas: {provas} de 2.",
+  "provas_cheias": "O senhor já tem prova bastante. Falta ler em voz alta, dentro da Câmara.",
+  "latiu": "O cachorro late. A janela se abre, e um copo de licor voa na sua direção. O copo era bom. Agora eles sabem que o senhor sabe.",
+  "ja_foi": "Por hoje, a janela já foi fechada.",
+  "medidor": "Complô: {n} de 100",
+  "leu_titulo": "As cartas na mesa",
+  "leu": "O senhor lê tudo, devagar, com a voz de cada um. A sala ri no começo. No fim, ninguém ri. Dois coronéis descobrem ali mesmo o que os outros diziam deles. Saem por portas diferentes."
+ },
+ "juri": {
+  "titulo": "O júri",
+  "abre": "Cinco jurados, um juiz com sono e a vila inteira nas janelas. São precisos três votos para o senhor ir para casa.",
+  "escolha": "O juiz acorda. \"O réu tem a palavra.\" O senhor pode usar {n}.",
+  "duas": "dois argumentos",
+  "uma": "mais um argumento",
+  "argumentos": {
+   "caderno": {
+    "texto": "Abrir o caderno dos doentes: {acertos} curados em {tratados}",
+    "fala": "Eu não vou dizer que sou bom. Vou ler os nomes. Quem estiver vivo, responda.",
+    "bom": "Os nomes respondem de dentro da sala. \"Presente\", diz um. \"Presente\", diz outro. Parece uma escola.",
+    "ruim": "Há silêncios demais entre um \"presente\" e outro."
+   },
+   "cartas": {
+    "texto": "Ler o que foi dito debaixo da janela     (provas: {provas})",
+    "fala": "Tenho aqui uma reunião de coronéis, copiada no verso de uma receita. O remédio, por sinal, é purgante.",
+    "bom": "O juiz acorda de vez. Os coronéis pedem para ver o papel, todos ao mesmo tempo, cada um para rasgar.",
+    "ruim": "O papel está em branco. O senhor não escutou reunião nenhuma."
+   },
+   "povo": {
+    "texto": "Chamar quem gosta de você     ({n} pessoas)",
+    "fala": "Eu não tenho testemunha. Tenho freguês. Podem entrar.",
+    "bom": "Entram com panela, criança e galinha. O juiz pede ordem, e a galinha é a primeira a obedecer.",
+    "ruim": "A porta se abre, e entra o vento."
+   },
+   "riso": {
+    "texto": "Fazer o júri rir",
+    "fala": "Senhores, me acusam de lavar as mãos. Confesso. Fui visto com sabão. O sabão está foragido.",
+    "bom": "O terceiro jurado ri pelo nariz. Os outros quatro não aguentam. Homem que ri não condena: cansa.",
+    "ruim": "Ninguém ri. Uma piada morta num júri conta como mais um crime."
+   },
+   "medo": {
+    "texto": "Olhar para cada jurado e lembrar o que sabe dele",
+    "fala": "Eu examinei os cinco. Sei o que cada um me pediu para não contar. Podem votar à vontade.",
+    "bom": "Cinco homens descobrem, ao mesmo tempo, que o chão é muito interessante.",
+    "ruim": "\"Ele está nos ameaçando com a nossa própria febre\", diz um jurado, e os outros acham bonito."
+   }
+  },
+  "votam": "Os jurados votam em voz alta.",
+  "livre": "{nome}: inocente",
+  "culpado": "{nome}: culpado",
+  "absolvido": "São {sim} votos pela sua inocência. O juiz bate o martelo no próprio dedo e pede para ser atendido. Os coronéis saem cada um por uma porta. A sala só tem duas.",
+  "condenado": "São {nao} votos contra. O juiz lamenta, e lamenta depressa, porque é hora do almoço. Dois soldados já estavam com o seu chapéu na mão.",
+  "sair": "Sair pela porta da frente",
+  "preso": "Estender os pulsos"
+ },
+ "mapa": {
+  "campanha": "Eleição daqui a {dias}, na Câmara (a leste da vila). Seu candidato: {nome}.",
+  "hoje": "Hoje é dia de eleição, na Câmara Municipal (a leste da vila).",
+  "ninguem": "nenhum",
+  "governo": "Governa {nome}. {efeito}",
+  "complo": "Complô dos coronéis: {n} de 100. Provas: {provas} de 2.",
+  "juri": "Hoje o senhor é réu, na Câmara Municipal."
+ },
+ "vidas": {
+  "Honorio": {
+   "Juca": {
+    "veste": {
+     "cor_roupa": "2f4468",
+     "cor_calca": "2a3148",
+     "usa_chapeu": true,
+     "chapeu": "quepe",
+     "cor_chapeu": "1f2a44",
+     "pecas": [
+      "farda"
+     ]
+    },
+    "rua": "Alto lá! Quem vem... ah, é o doutor. Desculpe, que eu tô de guarda. Guardo o poço de mim mesmo.",
+    "prosa": "O coronel me deu a farda, doutor. Descontou da dívida e pôs a farda na dívida."
+   },
+   "Zefa": {
+    "rua": "Agora a água tem hora, meu fi. A sede é que não foi avisada.",
+    "prosa": "Pago um vintém por lata. A lata também é dele. Só a sede é minha."
+   },
+   "Nicolau": {
+    "rua": "Tudo pela hora da morte, doutor! E não fui eu que acertei o relógio!",
+    "prosa": "O imposto é do coronel, o lucro é do coronel, e a cara de ladrão fica sendo a minha."
+   },
+   "Inacia": {
+    "rua": "Contei hoje, doutor: vinte e seis latas na fila, e um guarda sentado.",
+    "prosa": "Meu caderno tem uma folha só do poço. Se alguém adoecer, eu sei a que horas a água acabou."
+   },
+   "passantes": [
+    "Fale baixo, que o poço tem guarda.",
+    "Ladrão não tem mais. Só o oficial."
+   ]
+  },
+  "Teodorico": {
+   "Juca": {
+    "veste": {
+     "cor_roupa": "8a5a34",
+     "cor_calca": "5a3a22",
+     "cor2": "7a5230",
+     "usa_chapeu": true,
+     "chapeu": "couro",
+     "cor_chapeu": "6a4426",
+     "pecas": [
+      "camisa",
+      "gibao"
+     ]
+    },
+    "rua": "Doutor! Tô vaqueiro de novo! Sinta o cheiro! É de boi, é de boi!",
+    "prosa": "Trinta cabeças, doutor, e eu sei o nome de todas. O coronel sabe o meu. Isso é que não me deixa dormir."
+   },
+   "Zefa": {
+    "rua": "Leite tem. Pergunte não de que boi, que boi não dá leite. Aqui tudo é assim, meu fi.",
+    "prosa": "Chegou flor na casa de Das Neves. Ninguém morreu lá. Ainda."
+   },
+   "Nicolau": {
+    "rua": "Chocalho, corda, coroa de flores! O que mais sai é coroa, doutor!",
+    "prosa": "Os homens novos pagam bem e não pechincham. Freguês que não pechincha, doutor, eu olho as botas."
+   },
+   "Inacia": {
+    "rua": "Doutor, por que é que chegam sete donos de boi e voltam seis?",
+    "prosa": "Eu quis contar os bois. O coronel me deu uma flor e pediu que eu contasse estrelas."
+   },
+   "passantes": [
+    "Vixe, é tanto boi que a rua anda de lado.",
+    "Recebeu flor? Mude de casa, homem."
+   ]
+  },
+  "Hermengarda": {
+   "Juca": {
+    "veste": {
+     "cor_roupa": "6a5a48",
+     "cor_calca": "4a4038",
+     "cor2": "d8a03c",
+     "usa_chapeu": true,
+     "chapeu": "gorro",
+     "cor_chapeu": "b08a3a",
+     "pecas": [
+      "camisa",
+      "suspensorio"
+     ]
+    },
+    "rua": "Doutor, eu posei pra estátua! O corpo é meu. A cara é do finado. A barriga é dos dois.",
+    "prosa": "Passo na praça e tiro o chapéu pra mim mesmo. É a primeira vez que alguém me cumprimenta de volta."
+   },
+   "Zefa": {
+    "rua": "A rua ficou larga, meu fi. Os moços desceram pra mina, e a sombra deles foi junto.",
+    "prosa": "Meu sobrinho manda ouro em pó numa carta. Eu queria era a letra dele, mas veio só o pó."
+   },
+   "Nicolau": {
+    "rua": "Vela, lamparina, retrato do finado! Compre dois, que ele sai olhando!",
+    "prosa": "A viúva paga em ouro e assina com o nome do marido. Eu aceito. Já aceitei nome pior de gente viva."
+   },
+   "Inacia": {
+    "rua": "Cinco metros de estátua, doutor. O coronel de verdade tinha um e sessenta. Eu medi a cova.",
+    "prosa": "Perguntei a Dona Hermengarda se morto manda. Ela disse: \"Menina, morto é que manda.\""
+   },
+   "passantes": [
+    "Meu filho desceu pra mina. Disse que volta rico. Eu só pedi que voltasse.",
+    "A estátua mexeu, eu vi! Mexeu nada, foi um urubu."
+   ]
+  },
+  "Florencio": {
+   "Juca": {
+    "veste": {
+     "cor_roupa": "2f3440",
+     "cor_calca": "2f3440",
+     "cor2": "e8e2d4",
+     "cor3": "c08a2a",
+     "usa_chapeu": true,
+     "chapeu": "coco",
+     "cor_chapeu": "2c2624",
+     "pecas": [
+      "paleto",
+      "gravata"
+     ]
+    },
+    "rua": "Boa noite, doutor! Eu sei que é dia. Mas eu sou acendedor de lampião, tenho que treinar!",
+    "prosa": "Acendo seis às seis e apago seis às seis. Se um dia eu trocar, doutor, o sol que me desculpe."
+   },
+   "Zefa": {
+    "rua": "Botaram um lampião na minha janela. Agora nem o escuro é de graça.",
+    "prosa": "O progresso veio ontem e pediu um copo d'água. Eu disse que a água é de amanhã."
+   },
+   "Nicolau": {
+    "rua": "Produto da capital, doutor! O preço também!",
+    "prosa": "Agora tem imposto do lampião, imposto da calçada e imposto do recibo do imposto. Moderníssimo."
+   },
+   "Inacia": {
+    "rua": "Doutor, saiu no jornal que chove. O senhor avisa a chuva?",
+    "prosa": "Leio o jornal todo dia para o povo. Quando a notícia é mentira, eu tusso. Ontem tossi a página inteira."
+   },
+   "passantes": [
+    "Diz que vem trem. Diz.",
+    "Li no jornal que eu estou satisfeito."
+   ]
+  },
+  "Barao": {
+   "Juca": {
+    "veste": {
+     "cor_roupa": "2a2630",
+     "cor_calca": "2a2630",
+     "cor2": "e8e2d4",
+     "cor3": "5d7a2e",
+     "usa_chapeu": false,
+     "pecas": [
+      "paleto",
+      "gravata"
+     ]
+    },
+    "rua": "Doutor, eu sou secretário! Do bode! O senhor marcou audiência?",
+    "prosa": "Ele não me dá ordem, não me cobra e me ouve até o fim. Doutor, eu tenho medo de acordar."
+   },
+   "Zefa": {
+    "rua": "O presidente comeu a minha couve, meu fi. Voto nele de novo.",
+    "prosa": "Três coronéis eu vi mandar aqui. Esse é o primeiro que olha pra gente com o olho limpo."
+   },
+   "Nicolau": {
+    "rua": "Sem imposto, doutor! Hoje eu quase dou! Quase!",
+    "prosa": "Fui pagar a taxa, e o bode comeu a taxa. Chorei, doutor. De pena, a princípio."
+   },
+   "Inacia": {
+    "rua": "Doutor, contei: desde que o bode manda, ninguém mandou em mim.",
+    "prosa": "Eu leio os papéis para o Barão. Do que é ruim ele come primeiro. Não sei como é que ele sabe."
+   },
+   "passantes": [
+    "Viva o bode! E eu nem sou de política!",
+    "Comeu a lei, coitado. Tomara que não faça mal."
+   ]
+  }
+ },
+ "placas": {
+  "agua": "ÁGUA: 1 VINTÉM",
+  "finado": "CORONEL ATALIBA"
+ }
+}

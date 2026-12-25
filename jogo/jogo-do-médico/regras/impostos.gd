@@ -3,6 +3,7 @@ extends RefCounted
 # Atrasou, cresce. Cresceu demais, o fiscal vem buscar. Os textos estão em textos/impostos.json.
 
 const Casa = preload("res://regras/casa.gd")
+const Politica = preload("res://regras/politica.gd")
 const Escambo = preload("res://regras/escambo.gd")
 
 const PERIODO := 7  # dias entre uma conta e outra
@@ -105,7 +106,10 @@ static func amanhecer(partida: Object) -> void:
 		elif conta.vence == partida.dia:
 			recado("vence_hoje", {"valor": conta.valor}, partida)
 	if partida.dia % PERIODO == 1:
-		var valor := valor_da_conta(fisco.renda, Casa.e_dono(partida))
+		var valor := Politica.imposto(valor_da_conta(fisco.renda, Casa.e_dono(partida)), partida)
+		if valor == 0:  # o bode comeu o livro
+			fisco.renda = 0
+			return
 		fisco.contas.append({"valor": valor, "renda": fisco.renda, "dono": Casa.e_dono(partida), "chegou": partida.dia,
 			"vence": partida.dia + PRAZO, "na_porta": false, "pediu": false})
 		fisco.renda = 0

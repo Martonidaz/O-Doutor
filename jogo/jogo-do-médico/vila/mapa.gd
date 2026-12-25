@@ -112,14 +112,14 @@ func afastar_morros() -> void:
 		morro.scale.y = 1.5
 
 
-func estrada(lugar: Vector3, tamanho: Vector2) -> void:
+func estrada(lugar: Vector3, tamanho: Vector2, pai: Node3D = self) -> void:
 	var forma := PlaneMesh.new()
 	forma.size = tamanho
 	var faixa := MeshInstance3D.new()
 	faixa.mesh = forma
 	faixa.material_override = Materiais.areia(Color("d8ae78"))
 	faixa.position = lugar
-	add_child(faixa)
+	pai.add_child(faixa)
 
 
 # "para" é o lado da frente: 1 olha para leste, -1 para oeste.

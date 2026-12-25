@@ -184,6 +184,9 @@ func desenhar_os_lugares() -> void:
 		var estacao := Vector3(Minimapa.Trem.TRILHO, 0, Minimapa.Trem.ESTACOES[i].z)
 		if Minimapa.Trem.funciona(i, Partida) and visto(estacao):
 			icone("trem", estacao)
+	for item: Array in vila.politica.no_mapa():
+		if item[2] or visto(item[1]):  # a urna e o júri todo mundo sabe onde ficam
+			icone(item[0], item[1], 28.0 if item[2] else 22.0)
 	icone("capela", vila.get_node("Capela").global_position, 22.0)
 	icone("bento", vila.get_node("PortaDoBento").global_position, 24.0)
 	for animal: Node3D in vila.montarias.todos():
@@ -221,7 +224,8 @@ func desenhar_a_legenda(textos: Dictionary) -> void:
 	escrever(textos.norte, Vector2(MARGEM, y), 14, TINTA, false)
 	var sul: float = FONTE.get_string_size(textos.sul, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	escrever(textos.sul, Vector2(size.x - MARGEM - sul, y), 14, TINTA, false)
-	var linhas: Array[String] = vila.jornada.andamento()
+	var linhas: Array[String] = vila.politica.andamento()
+	linhas.append_array(vila.jornada.andamento())
 	if linhas.is_empty():
 		linhas.append(textos.nada)
 	var letra := get_theme_default_font()

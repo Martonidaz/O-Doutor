@@ -204,6 +204,10 @@
   "Benedita": {"mistura": {"af_bella": 0.6, "pf_dora": 0.4}, "tom": 1.04, "ritmo": 0.98},
   "Mestre Libânio": {"mistura": {"am_fenrir": 0.6, "pm_alex": 0.4}, "tom": 0.96, "ritmo": 0.95},
   "Seu Anacleto": {"mistura": {"am_echo": 0.5, "pm_santa": 0.5}, "tom": 1.06, "ritmo": 0.92},
-  "Conselheiro Moura": {"mistura": {"bm_george": 0.5, "am_michael": 0.5}, "tom": 0.9, "ritmo": 0.88, "sotaque": "capital"}
+  "Conselheiro Moura": {"mistura": {"bm_george": 0.5, "am_michael": 0.5}, "tom": 0.9, "ritmo": 0.88, "sotaque": "capital"},
+  "Coronel Teodorico": {"mistura": {"am_echo": 0.4, "pm_santa": 0.6}, "tom": 1.0, "ritmo": 0.82},
+  "Dona Hermengarda": {"mistura": {"hf_alpha": 0.4, "pf_dora": 0.6}, "tom": 0.84, "ritmo": 0.84},
+  "Coronel Florêncio": {"mistura": {"em_alex": 0.5, "pm_alex": 0.5}, "tom": 1.14, "ritmo": 1.1},
+  "Tibúrcio": {"mistura": {"am_puck": 0.5, "pm_alex": 0.5}, "tom": 0.96, "ritmo": 1.12}
  }
 }
