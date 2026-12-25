@@ -57,6 +57,7 @@ var jogos := preload("res://vila/jogos.gd").new()
 var festa := preload("res://vila/festa.gd").new()
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
+var assombros := preload("res://vila/assombros.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
@@ -134,6 +135,8 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	add_child(assombros)
+	assombros.comecar(self)
 	jornada.name = "Jornada"
 	add_child(jornada)
 	jornada.comecar(self)
@@ -210,6 +213,7 @@ func alvos() -> Array[Dictionary]:
 				"acao": conversar.bind(alguem.prosa, alguem) if tem_conversa(alguem.prosa) else prosear.bind(alguem, alguem.prosa, textos.prosa[alguem.prosa])})
 	lista.append_array(cultura.alvos())
 	lista.append_array(folclore.alvos())
+	lista.append_array(assombros.alvos())
 	lista.append_array(sertao.alvos())
 	lista.append_array(sustento.alvos())
 	lista.append_array(comercio.alvos())

@@ -19,7 +19,7 @@ const TEXTOS_DE_LEITURA: Array[StringName] = [&"Legenda", &"Dica", &"Texto", &"F
 
 var valores := {
 	"volume": 1.0,  # multiplica todos os outros volumes
-	"qualidade": 1.0, "quadros": 0, "sombras": true, "medidor": false,
+	"qualidade": 1.0, "quadros": 0, "sombras": true, "medidor": false, "assombros": true,
 	"varal": 1.0, "textos": "na_hora", "letras": 1.0,
 	"camera": 1.0, "inverter": false,
 }

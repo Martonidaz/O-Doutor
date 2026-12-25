@@ -428,6 +428,7 @@ func paginas() -> Array[String]:
 		elif "ouviu_" + id in Partida.marcas:
 			folhas.append("%s\n\n%s\n\n%s" % [ficha.titulo, textos.caderno.ouviu, ficha.pista])
 	var faltam := Regras.IDS.size() - folhas.size()
+	folhas.append_array(vila.assombros.paginas())
 	if faltam > 0 and not folhas.is_empty():
 		folhas.append(textos.caderno.faltam.format({"n": faltam}))
 	if vistos == Regras.IDS.size():

@@ -78,6 +78,7 @@ func mostrar(nome: String) -> void:
 			lista("Avisos na tela", "textos")
 			lista("Letra das falas", "letras")
 			lista("Tamanho do varal", "varal")
+			chave("Assombrações de noite (sem elas, a noite é só noite)", Preferencias.valores.assombros, func(sim: bool) -> void: Preferencias.mudar("assombros", sim))
 			explicar("Na hora certa, cada aviso aparece, espera você ler e some. O menu do jogo guarda os últimos.")
 		"Controles":
 			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))

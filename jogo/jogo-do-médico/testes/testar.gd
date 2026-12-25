@@ -4,6 +4,7 @@ extends SceneTree
 # Sai com código 0 se tudo passou e 1 se algo falhou.
 
 const Folclore = preload("res://regras/folclore.gd")
+const Assombros = preload("res://regras/assombros.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Movimento = preload("res://regras/movimento.gd")
@@ -65,6 +66,7 @@ func _init() -> void:
 	testar_partida_guardada()
 	testar_vagas()
 	testar_folclore()
+	testar_assombros()
 	testar_textos_do_folclore()
 	testar_guarda_roupa()
 	testar_chuva()
@@ -281,6 +283,33 @@ func testar_pratica() -> void:
 	conferir("medicina 3 faz as quatro perguntas e apalpa o baço",
 		[partida.perguntas_por_consulta(), "baco" in partida.exames_disponiveis()], [4, true])
 	partida.free()
+
+
+func testar_assombros() -> void:
+	conferir("a chance: sóbrio, bebendo, fraco e os dois", [Assombros.chance([], false, false), Assombros.chance([], true, false),
+		Assombros.chance([], false, true), Assombros.chance([], true, true)], [40, 60, 55, 75])
+	var viveu: Array = Assombros.IDS.map(func(id: String) -> String: return Assombros.marca(id, "viveu"))
+	var explicou: Array = Assombros.IDS.map(func(id: String) -> String: return Assombros.marca(id, "explicou"))
+	conferir("quem acredita vê mais, quem explica vê menos", [Assombros.chance(viveu.slice(0, 3), false, false), Assombros.chance(explicou.slice(0, 3), false, false)], [55, 25])
+	conferir("a sorte da noite não muda ao abrir de novo", Assombros.sorte("poco", 7), Assombros.sorte("poco", 7))
+	# 4.000 noites com chance de 40%: o desvio padrão é raiz de 0,4 x 0,6 / 4.000, uns 0,8%. A folga é de 3%.
+	for id: String in Assombros.IDS:
+		var noites := range(4000).filter(func(i: int) -> bool: return Assombros.sorte(id, -33000 + i) < 40).size()
+		conferir("%s: perto de 40 noites em cem" % id, absf(noites / 4000.0 - 0.4) < 0.03, true)
+	conferir("o que já se resolveu não volta", range(200).any(func(i: int) -> bool: return "poco" in Assombros.da_noite(i, ["assombro_poco_viveu"], 100)), false)
+	conferir("o sino e a procissão não se cruzam", Assombros.da_noite(1, [], 100), ["sino", "poco", "tropel", "rede", "pegadas"])
+	conferir("doze metros de poço dão 7 centésimos de eco", snappedf(Assombros.eco(12.0), 0.01), 0.07)
+	conferir("a corda do sino leva 3,1 segundos", snappedf(Assombros.vaivem(2.4), 0.1), 3.1)
+	conferir("os três fechos", [Assombros.fecho(viveu), Assombros.fecho(explicou), Assombros.fecho(viveu.slice(0, 3) + explicou.slice(3)), Assombros.fecho([])], ["crente", "cetico", "meio", ""])
+	var textos := ler_json("assombros")
+	conferir("as seis têm texto", textos.assombros.keys(), Assombros.IDS)
+	var ditas: Array = [["Narrador", textos.foi]]
+	for nome: String in ["crente", "cetico", "meio"]:
+		ditas.append(["Narrador", textos.fechos[nome]])
+	for ficha: Dictionary in textos.assombros.values():
+		ditas += [[ficha.voz, ficha.encontro], [ficha.voz, ficha.viveu.fim], [ficha.voz, ficha.explicou.fim]]
+	conferir("as assombrações têm voz", ditas.filter(func(dita: Array) -> bool:
+		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 
 
 func testar_folclore() -> void:
