@@ -61,10 +61,10 @@
   "dica": "E   Entrar na Câmara Municipal",
   "titulo": "Câmara Municipal",
   "placa": "CÂMARA MUNICIPAL",
-  "fechada": "A Câmara está fechada desde o começo da seca. Um papel na porta diz: \"Eleição daqui a {dias} dias. Traga o título. Opinião, deixe em casa.\"",
+  "fechada": "A Câmara está fechada desde o começo da seca. Um papel na porta diz: \"Eleição daqui a {dias}. Traga o título. Opinião, deixe em casa.\"",
   "calada": "Hoje a Câmara está vazia. A história anda em outro lugar.",
-  "governa": "Quem manda na vila é {nome}, há {ha} dias. A próxima eleição é daqui a {dias}.\n{efeito}",
-  "campanha": "Faltam {dias} dias para a eleição.\nAo todo, {votos} votos. {apoio}",
+  "governa": "Quem manda na vila é {nome}, há {ha}. A próxima eleição é daqui a {dias}.\n{efeito}",
+  "campanha": "A eleição é daqui a {dias}.\nAo todo, {votos} votos. {apoio}",
   "campanha_um": "A eleição é amanhã.\nAo todo, {votos} votos. {apoio}",
   "votacao": "Hoje se vota. A urna é uma caixa de sabão com um corte na tampa. A mesa pede silêncio e o nome completo.",
   "sem_apoio": "O senhor ainda não disse de que lado está.",
@@ -229,7 +229,7 @@
  },
  "coronel": {
   "abrir": "Falar de política",
-  "campanha": "Disputa a eleição daqui a {dias} dias.",
+  "campanha": "Disputa a eleição daqui a {dias}.",
   "governa": "É quem manda na Câmara.",
   "odio": {
    "nada": "Não tem nada contra o senhor, que se saiba.",
@@ -361,13 +361,13 @@
   }
  },
  "noticias": {
-  "abriu": "Tem bandeira na rua: a eleição da Câmara é daqui a {dias} dias. Tibúrcio, o cabalista, explica tudo, em troca de pouco.",
+  "abriu": "Tem bandeira na rua: a eleição da Câmara é daqui a {dias}. Tibúrcio, o cabalista, explica tudo, em troca de pouco.",
   "amanha": "A eleição é amanhã, na Câmara Municipal.",
   "hoje": "É dia de eleição. A urna está na Câmara, no fim da rua de trás, a leste.",
   "campanha": "De noite, os homens de {nome} visitaram uma turma: {bloco}. Levaram farinha e deixaram um nome.",
   "campanha_mortos": "De noite, os homens de {nome} foram vistos no cemitério, com uma lista e um lampião.",
   "sem_voce": "A eleição passou sem o senhor. {nome} ganhou com {votos} de {total} votos.",
-  "resto": "Há {dias} dias de governo pela frente.",
+  "resto": "Ainda tem {dias} de governo pela frente.",
   "jornal_bem": "O jornal de Florêncio chama o senhor de \"nosso sábio\".",
   "jornal_mal": "O jornal de Florêncio traz a sua receita na página de humor.",
   "sussurro": "Dizem que uns coronéis andam jantando juntos. Dizem que o prato é o senhor. Eles se reúnem de noite, na Câmara.",
@@ -443,7 +443,7 @@
   "preso": "Estender os pulsos"
  },
  "mapa": {
-  "campanha": "Eleição daqui a {dias} dias, na Câmara (a leste da vila). Seu candidato: {nome}.",
+  "campanha": "Eleição daqui a {dias}, na Câmara (a leste da vila). Seu candidato: {nome}.",
   "hoje": "Hoje é dia de eleição, na Câmara Municipal (a leste da vila).",
   "ninguem": "nenhum",
   "governo": "Governa {nome}. {efeito}",
@@ -619,5 +619,9 @@
     "Comeu a lei, coitado. Tomara que não faça mal."
    ]
   }
+ },
+ "placas": {
+  "agua": "ÁGUA: 1 VINTÉM",
+  "finado": "CORONEL ATALIBA"
  }
 }

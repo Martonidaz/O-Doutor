@@ -53,6 +53,17 @@ const CAPITAL := {
 }
 const RESERVADOS := [[Vector3(24, 0, 512), 12.0], [Vector3(22, 0, 400), 10.0], [Vector3(-16, 0, 70), 5.0], [Vector3(-45, 0, 430), 4.0]]
 const Trem = preload("res://regras/trem.gd")
+# A Câmara Municipal, a leste da vila, e o largo onde cada governo levanta a sua obra.
+const PODER := {
+	"camara": {"centro": Vector3(31, 0, -37), "raio": 10.0},
+	"obra": {"centro": Vector3(43, 0, -38.5), "raio": 5.5},
+}
+# Onde moram os coronéis de fora. O giro é para onde a casa olha: sempre para a estrada.
+const CASAS_GRANDES := {
+	"Teodorico": {"centro": Vector3(24, 0, 142), "giro": -PI / 2},
+	"Hermengarda": {"centro": Vector3(-24, 0, 274), "giro": PI / 2},
+	"Florencio": {"centro": Vector3(-26, 0, 412), "giro": PI / 2},
+}
 const RIO := 357.0  # o rio corta a estrada antes de Barra das Almas
 const MARGEM := 4.5  # metros do meio do rio até a beira
 const TRILHA := 37.0  # a que distância da rua principal passam as trilhas
@@ -74,6 +85,12 @@ static func livre(ponto: Vector3) -> bool:
 			return false
 	for item: Array in RESERVADOS:
 		if ponto.distance_to(item[0]) < item[1]:
+			return false
+	for lugar: Dictionary in PODER.values():
+		if ponto.distance_to(lugar.centro) < lugar.raio:
+			return false
+	for casa: Dictionary in CASAS_GRANDES.values():
+		if ponto.distance_to(casa.centro) < 10.0:
 			return false
 	if not Trem.livre(ponto):
 		return false
