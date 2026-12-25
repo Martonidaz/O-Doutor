@@ -9,6 +9,7 @@ const ARQUIVO := "user://preferencias.cfg"
 const LISTAS := {
 	"qualidade": {0.5: "Leve", 0.67: "Média", 1.0: "Alta"},
 	"quadros": {30: "30 por segundo", 60: "60 por segundo", 0: "Sem limite"},
+	"cenas": {"sozinhas": "Correm sozinhas", "toque": "Esperam um toque"},
 	"varal": {1.0: "Grande", 0.8: "Médio", 0.7: "Pequeno"},
 	"textos": {"na_hora": "Só na hora certa", "sempre": "O tempo todo"},
 	"letras": {1.0: "Normal", 1.25: "Grande"},
@@ -22,6 +23,7 @@ var valores := {
 	"qualidade": 1.0, "quadros": 0, "sombras": true, "medidor": false,
 	"varal": 1.0, "textos": "na_hora", "letras": 1.0,
 	"camera": 1.0, "inverter": false,
+	"cenas": "sozinhas",
 }
 var de_fabrica := {}
 

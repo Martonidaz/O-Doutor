@@ -155,6 +155,14 @@ def falas_do_jogo():
         narrar(texto)
 
     vila = ler("vila")
+    # O filme do tiroteio, como ele acaba e o que Bento pensa quando fica parado.
+    for fala in vila["tiroteio"]["filme"]:
+        por(fala["quem"], fala["fala"], em_cena)
+    for texto in vila["tiroteio"]["fim"]:
+        narrar(texto)
+    for ideia in ler("ocio")["pensamentos"]:
+        for texto in ideia["falas"]:
+            por("Bento", texto, em_cena)
     for quem, conversas in ler("conversas").items():
         nome = vila["nomes"][quem]
         for conversa in conversas:

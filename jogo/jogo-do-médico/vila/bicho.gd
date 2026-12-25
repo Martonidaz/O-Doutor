@@ -77,6 +77,17 @@ func receber_carinho(quem: CharacterBody3D) -> void:
 		Partida.amigos.append(String(name))
 
 
+# Alguém assobiou: ele larga o que fazia e vem ver.
+func atender(quem: CharacterBody3D) -> void:
+	medico = quem
+	estado = "andando"
+	var volta := global_position - quem.global_position
+	volta.y = 0
+	destino = na_rua(quem.global_position + volta.normalized() * 1.2)
+	falta = 6.0
+	contente = 4.0
+
+
 func amigo() -> bool:
 	return String(name) in Partida.amigos
 

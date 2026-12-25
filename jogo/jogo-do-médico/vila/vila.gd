@@ -51,6 +51,7 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 var sertao := preload("res://vila/sertao.gd").new()
 var sustento := preload("res://vila/sustento.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
+var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -123,6 +124,8 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	add_child(ocio)
+	ocio.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
