@@ -152,7 +152,8 @@
   },
   "pegar": {
     "pote": "E   Pegar o pote",
-    "pedra": "E   Pegar a pedra"
+    "pedra": "E   Pegar a pedra",
+    "lamparina": "E   Pegar a lamparina acesa"
   },
   "na_mao": "Aperte F ou clique para arremessar.",
   "reacoes": {

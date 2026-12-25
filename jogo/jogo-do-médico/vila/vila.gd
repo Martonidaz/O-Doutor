@@ -57,6 +57,7 @@ var jogos := preload("res://vila/jogos.gd").new()
 var festa := preload("res://vila/festa.gd").new()
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
+var borboleta := preload("res://vila/borboleta.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
@@ -117,6 +118,8 @@ func _ready() -> void:
 	for novo: Node3D in [comercio, jogos, festa]:
 		add_child(novo)
 		novo.comecar(self)
+	add_child(borboleta)
+	borboleta.comecar(self)
 	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
@@ -130,6 +133,7 @@ func _ready() -> void:
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
 	noticias.text += festa.noticia()
+	noticias.text += borboleta.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + textos.avisos.get(chave, chave)))
 	perigo.comecar(self)
@@ -215,6 +219,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(comercio.alvos())
 	lista.append_array(jogos.alvos())
 	lista.append_array(festa.alvos())
+	lista.append_array(borboleta.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -402,6 +407,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	moradas.recolher()
 	comercio.recolher()
 	jogos.recolher()
+	borboleta.recolher()
 
 
 # De dia o relógio anda com os doentes. De noite, com as casas visitadas.
@@ -578,6 +584,7 @@ func dormir() -> void:
 		await cena.tocar()
 		if perigo.encerrado:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
+	borboleta.fim_do_dia()
 	Partida.dormir()
 	Partida.guardar()
 	get_tree().reload_current_scene()

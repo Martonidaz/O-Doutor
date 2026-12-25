@@ -36,13 +36,14 @@
   "chamuscou": "Foi mais susto do que estrago: só a parede ficou preta.",
   "queimou": "O fogo levou uma parte. Vai ser preciso consertar {nome}.",
   "perdeu": "Não sobrou parede. Quem morava ali vai dormir na casa dos outros até refazer {nome}.",
+  "longe": "Enquanto você estava longe, pegou fogo n{nome}. A rua apagou como pôde.",
+  "balde": "Você já está com o balde cheio.",
+  "falar": "E   Falar com {nome}",
+  "zenobia": ["A janela dá para o nascente. Eu pedi. É a primeira vez que alguém me perguntou para onde.", "Tem um prato a mais na mesa, doutor. Não é seu. Mas o senhor pode usar.", "Lá a gente contava os dias sem chuva. Aqui eu conto os pregos."],
   "varrer": "E   Varrer os cacos",
   "varreu": "Você juntou os cacos. O chão nem lembra.",
   "varreram": "{nome} já varreu os cacos.",
-  "pegar_lamparina": "E   Pegar a lamparina",
-  "janela": "A janela quebrou.",
-  "carta": "O que você mudou",
-  "carta_vazia": "Nada que você fez voltou ainda. Espere uns dias."
+  "janela": "A janela quebrou."
  },
  "pedrada": {
   "ninguem": {"conta": "A pedra bateu na casa vazia. Ninguém viu."},
@@ -237,7 +238,7 @@
     {"texto": "Provar na frente de todos e dizer o que é", "anota": "ajudou", "fim": "\"Isto é gesso.\" A praça ficou quieta. Depois não ficou."},
     {"texto": "Aceitar 8 moedas para não ver nada", "anota": "recusou", "efeito": {"dinheiro": 8}, "fim": "\"Gente fina se entende.\" As moedas também tinham gosto de parede."}]},
   {"id": "aprendiz", "se_nao": "teve_aprendiz", "lugar": [4.4, -13.0], "noticia": "Há um menino sentado perto do consultório, com um molho de mato na mão.",
-   "gente": [{"nome": "um menino", "escala": 0.72, "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "c9a26a", "bigode": false, "barba": false}}],
+   "gente": [{"nome": "um menino", "escala": 0.72, "veste": {"usa_saia": false, "idade": "jovem", "calca": "curta", "pe": "descalco", "cor_roupa": "c9a26a", "barba": "limpa"}}],
    "dica": "E   Falar com o menino das ervas", "titulo": "O menino das ervas",
    "texto": "\"Esse cura e esse mata, não é? Ou é o contrário?\"",
    "respostas": [

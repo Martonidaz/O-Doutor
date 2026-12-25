@@ -85,7 +85,15 @@ func agora() -> String:
 	if objetivo == null:
 		return ""
 	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.jornada.andamento()
-	return "\n".join(linhas).strip_edges()
+	return "\n".join(linhas).strip_edges() + o_que_mudou()
+
+
+# As últimas ligações entre o que o doutor fez e o que aconteceu dias depois, da mais nova para a mais antiga.
+func o_que_mudou() -> String:
+	var linhas := Partida.teia.slice(-4)
+	linhas.reverse()
+	return "".join(linhas.map(func(fio: Dictionary) -> String:
+		return "\n\nPorque no dia %d: %s\nNo dia %d: %s" % [fio.de, fio.causa, fio.dia, fio.efeito]))
 
 
 func preencher() -> void:

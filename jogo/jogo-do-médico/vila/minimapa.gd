@@ -126,6 +126,8 @@ func _draw() -> void:
 		icone("historia", vila.cena.palco.global_position, 22.0, true)
 	elif vila.cena.convite:
 		icone("historia", vila.cena.convite.global_position, 18.0)
+	for item: Array in vila.borboleta.no_mapa():
+		ponto(item[0], item[1], 4.5, true)
 	for alguem in vila.get_node("Gente").get_children():
 		match alguem.papel:
 			"soldado":
