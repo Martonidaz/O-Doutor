@@ -13,6 +13,7 @@ const Briga = preload("res://regras/briga.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Descoberta = preload("res://regras/descoberta.gd")
+const Posse = preload("res://regras/posse.gd")
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -116,7 +117,8 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"protegidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
 	"arma", "chumbo", "brigas", "jogos",
-	"mapa_visto", "jornada", "levando"]
+	"mapa_visto", "jornada", "levando",
+	"posses", "emprestados", "bichos"]
 
 var arquivo := "user://partida.save"
 var dado := RandomNumberGenerator.new()
@@ -164,6 +166,9 @@ var jogos: Dictionary  # partidas ganhas em cada mesa, em regras/mesas.gd
 var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é visto
 var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
 var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
+var posses: Array[String]  # os animais e veículos do médico, pelo id de regras/posse.gd
+var emprestados: Array[String]  # os que alguém deixou usar hoje
+var bichos: Dictionary  # a amizade e a fome de cada um, como em regras/bichos.gd
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var promessa: String  # "verdade", "venda" ou "": o trato de hoje
 var vendas_hoje: int
@@ -242,6 +247,9 @@ func comecar() -> void:
 	mapa_visto = Descoberta.novo()
 	jornada = {}
 	levando = {}
+	posses = ["alazao"]
+	emprestados = []
+	bichos = {"alazao": {"amizade": 40, "fome": 20}}
 	vendas_hoje = 0
 	vendas_ontem = 0
 	atendidos_ontem = 0
@@ -498,6 +506,7 @@ func dormir() -> void:
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
+	Posse.passar_a_noite(self)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
 	if ano >= 1885 and "terra_aceitou" in marcas:

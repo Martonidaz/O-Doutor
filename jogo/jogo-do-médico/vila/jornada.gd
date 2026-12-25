@@ -137,6 +137,8 @@ func alvos() -> Array[Dictionary]:
 		if not gente.has(m.id):
 			continue
 		var agora := etapa(m)
+		if agora.is_empty() and not m.has("volta"):
+			continue  # a missão fechou agora, e quem esperava ainda não saiu da rua
 		if agora.is_empty():  # casa de fé já visitada
 			lista.append({"no": gente[m.id], "dica": m.etapas[0].dica, "acao": vila.prosear.bind(gente[m.id], m.etapas[0].quem, m.volta)})
 		else:

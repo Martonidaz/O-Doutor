@@ -277,6 +277,36 @@ def lendas():
     guardar("canto_da_lua", lamento, 0.6)
 
 
+def estrada():
+    """A onça, o chocalho da cascavel, o eixo do carro de boi, o trem e o atabaque."""
+    global acaso
+    acaso = np.random.default_rng(1880)  # dado próprio: gerar só estes não muda os outros
+    n = int(1.3 * TAXA)
+    rosnado = garganta(np.linspace(85, 62, n), [(300, 160, 1), (650, 250, 0.7), (1500, 500, 0.25)], 1.3, 0.8)
+    guardar("onca", rosnado * (0.7 + 0.3 * onda(23, 1.3)), 0.7)
+    # O chocalho são batidinhas secas, umas 45 por segundo.
+    guardar("chocalho", filtro(ruido(1.6), 3500, 9000) * np.clip(onda(45, 1.6), 0, 1) ** 2 * np.minimum(1, np.linspace(0, 8, int(1.6 * TAXA))), 0.4)
+    t = tempo(2.2)
+    gemido = 240 + 45 * np.sin(2 * np.pi * 0.45 * t) + 9 * np.sin(2 * np.pi * 6 * t)
+    fase = np.cumsum(gemido) / TAXA
+    guardar("carro_de_boi", filtro((fase % 1) ** 3 - 0.25, 250, 2600) * np.sin(np.pi * t / 2.2) ** 0.7, 0.35)
+    # O apito do vapor é um acorde: vários tubos soando juntos, com sopro por cima.
+    t = tempo(2.4)
+    sopro = np.minimum(1, t * 9) * np.minimum(1, (2.4 - t) * 3)
+    acorde = sum(onda(f * (1 + 0.004 * np.sin(2 * np.pi * 5 * t)), 2.4) for f in (311, 370, 466, 554))
+    guardar("trem_apito", (acorde + 0.5 * filtro(ruido(2.4), 800, 4000)) * sopro, 0.5)
+    anda = np.zeros(int(4 * TAXA))
+    for i in range(16):  # quatro bufadas por volta da roda, e a primeira é a mais forte
+        somar(anda, cair(filtro(ruido(0.24), 120, 1700), 0.06), 0.25 * i, 1.0 if i % 4 == 0 else 0.6)
+    guardar("trem_anda", anda, 0.5)
+    couro = cair(onda(np.linspace(150, 92, int(0.5 * TAXA)), 0.5), 0.07)
+    somar(couro, cair(filtro(ruido(0.1), 300, 2600), 0.01), 0, 0.5)
+    batida = np.zeros(int(2.4 * TAXA))
+    for quando, forca in [(0, 1), (0.45, 0.6), (0.75, 0.8), (1.2, 1), (1.5, 0.5), (1.8, 0.8), (2.1, 0.6)]:
+        somar(batida, couro, quando, forca)
+    guardar("atabaque", batida, 0.7)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, estrada]:
         fabrica()

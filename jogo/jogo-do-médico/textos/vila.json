@@ -126,12 +126,18 @@
   "afagar": {
     "cachorro": "E   Fazer carinho no cachorro",
     "jumento": "E   Fazer carinho no jumento",
-    "gato": "E   Fazer carinho no gato"
+    "gato": "E   Fazer carinho no gato",
+    "bode": "E   Fazer carinho no bode",
+    "ovelha": "E   Fazer carinho na ovelha",
+    "porco": "E   Fazer carinho no porco"
   },
   "afagou": {
     "cachorro": "O cachorro cheira a sua mão e decide ir junto.",
     "jumento": "O jumento fecha os olhos. Carregou a vila inteira nas costas e nunca cobrou consulta.",
-    "gato": "O gato deixa. Por pouco tempo."
+    "gato": "O gato deixa. Por pouco tempo.",
+    "bode": "O bode aceita e, de brinde, prova a manga do seu paletó.",
+    "ovelha": "A lã é mais quente que a manhã. A ovelha não pergunta nada.",
+    "porco": "O porco deita de lado. Pelo visto, a consulta é na barriga."
   },
   "gritos": {
     "soldado": "Alto lá, doutor!",
@@ -161,6 +167,9 @@
     "devocao": "{nome} acendeu uma vela com o seu nome e agora anda atrás de você."
   },
   "avisos": {
+    "fome_no_curral": "Um animal seu amanheceu com fome. Chegue pela frente dele e aperte E para cuidar.",
+    "bicho_fugiu": "Um animal seu cansou de esperar comida e voltou para o dono antigo.",
+    "amigo_se_foi": "Um bicho que seguia o senhor não apareceu hoje. Fazia dias que ele não comia.",
     "fome": "Você acorda de barriga vazia. Com fome, falta fôlego e a noite cura menos.",
     "sede": "Você acorda com a boca seca. Há água no pote de casa.",
     "sarou": "Você acorda bom. O corpo aprendeu alguma coisa com a doença.",
