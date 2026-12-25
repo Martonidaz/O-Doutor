@@ -9,4 +9,4 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ["tratar", "admitir", "tonico"]
+                values: ["tratar", "admitir", "tonico", "pedido"]
