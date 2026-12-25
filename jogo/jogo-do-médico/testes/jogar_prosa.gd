@@ -283,7 +283,8 @@ func prosa_andando() -> void:
 	await quadros(3)
 	Input.action_release("tras")
 	Input.action_release("correr")
-	conferir("quem se afasta encerra a conversa", vila.legenda.text == "" and vila.proseando == null and not vila.get_node("Moradores/Juca").atento)
+	# Ele foi parar perto da roda de capoeira: no lugar da fala de Juca pode estar um verso.
+	conferir("quem se afasta encerra a conversa", (vila.legenda.text == "" or vila.legenda.text.begins_with("♪")) and vila.proseando == null and not vila.get_node("Moradores/Juca").atento)
 
 
 func quem_gosta_vem() -> void:
