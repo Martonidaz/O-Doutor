@@ -189,9 +189,11 @@ func parado() -> void:
 	var ocio: Node = vila.ocio
 	conferir("parado, Bento faz alguma coisa", await esperar(func() -> bool: return ocio.fazendo != "", 900))
 	Input.action_press("frente")
+	var correu := 0.0  # a maior velocidade: quem passa na rua pode esbarrar nele no último quadro
 	for i in 30:
 		await physics_frame
-	conferir("andar interrompe na hora", ocio.fazendo == "" and vila.jogador.velocity.length() > 1.0 and vila.jogador.boneco.luta == 0)
+		correu = maxf(correu, vila.jogador.velocity.length())
+	conferir("andar interrompe na hora", ocio.fazendo == "" and correu > 1.0 and vila.jogador.boneco.luta == 0)
 	Input.action_release("frente")
 	conferir("parado de novo, ele pensa na sede", await esperar(func() -> bool: return "sede" in ocio.falando or "água" in ocio.falando, 12000))
 	conferir("e a frase aparece", vila.legenda.text == ocio.falando)

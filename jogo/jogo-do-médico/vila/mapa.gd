@@ -64,14 +64,15 @@ func montar(dona: Node3D) -> void:
 
 
 # O jogo só desenha o que está perto. Cada peça some quando ficaria com menos de 4 pontos
-# na tela, então uma casa aparece de longe e um botão de camisa, só de perto.
+# na tela, ou 6 no celular, que desenha dois terços dos pontos: 6 × 0,67 = 4. Então uma casa aparece de longe e um botão de camisa, só de perto.
 func so_de_perto(raiz: Node) -> void:
+	var pontos := 6.0 if OS.has_feature("mobile") else 4.0
 	for no in raiz.find_children("*", "GeometryInstance3D", true, false):
 		if no.visibility_range_end > 0 or no is Label3D:
 			continue
 		var tamanho: float = (no.get_aabb().size * no.global_basis.get_scale()).length()
 		# A distância é medida até o meio da peça, então soma metade do tamanho dela.
-		no.visibility_range_end = clampf(PONTOS_POR_METRO * tamanho / 4.0, 20.0, LONGE) + tamanho / 2
+		no.visibility_range_end = clampf(PONTOS_POR_METRO * tamanho / pontos, 20.0, LONGE) + tamanho / 2
 		if tamanho < 0.5:
 			no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
