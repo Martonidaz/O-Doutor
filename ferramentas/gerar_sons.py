@@ -304,6 +304,24 @@ def berimbau():
     guardar("berimbau", emendar(som, 0.5), 0.6)
 
 
+def assombros():
+    """A reza da procissão e a gota no poço."""
+    reza = np.zeros(int(7 * TAXA))
+    for voz, (nota, atraso) in enumerate([(50, 0), (50.15, 0.09), (57, 0.05), (45, 0.14)]):
+        for silaba in range(14):  # muitas bocas quase juntas: as palavras se perdem, sobra o murmúrio
+            hertz = 440 * 2 ** ((nota - (2 if silaba % 7 == 6 else 0) - 69) / 12)
+            boca = [(420, 160, 1), (900, 220, 0.4)] if silaba % 2 else [(330, 140, 1), (1500, 300, 0.25)]
+            trecho = garganta(hertz, boca, 0.52, 0.08)
+            somar(reza, trecho * np.sin(np.pi * np.linspace(0, 1, len(trecho))), 0.46 * silaba + atraso, 0.5)
+    guardar("reza", reza, 0.5)
+    poco = np.zeros(int(3.2 * TAXA))
+    t = tempo(0.25)
+    gota = cair(onda(700 + 900 * t / 0.25, 0.25), 0.04)
+    for volta in range(7):  # cada volta entre as paredes chega mais fraca
+        somar(poco, gota, 0.05 + 0.31 * volta, 0.55 ** volta)
+    guardar("gota", poco, 0.6)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, berimbau]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, berimbau, assombros]:
         fabrica()

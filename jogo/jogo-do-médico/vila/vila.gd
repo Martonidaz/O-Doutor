@@ -62,6 +62,7 @@ var festa := preload("res://vila/festa.gd").new()
 var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultório, impostos, trocas e veículos
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
+var assombros := preload("res://vila/assombros.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var prosa := preload("res://vila/prosa.gd").new()
@@ -155,6 +156,8 @@ func _ready() -> void:
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	add_child(assombros)
+	assombros.comecar(self)
 	jornada.name = "Jornada"
 	add_child(jornada)
 	jornada.comecar(self)
@@ -264,6 +267,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(perigo.roda.alvos())
 	lista.append_array(perigo.sina.alvos())
 	lista.append_array(folclore.alvos())
+	lista.append_array(assombros.alvos())
 	lista.append_array(sertao.alvos())
 	lista.append_array(sustento.alvos())
 	lista.append_array(comercio.alvos())

@@ -276,6 +276,14 @@ def falas_do_jogo():
         for frase in frases:
             por(lendas["nomes"][quem], frase, em_cena)
 
+    # As assombrações: o narrador conta, e entre aspas fala quem apareceu.
+    for assombro in ler("assombros")["assombros"].values():
+        for texto in (assombro["encontro"], assombro["viveu"]["fim"], assombro["explicou"]["fim"]):
+            por(assombro["voz"], texto, contado)
+    por("Narrador", ler("assombros")["foi"], contado)
+    for nome in ("crente", "cetico", "meio"):
+        por("Narrador", ler("assombros")["fechos"][nome], contado)
+
     # A viagem até a capital: o narrador conta, e entre aspas fala quem está na missão.
     jornada = ler("jornada")
     for missao in jornada["missoes"]:
