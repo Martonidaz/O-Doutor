@@ -289,7 +289,9 @@ def falas_do_jogo():
                 # Entre aspas, o paciente responde. Sem aspas, é o que o exame mostra.
                 por(nome if '"' in texto else "Narrador", texto, contado)
 
-    remedios = [remedio["fala"] for remedio in consulta["remedios"].values()]
+    casos = ler("atendimentos")
+    falas_dos_atendimentos(por, casos, [paciente["nome"] for paciente in pacientes])
+    remedios = [remedio["fala"] for remedio in [*consulta["remedios"].values(), *casos["remedios"].values()]]
     for falas in (fila for fila in ler("cenas").values() if isinstance(fila, list)):
         for dono, texto in (fala.split(": ", 1) for fala in falas):
             if dono == "Você":
@@ -355,6 +357,25 @@ def falas_das_prosas(por, nomes):
         if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
             for atos in ler("sentimentos")["atos"].values():
                 por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
+
+
+def falas_dos_atendimentos(por, casos, nomes):
+    """Quem conta é sempre o narrador. O nome do paciente é gravado à parte, como nas casas."""
+    modelos = [*casos["lembra"].values(), *casos["chegada_ferida"].values(), *(pedido["fala"] for pedido in casos["pedidos"])]
+    for lista in casos["chegada"].values():
+        modelos += lista
+    for modelo in modelos:
+        for nome in nomes:
+            for parte in pedacos(modelo, nome):
+                por("Narrador", parte, em_cena)
+    for sinal in casos["sinais"].values():
+        por("Narrador", sinal["sim"], em_cena)
+        por("Narrador", sinal["nao"], em_cena)
+    for passo in casos["ferida"]["passos"].values():
+        por("Narrador", passo["feito"], em_cena)
+    for pedido in casos["pedidos"]:
+        for fim in fins(pedido["respostas"]):
+            por("Narrador", fim, em_cena)
 
 
 def falas_das_casas(todas, por, nomes):

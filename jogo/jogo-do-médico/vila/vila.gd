@@ -8,6 +8,7 @@ const ARQUIVO_DE_TEXTOS := "res://textos/vila.json"
 const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
 const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
+const Casos = preload("res://regras/casos.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
@@ -21,6 +22,7 @@ const LONGE_DEMAIS := 7.0  # metros: quem se afasta mais que isto encerrou a con
 
 var textos: Dictionary
 var textos_da_consulta: Dictionary
+var textos_dos_casos: Dictionary  # os outros tipos de atendimento
 var conversas: Dictionary
 var ficha: Dictionary  # o paciente de hoje
 var conversando := false
@@ -110,6 +112,7 @@ func _ready() -> void:
 		erva.position.y = 0.0
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
+	textos_dos_casos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/atendimentos.json"))
 	controles.text = textos.controles
 	conversas = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DAS_CONVERSAS))
 	# Uns reagem ao que a vila acredita (fama), outros ao que você fez (honra).
@@ -191,6 +194,13 @@ func receber_paciente() -> void:
 	Aparencia.vestir(tonho, ficha.nome)
 	Aparencia.vestir($Pacientes/Filha, "parente de " + ficha.nome, roupa_de(ficha.veste_parente))
 	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
+	var vez: Dictionary = Partida.atendimento()
+	$Encenacao.preparar(vez, tonho)
+	var t: Dictionary = textos_dos_casos
+	var qual: String = "volta" if vez.volta else vez.tipo
+	if t.objetivo.has(qual):
+		objetivo.text = Cidades.LISTA[Partida.cidade].nome + ". " + t.objetivo[qual].format({"nome": ficha.nome,
+			"bicho": t.bichos.get(vez.get("bicho", ""), ""), "ferida": Casos.nome_de(vez.doenca) if vez.tipo == "ferida" else ""})
 
 
 # A roupa escrita em consulta.json, com os nomes que o boneco usa.
@@ -215,7 +225,7 @@ func preparar_visitas() -> void:
 		var quem := ficha_de(Partida.noticias[i].paciente)
 		var casa_dele: Node3D = moradas.casa_de(quem.id)
 		portas[i].global_position = casa_dele.to_global(Vector3(0, 2.6, 3.3))
-		portas[i].text = textos.casa.format(quem)
+		portas[i].text = (textos.casa if Partida.vivo(quem.id) else textos_dos_casos.luto.porta).format(quem)
 		portas[i].show()
 		visitas.append({"caso": Partida.noticias[i], "ficha": quem, "porta": portas[i], "casa": casa_dele})
 
@@ -523,8 +533,12 @@ func visitar(visita: Dictionary) -> void:
 		await gestos.mexer_na_porta(folha, visita.casa.get_node("Frente").global_position, true)
 		visita.casa.add_child(pessoa)
 		pessoa.position = Vector3(0, 0, 2.3)
-		Aparencia.vestir(pessoa, visita.ficha.nome)
-		noticias.text = textos.visita.format(visita.ficha)
+		if Partida.vivo(visita.ficha.id):
+			Aparencia.vestir(pessoa, visita.ficha.nome)
+			noticias.text = textos.visita.format(visita.ficha)
+		else:
+			Aparencia.vestir(pessoa, "parente de " + visita.ficha.nome, roupa_de(visita.ficha.veste_parente.merged({"roupa": "1c1a1c"}, true)))
+			noticias.text = textos_dos_casos.luto.visita.format(visita.ficha)
 		gestos.falar(pessoa)
 		await gestos.esperar(2.5)
 		gestos.calar(pessoa)
@@ -564,8 +578,13 @@ func contar(caso: Dictionary) -> String:
 	var quem := ficha_de(caso.paciente)
 	var frases: Dictionary = textos_da_consulta.noticias
 	var chave: String = "milagre" if caso.desfecho == "milagre" else caso.acao + "_" + caso.desfecho
-	var frase: String = frases[chave].format(quem).format(
-		{"doenca": Doencas.DOENCAS[caso.doenca].nome})
+	var bicho: String = textos_dos_casos.bichos.get(caso.get("bicho", ""), "").get_slice(" ", 1).capitalize()
+	var modelo: String = textos_dos_casos.noticias.get(caso.get("tipo", ""), {}).get(chave, frases[chave])
+	modelo = textos_dos_casos.noticias_da_doenca.get(caso.doenca, {}).get(chave, modelo)
+	var frase: String = modelo.format(quem).format({"doenca": Casos.nome_de(caso.doenca), "Bicho": bicho})
+	for a_mais: String in [textos_dos_casos.evoluiu.get(caso.get("evoluiu", ""), ""), textos_dos_casos.crueis.get(caso.get("remedio", ""), "")]:
+		if a_mais != "":
+			frase += " " + a_mais.format(quem)
 	if caso.descoberto:
 		var garrafa: String = caso.get("receita", "")
 		frase += " " + (frases.descoberto_receita.replace("{receita}", garrafa) if garrafa else frases.descoberto)
@@ -952,6 +971,7 @@ func abrir_consulta() -> void:
 	var tela := TelaConsulta.instantiate()
 	tela.na_vila = true
 	tela.encenar = encenar
+	tela.gesto = $Encenacao.gesto.bind(jogador.boneco, tonho)
 	tela.terminou.connect(fechar_consulta.bind(tela))
 	lugar_da_consulta.add_child(tela)
 	await escurecer(0.0)

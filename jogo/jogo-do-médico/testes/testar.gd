@@ -29,6 +29,7 @@ const Lugares = preload("res://regras/lugares.gd")
 const Mapa = preload("res://regras/descoberta.gd")
 const Montaria = preload("res://regras/montaria.gd")
 const Jornada = preload("res://regras/jornada.gd")
+const Casos = preload("res://regras/casos.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -71,6 +72,11 @@ func _init() -> void:
 	testar_partida_guardada()
 	testar_vagas()
 	testar_folclore()
+	testar_casos()
+	testar_feridas()
+	testar_doenca_que_anda()
+	testar_prontuario()
+	testar_pedidos()
 	testar_textos_do_folclore()
 	testar_guarda_roupa()
 	testar_chuva()
@@ -1629,3 +1635,159 @@ func testar_estado() -> void:
 	var textos := ler_json("asseio")
 	conferir("todo estado que se vê tem nome no menu", Estado.PESOS.keys().filter(func(estado: String) -> bool: return not textos.estados.has(estado)), ["doente"])
 	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.fala_pijama)), true)
+
+
+# --- Os tipos de atendimento -------------------------------------------------
+
+func testar_casos() -> void:
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/atendimentos.json"))
+	var consulta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/consulta.json"))
+	var remedios: Dictionary = textos.remedios.merged(consulta.remedios)
+	var ids: Array = []
+	for tipo: String in Casos.TIPOS:
+		var tabela: Dictionary = Casos.TIPOS[tipo]
+		ids.append_array(tabela.doencas.keys())
+		conferir("%s: todo remédio certo está na lista, com nome e fala" % tipo, tabela.doencas.values().all(func(d: Dictionary) -> bool:
+			return d.remedio in tabela.remedios) and tabela.remedios.all(func(r: String) -> bool: return remedios.has(r)), true)
+		conferir("%s: todo sinal tem texto e um número para cada doença" % tipo, tabela.sinais.keys().all(func(sinal: String) -> bool:
+			return textos.sinais.merged(consulta.sinais).has(sinal) and tabela.sinais[sinal].has_all(tabela.doencas.keys())), true)
+		if tabela.sinais:
+			var soma := 0.0
+			for doenca: Dictionary in tabela.doencas.values():
+				soma += doenca.chance
+			conferir("%s: as chances somam 100%%" % tipo, is_equal_approx(soma, 1.0), true)
+		if tipo != "doente" and tipo != "pedido":
+			conferir("%s: há objetivo e fim de consulta" % tipo, textos.objetivo.has(tipo) and textos.agora.tratar.has(tipo), true)
+	var unicos := {}
+	for id: String in ids:
+		unicos[id] = true
+	conferir("nenhuma doença tem o nome de outra", unicos.size(), ids.size())
+	# 0,38 x 0,92 = 0,3496; barriga 0,24 x 0,45 = 0,108; beribéri 0,06; Lázaro 0,01; engasgo 0,028. Total 0,5556.
+	var tabela: Dictionary = Casos.TIPOS.demorado
+	conferir("pálido: o amarelão sobe de 38% para 63%", roundi(Doencas.chances({"palidez": true}, false, tabela.doencas, tabela.sinais).amarelao * 100), 63)
+	# Riscada a maleita, sobram 0,75. O resfriado passa de 0,35 para 0,35 / 0,75 = 47%.
+	var sem_maleita: Dictionary = Doencas.chances({}, false, Doencas.DOENCAS, Doencas.SINAIS, ["maleita"])
+	conferir("o remédio que falhou risca a doença", [sem_maleita.maleita, roundi(sem_maleita.resfriado * 100)], [0.0, 47])
+	conferir("no primeiro dia só há o doente comum", Casos.pesos_dos_tipos(1).keys(), ["doente"])
+	conferir("o mesmo tipo especial não vem duas vezes seguidas", Casos.pesos_dos_tipos(5, "bicho").has("bicho"), false)
+	conferir("o doente comum pode repetir", Casos.pesos_dos_tipos(5, "doente").has("doente"), true)
+	var sorteios := {}
+	for i in 1000:
+		var tipo := Casos.sortear_por_peso(Casos.pesos_dos_tipos(5), i / 1000.0)
+		sorteios[tipo] = sorteios.get(tipo, 0) + 1
+	conferir("os pesos viram frequências", absf(sorteios.doente / 1000.0 - 48.0 / 112.0) < 0.01, true)
+
+
+func testar_feridas() -> void:
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/atendimentos.json"))
+	for ferida: String in Casos.TIPOS.ferida.doencas:
+		var ficha: Dictionary = Casos.ficha_da(ferida)
+		conferir("%s: chegada e passos têm texto" % ferida, textos.chegada_ferida.has(ferida) and textos.ferida.passos.has_all(ficha.passos.keys()), true)
+	var bem := ["apertar", "pinca", "limpar", "costurar"]
+	# -20 + 15 + 25 + 15 + 5 = 40, mais 10 por nível de examinar.
+	conferir("o tiro: 40% no nível 1 e 80% no nível 5", [Casos.chance_da_ferida("bala", bem, 1, [], false), Casos.chance_da_ferida("bala", bem, 5, [], false)], [40, 80])
+	conferir("pinças somam 10 e maca soma 5", Casos.chance_da_ferida("bala", bem, 5, ["pincas"], true), 95)
+	conferir("costurar antes de limpar tira 15", Casos.chance_da_ferida("bala", ["apertar", "pinca", "costurar", "limpar"], 1, [], false), 25)
+	conferir("sem fazer nada, o tiro quase sempre mata", Casos.chance_da_ferida("bala", [], 1, [], false), 5)
+	var parte := func(medicina: int) -> float:
+		var pesos := Casos.pesos_das_feridas(medicina)
+		return pesos.bala / float(pesos.values().reduce(func(a: int, b: int) -> int: return a + b))
+	conferir("no começo, 4% das feridas são tiro; no nível 5, 18%", [roundi(parte.call(1) * 100), roundi(parte.call(5) * 100)], [4, 18])
+	var partida := nova_partida()
+	var salvos := 0
+	for i in 4000:
+		salvos += int(partida.operar("corte", ["apertar", "limpar", "costurar"], 1) == "curativo")
+	conferir("a tela diz 80%, e perto de 80% se salvam", absf(salvos / 4000.0 - 0.8) < 0.02, true)
+	partida.free()
+
+
+func testar_doenca_que_anda() -> void:
+	var caso := {"acao": "tratar", "desfecho": "certo", "doenca": "maleita", "fase": 1, "prescrever": 1}
+	conferir("na primeira fase o remédio certo sempre cura", Casos.depois(caso, 0.999), "")
+	conferir("na segunda, 80%", [Casos.depois(caso.merged({"fase": 2}, true), 0.79), Casos.depois(caso.merged({"fase": 2}, true), 0.81)], ["", "morre"])
+	conferir("errar piora, e na terceira fase mata", [Casos.depois(caso.merged({"desfecho": "errado"}, true), 0.0),
+		Casos.depois(caso.merged({"desfecho": "errado", "fase": 3}, true), 0.0)], ["piora", "morre"])
+	conferir("resfriado e tristeza não matam", ["resfriado", "luto", "bebedeira", "espinho"].map(Casos.grave), [false, false, false, false])
+	conferir("delírio de maleita, sim", Casos.grave("delirio"), true)
+
+	var partida := nova_partida()
+	partida.clinica.seed = 5
+	partida.dado.seed = 1
+	var rita: int = 1
+	partida.fila.erase(rita)
+	partida.fila.push_front(rita)
+	for fase in [1, 2, 3]:
+		conferir("fase %d: é ela que está na frente da fila" % fase, [partida.fila[0], partida.atendimento().fase], [rita, fase])
+		partida.atender("Rita", "tratar", "pneumonia", "soro", false, {}, "simples", 30,
+			{"tipo": "doente", "fase": fase, "riscadas": partida.atendimento().riscadas, "paga": 1.0})
+		partida.pendentes[0].dia = partida.dia + 1
+		partida.dado.seed = 1  # sem milagre
+		partida.dormir()
+	conferir("três erros matam", [partida.vivo("Rita"), partida.resultado_de("Rita"), partida.obitos], [false, "morreu", ["Rita"]])
+	conferir("e ela não volta à fila", rita in partida.fila, false)
+	conferir("o prontuário tem as três consultas", partida.prontuario.Rita.casos.map(func(c: Dictionary) -> String: return c.desfecho), ["errado", "errado", "morreu"])
+	partida.fila.assign([5])
+	partida.andar_a_fila()
+	conferir("nem quando a fila recomeça", [partida.fila.size(), rita in partida.fila], [19, false])
+
+	partida.comecar()
+	partida.atender("Tonho", "tratar", "maleita", "soro", false, {}, "simples", 30, {"tipo": "doente", "fase": 3, "riscadas": []})
+	partida.pendentes[0].dia = 2
+	partida.dado.seed = 1
+	partida.dormir()
+	conferir("quem tem papel na história é levado, e não morre", [partida.vivo("Tonho"), partida.noticias[0].evoluiu], [true, "levado"])
+
+	partida.comecar()
+	partida.atender("Tonho", "tratar", "maleita", "soro")
+	partida.pendentes[0].dia = 2
+	partida.dado.seed = 1
+	partida.dormir()
+	conferir("o soro que falhou risca a disenteria", partida.atendimento().riscadas, ["disenteria"])
+	partida.arquivo = "user://teste_diario/casos.save"
+	partida.guardar()
+	var outra := RegrasPartida.new()
+	outra.arquivo = partida.arquivo
+	outra.carregar()
+	conferir("quem piorou continua na fila depois de fechar o jogo", [outra.fila[0], outra.atendimento().fase, outra.atendimento().volta], [0, 2, true])
+	partida.free()
+	outra.free()
+
+
+func testar_prontuario() -> void:
+	conferir("quem saiu bom paga mais", Casos.paga(Casos.lembranca({"acao": "tratar", "desfecho": "certo"})), 1.2)
+	conferir("quem foi enganado desconfia", Casos.lembranca({"acao": "tonico", "desfecho": "outra", "descoberto": true}), "enganado")
+	conferir("admitir deixa lembrança de franqueza", Casos.lembranca({"acao": "admitir", "desfecho": "doente"}), "franca")
+	conferir("enquanto a notícia não chega, não há lembrança", Casos.lembranca({}), "")
+	conferir("pechincha: 15% de quem é novo, 5% de quem saiu bom, 50% de quem saiu mal", ["", "boa", "ma"].map(func(l: String) -> int:
+		return roundi(Casos.chance_de_pechincha(l, 0) * 100)), [15, 5, 50])
+	var partida := nova_partida()
+	partida.atender("Tonho", "tratar", "maleita", "quinino", false, {}, "simples", 30, {"tipo": "doente", "fase": 1, "riscadas": [], "paga": 1.2})
+	conferir("antes da notícia, o resultado é vazio", partida.resultado_de("Tonho"), "")
+	partida.pendentes[0].dia = 2
+	partida.dormir()
+	conferir("10 moedas viram 12 para quem lembra bem", partida.dinheiro, 6 + 12)
+	conferir("e o prontuário guarda", [partida.resultado_de("Tonho"), partida.lembranca_de("Tonho")], ["certo", "boa"])
+	var ervas: int = partida.mala.ervas
+	conferir("trocar por ervas não rende moeda", [partida.pechinchar("Tonho", "ervas").paga, partida.mala.ervas], [0.0, ervas + 2])
+	partida.casos_ligados = false
+	partida.dia = 9
+	conferir("desligado, só vem o doente comum", partida.atendimento().tipo, "doente")
+	partida.free()
+
+
+func testar_pedidos() -> void:
+	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/atendimentos.json"))
+	var sabidos := ["id", "texto", "fim", "falha", "dinheiro", "honra", "fama", "suspeita", "intimidade", "fome", "sede", "ervas", "garrafas", "pratica", "veneno", "dose", "recado"]
+	for pedido: Dictionary in textos.pedidos:
+		conferir("%s: efeitos conhecidos, e sempre há uma saída de graça" % pedido.id, pedido.respostas.all(func(r: Dictionary) -> bool:
+			return r.has_all(["id", "texto", "fim"]) and r.keys().all(func(chave: String) -> bool: return chave in sabidos))
+			and pedido.respostas.any(func(r: Dictionary) -> bool: return not r.has("veneno") and not r.has("dose") and not r.has("garrafas") and r.get("ervas", 0) >= 0), true)
+	var partida := nova_partida()
+	partida.mala.venenos = 1
+	var vender: Dictionary = textos.pedidos[0].respostas[0]
+	partida.atender_pedido("Rita", "vidro", vender)
+	conferir("vender veneno gasta o vidro, suja a honra e chama a polícia", [partida.mala.venenos, partida.dinheiro, partida.honra, partida.suspeita], [0, 22, -12, 20])
+	conferir("e conta como atendimento", [partida.atendidos_hoje, partida.prontuario.Rita.pedidos.size()], [1, 1])
+	partida.dormir()
+	conferir("de manhã a vila conta o que houve", vender.recado in partida.avisos, true)
+	partida.free()
