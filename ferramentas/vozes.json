@@ -197,6 +197,9 @@
   "Benedita": {"mistura": {"af_bella": 0.6, "pf_dora": 0.4}, "tom": 1.04, "ritmo": 0.98},
   "Mestre Libânio": {"mistura": {"am_fenrir": 0.6, "pm_alex": 0.4}, "tom": 0.96, "ritmo": 0.95},
   "Seu Anacleto": {"mistura": {"am_echo": 0.5, "pm_santa": 0.5}, "tom": 1.06, "ritmo": 0.92},
+  "Seu Libório": {"mistura": {"em_alex": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.88},
+  "Gonçalo": {"mistura": {"am_onyx": 0.5, "pm_alex": 0.5}, "tom": 0.92, "ritmo": 0.94},
+  "Dimas": {"mistura": {"af_sky": 0.5, "pf_dora": 0.5}, "tom": 1.2, "ritmo": 1.08},
   "Conselheiro Moura": {"mistura": {"bm_george": 0.5, "am_michael": 0.5}, "tom": 0.9, "ritmo": 0.88, "sotaque": "capital"}
  }
 }

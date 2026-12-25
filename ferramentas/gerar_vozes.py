@@ -236,6 +236,7 @@ def falas_do_jogo():
         por(papel, grito, em_cena)
 
     falas_do_comercio(por)
+    falas_do_campo(por)
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
@@ -330,6 +331,28 @@ def falas_do_comercio(por):
                         por(elenco[fim.get("quem", passo["quem"])]["nome"], fim["fim"], em_cena)
     for grito in festa["quadrilha"]:
         por(festa["marcador"], grito, em_cena)
+
+
+def falas_do_campo(por):
+    """O pescador que vende a vara, os vaqueiros e quem responde a eles na passagem da boiada."""
+    campo = ler("campo")
+    for chave in ("vara_fala", "vara_paga", "vara_tratou"):
+        por("Seu Libório", campo["pesca"][chave], em_cena)
+    gado = campo["gado"]
+    for assunto, chaves in {"deve": ["fala", "recebeu", "perdoou"], "bezerro": ["fala", "nao", "achou"],
+                            "vaca": ["fala", "fez_erva", "fez_tonico", "fez_nao_sei"], "leite": ["sim", "nao"]}.items():
+        for chave in chaves:
+            por("Gonçalo", gado[assunto][chave], em_cena)
+    for onde in gado["onde"]:
+        for chave in ("sim", "ainda"):
+            por("Gonçalo", gado["bezerro"][chave].replace("{onde}", onde), em_cena)
+    for grito in gado["aboio"]:
+        for quem in ("Gonçalo", "Dimas"):
+            por(quem, grito, em_cena)
+    for encontro in gado["encontros"]:
+        for troca in encontro["trocas"]:
+            por(troca["quem"], troca["fala"], em_cena)
+            por(encontro["com"], troca["resposta"], em_cena)
 
 
 def falas_das_prosas(por, nomes):

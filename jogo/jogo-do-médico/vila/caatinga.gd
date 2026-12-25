@@ -5,6 +5,7 @@ extends Node3D
 const Plantas = preload("res://vila/plantas.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Cidades = preload("res://regras/cidades.gd")
+const Lugares = preload("res://regras/lugares.gd")
 
 # Quantas em cada faixa, e a grossura do tronco que barra o caminho (0 deixa passar).
 const ESPECIES := {
@@ -40,8 +41,11 @@ func plantar(sortear: Callable, dado: RandomNumberGenerator) -> void:
 				var ponto: Vector3 = sortear.call(z, minf(z + FAIXA, Cidades.FIM_DO_MATO - 2))
 				if ponto == Vector3.INF:
 					continue
+				var limpo := Lugares.na_lavoura(ponto)  # na roça do doutor já arrancaram o mato
+				if limpo:
+					ponto.y = -20.0
 				lugares.append(Transform3D(Basis(Vector3.UP, dado.randf() * TAU).scaled(Vector3.ONE * dado.randf_range(0.8, 1.25)), ponto))
-				if ESPECIES[nome].tronco > 0:
+				if ESPECIES[nome].tronco > 0 and not limpo:
 					barrar(troncos, ponto, ESPECIES[nome].tronco)
 			for versao in VERSOES:
 				var destas: Array[Transform3D] = []

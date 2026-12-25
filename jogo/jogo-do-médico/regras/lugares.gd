@@ -52,10 +52,18 @@ const CAPITAL := {
 	"farol": {"centro": Vector3(44, 0, 604), "raio": 5.0},
 }
 const RESERVADOS := [[Vector3(24, 0, 512), 12.0], [Vector3(22, 0, 400), 10.0], [Vector3(-16, 0, 70), 5.0], [Vector3(-45, 0, 430), 4.0]]
+# A roça do doutor, entre o açude e a roça velha: x, z, largura e comprimento.
+const LAVOURA := Rect2(-54.5, 7.4, 15.0, 7.2)
 const RIO := 357.0  # o rio corta a estrada antes de Barra das Almas
 const MARGEM := 4.5  # metros do meio do rio até a beira
 const TRILHA := 37.0  # a que distância da rua principal passam as trilhas
 const TRAVESSAS: Array[float] = [-19.75, 14.5]  # as ruas que ligam a vila às trilhas
+
+
+# O mapa já é sorteado há muitas versões. Tirar pontos do sorteio mudaria tudo de lugar;
+# por isso o que caiu aqui continua sorteado, e só não é desenhado.
+static func na_lavoura(ponto: Vector3) -> bool:
+	return LAVOURA.has_point(Vector2(ponto.x, ponto.z))
 
 
 static func livre(ponto: Vector3) -> bool:

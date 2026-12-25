@@ -10,6 +10,9 @@ const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Casa = preload("res://regras/casa.gd")
 const Oficio = preload("res://regras/oficio.gd")
 const Impostos = preload("res://regras/impostos.gd")
+const Roca = preload("res://regras/roca.gd")
+const Caca = preload("res://regras/caca.gd")
+const Gado = preload("res://regras/gado.gd")
 const Comercio = preload("res://regras/comercio.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
@@ -131,6 +134,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"casa", "despensa", "descansando", "veiculos",
+	"campo",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 var arquivo := "user://partida.save"
@@ -202,6 +206,7 @@ var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez p
 var aparencia: Dictionary  # o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
 var casa: Dictionary  # os móveis, as tintas e a escritura, como em regras/casa.gd
 var despensa: Dictionary  # insumos e produtos de regras/oficio.gd, e quantos há de cada
+var campo: Dictionary  # a roça, a pesca, a caça e o gado: cada um com a sua parte, como em campo_novo()
 var descansando: Array[Dictionary]  # o que está curtindo no tacho
 var prontos: Array[String]  # o que ficou pronto nesta manhã. Não vai para o arquivo
 var veiculos: Array[String]
@@ -289,12 +294,22 @@ func comecar() -> void:
 	casa = Casa.nova()
 	despensa = {}
 	descansando = []
+	campo = campo_novo()
 	prontos = []
 	veiculos = []
 	fisco = Impostos.nova()  # depois do dinheiro: o do começo não é renda
 	arma = ""
 	chumbo = 0
 	brigas = {}
+
+
+static func campo_novo() -> Dictionary:
+	return {
+		"roca": Roca.nova(),
+		"pesca": {"vara": false, "iscas": 0, "recordes": {}},
+		"caca": {"arapuca": {}, "dias": [], "fechado": 0},
+		"gado": {"vaca": ""},
+	}
 
 
 # --- Guardar -----------------------------------------------------------------
@@ -305,8 +320,8 @@ func tem_guardada() -> bool:
 
 func guardar() -> void:
 	var tudo := {}
-	for campo in GUARDADOS:
-		tudo[campo] = get(campo)
+	for nome in GUARDADOS:
+		tudo[nome] = get(nome)
 	DirAccess.make_dir_recursive_absolute(arquivo.get_base_dir())
 	# Escreve num arquivo novo e só depois troca. Se a energia ou a bateria acabar no meio, o antigo está inteiro.
 	var novo := arquivo + ".novo"
@@ -333,14 +348,14 @@ func carregar() -> bool:
 		return false
 	comecar()
 	data = Calendario.SEM_DATA  # partidas antigas não tinham: a história refaz a conta
-	for campo in GUARDADOS:
+	for nome in GUARDADOS:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
-		if not tudo.has(campo):
+		if not tudo.has(nome):
 			continue
-		if campo in ["pontos", "mala", "asseio"]:
-			get(campo).merge(tudo[campo], true)  # o que ainda não existia fica como em comecar()
+		if nome in ["pontos", "mala", "asseio", "campo"]:
+			get(nome).merge(tudo[nome], true)  # o que ainda não existia fica como em comecar()
 		else:
-			set(campo, tudo[campo])
+			set(nome, tudo[nome])
 	aparencia = GuardaRoupa.NO_COMECO.merged(aparencia, true)  # as partidas antigas não tinham cabelo
 	if not tudo.has("fisco"):
 		fisco = Impostos.nova()
@@ -566,6 +581,7 @@ func dormir(na_cama := true) -> void:
 	atendidos_hoje = 0
 	vagas = doentes_por_dia()
 	prontos = Oficio.amanhecer(self)
+	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
 
 

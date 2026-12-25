@@ -93,6 +93,9 @@ func _draw() -> void:
 	for alguem: Node3D in vila.jornada.gente.values():
 		if alguem.has_node("Sinal") and alguem.get_node("Sinal").visible:
 			icone("missao", alguem.global_position, 20.0)
+	icone("roca", vila.campo.roca.canteiros[1].global_position + Vector3(1.5, 0, 1.4), 15.0)
+	for boi: Node3D in vila.campo.gado.bois:
+		ponto(boi.global_position, Color("6b3f22"), 2.5)
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
 	for dono: Node3D in vila.comercio.donos.values():

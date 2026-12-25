@@ -3224,5 +3224,229 @@
         }
       ]
     }
+  ],
+  "Seu Libório": [
+    {
+      "fala": "Doutor, o senhor sabe por que peixe não adoece? Porque não tem quem receite para ele.",
+      "respostas": [
+        {
+          "texto": "\"E quando ele amanhece boiando?\"",
+          "fim": "\"Aí é a água que adoeceu, doutor. O peixe só conta.\" Ele olha para o açude. \"Este aqui está contando faz dois anos.\"",
+          "honra": 2,
+          "plantas": 1
+        },
+        {
+          "texto": "\"O senhor devia tomar conta do meu consultório.\"",
+          "fim": "\"Deus me livre. Peixe, quando morre na minha mão, ninguém vem chorar na minha porta.\"",
+          "fama": 1
+        },
+        {
+          "texto": "Dizer que peixe também toma tônico",
+          "fim": "\"Toma. E paga com escama.\" Ele ri sem mostrar o dente que falta.",
+          "honra": -1
+        }
+      ]
+    },
+    {
+      "fala": "Este açude quem cavou foi o meu pai, com outros duzentos. O governo pagava em farinha. Quem caía ficava embaixo da parede.",
+      "respostas": [
+        {
+          "texto": "Perguntar se o pai dele voltou para casa",
+          "fim": "\"Voltou o chapéu.\" Ele mexe na linha. \"É por isso que eu pesco aqui. É o único lugar em que a gente ainda almoça junto.\"",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "Ficar um pouco, sem dizer nada",
+              "fim": "Vocês olham a boia. Ela não afunda. Nenhum dos dois queria mesmo que afundasse.",
+              "honra": 2
+            },
+            {
+              "texto": "\"Alguém escreveu os nomes?\"",
+              "fim": "\"Escreveram o do engenheiro. Está na placa.\" Ele cospe na água. \"A placa caiu. A parede, não.\"",
+              "fama": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Pelo menos o açude ficou.\"",
+          "fim": "\"Ficou. E o coronel pôs cerca em volta por dez anos, para ninguém gastar a água que o meu pai carregou.\""
+        }
+      ]
+    },
+    {
+      "fala": "Ontem eu peguei um peixe deste tamanho, doutor. Quer dizer: deste. Não, deste.",
+      "respostas": [
+        {
+          "texto": "\"Cada vez que o senhor conta, ele cresce.\"",
+          "fim": "\"É peixe de conversa, doutor. Engorda depois de morto.\"",
+          "fama": 1
+        },
+        {
+          "texto": "Contar que já curou um homem deste tamanho",
+          "fim": "Ele mede o seu gesto com respeito. \"Esse aí eu acredito, porque foi o senhor quem contou. O meu, ninguém acredita.\"",
+          "honra": -1,
+          "fama": 2
+        },
+        {
+          "texto": "Pedir o segredo dele",
+          "fim": "\"Minhoca, sombra e mulher brava em casa. Sem a terceira, o senhor volta cedo.\""
+        }
+      ]
+    }
+  ],
+  "Gonçalo": [
+    {
+      "fala": "O coronel conta os bois todo domingo. Os vaqueiros, nunca contou. No mês passado morreu um de nós, e ele só perguntou pela sela.",
+      "respostas": [
+        {
+          "texto": "Perguntar o nome do morto",
+          "fim": "\"Severino da Barra. Obrigado, doutor. Fazia um mês que ninguém perguntava.\"",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "\"Ele deixou família?\"",
+              "fim": "\"Três meninos. Eu deixo um quarto de farinha lá, no sábado.\" Ele puxa o chapéu. \"O senhor não ouviu isso de mim.\"",
+              "honra": 1
+            },
+            {
+              "texto": "\"E a sela, onde está?\"",
+              "fim": "\"Comigo. Disse ao coronel que o rio levou.\" Naquele ano o rio não tinha água para levar um chinelo.",
+              "fama": 1
+            }
+          ]
+        },
+        {
+          "texto": "\"Boi custa dinheiro, Gonçalo.\"",
+          "fim": "\"Custa. Vaqueiro se acha na estrada, de graça e com fome. Eu sei a conta, doutor. Eu sou o troco.\"",
+          "honra": -2
+        }
+      ]
+    },
+    {
+      "fala": "De cada quatro bezerros que nascem, um é do vaqueiro. É o costume. Este ano nasceram três.",
+      "respostas": [
+        {
+          "texto": "\"Então o quarto é o seu.\"",
+          "fim": "\"É. O que não nasceu é o meu.\" Ele ri, porque chorar gasta água.",
+          "honra": 1
+        },
+        {
+          "texto": "Perguntar se está escrito em algum papel",
+          "fim": "\"Papel? O costume é a palavra do coronel. E a palavra dele não sabe assinar.\"",
+          "honra": 2
+        },
+        {
+          "texto": "Dizer que ele devia sumir com um",
+          "fim": "Ele para o cavalo que não tem. \"Isso é conselho de doutor ou de cangaceiro?\" Ele não parece ofendido. Parece que fez a conta.",
+          "honra": -2,
+          "fama": 1
+        }
+      ]
+    },
+    {
+      "fala": "Sabe o que é aboio, doutor? É canto sem palavra. O boi não entende palavra. Gente também não, mas finge.",
+      "respostas": [
+        {
+          "texto": "Pedir que ele cante um",
+          "fim": "Ele canta. É uma vogal só, comprida, que sobe e não desce. Os bois param. Você também parou.",
+          "honra": 2
+        },
+        {
+          "texto": "\"E de onde vem?\"",
+          "fim": "\"Meu avô dizia que era de Portugal, e a mãe dele, que era de mouro. O boi nunca perguntou.\"",
+          "fama": 1
+        },
+        {
+          "texto": "Tentar cantar também",
+          "fim": "Os bois olham para você. Um deles vai embora. \"Está bom para começar\", diz Gonçalo, que é um homem educado.",
+          "fama": 2
+        }
+      ]
+    },
+    {
+      "fala": "Teve um tempo em que gado e gente se escondiam juntos no mato. O boi, do dono. Meu bisavô, também.",
+      "respostas": [
+        {
+          "texto": "\"Ele era escravizado?\"",
+          "fim": "\"Era vaqueiro. Escravo e vaqueiro. Davam a ele um cavalo, uma faca e o sertão inteiro, e se espantaram quando ele não voltou.\"",
+          "honra": 3,
+          "respostas": [
+            {
+              "texto": "\"E o que ele fez da vida?\"",
+              "fim": "\"Fez a minha.\" Ele aponta para os bois com o queixo. \"Só que eu voltei. Ainda não sei se foi por juízo.\"",
+              "honra": 1
+            }
+          ]
+        },
+        {
+          "texto": "Mudar de assunto e perguntar do pasto",
+          "fim": "\"O pasto vai bem, doutor. O pasto nunca conta nada.\""
+        }
+      ]
+    }
+  ],
+  "Dimas": [
+    {
+      "fala": "Doutor, é verdade que o senhor abre a pessoa e olha dentro? E tem o que lá?",
+      "respostas": [
+        {
+          "texto": "Dizer que nunca abriu ninguém",
+          "fim": "\"Então como o senhor sabe onde dói?\" Você responde que pergunta. Dimas pensa. \"Com boi não dá certo.\"",
+          "honra": 3,
+          "fama": -1
+        },
+        {
+          "texto": "\"Tem um menino curioso, igual a você.\"",
+          "fim": "\"Em todo mundo?\" Em todo mundo, você diz. \"Até no coronel?\" Vocês dois olham para a casa grande e ficam na dúvida.",
+          "fama": 1
+        },
+        {
+          "texto": "Dizer que tem um relógio",
+          "fim": "\"Eu sabia! O meu faz barulho de noite.\" Ele encosta o ouvido no peito de um boi. \"O dele está atrasado.\"",
+          "honra": -1,
+          "fama": 1
+        }
+      ]
+    },
+    {
+      "fala": "Eu dei nome a todos os bois. O coronel não sabe. Gonçalo disse que quem dá nome chora depois.",
+      "respostas": [
+        {
+          "texto": "Perguntar os nomes",
+          "fim": "\"Estrela, Mimoso, Barroso, Doutor e Domingo.\" Você pergunta pelo Doutor. \"É o que fica parado olhando para os outros.\"",
+          "honra": 2
+        },
+        {
+          "texto": "\"Gonçalo está certo.\"",
+          "fim": "\"Eu sei. Ele chorou pelo Relâmpago. Disse que era cisco.\" Dimas baixa a voz. \"Choveu cisco a tarde toda.\"",
+          "honra": 1
+        },
+        {
+          "texto": "Dizer que boi é só carne",
+          "fim": "Ele olha para você como quem muda de médico.",
+          "honra": -3
+        }
+      ]
+    },
+    {
+      "fala": "Quando eu crescer, vou ser vaqueiro, ou doutor, ou os dois. Dá para ser os dois?",
+      "respostas": [
+        {
+          "texto": "\"Dá. Um cuida do que anda, o outro do que parou de andar.\"",
+          "fim": "\"Então eu fico com o que anda\", ele decide. Nenhum exame da capital teve resposta melhor.",
+          "honra": 2
+        },
+        {
+          "texto": "Ensinar a primeira coisa: lavar as mãos",
+          "fim": "Ele lava as mãos no açude, sério, até o cotovelo. Depois lava as patas do Mimoso.",
+          "honra": 4
+        },
+        {
+          "texto": "\"Para doutor precisa de papel.\"",
+          "fim": "\"E o senhor tem?\" Você diz que está na mala. Ele olha para a mala. Você também.",
+          "honra": -1
+        }
+      ]
+    }
   ]
 }

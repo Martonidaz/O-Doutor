@@ -16,7 +16,7 @@ const LOJAS := {
 	"ferraria": {"cidade": 0, "onde": Vector3(20, 0, -33), "giro": 0.0, "cor": "8a7a6a", "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "5a4a38"},
 		"itens": ["almofariz", "balanca", "enxada", "martelo_de_reflexo", "pincas"], "armas": true},
 	"feira": {"cidade": 0, "onde": Vector3(46, 0, 17.5), "giro": 0.0, "barraca": true, "fixo": {"usa_saia": true, "idade": "adulto"},
-		"itens": ["caju", "melancia", "queijo", "mel", "ervas", "flor", "lenco_de_chita"]},
+		"itens": ["caju", "melancia", "queijo", "mel", "ervas", "flor", "lenco_de_chita"], "compra_produtos": true},
 	"selaria": {"cidade": 0, "onde": Vector3(45, 0, 5), "giro": -1.0, "cor": "c9a070", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "7a5230"},
 		"itens": ["botas", "sela", "alforje", "poncho"], "animais": true, "veiculos": true},
 	"botica": {"cidade": 1, "onde": Vector3(8.4, 0, 155), "giro": -1.0, "cor": "a9c2c4", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "e8e2d4"},
