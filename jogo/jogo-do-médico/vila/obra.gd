@@ -14,7 +14,7 @@ const ETAPAS := {"esteios": 0.0, "varas": 0.1, "barro": 0.3, "caibros": 0.68, "t
 const ALTURA := 3.0
 const CUME := 4.4
 const DIA_DE_TRABALHO := 300.0  # segundos que a parte de hoje leva para aparecer, com o jogador olhando
-const DE_PERTO := 60.0  # metros: mais longe, ninguém vê martelo
+const DE_PERTO := 40.0  # metros: mais longe, ninguém vê martelo, e cada pessoa pesa para o celular
 
 var ficha: Dictionary  # a mesma de Partida.obras: "feito", "total", "vai"...
 var medidas := Vector2(5.0, 4.0)  # largura e fundo
@@ -190,7 +190,7 @@ func _process(delta: float) -> void:
 		desenhar()
 	var perto: bool = medico != null and medico.global_position.distance_to(global_position) < DE_PERTO
 	for i in gente.size():
-		gente[i].visible = trabalhando()
+		gente[i].visible = perto and trabalhando()
 		if perto and trabalhando():
 			espera[i] -= delta
 			if espera[i] <= 0:
