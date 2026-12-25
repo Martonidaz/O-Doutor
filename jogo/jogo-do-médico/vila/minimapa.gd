@@ -117,6 +117,9 @@ func _draw() -> void:
 	for i in Trem.ESTACOES.size():
 		if Trem.funciona(i, Partida):
 			icone("trem", Vector3(Trem.TRILHO, 0, Trem.ESTACOES[i].z), 19.0)
+	icone("roca", vila.campo.roca.canteiros[1].global_position + Vector3(1.5, 0, 1.4), 15.0)
+	for boi: Node3D in vila.campo.gado.bois:
+		ponto(boi.global_position, Color("6b3f22"), 2.5)
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
 	for dono: Node3D in vila.comercio.donos.values():

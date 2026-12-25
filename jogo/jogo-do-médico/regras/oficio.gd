@@ -19,9 +19,31 @@ const PRODUTOS := {
 	"sabao": {"leva": {"sebo": 2, "ervas": 1}, "rende": 4, "dias": 2, "preco": 3},
 	"vela": {"leva": {"sebo": 2}, "rende": 2, "dias": 0, "preco": 2},
 }
+# O que sai da roça, da água e do mato, do jeito que vem. Não passa pelo tacho: come-se ou vende-se.
+# De onde vem cada um está em regras/roca.gd, regras/pesca.gd, regras/caca.gd e regras/gado.gd.
+const COLHEITAS := {
+	"feijao": {"preco": 2, "efeito": {"vida": 2, "fome": 25}},
+	"milho": {"preco": 2, "efeito": {"vida": 2, "fome": 20}},
+	"mandioca": {"preco": 2, "efeito": {"vida": 2, "fome": 25}},
+	"jerimum": {"preco": 2, "efeito": {"vida": 3, "fome": 20}},
+	"gergelim": {"preco": 4, "efeito": {"vida": 4, "fome": 10}},
+	"algodao": {"preco": 5},
+	"peixe": {"preco": 3, "efeito": {"vida": 4, "fome": 30}},
+	"caca": {"preco": 3, "efeito": {"vida": 4, "fome": 30}},
+	"leite": {"preco": 2, "efeito": {"vida": 4, "fome": 15, "sede": 25}},
+}
 const QUEDA := 0.85  # cada unidade vendida no mesmo dia baixa o preço da próxima
 const COM_CARROCA := 1.25  # quem chega de carroça vende para a rua inteira
 const SABAO_DADO := {"honra": 3, "fama": 1}  # uma vez por dia
+
+
+# Tudo o que se usa ou se vende: primeiro o que sai do tacho, depois o que vem da roça.
+static func tudo() -> Array:
+	return PRODUTOS.keys() + COLHEITAS.keys()
+
+
+static func regra(coisa: String) -> Dictionary:
+	return PRODUTOS[coisa] if PRODUTOS.has(coisa) else COLHEITAS[coisa]
 
 
 static func quanto_tem(coisa: String, partida: Object) -> int:
@@ -44,13 +66,13 @@ static func pode_fazer(produto: String, partida: Object) -> bool:
 static func fazer(produto: String, partida: Object) -> bool:
 	if not pode_fazer(produto, partida):
 		return false
-	var regra: Dictionary = PRODUTOS[produto]
-	for coisa: String in regra.leva:
-		por(coisa, -regra.leva[coisa], partida)
-	if regra.dias == 0:
-		por(produto, regra.rende, partida)
+	var receita: Dictionary = PRODUTOS[produto]
+	for coisa: String in receita.leva:
+		por(coisa, -receita.leva[coisa], partida)
+	if receita.dias == 0:
+		por(produto, receita.rende, partida)
 	else:
-		partida.descansando.append({"produto": produto, "dia": partida.dia + regra.dias})
+		partida.descansando.append({"produto": produto, "dia": partida.dia + receita.dias})
 	return true
 
 
@@ -66,17 +88,17 @@ static func amanhecer(partida: Object) -> Array[String]:
 
 
 static func usar(produto: String, partida: Object) -> bool:
-	if quanto_tem(produto, partida) <= 0 or not PRODUTOS[produto].has("efeito"):
+	if quanto_tem(produto, partida) <= 0 or not regra(produto).has("efeito"):
 		return false
 	por(produto, -1, partida)
-	partida.sentir_compra(PRODUTOS[produto].efeito)
+	partida.sentir_compra(regra(produto).efeito)
 	return true
 
 
 # A primeira vale o preço cheio. A segunda, 85% dele. A terceira, 85% de 85%.
 static func preco(produto: String, partida: Object) -> int:
 	var ja: int = partida.feito_hoje.count("vendeu_" + produto)
-	var moedas: float = PRODUTOS[produto].preco * pow(QUEDA, ja)
+	var moedas: float = regra(produto).preco * pow(QUEDA, ja)
 	if "carroca" in partida.veiculos:
 		moedas *= COM_CARROCA
 	return maxi(1, roundi(moedas))

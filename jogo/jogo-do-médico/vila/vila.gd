@@ -60,6 +60,7 @@ var comercio := preload("res://vila/comercio.gd").new()
 var jogos := preload("res://vila/jogos.gd").new()
 var festa := preload("res://vila/festa.gd").new()
 var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultório, impostos, trocas e veículos
+var campo := preload("res://vila/campo.gd").new()  # a roça, a pesca, a caça e o gado
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
 var assombros := preload("res://vila/assombros.gd").new()
@@ -95,6 +96,7 @@ func _ready() -> void:
 	caderno.comecar(self)
 	sustento.comecar(self)
 	sertao.comecar(self)
+	add_child(campo)
 	add_child(prosa)
 	add_child(sentimentos)
 	prosa.comecar(self)
@@ -120,6 +122,7 @@ func _ready() -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DE_TEXTOS))
 	textos_da_consulta = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DA_CONSULTA))
 	textos_dos_casos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/atendimentos.json"))
+	textos.avisos.merge(campo.textos.avisos)
 	controles.text = textos.controles
 	conversas = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DAS_CONVERSAS))
 	# Uns reagem ao que a vila acredita (fama), outros ao que você fez (honra).
@@ -162,6 +165,7 @@ func _ready() -> void:
 	noticias.text += propriedade.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
+	campo.comecar(self)
 	perigo.comecar(self)
 	folclore.comecar(self)
 	add_child(assombros)
@@ -258,6 +262,8 @@ func alvos() -> Array[Dictionary]:
 		return tiroteio.alvos()
 	if moradas.dentro:
 		return moradas.alvos_de_dentro()
+	if campo.pesca.estado != "":
+		return campo.pesca.alvos()
 	var lista: Array[Dictionary] = []
 	if jogador.cavalo:
 		return montarias.alvos()
@@ -292,6 +298,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(borboleta.alvos())
 	lista.append_array(propriedade.alvos())
 	lista.append_array(asseio.alvos())
+	lista.append_array(campo.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:

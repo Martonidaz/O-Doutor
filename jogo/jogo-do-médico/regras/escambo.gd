@@ -49,9 +49,9 @@ static func aceitos(loja: String, partida: Object) -> Array[Dictionary]:
 	for coisa: String in DA_MALA:
 		if partida.mala[coisa] > 0:
 			lista.append({"tipo": "mala", "id": coisa, "preco": DA_MALA[coisa]})
-	for produto: String in Oficio.PRODUTOS:
+	for produto: String in Oficio.tudo():
 		if Oficio.quanto_tem(produto, partida) > 0:
-			lista.append({"tipo": "produto", "id": produto, "preco": Oficio.PRODUTOS[produto].preco})
+			lista.append({"tipo": "produto", "id": produto, "preco": Oficio.regra(produto).preco})
 	for bem: Dictionary in bens(partida):
 		if bem.tipo == "item" or bem.tipo == "movel" and loja == "marcenaria" or bem.tipo in ["animal", "veiculo"] and loja == "selaria":
 			lista.append(bem)

@@ -1,0 +1,331 @@
+{
+ "plantas": {
+  "feijao": {
+   "nome": "Feijão-de-corda",
+   "coisa": "feijão"
+  },
+  "milho": {
+   "nome": "Milho",
+   "coisa": "milho"
+  },
+  "mandioca": {
+   "nome": "Mandioca",
+   "coisa": "mandioca"
+  },
+  "jerimum": {
+   "nome": "Jerimum",
+   "coisa": "jerimum",
+   "falta": "Quem passou fome na estrada guarda semente no bolso."
+  },
+  "mastruz": {
+   "nome": "Mastruz",
+   "coisa": "erva",
+   "falta": "Dona Zefa tem um pé atrás de casa. Ela só dá muda a amigo."
+  },
+  "capim_santo": {
+   "nome": "Capim-santo",
+   "coisa": "erva",
+   "falta": "Você já pisou nele muitas vezes. Falta conhecer mais plantas."
+  },
+  "babosa": {
+   "nome": "Babosa",
+   "coisa": "erva",
+   "falta": "Boa para pele ferida. Alguém vai precisar dela antes de você."
+  },
+  "gergelim": {
+   "nome": "Gergelim",
+   "coisa": "gergelim",
+   "falta": "Veio da África na palma da mão. Quem traz é gente que veio também."
+  },
+  "melancia": {
+   "nome": "Melancia",
+   "coisa": "fruta",
+   "falta": "Só quando voltar a chover de verdade."
+  },
+  "cana": {
+   "nome": "Cana",
+   "coisa": "açúcar",
+   "falta": "Vem pela estrada, depois da primeira porteira."
+  },
+  "algodao": {
+   "nome": "Algodão mocó",
+   "coisa": "algodão",
+   "falta": "Planta de serra. Vem de lá, depois da segunda porteira."
+  }
+ },
+ "avisos": {
+  "roca_madura": "Tem coisa madura na sua roça, perto do açude.",
+  "roca_secou": "Um canteiro da roça morreu de sede. Três dias sem água, e planta comum não aguenta.",
+  "roca_gado": "O gado do coronel entrou na sua roça e comeu um canteiro maduro. Gonçalo, o vaqueiro, quer acertar com você.",
+  "semente_jerimum": "Uma retirante deixou na sua porta um punhado de sementes de jerimum. \"Foi o que sobrou da roça de lá.\"",
+  "semente_mastruz": "Dona Zefa mandou sementes de mastruz, embrulhadas num pano que ela quer de volta.",
+  "semente_capim_santo": "Você reconheceu o capim da beira do açude: é capim-santo. Já tem muda para plantar.",
+  "semente_babosa": "Depois de tanta ferida, você juntou mudas de babosa. Ela arde menos que o conselho dos outros.",
+  "semente_gergelim": "Damião trouxe sementes de gergelim. \"Minha avó atravessou o mar com elas no cabelo.\"",
+  "semente_melancia": "Choveu, e alguém jogou sementes de melancia no seu terreiro. Agora são suas.",
+  "semente_cana": "Um tropeiro deixou toletes de cana na sua porta. Enterrados, eles brotam.",
+  "semente_algodao": "Chegou da serra um saquinho de caroço de algodão mocó. É o algodão que não tem medo da seca.",
+  "vaca_sarou": "A vaca do coronel acordou de pé e com fome. Gonçalo mandou seis moedas e um aperto de mão.",
+  "vaca_piorou": "A vaca não melhorou. Gonçalo disse que o senhor tentou, e que isso ele viu.",
+  "vaca_tonico": "A vaca que tomou tônico amanheceu do mesmo jeito. Boi não acredita em rótulo, e a vila inteira riu disso."
+ },
+ "roca": {
+  "cavar": "E   Plantar",
+  "plantar": "E   Plantar {nome}",
+  "regar": "E   Regar {nome}",
+  "colher": "E   Colher {nome}",
+  "olhar": "E   Olhar {nome}",
+  "encher": "E   Encher a cabaça",
+  "cesto": "E   Abrir o cesto da roça",
+  "titulo": "A roça do doutor",
+  "qual": "O que vai neste canteiro?",
+  "opcao": "{nome}     ({n} sementes, {dias} dias{rustica}, dá {coisa})",
+  "rustica": ", aguenta seca",
+  "semear": "Você enterra a semente dois dedos abaixo. {agua}",
+  "molhada": "A terra já está molhada da chuva.",
+  "agora_agua": "Agora é água, todo dia. O açude fica logo ali.",
+  "minhoca": " Na terra virada havia uma minhoca. Pesca-se com isso.",
+  "regou": "A terra escurece e cheira a chuva. Sobra água para {n}.",
+  "regou_tudo": "A terra escurece e cheira a chuva. A cabaça secou.",
+  "sem_agua": "A cabaça está vazia. A água fica no açude, a trinta passos.",
+  "encheu": "A cabaça está cheia. Dá para regar quatro canteiros.",
+  "cheia": "A cabaça já está cheia.",
+  "colheu": "Você colhe {n} de {coisa}, e guarda semente para dois canteiros.",
+  "falta_um": "{nome}: com água hoje, amanhã está no ponto.",
+  "falta": "{nome}: faltam {n} dias com água.",
+  "regado": " Hoje já bebeu.",
+  "sede": " Está com sede.",
+  "texto": "Na despensa: {tem}.\nSementes: {sementes}.\nMinhocas para pescar: {iscas}.{cerca}",
+  "nada": "nada ainda",
+  "aberta": "\nSem cerca, o gado que passa pode comer o que estiver maduro.",
+  "fechada": "\nA cerca está firme. O gado olha e passa.",
+  "escolher": "Escolher o que plantar",
+  "novas": "As sementes que ainda não chegaram",
+  "novas_titulo": "Sementes que faltam",
+  "cerca": "Levantar a cerca     ({n} moedas)",
+  "cercou": "Dois homens da feira fincaram as estacas antes do almoço. Um cobrou, o outro só opinou.",
+  "cesta": "Mandar uma cesta de {n} comidas para os retirantes",
+  "deu_cesta": "A cesta foi na garupa de um tropeiro. Voltou vazia, com um bilhete que ninguém soube ler. Você leu: \"Deus lhe pague.\"",
+  "escolheu": "Você separou {nome}. É só chegar num canteiro vazio.",
+  "voltar": "Voltar",
+  "fechar": "Fechar o cesto"
+ },
+ "pesca": {
+  "peixes": {
+   "piaba": "uma piaba",
+   "cangati": "um cangati",
+   "piau": "um piau",
+   "traira": "uma traíra",
+   "curimata": "uma curimatã",
+   "jundia": "um jundiá",
+   "agulha": "uma agulha",
+   "cioba": "uma cioba",
+   "cavala": "uma cavala",
+   "garoupa": "uma garoupa"
+  },
+  "lancar": "E   Lançar a linha",
+  "lancar_isca": "E   Lançar com minhoca",
+  "esperar": "E   Recolher a linha",
+  "fisgar": "E   FISGAR!",
+  "puxar": "E   Puxar",
+  "corre": "Espere! Ele está correndo",
+  "lancou": "A boia para na água. Agora é ter paciência.",
+  "cedo": "Você puxou cedo. O anzol volta sozinho.",
+  "tarde": "Ele mordeu e foi embora. Na próxima, puxe quando a boia afundar.",
+  "fisgou": "Fisgou! Puxe aos poucos. Quando ele correr, espere.",
+  "quebrou": "A linha estalou. Você puxou mais do que ela aguentava.",
+  "escapou": "Ele tomou linha demais e se soltou.",
+  "largou": "Você recolheu a linha.",
+  "pegou": "Você pegou {nome} de {peso}. Dá {n} de peixe.",
+  "recorde": " É a maior que você já viu na sua linha!",
+  "bota": "Veio pesado, sem briga: é uma bota. Do pé esquerdo. Você já não estranha.",
+  "acabou": {
+   "acude": "A água ficou quieta. Hoje o açude não dá mais nada.",
+   "rio": "O rio cansou de você. Amanhã ele esquece.",
+   "mar": "O mar fechou a mão. Volte amanhã."
+  },
+  "vara": "E   Falar com Seu Libório",
+  "vara_titulo": "Seu Libório, o pescador",
+  "vara_fala": "Doutor, peixe não paga consulta, mas enche barriga. Tenho uma vara a mais. Quatro moedas, ou o senhor me cura esta mão com uma erva.",
+  "vara_moedas": "Pagar 4 moedas pela vara",
+  "vara_erva": "Tratar a mão dele com uma erva",
+  "vara_nao": "Deixar para outro dia",
+  "vara_paga": "Moeda na mão, vara no ombro. Lance no fundo, espere a boia sumir e puxe. Quando ele correr, deixe. Peixe é igual a doente: quem puxa demais perde.",
+  "vara_tratou": "Sarou só de o senhor olhar, foi? Não, foi a erva. Leve a vara. Lance no fundo, espere a boia sumir e puxe. Quando ele correr, deixe.",
+  "fechar": "Guardar a vara"
+ },
+ "caca": {
+  "bichos": {
+   "prea": {
+    "um": "um preá",
+    "o": "o preá",
+    "ela": "a preá"
+   },
+   "moco": {
+    "um": "um mocó",
+    "o": "o mocó",
+    "ela": "a mocó"
+   },
+   "cutia": {
+    "um": "uma cutia",
+    "o": "a cutia",
+    "ela": "a cutia"
+   }
+  },
+  "rastro": "E   Examinar o rastro",
+  "titulo": "Um rastro no chão",
+  "texto": "Quatro dedos na frente, três atrás, e a terra ainda solta: passou {um}, há pouco. As pegadas entram no mato.\n\nEle come e levanta a cabeça. Ande quando ele come, pare quando ele olha, e não corra.",
+  "sem_saber": "Umas pegadas miúdas entram no mato. Bicho de pé pequeno, e é só o que você sabe dizer.\n\nSeja o que for, ele come e levanta a cabeça. Ande quando ele come, pare quando ele olha, e não corra.",
+  "seguir": "Seguir as pegadas",
+  "armar": "Armar uma arapuca aqui     ({n}% até amanhã)",
+  "ja_armou": "A sua arapuca já está armada em outro lugar",
+  "armou": "Varas, embira e um pedaço de mandioca. Amanhã você volta para ver.",
+  "agarrar": "E   Agarrar {o}",
+  "atirar": "E   Atirar em {o}",
+  "atento": "Ele levantou a cabeça. Não se mexa.",
+  "comendo": "Ele voltou a comer.",
+  "fugiu": "Um estalo, uma sombra, e {o} já era. Fica a lição e a fome.",
+  "errou": "O chumbo levantou poeira. O bicho ainda deve estar rindo.",
+  "arapuca": "E   Olhar a arapuca",
+  "espera": "A arapuca está armada. De dia, com gente em volta, não entra nada.",
+  "vazia": "A arapuca caiu, e está vazia. A mandioca sumiu. Alguém almoçou de graça.",
+  "pegou": "Na mão, {o} pesa menos do que parecia. O coração dele bate mais depressa que o seu.",
+  "cria": "É {ela}, e tem leite. Em algum lugar aqui perto há filhotes esperando.",
+  "levar": "Levar para a panela     ({n} de caça)",
+  "soltar": "Abrir a mão",
+  "levou": "Hoje tem carne na sua mesa.",
+  "levou_cria": "Hoje tem carne na sua mesa. No mato, alguém vai esperar até de noite.",
+  "soltou": "Ele some antes de a mão fechar. Você fica com o cheiro de mato, e com a fome.",
+  "soltou_cria": "Ela corre três passos, para e olha para trás. Depois vai para onde precisa ir.",
+  "demais": " Você pegou bicho demais nesta semana. Lá no fundo do mato alguém assobia, e não é passarinho.",
+  "fechado": "Não há rastro nenhum. O mato está fechado para você. Quem caça demais fica uns dias sem ver bicho.",
+  "voltar": "Voltar"
+ },
+ "gado": {
+  "ouvir": "E   Ouvir {nome}",
+  "chamar": "E   Chamar o bezerro",
+  "segue": "O bezerro cheira a sua mão e vem atrás. Leve até a boiada.",
+  "titulo": "Gonçalo, o vaqueiro",
+  "sair": "Seguir caminho",
+  "fechar": "Tocar em frente",
+  "deve": {
+   "fala": "Doutor, foi boi meu que entrou na sua roça. Eu vi a pegada, e boi não nega. Pago o estrago do meu bolso, que o coronel não paga nem o dele.",
+   "receber": "Receber {n} moedas",
+   "perdoar": "Dizer que não é nada",
+   "recebeu": "Está certo. Dívida paga, cabeça erguida. E faça uma cerca, doutor. Aqui quem se cerca é a planta, porque o boi não sabe ler.",
+   "perdoou": "Não é nada? Doutor, foi o almoço de um dia inteiro. Eu não esqueço quem me deixa devendo sem me olhar de cima."
+  },
+  "bezerro": {
+   "fala": "Falta um, doutor. O bezerro da Estrela se perdeu de madrugada, e eu não posso largar os outros. Se o senhor ouvir um berro fino, é ele.",
+   "aceitar": "Ir procurar o bezerro",
+   "recusar": "Dizer que hoje não dá",
+   "sim": "Deus lhe acrescente. Ele deve estar {onde}. Chegue devagar e chame. Ele segue qualquer um que pareça mãe.",
+   "nao": "Tem doente esperando, eu sei. Bezerro também espera, mas berra mais.",
+   "ainda": "Nada ainda? Ouça o berro. Ele deve estar {onde}.",
+   "achou": "Olhe quem voltou! A mãe estava sem dar leite de tristeza. Tome cinco moedas, e não diga ao coronel que eu perdi um."
+  },
+  "onde": [
+   "para trás das casas do poente, no lado do açude",
+   "para trás das casas do nascente, perto do curral",
+   "entre as casas do poente, no rumo da sua roça",
+   "na saída do norte, antes do mato"
+  ],
+  "vaca": {
+   "fala": "Doutor, o senhor entende de gente, mas gente é bicho também. A Estrela não come desde ontem e está com a barriga dura. O que eu faço?",
+   "erva": "Dar um chá de erva à vaca     ({n}% de ela sarar, gasta 1 erva)",
+   "tonico": "Vender uma garrafa de tônico     (10 moedas)",
+   "nao_sei": "Dizer que de vaca não entende",
+   "fez_erva": "Bebeu tudo e ainda lambeu o balde. Amanhã eu lhe digo. Se ela sarar, o coronel paga, que vaca ele não deixa morrer. Gente, já vi deixar.",
+   "fez_tonico": "Dez moedas... Está bem. Se serve para gente, há de servir para ela. O senhor nunca me enganou.",
+   "fez_nao_sei": "Pois é a primeira vez que um doutor me diz que não sabe. Vou chamar a rezadeira. Obrigado por não gastar o tempo da vaca."
+  },
+  "leite": {
+   "opcao": "E   Pedir uma caneca de leite",
+   "sim": "Leve, doutor. Ainda está quente. Foi tirado agora, e a vaca nem sentiu falta.",
+   "nao": "Leite, só para quem eu conheço melhor, doutor. O coronel conta até a espuma."
+  },
+  "conversar": "Conversar com {nome}",
+  "aboio": [
+   "Ê, boi! Ê, boiada!",
+   "Vamos, Estrela! Vamos, Mimoso!",
+   "Eia! Devagar, que a rua é dos outros!"
+  ],
+  "encontros": [
+   {
+    "com": "Dona Mocinha",
+    "trocas": [
+     {
+      "quem": "Gonçalo",
+      "fala": "Bom dia, Dona Mocinha! Guarde o meu café!",
+      "resposta": "Guardo o café, mas tire esse boi da minha porta!"
+     },
+     {
+      "quem": "Dimas",
+      "fala": "Dona Mocinha, o Mimoso comeu a sua flor.",
+      "resposta": "Então traga o Mimoso aqui, que eu vendo ele por quilo!"
+     }
+    ]
+   },
+   {
+    "com": "Seu Gerôncio",
+    "trocas": [
+     {
+      "quem": "Gonçalo",
+      "fala": "Seu Gerôncio, a sela ficou pronta?",
+      "resposta": "Ficou. Falta só o senhor ficar pronto para pagar."
+     },
+     {
+      "quem": "Dimas",
+      "fala": "Seu Gerôncio, não olhe assim para os bois!",
+      "resposta": "Eu olho com respeito, menino. É bota que ainda anda."
+     }
+    ]
+   },
+   {
+    "com": "Seu Juca",
+    "trocas": [
+     {
+      "quem": "Gonçalo",
+      "fala": "Seu Juca! Vai chover?",
+      "resposta": "Meu joelho diz que sim. O céu ainda não confirmou."
+     },
+     {
+      "quem": "Dimas",
+      "fala": "Seu Juca, esse boi aqui tem o seu nome!",
+      "resposta": "Coitado do boi. Trate ele bem, que o nome já pesa."
+     }
+    ]
+   },
+   {
+    "com": "Dona Maroca",
+    "trocas": [
+     {
+      "quem": "Gonçalo",
+      "fala": "Dona Maroca, esconda a melancia, que lá vem a boiada!",
+      "resposta": "Escondida ela está. Quem comeu a de ontem foi você!"
+     },
+     {
+      "quem": "Dimas",
+      "fala": "Dona Maroca, tem rapadura para quem trabalha?",
+      "resposta": "Tem. Quando você começar a trabalhar, venha buscar."
+     }
+    ]
+   },
+   {
+    "com": "Seu Libório",
+    "trocas": [
+     {
+      "quem": "Gonçalo",
+      "fala": "Libório, deixe um pouco de água para os bois!",
+      "resposta": "Deixo a água. O peixe, não."
+     },
+     {
+      "quem": "Dimas",
+      "fala": "Seu Libório, o boi pode pisar aí?",
+      "resposta": "Pode. O peixe foi embora desde que você começou a falar."
+     }
+    ]
+   }
+  ]
+ }
+}

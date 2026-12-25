@@ -232,6 +232,9 @@
   "Jacinta": {"mistura": {"af_heart": 0.4, "pf_dora": 0.6}, "tom": 1.14, "ritmo": 0.98},
   "Doutor Praxedes": {"mistura": {"bm_daniel": 0.5, "pm_alex": 0.5}, "tom": 0.92, "ritmo": 0.98, "sotaque": "capital"},
   "Dona Miúda": {"mistura": {"af_kore": 0.4, "pf_dora": 0.6}, "tom": 1.16, "ritmo": 1.08},
-  "Olegário": {"mistura": {"im_nicola": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.92}
+  "Olegário": {"mistura": {"im_nicola": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.92},
+  "Seu Libório": {"mistura": {"em_alex": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.88},
+  "Gonçalo": {"mistura": {"am_onyx": 0.5, "pm_alex": 0.5}, "tom": 0.92, "ritmo": 0.94},
+  "Dimas": {"mistura": {"af_sky": 0.5, "pf_dora": 0.5}, "tom": 1.2, "ritmo": 1.08}
  }
 }
