@@ -10,6 +10,7 @@ const TROCAS := {
 	"Segure C ou o botão direito: defender": "Segure Defender para se defender",
 	"\\nEspaço: esquivar": "\nToque em Esquiva para saltar de lado",
 	"saia do caminho: Espaço": "saia do caminho: toque em Esquiva",
+	"no chão: tecla Espaço": "no chão: toque em Esquiva",
 	"tecla \\S+, ou toque": "toque",
 	"Aperte N": "Toque em Dormir",
 	"aperte N": "toque em Dormir",
