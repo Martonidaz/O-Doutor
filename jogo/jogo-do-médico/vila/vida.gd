@@ -10,7 +10,8 @@ const Materiais = preload("res://vila/materiais.gd")
 const Luta = preload("res://vila/luta.gd")
 const Lugares = preload("res://regras/lugares.gd")
 
-const NO_TRABALHO := 8  # gente trabalhando ao mesmo tempo: mais que isto pesa no celular
+const NO_TRABALHO := 8  # gente trabalhando ao mesmo tempo, no computador
+const NO_TRABALHO_DO_CELULAR := 4
 const LONGE := 48.0  # metros: daqui para lá ninguém se mexe
 const OUVE := 7.5  # metros: a que distância dois começam a conversar
 const DESCANSO := Vector2(18.0, 34.0)  # segundos entre uma conversa e outra
@@ -18,7 +19,8 @@ const RODAS: Array[Vector3] = [Vector3(-2.7, 0, 13.4), Vector3(19.4, 0, 2.2), Ve
 const BRIGA := Vector3(2.7, 0, 8.0)
 const ALTAR := Vector3(0, 0, -23.7)
 const SAIDA := Vector3(3.0, 0, 27.0)
-const COVA := Vector3(2.4, 0, 3.6)  # medido do meio do cemitério
+const COVA := Vector3(0, 0, 3.4)  # a mais nova, medida do meio do cemitério
+const FILEIRA: Array[float] = [0.0, 2.6, -2.6, 5.2, -5.2]  # as cinco covas da frente
 const LIVRO := Vector3(3.6, 0, -24.4)
 const POR_PAGINA := 7
 const PRESENTE := 5
@@ -55,6 +57,7 @@ var textos: Dictionary
 var na_lida := {}  # o id de quem está na rua por conta própria: {"boneco", "pose", "fase", "fixo"}
 var rodas: Array[Dictionary] = []  # os pares de conversa: {"quem": [a, b], "falta": segundos, "briga": sim ou não}
 var figurantes: Array[Node3D] = []  # convidados do casamento e do velório
+var dublados: Array[Node3D] = []  # quem tem boneco fixo na praça e hoje está na capela ou no cemitério
 var encontros: Array[Dictionary] = []  # onde o doutor aperta E: {"cena", "no"}
 var escrivaninha: Node3D
 var montado := ""  # o período para o qual a rua foi arrumada
@@ -100,6 +103,9 @@ func povoar() -> void:
 	montado = agora
 	for id: String in na_lida.keys():
 		tirar(id)
+	for original in dublados:
+		original.show()
+	dublados.clear()
 	for alguem in figurantes:
 		alguem.queue_free()
 	figurantes.clear()
@@ -111,6 +117,7 @@ func povoar() -> void:
 	armar_encontros(agora)
 	armar_rodas(agora)
 	trabalhar(agora)
+	vila.get_node("Mapa").so_de_perto(self)  # depois de tudo, para as ferramentas também sumirem de longe
 	esconder(escondida)
 
 
@@ -132,7 +139,7 @@ func trabalhar(agora: String) -> void:
 		return livre(id) and agora in Vida.ficha(id).get("trabalho", {}).get("quando", []) and Partida.povo.gente[id].luto == 0)
 	# A mesma ordem o dia inteiro, e outra amanhã: assim todos aparecem, um dia ou outro.
 	todos.sort_custom(func(a: String, b: String) -> bool: return hash(a + str(Partida.dia)) < hash(b + str(Partida.dia)))
-	for id: String in todos.slice(0, NO_TRABALHO):
+	for id: String in todos.slice(0, NO_TRABALHO_DO_CELULAR if OS.has_feature("mobile") else NO_TRABALHO):
 		var lida: Dictionary = Vida.ficha(id).trabalho
 		var onde := Vector3.ZERO
 		var giro: float = lida.olha
@@ -163,7 +170,6 @@ func figura(nome: String, onde: Vector3, giro: float, por_cima := {}) -> Node3D:
 	Aparencia.vestir(boneco, nome, por_cima)
 	boneco.position = onde
 	boneco.rotation.y = giro
-	vila.get_node("Mapa").so_de_perto(boneco)
 	return boneco
 
 
@@ -248,9 +254,13 @@ func ferramenta(boneco: Node3D, pose: String) -> void:
 			for i in 4:
 				bloco(mao, Vector3(0.05, 0.26, 0.05), Vector3(0.04 * (i - 1.5), -0.42, 0.06), Materiais.planta(Color("55753f"))).rotation.z = 0.25 * (i - 1.5)
 		"varrer":
-			var cabo := Luta.vara(mao, 0.012, 0.014, 1.15, Vector3(0, -0.36, 0.3), madeira)
-			cabo.rotation.x += 0.35
-			bloco(mao, Vector3(0.3, 0.1, 0.22), Vector3(0, -0.56, 0.84), Materiais.planta(Color("b59a55")))
+			# O antebraço está quase deitado: a frente dele é o chão da vassoura.
+			var cabo := Node3D.new()
+			mao.add_child(cabo)
+			cabo.position = Vector3(0, -0.33, 0.04)
+			cabo.rotation.x = 2.5
+			Luta.vara(cabo, 0.012, 0.014, 1.2, Vector3(0, 0, 0.32), madeira)
+			bloco(cabo, Vector3(0.3, 0.1, 0.24), Vector3(0, 0, 1.0), Materiais.planta(Color("b59a55")))
 		"tocar":
 			var ombro: Node3D = boneco.get_node("%CotoveloD")
 			bloco(ombro, Vector3(0.2, 0.06, 0.34), Vector3(0, -0.2, 0.12), Materiais.madeira(Color("8a4a24")))
@@ -337,18 +347,34 @@ func casamento(cena: Dictionary) -> void:
 			roupa.idade = "jovem"
 			roupa.bengala = false
 			figurantes.append(figura(textos.noivo, ALTAR + Vector3(lado, 0, 0), PI, roupa))
-		elif livre(id):
+		else:
+			dublar(id)
 			por_na_rua(id, ALTAR + Vector3(lado, 0, 0), PI, "rezar", roupa)
-		elif vila.moradas.na_rua(id):  # Juca já tem o seu boneco: vem até a capela
-			vila.moradas.na_rua(id).global_position = ALTAR + Vector3(lado, 0, 0)
 		lado = -lado
+	padre(ALTAR + Vector3(0, 0, -0.85))
 	convidar([Vector3(-1.9, 0, 2.6), Vector3(-0.9, 0, 3.1), Vector3(1.2, 0, 3.0), Vector3(2.2, 0, 2.5)], ALTAR, {})
 
 
 func velorio(cena: Dictionary) -> void:
 	var meio: Vector3 = Lugares.LISTA.cemiterio.centro + COVA
+	padre(meio + Vector3(0, 0, -0.6))
 	convidar([Vector3(-1.4, 0, 1.0), Vector3(-1.5, 0, -0.1), Vector3(1.4, 0, 0.9), Vector3(1.5, 0, -0.2)], meio,
 		{"cor_roupa": "24222a", "cor_calca": "24222a"}, cena.quem)
+
+
+# Juca e o padre têm boneco e rotina na praça. Hoje quem aparece é o da cerimônia, e o outro espera escondido.
+func dublar(id: String) -> void:
+	var original: Node3D = vila.get_node("Moradores").get_node_or_null(id)
+	if original and original.visible:
+		original.hide()
+		dublados.append(original)
+
+
+# Com um favor na mão do doutor, o padre não sai do lugar: pode ser ele quem recebe.
+func padre(onde: Vector3) -> void:
+	if Partida.favor == "" and not ocupado("Elias") and not na_lida.has("Elias"):
+		dublar("Elias")
+		por_na_rua("Elias", onde, 0.0, "ensinar", {})
 
 
 # Vêm primeiro os que mais gostam dela. Se falta gente conhecida, a roda fica menor.
@@ -372,12 +398,12 @@ func cruzes() -> void:
 	foram.reverse()
 	for id: String in foram:
 		var fim: Dictionary = Partida.povo.foram[id]
-		if fim.como != "morreu" or n == 5:
+		if fim.como != "morreu" or n == FILEIRA.size():
 			continue
 		var nova := Node3D.new()
 		add_child(nova)
-		# A mais nova fica na frente, no lugar do velório. As outras recuam em fila.
-		nova.position = Lugares.LISTA.cemiterio.centro + COVA + Vector3(-1.9 * n, 0, 0)
+		# A mais nova fica na frente, no lugar do velório. As outras vão para os lados.
+		nova.position = Lugares.LISTA.cemiterio.centro + COVA + Vector3(FILEIRA[n], 0, 0)
 		n += 1
 		bloco(nova, Vector3(0.75, 0.2, 1.6), Vector3(0, 0.1, 0.85), Materiais.areia(Color("9a6a44")))
 		bloco(nova, Vector3(0.1, 1.25, 0.1), Vector3(0, 0.62, 0), madeira)
@@ -458,7 +484,7 @@ func a_vista(id: String) -> bool:
 
 
 func ninguem_fala() -> bool:
-	return vila.jogador.ativo and not vila.conversando and vila.proseando == null and vila.legenda.text == "" and not Som.alguem_fala()
+	return vila.jogador.ativo and not vila.conversando and vila.proseando == null and (vila.legenda.text == "" or vila.legenda.text.begins_with("♪")) and not Som.alguem_fala()
 
 
 # Uma fala por vez, com a voz de cada um saindo de onde ele está. O doutor pode ouvir ou passar direto.
@@ -649,7 +675,10 @@ func concluir(encontro: Dictionary, titulo: String, texto: String, voz := "", fa
 func abrir(encontro: Dictionary) -> void:
 	vila.abrir_painel()
 	var cena: Dictionary = encontro.cena
-	vila.gestos.enquadrar(vila.jogador.global_position, encontro.no.global_position)
+	if cena.tipo == "casamento":  # de lado e um pouco da frente, para ver o rosto dos noivos
+		vila.gestos.filmar(Transform3D(Basis.IDENTITY, ALTAR + Vector3(3.0, 1.9, -0.7)).looking_at(ALTAR + Vector3.UP * 1.1), 1.4)
+	else:
+		vila.gestos.enquadrar(vila.jogador.global_position, encontro.no.global_position)
 	call("abrir_" + cena.tipo, encontro, cena, textos[cena.tipo], nomes(cena))
 
 

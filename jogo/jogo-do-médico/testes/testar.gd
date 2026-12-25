@@ -878,6 +878,7 @@ func nova_partida() -> RegrasPartida:
 	var partida: RegrasPartida = RegrasPartida.new()
 	partida.arquivo = "user://teste_partida.save"
 	partida.dado.seed = 7
+	partida.vida_ligada = false  # os testes antigos contam avisos, e a vida dá outros
 	return partida
 
 
@@ -1696,6 +1697,7 @@ func testar_vida() -> void:
 
 	# Uma partida de antes deste sistema.
 	p.povo = {}
+	p.vida_ligada = true
 	p.dormir()
 	conferir("partida antiga ganha a sua gente", p.povo.gente.size() >= Vida.ler().gente.size(), true)
 

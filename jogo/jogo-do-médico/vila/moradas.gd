@@ -492,7 +492,7 @@ func receber_a_familia() -> void:
 	if not gente.has(dentro):
 		return
 	var outro: String = quem_mora_junto(dentro) if gente[dentro].mora == "" else gente[dentro].mora
-	if outro != "" and dono and em_casa(outro) and na_rua(outro) == null:
+	if outro != "" and dono and em_casa(outro):
 		companheiro = trazer(outro, Interior.JUNTO)
 		id_do_companheiro = outro
 	var lugar := 0

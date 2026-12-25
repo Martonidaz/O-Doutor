@@ -1,13 +1,13 @@
 {
   "textos": {
     "vazia": "Casa vazia",
-    "dica_falar": "E   falar com {nome}",
+    "dica_falar": "E   Falar com {nome}",
     "dor": "Perguntar o que anda doendo",
     "noivo": "o noivo de Filó",
     "lugar_vazio": "Casa vazia",
     "dor_fim": "{nome} não esperava a pergunta. (+{n} de afinidade)",
     "livro": {
-      "dica": "E   ler o livro da vila",
+      "dica": "E   Ler o livro da vila",
       "titulo": "O livro da vila",
       "texto": "O sacristão anota tudo: quem nasce, quem casa, quem chega e quem vai.\n\nHoje moram aqui {gente} pessoas com casa própria. {vazias}",
       "casas": {
@@ -56,7 +56,7 @@
       "pazes": "{nome} e {outro} voltaram a se falar."
     },
     "briga": {
-      "dica": "E   apartar {nome} e {outro}",
+      "dica": "E   Apartar {nome} e {outro}",
       "titulo": "Bate-boca na rua",
       "texto": "{nome} e {outro} estão a um palmo um do outro, e a vila já abriu a janela para assistir.",
       "apartar": "Pôr-se no meio e pedir juízo",
@@ -68,7 +68,7 @@
       "deixou": "Eles gritam até a voz acabar e saem cada um para um lado. Nada se resolveu, mas todo mundo ouviu."
     },
     "casamento": {
-      "dica": "E   assistir ao casamento",
+      "dica": "E   Assistir ao casamento",
       "titulo": "Casamento na capela",
       "texto": "{nome}{e_outro} estão diante do padre Elias. O altar tem uma vela, e a vela está torta.",
       "padre": "Eu vos declaro casados. E que a chuva, que não veio ao convite, venha ao batizado.",
@@ -79,7 +79,7 @@
       "fim_palmas": "Você bate palmas primeiro. O silêncio dura um segundo comprido, e depois a vila inteira acompanha."
     },
     "velorio": {
-      "dica": "E   prestar as últimas homenagens a {nome}",
+      "dica": "E   Prestar as últimas homenagens a {nome}",
       "titulo": "Velório",
       "texto": "Uma cruz de madeira nova, terra revirada e meia dúzia de pessoas sem saber onde pôr as mãos.\n\nNa cruz está escrito: {nome}, {de} a {ate}.",
       "padre": "Do pó viemos, e nesta terra o pó não falta. Descanse, que aí embaixo é fresco.",
@@ -92,7 +92,7 @@
       "fim_ajudar": "As moedas somem num avental preto. A mão que as pega aperta a sua."
     },
     "partida": {
-      "dica": "E   despedir-se de {nome}",
+      "dica": "E   Despedir-se de {nome}",
       "convencer": "Pedir que fique",
       "moedas": "Dar 5 moedas para a viagem",
       "adeus": "Desejar boa viagem",
@@ -100,7 +100,7 @@
       "fim": "{nome} ajeita a trouxa nas costas. Amanhã a casa vai estar vazia."
     },
     "chegada": {
-      "dica": "E   conhecer {nome}",
+      "dica": "E   Conhecer {nome}",
       "carregar": "Ajudar com a mudança",
       "receber": "Dar as boas-vindas",
       "avisar": "Contar quem é quem na vila",
@@ -265,8 +265,8 @@
         ],
         "pose": "rezar",
         "lugar": [
-          -41.5,
-          -28.5
+          -44.7,
+          -30.3
         ],
         "olha": 2.4
       }

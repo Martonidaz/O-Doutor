@@ -4,6 +4,7 @@ extends SceneTree
 # Para medir como celular, crie override.cfg ao lado de project.godot com esta linha, e apague depois:
 #   _custom_features="mobile"
 # Com a variável CHUVA, mede tudo debaixo de chuva.
+# Com a variável SEM_VIDA, mede sem os moradores que trabalham e conversam na rua, para comparar.
 # Com a variável FOTOS apontando para uma pasta, guarda também uma imagem de cada lugar.
 
 const LUGARES := {"praça": Vector3(0, 0, 0), "estrada": Vector3(0, 0, 50), "Pedra Branca": Vector3(0, 0, 120),
@@ -17,6 +18,7 @@ func _init() -> void:
 
 func medir() -> void:
 	await process_frame  # espera Partida e Som nascerem
+	root.get_node("Partida").vida_ligada = not OS.has_environment("SEM_VIDA")
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
 	var vila := current_scene
