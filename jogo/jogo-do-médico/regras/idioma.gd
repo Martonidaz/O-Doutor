@@ -9,7 +9,7 @@ const LEMBRA := 2000  # quantas respostas ficam guardadas, para não procurar a 
 var frases := {}
 var moldes: Array[Dictionary] = []  # as frases com lacuna, como "Dia {dia}." ou "%d moedas"
 var memoria := {}
-var no_toque: Translation  # troca "Press N" por "Tap Sleep" em quem joga com o dedo
+var comandos: Translation  # troca "Press N" por "Tap Sleep" em quem joga com o dedo, e o mesmo no controle
 var lacuna := RegEx.create_from_string("\\{\\w+\\}|%\\+?0?\\d*[ds]|%%")
 var fim_de_frase := RegEx.create_from_string("(?<=[.!?)\"])\\s+")
 
@@ -71,7 +71,7 @@ func _get_message(original: StringName, _contexto: StringName) -> StringName:
 		if memoria.size() >= LEMBRA:
 			memoria.clear()
 		var pronto := traduzir(String(original))
-		memoria[original] = StringName(no_toque.trocar(pronto) if no_toque else pronto)
+		memoria[original] = StringName(comandos.trocar(pronto) if comandos else pronto)
 	return memoria[original]
 
 

@@ -96,7 +96,8 @@ func mostrar(nome: String) -> void:
 		"Controles":
 			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))
 			chave("Inverter a câmera para cima e para baixo", Preferencias.valores.inverter, func(sim: bool) -> void: Preferencias.mudar("inverter", sim))
-			for par: Array in DEDOS if Toque.get_node("Controles").ligado else TECLAS:
+			var comandos: Array = DEDOS if Toque.get_node("Controles").ligado else Controle.BOTOES if Controle.ligado else TECLAS
+			for par: Array in comandos:
 				legenda(par[0], par[1])
 		"Sobre":
 			for texto in SOBRE:

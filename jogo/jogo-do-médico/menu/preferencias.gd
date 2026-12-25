@@ -39,7 +39,7 @@ var valores := {
 var de_fabrica := {}
 var filtro := Filtro.new()
 var traducao: Translation  # nenhuma quando o jogo está em português e se joga no teclado
-var no_toque := false  # quem joga com o dedo lê "Toque em Dormir" no lugar de "Aperte N"
+var comando := "teclas"  # ou "dedo", que lê "Toque em Dormir" no lugar de "Aperte N", ou "controle"
 
 
 func _ready() -> void:
@@ -99,6 +99,13 @@ func aplicar(nome: String) -> void:
 				ajustar(texto)
 
 
+# Quem pega no controle, no dedo ou no teclado passa a ler os comandos dele. Largar só vale para quem estava na mão.
+func usar(qual: String, sim: bool) -> void:
+	if sim or comando == qual:
+		comando = qual if sim else "teclas"
+		falar_em(valores.idioma)
+
+
 # As falas, as vozes e a partida continuam em português por dentro. Só o que se lê na tela muda.
 func falar_em(lingua: String) -> void:
 	if traducao:
@@ -106,10 +113,10 @@ func falar_em(lingua: String) -> void:
 		traducao = null
 	if lingua != "pt":
 		traducao = Idioma.criar(lingua)
-		if no_toque:
-			traducao.no_toque = NoToque.new(NoToque.TROCAS_EM_INGLES)
-	elif no_toque:
-		traducao = NoToque.new()
+		if comando != "teclas":
+			traducao.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES if comando == "dedo" else Controle.TROCAS_EM_INGLES)
+	elif comando != "teclas":
+		traducao = NoToque.new(NoToque.TROCAS if comando == "dedo" else Controle.TROCAS)
 	if traducao:
 		TranslationServer.add_translation(traducao)
 	TranslationServer.set_locale(lingua)

@@ -120,7 +120,7 @@ func _input(evento: InputEvent) -> void:
 	# Vale o que foi usado por último: tocar mostra os controles, teclar esconde.
 	if evento is InputEventScreenTouch and evento.pressed:
 		ligar(true)
-	elif evento is InputEventKey and evento.pressed:
+	elif (evento is InputEventKey and evento.pressed) or Controle.mexeu(evento):
 		ligar(false)
 	if not ligado:
 		return
@@ -217,8 +217,7 @@ func ligar(sim: bool) -> void:
 	if ligado and not sim:
 		soltar_tudo()
 	if sim != ligado:
-		Preferencias.no_toque = sim
-		Preferencias.falar_em(Preferencias.valores.idioma)
+		Preferencias.usar("dedo", sim)
 	ligado = sim
 	visible = sim
 	arrumar_a_tela()

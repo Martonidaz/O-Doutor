@@ -59,7 +59,7 @@ func testar_frases() -> void:
 	conferir("linhas coladas", diz("Sair\nVoltar") == "Quit\nBack")
 	conferir("lista de coisas", diz("2 ervas, 1 tônicos simples, 0 especiais, 0 doses caseiras, 0 venenos, peneira, relho") == "2 herbs, 1 plain tonics, 0 special, 0 homemade doses, 0 poisons, sieve, whip")
 	conferir("o que ninguém traduziu fica em português", diz("Isto ninguém traduziu ainda.") == "Isto ninguém traduziu ainda.")
-	lingua.no_toque = NoToque.new(NoToque.TROCAS_EM_INGLES)
+	lingua.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES)
 	lingua.memoria.clear()
 	conferir("no celular, a dica em inglês fala do dedo", diz("E   Falar com Dona Zefa") == "Talk to Dona Zefa" and "tap Sleep" in diz("Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir. Sua casa é a azul, no fim da rua, perto da capela."))
 

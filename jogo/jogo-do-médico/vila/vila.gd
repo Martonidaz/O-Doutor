@@ -1,6 +1,7 @@
 extends Node3D
 # A vila: descobre o que há perto do médico e o que a tecla E faz ali.
 
+const GOLPES_NO_CONTROLE: Array[JoyButton] = [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT]
 const Convivio = preload("res://regras/convivio.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const TelaConsulta = preload("res://telas/consulta.tscn")
@@ -689,6 +690,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		mapa_grande.abrir()
 	elif evento is InputEventKey and evento.pressed and not evento.echo and evento.physical_keycode in [KEY_1, KEY_2, KEY_3]:
 		perigo.briga.jogar_capoeira(evento.physical_keycode - KEY_1)  # com uma pergunta na tela, quem ouve é escolha.gd
+	elif evento is InputEventJoypadButton and evento.pressed and evento.button_index in GOLPES_NO_CONTROLE:
+		perigo.briga.jogar_capoeira(GOLPES_NO_CONTROLE.find(evento.button_index))
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 

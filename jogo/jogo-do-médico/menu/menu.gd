@@ -55,6 +55,15 @@ func _ready() -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	# Na rua, o B do controle é a esquiva: ele fecha o menu, mas não abre.
+	if evento is InputEventJoypadButton and not visible and not evento.is_action_pressed("menu"):
+		return
+	if evento.is_action_pressed("ui_cancel"):  # das opções e das habilidades, volta um passo só
+		for pagina: Control in [%Opcoes, %Arvore]:
+			if visible and pagina.visible:
+				pagina.fechar()
+				get_viewport().set_input_as_handled()
+				return
 	if evento.is_action_pressed("menu") or evento.is_action_pressed("ui_cancel"):
 		alternar()
 		get_viewport().set_input_as_handled()
