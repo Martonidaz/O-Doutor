@@ -788,6 +788,7 @@ func mostrar() -> void:
 	veu.material.set_shader_parameter("fumaca", 1.0 - 0.85 * ar if dentro_de else 0.0)
 	veu.material.set_shader_parameter("brasa", queima)
 	quadro.text = textos.dentro.ar.format({"n": roundi(ar * 100)}) if dentro_de else ""
+	quadro.position.y = maxf(168.0, vila.noticias.get_rect().end.y + 2.0)  # um recado de duas linhas empurra o ar para baixo
 
 
 # --- Falar do que houve ------------------------------------------------------
