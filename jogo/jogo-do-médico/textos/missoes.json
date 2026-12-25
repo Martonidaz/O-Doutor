@@ -37,7 +37,7 @@
 	"Anastacio": {"nome": "Seu Anastácio", "lugar": [-2.6, 20.6], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "93805f", "usa_chapeu": true}},
 	"Carminha": {"nome": "Carminha", "lugar": [40.0, 21.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "b5533f"}},
 	"Jacinta": {"nome": "Jacinta", "lugar": [-40.0, 20.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "8a5a44"}},
-	"Praxedes": {"nome": "Doutor Praxedes", "lugar": [-2.8, 11.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2230", "cor_calca": "1f2230", "usa_chapeu": true, "tem_maleta": true}},
+	"Praxedes": {"nome": "Doutor Praxedes", "lugar": [3.6, 17.2], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2230", "cor_calca": "1f2230", "usa_chapeu": true, "tem_maleta": true}},
 	"Damiao": {"nome": "Damião", "como": "Damião", "lugar": [0.2, 22.4]},
 	"Fofoqueira": {"nome": "Dona Miúda", "lugar": [3.6, 3.4], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "77505a"}},
 	"Vigia": {"nome": "O vigia do curral", "lugar": [41.0, -5.6], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "4a3b2a", "usa_chapeu": true}}
