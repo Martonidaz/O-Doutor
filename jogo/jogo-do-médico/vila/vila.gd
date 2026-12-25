@@ -66,6 +66,7 @@ var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
+var quer_bater := false
 var lugares_do_atendimento := {}  # onde cada coisa fica na primeira vila
 var interlocutor: Node3D  # com quem o médico está conversando
 var frase_atual := 0  # muda a cada frase solta, para a anterior saber que acabou
@@ -232,8 +233,9 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(jornada.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
-			if alguem.papel != "brigao" and alguem.estado != "rendido":  # dentro de casa quem responde é moradas.gd
-				lista.append({"no": alguem, "dica": textos.abordar.na_briga if alguem.brigando else textos.abordar[alguem.papel], "acao": perigo.abordar.bind(alguem)})
+			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
+				lista.append({"no": alguem, "dica": perigo.dica(alguem), "acao": perigo.abordar.bind(alguem),
+					"alcance": 2.0 if alguem.papel == "bebado" else ALCANCE, "cede": 0.8 if alguem.papel == "bebado" and not alguem.brigando else 0.0})
 		elif alguem.estado == "passear":
 			var voz: String = alguem.minha_voz()
 			lista.append({"no": alguem, "dica": textos.puxar_conversa, "alcance": 2.0, "cede": 0.8,
@@ -347,9 +349,13 @@ func pegar(solto: RigidBody3D) -> void:
 
 # O botão de atacar: arremessa o que está na mão ou, de mão vazia, dá um soco.
 func atacar() -> void:
-	if conversando or ocupado or jogador.nadando:
+	if ocupado and not conversando:
+		quer_bater = true  # o clique no meio de um golpe já pede o próximo: a sequência sai sem buraco
+		return
+	if conversando or jogador.nadando:
 		return
 	ocupado = true
+	quer_bater = false
 	var frente: Vector3 = jogador.boneco.global_basis.z.normalized()
 	if na_mao:
 		var solto := na_mao
@@ -363,6 +369,9 @@ func atacar() -> void:
 	else:
 		await perigo.briga.golpear()
 	ocupado = false
+	if quer_bater and jogador.ativo:
+		quer_bater = false
+		atacar()
 
 
 # Uma frase curta, sem painel. A pessoa para e fala; o médico ouve parado ou andando, como quiser.
@@ -598,7 +607,7 @@ func _process(_delta: float) -> void:
 		if aqui != Partida.cidade:
 			mudar_de_cidade(aqui)
 	var alvo := {} if conversando else alvo_perto()
-	dica.visible = not alvo.is_empty()
+	dica.visible = not alvo.is_empty() and not perigo.escolha.visible  # uma pergunta de cada vez
 	if alvo:
 		dica.text = alvo.dica
 

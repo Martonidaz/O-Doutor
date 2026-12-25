@@ -130,7 +130,7 @@ func _draw() -> void:
 		match alguem.papel:
 			"soldado":
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
-			"capanga", "valentao":
+			"capanga", "valentao", "ladrao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
 			"visita":  # quem vem dizer o que sente: vermelho é encrenca
 				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true)

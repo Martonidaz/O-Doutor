@@ -375,8 +375,8 @@ func testar_capanga() -> void:
 	vila.perigo.sofrer(25)
 	conferir("ninguém bate em quem está conversando", partida.vida == 100)
 	vila.fechar_painel()
-	conferir("ele chega e pergunta antes de bater", await esperar(func() -> bool: return vila.painel.visible) and partida.vida == 100)
-	botoes()[1].pressed.emit()
+	conferir("ele chega e pergunta antes de bater", await esperar(func() -> bool: return vila.perigo.escolha.visible) and partida.vida == 100)
+	vila.perigo.escolha.escolher(vila.perigo.escolha.opcoes.size() - 2)  # brigar
 	capanga.guarda = 0.0  # aqui quem se testa é o soco
 	conferir("o golpe tira vida", await esperar(func() -> bool: return partida.vida == 75))
 	jogador.boneco.rotation.y = atan2(capanga.global_position.x - jogador.global_position.x, capanga.global_position.z - jogador.global_position.z)
@@ -387,8 +387,8 @@ func testar_capanga() -> void:
 		await tocar("atacar")
 		await quadros(10)
 	conferir("três socos derrubam o capanga", capanga.estado == "caido")
-	conferir("e a rua espera a decisão do médico", await esperar(func() -> bool: return vila.painel.visible))
-	botoes()[-1].pressed.emit()
+	conferir("e a rua espera a decisão do médico", await esperar(func() -> bool: return vila.perigo.escolha.visible))
+	vila.perigo.escolha.escolher(vila.perigo.escolha.opcoes.size() - 1)
 	await esperar(livre)
 	await quadros(260)
 	conferir("depois dela o capanga vai embora, mas quem o mandou não esquece", do_papel("capanga").is_empty() and partida.inimigos.size() == 1)

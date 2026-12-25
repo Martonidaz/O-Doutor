@@ -45,7 +45,7 @@ func livre() -> bool:
 	return jogador.ativo and not vila.conversando and not vila.perigo.encerrado and jogador.global_position.x < 60 \
 		and jogador.cavalo == null and not jogador.nadando and vila.proseando == null and vila.legenda.text == "" \
 		and Partida.cidade == 0 and not vila.cena.espera_na_rua() and not vila.tiroteio.ligado \
-		and vila.perigo.briga.adversario() == null and not vila.perigo.perseguido() \
+		and vila.perigo.briga.adversario() == null and vila.perigo.escolha.opcoes.is_empty() and not vila.perigo.perseguido() \
 		and vila.moradas.quando() != "madrugada"
 
 
@@ -77,10 +77,7 @@ func porta(id: String) -> Vector3:
 	var frente: Vector3 = vila.moradas.casa_de(id).get_node("Frente").global_position
 	if frente.distance_to(vila.jogador.global_position) < 25.0:
 		return frente
-	var pontos: Array = vila.perigo.caminhos(Partida.cidade)
-	pontos.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-		return vila.perigo.briga.falta_para_20(a) < vila.perigo.briga.falta_para_20(b))
-	return pontos[0]
+	return vila.perigo.briga.ponto_a(20.0)
 
 
 func chegou(id: String, alguem: CharacterBody3D) -> void:

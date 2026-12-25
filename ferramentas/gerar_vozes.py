@@ -125,6 +125,21 @@ def falas_da_briga(por, briga):
                 por(voz, texto, em_cena)
 
 
+def falas_dos_acasos(por, acasos):
+    """Os bêbados do boteco, o ladrão, o assaltante e quem arma a emboscada."""
+    for ficha in acasos["bebados"].values():
+        for texto in ficha["frases"] + [ficha["defende"], ficha["ataca"], ficha["agradece"]] + acasos["briga"]["comeca"]:
+            por(ficha["voz"], texto, em_cena)
+        for fim in ("conselho_sim", "conselho_nao"):
+            por(ficha["voz"], acasos["bebado"][fim], contado)
+    for texto in acasos["briga"]["comeca"]:
+        por("passante homem 2", texto, em_cena)
+    por(acasos["roubo"]["voz"], acasos["roubo"]["pego"], contado)
+    por("capanga", acasos["assalto"]["fala"], em_cena)
+    por("capanga", acasos["assalto"]["entregou"], contado)
+    por("capanga", acasos["emboscada"]["fala"], em_cena)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -261,6 +276,7 @@ def falas_do_jogo():
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
     falas_da_briga(por, ler("perigo")["briga"])
+    falas_dos_acasos(por, ler("acasos"))
 
     for paciente in pacientes:
         nome = paciente["nome"]
