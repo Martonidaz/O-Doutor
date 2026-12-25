@@ -1,0 +1,1474 @@
+{
+  "textos": {
+    "vazia": "Casa vazia",
+    "dica_falar": "E   Falar com {nome}",
+    "dor": "Perguntar o que anda doendo",
+    "noivo": "o noivo de Filó",
+    "lugar_vazio": "Casa vazia",
+    "dor_fim": "{nome} não esperava a pergunta. (+{n} de afinidade)",
+    "livro": {
+      "dica": "E   Ler o livro da vila",
+      "titulo": "O livro da vila",
+      "texto": "O sacristão anota tudo: quem nasce, quem casa, quem chega e quem vai.\n\nHoje moram aqui {gente} pessoas com casa própria. {vazias}",
+      "casas": {
+        "0": "Nenhuma casa está vazia.",
+        "1": "Há uma casa vazia.",
+        "n": "Há {n} casas vazias."
+      },
+      "novidades": "Ler as últimas novidades",
+      "quem": "Ver quem mora aqui",
+      "foram": "Ver quem já se foi",
+      "nada": "Página em branco. A vila anda quieta.",
+      "seguinte": "Virar a página",
+      "voltar": "Voltar",
+      "fechar": "Fechar o livro",
+      "linha": "{nome}, {idade} anos, {oficio}{estado}.",
+      "origem": " Veio de: {de}. É {religiao}; {costume}."
+    },
+    "estado": {
+      "casado": ", com {com}",
+      "casado_so": ", de aliança no dedo",
+      "viuvo": ", de luto",
+      "gravida": ", esperando criança",
+      "filhos": ", {n} de filhos nascidos aqui"
+    },
+    "novidade": {
+      "engravidou": "{nome} está esperando criança.",
+      "nasceu": "Nasceu {crianca}, de {nome}. {Mae} passa bem.",
+      "namoro": "{nome} e {outro} vivem de conversa na calçada. A vila já marcou a data por eles.",
+      "marcou": "{nome} casa daqui a {dias} dias.",
+      "marcou_dois": "{nome} e {outro} se casam daqui a {dias} dias.",
+      "casa_hoje": "Hoje tem casamento na capela: {nome}{e_outro}.",
+      "casou": "{nome}{e_outro} se casaram. Teve bolo de milho e choro de sogra.",
+      "casou_so": "{nome} se casou. Teve bolo de milho e choro de madrinha.",
+      "morreu": "{nome} morreu dormindo, aos {idade} anos. O velório é hoje, no cemitério.",
+      "morreu_longe": "{nome} morreu, aos {idade} anos.",
+      "quer_partir": "{nome} amarrou a trouxa e está na saída da vila.",
+      "partiu": "{nome} foi embora da vila.",
+      "ficou": "{nome} desistiu de partir.",
+      "familia_partiu": "A família de {nome}, da rua de trás, foi embora para o Pará. A casa ficou vazia.",
+      "chega": "Chegou gente nova: {nome}, de {de}. Está na porta da casa vazia, com a mudança no chão.",
+      "chegou": "{nome} veio morar na vila. Origem: {de}.",
+      "engordou": "{nome} anda mais cheio de corpo.",
+      "emagreceu": "{nome} emagreceu, e todo mundo reparou.",
+      "engordou_ela": "{nome} anda mais cheia de corpo.",
+      "brigou": "{nome} e {outro} não se falam mais.",
+      "pazes": "{nome} e {outro} voltaram a se falar."
+    },
+    "briga": {
+      "dica": "E   Apartar {nome} e {outro}",
+      "titulo": "Bate-boca na rua",
+      "texto": "{nome} e {outro} estão a um palmo um do outro, e a vila já abriu a janela para assistir.",
+      "apartar": "Pôr-se no meio e pedir juízo",
+      "razao": "Dar razão a {nome}",
+      "deixar": "Deixar que se entendam",
+      "sim": "Os dois se olham, olham para você e perdem a graça de brigar. A vila fecha a janela, decepcionada.",
+      "nao": "Você leva um empurrão que não era para você. Agora os dois concordam numa coisa: doutor não devia se meter.",
+      "tomou": "{nome} estufa o peito. {outro} cospe no chão e guarda o seu nome.",
+      "deixou": "Eles gritam até a voz acabar e saem cada um para um lado. Nada se resolveu, mas todo mundo ouviu."
+    },
+    "casamento": {
+      "dica": "E   Assistir ao casamento",
+      "titulo": "Casamento na capela",
+      "texto": "{nome}{e_outro} estão diante do padre Elias. O altar tem uma vela, e a vela está torta.",
+      "padre": "Eu vos declaro casados. E que a chuva, que não veio ao convite, venha ao batizado.",
+      "presente": "Dar 5 moedas de presente",
+      "palmas": "Puxar as palmas",
+      "ir": "Sair sem fazer barulho",
+      "fim_presente": "As moedas passam da sua mão para a deles, e a banda, que é um homem só, toca mais alto.",
+      "fim_palmas": "Você bate palmas primeiro. O silêncio dura um segundo comprido, e depois a vila inteira acompanha."
+    },
+    "velorio": {
+      "dica": "E   Prestar as últimas homenagens a {nome}",
+      "titulo": "Velório",
+      "texto": "Uma cruz de madeira nova, terra revirada e meia dúzia de pessoas sem saber onde pôr as mãos.\n\nNa cruz está escrito: {nome}, {de} a {ate}.",
+      "padre": "Do pó viemos, e nesta terra o pó não falta. Descanse, que aí embaixo é fresco.",
+      "rezar": "Tirar o chapéu e ficar um minuto",
+      "contar": "Contar uma lembrança boa",
+      "ajudar": "Deixar 3 moedas para a família",
+      "ir": "Ir embora",
+      "fim_rezar": "Um minuto. Ninguém fala, e é a primeira vez que a vila concorda.",
+      "fim_contar": "Você conta. Alguém ri no meio do choro, e o riso ajuda mais que a vela.",
+      "fim_ajudar": "As moedas somem num avental preto. A mão que as pega aperta a sua."
+    },
+    "partida": {
+      "dica": "E   Despedir-se de {nome}",
+      "convencer": "Pedir que fique",
+      "moedas": "Dar 5 moedas para a viagem",
+      "adeus": "Desejar boa viagem",
+      "ir": "Deixar para depois",
+      "fim": "{nome} ajeita a trouxa nas costas. Amanhã a casa vai estar vazia."
+    },
+    "chegada": {
+      "dica": "E   Conhecer {nome}",
+      "carregar": "Ajudar com a mudança",
+      "receber": "Dar as boas-vindas",
+      "avisar": "Contar quem é quem na vila",
+      "ir": "Seguir o seu caminho",
+      "fim": "{nome} já sabe o seu nome. Falta aprender o dos outros."
+    },
+    "criancas": {
+      "ele": [
+        "Joaquim",
+        "Severino",
+        "Raimundo",
+        "Pedro",
+        "Cosme",
+        "Damião"
+      ],
+      "ela": [
+        "Maria",
+        "Francisca",
+        "Rosa",
+        "Luzinete",
+        "Antônia",
+        "Benedita"
+      ],
+      "fala_de": "um menino, {nome}",
+      "fala_dela": "uma menina, {nome}"
+    }
+  },
+  "gente": {
+    "Juca": {
+      "nasceu": 1840,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "bodegueiro",
+      "opina": [
+        1,
+        -1,
+        1
+      ],
+      "dor": "É o joelho, doutor, e é a cama vazia. O joelho o senhor cura.",
+      "fica": true,
+      "casa_se": true
+    },
+    "Zefa": {
+      "nasceu": 1816,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "parteira",
+      "opina": [
+        1,
+        -1,
+        -1
+      ],
+      "dor": "Pari meia vila com estas mãos, meu fi. Agora elas doem quando o tempo muda, e o tempo não muda nunca.",
+      "fica": true
+    },
+    "Honorio": {
+      "nasceu": 1822,
+      "ela": false,
+      "estado": "viuvo",
+      "oficio": "dono das terras",
+      "opina": [
+        1,
+        2,
+        -1
+      ],
+      "dor": "Não me dói nada. E o senhor não repita que eu demorei para responder.",
+      "fica": true
+    },
+    "Nicolau": {
+      "nasceu": 1838,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "mascate",
+      "opina": [
+        -1,
+        1,
+        1
+      ],
+      "dor": "Os pés, doutor. Conheço cem vilas e nenhuma cadeira.",
+      "fica": true
+    },
+    "Tonho": {
+      "nasceu": 1836,
+      "ela": false,
+      "estado": "viuvo",
+      "oficio": "vaqueiro",
+      "opina": [
+        1,
+        -1,
+        1
+      ],
+      "dor": "Dói a minha menina ser mais sabida do que esta terra. Um dia ela vai embora, e eu vou bater palma chorando.",
+      "fica": true
+    },
+    "Celeste": {
+      "nasceu": 1843,
+      "ela": true,
+      "estado": "freira",
+      "oficio": "irmã de caridade",
+      "opina": [
+        2,
+        -2,
+        1
+      ],
+      "dor": "Doem os que eu não salvei. Eu sei o nome de todos, e digo um por noite.",
+      "fica": true
+    },
+    "Elias": {
+      "nasceu": 1820,
+      "ela": false,
+      "estado": "padre",
+      "oficio": "vigário",
+      "opina": [
+        2,
+        1,
+        -1
+      ],
+      "dor": "Eu rezo e ninguém responde, filho. A coluna, pelo menos, responde.",
+      "fica": true
+    },
+    "Salustiano": {
+      "nasceu": 1832,
+      "ela": false,
+      "estado": "viuvo",
+      "oficio": "curandeiro de feira",
+      "opina": [
+        -1,
+        1,
+        -2
+      ],
+      "dor": "A garganta, colega. De tanto prometer.",
+      "fica": true
+    },
+    "Ze": {
+      "nasceu": 1839,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "bebedor",
+      "opina": [
+        -1,
+        -1,
+        -1
+      ],
+      "dor": "De manhã dói tudo. Por isso eu não uso a manhã.",
+      "fica": true
+    },
+    "Neves": {
+      "nasceu": 1846,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "viúva, cria galinhas",
+      "opina": [
+        2,
+        -1,
+        0
+      ],
+      "dor": "Eu acordo do lado esquerdo da cama. O direito ainda é dele.",
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "tarde"
+        ],
+        "pose": "rezar",
+        "lugar": [
+          -44.7,
+          -30.3
+        ],
+        "olha": 2.4
+      }
+    },
+    "Rita": {
+      "nasceu": 1848,
+      "ela": true,
+      "estado": "solteiro",
+      "oficio": "lavadeira",
+      "opina": [
+        1,
+        -2,
+        1
+      ],
+      "dor": "As juntas, doutor. Lavo o lençol de quem morreu e depois lavo a mão, mas a água é a mesma.",
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "tarde"
+        ],
+        "pose": "lavar",
+        "lugar": [
+          -3.1,
+          -19.0
+        ],
+        "olha": 0.8
+      }
+    },
+    "Firmino": {
+      "nasceu": 1833,
+      "ela": false,
+      "estado": "casado",
+      "oficio": "ferreiro",
+      "opina": [
+        -1,
+        -1,
+        -2
+      ],
+      "dor": "Meu ouvido zumbe feito a forja, até de noite. Eu não contei a ninguém, e o senhor também não conta.",
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "martelar",
+        "lugar": [
+          22.9,
+          -30.3
+        ],
+        "olha": 1.2
+      }
+    },
+    "Belmira": {
+      "nasceu": 1826,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "doceira",
+      "opina": [
+        1,
+        1,
+        0
+      ],
+      "dor": "Todo mundo me conta segredo, e ninguém me pergunta nada. O senhor é o primeiro. Me dê um minuto.",
+      "fica": true,
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "vender",
+        "lugar": [
+          -2.6,
+          8.6
+        ],
+        "olha": 0.9
+      }
+    },
+    "Chico": {
+      "nasceu": 1857,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "retirante, faz de tudo",
+      "opina": [
+        1,
+        -1,
+        1
+      ],
+      "dor": "Eu sonho com o rio lá de casa. Acordo com sede e com vergonha de contar.",
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "manha",
+          "tarde"
+        ],
+        "pose": "puxar",
+        "lugar": [
+          -0.1,
+          -18.3
+        ],
+        "olha": -1.1
+      }
+    },
+    "Quiteria": {
+      "nasceu": 1818,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "rezadeira",
+      "opina": [
+        2,
+        0,
+        -2
+      ],
+      "dor": "Quando eu benzo, a dor do outro passa por mim. Umas não acham a saída.",
+      "trabalho": {
+        "quando": [
+          "tarde"
+        ],
+        "pose": "benzer",
+        "lugar": [
+          -3.6,
+          -24.3
+        ],
+        "olha": 0.6
+      }
+    },
+    "Bastiao": {
+      "nasceu": 1835,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "cavador de poço",
+      "opina": [
+        0,
+        -1,
+        0
+      ],
+      "dor": "Dói cavar e não achar. O braço descansa. O buraco fica olhando para mim.",
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "manha",
+          "tarde"
+        ],
+        "pose": "cavar",
+        "lugar": [
+          17.6,
+          -8.6
+        ],
+        "olha": 0.4
+      }
+    },
+    "Luzia": {
+      "nasceu": 1850,
+      "ela": true,
+      "estado": "casado",
+      "oficio": "professora",
+      "opina": [
+        -1,
+        -2,
+        2
+      ],
+      "dor": "Meu melhor aluno foi embora na seca. O caderno dele ficou, com a conta pela metade.",
+      "fica": true,
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "ensinar",
+        "lugar": [
+          -12.6,
+          -1.6
+        ],
+        "olha": 0.0
+      }
+    },
+    "Januario": {
+      "nasceu": 1828,
+      "ela": false,
+      "estado": "viuvo",
+      "oficio": "vaqueiro do coronel",
+      "opina": [
+        1,
+        2,
+        -1
+      ],
+      "dor": "Trinta anos contando boi dos outros, e no fim da conta eu não tenho um bezerro. Bom, tenho um.",
+      "fica": true,
+      "trabalho": {
+        "quando": [
+          "tarde"
+        ],
+        "pose": "tanger",
+        "lugar": [
+          40.6,
+          -12.2
+        ],
+        "olha": 1.3
+      }
+    },
+    "Nazinha": {
+      "nasceu": 1794,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "a mais velha da vila",
+      "opina": [
+        1,
+        0,
+        0
+      ],
+      "dor": "Doer, dói tudo, menino. O que incomoda é não ter mais com quem lembrar.",
+      "trabalho": {
+        "quando": [
+          "tarde"
+        ],
+        "pose": "sentar",
+        "lugar": "porta",
+        "olha": 0.0
+      }
+    },
+    "Zulmira": {
+      "nasceu": 1824,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "costureira",
+      "opina": [
+        1,
+        1,
+        1
+      ],
+      "dor": "A linha eu acho pelo dedo. O rosto do meu neto é que eu estou perdendo.",
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "costurar",
+        "lugar": "porta",
+        "olha": 0.0
+      }
+    },
+    "Tiao": {
+      "nasceu": 1852,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "cortador de cana",
+      "opina": [
+        0,
+        -2,
+        0
+      ],
+      "dor": "As costas têm trinta anos a mais do que eu. A gente nem conversa mais.",
+      "fica": true,
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "manha",
+          "tarde"
+        ],
+        "pose": "ceifar",
+        "lugar": [
+          -41.2,
+          21.0
+        ],
+        "olha": -0.9
+      }
+    },
+    "Perpetua": {
+      "nasceu": 1830,
+      "ela": true,
+      "estado": "viuvo",
+      "oficio": "fiandeira",
+      "opina": [
+        2,
+        1,
+        -1
+      ],
+      "dor": "Onze anos de viúva. No começo doía a falta. Agora dói eu não lembrar da voz.",
+      "casa_se": true
+    },
+    "Osorio": {
+      "nasceu": 1841,
+      "ela": false,
+      "estado": "solteiro",
+      "oficio": "jogador",
+      "opina": [
+        -1,
+        0,
+        1
+      ],
+      "dor": "Eu devo a tanta gente que perdi a rua do meu próprio passeio. É isso que cansa.",
+      "fica": true,
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "tarde"
+        ],
+        "pose": "baralhar",
+        "lugar": "porta",
+        "olha": 0.0
+      }
+    },
+    "Filo": {
+      "nasceu": 1859,
+      "ela": true,
+      "estado": "solteiro",
+      "oficio": "bordadeira",
+      "opina": [
+        1,
+        0,
+        1
+      ],
+      "dor": "Todo mundo pergunta do vestido. Ninguém pergunta se eu durmo.",
+      "fica": true,
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "costurar",
+        "lugar": "porta",
+        "olha": 0.0
+      }
+    },
+    "Damasio": {
+      "nasceu": 1829,
+      "ela": false,
+      "estado": "viuvo",
+      "oficio": "condutor de boiada",
+      "opina": [
+        0,
+        1,
+        -2
+      ],
+      "dor": "Tem um chumbo velho aqui que avisa quando vai chover. Faz três anos que ele não fala comigo.",
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "tanger",
+        "lugar": [
+          42.6,
+          -5.0
+        ],
+        "olha": 1.9
+      }
+    },
+    "Iria": {
+      "nasceu": 1851,
+      "ela": true,
+      "estado": "casado",
+      "oficio": "rendeira",
+      "opina": [
+        -1,
+        -1,
+        1
+      ],
+      "dor": "O senhor sabe o que dói. Eu agradeço o senhor perguntar assim mesmo.",
+      "fica": true,
+      "filhos": false
+    },
+    "Venancio": {
+      "nasceu": 1821,
+      "ela": false,
+      "estado": "viuvo",
+      "oficio": "rabequeiro",
+      "opina": [
+        0,
+        -1,
+        0
+      ],
+      "dor": "Os dedos, doutor. A música continua inteira aqui dentro. É a porta que emperrou.",
+      "fica": true,
+      "trabalho": {
+        "quando": [
+          "noite"
+        ],
+        "pose": "tocar",
+        "lugar": [
+          -2.2,
+          1.6
+        ],
+        "olha": 1.2
+      }
+    },
+    "Socorro": {
+      "nasceu": 1858,
+      "ela": true,
+      "estado": "solteiro",
+      "oficio": "aguadeira",
+      "opina": [
+        1,
+        -1,
+        1
+      ],
+      "dor": "O pescoço, doutor. Mas se eu largar o pote, são três casas com sede.",
+      "casa_se": true,
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "levar",
+        "lugar": [
+          0.6,
+          -19.6
+        ],
+        "olha": 0.0,
+        "ate": [
+          0.9,
+          12.0
+        ]
+      }
+    },
+    "Ambrosio": {
+      "nasceu": 1831,
+      "ela": false,
+      "estado": "casado",
+      "oficio": "sacristão",
+      "opina": [
+        2,
+        2,
+        -1
+      ],
+      "dor": "Eu toco o sino de todo enterro. Fico pensando quem vai tocar o meu.",
+      "trabalho": {
+        "quando": [
+          "manha"
+        ],
+        "pose": "varrer",
+        "lugar": [
+          -2.4,
+          -24.2
+        ],
+        "olha": 0.5
+      }
+    },
+    "vizinho_30": {
+      "nasceu": 1845,
+      "ela": true,
+      "estado": "casado",
+      "oficio": "roceira",
+      "opina": [
+        1,
+        -1,
+        0
+      ],
+      "dor": "",
+      "parte": 3,
+      "filhos": false
+    }
+  },
+  "vindos": {
+    "Beppe": {
+      "nome": "Beppe Rossi",
+      "de": "Calábria, na Itália",
+      "religiao": "católico, devoto de São Francisco de Paula",
+      "costume": "põe manjericão em tudo e canta enquanto trabalha",
+      "jeito": 14,
+      "briga": true,
+      "enfeites": [
+        "ferro"
+      ],
+      "falas": {
+        "convida": "Entra, dottore, entra! Onde come um, comem quatro!",
+        "porta": "Aspetta, dottore, que eu tenho um prego na boca.",
+        "frio": "Ma che médico é esse? Eu não abro a porta para conversa fiada.",
+        "sono": "Madonna santa, dottore! Até o galo está dormindo!"
+      },
+      "cafe": [
+        "Este café é uma ofensa, dottore. Eu bebo chorando, em memória do meu nonno.",
+        "Na minha terra também tem coronel. Só muda o chapéu."
+      ],
+      "chega": "Buongiorno! Eu sou o Beppe, conserto panela, sapato e coração. Coração é mais caro.",
+      "grato": "Grazie, dottore! Domingo eu faço macarrão. Falta a farinha, falta o ovo, mas a vontade está pronta.",
+      "vida": {
+        "nasceu": 1846,
+        "ela": false,
+        "estado": "solteiro",
+        "oficio": "funileiro e sapateiro",
+        "opina": [
+          1,
+          -2,
+          1
+        ],
+        "dor": "Mamma escreve que está bem. Mamma não sabe escrever, dottore. Alguém está mentindo por ela.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha",
+            "tarde"
+          ],
+          "pose": "martelar",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Chiquinha": {
+      "nome": "Dona Chiquinha do Serro",
+      "de": "Serro, em Minas Gerais",
+      "religiao": "católica, da irmandade do Rosário",
+      "costume": "faz queijo e só fecha negócio depois do café",
+      "jeito": 20,
+      "enfeites": [
+        "panos",
+        "santo"
+      ],
+      "falas": {
+        "convida": "Uai, doutor, entra! O café acabou de coar, e o queijo está chamando o senhor.",
+        "porta": "Diga, sô. Mas diga baixinho, que o queijo está descansando.",
+        "frio": "Eu não falo mal do senhor, não. Eu só escuto, e concordo.",
+        "sono": "Nossa Senhora! Isso é hora de andar no sereno, doutor?"
+      },
+      "cafe": [
+        "Lá em Minas a gente não fala que não gosta. A gente fala que está cheia.",
+        "Esse trem de seca eu não conhecia. Em Minas a chuva é até custosa de parar."
+      ],
+      "chega": "Ô de casa! Eu vim de Minas atrás de um primo. O primo não existe, mas a vila é simpática.",
+      "grato": "Deus lhe pague, sô. Passe lá em casa, que visita que não come ofende.",
+      "vida": {
+        "nasceu": 1839,
+        "ela": true,
+        "estado": "viuvo",
+        "oficio": "queijeira",
+        "opina": [
+          2,
+          0,
+          0
+        ],
+        "dor": "Eu falo pouco da minha filha. Se eu começar, doutor, o queijo queima.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha"
+          ],
+          "pose": "vender",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Bilal": {
+      "nome": "Mestre Bilal",
+      "de": "Salvador, na Bahia, filho de malês",
+      "religiao": "muçulmano, reza cinco vezes por dia",
+      "costume": "veste branco na sexta-feira e não come porco nem bebe cachaça",
+      "jeito": 8,
+      "enfeites": [
+        "livros"
+      ],
+      "falas": {
+        "convida": "A paz esteja com o senhor. Entre e descanse, que a casa é limpa e a água é fresca.",
+        "porta": "Fale, doutor. Eu estava terminando uma reza e uma bainha.",
+        "frio": "Não lhe quero mal, doutor. Também não lhe quero aqui.",
+        "sono": "Eu já estava acordado, doutor. É a hora em que Deus escuta melhor."
+      },
+      "cafe": [
+        "Meu avô sabia ler antes do senhor dele. Foi por isso que o venderam.",
+        "A minha linha é reta porque a minha mão é calma. A calma eu treino cinco vezes por dia."
+      ],
+      "chega": "Que a paz esteja nesta vila. Sou alfaiate, e corto direito até para quem anda torto.",
+      "grato": "Deus lhe aumente, doutor. Quem ajuda um estranho a carregar o peso já não é estranho.",
+      "vida": {
+        "nasceu": 1835,
+        "ela": false,
+        "estado": "viuvo",
+        "oficio": "alfaiate",
+        "opina": [
+          -1,
+          -2,
+          2
+        ],
+        "dor": "Rezo com a janela fechada, doutor. Dói mais do que o joelho no chão.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha",
+            "tarde"
+          ],
+          "pose": "costurar",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Ifigenia": {
+      "nome": "Dona Ifigênia",
+      "de": "Cachoeira, no Recôncavo da Bahia",
+      "religiao": "do candomblé, filha de Oxum",
+      "costume": "usa branco na sexta-feira e nunca começa um tabuleiro sem pedir licença",
+      "jeito": 24,
+      "enfeites": [
+        "panos",
+        "ervas"
+      ],
+      "falas": {
+        "convida": "Chegue, meu rei! Tire o sapato e a tristeza, e pode deixar os dois na porta.",
+        "porta": "Diga daí, meu filho, que o dendê está no fogo e dendê não espera doutor.",
+        "frio": "Oxente, e o senhor ainda tem coragem? Volte quando o seu santo estiver melhor.",
+        "sono": "Meu filho, a esta hora só quem anda é encantado. O senhor é encantado?"
+      },
+      "cafe": [
+        "Comprei a minha liberdade vendendo acarajé, doutor. Foram onze anos e muita pimenta.",
+        "Minha mãe Oxum mora na água doce. Aqui ela está passando sede, que nem a gente."
+      ],
+      "chega": "Boa terra, bom dia! Ifigênia, da Bahia. Se o povo daqui come, eu fico.",
+      "grato": "Oxum lhe dê caminho, meu rei. O primeiro bolinho é seu, e eu ponho pimenta de amigo.",
+      "vida": {
+        "nasceu": 1837,
+        "ela": true,
+        "estado": "solteiro",
+        "oficio": "quituteira",
+        "opina": [
+          -1,
+          -2,
+          0
+        ],
+        "dor": "Eu comprei a minha carta de alforria. A do meu irmão ficou para depois, e o depois não esperou.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha",
+            "tarde"
+          ],
+          "pose": "vender",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Jaco": {
+      "nome": "Seu Jacó Benchimol",
+      "de": "Tânger, no Marrocos, pelo Pará",
+      "religiao": "judeu, guarda o sábado",
+      "costume": "acende duas velas na sexta e não negocia no sábado",
+      "jeito": 6,
+      "enfeites": [
+        "livros",
+        "panos"
+      ],
+      "falas": {
+        "convida": "Entre, doutor. Quem entra na minha casa come primeiro e explica depois.",
+        "porta": "Se for compra, abro a porta. Se for venda, abro a janela.",
+        "frio": "Eu já fui expulso de lugares melhores por gente pior, doutor. Boa tarde.",
+        "sono": "Doutor, até o Criador descansou. E olhe que ele tinha serviço."
+      },
+      "cafe": [
+        "Falo cinco línguas, doutor. Em todas elas, fiado quer dizer nunca.",
+        "Meu pai dizia: pergunta boa vale mais do que resposta. O senhor não acha?"
+      ],
+      "chega": "Jacó, às suas ordens. Vendi pano no rio Amazonas inteiro. Agora quero vender num lugar que não afunde.",
+      "grato": "Que o senhor viva cento e vinte anos, doutor. E que alguém lhe pague por eles.",
+      "vida": {
+        "nasceu": 1831,
+        "ela": false,
+        "estado": "viuvo",
+        "oficio": "negociante de panos",
+        "opina": [
+          -1,
+          0,
+          2
+        ],
+        "dor": "Para a reza inteira precisa de dez homens. Aqui eu sou um. Eu rezo e deixo nove cadeiras.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha"
+          ],
+          "pose": "vender",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Genoveva": {
+      "nome": "Dona Genoveva Prates",
+      "de": "Bagé, no Rio Grande do Sul",
+      "religiao": "espírita, lê Allan Kardec",
+      "costume": "toma mate quente ao meio-dia, debaixo de sol",
+      "jeito": -2,
+      "briga": true,
+      "enfeites": [
+        "livros",
+        "ferro"
+      ],
+      "falas": {
+        "convida": "Bah, doutor, te aprochega! O mate está cevado, e o lugar é teu.",
+        "porta": "Fala, tchê, mas fala ligeiro, que a água está no ponto.",
+        "frio": "Mas que barbaridade! Eu não te abro a porta nem se tu trouxer chuva.",
+        "sono": "Tchê, até as almas estão dormindo, e olha que eu conheço várias."
+      },
+      "cafe": [
+        "Enterrei um marido no Paraguai, doutor. Ele me visita às quintas, e continua sem limpar a bota.",
+        "Calor é bom para o mate, tchê. Quem sua por dentro não sente o de fora."
+      ],
+      "chega": "Buenas! Genoveva Prates, de Bagé. Vim de vapor, de trem e de teimosa.",
+      "grato": "Tu és gente boa, tchê. Vou dizer ao falecido, que ele é que tem contato lá em cima.",
+      "vida": {
+        "nasceu": 1832,
+        "ela": true,
+        "estado": "viuvo",
+        "oficio": "domadora de cavalos",
+        "opina": [
+          -2,
+          -1,
+          1
+        ],
+        "dor": "Eu converso com o meu falecido toda quinta. Dói é na sexta.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "tarde"
+          ],
+          "pose": "tanger",
+          "lugar": [
+            38.9,
+            -6.4
+          ],
+          "olha": 1.6
+        }
+      }
+    },
+    "Reed": {
+      "nome": "Mister Reed",
+      "de": "Cardiff, no País de Gales",
+      "religiao": "protestante, lê a Bíblia em voz alta",
+      "costume": "mede tudo e toma chá às cinco, com quarenta graus",
+      "jeito": -4,
+      "enfeites": [
+        "livros",
+        "caixotes"
+      ],
+      "falas": {
+        "convida": "Good day, doutor! Entre. O chá está horrível, mas está na hora.",
+        "porta": "Um minuto, please. Estou medindo a sombra da porta.",
+        "frio": "Eu anotei o que dizem do senhor. São três páginas.",
+        "sono": "Doutor, são duas da manhã e onze minutos. Onze!"
+      },
+      "cafe": [
+        "A estrada de ferro chega em dois anos, disse a companhia. Isso foi há quatro anos.",
+        "Vocês chamam de seca. Eu chamo de falta de cano."
+      ],
+      "chega": "Thomas Reed, engenheiro. A companhia esqueceu de mim aqui, e eu decidi esquecer da companhia.",
+      "grato": "Very kind, doutor. O senhor carregou vinte e três quilos por quarenta metros. Anotei.",
+      "vida": {
+        "nasceu": 1842,
+        "ela": false,
+        "estado": "solteiro",
+        "oficio": "engenheiro da estrada de ferro",
+        "opina": [
+          -1,
+          1,
+          2
+        ],
+        "dor": "Escrevi doze cartas a uma moça em Cardiff. Na última ela mandou lembranças do marido.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha",
+            "tarde"
+          ],
+          "pose": "medir",
+          "lugar": [
+            3.4,
+            22.6
+          ],
+          "olha": 3.0
+        }
+      }
+    },
+    "Jaci": {
+      "nome": "Dona Jaci Kariri",
+      "de": "serra dos Kariri, no Ceará",
+      "religiao": "da ciência da Jurema e dos encantados",
+      "costume": "fuma cachimbo para limpar a casa e só tira barro na lua certa",
+      "jeito": 4,
+      "enfeites": [
+        "ervas"
+      ],
+      "falas": {
+        "convida": "Entre, parente. A casa é de barro, e o barro conhece o senhor.",
+        "porta": "Fale daí, que a louça está secando e não gosta de vento.",
+        "frio": "Meu povo já recebeu doutor de fora. Trouxe remédio e levou a terra.",
+        "sono": "Esta hora é dos encantados. Fale com eles primeiro."
+      },
+      "cafe": [
+        "Dizem que o meu povo acabou, doutor. Eu estou aqui, fazendo pote e escutando.",
+        "A jurema mostra o caminho. Andar, cada um que ande."
+      ],
+      "chega": "Vim de volta. Vocês chamam de chegada, mas a minha avó nasceu debaixo daquela serra.",
+      "grato": "O senhor pegou no pote pelo fundo, com respeito. Quase ninguém pega assim.",
+      "vida": {
+        "nasceu": 1834,
+        "ela": true,
+        "estado": "viuvo",
+        "oficio": "louceira",
+        "opina": [
+          -1,
+          -2,
+          -1
+        ],
+        "dor": "Escreveram no papel que não tem mais índio no Ceará. Eu li, doutor. Eu estava segurando o papel.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "tarde"
+          ],
+          "pose": "amassar",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Manuel": {
+      "nome": "Seu Manuel Padeiro",
+      "de": "Trás-os-Montes, em Portugal",
+      "religiao": "não vai à missa, é livre-pensador",
+      "costume": "acende o forno às três da manhã e discute política com a massa",
+      "jeito": 10,
+      "briga": true,
+      "enfeites": [
+        "caixotes"
+      ],
+      "falas": {
+        "convida": "Ora viva, doutor! Entre, entre, que o pão acaba de sair e a república está por vir.",
+        "porta": "Diga lá, homem, que a massa não leveda com conversa.",
+        "frio": "O senhor doutor que me perdoe, mas a porta é minha e está fechada.",
+        "sono": "A esta hora só trabalham os padeiros e os gatunos. O senhor não me traz farinha!"
+      },
+      "cafe": [
+        "Deus? Conheço de vista, doutor. Nunca me comprou um pão.",
+        "Um rei para tantas léguas, ora pois! Nem um padeiro dava conta."
+      ],
+      "chega": "Manuel, padeiro, para o servir. Fugi de um rei e vim cair num imperador. Tenho cá uma pontaria!",
+      "grato": "Muito obrigado, doutor. O senhor é um cavalheiro, apesar do chapéu.",
+      "vida": {
+        "nasceu": 1836,
+        "ela": false,
+        "estado": "solteiro",
+        "oficio": "padeiro",
+        "opina": [
+          -2,
+          -2,
+          2
+        ],
+        "dor": "Tenho saudades do frio, doutor. É uma vergonha dizer isto a quem passa sede.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha"
+          ],
+          "pose": "amassar",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    },
+    "Zoraide": {
+      "nome": "Dona Zoraide",
+      "de": "de toda parte, do povo calon",
+      "religiao": "devota de Nossa Senhora",
+      "costume": "não dorme sem ver o céu e tem sempre uma cadeira a mais na mesa",
+      "jeito": 16,
+      "enfeites": [
+        "panos",
+        "ferro"
+      ],
+      "falas": {
+        "convida": "Entre, doutor, que porta de calon não tem tranca. Não tinha nem porta.",
+        "porta": "Fale andando comigo, doutor. Parada eu penso devagar.",
+        "frio": "Me chamaram de ladra em nove vilas. Em nenhuma sumiu nada. Boa noite, doutor.",
+        "sono": "Venha ver o céu, já que acordou. De graça."
+      },
+      "cafe": [
+        "Todo mundo quer que eu leia a mão. Eu conserto tacho, doutor. O futuro está no fundo, e precisa de solda.",
+        "É a primeira casa com parede que eu tenho. Acordo de noite e pergunto quem fechou o mundo."
+      ],
+      "chega": "Sou Zoraide, e conserto tacho de cobre. Já pode avisar ao guarda, doutor. Alguém sempre avisa.",
+      "grato": "O senhor me ajudou e não olhou o próprio bolso depois. Eu reparo nessas coisas.",
+      "vida": {
+        "nasceu": 1844,
+        "ela": true,
+        "estado": "solteiro",
+        "oficio": "caldeireira",
+        "opina": [
+          0,
+          -1,
+          -1
+        ],
+        "dor": "Meu povo seguiu, e eu fiquei. Quando passa carroça, o meu pé anda sozinho.",
+        "casa_se": true,
+        "trabalho": {
+          "quando": [
+            "manha",
+            "tarde"
+          ],
+          "pose": "martelar",
+          "lugar": "porta",
+          "olha": 0.0
+        }
+      }
+    }
+  },
+  "opinioes": {
+    "igreja": {
+      "a": [
+        "Sem missa no domingo, a semana nasce torta.",
+        "O padre é cansado, mas a reza dele é nova.",
+        "Quem segura esta vila é a capela, e não é a parede."
+      ],
+      "contra": [
+        "Reza não enche pote. Eu já experimentei.",
+        "Deus eu respeito. A sacola é que passa muito.",
+        "O céu é grande demais para caber numa capela só."
+      ]
+    },
+    "coronel": {
+      "a": [
+        "Ruim com o coronel, pior sem o açude dele.",
+        "O coronel é duro, mas é quem abre a porteira.",
+        "Alguém tem que mandar, e ele já tem o relógio."
+      ],
+      "contra": [
+        "O coronel conta os bois dele e esquece a gente.",
+        "A água nasceu antes do coronel. Eu perguntei aos velhos.",
+        "Homem que tranca açude devia beber areia."
+      ]
+    },
+    "ciencia": {
+      "a": [
+        "O doutor lava a mão. Eu comecei a lavar também, e o menino parou de adoecer.",
+        "Remédio certo vale por dez promessas.",
+        "Se está no livro, alguém já errou por nós."
+      ],
+      "contra": [
+        "Doutor de livro não conhece raiz.",
+        "Minha avó curava com três folhas e não cobrava.",
+        "Morreu muita gente sabida nesta vida."
+      ]
+    }
+  },
+  "replicas": {
+    "concorda": [
+      "Tirou da minha boca.",
+      "É o que eu digo lá em casa, e ninguém me ouve.",
+      "Nisso a gente se entende."
+    ],
+    "discorda": [
+      "Pois eu penso o contrário, e durmo muito bem.",
+      "Oxe! Quem lhe ensinou isso ensinou errado.",
+      "Fale baixo, que a besteira pega."
+    ],
+    "fecha_bem": [
+      "Apareça lá em casa. Tem café, ou tem conversa.",
+      "Deus lhe conserve assim, que concorda comigo.",
+      "Vá com Deus, e devolva a minha peneira."
+    ],
+    "fecha_mal": [
+      "Com você eu não gasto mais saliva. Está cara.",
+      "Passe bem. De preferência, do outro lado da rua.",
+      "Eu saio, mas saio com a razão."
+    ],
+    "ataca": [
+      "Você me deve, e não é só dinheiro!",
+      "Repita na minha cara o que andou dizendo!",
+      "Foi você! A vila inteira sabe que foi você!"
+    ],
+    "revida": [
+      "Eu não devo nada a quem não tem palavra!",
+      "Pois eu disse, e digo de novo mais alto!",
+      "Encoste em mim para você ver!"
+    ],
+    "pazes": [
+      "Está bem. Pelo doutor, eu esqueço até amanhã.",
+      "Aperte aqui, antes que eu me arrependa.",
+      "A gente briga porque o sol não deixa pensar."
+    ]
+  },
+  "estados": {
+    "luto": [
+      "Eu ponho dois pratos na mesa, doutor. Depois guardo um.",
+      "O povo diz que passa. Passa é gente na rua, e nenhuma é quem eu espero.",
+      "Eu estou bem até alguém perguntar. O senhor perguntou."
+    ],
+    "gravida": [
+      "É enjoo de manhã e medo de noite, doutor. Mas é um medo bom.",
+      "Ele chuta quando eu paro. Já nasceu mandando.",
+      "Me dê água e uma cadeira, que agora eu sou duas."
+    ],
+    "casado": [
+      "Casei, doutor! Agora erro em companhia.",
+      "A casa ficou pequena, e eu nunca tive tanto espaço.",
+      "Dormir a dois é bom. O lençol é que não concorda."
+    ],
+    "brigado": [
+      "Anda um nó aqui, doutor. Briguei com quem eu gostava de conversar.",
+      "Eu tinha razão na briga. Agora tenho a razão e mais ninguém.",
+      "Tem gente que eu vejo na rua e a comida azeda."
+    ],
+    "partida": [
+      "Vou embora, doutor. A terra aqui já me deu o que tinha, que era poeira.",
+      "Dizem que no Pará chove todo dia. Eu quero ver isso antes de morrer.",
+      "Não é desgosto, doutor. É fome com pressa."
+    ],
+    "fica": [
+      "O senhor pediu com jeito. Eu desfaço a trouxa, mas não jogo o cordão fora.",
+      "Fico, doutor. Se for para sofrer, que seja com quem sabe o meu nome.",
+      "Está bem. Mas quando eu reclamar, o senhor escuta."
+    ],
+    "adeus": [
+      "Fique com Deus, doutor. Cuide de quem ficou.",
+      "Se perguntarem por mim, diga que eu fui procurar chuva.",
+      "Eu não olho para trás, que é para não voltar."
+    ]
+  },
+  "duplas": [
+    {
+      "quem": [
+        "Rita",
+        "Socorro"
+      ],
+      "falas": [
+        "Socorro, esse pote está maior que você.",
+        "É que eu encolhi, dona Rita. O pote é o mesmo.",
+        "Largue um pouco, menina. Água não foge.",
+        "Foge, sim. Foge para o açude do coronel."
+      ]
+    },
+    {
+      "quem": [
+        "Belmira",
+        "Nazinha"
+      ],
+      "falas": [
+        "Nazinha, é verdade que você já escolheu o caixão?",
+        "Escolhi. É de você que eu ainda não escolhi a coroa.",
+        "Credo! E o testamento, ficou com quem?",
+        "Com quem me trouxer doce sem perguntar."
+      ]
+    },
+    {
+      "quem": [
+        "Osorio",
+        "Bastiao"
+      ],
+      "falas": [
+        "Bastião! Eu ia agora mesmo lhe pagar.",
+        "Você ia na direção contrária, Osório.",
+        "É que eu estava pegando distância.",
+        "Cavei poço fundo, homem. Mais fundo que a sua conta eu nunca vi."
+      ]
+    },
+    {
+      "quem": [
+        "Firmino",
+        "Damasio"
+      ],
+      "falas": [
+        "Essa faca que eu fiz já perdeu o fio?",
+        "Perdeu o fio e ganhou história, Firmino.",
+        "Traga que eu amolo. A história você guarda.",
+        "Guardo. O delegado também queria ela."
+      ]
+    },
+    {
+      "quem": [
+        "Quiteria",
+        "Ambrosio"
+      ],
+      "falas": [
+        "O padre soube que a senhora benzeu gente na porta da capela.",
+        "Benzi. A sombra lá é melhor.",
+        "A igreja não aprova, dona Quitéria.",
+        "A igreja não tem dor nas costas, Ambrósio. Vire aqui."
+      ]
+    },
+    {
+      "quem": [
+        "Zulmira",
+        "Filo"
+      ],
+      "falas": [
+        "Parada, menina! Desse jeito a barra sai torta.",
+        "Dona Zulmira, e se ele não aparecer?",
+        "Aí a gente encurta o vestido e você vai à festa.",
+        "A senhora já fez isso antes?"
+      ]
+    },
+    {
+      "quem": [
+        "Luzia",
+        "Tiao"
+      ],
+      "falas": [
+        "Tião, ontem você faltou à lição.",
+        "Eu cortei cana até escurecer, professora. Sonhei com a letra B.",
+        "E como ela era?",
+        "De barriga para a frente. Que nem o patrão."
+      ]
+    },
+    {
+      "quem": [
+        "Chico",
+        "Socorro"
+      ],
+      "falas": [
+        "Deixe que eu puxo essa corda, Socorro.",
+        "Você puxa torto, Chico.",
+        "É para demorar mais.",
+        "Então puxe. Eu também não estou com pressa."
+      ]
+    },
+    {
+      "quem": [
+        "Neves",
+        "Perpetua"
+      ],
+      "falas": [
+        "Você ainda conversa com o seu finado, Perpétua?",
+        "Todo dia. Agora ele me deixa terminar a frase.",
+        "O meu também melhorou muito.",
+        "A morte educa, Das Neves."
+      ]
+    },
+    {
+      "quem": [
+        "Januario",
+        "Damasio"
+      ],
+      "falas": [
+        "Faltou um bezerro na contagem, Damásio.",
+        "Na sua conta sempre falta um, Januário. E sempre no mesmo mês.",
+        "Bezerro anda.",
+        "Anda. Principalmente quando alguém puxa."
+      ]
+    },
+    {
+      "quem": [
+        "Rita",
+        "Juca"
+      ],
+      "falas": [
+        "Seu Juca, essa camisa já veio lavada.",
+        "Eu sei, dona Rita. É que eu gosto de ver a senhora lavar.",
+        "Então pague duas vezes.",
+        "Eu pagava dez."
+      ]
+    },
+    {
+      "quem": [
+        "Quiteria",
+        "Zefa"
+      ],
+      "falas": [
+        "Zefa, quantos você já pegou nesta vida?",
+        "Perdi a conta no trezentos. E você, quantos benzeu?",
+        "Os mesmos trezentos. Você fazia chorar e eu fazia dormir.",
+        "Então a vila é nossa, comadre."
+      ]
+    },
+    {
+      "quem": [
+        "Beppe",
+        "Manuel"
+      ],
+      "falas": [
+        "Isso é pão? Isso é tijolo, Manuel!",
+        "E isso é sapato, ó Beppe? Isso é uma gaiola com cordões.",
+        "Na Calábria o pão canta!",
+        "Em Trás-os-Montes o pão alimenta. Cantar, canta o padeiro."
+      ]
+    },
+    {
+      "quem": [
+        "Ifigenia",
+        "Quiteria"
+      ],
+      "falas": [
+        "A bênção, minha mais velha. A senhora reza com que folha?",
+        "Arruda e pinhão-roxo, minha filha. E você?",
+        "As mesmas. Eu só chamo por outro nome.",
+        "Folha não se importa com nome. Sente aqui."
+      ]
+    },
+    {
+      "quem": [
+        "Bilal",
+        "Jaco"
+      ],
+      "falas": [
+        "Seu Jacó, amanhã é sexta. O senhor já fechou as contas?",
+        "Fecho antes da primeira estrela, mestre Bilal. E o senhor?",
+        "Eu paro ao meio-dia. No sábado, para o senhor.",
+        "E no domingo, para eles. Entre nós, só sobra segunda para trabalhar."
+      ]
+    },
+    {
+      "quem": [
+        "Reed",
+        "Bastiao"
+      ],
+      "falas": [
+        "Mister Bastião, qual é a profundidade do poço?",
+        "Até onde tem água, seu Reed.",
+        "Preciso do número.",
+        "Então desça com a sua fita e me traga ele."
+      ]
+    }
+  ]
+}

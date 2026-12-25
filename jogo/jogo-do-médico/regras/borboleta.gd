@@ -8,6 +8,7 @@ extends RefCounted
 # Um nome novo não precisa ser cadastrado. Para ele ter consequência, basta uma linha em "ondas",
 # no arquivo textos/borboleta.json. Este arquivo só tem contas: quem desenha é vila/borboleta.gd.
 
+const Vida = preload("res://regras/vida.gd")
 const ARQUIVO := "res://textos/borboleta.json"
 const LEMBRA := 300  # acontecimentos guardados: o mais antigo sai
 const NA_TEIA := 60  # ligações de causa e efeito que o menu mostra
@@ -15,6 +16,7 @@ const CHANCE_DE_ACASO := 0.55  # de o dia trazer algo que ninguém chamou
 const DESCANSO := 12  # dias até o mesmo acaso poder voltar
 const SO_CHAMUSCOU := 0.15  # de dano, de 0 a 1: abaixo disso não há o que consertar
 const PERDEU_TUDO := 0.6
+const ADIA := 4  # noites que a doença da noiva empurra o casamento
 const CASAS := 31  # as da primeira vila, na ordem de $Casas
 const CASA_DO_BENTO := 6
 
@@ -114,12 +116,36 @@ static func quebrar_onda(p: Object, chegou: Dictionary) -> void:
 	var onda := onda_de(chegou.id)
 	if onda.is_empty():
 		return  # era de uma versão antiga do jogo
+	if perdeu_a_vez(p, onda, chegou.quem) or onda.has("casamento") and p.vida_ligada and mexer_no_casamento(p, onda, chegou):
+		return
 	var nome: String = chegou.nome if chegou.nome != "" else nome_de(chegou.quem)
 	aplicar(p, onda.efeito, chegou.quem)
 	var frase: String = onda.get("noticia", "").format({"nome": nome})
 	if frase != "":
 		p.ecos.append(frase)
 		ligar(p, chegou.de, onda.causa.format({"nome": nome}), frase)
+
+
+# A onda conta o que alguém fez, e esse alguém já morreu ou foi embora. A do sino é a única que é de quem morreu.
+static func perdeu_a_vez(p: Object, onda: Dictionary, quem: String) -> bool:
+	if onda.quando == "morreu":
+		return false
+	return not p.vivo(quem) or onda.efeito.get("sente", {}).keys().any(func(id: String) -> bool:
+		return id != "ele" and not p.vivo(id) and nome_de(id).get_slice(" ", nome_de(id).get_slice_count(" ") - 1) in onda.get("noticia", ""))
+
+
+# O dia do casamento quem marca é regras/vida.gd. Aqui a notícia espera por ele, ou o empurra para a frente.
+# Devolve true se a onda não quebra hoje.
+static func mexer_no_casamento(p: Object, onda: Dictionary, chegou: Dictionary) -> bool:
+	var casou: bool = p.povo.gente[chegou.quem].estado == "casado"
+	if onda.casamento == "adia":
+		for par: Dictionary in p.povo.noivos:
+			if par.quem == chegou.quem:
+				par.falta += ADIA
+		return casou
+	if not casou:
+		p.ondas.append(chegou.merged({"dia": p.dia + 1}, true))
+	return not casou
 
 
 static func ligar(p: Object, de: int, causa: String, efeito: String) -> void:
@@ -153,7 +179,7 @@ static func aplicar(p: Object, efeito: Dictionary, quem := "") -> void:
 		# "casa": "ele" é a casa de quem a onda conta. Senão, vem o lugar e o dono.
 		var estrago: Dictionary = efeito.estraga
 		var dono: String = quem if estrago.get("casa", "") == "ele" else estrago.get("dono", "")
-		danificar(p, estrago.get("lugar", lugar_de(dono)), estrago.causa, float(estrago.dano), dono)
+		danificar(p, estrago.get("lugar", lugar_de(dono, p)), estrago.causa, float(estrago.dano), dono)
 	if efeito.has("constroi"):
 		p.obras[efeito.constroi] = nova_obra(p, efeito.constroi, "nova", "", 0.0)
 	if efeito.has("anota"):  # uma onda pode levantar outra
@@ -177,6 +203,8 @@ static func conhecer() -> void:
 	for paciente: Dictionary in ler("consulta").pacientes:
 		nomes[paciente.id] = paciente.nome
 	nomes.merge(ler("vila").nomes, true)
+	for id: String in Vida.ler().vindos:
+		nomes[id] = Vida.ler().vindos[id].nome
 	var moradas := ler("moradas")
 	for id: String in moradas.moradores:
 		casas[int(moradas.moradores[id].casa)] = id
@@ -197,10 +225,25 @@ static func nome_de(id: String) -> String:
 
 
 # A casa de cada morador, como "casa:8". O número é o mesmo de textos/moradas.json. Vazio se não é da primeira vila.
-static func lugar_de(id: String) -> String:
+# Com a partida, é a de agora: quem casou mora na do outro, e quem chegou depois também tem a sua.
+static func lugar_de(id: String, p: Object = null) -> String:
 	conhecer()
+	if p and p.povo.get("gente", {}).has(id):
+		var mora: String = p.povo.gente[id].mora
+		var casa := Vida.casa_de(p, mora if mora != "" else id)
+		return "casa:%d" % casa if casa >= 0 else ""
 	var qual: Variant = casas.find_key(id)
 	return "" if qual == null else "casa:%d" % qual
+
+
+# De quem é a casa hoje, ou "" se está vazia.
+static func dono_da(p: Object, qual: int) -> String:
+	conhecer()
+	for id: String in p.povo.get("gente", {}):
+		if p.vivo(id) and Vida.casa_de(p, id) == qual:
+			return id
+	var antigo: String = casas[qual]
+	return antigo if p.vivo(antigo) and Vida.casa_de(p, antigo) == qual else ""
 
 
 # --- Estragos e obras --------------------------------------------------------
@@ -289,6 +332,8 @@ static func nome_da_obra(lugar: String, obra: Dictionary) -> String:
 		return frases.lojas.get(lugar.get_slice(":", 1), frases.loja)
 	if obra.causa == "nova":
 		return frases[lugar]
+	if obra.quem == "":
+		return frases.casa_vazia
 	return (frases.janela_de if tipo_de(lugar) == "janela" else frases.casa_de).format({"nome": nome_de(obra.quem)})
 
 
@@ -377,7 +422,7 @@ static func comecar_acaso(p: Object, id: String) -> void:
 	if id == "vendaval":
 		# O vento passa de noite: de manhã só resta ver o que ele levou.
 		var qual := casa_ao_acaso(p)
-		danificar(p, "casa:%d" % qual, "vento", p.acaso.randf_range(0.3, 0.5), casas[qual])
+		danificar(p, "casa:%d" % qual, "vento", p.acaso.randf_range(0.3, 0.5), dono_da(p, qual))
 		p.ecos.append(caso.noticia.format({"nome": nome_da_obra("casa:%d" % qual, p.obras["casa:%d" % qual])}))
 		return
 	p.acaso_de_hoje = {"id": id, "aberto": not caso.get("fogo", false)}
@@ -397,7 +442,7 @@ static func acaso(id: String) -> Dictionary:
 # Uma das casas da primeira vila, menos a do Bento e as que já estão em obra.
 static func casa_ao_acaso(p: Object) -> int:
 	conhecer()
-	var livres := casas.keys().filter(func(i: int) -> bool: return not p.obras.has("casa:%d" % i))
+	var livres := casas.keys().filter(func(i: int) -> bool: return not p.obras.has("casa:%d" % i) and dono_da(p, i) != "")
 	livres.sort()
 	return livres[p.acaso.randi_range(0, livres.size() - 1)]
 

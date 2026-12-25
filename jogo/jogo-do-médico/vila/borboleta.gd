@@ -381,7 +381,7 @@ func incendiar(lugar: String, de_proposito := false) -> Node3D:
 		if outro.lugar == lugar:
 			return outro
 	var construcao := no_de(lugar)
-	var dono: String = "" if lugar.begins_with("loja") else String(vila.moradas.portas.find_key(construcao))
+	var dono: String = "" if lugar.begins_with("loja") or not construcao in vila.moradas.portas.values() else String(vila.moradas.portas.find_key(construcao))
 	var fogo := acender(construcao, construcao.global_position, PAREDE_DA_LOJA if lugar.begins_with("loja") else PAREDE_DA_CASA)
 	fogo.rotation = Vector3.ZERO
 	fogo.lugar = lugar
@@ -536,7 +536,7 @@ func fim_do_dia() -> void:
 			fogo.apagar()
 	if Partida.acaso_de_hoje.has("casa"):  # o dia inteiro longe da vila
 		var lugar := "casa:%d" % Partida.acaso_de_hoje.casa
-		var dono: String = Borboleta.casas[int(Partida.acaso_de_hoje.casa)]
+		var dono: String = Borboleta.dono_da(Partida, int(Partida.acaso_de_hoje.casa))
 		Borboleta.danificar(Partida, lugar, "fogo", 0.4, dono)
 		Partida.recados.append(textos.rua.longe.format({"nome": chamar_de(lugar, dono)}))
 		Partida.acaso_de_hoje.erase("casa")

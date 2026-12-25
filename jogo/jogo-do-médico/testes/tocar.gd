@@ -85,6 +85,7 @@ func velocidade() -> float:
 func jogar() -> void:
 	await process_frame
 	var partida: Node = root.get_node("Partida")
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
 	partida.acasos_ligados = false

@@ -1,6 +1,7 @@
 {
  "obras": {
   "casa_de": "a casa de {nome}",
+  "casa_vazia": "a casa vazia",
   "janela_de": "a janela de {nome}",
   "casa_nova": "a casa dos retirantes",
   "loja": "a loja",
@@ -98,9 +99,9 @@
    "causa": "Você curou Dona Nazinha.", "noticia": "Dona Nazinha já enterrou dois médicos. Do terceiro ela gostou, e mandou avisar que por enquanto não enterra."},
   {"id": "osorio_paga", "quando": "curou", "quem": "Osorio", "demora": [2, 5], "chance": 0.6, "efeito": {"dinheiro": 12},
    "causa": "Você curou Seu Osório.", "noticia": "Seu Osório ganhou no baralho e pagou a consulta em dobro. Doze moedas, contadas duas vezes, de susto."},
-  {"id": "filo_casou", "quando": "curou", "quem": "Filo", "demora": [2, 4], "efeito": {"fama": 4, "honra": 1, "marca": "filo_casou"},
+  {"id": "filo_casou", "quando": "curou", "casamento": "espera", "quem": "Filo", "demora": [2, 4], "efeito": {"fama": 4, "honra": 1, "marca": "filo_casou"},
    "causa": "Você curou Filó.", "noticia": "Filó casou no sábado, em pé e dançando. O primeiro brinde foi para o noivo. O segundo foi para você."},
-  {"id": "filo_adiou", "quando": "piorou", "quem": "Filo", "demora": [1, 3], "se_nao": "filo_casou", "efeito": {"honra": -3},
+  {"id": "filo_adiou", "quando": "piorou", "casamento": "adia", "quem": "Filo", "demora": [1, 3], "se_nao": "filo_casou", "efeito": {"honra": -3},
    "causa": "Filó não sarou com você.", "noticia": "O casamento de Filó foi adiado. O vestido ficou pendurado na janela, e a rua inteira passa por ele."},
   {"id": "socorro_sem_agua", "quando": "piorou", "quem": "Socorro", "demora": [1, 2], "efeito": {"honra": -3, "fama": -1},
    "causa": "Socorro não sarou com você.", "noticia": "Socorro não carregou água. Três famílias descobriram, no mesmo dia, o peso de um pote."},

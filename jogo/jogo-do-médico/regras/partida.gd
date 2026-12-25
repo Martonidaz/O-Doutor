@@ -30,6 +30,8 @@ const Segredo = preload("res://regras/segredo.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
+const Vida = preload("res://regras/vida.gd")
+const Missoes = preload("res://regras/missoes.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -151,6 +153,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
 	"capoeira", "juras", "cobrancas",
 	"campo",
+	"povo",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
@@ -266,6 +269,9 @@ var mudancas: Array[String]  # o que o mapa ganhou ou perdeu
 var acaso_de_hoje: Dictionary
 var acasos_vistos: Dictionary  # o dia em que cada um veio pela última vez
 var acasos_ligados := true  # os testes desligam: nada vem do nada, e a sorte das ondas é sempre a mesma
+var povo: Dictionary  # a vida dos moradores, como em regras/vida.gd: idade, peso, família, laços e quem já se foi
+var destino := RandomNumberGenerator.new()  # o dado da vida dos moradores, separado para não mudar os outros sorteios
+var vida_ligada := true  # o tempo passa para os moradores e eles saem à rua. Os testes desligam
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
@@ -274,6 +280,7 @@ func _init() -> void:
 	corpo.seed = 1878
 	clinica.seed = 1878
 	sina.seed = 1878
+	destino.seed = 1878
 	comecar()
 
 
@@ -283,6 +290,7 @@ func _ready() -> void:
 		corpo.randomize()
 		clinica.randomize()
 		sina.randomize()
+		destino.randomize()
 
 
 func comecar() -> void:
@@ -385,6 +393,7 @@ func comecar() -> void:
 	mudancas = []
 	acaso_de_hoje = {}
 	acasos_vistos = {}
+	povo = Vida.nova(self)
 
 
 # --- Efeito borboleta: para o resto do jogo usar -----------------------------
@@ -590,7 +599,7 @@ func andar_a_fila() -> void:
 	atendidos_hoje += 1
 	fila.pop_front()
 	if fila.is_empty():
-		fila = embaralhar(range(TOTAL_DE_FICHAS).filter(func(i: int) -> bool: return not i in mortos()))
+		fila = embaralhar(fichas_da_vila())
 
 
 # O que um caso muda quando vira notícia. Partidas antigas não guardavam o jeito de receitar.
@@ -741,10 +750,17 @@ func dormir(na_cama := true) -> void:
 	chamar_quem_piorou()
 	Segredo.noite(self, falas_da_noite)
 	prontos = Oficio.amanhecer(self)
+	if vida_ligada:
+		Vida.amanhecer(self)
 	acaso.seed = hash([semente, dia])
 	Borboleta.passar_a_noite(self, de_ontem)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
+
+
+# Quem morreu ou foi embora não volta ao consultório.
+func fichas_da_vila() -> Array:
+	return Vida.fichas_da_vila(self)
 
 
 # Gente comum só comenta. Gente perigosa faz alguma coisa.
@@ -1146,12 +1162,9 @@ func lembranca_de(paciente: String) -> String:
 	return Casos.lembranca(ultimo_caso(paciente))
 
 
+# Está viva e ainda mora aqui. Quem foi embora também não atende a porta nem manda ninguém atrás do doutor.
 func vivo(paciente: String) -> bool:
-	return not paciente in obitos
-
-
-func mortos() -> Array:
-	return obitos.map(func(quem: String) -> int: return prontuario[quem].ficha)
+	return Vida.mora(self, paciente)
 
 
 # A noite decide se a doença parou, piorou ou levou o doente. Roda antes de a notícia mexer na honra.
@@ -1183,18 +1196,24 @@ func evoluir(caso: Dictionary) -> void:
 
 func enterrar(caso: Dictionary) -> void:
 	var quem: String = caso.paciente
+	Vida.sair(self, quem, "morreu", true)  # a casa, a família e o velório
 	obitos.append(quem)
-	prontuario[quem].ficha = caso.ficha
+
+
+# Morreu ou foi embora: ninguém mais espera nada desta pessoa, nem ela do doutor.
+func esquecer(quem: String) -> void:
 	inimigos.erase(quem)
 	juras.erase(quem)
 	cobrancas.erase(quem)
 	fieis.erase(quem)
 	intimidade.erase(quem)
 	mentiras = mentiras.filter(func(mentira: Dictionary) -> bool: return mentira.quem != quem)
-	fila.erase(caso.ficha)
-	retornos = retornos.filter(func(outro: Dictionary) -> bool: return outro.ficha != caso.ficha)
+	sabem.erase(quem)
+	Missoes.perder(self, quem)
+	fila.erase(Vida.posicao_na_fila(quem))
+	retornos = retornos.filter(func(outro: Dictionary) -> bool: return outro.paciente != quem)
 	if fila.is_empty():
-		fila = embaralhar(range(TOTAL_DE_FICHAS).filter(func(i: int) -> bool: return not i in mortos()))
+		fila = embaralhar(fichas_da_vila())
 
 
 # Quem piorou passa na frente da fila.

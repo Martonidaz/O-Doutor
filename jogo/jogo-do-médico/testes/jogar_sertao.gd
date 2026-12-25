@@ -40,6 +40,7 @@ func abrir(dia: int, ano: int) -> void:
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
 	partida.acasos_ligados = false

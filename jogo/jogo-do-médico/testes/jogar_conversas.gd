@@ -107,6 +107,7 @@ func jogar() -> void:
 	partida.dia = 2
 	partida.marcas.append_array(["cena_defunto", "cena_bode"] as Array[String])
 	partida.dado.seed = 1
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
 	partida.visitas_ligadas = false

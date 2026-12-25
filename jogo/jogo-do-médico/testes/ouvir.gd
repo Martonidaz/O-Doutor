@@ -50,6 +50,7 @@ func jogar() -> void:
 	await process_frame
 	som = root.get_node("Som")
 	partida = root.get_node("Partida")
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
 	partida.acasos_ligados = false

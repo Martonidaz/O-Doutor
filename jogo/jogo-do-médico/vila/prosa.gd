@@ -66,6 +66,8 @@ func quem_gosta() -> String:
 func boneco(id: String) -> Node3D:
 	if id == com and is_instance_valid(figurante):
 		return vila.corpo_de(figurante)
+	if vila.moradas.id_do_companheiro == id:
+		return vila.moradas.companheiro
 	return vila.moradas.dono if vila.moradas.dentro == id and vila.moradas.dono else vila.moradas.na_rua(id)
 
 
@@ -209,6 +211,7 @@ func caminhos(id: String) -> Array[Dictionary]:
 			break
 		var quando: String = "" if dias == 0 else "     (%s)" % (textos.amanha if dias == 1 else textos.daqui_a.format({"dias": dias}))
 		opcoes.append({"texto": pedido.texto + quando, "ativa": dias == 0, "acao": pedir.bind(id, degrau, pedido)})
+	opcoes.append_array(vila.vida.opcoes_da_prosa(id))
 	if not "jeito:" + id in Partida.feito_hoje:
 		for jeito: String in textos.jeitos:
 			opcoes.append({"texto": escrever_chance(id, textos.jeitos[jeito], jeito), "acao": tentar.bind(id, jeito)})

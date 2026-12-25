@@ -455,6 +455,8 @@ func alvos() -> Array[Dictionary]:
 	for id: String in cenas:
 		var cena: Dictionary = cenas[id]
 		var passo: Dictionary = cena.ficha
+		if not is_instance_valid(cena.alvo):
+			continue  # saiu do trabalho agora mesmo: vigiar() acha onde a pessoa está
 		match passo.tipo:
 			"conversa":
 				lista.append({"no": cena.alvo, "dica": passo.get("dica", textos.falar.format({"nome": nome_de(passo.com, passo)})),

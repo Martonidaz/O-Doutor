@@ -70,7 +70,8 @@ O narrador deve falar em 0,85 do ritmo normal. Como a esticada já deixa a fala 
 | `mistura` | Quais vozes do Kokoro entram, e quanto de cada. |
 | `tom` | Menor que 1 é mais grave. Maior é mais agudo. |
 | `ritmo` | Menor que 1 é mais devagar. |
-| `sotaque` | `capital` mantém o "tchi" e o "dji". Sem este campo, a pessoa é do sertão. |
+| `sotaque` | O nome de uma lista em `sotaques`: `capital`, `minas`, `bahia`, `italia`, `marrocos`, `gales`, `gaucho` ou `portugal`. Sem este campo, a pessoa é do sertão. |
+| `sotaques` | Para cada sotaque, que símbolo de som troca por qual, na ordem. O da `capital` é vazio: mantém o "tchi" e o "dji". |
 | `mesma_voz` | Nomes diferentes da mesma pessoa. "Um tropeiro" é Damião antes de dizer o nome. |
 | `pronuncia` | Palavras que o programa lê errado, escritas do jeito que se fala. |
 
@@ -82,7 +83,7 @@ O narrador deve falar em 0,85 do ritmo normal. Como a esticada já deixa a fala 
 | `def em_cena(texto, voz)` | Corta o texto nos parênteses. O que está dentro vai para o narrador. |
 | `def contado(texto, voz)` | Corta nas aspas. O que está dentro vai para a pessoa. |
 | `falas_do_jogo()` | Lê todos os textos do jogo e monta a lista do que alguém pode dizer. |
-| `sons.replace("tʃ", "t")` | O texto vira símbolos de som antes de virar voz. Trocar o símbolo troca o sotaque. |
+| `re.sub(de, para, sons)` | O texto vira símbolos de som antes de virar voz. Trocar o símbolo troca o sotaque. |
 | `sum(... * peso ...)` | A média ponderada das vozes. |
 | `resample_poly(som, ...)` | Estica ou encolhe a gravação, como na conta de cima. |
 | `np.sqrt(np.mean(som[alto] ** 2))` | O volume médio: eleva ao quadrado, tira a média e a raiz. Dividir por ele deixa todos com o mesmo volume. |

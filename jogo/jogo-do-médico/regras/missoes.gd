@@ -2,6 +2,7 @@ extends RefCounted
 # As contas das missões: quando cada uma se oferece, o que cada escolha muda e quando uma tarefa falha.
 # Aqui não há tela nem boneco. O texto está em textos/missoes.json, e quem encena é vila/missoes.gd.
 
+const Vida = preload("res://regras/vida.gd")
 const COMECO := "inicio"
 const ESTRANHOS_POR_DIA := 2
 const PEDIDOS_POR_DIA := 2
@@ -63,7 +64,7 @@ static func pode(quando: Dictionary, agora: Dictionary) -> bool:
 static func retrato(partida: Object, periodo: String, tempo: String) -> Dictionary:
 	return {"dia": partida.dia, "ano": partida.ano, "honra": partida.honra, "fama": partida.fama, "cidade": partida.cidade,
 		"marcas": partida.marcas, "intimidade": partida.intimidade, "missoes": partida.missoes, "sabem": partida.sabem,
-		"boato": partida.boato, "rival": partida.rival, "periodo": periodo, "tempo": tempo}
+		"boato": partida.boato, "rival": partida.rival, "periodo": periodo, "tempo": tempo, "partida": partida}
 
 
 static func acabou(missoes: Dictionary, id: String) -> bool:
@@ -74,11 +75,37 @@ static func andando(missoes: Dictionary, id: String) -> bool:
 	return missoes.has(id) and missoes[id].passo != ""
 
 
+static var gente := {}  # o id de cada missão e de quem ela precisa
+
+
+static func gente_de(id: String) -> Array:
+	if gente.is_empty():
+		for missao: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://textos/missoes.json")).missoes:
+			gente[missao.id] = [missao.get("quem", "")] + missao.passos.values().map(func(passo: Dictionary) -> String: return passo.get("com", ""))
+	return gente.get(id, [])
+
+
+# Quem morreu, foi embora ou já casou não pode mais fazer a parte dele.
+static func ha_gente(partida: Object, id: String) -> bool:
+	return gente_de(id).all(partida.vivo) and Vida.sao_solteiros(partida, id)
+
+
+# Há uma missão em andamento que ainda passa por esta pessoa?
+static func precisam_de(partida: Object, quem: String) -> bool:
+	return partida.missoes.keys().any(func(id: String) -> bool: return andando(partida.missoes, id) and quem in gente_de(id))
+
+
+static func perder(partida: Object, quem: String) -> void:
+	for id: String in partida.missoes.keys():
+		if andando(partida.missoes, id) and quem in gente_de(id):
+			ir_para(partida, id, "", "morreu")
+
+
 # As que se oferecem agora. As tramas aparecem sempre que podem. Estranhos e pedidos, só alguns por dia:
 # a ordem sai de uma conta com o nome e o dia, então é a mesma o dia inteiro e outra amanhã.
 static func ofertas(lista: Array, agora: Dictionary) -> Array:
 	var livres := lista.filter(func(missao: Dictionary) -> bool:
-		if andando(agora.missoes, missao.id):
+		if andando(agora.missoes, missao.id) or not ha_gente(agora.partida, missao.id):
 			return false
 		if acabou(agora.missoes, missao.id):
 			var volta := int(missao.get("repete", 0))

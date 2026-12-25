@@ -36,6 +36,17 @@
   "Coronel Honório": ["Na capital, a farinha de graça vale oito mil-réis", "O senhor me ameaça com um livro? E quem é que vai ler? Eu nunca deixei que aprendessem."],
   "Doutor Praxedes": ["Com distinção", "Com distinção.", "Ah. É o colega."]
  },
+ "sotaques": {
+  "sertao": [["tʃ", "t"], ["dʒ", "d"]],
+  "capital": [],
+  "minas": [["ɾ\\b", ""]],
+  "bahia": [["ɾ\\b", ""]],
+  "italia": [["tʃ", "t"], ["dʒ", "d"], ["x", "r"]],
+  "marrocos": [["tʃ", "t"], ["dʒ", "d"], ["x", "r"], ["ʊ\\b", "o"]],
+  "gales": [["tʃ", "t"], ["dʒ", "d"], ["[xɾr]", "ɹ"]],
+  "gaucho": [["tʃy", "te"], ["dʒy", "de"], ["ʊ\\b", "o"], ["x", "r"]],
+  "portugal": [["tʃ", "t"], ["dʒ", "d"], ["[sz]\\b", "ʃ"], ["x", "r"]]
+ },
  "vozes": {
   "Zenóbia": {"mistura": {"af_heart": 0.6, "pf_dora": 0.4}, "tom": 0.92, "ritmo": 0.92},
   "o retratista": {"mistura": {"im_nicola": 0.7, "pm_alex": 0.3}, "tom": 1.05, "ritmo": 1.05, "sotaque": "capital"},
@@ -235,6 +246,16 @@
   "Olegário": {"mistura": {"im_nicola": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.92},
   "Seu Libório": {"mistura": {"em_alex": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.88},
   "Gonçalo": {"mistura": {"am_onyx": 0.5, "pm_alex": 0.5}, "tom": 0.92, "ritmo": 0.94},
-  "Dimas": {"mistura": {"af_sky": 0.5, "pf_dora": 0.5}, "tom": 1.2, "ritmo": 1.08}
+  "Dimas": {"mistura": {"af_sky": 0.5, "pf_dora": 0.5}, "tom": 1.2, "ritmo": 1.08},
+  "Beppe Rossi": {"mistura": {"im_nicola": 0.7, "pm_alex": 0.3}, "tom": 1.06, "ritmo": 1.03, "sotaque": "italia"},
+  "Dona Chiquinha do Serro": {"mistura": {"af_nicole": 0.25, "pf_dora": 0.75}, "tom": 1.04, "ritmo": 0.88, "sotaque": "minas"},
+  "Mestre Bilal": {"mistura": {"am_onyx": 0.4, "pm_alex": 0.6}, "tom": 0.92, "ritmo": 0.88},
+  "Dona Ifigênia": {"mistura": {"af_kore": 0.35, "pf_dora": 0.65}, "tom": 0.92, "ritmo": 0.94, "sotaque": "bahia"},
+  "Seu Jacó Benchimol": {"mistura": {"em_alex": 0.6, "pm_santa": 0.4}, "tom": 0.94, "ritmo": 0.92, "sotaque": "marrocos"},
+  "Dona Genoveva Prates": {"mistura": {"if_sara": 0.45, "pf_dora": 0.55}, "tom": 0.86, "ritmo": 1.0, "sotaque": "gaucho"},
+  "Mister Reed": {"mistura": {"bm_fable": 0.65, "pm_alex": 0.35}, "tom": 1.04, "ritmo": 0.94, "sotaque": "gales"},
+  "Dona Jaci Kariri": {"mistura": {"jf_alpha": 0.3, "pf_dora": 0.7}, "tom": 0.92, "ritmo": 0.86},
+  "Seu Manuel Padeiro": {"mistura": {"bm_daniel": 0.45, "pm_santa": 0.55}, "tom": 0.92, "ritmo": 1.04, "sotaque": "portugal"},
+  "Dona Zoraide": {"mistura": {"ef_dora": 0.45, "pf_dora": 0.55}, "tom": 1.0, "ritmo": 0.98}
  }
 }
