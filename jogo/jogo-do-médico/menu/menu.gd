@@ -15,6 +15,8 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"baralho_marcado": "baralho marcado", "alianca": "aliança",
 	"lupa": "lupa", "martelo_de_reflexo": "martelo de reflexo", "pincas": "pinças", "lampiao_de_exame": "lampião de exame", "microscopio": "microscópio",
 	"colete": "colete listrado", "panama": "chapéu panamá", "boina": "boina", "flor": "flor de lapela", "lenco_de_chita": "lenço de chita",
+	"patente": "patente de capitão da Guarda", "berrante": "berrante de Teodorico", "bengala_do_finado": "bengala do finado",
+	"jornal_emoldurado": "jornal emoldurado", "sineta": "sineta do Barão",
 	"poncho": "poncho", "monoculo": "monóculo", "fraque": "fraque",
 	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
 	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
@@ -36,9 +38,21 @@ func _ready() -> void:
 	%Arvore.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirHabilidades.grab_focus())
+	%AbrirTeia.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Teia.abrir())
+	%Teia.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirTeia.grab_focus())
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
+	%AbrirJunto.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Junto.abrir())
+	%Junto.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirJunto.grab_focus())
 	%IrAoInicio.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().paused = false
@@ -49,6 +63,15 @@ func _ready() -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	# Na rua, o B do controle é a esquiva: ele fecha o menu, mas não abre.
+	if evento is InputEventJoypadButton and not visible and not evento.is_action_pressed("menu"):
+		return
+	if evento.is_action_pressed("ui_cancel"):  # das opções e das habilidades, volta um passo só
+		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Junto]:
+			if visible and pagina.visible:
+				pagina.fechar()
+				get_viewport().set_input_as_handled()
+				return
 	if evento.is_action_pressed("menu") or evento.is_action_pressed("ui_cancel"):
 		alternar()
 		get_viewport().set_input_as_handled()
@@ -62,10 +85,13 @@ func alternar() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		%Opcoes.hide()
 		%Arvore.hide()
+		%Teia.hide()
+		%Junto.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
 	else:
+		Rede.parar_de_procurar_se_sozinho()
 		Input.mouse_mode = mouse_antes
 
 
@@ -87,8 +113,8 @@ func agora() -> String:
 	var objetivo := vila.get_node_or_null("%Objetivo") as Label
 	if objetivo == null:
 		return ""
-	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.jornada.andamento()
-	return "\n".join(linhas).strip_edges()
+	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.politica.andamento() + vila.jornada.andamento()
+	return "\n".join(linhas).strip_edges() + vila.missoes.para_o_menu()
 
 
 func preencher() -> void:

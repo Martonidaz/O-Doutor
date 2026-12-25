@@ -57,6 +57,8 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_habilidades/partida.save"
+	partida.acasos_ligados = false
+	partida.vida_ligada = false
 	partida.comecar()
 	partida.historia_ligada = false
 	partida.casos_ligados = false

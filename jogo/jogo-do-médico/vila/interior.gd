@@ -203,6 +203,23 @@ func mostrar_objeto(tipo: String) -> void:
 			bloco(Vector3(0.15, 0.42, 0.13), lugar + Vector3(0, 0.91, 0), Materiais.madeira(Color("a8743c")))
 
 
+# Um berço de balanço, com o pano por cima.
+func por_berco() -> void:
+	if has_node("Berco"):
+		return
+	var berco := Node3D.new()
+	berco.name = "Berco"
+	berco.position = Vector3(2.9, 0, -0.6)
+	add_child(berco)
+	var madeira := Materiais.madeira(Color("7a5230"))
+	mapa.bloco(Vector3(0.6, 0.06, 1.0), Vector3(0, 0.35, 0), madeira, false, berco)
+	for lado: float in [-1.0, 1.0]:
+		mapa.bloco(Vector3(0.05, 0.36, 1.0), Vector3(0.3 * lado, 0.5, 0), madeira, false, berco)
+		mapa.bloco(Vector3(0.6, 0.5, 0.05), Vector3(0, 0.45, 0.5 * lado), madeira, false, berco)
+		mapa.bloco(Vector3(0.7, 0.35, 0.05), Vector3(0, 0.17, 0.4 * lado), madeira, false, berco)
+	mapa.bloco(Vector3(0.5, 0.14, 0.7), Vector3(0, 0.47, 0.1), Materiais.pano(Color("e8dcc0")), false, berco)
+
+
 func por_bode() -> void:
 	var bode := Cavalo.bode(Color("d8cfc0"))
 	add_child(bode)

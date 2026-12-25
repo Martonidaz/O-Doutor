@@ -84,8 +84,8 @@ func livre() -> bool:
 
 # Girar a câmera também é comando: quem olha em volta está jogando.
 func _input(evento: InputEvent) -> void:
-	var andou: bool = evento is InputEventMouseMotion and evento.relative.length() > 2.0
-	var apertou: bool = (evento is InputEventKey or evento is InputEventMouseButton or evento is InputEventScreenTouch) and evento.is_pressed()
+	var andou: bool = evento is InputEventMouseMotion and evento.relative.length() > 2.0 or evento is InputEventJoypadMotion and Controle.mexeu(evento)
+	var apertou: bool = (evento is InputEventKey or evento is InputEventMouseButton or evento is InputEventScreenTouch or evento is InputEventJoypadButton) and evento.is_pressed()
 	if andou or apertou or evento is InputEventAction or evento is InputEventScreenDrag:
 		parado = 0.0
 		proximo = Ocio.PRIMEIRO

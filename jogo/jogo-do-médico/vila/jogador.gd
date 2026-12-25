@@ -13,6 +13,7 @@ const NADAR := 1.7
 const FUNDO := 0.95  # metros de água: daqui para baixo o pé não alcança
 const MOUSE := 0.003  # radianos por ponto que o mouse anda
 const GIRO_TECLADO := 2.0  # radianos por segundo
+const GIRO_ALTURA := 1.2  # a alavanca direita do controle, para cima e para baixo
 const ESQUIVA := 0.3  # segundos: enquanto dura, golpe nenhum pega
 const PULO := 8.5  # metros por segundo, no salto da esquiva
 const DESCANSO_DA_ESQUIVA := 0.55
@@ -66,7 +67,8 @@ func _physics_process(delta: float) -> void:
 	var entrada := Vector2.ZERO
 	if ativo:
 		entrada = Input.get_vector("esquerda", "direita", "frente", "tras")
-		girar_camera(Input.get_axis("camera_direita", "camera_esquerda") * GIRO_TECLADO * delta, 0)
+		girar_camera(Input.get_axis("camera_direita", "camera_esquerda") * GIRO_TECLADO * delta,
+			Input.get_axis("camera_baixo", "camera_cima") * GIRO_ALTURA * delta)
 
 	var defende: bool = ativo and cavalo == null and not nadando and Input.is_action_pressed("defender")
 	if defende and guarda_ha < 0:

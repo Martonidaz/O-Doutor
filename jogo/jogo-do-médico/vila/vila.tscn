@@ -1,5 +1,6 @@
-[gd_scene load_steps=75 format=3]
+[gd_scene load_steps=76 format=3]
 
+[ext_resource type="Script" path="res://vila/legenda.gd" id="legenda_gd"]
 [ext_resource type="Script" path="res://vila/aviso.gd" id="aviso"]
 [ext_resource type="Script" path="res://vila/vila.gd" id="1"]
 [ext_resource type="Script" path="res://vila/gestos.gd" id="gestos"]
@@ -607,6 +608,10 @@ cor_calca = Color(0.2, 0.18, 0.2, 1)
 cor_chapeu = Color(0.12, 0.1, 0.12, 1)
 cor_pele = Color(0.8, 0.6, 0.46, 1)
 
+[node name="Joao" parent="Moradores" instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 12.8)
+script = ExtResource("7")
+
 [node name="Portas" type="Node3D" parent="."]
 
 [node name="Porta1" type="Label3D" parent="Portas"]
@@ -868,6 +873,7 @@ theme_override_constants/outline_size = 6
 
 [node name="Legenda" type="Label" parent="Interface"]
 unique_name_in_owner = true
+script = ExtResource("legenda_gd")
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0

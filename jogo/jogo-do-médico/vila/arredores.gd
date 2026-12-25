@@ -122,7 +122,7 @@ func cemiterio(lugar: Node3D) -> void:
 		bloco(Vector3(5.4, 0.9, 0.3), Vector3(4.3 * lado, 0.45, 6), cal, lugar, true)
 		bloco(Vector3(0.45, 2.2, 0.45), Vector3(1.6 * lado, 1.1, 6), cal, lugar, true)
 	var madeira := Materiais.madeira(Color("5a4636"))
-	for i in 20:
+	for i in 15:  # a fileira da frente fica para quem morre durante o jogo, em vila/vida.gd
 		# Mais da metade das cruzes é pequena.
 		var tamanho := 0.6 if i % 5 < 3 else 1.0
 		var onde := Vector3(-5.2 + 2.6 * (i % 5), 0, -4.4 + 2.6 * (i / 5))

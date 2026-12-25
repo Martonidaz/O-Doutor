@@ -66,6 +66,8 @@ func quem_gosta() -> String:
 func boneco(id: String) -> Node3D:
 	if id == com and is_instance_valid(figurante):
 		return vila.corpo_de(figurante)
+	if vila.moradas.id_do_companheiro == id:
+		return vila.moradas.companheiro
 	return vila.moradas.dono if vila.moradas.dentro == id and vila.moradas.dono else vila.moradas.na_rua(id)
 
 
@@ -182,8 +184,8 @@ func tinir(antes: int) -> void:
 # --- Conversa solta ----------------------------------------------------------
 
 # Sem assunto marcado: o que dá para pedir, tentar ou oferecer.
-func solta(id: String, fala: String) -> void:
-	chegar(id)
+func solta(id: String, fala: String, alguem: Node3D = null) -> void:
+	chegar(id, alguem)
 	if Partida.nivel_de_afinidade(id) == "inimigo":
 		de_mal(id)
 	else:
@@ -197,6 +199,8 @@ func tem_caminho(id: String) -> bool:
 
 func caminhos(id: String) -> Array[Dictionary]:
 	var opcoes: Array[Dictionary] = []
+	if id == "Joao" and vila.joao.espera_pergunta():
+		opcoes.append({"texto": vila.joao.textos.depois, "acao": perguntar_o_resto})
 	var favor: Dictionary = vila.moradas.favor_daqui(id)
 	if favor and favor.has("intimidade") and Partida.favor == "":
 		opcoes.append({"texto": textos.favor.format({"nome": apelido(id)}), "acao": vila.moradas.pedir.bind(favor)})
@@ -209,13 +213,21 @@ func caminhos(id: String) -> Array[Dictionary]:
 			break
 		var quando: String = "" if dias == 0 else "     (%s)" % (textos.amanha if dias == 1 else textos.daqui_a.format({"dias": dias}))
 		opcoes.append({"texto": pedido.texto + quando, "ativa": dias == 0, "acao": pedir.bind(id, degrau, pedido)})
+	opcoes.append_array(vila.vida.opcoes_da_prosa(id))
 	if not "jeito:" + id in Partida.feito_hoje:
 		for jeito: String in textos.jeitos:
 			opcoes.append({"texto": escrever_chance(id, textos.jeitos[jeito], jeito), "acao": tentar.bind(id, jeito)})
+	opcoes.append_array(vila.politica.caminhos(id))
 	# Se nada disso serve agora, não há o que escolher.
 	if not opcoes.any(func(opcao: Dictionary) -> bool: return opcao.get("ativa", true)):
 		opcoes.clear()
 	return opcoes
+
+
+# Quem desmascarou Seu João conserta com a pergunta que ele mais gosta de ouvir.
+func perguntar_o_resto() -> void:
+	Partida.ouvir_conto("perguntou")
+	seguir("Joao", vila.joao.textos.curou)
 
 
 func pedir(id: String, degrau: String, pedido: Dictionary) -> void:
@@ -245,6 +257,7 @@ func de_mal(id: String) -> void:
 		opcoes.append({"texto": escrever_chance(id, textos.desculpa, "convencer"), "acao": desculpar.bind(id)})
 	if not "jeito:" + id in Partida.feito_hoje:
 		opcoes.append({"texto": escrever_chance(id, textos.jeitos.intimidar, "intimidar"), "acao": tentar.bind(id, "intimidar")})
+	opcoes.append_array(vila.politica.caminhos(id))  # com um inimigo também se negocia
 	if opcoes.is_empty():
 		vila.despedir_falando(boneco(id), voz(id), fala)
 		return

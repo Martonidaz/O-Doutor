@@ -4,6 +4,7 @@ extends Control
 const Doencas = preload("res://regras/doencas.gd")
 const Casos = preload("res://regras/casos.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
+const Vida = preload("res://regras/vida.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Diario = preload("res://registro/diario.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
@@ -127,7 +128,7 @@ func narrar_chegada() -> void:
 		var modelos: Array = casos.chegada[("volta_ferida" if tipo == "ferida" else "volta") if vez.volta else tipo]
 		frases.append(modelos[Partida.dia % modelos.size()])
 	else:
-		var abre: String = ficha.chegada + "\n\n" + textos.pergunta.format(ficha)
+		var abre: String = Vida.chegada(Partida, ficha) + "\n\n" + textos.pergunta.format(ficha)
 		frases.append(abre)
 		ouvir.append(abre)
 	if ouvir.is_empty() or ouvir[-1] != frases[-1]:

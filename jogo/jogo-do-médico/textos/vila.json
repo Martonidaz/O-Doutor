@@ -30,6 +30,26 @@
       "media": "Doutor.",
       "baixa": "Ainda por aqui? Homem teimoso da gota."
     },
+    "Teodorico": {
+      "alta": "Doutor. Que alegria mansa, ver o senhor.",
+      "media": "Boa tarde. Fale baixo, por favor.",
+      "baixa": "Que flores o senhor prefere, doutor? É só curiosidade."
+    },
+    "Hermengarda": {
+      "alta": "Ataliba ficou contente. Ele simpatiza com o senhor.",
+      "media": "Doutor. O meu marido lhe manda bom dia.",
+      "baixa": "Ataliba me pediu que eu não olhasse para o senhor."
+    },
+    "Florencio": {
+      "alta": "Doutor! O homem do futuro! Digo, o segundo homem do futuro!",
+      "media": "Bom dia! Já ouviu falar em telégrafo? Vai ouvir!",
+      "baixa": "Ah. A oposição."
+    },
+    "Tiburcio": {
+      "alta": "Doutor! Já votou hoje?",
+      "media": "Psiu! Tem voto fresco!",
+      "baixa": "Não me viu, doutor. Nem eu ao senhor."
+    },
     "Nicolau": {
       "alta": "Pro senhor, só o que há de mais arretado!",
       "media": "Olha a mercadoria! Barato que só a peste!",
@@ -44,6 +64,11 @@
       "alta": "Colega! Com o seu nome e o meu tônico, ninguém segura nós dois!",
       "media": "Psiu. Doutor. Venha cá.",
       "baixa": "Ninguém confia? Oxente, isso se conserta com um sorriso."
+    },
+    "Joao": {
+      "alta": "Doutor! Sente aqui, que eu guardei o pedaço mais bonito desta calçada para o senhor!",
+      "media": "Boa tarde, doutor! O senhor quer a verdade ou quer uma coisa boa?",
+      "baixa": "Está tarde, doutor. É só isso. Não tenho mais nada a declarar."
     }
   },
   "visitar": "E   Visitar {nome}",
@@ -57,9 +82,14 @@
     "Inacia": "Inácia",
     "Elias": "Padre Elias",
     "Honorio": "Coronel Honório",
+    "Teodorico": "Coronel Teodorico",
+    "Hermengarda": "Dona Hermengarda",
+    "Florencio": "Coronel Florêncio",
+    "Tiburcio": "Tibúrcio, o cabalista",
     "Nicolau": "Nicolau, o mascate",
     "Celeste": "Irmã Celeste",
-    "Salustiano": "Salustiano, o curandeiro de feira"
+    "Salustiano": "Salustiano, o curandeiro de feira",
+    "Joao": "Seu João"
   },
   "conversar": "E   Conversar com {nome}",
   "comprar": "E   Comprar de Nicolau",
@@ -159,7 +189,8 @@
   },
   "pegar": {
     "pote": "E   Pegar o pote",
-    "pedra": "E   Pegar a pedra"
+    "pedra": "E   Pegar a pedra",
+    "lamparina": "E   Pegar a lamparina acesa"
   },
   "na_mao": "Aperte F ou clique para arremessar.",
   "reacoes": {
@@ -382,6 +413,22 @@
       "Já gastei prosa demais com o senhor por hoje.",
       "Meu tempo custa caro, doutor. O seu eu ainda estou avaliando."
     ],
+    "Teodorico": [
+      "Vá descansar, doutor. Homem descansado morre mais bonito.",
+      "Se receber flores minhas, olhe o dia no cartão."
+    ],
+    "Hermengarda": [
+      "Ataliba manda lembranças. Eu escolhi quais.",
+      "Hoje não, doutor. É dia de a gente ficar em silêncio, eu e ele. Ele começou primeiro."
+    ],
+    "Florencio": [
+      "Amanhã, doutor! Amanhã é a minha palavra preferida!",
+      "Estou atrasado para o futuro, com licença!"
+    ],
+    "Tiburcio": [
+      "Hoje eu já vendi todas as minhas opiniões, doutor. Amanhã chegam novas.",
+      "Se um coronel perguntar, eu estava do lado dele."
+    ],
     "Celeste": [
       "Vá cuidar de quem precisa, doutor. Eu estou bem.",
       "Estou de olho no senhor. E eu não sou a única."
@@ -429,6 +476,10 @@
       "Doutor, o Mimoso piscou para mim!",
       "Eu já sei aboiar. O boi é que ainda não sabe que sou eu.",
       "Gonçalo disse para eu não conversar. Bom dia, doutor!"
+    ],
+    "Joao": [
+      "Por hoje acabou, doutor. A história, não. Eu.",
+      "Volte amanhã, que eu estou deixando a próxima de molho."
     ]
   },
   "chamar_para_dancar": {

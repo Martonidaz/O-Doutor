@@ -19,6 +19,7 @@ const Alem = preload("res://vila/alem.gd")
 const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069", "d8c3a5", "c9b7a0", "e8cfc0"]
 const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
 
+const CASA_DE_JOAO := Vector3(-27, 0, 27.5)  # na ponta da rua do poente
 const ACAMPAMENTO := Vector3(22, 0, 82)
 const PEDACOS := 11  # quantas faixas de 59 metros cabem da cerca do norte até a praia
 const LONGE := 110.0  # daqui para lá a névoa já esconde, e a placa de vídeo descansa
@@ -58,6 +59,7 @@ func montar(dona: Node3D) -> void:
 	soltos()
 	for item: Array in Bichos.NO_MAPA:  # por último: o sorteio deles não muda o lugar do resto
 		soltar_bicho(item[0], Color(item[1]), item[2], item[3], "%s_da_estrada" % item[0])
+	casa(CASA_DE_JOAO, 1.0)  # a última: o número dela está em textos/moradas.json, e os das outras não mudam
 	atualizar_porteiras()
 	for nome: String in ["Casas", "Consultorio", "Poco", "Capela", "Soltos", "Bichos", "Moradores", "Pacientes", "Cavalo", "Mapa"]:
 		so_de_perto(vila.get_node(nome))
@@ -112,14 +114,14 @@ func afastar_morros() -> void:
 		morro.scale.y = 1.5
 
 
-func estrada(lugar: Vector3, tamanho: Vector2) -> void:
+func estrada(lugar: Vector3, tamanho: Vector2, pai: Node3D = self) -> void:
 	var forma := PlaneMesh.new()
 	forma.size = tamanho
 	var faixa := MeshInstance3D.new()
 	faixa.mesh = forma
 	faixa.material_override = Materiais.areia(Color("d8ae78"))
 	faixa.position = lugar
-	add_child(faixa)
+	pai.add_child(faixa)
 
 
 # "para" é o lado da frente: 1 olha para leste, -1 para oeste.

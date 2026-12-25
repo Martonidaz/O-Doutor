@@ -26,9 +26,7 @@ const BOTOES := {
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 104)}
 const ALTURA_PARA_O_DEDO := 52.0  # altura mínima dos botões; com mais, a consulta não cabe na tela
 
-const Traducao = preload("res://toque/traducao.gd")
 
-var traducao := Traducao.new()
 var ligado := false
 var dedo_de_andar := NENHUM
 var dedo_da_camera := NENHUM
@@ -52,7 +50,7 @@ func _notification(aviso: int) -> void:
 			apertar("menu")
 		elif na_abertura():
 			apertar("ui_cancel")
-		elif aparece("%Opcoes"):  # as opções do menu inicial
+		elif ["%Opcoes", "%Partidas", "%Junto"].any(aparece):  # as páginas do menu inicial
 			apertar("ui_cancel")
 		else:
 			get_tree().quit()
@@ -122,7 +120,7 @@ func _input(evento: InputEvent) -> void:
 	# Vale o que foi usado por último: tocar mostra os controles, teclar esconde.
 	if evento is InputEventScreenTouch and evento.pressed:
 		ligar(true)
-	elif evento is InputEventKey and evento.pressed:
+	elif (evento is InputEventKey and evento.pressed) or Controle.mexeu(evento):
 		ligar(false)
 	if not ligado:
 		return
@@ -219,12 +217,7 @@ func ligar(sim: bool) -> void:
 	if ligado and not sim:
 		soltar_tudo()
 	if sim != ligado:
-		if sim:
-			TranslationServer.add_translation(traducao)
-		else:
-			TranslationServer.remove_translation(traducao)
-		# Os textos que já estão na tela só mudam se forem avisados.
-		get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
+		Preferencias.usar("dedo", sim)
 	ligado = sim
 	visible = sim
 	arrumar_a_tela()
@@ -307,7 +300,7 @@ func desenhar_botao(botao: String) -> void:
 	if botao == "menu":
 		desenhar_menu(meio, raio * 0.4)
 	else:
-		escrever(palavra(botao), meio, raio)
+		escrever(tr(palavra(botao)), meio, raio)
 
 
 # Três riscos abrem o menu; um X fecha.
@@ -324,7 +317,7 @@ func desenhar_menu(meio: Vector2, braco: float) -> void:
 # O botão diz o que vai acontecer: perto do cavalo, "Montar"; com uma pedra na mão, "Lançar".
 func palavra(botao: String) -> String:
 	if botao == "usar" and andando():
-		return primeira_palavra(da_cena("%Dica").text)
+		return primeira_palavra(tr(da_cena("%Dica").text))
 	if botao == "bater" and da_cena(".").get("na_mao") != null:
 		return "Lançar"
 	if botao == "bater" and Partida.arma:

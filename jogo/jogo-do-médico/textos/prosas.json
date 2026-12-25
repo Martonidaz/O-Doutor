@@ -267,6 +267,149 @@
         }
       }
     },
+    "Joao": {
+      "convencer": {
+        "sim": "O senhor fala direitinho, doutor. Só falta uma onça no meio.",
+        "nao": "Bonito, mas sem jumento. Sem jumento eu não me convenço."
+      },
+      "mentir": {
+        "sim": "Essa é boa! Posso usar? Eu troco o doente por um bispo.",
+        "nao": "Mal contada, doutor. Mentira tem que ter um detalhe besta. Ponha uma sombrinha."
+      },
+      "intimidar": {
+        "sim": "Calma, doutor! Leve. Isso era para o milho da pensão do galo.",
+        "nao": "O senhor me mete medo? Eu moro com Dona Genoveva!"
+      },
+      "ignorar": "Pode calar, doutor. Eu faço a sua parte também. (Ele engrossa a voz.) E depois, Seu João?",
+      "deixado": "Vá, doutor. A história fica aqui, segurando o seu lugar.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir que ele conte na feira uma história sobre você",
+          "fim": "Pronto. O senhor agora curou um rio. O rio passa bem, e o povo quer conhecer o senhor.",
+          "fama": 6
+        },
+        "compadre": {
+          "texto": "Pedir que ele despiste os soldados",
+          "fim": "Já contei ao cabo que o senhor fugiu montado num espirro. Ele anotou! Está procurando em Sobral.",
+          "suspeita": -50
+        }
+      }
+    },
+    "Teodorico": {
+      "convencer": {
+        "sim": "Direi que o senhor é bom. Falo tão pouco que acreditam em tudo.",
+        "nao": "Elogiar é como ferrar boi, doutor. Só faço no que é meu."
+      },
+      "mentir": {
+        "sim": "Curou um cego? Que lindo. Vou contar no próximo velório.",
+        "nao": "O senhor piscou. Mentiroso bom não pisca. Eu passei meses treinando."
+      },
+      "intimidar": {
+        "sim": "Tome. E não se preocupe com o troco. Nem comigo. Nem com a estrada hoje à noite.",
+        "nao": "Que voz alta. Doutor, os homens que gritaram comigo estão todos muito quietos."
+      },
+      "ignorar": "O silêncio é uma resposta tão educada. Eu o uso muito.",
+      "deixado": "Vá com calma. Eu sei para onde o senhor vai.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir umas moedas emprestadas",
+          "fim": "Leve doze. Não precisa pagar. Eu detesto cobrar, fico de cama.",
+          "dinheiro": 12
+        },
+        "compadre": {
+          "texto": "Pedir que ele acalme o delegado",
+          "fim": "Mandei flores ao delegado. Ele entendeu. Ele sempre entende flores.",
+          "suspeita": -60,
+          "honra": -4
+        }
+      }
+    },
+    "Hermengarda": {
+      "convencer": {
+        "sim": "Ataliba vai falar bem do senhor. Dos mortos, todos acreditam.",
+        "nao": "Ataliba discorda. E ele não muda de ideia desde 1867."
+      },
+      "mentir": {
+        "sim": "Verdade? Ataliba está impressionado. Veja como ficou imóvel.",
+        "nao": "Doutor, eu falsifico a letra de um defunto há onze anos. Não me venha com trabalho de aprendiz."
+      },
+      "intimidar": {
+        "sim": "Leve. Eu sou uma viúva sozinha. Sozinha com quarenta homens e dinamite, mas sozinha.",
+        "nao": "O senhor quer me fazer medo? Eu durmo ao lado de um retrato que me segue com os olhos. Fui eu que mandei pintar assim."
+      },
+      "ignorar": "Ataliba também não responde. Mas dele eu gosto.",
+      "deixado": "Vá, doutor. Eu e Ataliba terminamos o assunto.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir umas moedas emprestadas",
+          "fim": "Assine aqui. Não, com o seu nome. De nome de morto a casa já está cheia.",
+          "dinheiro": 14
+        },
+        "compadre": {
+          "texto": "Pedir um documento assinado pelo finado",
+          "fim": "Pronto. Ataliba jura que o senhor jantou conosco. Quem vai chamar um morto para depor?",
+          "suspeita": -50,
+          "honra": -3
+        }
+      }
+    },
+    "Florencio": {
+      "convencer": {
+        "sim": "Amanhã mesmo espalho! E depois de amanhã eu fundo um jornal só para isso!",
+        "nao": "Falar bem do senhor? Só na edição paga, doutor."
+      },
+      "mentir": {
+        "sim": "Curou o imperador? EU SABIA! Primeira página!",
+        "nao": "Isso eu já publiquei, doutor. Sobre mim."
+      },
+      "intimidar": {
+        "sim": "Tome, tome! Que selvageria! Que atraso! Que mão pesada!",
+        "nao": "O senhor me ameaça? Magnífico! Escândalo vende o dobro!"
+      },
+      "ignorar": "Está pensando? Pensar é tão século dezoito!",
+      "deixado": "Volte quando inventarem a pressa! Ah, espere, fui eu!",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir umas moedas emprestadas",
+          "fim": "Investimento, doutor! Não é empréstimo, é investimento! O senhor me devolve em inaugurações!",
+          "dinheiro": 10
+        },
+        "compadre": {
+          "texto": "Pedir uma notícia a seu favor",
+          "fim": "Saiu! \"Doutor é visto em dois lugares ao mesmo tempo, ambos honestos.\"",
+          "fama": 6,
+          "suspeita": -30
+        }
+      }
+    },
+    "Tiburcio": {
+      "convencer": {
+        "sim": "Falo bem do senhor pela metade do preço. A outra metade eu falo mal, para equilibrar.",
+        "nao": "Hoje não dá, doutor. Já estou contratado para falar mal."
+      },
+      "mentir": {
+        "sim": "Curou o bispo? Quantos votos tem o bispo?",
+        "nao": "Doutor, eu vendo mentira no atacado. Essa sua é de varejo."
+      },
+      "intimidar": {
+        "sim": "Calma! Leve cinco moedas e meia opinião!",
+        "nao": "Já me ameaçaram quatro coronéis no mesmo dia, doutor. Peça senha."
+      },
+      "ignorar": "Abstenção! Está no seu direito, doutor. É a única coisa que está.",
+      "deixado": "Vá, vá. Eu conto o senhor como presente.",
+      "pedidos": {
+        "amigo": {
+          "texto": "Pedir umas moedas emprestadas",
+          "fim": "Tome. Foi Honório quem pagou, para eu falar mal do senhor. Achei justo dividir.",
+          "dinheiro": 7
+        },
+        "compadre": {
+          "texto": "Pedir que ele suma com o seu nome da lista do delegado",
+          "fim": "Sumiu. No lugar pus o do meu cunhado. Ele estava precisando de uma ocupação.",
+          "suspeita": -35
+        }
+      }
+    },
     "qualquer": {
       "convencer": {
         "sim": "Pode deixar, doutor. Se perguntarem, eu digo que o senhor presta.",

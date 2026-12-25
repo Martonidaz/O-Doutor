@@ -84,7 +84,9 @@ func jogar() -> void:
 	partida.arquivo = "user://teste_asseio/partida.save"
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
 	chegar()

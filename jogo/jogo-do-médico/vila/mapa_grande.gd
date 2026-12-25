@@ -97,6 +97,7 @@ func faixa(de: Vector3, ate: Vector3, cor: Color) -> void:
 
 
 func escrever(texto: String, onde: Vector2, corpo: int, cor := TINTA, meio := true) -> void:
+	texto = tr(texto)
 	var largura := FONTE.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
 	draw_string(FONTE, onde - Vector2(largura / 2 if meio else 0.0, 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, cor)
 
@@ -184,6 +185,9 @@ func desenhar_os_lugares() -> void:
 		var estacao := Vector3(Minimapa.Trem.TRILHO, 0, Minimapa.Trem.ESTACOES[i].z)
 		if Minimapa.Trem.funciona(i, Partida) and visto(estacao):
 			icone("trem", estacao)
+	for item: Array in vila.politica.no_mapa():
+		if item[2] or visto(item[1]):  # a urna e o júri todo mundo sabe onde ficam
+			icone(item[0], item[1], 28.0 if item[2] else 22.0)
 	icone("capela", vila.get_node("Capela").global_position, 22.0)
 	icone("bento", vila.get_node("PortaDoBento").global_position, 24.0)
 	for animal: Node3D in vila.montarias.todos():
@@ -195,6 +199,9 @@ func desenhar_os_lugares() -> void:
 		# Missão começada aparece até no escuro: alguém explicou o caminho.
 		if not m.get("fe", false) and (visto(alguem.global_position) or Partida.jornada.get(id, 0) > 0):
 			icone("missao", alguem.global_position, 28.0)
+	for marca: Dictionary in vila.missoes.no_mapa():
+		if visto(marca.lugar) or marca.prende:
+			icone("missao", marca.lugar)
 	if vila.cena.espera_na_rua():
 		icone("historia", vila.cena.palco.global_position, 28.0)
 	eu()
@@ -219,12 +226,14 @@ func eu() -> void:
 func desenhar_a_legenda(textos: Dictionary) -> void:
 	var y := folha().end.y + 28
 	escrever(textos.norte, Vector2(MARGEM, y), 14, TINTA, false)
-	var sul: float = FONTE.get_string_size(textos.sul, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var sul: float = FONTE.get_string_size(tr(textos.sul), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	escrever(textos.sul, Vector2(size.x - MARGEM - sul, y), 14, TINTA, false)
-	var linhas: Array[String] = vila.jornada.andamento()
+	var linhas: Array[String] = vila.politica.andamento()
+	linhas.append_array(vila.jornada.andamento())
+	linhas.append_array(vila.missoes.diario())
 	if linhas.is_empty():
 		linhas.append(textos.nada)
 	var letra := get_theme_default_font()
 	for i in mini(linhas.size(), 5):
-		draw_string(letra, Vector2(MARGEM, y + 26 + 21 * i), linhas[i], HORIZONTAL_ALIGNMENT_LEFT, size.x - MARGEM * 2, 16, TINTA)
-	escrever(tr(textos.fechar), Vector2(size.x / 2, y), 14)
+		draw_string(letra, Vector2(MARGEM, y + 26 + 21 * i), tr(linhas[i]), HORIZONTAL_ALIGNMENT_LEFT, size.x - MARGEM * 2, 16, TINTA)
+	escrever(textos.fechar, Vector2(size.x / 2, y), 14)

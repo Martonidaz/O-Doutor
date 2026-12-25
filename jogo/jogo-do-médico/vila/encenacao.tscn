@@ -1,5 +1,6 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
+[ext_resource type="Script" path="res://vila/legenda.gd" id="legenda_gd"]
 [ext_resource type="Script" path="res://vila/encenacao.gd" id="1"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
@@ -161,6 +162,7 @@ offset_top = -110.0
 
 [node name="Fala" type="Label" parent="Interface"]
 unique_name_in_owner = true
+script = ExtResource("legenda_gd")
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0

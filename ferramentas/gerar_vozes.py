@@ -64,6 +64,11 @@ DE_OUTRA_PESSOA = {
     '"Muito engraçado, doutor."': "Coronel Honório",
     '"Ela está morta."': "Bento",
     '"Podia."': "Bento",
+    # Dona Genoveva, a sogra de Seu João, de trás da cortina.
+    '"João! É você ou é gente?"': "Uma velha",
+    '"Então sente, que genro eu não recebo a esta hora."': "Uma velha",
+    '"Mentira! O João bate o pé antes de mentir!"': "Uma velha",
+    '"Frouxo"': "Uma velha",
     '"Não é maldição, Cícero. É doença, e tem nome."': "Bento",
 }
 
@@ -155,6 +160,30 @@ def falas_da_sina(por, sina):
         por("capanga", sina["matador"][motivo], em_cena)
 
 
+def falas_da_borboleta(por, donos):
+    """As obras, os boatos, quem sai na porta depois da pedra e quem chega num acaso."""
+    borboleta = ler("borboleta")
+    for jeito in ("animou", "nao_animou", "doou", "martelou"):
+        por("Narrador", borboleta["obras"][jeito], em_cena)
+    for resposta in borboleta["pedrada"].values():
+        for quem in donos if "fala" in resposta else ():
+            por(quem, resposta["fala"], em_cena)
+    for boato in borboleta["boatos"].values():
+        for dita in {boato, de_noite(boato)}:
+            for voz in FICHAS["vozes"]:
+                if voz.startswith("passante"):
+                    por(voz, dita, em_cena)
+    for frase in borboleta["rua"]["zenobia"]:
+        for dita in {frase, de_noite(frase)}:
+            por("Zenóbia", dita, em_cena)
+    for acaso in borboleta["acasos"]:
+        if "texto" in acaso:
+            # A mesma conta de voz_do, em vila/borboleta.gd.
+            primeiro = acaso["gente"][0] if "gente" in acaso else {"nome": "Narrador"}
+            for texto in [acaso["texto"], *fins(acaso["respostas"])]:
+                por(primeiro.get("voz", primeiro["nome"]), texto, contado)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -234,8 +263,10 @@ def falas_do_jogo():
         for quem, texto in comentarios.items():
             por(vila["nomes"][quem], texto, em_cena)
 
+    falas_da_vida(por, vila["nomes"])
     falas_das_casas(todas, por, vila["nomes"])
-    falas_das_prosas(por, vila["nomes"])
+    falas_da_borboleta(por, falas_das_prosas(por, vila["nomes"]))
+    falas_das_missoes(todas, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
@@ -260,6 +291,8 @@ def falas_do_jogo():
 
     falas_do_comercio(por)
     falas_do_campo(por)
+    falas_do_contador(por, vila["nomes"]["Joao"])
+    falas_da_politica(todas, por, vila["nomes"])
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
@@ -325,8 +358,9 @@ def falas_do_jogo():
         nome = paciente["nome"]
         # Os mesmos dois textos que abrem a consulta: a chegada e a pergunta do parente.
         pergunta = consulta["pergunta"].replace("{Parente}", paciente["Parente"])
-        abre = paciente["chegada"] + "\n\n" + pergunta
-        todas["Narrador", abre] = contado(abre, voz_de("parente de " + nome))
+        for chegada in {paciente["chegada"], paciente.get("chegada_casada", paciente["chegada"])}:
+            abre = chegada + "\n\n" + pergunta
+            todas["Narrador", abre] = contado(abre, voz_de("parente de " + nome))
         for sinal in consulta["sinais"].values():
             for texto in (sinal["sim"], sinal["nao"]):
                 # Entre aspas, o paciente responde. Sem aspas, é o que o exame mostra.
@@ -345,6 +379,58 @@ def falas_do_jogo():
                 nome = paciente["nome"]
                 por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
     return todas
+
+
+def falas_do_contador(por, joao):
+    """O que Seu João diz fora das conversas marcadas, em vila/joao.gd."""
+    textos = ler("contador")
+    chamadas = [conversa["gancho"] for conversa in ler("conversas")["Joao"]]
+    for frase in [*chamadas, *textos["magoado"], *textos["chegou"].values(), *textos["cronicas"].values()]:
+        for dita in {frase, de_noite(frase)}:
+            por(joao, dita, em_cena)
+    por(joao, textos["curou"], em_cena)
+    for frase in textos["tamborete"]:
+        por("Narrador", frase, em_cena)
+
+
+def falas_da_politica(todas, por, nomes):
+    """A eleição, os coronéis, o complô e o júri, em vila/politica.gd."""
+    politica = ler("politica")
+
+    def narrar(texto, voz="passante homem 1"):
+        """Quem grita na praça, o mesário e o jurado são homens da vila."""
+        todas["Narrador", texto] = contado(texto, voz)
+
+    camara, temas, complo, juri = politica["camara"], politica["palanque"]["temas"], politica["complo"], politica["juri"]
+    for chave in ("calada", "votacao", "lista_antes", "lista_depois", "riscou", "alistou", "gravidou"):
+        narrar(camara[chave])
+    for chave in ("nome_falso", "nome_certo", "votou", "nao_votou"):
+        narrar(politica["voto"][chave], "passante homem 3")
+    for texto in [politica["palanque"]["texto"], politica["apuracao"]["anulada"], politica["apuracao"]["empate"], politica["noticias"]["juri"],
+                  juri["abre"], juri["votam"], *(complo[chave] for chave in ("ouviu", "latiu", "ja_foi", "leu")),
+                  *(governo["conta"] for governo in politica["governos"].values()),
+                  *(tema[fim] for tema in temas.values() for fim in ("sim", "nao")),
+                  *(argumento[fim] for argumento in juri["argumentos"].values() for fim in ("bom", "ruim"))]:
+        narrar(texto)
+    for texto in [parte["fala"] for parte in [*temas.values(), *juri["argumentos"].values()]]:
+        por("Bento", texto, em_cena)
+    for gente in (politica["pedir"]["gente"], politica["coronel"]["gente"]):
+        for quem, falas in gente.items():
+            for fala in falas.values():
+                for texto in fala.values() if isinstance(fala, dict) else [fala]:
+                    por(nomes[quem], texto, em_cena)
+    tiburcio = politica["tiburcio"]
+    for texto in [*tiburcio["abre"], *(tiburcio[chave] for chave in ("parado", "bode_sim", "apoiou_bode", "explicou"))]:
+        por(nomes["Tiburcio"], texto, em_cena)
+    # O que cada governo põe na boca do povo.
+    passantes = [voz for voz in FICHAS["vozes"] if voz.startswith("passante")]
+    for vidas in politica["vidas"].values():
+        for quem, vida in vidas.items():
+            frases = vida if quem == "passantes" else [vida["rua"], vida["prosa"]]
+            for frase in frases:
+                for dita in {frase, de_noite(frase)}:
+                    for voz in passantes if quem == "passantes" else [nomes[quem]]:
+                        por(voz, dita, em_cena)
 
 
 def falas_do_comercio(por):
@@ -405,6 +491,7 @@ def falas_das_prosas(por, nomes):
     pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
     donos = {id: nomes.get(id) or ficha.get("nome") or pacientes[id] for id, ficha in casas["moradores"].items()}
     donos["Inacia"] = nomes["Inacia"]  # mora com o pai, e por isso não está na lista das casas
+    donos |= {id: nomes[id] for id in ("Teodorico", "Hermengarda", "Florencio", "Tiburcio")}
     donos |= {vizinho["voz"]: vizinho["voz"] for vizinho in casas["vizinhos"]}
     for id, quem in donos.items():
         dela = prosas["gente"].get(id, prosas["gente"]["qualquer"])
@@ -420,8 +507,10 @@ def falas_das_prosas(por, nomes):
     # De cada sentimento, cada pessoa só tem um costume: a mesma conta de regras/sentimentos.gd.
     for id, quem in donos.items():
         if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
-            for atos in ler("sentimentos")["atos"].values():
-                por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
+            proprios = ler("sentimentos")["proprios"].get(id, {})
+            for sente, atos in ler("sentimentos")["atos"].items():
+                por(quem, proprios.get(sente, atos[sum(id.encode()) % len(atos)])["fala"], em_cena)
+    return set(donos.values())
 
 
 def falas_dos_atendimentos(por, casos, nomes):
@@ -443,6 +532,53 @@ def falas_dos_atendimentos(por, casos, nomes):
             por("Narrador", fim, em_cena)
 
 
+def falas_da_vida(por, nomes):
+    """Quem são, o que dói e o que os moradores dizem uns aos outros em vila/vida.gd."""
+    vida, casas, prosas = ler("vida"), ler("moradas"), ler("prosas")
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    nome = {id: nomes.get(id) or ficha.get("nome") or pacientes[id] for id, ficha in casas["moradores"].items()}
+    nome |= {id: ficha["nome"] for id, ficha in vida["vindos"].items()}
+    fichas = {id: ficha for id, ficha in vida["gente"].items() if id in nome}
+    fichas |= {id: ficha["vida"] for id, ficha in vida["vindos"].items()}
+
+    def costume(id, lista):
+        """A mesma conta de regras/sentimentos.gd: cada pessoa tem sempre o mesmo costume."""
+        return lista[sum(id.encode()) % len(lista)]
+
+    for id, ficha in fichas.items():
+        quem, livre = nome[id], not ficha.get("fica", False)
+        por(quem, ficha["dor"], em_cena)
+        for tema, quanto in zip(vida["opinioes"], ficha["opina"]):
+            if quanto:
+                por(quem, costume(id, vida["opinioes"][tema]["a" if quanto > 0 else "contra"]), em_cena)
+        for frases in vida["replicas"].values():
+            por(quem, costume(id, frases), em_cena)
+        dela = ["luto", "brigado"]
+        dela += ["casado"] if ficha.get("casa_se") or id == "Filo" else []
+        dela += ["gravida"] if ficha["ela"] and ficha["nasceu"] > 1838 and ficha["estado"] != "freira" else []
+        dela += ["partida", "fica", "adeus"] if livre else []
+        for estado in dela:
+            por(quem, costume(id, vida["estados"][estado]), em_cena)
+    for dupla in vida["duplas"]:
+        for i, texto in enumerate(dupla["falas"]):
+            por(nome[dupla["quem"][i % 2]], texto, em_cena)
+    for evento in ("casamento", "velorio"):
+        por(nomes["Elias"], vida["textos"][evento]["padre"], em_cena)
+    # Quem chega de fora fala tudo o que um morador antigo fala na porta, no café e na conversa.
+    for id, ficha in vida["vindos"].items():
+        quem, textos, dele = ficha["nome"], casas["textos"], prosas["gente"]["qualquer"]
+        for texto in [*ficha["falas"].values(), *ficha["cafe"], ficha["chega"], ficha["grato"], *textos["favor"]["nada"],
+                      textos["favor"]["ocupado"].split(".")[0] + ".", dele["ignorar"], dele["deixado"],
+                      *prosas["textos"]["perdao"].values(), *(pedido["fim"] for pedido in dele["pedidos"].values()),
+                      *(frase for jeito in ("convencer", "mentir", "intimidar") for frase in dele[jeito].values())]:
+            por(quem, texto, em_cena)
+        for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), textos["engrossou"]["nao"],
+                      *textos["errou"].values(), *(f'"{texto}"' for texto in textos["saude"])]:
+            por(quem, texto, contado)
+        for atos in ler("sentimentos")["atos"].values():
+            por(quem, costume(id, atos)["fala"], em_cena)
+
+
 def falas_das_casas(todas, por, nomes):
     """O que se ouve em vila/moradas.gd: na porta, no café, nas cenas e nos favores."""
     casas = ler("moradas")
@@ -451,6 +587,7 @@ def falas_das_casas(todas, por, nomes):
     donos = {id: ficha.get("nome") or nomes.get(id) or pacientes[id] for id, ficha in casas["moradores"].items()}
     apelidos = [dono.split(",")[0] for dono in donos.values()]
     apelidos += [nome for vizinho in casas["vizinhos"] for nome in vizinho["nomes"]]
+    apelidos += [ficha["nome"] for ficha in ler("vida")["vindos"].values()]
 
     def de(id, texto, quem=None):
         """Aspas de quem mora em "id", resto do narrador."""
@@ -498,6 +635,35 @@ def falas_das_casas(todas, por, nomes):
             de(destino or dono, fim)
 
 
+def falas_das_missoes(todas, nomes):
+    """O que se ouve em vila/missoes.gd. A carta não tem voz: quem lê é o jogador."""
+    missoes = ler("missoes")
+    casas = ler("moradas")["moradores"]
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+
+    def quem_fala(passo):
+        """A mesma conta de voz(), em vila/missoes.gd."""
+        id = "" if passo["tipo"] in ("procurar", "seguir") else passo.get("chega", passo.get("com", ""))
+        if id == "":
+            return "Narrador"
+        if id in casas:
+            return casas[id].get("nome") or nomes.get(id) or pacientes[id]
+        return passo.get("gente", missoes["gente"].get(id))["nome"]
+
+    for missao in missoes["missoes"]:
+        for passo in missao["passos"].values():
+            if "fala" not in passo:
+                continue
+            quem = quem_fala(passo)
+            voz = voz_de(quem)
+            # Quem espia não conversa com ninguém: a cena inteira é contada.
+            todas[quem, passo["fala"]] = (conversado if quem == "Narrador" else em_cena)(passo["fala"], voz)
+            for rodada in passo.get("rodadas", []):
+                todas[quem, rodada["pede"]] = em_cena(rodada["pede"], voz)
+            for fim in fins(passo.get("respostas", []) + passo.get("resultados", [])):
+                todas[quem, fim] = conversado(fim, voz)
+
+
 # --- Gravar ------------------------------------------------------------------
 
 def arquivo(quem, texto):
@@ -532,9 +698,10 @@ def trecho(voz, texto):
         texto = re.sub(rf"\b{escrito}\b", dito, texto)
     texto = " ".join(texto.replace('"', "").split()).strip(" ,")
     sons = kokoro.tokenizer.phonemize(texto, "pt-br")
-    if ficha.get("sotaque") != "capital":
-        # No sertão, "leite quente" se diz com t de "tatu", e "sede" com d de "dado".
-        sons = sons.replace("tʃ", "t").replace("dʒ", "d")
+    # No sertão, "leite quente" se diz com t de "tatu", e "sede" com d de "dado". Quem vem de fora troca
+    # outros sons: cada sotaque de vozes.json é uma lista de "este som vira aquele", na ordem.
+    for de, para in FICHAS["sotaques"][ficha.get("sotaque", "sertao")]:
+        sons = re.sub(de, para, sons)
     # A voz é uma lista de números. A média de duas listas é uma voz no meio do caminho.
     estilo = sum(kokoro.get_voice_style(nome) * peso for nome, peso in ficha["mistura"].items())
     # Esticar o som o deixa mais grave e mais lento. O ritmo compensa a lentidão antes.

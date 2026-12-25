@@ -219,6 +219,12 @@ static func vestir(m: Malha, f: Dictionary, item: String) -> void:
 			for i in 11:
 				var t := i / 5.0 - 1.0
 				m.bola(na_frente(f, 0.075 * t, 0.5 + 0.055 * t * t, 0.01), Vector3.ONE * 0.014, f.cor3, 6, 4)
+		"vidrinho":  # o de Seu João: um cordão e um vidro de rolha, sem nada dentro
+			for i in 11:
+				var t := i / 5.0 - 1.0
+				m.bola(na_frente(f, 0.07 * t, 0.24 + 0.32 * t * t, 0.03), Vector3.ONE * 0.007, Color("6d4a2e"), 5, 3)
+			m.bola(na_frente(f, 0, 0.17, 0.04), Vector3(0.03, 0.045, 0.026), Color("bfe3e0"), 8, 6)
+			m.bola(na_frente(f, 0, 0.225, 0.04), Vector3(0.013, 0.014, 0.012), Color("a8743c"), 6, 4)
 		"babado":  # a gola larga de renda
 			m.torno([[0.6, 0.1, 0.09, 0.0], [0.53, 0.215, 0.15, 0.0], [0.47, 0.25, 0.18, 0.01]],
 				func(_i: int, j: int) -> Color: return f.cor2 if j % 2 == 0 else Color(f.cor2).darkened(0.1), 18)

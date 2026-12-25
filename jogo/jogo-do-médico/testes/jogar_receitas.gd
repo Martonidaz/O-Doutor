@@ -66,8 +66,10 @@ func apertar(comeco: String, onde: Control = vila.painel) -> void:
 func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
+	partida.vida_ligada = false
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
+	partida.acasos_ligados = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_receitas/partida.save"
 	partida.historia_ligada = false

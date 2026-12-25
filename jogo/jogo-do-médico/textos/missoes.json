@@ -1,0 +1,896 @@
+{
+"textos": {
+	"falar": "E   Falar com {nome}",
+	"procurar": "E   Procurar aqui",
+	"nada_aqui": "Aqui não há nada. Só poeira e a sensação de estar sendo olhado por um calango.",
+	"seguir": "Seguir",
+	"depois": "Agora não",
+	"voltar": "Pensar mais um pouco",
+	"ausente": "Não há ninguém em casa. Volte em outra hora do dia.",
+	"desconfia": "Desconfiança: {quanto}%",
+	"rachadura": "Rachadura: {quanto}%",
+	"tempo": "{falta} segundos",
+	"metros": "{metros} m",
+	"longe": "{nome} ficou para trás e espera por você.",
+	"diario": "O que você prometeu fazer:",
+	"mais": "e mais {quantas} no menu",
+	"fora": "agora não está em casa",
+    "periodos": {"manha": "de manhã", "tarde": "à tarde", "noite": "à noite", "madrugada": "de madrugada"},
+	"jeitos": {"convencer": "convencer", "mentir": "mentir", "intimidar": "intimidar", "ignorar": "ignorar"},
+	"venceu": "Eles vão embora mancando, e a rua finge que não ouviu nada.",
+	"fugiu": "Você correu. Ninguém vai fazer verso disso, mas você chegou inteiro."
+},
+"noite": {
+	"semeou": "Alguém que sabe demais falou demais ontem à noite.",
+	"boato": "O boato anda pela vila: de cada cem pessoas, {boato} já ouviram que o doutor não é doutor.",
+	"rival": "Um dos seus doentes amanheceu na porta do doutor Praxedes."
+},
+"gente": {
+	"Procopio": {"nome": "Mestre Procópio", "lugar": [-2.8, 24.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "4f6a78", "usa_chapeu": true}},
+	"Felisberto": {"nome": "Seu Felisberto", "lugar": [-4.4, -17.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "e0d6bf"}},
+	"Isidoro": {"nome": "Seu Isidoro", "lugar": [13.5, 13.1], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "24222a"}},
+	"Sebastiao": {"nome": "Frei Sebastião das Pedras", "lugar": [-18.0, 130.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6b2f26", "usa_chapeu": false}},
+	"Cico": {"nome": "Ciço Rima-Torta", "lugar": [4.6, 10.6], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "c08a4a", "usa_chapeu": true}},
+	"Virgilio": {"nome": "Virgílio Dedo-de-Ouro", "lugar": [-10.2, 13.3], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a3128", "usa_chapeu": true}},
+	"Galdino": {"nome": "Galdino do Barbante", "lugar": [3.4, -11.0], "veste": {"usa_saia": false, "idade": "jovem", "cor_roupa": "5d7664"}},
+	"Memoria": {"nome": "Dona Memória", "lugar": [-38.4, -25.0], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "2c2624", "cor_calca": "2c2624"}},
+	"Anastacio": {"nome": "Seu Anastácio", "lugar": [-2.6, 20.6], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "93805f", "usa_chapeu": true}},
+	"Carminha": {"nome": "Carminha", "lugar": [40.0, 21.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "b5533f"}},
+	"Jacinta": {"nome": "Jacinta", "lugar": [-40.0, 20.0], "veste": {"usa_saia": true, "idade": "jovem", "cor_roupa": "8a5a44"}},
+	"Praxedes": {"nome": "Doutor Praxedes", "lugar": [3.6, 17.2], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2230", "cor_calca": "1f2230", "usa_chapeu": true, "tem_maleta": true}},
+	"Damiao": {"nome": "Damião", "como": "Damião", "lugar": [0.2, 22.4]},
+	"Fofoqueira": {"nome": "Dona Miúda", "lugar": [3.6, 3.4], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "77505a"}},
+	"Vigia": {"nome": "O vigia do curral", "lugar": [41.0, -5.6], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "4a3b2a", "usa_chapeu": true}}
+},
+"missoes": [
+{
+	"id": "carta_do_chico", "tipo": "pedido", "titulo": "A carta do Amazonas", "quem": "Chico",
+	"quando": {"dia": 2, "ano": [1878, 1879], "cidade": 0},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Chico",
+			"fala": "Doutor, chegou carta. É do meu irmão Manoel, que foi cortar seringa no Amazonas. Eu guardei três dias no peito para ver se ela entrava sozinha. Eu não sei ler. O senhor lê para mim?",
+			"carta": "Barracão Boa Esperança, rio Purus.\n\nComunico ao senhor Francisco que o seringueiro Manoel faleceu de febre em dezembro. Deixou uma dívida de quarenta mil-réis neste barracão, entre farinha, faca e o próprio enterro. A dívida passa para a família.\n\nO guarda-livros.",
+			"respostas": [
+				{"texto": "Ler tudo, palavra por palavra", "fim": "Ele não chora. Pergunta quanto custa um enterro no Amazonas e depois pede que você leia de novo, só o pedaço que tem o nome do irmão.", "honra": 8, "intimidade": {"Chico": 14}, "vai": "divida"},
+				{"texto": "Contar a morte e calar a dívida", "fim": "\"Morreu de quê? De febre.\" Ele dobra a carta em quatro. \"Então foi depressa. Ele nunca gostou de esperar.\"", "honra": 5, "intimidade": {"Chico": 12}, "vai": "divida_calada"},
+				{"texto": "Dizer que Manoel está bem e manda um abraço", "jeito": "mentir", "fim": "O rosto dele se abre como janela. \"Eu sabia! Eu sabia. E ele fala de mim?\" Fala, você diz. Fala muito.", "honra": -3, "intimidade": {"Chico": 18}, "vai": "esperar_resposta",
+					"falha": {"fim": "\"O senhor leu depressa demais, doutor. Notícia boa a gente lê devagar.\" Ele pega a carta de volta e fica olhando para o papel, como se o papel pudesse ter pena.", "honra": -5, "intimidade": {"Chico": -8}, "vai": "divida_calada"}},
+				{"texto": "Dizer que a dívida deve ser paga a você", "jeito": "mentir", "fim": "Ele conta as moedas em cima da mesa, uma por uma, e pede desculpa por serem sujas.", "dinheiro": 14, "honra": -16, "intimidade": {"Chico": 2}, "marca": "roubou_o_chico", "vai": "fim_ladrao",
+					"falha": {"fim": "\"O meu irmão morre no Amazonas e a dívida mora aqui na rua? Mas que dívida ligeira.\" Ele abre a porta para você sair.", "honra": -12, "fama": -4, "boato": 8, "intimidade": {"Chico": -30}, "acaba": "pego"}}
+			]
+		},
+		"divida": {"tipo": "esperar", "dias": 2, "vai": "cobrador", "objetivo": "Chico pensa no que fazer com a dívida do irmão."},
+		"divida_calada": {"tipo": "esperar", "dias": 3, "vai": "cobrador", "objetivo": "Você não contou a Chico sobre a dívida. Alguém pode contar."},
+		"cobrador": {
+			"tipo": "conversa", "com": "Chico", "aviso": "Um homem de botas novas procurou Chico na rua. Chico quer falar com você.", "objetivo": "Chico foi procurado por um cobrador.",
+			"fala": "Veio um homem de bota nova dizer que eu herdei uma dívida. Herança é a primeira que eu recebo. Ele volta com um papel para eu pôr o dedo. O senhor, que conhece papel: eu ponho?",
+			"respostas": [
+				{"texto": "Dizer que dívida de morto não passa para irmão", "fim": "Ele repete a frase até decorar. No dia seguinte diz tudo ao homem de botas, com vírgula e tudo. O homem não esperava vírgula.", "honra": 8, "fama": 2, "intimidade": {"Chico": 16}, "acaba": "livre", "recado": "Chico mandou o cobrador embora com uma frase inteira."},
+				{"texto": "Pagar você mesmo e não contar", "dinheiro": -12, "fim": "\"O homem disse que foi engano, doutor. Eu nunca vi cobrador pedir desculpa.\" Ele olha para você tempo demais. Depois lhe serve o único café da casa.", "honra": 12, "intimidade": {"Chico": 24}, "acaba": "pagou"},
+				{"texto": "Dizer que ponha o dedo, porque papel é papel", "fim": "Ele molha o polegar na tinta. A marca fica bonita, redonda, com todas as linhas da mão de um homem que agora deve.", "honra": -8, "intimidade": {"Chico": -6}, "acaba": "assinou", "recado": "Levaram a mesa de Chico. Ele disse que comia melhor em pé."}
+			]
+		},
+		"esperar_resposta": {"tipo": "esperar", "dias": 2, "vai": "resposta", "objetivo": "Chico quer mandar uma resposta ao irmão."},
+		"resposta": {
+			"tipo": "conversa", "com": "Chico", "aviso": "Chico comprou papel. Quer que você escreva ao irmão dele.", "objetivo": "Escrever a carta de Chico para o irmão morto.",
+			"fala": "Comprei papel, doutor. Papel bom. Agora o senhor escreve o que eu disser, e Manoel fica sabendo de mim.",
+			"rodadas": [
+				{"pede": "Bote assim: \"Mano, aqui está tudo seco, mas a gente vai indo.\"", "linhas": [
+					{"texto": "Escrever exatamente isso", "pontos": 1},
+					{"texto": "Escrever: \"Mano, me perdoe por não ter ido junto.\"", "pontos": 2},
+					{"texto": "Fingir que escreve", "pontos": 0}]},
+				{"pede": "Agora bote que a mãe perguntava por ele até o fim. Que ela pôs o prato dele na mesa até o fim.", "linhas": [
+					{"texto": "Escrever e parar um pouco antes do ponto", "pontos": 2},
+					{"texto": "Escrever: \"A mãe está boa e manda a bênção.\"", "pontos": 0},
+					{"texto": "Perguntar se ele tem certeza", "pontos": 1}]},
+				{"pede": "E no fim bote o nome dele. Bem grande. Ele gostava do nome dele.", "linhas": [
+					{"texto": "Escrever o nome e entregar a pena para ele fazer a última letra", "pontos": 2},
+					{"texto": "Escrever o nome bem grande", "pontos": 1},
+					{"texto": "Dizer que o papel acabou", "pontos": 0}]}
+			],
+			"resultados": [
+				{"minimo": 5, "fim": "Ele passa o dedo no nome do irmão. \"Doutor, o Manoel assinava com um X torto. Na carta que veio não tinha X nenhum. Eu vi no primeiro dia.\" Guarda o papel no peito, no lugar da outra. \"Obrigado por ele ter mandado um abraço.\"", "honra": 10, "intimidade": {"Chico": 30}, "acaba": "sabia"},
+				{"minimo": 2, "fim": "A carta vai para o Purus. Ninguém responde. Chico diz que o correio de lá é ruim, e diz isso todo mês, cada vez mais baixo.", "honra": -2, "intimidade": {"Chico": 10}, "acaba": "enviada"},
+				{"minimo": 0, "fim": "\"O senhor não escreveu nada, não foi?\" Ele vira o papel dos dois lados. \"Eu não sei ler, doutor. Mas sei ver quando não tem.\"", "honra": -8, "fama": -2, "intimidade": {"Chico": -25}, "acaba": "vazia"}
+			]
+		},
+		"fim_ladrao": {"tipo": "esperar", "dias": 3, "vai": "ladrao", "objetivo": "Chico pagou a você uma dívida que não era sua."},
+		"ladrao": {
+			"tipo": "conversa", "com": "Chico", "aviso": "Apareceu outro cobrador na casa de Chico. O verdadeiro.", "objetivo": "O cobrador de verdade procurou Chico.",
+			"fala": "Doutor, veio um homem cobrar a dívida do Manoel. Eu disse que já tinha pago ao senhor. Ele achou muita graça. Eu queria achar também.",
+			"respostas": [
+				{"texto": "Devolver tudo e pedir perdão", "dinheiro": -14, "fim": "Ele aceita as moedas. O perdão ele deixa em cima da mesa, do seu lado.", "honra": 8, "intimidade": {"Chico": 8}, "acaba": "devolveu"},
+				{"texto": "Dizer que o homem é que é o ladrão", "jeito": "mentir", "fim": "Chico corre o cobrador da rua com uma enxada. Volta orgulhoso, de peito cheio, e aperta a sua mão. É o pior aperto de mão da sua vida.", "honra": -10, "intimidade": {"Chico": 6}, "acaba": "dobrou",
+					"falha": {"fim": "\"Um de vocês dois mentiu. Ele trouxe papel. O senhor trouxe a mão.\"", "honra": -8, "fama": -8, "boato": 15, "intimidade": {"Chico": -40}, "acaba": "pego"}}
+			]
+		}
+	}
+},
+{
+	"id": "testamento", "tipo": "pedido", "titulo": "O testamento de Dona Nazinha", "quem": "Nazinha",
+	"quando": {"dia": 5, "cidade": 0},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Nazinha",
+			"fala": "Menino, o tabelião cobra por linha, e eu já não tenho linha para gastar. Escreva o senhor: a casa fica para a Rita, que me trazia sopa. O meu sobrinho Olegário fica com o relógio, que está parado feito ele. E a galinha é livre.",
+			"respostas": [
+				{"texto": "Escrever como ela disse", "fim": "\"Leia.\" Você lê. \"Bote uma vírgula na galinha.\" Ela assina com uma cruz e dorme sentada, muito satisfeita de ter morrido bem.", "honra": 6, "intimidade": {"Nazinha": 14}, "vai": "sobrinho_honesto"},
+				{"texto": "Escrever a casa no seu próprio nome", "jeito": "mentir", "fim": "Ela pede que você leia. Você lê o que ela disse, e não o que escreveu. A pena nunca pesou tanto.", "honra": -14, "marca": "casa_da_nazinha", "vai": "leitura",
+					"falha": {"fim": "\"O senhor gaguejou na Rita.\" Ela rasga o papel com muita calma. \"Casa se rouba de noite, menino. De dia é feio.\"", "honra": -12, "intimidade": {"Nazinha": -35}, "boato": 6, "acaba": "pego"}},
+				{"texto": "Dizer que ela não vai morrer tão cedo", "fim": "\"Isso é remédio ou é opinião?\" Ela guarda o papel em branco debaixo do travesseiro. \"Volte quando o senhor souber a diferença.\"", "intimidade": {"Nazinha": 4}, "fica": true}
+			]
+		},
+		"sobrinho_honesto": {"tipo": "esperar", "dias": 1, "vai": "olegario", "objetivo": "O testamento de Dona Nazinha está com você."},
+		"olegario": {
+			"tipo": "conversa", "com": "Olegario", "gente": {"nome": "Olegário", "lugar": [-3.0, 5.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "a5713f", "usa_chapeu": true}},
+			"aviso": "Um homem de bigode encerado pergunta por você na rua. É Olegário, o sobrinho.", "objetivo": "Olegário, o sobrinho de Dona Nazinha, espera na rua.",
+			"fala": "Doutor, minha tia está variando. Deixar casa para lavadeira! Eu tenho aqui vinte razões de prata para o senhor escrever de novo, com mais juízo. O relógio pode ficar com o senhor.",
+			"respostas": [
+				{"texto": "Aceitar as vinte moedas e escrever de novo", "dinheiro": 20, "honra": -14, "fim": "Ele lê, sorri e lustra o bigode. \"O senhor tem letra de médico e coração de tabelião.\"", "vai": "leitura"},
+				{"texto": "Aceitar as moedas e não mudar nada", "jeito": "mentir", "dinheiro": 20, "honra": -2, "fama": 2, "fim": "Ele dobra o testamento sem ler, porque gente assim nunca lê. Vai descobrir no dia da leitura, na frente de todos.", "marca": "olegario_enganado", "vai": "leitura_certa",
+					"falha": {"fim": "\"Leia em voz alta, doutor.\" Você lê. Ele toma as moedas de volta e ainda leva uma sua. \"Pela aula.\"", "dinheiro": -1, "vai": "leitura_certa"}},
+				{"texto": "Dizer que ele ficou com o relógio, e que já é muito", "honra": 6, "intimidade": {"Nazinha": 6, "Rita": 6}, "fim": "\"O senhor vai se arrepender em ponto.\" O relógio, no bolso dele, continua marcando dez para as três.", "vai": "leitura_certa"}
+			]
+		},
+		"leitura": {"tipo": "esperar", "dias": 3, "vai": "luzia_leu", "objetivo": "O testamento de Dona Nazinha diz uma mentira com a sua letra."},
+		"luzia_leu": {
+			"tipo": "conversa", "com": "Nazinha", "aviso": "Dona Nazinha pediu a Luzia que lesse o testamento em voz alta. Agora quer ver você.", "objetivo": "Dona Nazinha mandou Luzia ler o testamento.",
+			"fala": "A professora veio tomar café, e eu pedi: leia o meu testamento, que eu quero ouvir como fiquei. Ela leu. Parou. Leu de novo. Que letra bonita o senhor tem para uma coisa tão feia.",
+			"respostas": [
+				{"texto": "Escrever outra vez, na frente dela e de Rita", "honra": 6, "intimidade": {"Nazinha": 4, "Rita": 8}, "fama": -4, "fim": "Rita segura o tinteiro. Dona Nazinha olha a pena o tempo todo, como quem vigia leite no fogo.", "acaba": "consertou"},
+				{"texto": "Pôr a culpa em Olegário", "jeito": "mentir", "honra": -8, "fim": "\"Olegário não sabe escrever 'usufruto', menino. Mas gostei de ver o senhor correr.\" Ela decide acreditar, por preguiça de achar outro doutor.", "acaba": "culpou",
+					"falha": {"fim": "\"Mentira de velho eu conheço pelo cheiro. A do senhor é nova.\" Na mesma tarde a vila inteira sabe ler o testamento.", "honra": -8, "fama": -10, "boato": 12, "intimidade": {"Nazinha": -30, "Luzia": -10}, "acaba": "pego"}}
+			]
+		},
+		"leitura_certa": {"tipo": "esperar", "dias": 3, "vai": "fim_bom", "objetivo": "O testamento de Dona Nazinha está guardado como ela quis."},
+		"fim_bom": {
+			"tipo": "conversa", "com": "Nazinha", "aviso": "Dona Nazinha não morreu. Está indignada e quer falar com você.", "objetivo": "Dona Nazinha quer falar do testamento.",
+			"fala": "Escrevi o testamento, me despedi de todo mundo, dei a galinha, e acordei boa! Agora a galinha não quer voltar. O senhor sabe o que é passar vergonha na frente de uma galinha?",
+			"respostas": [
+				{"texto": "Rir com ela", "honra": 3, "vida": 15, "intimidade": {"Nazinha": 16}, "fim": "Ela ri até tossir e tosse até rir. A galinha olha pela janela, da rua, com ar de proprietária.", "acaba": "viva"},
+				{"texto": "Negociar com a galinha", "pratica": "oratoria", "honra": 2, "fama": 3, "intimidade": {"Nazinha": 20}, "fim": "Você se abaixa e apresenta a proposta: milho de manhã, liberdade à tarde. A galinha entra. Metade da rua viu o doutor fechar negócio.", "acaba": "galinha"}
+			]
+		}
+	}
+},
+{
+	"id": "pote_da_socorro", "tipo": "pedido", "titulo": "O pote que não pode correr", "quem": "Socorro",
+	"quando": {"dia": 3, "cidade": 0, "periodo": ["tarde", "noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Socorro",
+			"fala": "Doutor, este pote é da minha avó. O barro dele veio de um rio que não existe mais. Carminha casa amanhã, lá na feira, e eu prometi. As minhas mãos hoje tremem. As suas não tremem nunca. Só não corra, que ele racha.",
+			"respostas": [
+				{"texto": "Levar o pote com cuidado", "fim": "O pote é leve demais para o que guarda. Dentro dele ainda há cheiro de chuva.", "intimidade": {"Socorro": 6}, "vai": "levar"},
+				{"texto": "Dizer que não quer essa responsabilidade", "fim": "\"O senhor segura a vida dos outros e tem medo de um pote?\" Tem.", "fica": true}
+			]
+		},
+		"levar": {
+			"tipo": "conversa", "com": "Carminha", "fragil": true, "falhou": "quebrou", "objetivo": "Levar o pote até Carminha, na feira, sem correr.",
+			"fala": "O pote da avó de Socorro? Inteiro? Eu nem acreditava que ela ia ter coragem. Pobre dá o que falta, doutor. O que sobra, ninguém tem.",
+			"respostas": [
+				{"texto": "Entregar e contar do rio que não existe mais", "honra": 5, "fama": 2, "intimidade": {"Socorro": 16}, "fim": "Ela põe o ouvido na boca do pote e faz sinal para o noivo escutar também. Ficam os dois ali, ouvindo um rio.", "acaba": "entregue"},
+				{"texto": "Dizer que o presente é seu", "jeito": "mentir", "honra": -7, "fama": 5, "fim": "\"Do doutor! Do doutor!\" O pote passa de mão em mão. Numa vila pequena, Socorro também está na festa.", "intimidade": {"Socorro": -18}, "acaba": "roubou",
+					"falha": {"fim": "\"Tem um S riscado no fundo, doutor. S de quê?\" De silêncio, pelo visto.", "honra": -7, "fama": -3, "intimidade": {"Socorro": -14}, "acaba": "pego"}}
+			]
+		},
+		"quebrou": {
+			"tipo": "conversa", "com": "Socorro", "objetivo": "O pote quebrou. Voltar e contar a Socorro.",
+			"fala": "O senhor voltou depressa. E voltou de mão vazia. E está com barro no paletó.",
+			"respostas": [
+				{"texto": "Contar que correu", "honra": 5, "intimidade": {"Socorro": -4}, "fim": "\"A minha avó também quebrou um. Passou a vida dizendo que foi o gato.\" Ela junta os cacos no avental. \"Com isto eu faço outro. O barro não liga.\"", "acaba": "confessou"},
+				{"texto": "Dizer que já o recebeu rachado", "jeito": "mentir", "honra": -7, "fim": "Ela examina as próprias mãos e acredita. Fica uma semana sem fazer pote nenhum.", "intimidade": {"Socorro": 2}, "acaba": "mentiu",
+					"falha": {"fim": "\"Eu faço pote há trinta anos, doutor. Este aqui morreu correndo.\"", "honra": -7, "intimidade": {"Socorro": -20}, "acaba": "pego"}},
+				{"texto": "Dar seis moedas pelo pote", "dinheiro": -6, "honra": 1, "intimidade": {"Socorro": 3}, "fim": "\"Seis moedas pagam o barro.\" O resto ela não cobra. É pior.", "acaba": "pagou"}
+			]
+		}
+	}
+},
+{
+	"id": "parto_na_roca", "tipo": "pedido", "titulo": "Dona Zefa, depressa", "quem": "Zulmira",
+	"quando": {"dia": 4, "cidade": 0, "periodo": ["tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Zulmira",
+			"fala": "Doutor, é Jacinta, lá na roça! A criança resolveu nascer hoje, e nasce sentada, que nem o pai. Ela só quer Dona Zefa. Leve a velha depressa, a pé, no cavalo, do jeito que der!",
+			"respostas": [
+				{"texto": "Buscar Dona Zefa", "fim": "\"Deus lhe acompanhe, e corra mais do que ele!\"", "vai": "buscar"},
+				{"texto": "Dizer que você mesmo faz o parto", "fim": "\"O senhor já fez algum?\" Você olha para o teto. \"Pois então busque a velha!\"", "honra": -1, "vai": "buscar"},
+				{"texto": "Dizer que está ocupado", "fim": "\"Ocupado com quê, criatura?\"", "honra": -4, "intimidade": {"Zulmira": -6}, "acaba": "recusou", "recado": "Jacinta teve a criança sozinha, mordendo um pano. As duas vivem. Nenhuma das duas perguntou por você."}
+			]
+		},
+		"buscar": {
+			"tipo": "conversa", "com": "Zefa", "objetivo": "Chamar Dona Zefa para o parto na roça.",
+			"fala": "Jacinta? Sentada? Eu avisei aquela menina que o sétimo mês engana. Me dê o braço, doutor. E não ande que nem procissão!",
+			"respostas": [{"texto": "Levar Dona Zefa até a roça", "fim": "Ela já está na sua frente. \"Se tiver cavalo, monte. Eu vou na garupa. Se não tiver, eu tenho perna.\"", "vai": "conduzir"}]
+		},
+		"conduzir": {
+			"tipo": "conduzir", "leva": "Zefa", "com": "Jacinta", "prazo": 150, "falhou": "tarde", "objetivo": "Levar Dona Zefa até Jacinta, na roça. Com o cavalo é mais rápido.",
+			"fala": "Dona Zefa! Doutor! Eu acho que ele não quer sair. Eu acho que ele ouviu falar daqui.",
+			"respostas": [
+				{"texto": "Fazer o que Dona Zefa mandar", "honra": 8, "fama": 2, "pratica": "medicina", "intimidade": {"Zefa": 18, "Zulmira": 10}, "fim": "\"Água. Pano. Agora fique quieto e segure a lamparina.\" É menino. Chora como quem reclama do preço. Dona Zefa olha para você por cima dele. \"Hoje o senhor foi doutor. Não disse uma palavra.\"", "acaba": "ajudou"},
+				{"texto": "Mandar nela, para parecer médico", "honra": -6, "fama": 5, "intimidade": {"Zefa": -16, "Zulmira": 4}, "fim": "Você dá ordens. Dona Zefa faz o contrário de cada uma, e a criança nasce bem. Na vila, contam que foi o doutor.", "acaba": "mandou"}
+			]
+		},
+		"tarde": {
+			"tipo": "conversa", "com": "Jacinta", "objetivo": "O tempo acabou. Ir até a roça saber de Jacinta.",
+			"fala": "Nasceu, doutor. Eu fiz sozinha. Ele nasceu roxo, eu virei de cabeça para baixo e bati, que nem a gente faz com tapete.",
+			"respostas": [
+				{"texto": "Examinar a criança sem dizer nada", "pratica": "medicina", "honra": 3, "fim": "O coração corre como bicho pequeno. Está tudo no lugar. Dona Zefa chega depois, olha a criança, olha a mãe e tira o próprio lenço para dar a ela. \"Pois agora parteira somos duas.\"", "intimidade": {"Zefa": 3}, "acaba": "sozinha"},
+				{"texto": "Pedir desculpa pela demora", "honra": 4, "fim": "\"O senhor veio. O pai dele ainda não.\"", "acaba": "desculpa"}
+			]
+		}
+	}
+},
+{
+	"id": "cego_da_capela", "tipo": "pedido", "titulo": "Os olhos de Seu Anastácio", "quem": "Anastacio",
+	"quando": {"dia": 3, "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Anastacio",
+			"fala": "Quem é que anda aí com passo de quem carrega mala? Me leve à capela, moço. Eu casei lá em 1831, quando ainda enxergava. Faz quarenta anos que ninguém tem paciência de andar no meu passo.",
+			"respostas": [
+				{"texto": "Dar o braço a ele", "fim": "\"Vá me contando o que tem no caminho. Mas conte bonito, que feio eu imagino sozinho.\"", "vai": "conduzir"},
+				{"texto": "Dizer que está com pressa", "fim": "\"Todo mundo que enxerga está com pressa. Devem estar vendo alguma coisa.\"", "fica": true}
+			]
+		},
+		"conduzir": {
+			"tipo": "conduzir", "leva": "Anastacio", "ate": [0.0, -21.5], "chega": "Anastacio", "objetivo": "Levar Seu Anastácio até a capela, no passo dele.",
+			"fala": "Chegamos? Estou ouvindo eco. Então me diga, moço: como é que ela está? Tinha um azul no teto. Tinha doze estrelas de ouro que a minha noiva contou em vez de prestar atenção no padre.",
+			"respostas": [
+				{"texto": "Dizer que o azul está lá, e as doze estrelas também", "honra": 1, "fama": 2, "fim": "\"Doze?\" Ele sorri para o lugar errado. \"Eram onze, moço. A décima segunda ela inventou para eu procurar.\" Aperta o seu braço. \"Mas gostei de saber que alguém ainda conta.\"", "acaba": "inventou"},
+				{"texto": "Dizer a verdade: o teto está caído, e se vê o céu", "honra": 7, "fim": "Ele fica quieto muito tempo. \"Então agora tem mais de doze.\"", "vida": 10, "acaba": "verdade"},
+				{"texto": "Pedir que ele conte como era", "honra": 5, "vida": 15, "fim": "Ele aponta com a bengala: aqui o altar, ali a tia que chorava, aqui ela. Você olha para onde ele aponta. Por um instante, a capela fica pronta.", "acaba": "ouviu", "recado": "Seu Anastácio anda dizendo que há um doutor na vila que enxerga pelos ouvidos."}
+			]
+		}
+	}
+},
+{
+	"id": "carta_de_amor", "tipo": "pedido", "titulo": "Uma carta para Dona Rita", "quem": "Bastiao",
+	"quando": {"dia": 6, "cidade": 0, "periodo": ["noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Bastiao",
+			"fala": "Doutor, eu cavo poço. De buraco eu entendo. De Dona Rita, não. O senhor me escreve uma carta para ela? Eu digo, e o senhor bota enfeite. Mas pouco, que ela me conhece.",
+			"respostas": [
+				{"texto": "Pegar a pena", "fim": "Ele tira o chapéu, como se a carta pudesse ver.", "vai": "escrever"},
+				{"texto": "Dizer que ele mesmo deve falar com ela", "fim": "\"Eu já tentei. Falei do lençol freático.\"", "fica": true}
+			]
+		},
+		"escrever": {
+			"tipo": "conversa", "com": "Bastiao", "objetivo": "Escrever a carta de Seu Bastião para Dona Rita.",
+			"fala": "Então vá lá. Eu falo devagar.",
+			"rodadas": [
+				{"pede": "\"Dona Rita, eu passo na sua porta todo dia, e não é caminho.\"", "linhas": [
+					{"texto": "Escrever isso mesmo. Já está perfeito", "pontos": 2},
+					{"texto": "\"Formosa Rita, estrela matutina do meu firmamento\"", "pontos": 1},
+					{"texto": "\"Dona Rita, estou precisando de quem lave a minha roupa\"", "pontos": 0}]},
+				{"pede": "\"Quando eu acho água, a primeira pessoa em quem eu penso é a senhora.\"", "linhas": [
+					{"texto": "\"Quando a água aparece no fundo, escura, o rosto que eu vejo é o seu\"", "pontos": 1},
+					{"texto": "Copiar sem mudar uma vírgula", "pontos": 2},
+					{"texto": "\"A senhora me lembra um poço\"", "pontos": 0}]},
+				{"pede": "\"Eu não tenho nada. Mas é tudo cavado por mim.\"", "linhas": [
+					{"texto": "Copiar e sublinhar \"por mim\"", "pontos": 2},
+					{"texto": "\"Possuo vastas propriedades subterrâneas\"", "pontos": 1},
+					{"texto": "\"Eu não tenho nada.\" E ponto final", "pontos": 0}]}
+			],
+			"resultados": [
+				{"minimo": 5, "fim": "Ele ouve a carta inteira de olhos fechados. \"Fui eu que disse isso?\" Foi. \"Rapaz.\"", "honra": 2, "intimidade": {"Bastiao": 10}, "vai": "entregar_boa"},
+				{"minimo": 2, "fim": "\"Ficou bonito. Eu não entendi, mas ficou bonito.\"", "intimidade": {"Bastiao": 5}, "vai": "entregar_media"},
+				{"minimo": 0, "fim": "\"O senhor tem certeza?\" Você tem. É o que o assusta.", "honra": -4, "vai": "entregar_ruim"}
+			]
+		},
+		"entregar_boa": {
+			"tipo": "conversa", "com": "Rita", "objetivo": "Entregar a carta de Seu Bastião a Dona Rita.",
+			"fala": "\"Eu passo na sua porta todo dia, e não é caminho.\" (Ela para de torcer o lençol. A água continua caindo.) Quem escreveu isto, doutor?",
+			"respostas": [
+				{"texto": "\"Ele. Eu só emprestei a pena\"", "honra": 6, "fama": 2, "intimidade": {"Bastiao": 22, "Rita": 14}, "fim": "\"Trinta anos que esse homem passa aqui falando de lençol freático.\" Ela enxuga as mãos, uma de cada vez. \"Diga a ele que lençol eu também entendo.\"", "acaba": "casamento", "recado": "Seu Bastião foi visto na porta de Dona Rita, de chapéu na mão, sem falar de poço."},
+				{"texto": "\"Fui eu, Dona Rita. As palavras são minhas\"", "jeito": "mentir", "honra": -10, "intimidade": {"Bastiao": -25, "Rita": 12}, "fim": "\"Que pena\", ela diz. \"Eu tinha pensado em outra pessoa.\" Dobra a carta e nunca mais fala nela.", "acaba": "roubou",
+					"falha": {"fim": "\"O senhor nunca passou na minha porta sem ser caminho, doutor.\"", "honra": -8, "intimidade": {"Bastiao": -10, "Rita": -10}, "acaba": "pego"}}
+			]
+		},
+		"entregar_media": {
+			"tipo": "conversa", "com": "Rita", "objetivo": "Entregar a carta de Seu Bastião a Dona Rita.",
+			"fala": "\"Firmamento\"? \"Propriedades subterrâneas\"? Seu Bastião está com febre?",
+			"respostas": [
+				{"texto": "Contar o que ele tinha dito de verdade", "honra": 5, "intimidade": {"Bastiao": 16, "Rita": 10}, "fim": "Você repete as palavras dele, sem enfeite nenhum. Ela amassa a carta e guarda as outras, as que não estavam no papel.", "acaba": "casamento"},
+				{"texto": "Dizer que é febre, sim, e que ele passa bem", "fama": 1, "intimidade": {"Bastiao": -8}, "fim": "Ela manda uma canja. Ele toma a canja como quem lê uma resposta.", "acaba": "canja"}
+			]
+		},
+		"entregar_ruim": {
+			"tipo": "conversa", "com": "Rita", "objetivo": "Entregar a carta de Seu Bastião a Dona Rita.",
+			"fala": "\"A senhora me lembra um poço.\" (Ela lê duas vezes. Depois olha para a bacia de roupa e escolhe um pano bem molhado.)",
+			"respostas": [
+				{"texto": "Receber o pano na cara em nome dele", "honra": 3, "vida": -4, "fama": 2, "intimidade": {"Rita": 4}, "fim": "\"Isto é para ele. O senhor só estava no caminho.\"", "acaba": "pano"},
+				{"texto": "Apontar para onde ele mora", "intimidade": {"Bastiao": -20}, "fim": "Ela vai. A rua inteira ouve o que uma lavadeira pensa de um poço.", "honra": -3, "acaba": "apontou"}
+			]
+		}
+	}
+},
+{
+	"id": "vende_chuva", "tipo": "estranho", "titulo": "O homem que vende chuva", "quem": "Procopio",
+	"quando": {"dia": 2, "ano": [1878, 1879], "cidade": 0, "periodo": ["manha", "tarde"], "tempo": ["seca", "estio", "sereno"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Procopio",
+			"fala": "Chegue, doutor, chegue! Tenho chuva fina a duas moedas, chuva grossa a cinco e trovoada por encomenda. Só me falta um homem de ciência que assine embaixo. O senhor assina que gente está boa. Por que não assina que vai chover?",
+			"respostas": [
+				{"texto": "Comprar uma chuva grossa", "dinheiro": -5, "honra": 2, "fim": "Ele abre um pote vazio na direção do céu, tampa depressa e lhe entrega. \"Três dias, no máximo. Se vazar, não me responsabilizo.\"", "vai": "espera_chuva"},
+				{"texto": "Assinar o atestado, por dez moedas", "dinheiro": 10, "honra": -8, "fama": 3, "fim": "\"Atesto que chove.\" Até o meio-dia ele vende onze chuvas. O povo pobre paga com ovo.", "vai": "espera_fraude"},
+				{"texto": "Dizer ao povo que ele é um embusteiro", "honra": 4, "fama": -3, "fim": "O povo olha para ele, olha para você, e ninguém agradece. \"O senhor vende esperança em garrafa\", ele diz, baixinho. \"Eu vendo em pote. O pote é maior.\"", "vai": "espera_chuva"}
+			]
+		},
+		"espera_chuva": {"tipo": "esperar", "dias": 3, "vai": "volta", "objetivo": "Mestre Procópio disse três dias."},
+		"espera_fraude": {"tipo": "esperar", "dias": 3, "vai": "volta_fraude", "objetivo": "Onze famílias esperam a chuva que você assinou."},
+		"volta": {
+			"tipo": "conversa", "com": "Procopio", "aviso": "Mestre Procópio voltou para a entrada da vila. Está sem os potes.", "objetivo": "Mestre Procópio voltou.",
+			"fala": "Vendi tudo, doutor. Sabe o que é engraçado? Eu comecei porque a minha mulher estava morrendo de sede e me pediu que dissesse que ia chover. Eu disse. Ela sorriu e foi. Depois disso, eu não consegui mais parar de dizer.",
+			"respostas": [
+				{"texto": "\"Eu também comecei com uma mentira que ninguém me pediu\"", "honra": 6, "vida": 10, "fim": "Ele não pergunta qual. Senta-se ao seu lado, na poeira, e os dois olham o céu como dois homens que já o venderam. \"Hoje está bonito\", ele diz. \"Não presta. Mas está bonito.\"", "acaba": "irmaos"},
+				{"texto": "Dizer que mentira nenhuma mata a sede", "honra": 2, "fim": "\"Não. Mas ela não morreu de sede. Morreu esperando chuva. É outra morte.\"", "acaba": "discutiu"},
+				{"texto": "Propor sociedade: chuva e tônico no mesmo pote", "dinheiro": 12, "honra": -10, "fama": 4, "fim": "Vende como nunca. Ele não ri mais enquanto vende.", "acaba": "socios"}
+			]
+		},
+		"volta_fraude": {
+			"tipo": "conversa", "com": "Procopio", "aviso": "Onze famílias querem saber da chuva que o doutor assinou.", "objetivo": "Mestre Procópio espera na entrada da vila, com a mala pronta.",
+			"fala": "Não choveu onde eles queriam, doutor. Eu já estou de mala pronta, que nisso sou profissional. O senhor não pode ir embora. O papel tem o seu nome. O meu está escrito a lápis.",
+			"respostas": [
+				{"texto": "Devolver o dinheiro às onze famílias", "dinheiro": -11, "honra": 9, "fama": 1, "fim": "Onze portas, onze moedas. Numa delas, a mulher recusa. \"Foram três dias bons, doutor. Eu pago por eles.\"", "acaba": "devolveu"},
+				{"texto": "Dizer ao povo que a chuva está atrasada", "jeito": "mentir", "honra": -6, "fim": "\"Atrasada!\" A palavra corre a rua como água. E ninguém mais pode desmentir, porque chuva sempre está.", "acaba": "atrasada",
+					"falha": {"fim": "Um menino lhe entrega o pote de volta. Está vazio, como sempre esteve. Ele faz questão de mostrar o fundo.", "honra": -6, "fama": -9, "boato": 8, "acaba": "pego"}}
+			]
+		}
+	}
+},
+{
+	"id": "homem_morto", "tipo": "estranho", "titulo": "O defunto em pé", "quem": "Felisberto",
+	"quando": {"dia": 4, "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Felisberto",
+			"fala": "Doutor, eu morri. Está no cartório, com carimbo. Foi erro do escrivão, mas o escrivão não erra. Não posso vender a minha vaca, porque é de um morto. Fui reclamar, e me deram os pêsames. Preciso de um papel dizendo que eu vivo.",
+			"respostas": [
+				{"texto": "Examinar e atestar que ele está vivo", "honra": 5, "fama": 2, "pratica": "medicina", "fim": "Você escuta o peito dele. \"Atesto, para os devidos fins, que este homem respira.\" Ele lê, comovido. \"Está melhor que a minha certidão de batismo.\"", "vai": "espera_vivo"},
+				{"texto": "Lembrar que morto não paga dívida nem imposto", "honra": -4, "fama": 1, "fim": "Ele abre a boca, fecha e olha para o sol como quem o vê de graça pela primeira vez. \"Doutor. O senhor é um gênio do mal.\"", "vai": "espera_mortos"},
+				{"texto": "Dar os pêsames", "fim": "\"Obrigado\", diz ele, por costume. E sai muito ofendido.", "fama": 1, "acaba": "pesames"}
+			]
+		},
+		"espera_vivo": {"tipo": "esperar", "dias": 2, "vai": "vivo", "objetivo": "O cartório vai examinar o atestado de Seu Felisberto."},
+		"vivo": {
+			"tipo": "conversa", "com": "Felisberto", "aviso": "Seu Felisberto voltou do cartório. Continua morto.", "objetivo": "Seu Felisberto voltou do cartório.",
+			"fala": "O escrivão leu o seu papel e disse: \"Isto prova que alguém está vivo. Não prova que é o senhor.\" E pediu duas testemunhas que tivessem ido ao meu enterro.",
+			"respostas": [
+				{"texto": "Ir ao cartório jurar que foi ao enterro e que foi muito ruim", "jeito": "mentir", "honra": 1, "fama": 5, "fim": "\"O morto não colaborava\", você declara. \"Mexia-se.\" O escrivão, que respeita detalhe, carimba. Seu Felisberto sai do cartório com quarenta e dois anos e um minuto de idade.", "acaba": "ressuscitou",
+					"falha": {"fim": "\"E que flores havia, doutor?\" Você diz rosas. Na seca. O escrivão carimba os dois como suspeitos.", "suspeita": 15, "fama": -2, "acaba": "suspeito"}},
+				{"texto": "Sugerir que ele nasça de novo, com outro nome", "honra": 3, "fim": "Ele pensa a tarde inteira num nome. Escolhe Felisberto. \"É que eu já estava acostumado.\"", "acaba": "renasceu"}
+			]
+		},
+		"espera_mortos": {"tipo": "esperar", "dias": 3, "vai": "mortos", "objetivo": "Seu Felisberto descobriu as vantagens de estar morto."},
+		"mortos": {
+			"tipo": "conversa", "com": "Felisberto", "aviso": "Há seis homens de braços cruzados na frente do cemitério. Dizem que querem morrer no papel.", "objetivo": "Seu Felisberto trouxe amigos que também querem morrer.",
+			"fala": "Doutor, falei bem do senhor no além. Tenho aqui seis amigos que também querem falecer antes do imposto de agosto. Pagam três moedas por cabeça. O Quincas pergunta se dá para morrer só até sexta.",
+			"respostas": [
+				{"texto": "Matar os seis, no papel", "dinheiro": 18, "honra": -9, "suspeita": 20, "fim": "Seis viúvas recebem visita de pêsames no mesmo dia. Uma delas gosta da ideia e não desfaz.", "acaba": "matou"},
+				{"texto": "Matar só os que não têm o que comer", "honra": 3, "suspeita": 8, "fama": 3, "fim": "São quatro. Os outros dois saem ofendidos de estar vivos.", "acaba": "matou_quatro"},
+				{"texto": "Mandar todos viverem", "honra": 5, "fama": -2, "fim": "\"Com este preço?\", pergunta o Quincas.", "acaba": "viveram"}
+			]
+		}
+	}
+},
+{
+	"id": "galinha_francisca", "tipo": "estranho", "titulo": "Dona Francisca", "quem": "Isidoro",
+	"quando": {"dia": 3, "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Isidoro",
+			"fala": "Boa tarde, doutor. Esta é minha senhora, Dona Francisca. (Ele levanta uma galinha com as duas mãos.) Ela morreu em abril e voltou em maio, um pouco mudada. Não dorme bem. O senhor pode ver o que ela tem?",
+			"respostas": [
+				{"texto": "Examinar a galinha com todo o respeito", "honra": 4, "pratica": "medicina", "fim": "Você ouve o peito, olha a língua e prescreve milho e sossego. \"Ela sempre dizia que lhe faltava sossego\", ele responde. A galinha põe um ovo na sua mala. Parece pagamento.", "vida": 5, "vai": "espera"},
+				{"texto": "Dizer que é uma galinha", "honra": 1, "fim": "\"Eu sei, doutor.\" Ele ajeita as penas dela com um dedo. \"Mas ela não sabe. O senhor podia falar mais baixo.\"", "vai": "espera"},
+				{"texto": "Vender a ele um tônico para galinhas", "jeito": "mentir", "dinheiro": 8, "honra": -10, "fim": "Ele conta oito moedas de um lenço preto. A galinha observa você com um olho só, que é como elas veem melhor.", "vai": "espera",
+					"falha": {"fim": "\"A Francisca acha que o senhor é ladrão. Ela sempre foi boa de gente.\"", "honra": -6, "vai": "espera"}}
+			]
+		},
+		"espera": {"tipo": "esperar", "dias": 2, "vai": "sumiu", "objetivo": "Seu Isidoro levou Dona Francisca para casa."},
+		"sumiu": {
+			"tipo": "conversa", "com": "Isidoro", "aviso": "Seu Isidoro anda pela rua chamando a mulher pelo nome. Ela não responde.", "objetivo": "Seu Isidoro perdeu Dona Francisca.",
+			"fala": "Ela sumiu, doutor. Deixei a porta aberta, porque a Francisca nunca gostou de porta fechada. Dessa vez eu não aguento. Uma vez a gente aguenta. Duas é falta de educação de Deus.",
+			"respostas": [
+				{"texto": "Sair para procurar Dona Francisca", "honra": 3, "fim": "\"Ela gosta de lugar com sombra e com assunto.\"", "vai": "procurar"},
+				{"texto": "Dizer que talvez ela tenha ido em paz", "fim": "Ele tira o chapéu e fica com ele no peito, no meio da rua. Quem passa tira também, sem saber por quem.", "honra": 1, "acaba": "luto"}
+			]
+		},
+		"procurar": {
+			"tipo": "procurar", "lugares": [[12.4, -16.4], [-13.5, 1.5], [9.5, -21.8], [-30.0, 14.0]], "objetivo": "Procurar uma galinha viúva em quatro lugares com sombra.", "som": "folhas",
+			"fala": "Atrás de uma pedra, na sombra, Dona Francisca está sentada em cima de sete ovos. Olha para você sem nenhum arrependimento. Pelo jeito, ela tinha assunto.",
+			"respostas": [{"texto": "Levar a mãe e os sete ovos no paletó", "fim": "Você atravessa a vila com uma galinha debaixo do braço e o paletó cheio de ovos. Ninguém pergunta nada. É pior quando não perguntam.", "fama": 2, "vai": "devolver"}]
+		},
+		"devolver": {
+			"tipo": "conversa", "com": "Isidoro", "objetivo": "Devolver Dona Francisca a Seu Isidoro.",
+			"fala": "Francisca! Mulher! E com sete? (Ele senta no chão, porque as pernas não esperam.) Trinta anos a gente tentou, doutor. Trinta anos.",
+			"respostas": [
+				{"texto": "\"Parabéns, Seu Isidoro. São a cara do pai\"", "honra": 7, "vida": 20, "fama": 3, "fim": "Ele ri, chora e escolhe sete nomes, tudo ao mesmo tempo. O mais bagunceiro vai se chamar Doutor.", "acaba": "pai", "recado": "Nasceram sete pintos na casa de Seu Isidoro. Ele passou de porta em porta para avisar."},
+				{"texto": "Entregar a galinha e não dizer nada", "honra": 4, "fim": "Há silêncios que também são remédio. Este não custou nada.", "acaba": "calou"}
+			]
+		}
+	}
+},
+{
+	"id": "rei_encoberto", "tipo": "estranho", "titulo": "O rei encoberto", "quem": "Sebastiao",
+	"quando": {"cidade": 1, "dia": 5},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Sebastiao",
+			"fala": "Majestade! (Ele se ajoelha com tanta força que você ouve o joelho.) Trezentos anos! O senhor sumiu na batalha, e nós esperamos. Está mais baixo do que na profecia. Mas a mala confere!",
+			"respostas": [
+				{"texto": "Aceitar a coroa: \"Levante-se. Demorei porque a estrada é ruim\"", "honra": -5, "fama": 6, "marca": "rei_sebastiao", "fim": "Ele beija a barra do paletó de um morto. \"A estrada! Bem que eu disse!\" E sai correndo para avisar os outros. Há outros.", "vai": "espera"},
+				{"texto": "Dizer que você é só um médico", "honra": 4, "fim": "\"Foi o que o senhor disse que ia dizer.\" Ele pisca, cúmplice. Contra uma profecia dessas não há defesa.", "vai": "espera"},
+				{"texto": "Perguntar quando foi que ele comeu pela última vez", "ervas": 0, "dinheiro": -2, "honra": 6, "pratica": "medicina", "fim": "Ele come a farinha de joelhos, sem tirar os olhos de você. Come como quem reza. \"Pão do rei\", diz. É só farinha.", "marca": "rei_alimentou", "vai": "espera"}
+			]
+		},
+		"espera": {"tipo": "esperar", "dias": 3, "vai": "pedra", "objetivo": "Frei Sebastião foi avisar os outros, no lajedo de Pedra Branca."},
+		"pedra": {
+			"tipo": "conversa", "com": "Sebastiao", "aviso": "Trinta pessoas subiram o lajedo de Pedra Branca com Frei Sebastião. Levaram crianças. E uma faca.", "objetivo": "Subir ao lajedo de Pedra Branca antes que façam uma loucura.",
+			"fala": "O reino está debaixo desta pedra, e a pedra só abre com sangue. Está escrito. O primeiro é aquele menino, que se ofereceu. Ele tem sete anos e não chorou. O senhor vê? É fé.",
+			"respostas": [
+				{"texto": "\"Eu sou o rei. E o rei proíbe\"", "se": "rei_sebastiao", "honra": 12, "fama": 6, "vida": -5, "fim": "O silêncio dura o tempo de uma vida pequena. Então a faca cai na pedra, e faz um barulho de faca, e mais nada. \"Majestade\", ele diz, chorando, \"então o que é que a gente faz?\" Você manda que vão para casa e deem banho nas crianças. A sua mentira salvou um menino. Você passa a noite tentando saber o que fazer com isso.", "acaba": "ordem", "recado": "Os do lajedo desceram a serra lavados. Dizem que foi ordem do rei."},
+				{"texto": "Convencer o povo de que o rei não pede criança", "jeito": "convencer", "honra": 14, "fama": 3, "fim": "Você não fala com ele. Fala com as mães. Uma se levanta, depois outra. No fim ele está sozinho em cima da pedra, com a faca e a profecia, e é só um homem com muita fome.", "acaba": "maes",
+					"falha": {"honra": 6, "vida": -30, "fim": "Ninguém escuta. Você entra na frente. A faca abre o seu braço, o sangue escorre para dentro da pedra, e todos esperam. A pedra não abre. Um por um, eles vão embora. O menino pergunta se dói.", "acaba": "sangue"}},
+				{"texto": "Chamar os soldados", "suspeita": -20, "honra": -4, "fama": 2, "fim": "Os soldados sobem atirando para o alto. Nem todos atiram para o alto. O menino está vivo. Você não pergunta pelos outros, e ninguém lhe conta.", "acaba": "soldados"}
+			]
+		}
+	}
+},
+{
+	"id": "rima_torta", "tipo": "estranho", "titulo": "O homem que só fala em verso", "quem": "Cico",
+	"quando": {"dia": 3, "cidade": 0, "periodo": ["tarde", "noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Cico",
+			"fala": "Sou Ciço, o Rima-Torta,\nnão falo sem versejar.\nSe alguém me fecha uma porta,\neu canto até ela arriar.\nO senhor topa um desafio\nou prefere apanhar?",
+			"respostas": [
+				{"texto": "Aceitar o desafio", "fim": "A rua faz uma roda. Ele estala os dedos, um de cada vez, em sextilha.", "vai": "desafio"},
+				{"texto": "Dizer que não sabe rimar", "fim": "\"Quem não sabe, aprende um dia.\nQuem não quer, já se perdeu.\nVolte aqui na sesta fria,\nque o meu verso não morreu!\"", "fica": true}
+			]
+		},
+		"desafio": {
+			"tipo": "conversa", "com": "Cico", "objetivo": "Responder ao desafio de Ciço Rima-Torta. O verso tem de rimar com o segundo e o quarto.",
+			"fala": "Eu dou cinco, o senhor fecha!\nQuem errar, paga a cachaça!",
+			"rodadas": [
+				{"pede": "Doutor que chega de longe\ncom maleta e com chapéu,\nou é santo, ou é monge,\nou caiu direto do céu.\nMas remédio que ele vende...", "linhas": [
+					{"texto": "\"...tem mais cana do que mel!\"", "pontos": 1},
+					{"texto": "\"...cura até dor de barriga!\"", "pontos": 0},
+					{"texto": "\"...é feito com muito cuidado!\"", "pontos": 0}]},
+				{"pede": "A seca comeu meu milho,\na seca bebeu meu rio,\nlevou a mulher e o filho,\nme deixou só este frio.\nMe diga, doutor, a cura...", "linhas": [
+					{"texto": "\"...é ter calma e tomar chá!\"", "pontos": 0},
+					{"texto": "\"...de um peito assim tão vazio?\"", "pontos": 1},
+					{"texto": "\"...que eu procuro e nunca encontro!\"", "pontos": 0}]},
+				{"pede": "Pergunto por despedida,\nque a noite já vai chegar:\no que é que se faz da vida\nquando não dá pra curar?\nDoutor, responda sem medo...", "linhas": [
+					{"texto": "\"...vai-se embora sem olhar!\"", "pontos": 1},
+					{"texto": "\"...se fica perto, em segredo!\"", "pontos": 0},
+					{"texto": "\"...se senta junto, a escutar!\"", "pontos": 2}]}
+			],
+			"resultados": [
+				{"minimo": 4, "fama": 8, "honra": 3, "fim": "Ele tira o chapéu, e a voz dele muda. \"Faz seis anos que eu só falo assim, doutor. Se eu paro de rimar, eu escuto.\" Não rimou. Ficam os dois ali, escutando, e a roda vai se desfazendo com respeito.", "acaba": "escutou"},
+				{"minimo": 2, "fama": 4, "dinheiro": 3, "fim": "\"O doutor versejou direito,\nque nem cabra do lugar!\nPago eu esta cachaça,\ne ainda sobra pro jantar!\"", "acaba": "ganhou"},
+				{"minimo": 0, "fama": -2, "dinheiro": -2, "fim": "\"Rimou 'chapéu' com 'barriga'!\nNunca vi tanta ruindade!\nPague logo essa cachaça,\nque eu bebo por caridade!\"", "acaba": "perdeu"}
+			]
+		}
+	}
+},
+{
+	"id": "dedo_de_ouro", "tipo": "estranho", "titulo": "Dedo-de-Ouro", "quem": "Virgilio",
+	"quando": {"dia": 7, "cidade": 0, "periodo": ["tarde", "noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Virgilio",
+			"fala": "O senhor corta dedo? Este aqui. (É o indicador da mão direita.) Matou dezenove. O resto da mão é boa gente. Sem ele eu não atiro mais, e ninguém pode mandar em mim. Pago bem. Não vou gritar.",
+			"respostas": [
+				{"texto": "Cortar", "dinheiro": 15, "honra": 2, "pratica": "medicina", "marca": "cortou_o_dedo", "fim": "Ele não grita. Olha o dedo na bacia como quem olha um parente difícil. \"Enterre longe de mim. Ele puxa conversa.\"", "vai": "espera"},
+				{"texto": "Dizer que não é o dedo que decide", "jeito": "convencer", "honra": 8, "fim": "\"Então quem é?\" Você não responde. Ele fica com a mão aberta, olhando para os cinco. \"É. Eu tinha medo de o senhor dizer isso.\"", "marca": "convenceu_o_pistoleiro", "vai": "espera",
+					"falha": {"fim": "\"O senhor nunca teve um dedo desses.\" Ele se levanta. No dia seguinte, um açougueiro da feira faz o serviço por duas moedas.", "honra": 2, "vai": "espera"}},
+				{"texto": "Entregar o homem aos soldados", "dinheiro": 25, "honra": -8, "suspeita": -30, "fim": "Ele vê os soldados e não corre. \"O senhor podia ter cortado, doutor. Dava menos trabalho.\"", "acaba": "entregou"}
+			]
+		},
+		"espera": {"tipo": "esperar", "dias": 4, "vai": "roca", "objetivo": "Virgílio foi embora pela estrada da roça."},
+		"roca": {
+			"tipo": "conversa", "com": "Virgilio", "gente": {"nome": "Virgílio", "como": "Virgílio Dedo-de-Ouro", "lugar": [-39.0, 30.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "cdb06e", "usa_chapeu": true}},
+			"aviso": "Virgílio plantou uma roça de feijão. Manda dizer que o senhor vá ver.", "objetivo": "Virgílio quer mostrar a roça dele.",
+			"fala": "Dezenove covas, doutor. Fiz uma para cada um. Em cada cova, três feijões. Eu digo o nome e depois planto. O Zeca de Aurora brotou ontem.",
+			"respostas": [
+				{"texto": "Ajudar a plantar o vigésimo", "honra": 8, "vida": 10, "pratica": "plantas", "ervas": 2, "fim": "\"E este é de quem?\", ele pergunta. Você diz um nome: Anselmo. Ele não estranha. Abre a cova com cuidado e espera você pôr a terra.", "acaba": "plantou"},
+				{"texto": "Dizer que feijão não ressuscita ninguém", "honra": 1, "fim": "\"Não. Mas dá trabalho. E eu precisava de um trabalho que demorasse.\"", "acaba": "ouviu"}
+			]
+		}
+	}
+},
+{
+	"id": "barbante", "tipo": "estranho", "titulo": "O homem que mede a vila", "quem": "Galdino",
+	"quando": {"dia": 3, "ano": [1878, 1879], "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Galdino",
+			"fala": "Não pise no barbante! Eu meço esta vila todo dia. Ontem ela tinha quinhentas e doze braças. Hoje tem quinhentas e nove. Doutor, a vila está encolhendo, e só eu percebo. Segure esta ponta e vá até a cerca do curral. Por favor. Ninguém nunca segura a ponta.",
+			"respostas": [
+				{"texto": "Segurar a ponta do barbante", "honra": 2, "fim": "Os olhos dele se enchem. \"Sete anos medindo sozinho. Sabe o que é medir sozinho? É amarrar numa pedra e confiar na pedra.\"", "vai": "ponta"},
+				{"texto": "Dizer que é o barbante que estica", "fama": 1, "fim": "Ele olha o barbante com horror. Depois com ódio. Depois com saudade.", "fica": true}
+			]
+		},
+		"ponta": {
+			"tipo": "procurar", "lugares": [[33.0, -4.0]], "objetivo": "Levar a ponta do barbante até a cerca do curral.", "dica": "E   Esticar o barbante na cerca", "som": "madeira",
+			"fala": "Você estica o barbante e encosta na estaca. A terra em volta está fofa. Três braças atrás, há uma fileira de buracos no chão, com o tamanho exato de uma estaca. A vila não encolheu. A cerca é que andou.",
+			"respostas": [
+				{"texto": "Voltar e contar a Galdino", "marca": "cerca_anda", "fim": "Os buracos são novos. Quem muda uma cerca de lugar faz isso de noite, e devagar, para ninguém ver que é roubo.", "vai": "contar"}
+			]
+		},
+		"contar": {
+			"tipo": "conversa", "com": "Galdino", "objetivo": "Contar a Galdino o que há na cerca do curral.",
+			"fala": "Buracos? Então eu não sou doido? (Ele senta no meio da rua, em cima do barbante.) Doutor, não me diga isso de repente. Eu já tinha me acostumado.",
+			"respostas": [
+				{"texto": "Ir com ele mostrar as medidas ao povo", "honra": 7, "fama": 4, "suspeita": 5, "intimidade": {"Honorio": -12, "Juca": 6}, "fim": "Sete anos de medidas, dia por dia, num caderno só. O povo passa as folhas em silêncio. É o primeiro doido da vila que tem prova.", "acaba": "provou"},
+				{"texto": "Vender o caderno ao coronel", "dinheiro": 25, "honra": -12, "intimidade": {"Honorio": 10}, "fim": "O coronel queima o caderno na sua frente, folha por folha, com paciência de leitor. Galdino amarra o barbante numa pedra e recomeça.", "acaba": "vendeu"},
+				{"texto": "Dizer que é melhor ele continuar doido", "honra": -2, "fim": "\"É mais seguro?\" É. Ele pensa. \"E mais triste?\" Você não responde, e ele mede o seu silêncio.", "acaba": "calou"}
+			]
+		}
+	}
+},
+{
+	"id": "dona_memoria", "tipo": "estranho", "titulo": "A mulher que guarda nomes", "quem": "Memoria",
+	"quando": {"dia": 6, "cidade": 0},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Memoria",
+			"fala": "Eu guardo nomes, meu filho. A seca enterra a gente em cova sem cruz, e nome sem cruz se perde. Tenho novecentos e onze, todos de cor. Digo um por um antes de dormir, e quando acabo já é de manhã. O senhor tem algum para me dar?",
+			"respostas": [
+				{"texto": "\"Anselmo Vidal. Morreu numa estrada. Fui eu que enterrei\"", "honra": 12, "vida": 20, "marca": "nome_anselmo", "sabe": {"Memoria": "ajuda"}, "fim": "Ela não se espanta. Repete baixinho, duas vezes, até caber. \"Anselmo Vidal. Novecentos e doze.\" Olha para o seu paletó e para as mangas compridas demais. \"Esse vai pesar menos agora. Somos dois a carregar.\"", "vai": "espera"},
+				{"texto": "Dizer o nome de um paciente que você perdeu", "honra": 5, "fim": "Ela pergunta do que a pessoa ria. Você não sabe. \"Então vá saber\", ela diz, sem raiva. \"Nome sozinho é só um barulho.\"", "vai": "espera"},
+				{"texto": "Inventar um nome", "jeito": "mentir", "honra": -5, "fim": "Ela guarda. Nesta noite, uma velha vai dizer com carinho o nome de alguém que nunca existiu.", "vai": "espera",
+					"falha": {"fim": "\"Esse não morreu. Esse nem nasceu.\" Ela põe a mão no seu braço. \"Volte quando o senhor tiver coragem do outro.\"", "honra": -3, "vai": "espera"}},
+				{"texto": "Dizer que não tem nenhum", "fim": "\"Tem sim. Mas eu espero. Estou acostumada a esperar por morto.\"", "fica": true}
+			]
+		},
+		"espera": {"tipo": "esperar", "dias": 6, "vai": "caderno", "objetivo": "Dona Memória está no cemitério, dizendo os nomes."},
+		"caderno": {
+			"tipo": "conversa", "com": "Memoria", "aviso": "Dona Memória está rouca. Pede que o doutor vá ao cemitério com papel e tinta.", "objetivo": "Dona Memória quer que você escreva os nomes.",
+			"fala": "A voz está indo embora, meu filho. E eu não sei escrever. Se eu calar, eles morrem todos de novo, no mesmo dia. O senhor escreve?",
+			"respostas": [
+				{"texto": "Escrever todos, a noite inteira", "honra": 14, "fama": 3, "vida": -10, "fim": "Novecentos nomes, e a tinta acaba duas vezes. Quando o sol nasce, ela diz o último e fica quieta, espantada com o silêncio. \"Então é assim que é dormir?\"", "acaba": "escreveu", "recado": "Há um caderno na capela com novecentos nomes. O povo faz fila para procurar os seus."},
+				{"texto": "Chamar Luzia e as crianças da escola para decorar", "honra": 12, "fama": 4, "intimidade": {"Luzia": 14}, "fim": "Cada criança leva trinta. Vão embora pela rua repetindo, uns pulando num pé só. \"Raimundo, Totonha, Zé do Poço...\" Dona Memória ri sem som. Nunca tinha ouvido os mortos brincarem.", "acaba": "criancas", "recado": "As crianças da escola andam pela rua cantando nomes de gente que morreu. Fica bonito."},
+				{"texto": "Dizer que ninguém vai procurar esses nomes", "honra": -10, "fim": "Ela concorda com a cabeça. Depois diz o seu, bem baixo, e guarda junto com os outros.", "acaba": "negou"}
+			]
+		}
+	}
+},
+{
+	"id": "farinha", "tipo": "trama", "titulo": "A farinha que não chegou", "quem": "Luzia",
+	"quando": {"dia": 5, "ano": [1878, 1879], "cidade": 0, "periodo": ["tarde", "noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Luzia",
+			"fala": "Feche a porta. Leia isto. Saiu no jornal da capital: \"Duzentos sacos de farinha entregues à vila de Olho d'Água, para os famintos.\" Doutor, o senhor viu algum saco? As minhas alunas desmaiam na aula de geografia. Alguém assinou o recibo.",
+			"respostas": [
+				{"texto": "Dizer que vai descobrir quem foi", "honra": 4, "intimidade": {"Luzia": 10}, "fim": "\"Dizem que uma carroça sai de noite da rua de Januário. Vá atrás dela. E de longe, porque quem rouba farinha de faminto não tem mais nada a perder.\"", "vai": "seguir"},
+				{"texto": "Dizer que jornal inventa muito", "fim": "\"Fome também, então.\" Ela dobra o jornal. \"Ele fica aqui, se o senhor mudar de ideia.\"", "honra": -2, "fica": true}
+			]
+		},
+		"seguir": {
+			"tipo": "seguir", "quem": "Januario", "periodo": ["noite", "madrugada"], "falhou": "visto", "objetivo": "Seguir Seu Januário de longe, à noite, sem ser visto.",
+			"rota": [[8.0, 14.5], [19.5, 14.5], [28.0, 14.5], [36.5, 14.5], [36.5, 5.0], [36.5, -4.0], [38.0, -6.0]],
+			"fala": "Januário para na porteira do curral e assobia. De dentro sai o Coronel Honório, de lampião. Atrás dele, pilhas e pilhas de sacos com a letra do governo. \"Na capital, a farinha de graça vale oito mil-réis\", diz o coronel. Os dois riem baixo, como quem está na igreja.",
+			"respostas": [{"texto": "Esperar que saiam e procurar uma prova", "fim": "O lampião vai embora. Fica o cheiro da farinha, que é cheiro de casa de avó.", "vai": "prova"}]
+		},
+		"visto": {
+			"tipo": "conversa", "com": "Januario", "objetivo": "Januário viu você. Falar com ele, ou esperar outra noite.",
+			"fala": "Boa noite, doutor. O senhor perdeu alguma coisa atrás de mim? Porque eu posso ajudar a procurar. Ou a perder.",
+			"respostas": [
+				{"texto": "Fingir que está bêbado", "jeito": "mentir", "fim": "Você abraça um poste e o chama de comadre. Januário ri até tossir. \"Vá dormir, doutor.\"", "vai": "seguir",
+					"falha": {"fim": "\"Bêbado não pisa em silêncio.\" O punho dele chega antes da frase seguinte.", "vida": -20, "vai": "seguir"}},
+				{"texto": "Dizer que ia atender um doente no curral", "honra": -1, "fim": "\"No curral só tem boi.\" \"Então é o boi\", você diz. Ele não sabe o que responder a isso.", "vai": "seguir"},
+				{"texto": "Deixar essa história para lá", "honra": -5, "intimidade": {"Luzia": -10}, "fim": "\"Homem inteligente vive muito\", ele diz. Não diz para quê.", "acaba": "desistiu"}
+			]
+		},
+		"prova": {
+			"tipo": "procurar", "lugares": [[44.0, 1.5], [52.5, -2.0], [40.0, -16.5]], "objetivo": "Procurar uma prova em volta do curral.", "som": "folhas",
+			"fala": "Debaixo de uma lona há um livro de contas. Cento e noventa sacos vendidos na capital. Dez guardados, \"para o caso de alguém morrer de um jeito que apareça\". E três assinaturas: o coronel, Januário e o vigia. Embaixo, uma linha em branco. Esperavam mais um sócio. Um médico, talvez.",
+			"respostas": [{"texto": "Levar o livro de contas", "fim": "Pesa pouco. Cento e noventa sacos cabem em onze páginas.", "marca": "livro_da_farinha", "vai": "decidir"}]
+		},
+		"decidir": {
+			"tipo": "conversa", "com": "Luzia", "objetivo": "Decidir com Luzia o que fazer com o livro de contas.",
+			"fala": "Está tudo aqui. Com letra bonita, ainda por cima. Fui eu que ensinei Januário a escrever, doutor. O que o senhor quer fazer?",
+			"respostas": [
+				{"texto": "Mandar o livro ao jornal O Cearense, com o seu nome", "honra": 14, "fama": 6, "marca": "farinha_jornal", "intimidade": {"Luzia": 20, "Honorio": -35, "Januario": -30}, "fim": "\"Com o nome?\", ela pergunta. Com o nome. Ela lambe o envelope como quem dá um beijo em alguém que vai viajar.", "vai": "espera_vinganca"},
+				{"texto": "Abrir o curral de noite e chamar os famintos", "honra": 12, "fama": 4, "suspeita": 25, "intimidade": {"Luzia": 14, "Honorio": -25, "Januario": -15}, "marca": "farinha_repartida", "fim": "Dez sacos para trezentas bocas. Ninguém empurra ninguém. Uma mulher come a farinha seca, de olhos fechados, e depois penteia a filha.", "vai": "espera_vinganca"},
+				{"texto": "Vender o silêncio ao coronel", "dinheiro": 40, "honra": -20, "marca": "farinha_vendida", "intimidade": {"Luzia": -45, "Honorio": 20}, "fim": "O coronel paga sem pechinchar e lhe entrega a pena. Era a linha em branco. Assinada, a página fica até mais bonita.", "acaba": "assinou", "recado": "Luzia mudou de calçada para não cruzar com você."},
+				{"texto": "Usar o livro para mandar no coronel", "jeito": "intimidar", "honra": -4, "fama": 5, "intimidade": {"Honorio": -20, "Luzia": 4}, "marca": "farinha_chantagem", "fim": "Você diz o que quer: um saco por semana na porta da escola, sem recibo. O coronel tira o chapéu. É a primeira vez, e é de ódio.", "acaba": "mandou", "recado": "Amanheceu um saco de farinha na porta da escola. Ninguém sabe quem pôs.",
+					"falha": {"fim": "\"O senhor me ameaça com um livro? E quem é que vai ler? Eu nunca deixei que aprendessem.\" Os homens dele já estão na rua.", "honra": -2, "intimidade": {"Honorio": -30}, "vai": "espera_vinganca"}}
+			]
+		},
+		"espera_vinganca": {"tipo": "esperar", "dias": 1, "vai": "vinganca", "objetivo": "O coronel já sabe quem pegou o livro."},
+		"vinganca": {
+			"tipo": "emboscada", "periodo": ["noite", "madrugada"], "quantos": 2, "de": "Coronel Honório", "objetivo": "O coronel vai mandar alguém esta noite. Vencer, conversar ou correr para longe.",
+			"aviso": "Dois homens de fora perguntaram onde você mora.", "grito": "Dois homens saem do escuro. \"O coronel mandou devolver um livro na sua cabeça.\"",
+			"venceu": "depois", "fugiu": "depois", "perdeu": "depois_da_surra"
+		},
+		"depois": {
+			"tipo": "conversa", "com": "Luzia", "objetivo": "Contar a Luzia o que aconteceu.",
+			"fala": "O senhor está inteiro? Deixe ver. Olhe isto: Mandaram um fiscal. De verdade, com botas sujas. O coronel jurou que foi engano de conta. Mas na escola, hoje, ninguém desmaiou.",
+			"respostas": [
+				{"texto": "Perguntar o que ela ensinou hoje", "honra": 6, "fama": 5, "vida": 20, "intimidade": {"Luzia": 20}, "fim": "\"Geografia. Mostrei onde fica o Ceará. Perguntei o que existe aqui. Uma menina disse: farinha.\"", "acaba": "justica"},
+				{"texto": "Dizer que ele vai roubar de novo", "honra": 3, "intimidade": {"Luzia": 10}, "fim": "\"Vai. E nós vamos contar de novo.\" Ela aponta para o quadro-negro. Está cheio de contas.", "acaba": "justica"}
+			]
+		},
+		"depois_da_surra": {
+			"tipo": "conversa", "com": "Luzia", "aviso": "Você acordou com o corpo roxo e o bolso vazio. Mas o livro já não estava com você.", "objetivo": "Contar a Luzia o que aconteceu.",
+			"fala": "Bateram no senhor por causa de um livro. Eu ensino há vinte anos, e ninguém nunca tinha levado um livro tão a sério. (Ela limpa o corte com a manga.) O fiscal chegou hoje cedo.",
+			"respostas": [{"texto": "Rir, mesmo que doa", "honra": 8, "fama": 6, "vida": 15, "intimidade": {"Luzia": 24}, "fim": "Dói. Ela ri também. Lá fora, uma fila de crianças espera a aula, e nenhuma está encostada na parede.", "acaba": "justica"}]
+		}
+	}
+},
+{
+	"id": "cochichos", "tipo": "trama", "titulo": "Os cochichos", "quem": "Fofoqueira",
+	"quando": {"dia": 9, "cidade": 0, "periodo": ["tarde"], "se_nao": ["fim_da_historia"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Fofoqueira",
+			"fala": "Eu não sou de falar, doutor. Mas o senhor reparou? Toda vez que o senhor entra num lugar, a conversa morre. Dona Zefa anda comprando corda. Juca perguntou o tamanho do seu pescoço. Eu, no seu lugar, dormia de olho aberto.",
+			"respostas": [
+				{"texto": "Descobrir o que estão tramando", "fim": "\"Siga Dona Zefa hoje à noite. E eu não disse nada. Eu nunca digo nada. É a minha cruz.\"", "vai": "seguir"},
+				{"texto": "Dizer que não tem medo de cochicho", "fama": 1, "fim": "\"Quem não tem medo de cochicho nunca foi assunto.\"", "fica": true}
+			]
+		},
+		"seguir": {
+			"tipo": "seguir", "quem": "Zefa", "periodo": ["noite", "madrugada"], "falhou": "visto", "objetivo": "Seguir Dona Zefa de longe, à noite, sem ser visto.",
+			"rota": [[-3.0, -13.0], [-2.4, -6.0], [0.2, 0.0], [0.2, 7.0], [-0.6, 14.5], [-2.2, 16.0], [-6.0, 16.0], [-8.0, 14.5], [-17.0, 14.5]],
+			"fala": "Dona Zefa entra num terreiro escuro onde já há umas quinze pessoas. \"Trouxe a corda?\", pergunta Juca. \"Trouxe. E a faca está amolada.\" \"Ele desconfia?\" \"Aquele ali só desconfia de si mesmo. Amanhã de noite, na praça. Ele não escapa.\"",
+			"respostas": [{"texto": "Voltar para casa sem fazer barulho", "fim": "Você conhece cada uma daquelas vozes. Já escutou o peito de quase todas.", "vai": "espera"}]
+		},
+		"visto": {
+			"tipo": "conversa", "com": "Zefa", "objetivo": "Dona Zefa viu você. Falar com ela.",
+			"fala": "Sombra que me segue desde a capela costuma ser cachorro. Hoje é doutor. Vá para casa, meu fi. O que é seu está guardado.",
+			"respostas": [
+				{"texto": "Perguntar o que está guardado", "fim": "\"Vá para casa.\" Ela esconde a corda debaixo do xale, devagar, para você ver que está escondendo.", "vai": "espera"},
+				{"texto": "Exigir que ela conte", "jeito": "intimidar", "honra": -4, "intimidade": {"Zefa": -8}, "fim": "\"Amanhã de noite, na praça.\" Os olhos dela não têm medo. Têm pena. \"O senhor não aguenta uma coisa boa sem abrir para ver o que tem dentro.\"", "vai": "espera",
+					"falha": {"fim": "\"Eu já fui ameaçada por homem de verdade, meu fi.\"", "honra": -3, "intimidade": {"Zefa": -10}, "vai": "espera"}}
+			]
+		},
+		"espera": {"tipo": "esperar", "dias": 1, "vai": "escolhe", "objetivo": "Alguma coisa vai acontecer amanhã à noite, na praça."},
+		"escolhe": {"tipo": "desvio", "quando": {"honra": [-9, 100]}, "sim": "festa", "nao": "juizo"},
+		"festa": {
+			"tipo": "conversa", "com": "Zefa", "periodo": ["noite", "madrugada"], "gente": {"nome": "Dona Zefa", "como": "Zefa", "lugar": [0.5, 6.0]}, "som": "sino", "roda": ["Juca", "Inacia", "Belmira", "Tonho", "Rita", "Nicolau", "Chico", "Celeste"],
+			"aviso": "Hoje à noite, na praça. A vila inteira passou o dia sem olhar para você.", "objetivo": "Ir à praça de noite e ver o que preparam para você.",
+			"fala": "Demorou! A corda era para as bandeirinhas. A faca, para o bolo. E o seu pescoço, Juca mediu para isto. (É uma gravata vermelha, costurada por muitas mãos, cada ponto de um tamanho.) O senhor nunca disse o dia do seu aniversário. Então a gente escolheu um.",
+			"respostas": [
+				{"texto": "Agradecer. Tentar, pelo menos", "honra": 5, "fama": 6, "vida": 40, "intimidade": {"Zefa": 16, "Juca": 14, "Inacia": 14, "Belmira": 10}, "fim": "Você abre a boca e não sai nada. \"Olhem só\", diz Juca, \"curamos o doutor da fala.\" Alguém puxa a sanfona. É a primeira vez em anos que alguma coisa nesta vila é para você, e não para o paletó.", "acaba": "festa"},
+				{"texto": "Dizer que não merece", "honra": 10, "vida": 30, "intimidade": {"Zefa": 22, "Inacia": 10}, "fim": "\"A gente sabe\", diz Dona Zefa, e aperta o nó da gravata. \"Ninguém merece bolo. Bolo não é para isso.\"", "acaba": "festa"}
+			]
+		},
+		"juizo": {
+			"tipo": "conversa", "com": "Zefa", "periodo": ["noite", "madrugada"], "gente": {"nome": "Dona Zefa", "como": "Zefa", "lugar": [0.5, 6.0]}, "som": "sino", "roda": ["Juca", "Inacia", "Belmira", "Tonho", "Rita", "Nicolau", "Chico", "Celeste"],
+			"aviso": "Hoje à noite, na praça. A vila inteira passou o dia sem olhar para você.", "objetivo": "Ir à praça de noite e ver o que preparam para você.",
+			"fala": "Chegou. Ninguém vai lhe bater, doutor. A corda é para medir: cada nó é alguém que piorou na sua mão. A faca é para quem quiser cortar um nó, se o senhor souber dizer o nome da pessoa e pedir desculpa. São catorze nós. A noite é comprida.",
+			"respostas": [
+				{"texto": "Dizer os nomes, um por um", "honra": 20, "fama": -5, "boato": -20, "intimidade": {"Zefa": 20, "Juca": 8, "Inacia": 12}, "fim": "Você lembra onze. Nos outros três, alguém da família diz o nome por você, e você repete. Quando a corda fica lisa, já é quase dia. Ninguém perdoou. Mas alguém lhe trouxe café.", "acaba": "nomes"},
+				{"texto": "Dizer que fez o que pôde", "honra": -4, "fama": -8, "intimidade": {"Zefa": -12}, "fim": "\"É. Foi isso que a gente veio ver.\" Eles vão embora um por um. A corda fica no chão da praça, com os catorze nós.", "acaba": "corda"},
+				{"texto": "Rir deles", "honra": -14, "fama": -14, "boato": 20, "intimidade": {"Zefa": -40, "Juca": -20, "Inacia": -25}, "fim": "O seu riso bate nas paredes e volta sozinho.", "acaba": "riu"}
+			]
+		}
+	}
+},
+{
+	"id": "rival_chega", "tipo": "rival", "titulo": "O outro doutor", "quem": "Praxedes",
+	"quando": {"dia": 5, "cidade": 0},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Praxedes",
+			"fala": "Ah, o famoso colega! Praxedes Lins, formado na Faculdade da Bahia, com distinção em sangria. Vim salvar esta vila do atraso. O senhor formou-se em que ano, mesmo? É curioso. Eu conheço quase todos.",
+			"respostas": [
+				{"texto": "Inventar um ano e um professor", "jeito": "mentir", "honra": -5, "fama": 4, "rival_chega": 35, "fim": "\"O velho Azevedo! Que mão pesada!\" Ele ri. Você ri também, e reza para que o velho Azevedo tenha existido.", "acaba": "mentiu",
+					"falha": {"fim": "\"O professor Azevedo ensinava botânica, colega.\" Ele anota alguma coisa num caderninho de capa preta. Escreve durante muito tempo para um nome só.", "honra": -5, "rival_chega": 45, "boato": 15, "sabe": {"Praxedes": "cobra"}, "acaba": "desconfiou"}},
+				{"texto": "\"Aprendi carregando a mala de um doutor bom\"", "honra": 9, "fama": -4, "rival_chega": 40, "fim": "Ele acha que é modéstia e dá uma gargalhada. A verdade, dita na cara de um homem vaidoso, é o melhor esconderijo que existe.", "acaba": "verdade"},
+				{"texto": "Perguntar quantos doentes ele já perdeu", "honra": 2, "fama": 2, "rival_chega": 35, "fim": "\"Perdi? Nenhum. Eles é que não resistiram ao tratamento.\" Diz isso sem piscar. É a primeira coisa que você entende sobre ele.", "acaba": "provocou"},
+				{"texto": "Ir embora no meio da frase dele", "jeito": "ignorar", "fama": -1, "rival_chega": 45, "fim": "\"...e com distinção em sangria\", ele repete para as suas costas. Para homem assim, isso dói mais que um tiro.", "acaba": "ignorou"}
+			]
+		}
+	}
+},
+{
+	"id": "rival_duelo", "tipo": "rival", "titulo": "O duelo dos doutores", "quem": "Praxedes",
+	"quando": {"apos": {"rival_chega": 3}, "rival": 0, "cidade": 0},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Praxedes",
+			"fala": "Colega! O povo quer saber qual de nós é melhor. Eu também, mas já sei. Proponho um debate, aqui, na frente de todos. Três casos. Quem errar paga o prejuízo com a própria reputação.",
+			"respostas": [
+				{"texto": "Aceitar", "fim": "Em cinco minutos há cadeiras. Em dez, há quem venda pipoca de milho-alho.", "vai": "debate"},
+				{"texto": "Dizer que doente não é plateia", "honra": 5, "fama": -4, "rival": 6, "fim": "Meia dúzia de pessoas aplaude. A outra metade queria pipoca.", "acaba": "recusou"}
+			]
+		},
+		"debate": {
+			"tipo": "conversa", "com": "Praxedes", "objetivo": "Debater três casos com o doutor Praxedes, na frente da vila.",
+			"fala": "Senhoras e senhores! Primeiro caso!",
+			"rodadas": [
+				{"pede": "Um homem treme de frio ao meio-dia, sua, melhora e, dois dias depois, treme de novo. Eu tiraria meio litro de sangue. E o colega?", "linhas": [
+					{"texto": "Quinino. É maleita, e ela volta com hora marcada", "pontos": 1},
+					{"texto": "Um litro. Eu não faço nada pela metade", "pontos": 0},
+					{"texto": "Um cobertor e uma reza", "pontos": 0}]},
+				{"pede": "Uma criança com o ventre solto, olhos fundos, boca seca. Eu daria um purgante forte. E o colega?", "linhas": [
+					{"texto": "Jejum, para descansar a barriga", "pontos": 0},
+					{"texto": "Água fervida com sal e açúcar, de gole em gole", "pontos": 1},
+					{"texto": "Dois purgantes", "pontos": 0}]},
+				{"pede": "Uma velha está morrendo, e não há o que fazer. Eu cobraria adiantado. E o colega?", "linhas": [
+					{"texto": "Diria que ela vai melhorar", "pontos": 0},
+					{"texto": "Tentaria todos os remédios, um atrás do outro", "pontos": 0},
+					{"texto": "Puxaria uma cadeira e ficaria", "pontos": 1}]}
+			],
+			"resultados": [
+				{"minimo": 3, "fama": 12, "honra": 5, "rival": -25, "pratica": "medicina", "fim": "Ninguém aplaude logo. Primeiro uma mulher lá atrás enxuga o olho com o saco de pipoca. Depois a praça vem abaixo. Praxedes bate palmas também, duas, bem espaçadas. A mão dele treme.", "acaba": "ganhou"},
+				{"minimo": 2, "fama": 5, "rival": -10, "fim": "\"Empate técnico\", declara Zé Meia-Garrafa, que não entendeu nada e presidiu tudo.", "acaba": "empatou"},
+				{"minimo": 0, "fama": -8, "rival": 15, "fim": "\"Vejam!\", diz Praxedes, de braços abertos. \"Até ele concorda comigo!\" E o pior é que é verdade.", "acaba": "perdeu"}
+			]
+		}
+	}
+},
+{
+	"id": "rival_segredo", "tipo": "rival", "titulo": "A mão que treme", "quem": "Fofoqueira",
+	"quando": {"apos": {"rival_duelo": 2}, "rival": 0, "cidade": 0, "periodo": ["tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Fofoqueira",
+			"fala": "Eu não sou de falar, doutor. Mas o doutor Praxedes sai toda noite sozinho, para os lados da roça, e volta manso que nem santo. Ou é mulher, ou é coisa pior. Eu torço para ser coisa pior.",
+			"respostas": [
+				{"texto": "Ir ver o que ele faz de noite", "fim": "\"Depois me conte. Só a mim. Eu espalho direitinho.\"", "vai": "seguir"},
+				{"texto": "Dizer que cada um tem a sua noite", "honra": 3, "fim": "Ela fica tão decepcionada que quase cala a boca.", "fica": true}
+			]
+		},
+		"seguir": {
+			"tipo": "seguir", "quem": "Praxedes", "periodo": ["noite", "madrugada"], "falhou": "flagrou", "objetivo": "Seguir o doutor Praxedes de longe, à noite, sem ser visto.",
+			"rota": [[-0.6, 8.0], [-0.6, 14.5], [-2.2, 16.0], [-6.0, 16.0], [-9.0, 14.5], [-18.0, 14.5], [-28.0, 14.5], [-36.5, 14.5], [-38.5, 21.0]],
+			"fala": "Ele se senta no chão, atrás da cerca da roça, e abre a maleta. Tira um vidro de láudano e bebe como quem bebe água. Depois fica olhando a mão direita até ela parar de tremer. \"Com distinção\", ele diz para a mão. \"Com distinção.\"",
+			"respostas": [{"texto": "Sair da sombra", "fim": "Ele não se levanta. \"Ah. É o colega.\" Parece quase aliviado.", "vai": "conversa"}]
+		},
+		"flagrou": {
+			"tipo": "conversa", "com": "Praxedes", "objetivo": "Praxedes percebeu você. Falar com ele.",
+			"fala": "O colega caminha muito para quem não tem doente. Se quer aprender alguma coisa comigo, eu cobro.",
+			"respostas": [
+				{"texto": "Dar boa-noite e tentar de novo", "fim": "Ele espera você sumir na esquina. A mão está dentro do bolso, e o bolso treme.", "vai": "seguir"},
+				{"texto": "\"A sua mão está tremendo, Praxedes\"", "honra": 3, "fim": "Ele olha em volta. Depois olha para você, e pela primeira vez não há ninguém formado ali.", "vai": "conversa"}
+			]
+		},
+		"conversa": {
+			"tipo": "conversa", "com": "Praxedes", "objetivo": "Conversar com o doutor Praxedes.",
+			"fala": "Foi em Salvador. Uma moça, uma cirurgia simples. A mão tremeu. Desde então eu bebo isto para ela não tremer, e ela treme porque eu bebo isto. Eu tenho o diploma, colega. O que eu não tenho é coragem de encostar numa pessoa. E o senhor... o senhor não tem diploma nenhum, tem?",
+			"respostas": [
+				{"texto": "\"Não. E nunca contei isso a um médico\"", "honra": 14, "rival": -20, "boato": -15, "sabe": {"Praxedes": "ajuda"}, "intimidade": {"Praxedes": 60}, "marca": "praxedes_amigo", "fim": "Ele ri, e o riso dá uma volta e vira outra coisa. \"Um doutor sem mãos e umas mãos sem doutor. Juntos, damos um médico inteiro.\" Estende o vidro. \"Guarde isto longe de mim.\"", "vai": "espera_cura"},
+				{"texto": "Prometer guardar o segredo, sem contar o seu", "honra": 5, "rival": -10, "intimidade": {"Praxedes": 20}, "fim": "\"O colega é um cavalheiro.\" Ele fecha a maleta. Os dois sabem que ficou faltando metade da conversa.", "acaba": "calou"},
+				{"texto": "Contar a Dona Miúda", "honra": -14, "fama": 6, "rival_sai": true, "intimidade": {"Praxedes": -60}, "marca": "praxedes_caiu", "fim": "Às nove da manhã a vila inteira já sabe. Às dez, ele vai embora a pé pela estrada do norte. Esqueceu a maleta. Dentro havia um diploma e o retrato de uma moça.", "acaba": "expulsou"},
+				{"texto": "Exigir vinte moedas por semana de silêncio", "jeito": "intimidar", "dinheiro": 20, "honra": -16, "rival": -15, "sabe": {"Praxedes": "ataca"}, "intimidade": {"Praxedes": -45}, "fim": "Ele paga. Agora são dois homens com medo, e o medo costuma fazer conta melhor do que gente.", "acaba": "chantagem",
+					"falha": {"fim": "\"Conte. Eu conto também. O diploma eu mostro. E o senhor, vai mostrar o quê?\"", "honra": -10, "boato": 20, "sabe": {"Praxedes": "ataca"}, "intimidade": {"Praxedes": -45}, "acaba": "guerra"}}
+			]
+		},
+		"espera_cura": {"tipo": "esperar", "dias": 4, "vai": "cura", "objetivo": "Praxedes está trancado em casa, sem o láudano."},
+		"cura": {
+			"tipo": "conversa", "com": "Praxedes", "aviso": "O doutor Praxedes abriu a janela pela primeira vez em quatro dias.", "objetivo": "Visitar o doutor Praxedes na rua.",
+			"fala": "Foram quatro noites, e eu gritei em latim. Olhe. (Ele estende a mão. Treme pouco, como folha.) Assinei uma declaração: o doutor Bento Vidal é meu colega de turma. É mentira, com firma reconhecida. A mais honesta que eu já contei.",
+			"respostas": [
+				{"texto": "Aceitar, e atender junto com ele", "fama": 8, "boato": -40, "rival_sai": true, "suspeita": -30, "marca": "praxedes_socio", "intimidade": {"Praxedes": 20}, "fim": "Ele lê os livros, e você põe a mão. Dona Belmira não sabe a qual dos dois pagar. Paga aos dois, metade cada, e fica com o troco.", "acaba": "socios", "recado": "O doutor Praxedes agora atende na sua sombra, e diz que a sombra é ótima."},
+				{"texto": "Rasgar a declaração e apertar a mão dele", "honra": 12, "vida": 20, "rival_sai": true, "intimidade": {"Praxedes": 30}, "fim": "A mão dele, dentro da sua, não treme. \"Vou para a Bahia\", ele diz. \"Tem uma família lá a quem eu devo uma visita.\"", "acaba": "partiu"}
+			]
+		}
+	}
+},
+{
+	"id": "damiao_volta", "tipo": "segredo", "titulo": "Três canecas", "quem": "Damiao",
+	"quando": {"dia": 11, "cidade": 0, "se_alguma": ["damiao_vive", "damiao_calou"], "se_nao": ["confessou"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Damiao",
+			"fala": "Boa tarde, doutor. Eu ando com três canecas na cabeça. Uma era do doutor Anselmo. Uma era sua. E a terceira? O senhor já pensou na terceira? Pois eu penso. Mas pensar dá fome, e eu queria pensar com o senhor de sócio.",
+			"respostas": [
+				{"texto": "Aceitar: ele diz por aí que viu você estudar na capital", "honra": -8, "fama": 8, "boato": -25, "dinheiro": -5, "sabe": {"Damiao": "cala"}, "intimidade": {"Damiao": 20}, "marca": "damiao_socio", "fim": "\"Eu estudei com ele!\", conta Damião na venda. \"Eu carregava os livros!\" Ele inventa tão bem que você quase sente saudade.", "vai": "espera_socio"},
+				{"texto": "Pagar dez moedas para ele esquecer", "dinheiro": -10, "honra": -3, "sabe": {"Damiao": "cobra"}, "fim": "\"Esqueci duas. A terceira é mais cara.\" Ele guarda as moedas no chapéu. Você já sabe que ele vai lembrar.", "vai": "espera_cobranca"},
+				{"texto": "Perguntar quem ele acha que bebeu na terceira", "honra": 6, "sabe": {"Damiao": "ajuda"}, "intimidade": {"Damiao": 40}, "fim": "Ele coça a barba. Não esperava companhia na dúvida. \"Rapaz, eu achava que o senhor sabia.\" Sentam-se os dois na beira da estrada e bebem café. Em duas canecas. A terceira fica no meio.", "acaba": "amigo"},
+				{"texto": "Mandar que ele suma da vila", "jeito": "intimidar", "honra": -10, "sabe": {"Damiao": "ataca"}, "intimidade": {"Damiao": -40}, "fim": "\"Eu vou\", ele diz. \"Mas eu conto como quem espirra, doutor. Não é por mal.\"", "acaba": "sumiu", "boato": 5,
+					"falha": {"fim": "\"O senhor ameaça como quem receita: sem saber a dose.\" Na mesma noite, a venda inteira ouve falar de canecas.", "honra": -8, "boato": 25, "sabe": {"Damiao": "ataca"}, "intimidade": {"Damiao": -40}, "acaba": "espalhou"}}
+			]
+		},
+		"espera_socio": {"tipo": "esperar", "dias": 4, "vai": "socio", "objetivo": "Damião está por aí, contando como vocês estudaram juntos."},
+		"socio": {
+			"tipo": "conversa", "com": "Damiao", "aviso": "Damião contou tão bem a sua faculdade que apareceu gente querendo se matricular.", "objetivo": "Damião exagerou na história.",
+			"fala": "Doutor, eu me empolguei. Contei que o senhor operou o imperador. Do quê, eu não disse. Só que agora o padre quer que o senhor faça uma palestra. Sobre o imperador. Por dentro.",
+			"respostas": [
+				{"texto": "Dar a palestra", "jeito": "mentir", "fama": 10, "honra": -6, "fim": "\"O imperador é igual a qualquer um\", você declara, \"só que mais comprido.\" A sala anota. Damião chora de orgulho.", "acaba": "palestra",
+					"falha": {"fim": "\"E de que lado fica o fígado do imperador?\", pergunta Luzia. Você aponta. É o lado errado, até para um imperador.", "fama": -10, "boato": 18, "honra": -4, "acaba": "figado"}},
+				{"texto": "Dizer que é segredo de Estado", "fama": 4, "honra": -2, "fim": "É perfeito. Ninguém sabe nada, e todos ficam importantes por não saber.", "acaba": "estado"}
+			]
+		},
+		"espera_cobranca": {"tipo": "esperar", "dias": 4, "vai": "cobranca", "objetivo": "Damião vai lembrar da terceira caneca."},
+		"cobranca": {
+			"tipo": "conversa", "com": "Damiao", "aviso": "Damião voltou. Disse que lembrou de uma caneca.", "objetivo": "Damião voltou a cobrar.",
+			"fala": "Doutor, a memória é uma desgraça. Lembrei de tudo de novo. Desta vez são quinze.",
+			"respostas": [
+				{"texto": "Pagar as quinze", "dinheiro": -15, "honra": -3, "fim": "\"O senhor é bom pagador.\" Bom pagador é quem paga para sempre.", "vai": "espera_cobranca"},
+				{"texto": "Contar tudo na praça, antes que ele conte", "honra": 25, "fama": -25, "boato": -100, "marca": "confessou", "sabe": {"Damiao": "cala"}, "fim": "\"Eu não sou doutor\", você diz. \"Eu carregava a mala.\" A praça fica quieta. Damião guarda o chapéu vazio: acabou de perder o emprego. Então Dona Belmira pergunta, lá do fundo: \"E amanhã, o senhor atende?\"", "acaba": "confessou", "recado": "A vila dormiu pensando no que você contou. De manhã havia três pessoas na fila."},
+				{"texto": "Oferecer trabalho em vez de moeda", "jeito": "convencer", "honra": 8, "dinheiro": -4, "sabe": {"Damiao": "ajuda"}, "intimidade": {"Damiao": 45}, "fim": "\"Trabalho?\" Ele prova a palavra como fruta desconhecida. Passa a trazer doentes na mula, de longe, e a cobrar deles em café.", "acaba": "emprego",
+					"falha": {"fim": "\"Trabalho eu já tenho. É este.\"", "vai": "espera_cobranca"}}
+			]
+		}
+	}
+},
+{
+	"id": "socio_salustiano", "tipo": "segredo", "titulo": "Elixir do Doutor", "quem": "Salustiano",
+	"quando": {"dia": 8, "cidade": 0, "periodo": ["tarde"], "se_nao": ["confessou"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Salustiano",
+			"fala": "Colega, vamos falar claro. O senhor é tão doutor quanto eu sou bispo. Calma! Eu admiro! Eu levo vinte anos nisso e nunca pensei no paletó. Proposta: \"Elixir do Doutor\", com o seu retrato. O senhor entra com a cara, e eu entro com o resto.",
+			"respostas": [
+				{"texto": "Aceitar a sociedade", "honra": -10, "sabe": {"Salustiano": "cala"}, "intimidade": {"Salustiano": 20}, "fim": "Ele cospe na mão e estende. Você aperta. Está feito o negócio, e a sua mão está cuspida.", "vai": "levar"},
+				{"texto": "Recusar, e não discutir o resto", "honra": 4, "sabe": {"Salustiano": "cobra"}, "intimidade": {"Salustiano": -10}, "fim": "\"O senhor não negou!\" Ele sai assobiando. Você acabou de dizer mais do que queria.", "acaba": "recusou"},
+				{"texto": "Dizer que vai provar o elixir antes", "honra": 2, "vida": -10, "pratica": "alquimia", "sabe": {"Salustiano": "cala"}, "fim": "É banha, hortelã e alguma coisa que já foi viva. Você passa a noite abraçado a uma bacia. \"Purifica!\", grita Salustiano, da rua.", "vai": "levar"}
+			]
+		},
+		"levar": {
+			"tipo": "conversa", "com": "Nicolau", "fragil": true, "falhou": "quebrou", "objetivo": "Levar a caixa de elixir até Nicolau, sem correr.",
+			"fala": "Doze vidros! Com o seu retrato! O senhor está mais bonito aqui. Mais gordo. Mais outra pessoa. (Ele destampa um vidro e tampa depressa.) Quer que eu venda isto a gente?",
+			"respostas": [
+				{"texto": "Vender, e ficar com a sua parte", "dinheiro": 28, "honra": -10, "fama": 5, "fim": "Vende tudo em uma hora. Numa casa sim, noutra também, o seu retrato sorri em cima do fogão.", "vai": "espera"},
+				{"texto": "Trocar o rótulo: \"Pomada para sela\"", "dinheiro": 6, "honra": 7, "intimidade": {"Nicolau": 6, "Juca": 8, "Salustiano": -8}, "fim": "\"Isto sim!\", diz Juca, no dia seguinte. A sela brilha como nunca. O seu retrato também.", "acaba": "pomada"}
+			]
+		},
+		"quebrou": {
+			"tipo": "conversa", "com": "Salustiano", "objetivo": "A caixa de elixir se quebrou. Contar a Salustiano.",
+			"fala": "Doze vidros! No chão! E... doutor, olhe. As formigas que beberam. Estão andando em círculo.",
+			"respostas": [{"texto": "Fechar a fábrica", "honra": 6, "intimidade": {"Salustiano": -4}, "fim": "Ficam os dois agachados, olhando as formigas. \"Colega\", diz Salustiano, muito sério, \"acho que Deus nos deu um aviso, e deu primeiro às formigas.\"", "acaba": "formigas"}]
+		},
+		"espera": {"tipo": "esperar", "dias": 2, "vai": "queixa", "objetivo": "Doze casas compraram o Elixir do Doutor."},
+		"queixa": {
+			"tipo": "conversa", "com": "Belmira", "aviso": "Quatro pessoas passaram mal com o Elixir do Doutor. O retrato é o seu.", "objetivo": "Dona Belmira passou mal com o elixir.",
+			"fala": "Doutor, eu tomei o senhor. Uma colher, como dizia o rótulo. Eu vi a minha avó. Ela morreu em 1840 e disse que o senhor devia ter vergonha.",
+			"respostas": [
+				{"texto": "Recolher os vidros de porta em porta", "dinheiro": -14, "honra": 12, "intimidade": {"Belmira": 14, "Salustiano": -12}, "fim": "Você devolve o dinheiro e pede desculpa doze vezes. Em duas casas, tinham gostado.", "acaba": "recolheu"},
+				{"texto": "Pôr a culpa em Salustiano", "honra": -6, "intimidade": {"Salustiano": -50}, "sabe": {"Salustiano": "ataca"}, "fim": "Ele ouve do outro lado da rua. Não grita. Um vendedor que não grita está fazendo conta.", "acaba": "culpou"},
+				{"texto": "Dizer que ver a avó é o efeito esperado", "jeito": "mentir", "honra": -9, "fama": 6, "fim": "No dia seguinte, há fila. Todo mundo tem uma avó.", "acaba": "avo",
+					"falha": {"fim": "\"Ela também disse que o senhor ia responder isso.\"", "honra": -7, "fama": -7, "boato": 15, "intimidade": {"Belmira": -12}, "acaba": "pego"}}
+			]
+		}
+	}
+},
+{
+	"id": "boato_na_praca", "tipo": "segredo", "titulo": "A boca de Dona Miúda", "quem": "Fofoqueira", "repete": 5,
+	"quando": {"boato": 20, "cidade": 0, "se_nao": ["confessou"], "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Fofoqueira",
+			"fala": "Eu não sou de falar, doutor. Mas falam. Dizem que o senhor nunca viu uma faculdade. Que o paletó é de defunto. Eu só repito, para o senhor saber o que eu ando repetindo.",
+			"respostas": [
+				{"texto": "Rir e inventar uma história melhor", "jeito": "mentir", "honra": -4, "boato": -25, "fama": 2, "fim": "Você conta que o paletó foi presente de um barão grato. \"Um barão!\" Ela já está na porta da vizinha. Uma mentira nova é a única coisa que corre mais que uma velha.", "acaba": "historia",
+					"falha": {"fim": "\"Barão de quê, doutor?\" Você demora. Ela conta até três, em voz alta.", "honra": -4, "boato": 12, "acaba": "pior"}},
+				{"texto": "Pagar seis moedas para ela mudar de assunto", "dinheiro": -6, "honra": -2, "boato": -18, "fim": "\"Pois sabe quem anda de namoro?\" Pobre de quem for.", "acaba": "pagou"},
+				{"texto": "Atender três pessoas de graça, ali mesmo", "honra": 6, "vida": -10, "boato": -20, "pratica": "medicina", "fim": "Você não responde. Abre a mala na calçada e chama o primeiro. É difícil falar mal de um homem que está segurando o pé do seu marido.", "acaba": "atendeu"},
+				{"texto": "Dizer a verdade, para a rua inteira ouvir", "honra": 25, "fama": -25, "boato": -100, "marca": "confessou", "fim": "\"É tudo verdade. Eu carregava a mala.\" Dona Miúda abre a boca. Pela primeira vez na vida, não tem o que acrescentar. Ninguém vai mais lhe cobrar pelo segredo, porque ele acabou. Agora é só você, e a mala.", "acaba": "confessou", "recado": "A vila dormiu pensando no que você contou. De manhã havia três pessoas na fila."}
+			]
+		}
+	}
+},
+{
+	"id": "emboscada_da_noite", "tipo": "segredo", "titulo": "Passos atrás de você", "repete": 6, "sozinha": true,
+	"quando": {"dia": 8, "cidade": 0, "alguem_ataca": true, "periodo": ["noite"], "se_nao": ["confessou"]},
+	"passos": {
+		"inicio": {
+			"tipo": "emboscada", "periodo": ["noite", "madrugada"], "quantos": 1, "de": "Alguém que sabe", "objetivo": "Alguém que conhece o seu segredo mandou um recado. Vencer, conversar ou correr para longe.",
+			"grito": "Um homem sai de trás de uma casa. \"Me pagaram para lhe perguntar uma coisa, doutor. Mas eu esqueci a pergunta.\"",
+			"venceu": "bolso", "fugiu": "", "perdeu": ""
+		},
+		"bolso": {
+			"tipo": "procurar", "lugares": [], "onde_lutou": true, "dica": "E   Ver o que ele deixou cair", "objetivo": "Ver o que o homem deixou cair.", "som": "moeda",
+			"fala": "No chão há uma bolsa com oito moedas e um bilhete sem assinatura: \"Ele não é doutor. Assuste, mas não mate. Eu ainda preciso dele.\" A letra é de alguém que você conhece. Você só não consegue decidir se isso é uma ameaça ou uma amizade.",
+			"respostas": [
+				{"texto": "Ficar com as moedas e rasgar o bilhete", "dinheiro": 8, "fim": "Oito moedas. Então é isso que vale um susto.", "acaba": "rasgou"},
+				{"texto": "Pregar o bilhete na porta da venda, à vista de todos", "honra": 4, "fama": 2, "boato": 8, "fim": "De manhã, três pessoas leem, coram e disfarçam. Agora você sabe que são três.", "acaba": "pregou"}
+			]
+		}
+	}
+}
+]
+}

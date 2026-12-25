@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
 [ext_resource type="Script" path="res://menu/opcoes.gd" id="2"]
 [ext_resource type="Theme" path="res://menu/tema_cordel.tres" id="3"]
 [ext_resource type="FontFile" path="res://varal/alfa_slab_one.woff2" id="4"]
 [ext_resource type="Script" path="res://menu/habilidades.gd" id="5"]
+[ext_resource type="Script" path="res://menu/teia.gd" id="6"]
+[ext_resource type="Script" path="res://rede/painel.gd" id="junto"]
 
 [node name="Menu" type="Control"]
 process_mode = 3
@@ -134,11 +136,16 @@ theme_override_font_sizes/font_size = 18
 text = ""
 autowrap_mode = 3
 
+[node name="AbrirTeia" type="Button" parent="Centro/Papel/Coluna/Lados/Direita"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "O que você mudou"
+
 [node name="Botoes" type="GridContainer" parent="Centro/Papel/Coluna"]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
-columns = 2
+columns = 3
 
 [node name="Continuar" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
@@ -151,6 +158,12 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Opções"
+
+[node name="AbrirJunto" type="Button" parent="Centro/Papel/Coluna/Botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Jogar junto"
 
 [node name="IrAoInicio" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
@@ -189,3 +202,22 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("5")
+
+[node name="CentroDaTeia" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Teia" type="PanelContainer" parent="CentroDaTeia"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("6")
+
+[node name="Junto" type="PanelContainer" parent="CentroDasOpcoes"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("junto")

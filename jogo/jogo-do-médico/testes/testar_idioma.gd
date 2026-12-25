@@ -1,0 +1,93 @@
+extends SceneTree
+# Confere as traduções e lista o que ainda está só em português.
+#   godot --headless --path . --script res://testes/testar_idioma.gd
+#   godot --headless --path . --script res://testes/testar_idioma.gd -- historia conversas
+# Texto novo sem tradução não é falha: ele aparece em português. Falha é tradução quebrada.
+
+const Idioma = preload("res://regras/idioma.gd")
+const NoToque = preload("res://toque/traducao.gd")
+const TEXTOS := "res://textos/"
+
+var falhas := 0
+var lingua: Translation
+
+
+func _init() -> void:
+	lingua = Idioma.criar("en")
+	testar_lacunas()
+	testar_frases()
+	listar_o_que_falta()
+	print("Falhas: %d" % falhas)
+	quit(1 if falhas > 0 else 0)
+
+
+func conferir(nome: String, passou: bool) -> void:
+	print("ok     " if passou else "FALHOU ", nome)
+	if not passou:
+		falhas += 1
+
+
+func diz(texto: String) -> String:
+	return String(lingua._get_message(texto, ""))
+
+
+# "{nome}" que some na tradução deixaria a frase sem o nome.
+func testar_lacunas() -> void:
+	var quebradas: Array[String] = []
+	for original: String in lingua.frases:
+		var de := lacunas(original)
+		var para := lacunas(lingua.frases[original])
+		if "{" in "".join(de):  # as que têm nome podem trocar de ordem; %d e %s, não
+			de.sort()
+			para.sort()
+		if de != para:
+			quebradas.append(original)
+	conferir("as lacunas da tradução são as do original: %s" % [quebradas], quebradas.is_empty())
+
+
+func lacunas(texto: String) -> Array:
+	return lingua.lacuna.search_all(texto).map(func(achado: RegExMatch) -> String: return achado.get_string())
+
+
+func testar_frases() -> void:
+	conferir("frase inteira", diz("Novo jogo") == "New game")
+	conferir("lacuna com nome", diz("E   Falar com Dona Zefa") == "E   Talk to Dona Zefa")
+	conferir("a lacuna também é traduzida", diz("Seu Tonho melhorou: era maleita, e a sua garrafa levava remédio de verdade. Você mentiu e acertou. Ninguém na vila sabe da primeira parte.").begins_with("Seu Tonho got better: it was malaria"))
+	conferir("número", diz("12 moedas") == "12 coins" and diz("1 moeda") == "1 coin")
+	conferir("porcento", diz("Entrar no meio e apartar     (40%)") == "Step in and break it up     (40%)")
+	conferir("duas frases coladas", diz("Boa tarde, doutor. A paz.") == "Good afternoon, doctor. Peace.")
+	conferir("linhas coladas", diz("Sair\nVoltar") == "Quit\nBack")
+	conferir("lista de coisas", diz("2 ervas, 1 tônicos simples, 0 especiais, 0 doses caseiras, 0 venenos, peneira, relho") == "2 herbs, 1 plain tonics, 0 special, 0 homemade doses, 0 poisons, sieve, whip")
+	conferir("o que ninguém traduziu fica em português", diz("Isto ninguém traduziu ainda.") == "Isto ninguém traduziu ainda.")
+	lingua.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES)
+	lingua.memoria.clear()
+	conferir("no celular, a dica em inglês fala do dedo", diz("E   Falar com Dona Zefa") == "Talk to Dona Zefa" and "tap Sleep" in diz("Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir. Sua casa é a azul, no fim da rua, perto da capela."))
+
+
+func listar_o_que_falta() -> void:
+	var pedidos := OS.get_cmdline_user_args()
+	for arquivo in DirAccess.get_files_at(TEXTOS):
+		var faltam: Array[String] = []
+		juntar(JSON.parse_string(FileAccess.get_file_as_string(TEXTOS + arquivo)), faltam)
+		if faltam:
+			print("%s: faltam %d textos em inglês" % [arquivo, faltam.size()])
+		if arquivo.get_basename() in pedidos:
+			for texto in faltam:
+				print("\t", JSON.stringify(texto), ": \"\",")
+
+
+# Só frases: uma palavra sozinha costuma ser um nome ou uma chave do código.
+func juntar(coisa: Variant, faltam: Array[String]) -> void:
+	if coisa is String:
+		if " " in coisa and not lingua.frases.has(coisa) and coisa not in faltam and not nome_proprio(coisa):
+			faltam.append(coisa)
+	elif coisa is Array:
+		for parte: Variant in coisa:
+			juntar(parte, faltam)
+	elif coisa is Dictionary:
+		for parte: Variant in coisa.values():
+			juntar(parte, faltam)
+
+
+func nome_proprio(texto: String) -> bool:
+	return Array(texto.split(" ")).all(func(palavra: String) -> bool: return palavra.left(1) != palavra.left(1).to_lower() or palavra in ["da", "de", "do", "das", "dos"] or palavra.is_valid_int())

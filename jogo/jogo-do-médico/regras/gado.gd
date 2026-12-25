@@ -21,7 +21,7 @@ const PRECO_DO_TONICO := 10
 # De seis em seis dias a rotina se repete, sem cair sempre no mesmo dia da semana.
 const ACASOS := {2: "bezerro", 5: "vaca"}
 # Onde o bezerro perdido pode estar. Todos a menos de uma rua do caminho.
-const SUMIDOUROS: Array[Vector3] = [Vector3(-30, 0, -14), Vector3(33, 0, -29), Vector3(-31, 0, 8), Vector3(12, 0, 46)]
+const SUMIDOUROS: Array[Vector3] = [Vector3(-30, 0, -14), Vector3(42, 0, -25), Vector3(-31, 0, 8), Vector3(12, 0, 46)]
 
 
 # O comprimento de cada trecho somado: dá uns 118 metros, dois minutos de boi.

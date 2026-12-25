@@ -112,7 +112,7 @@ func peca(pai: Node3D, desenho: Callable) -> void:
 	var nova := MeshInstance3D.new()
 	nova.mesh = malha.commit()
 	nova.material_override = tinta
-	nova.visibility_range_end = 95.0
+	nova.visibility_range_end = 60.0 if OS.has_feature("mobile") else 95.0
 	pai.add_child(nova)
 
 

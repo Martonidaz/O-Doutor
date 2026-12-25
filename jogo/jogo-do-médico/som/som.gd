@@ -21,6 +21,7 @@ var troca: Tween
 var descanso := Timer.new()  # o silêncio entre duas músicas
 var fala_atual := 0  # muda a cada fala, para a anterior saber que acabou
 var fila: Array[AudioStream] = []  # as falas que esperam a vez
+var dita := ""  # a última fala com gravação. As legendas usam para saber o que já se ouve
 var boca := AudioStreamPlayer.new()
 var boca_da_rua: AudioStreamPlayer3D  # a de quem fala sozinho na rua, uma pessoa por vez
 var ambiente := AudioStreamPlayer.new()
@@ -184,6 +185,7 @@ func falar_em_fila(quem: String, textos: Array) -> float:
 			var gravacao: AudioStream = load(arquivo)
 			fila.append(gravacao)
 			segundos += gravacao.get_length()
+			dita = textos[0]
 	if not fila.is_empty():
 		falar_o_proximo()
 	elif textos[0] != "...":  # reticências são silêncio
@@ -205,6 +207,7 @@ func falar_na_rua(lugar: Node3D, quem: String, texto: String) -> float:
 	boca_da_rua.finished.connect(boca_da_rua.queue_free)
 	lugar.add_child(boca_da_rua)
 	boca_da_rua.play()
+	dita = texto
 	return boca_da_rua.stream.get_length()
 
 
@@ -253,6 +256,7 @@ func balbuciar(quem: String, texto: String) -> void:
 
 func calar() -> void:
 	fala_atual += 1
+	dita = ""
 	fila.clear()
 	boca.stop()
 	if is_instance_valid(boca_da_rua):

@@ -13,7 +13,8 @@ const ICONES: Array[String] = ["consultorio", "bento", "capela", "poco", "loja",
 # A segunda folha, com o que veio depois. O mapa grande usa as duas.
 const MAIS = preload("res://vila/icones_do_mapa.svg")
 const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento", "junta", "abarracamento", "passeio",
-	"trem", "carro"]
+	"trem", "carro", "camara", "casa_grande",
+	"governo_Honorio", "governo_Teodorico", "governo_Hermengarda", "governo_Florencio", "governo_Barao", "complo"]
 # Cada animal ou veículo de montar tem o seu desenho. Quem não está aqui usa o do cavalo.
 const DE_MONTAR := {"jumento": "jumento", "jangada": "jangada", "carro_de_boi": "carro", "carroca": "carro", "charrete": "carro", "velocipede": "carro"}
 const Trem = preload("res://regras/trem.gd")
@@ -40,12 +41,17 @@ func na_tela(lugar: Vector3) -> Vector2:
 	return Vector2(reta.x, reta.z) * RAIO / METROS
 
 
-func ponto(lugar: Vector3, cor: Color, raio: float, prende := false) -> void:
+func ponto(lugar: Vector3, cor: Color, raio: float, prende := false, perigo := false) -> void:
 	var onde := na_tela(lugar)
 	if onde.length() > RAIO - 5:
 		if not prende:
 			return
 		onde = onde.normalized() * (RAIO - 5)  # o que importa fica preso na borda
+	if perigo and Preferencias.valores.daltonico != "nao":  # quem não separa as cores separa as formas
+		var canto := Vector2.ONE * (raio + 1.0)
+		draw_rect(Rect2(Vector2.ONE * RAIO + onde - canto, canto * 2), Color.BLACK)
+		draw_rect(Rect2(Vector2.ONE * RAIO + onde - canto + Vector2.ONE, canto * 2 - Vector2.ONE * 2), cor)
+		return
 	draw_circle(Vector2.ONE * RAIO + onde, raio, cor)
 
 
@@ -63,6 +69,18 @@ func icone(nome: String, lugar: Vector3, tamanho := 17.0, prende := false) -> vo
 		folha = MAIS
 		i = MAIS_ICONES.find(nome)
 	draw_texture_rect_region(folha, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
+
+
+# As missões: "?" é uma história que ninguém começou, e "!" é uma que espera por você.
+func letra(qual: String, lugar: Vector3, cor: Color, prende: bool) -> void:
+	var onde := na_tela(lugar)
+	if onde.length() > RAIO - 9:
+		if not prende:
+			return
+		onde = onde.normalized() * (RAIO - 9)
+	onde += Vector2.ONE * RAIO
+	draw_circle(onde, 9.0, Color(0.1, 0.07, 0.05, 0.85))
+	draw_string(get_theme_default_font(), onde + Vector2(-9, 6), qual, HORIZONTAL_ALIGNMENT_CENTER, 18, 17, cor)
 
 
 func _draw() -> void:
@@ -97,12 +115,14 @@ func _draw() -> void:
 	for alguem: Node3D in vila.jornada.gente.values():
 		if alguem.has_node("Sinal") and alguem.get_node("Sinal").visible:
 			icone("missao", alguem.global_position, 20.0)
-	icone("roca", vila.campo.roca.canteiros[1].global_position + Vector3(1.5, 0, 1.4), 15.0)
-	for boi: Node3D in vila.campo.gado.bois:
-		ponto(boi.global_position, Color("6b3f22"), 2.5)
 	for i in Trem.ESTACOES.size():
 		if Trem.funciona(i, Partida):
 			icone("trem", Vector3(Trem.TRILHO, 0, Trem.ESTACOES[i].z), 19.0)
+	icone("roca", vila.campo.roca.canteiros[1].global_position + Vector3(1.5, 0, 1.4), 15.0)
+	for boi: Node3D in vila.campo.gado.bois:
+		ponto(boi.global_position, Color("6b3f22"), 2.5)
+	for item: Array in vila.politica.no_mapa():
+		icone(item[0], item[1], 21.0 if item[2] else 18.0, item[2])
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
 	for dono: Node3D in vila.comercio.donos.values():
@@ -138,14 +158,18 @@ func _draw() -> void:
 		icone("historia", vila.cena.palco.global_position, 22.0, true)
 	elif vila.cena.convite:
 		icone("historia", vila.cena.convite.global_position, 18.0)
+	for item: Array in vila.borboleta.no_mapa():
+		ponto(item[0], item[1], 4.5, true)
+	for marca: Dictionary in vila.missoes.no_mapa():
+		letra(marca.letra, marca.lugar, marca.cor, marca.prende)
 	for alguem in vila.get_node("Gente").get_children():
 		match alguem.papel:
 			"soldado":
-				ponto(alguem.global_position, Color("ff5040"), 4.0, true)
+				ponto(alguem.global_position, Color("ff5040"), 4.0, true, true)
 			"capanga", "valentao", "ladrao":
-				ponto(alguem.global_position, Color("b03cff"), 4.0, true)
+				ponto(alguem.global_position, Color("b03cff"), 4.0, true, true)
 			"visita":  # quem vem dizer o que sente: vermelho é encrenca
-				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true)
+				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true, Partida.afinidade(alguem.quem) < 0)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
 	draw_arc(meio, RAIO, 0, TAU, 48, Color(0.15, 0.1, 0.07, 0.9), 3.0, true)

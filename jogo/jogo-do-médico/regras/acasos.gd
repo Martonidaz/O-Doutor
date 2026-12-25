@@ -8,14 +8,15 @@ const SEGUINTES := Vector2(80.0, 170.0)
 const PENDE_DE_VERDADE := 15  # daqui para cima o bêbado defende; do mesmo tanto para baixo, ataca
 
 
+# "ladrao" e "assalto" multiplicam: quem governa a Câmara decide quem a polícia vê.
 # Quanto pesa cada acaso agora. Zero é "não acontece". A chance de cada um é o seu peso dividido pela soma.
-static func pesos(dia: int, noite: bool, dinheiro: int, honra: int, mal_queridos: int) -> Dictionary:
+static func pesos(dia: int, noite: bool, dinheiro: int, honra: int, mal_queridos: int, ladrao := 1, assalto := 1) -> Dictionary:
 	if dia < 2:
 		return {}  # no primeiro dia a vila ainda está sendo educada
 	return {
 		# Quem mostra dinheiro chama ladrão: um ponto a cada 25 moedas, até quatro.
-		"roubo": 0 if dinheiro < 5 else 3 + mini(floori(dinheiro / 25.0), 4),
-		"assalto": 0 if dinheiro < 8 or dia < 3 else 6 if noite else 2,
+		"roubo": 0 if dinheiro < 5 else ladrao * (3 + mini(floori(dinheiro / 25.0), 4)),
+		"assalto": 0 if dinheiro < 8 or dia < 3 else assalto * (6 if noite else 2),
 		# Emboscada não é azar: é a conta do que o doutor fez.
 		"emboscada": 0 if dia < 4 or (mal_queridos == 0 and honra > -20) else 2 + mini(mal_queridos, 3) + (2 if honra <= -40 else 0),
 		"briga": 3,

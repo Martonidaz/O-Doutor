@@ -1,16 +1,17 @@
 extends PanelContainer
-# As opções, em cinco páginas. Serve no menu inicial e no menu da tecla M.
+# As opções, em sete páginas. Serve no menu inicial e no menu da tecla M.
 
 signal fechou
 
-const PAGINAS: Array[String] = ["Som", "Tela", "Textos", "Controles", "Sobre"]
+const PAGINAS: Array[String] = ["Som", "Tela", "Visão", "Idioma", "Textos", "Controles", "Sobre"]
 const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
 const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E, ou 1 a 9", "Falar e usar, ou responder"],
 	["F ou clique", "Bater ou arremessar"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu, ou encerrar a conversa"]]
 const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado direito da tela", "Girar a câmera"], ["Botões", "O que está escrito neles"]]
 # A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
 const SOBRE: Array[String] = [
-	"Privacidade: este jogo não coleta nem envia nenhum dado seu. Não tem anúncios, compras, cadastro nem acesso à internet.",
+	"Privacidade: este jogo não coleta nenhum dado seu. Não tem anúncios, compras nem cadastro.",
+	"A rede só é usada em \"Jogar junto\". O nome que você escolheu, a roupa, os movimentos e as frases prontas vão direto para os aparelhos ligados ao seu. Nada passa por nós.",
 	"A partida, as opções e o caderno de decisões ficam só neste aparelho. Desinstalar o jogo apaga tudo.",
 	"Esta é uma obra de ficção, passada no sertão de 1878. Os remédios, as doses e as plantas do jogo não servem para a vida real. Se você está doente, procure um profissional de saúde.",
 	"Vozes criadas com o Kokoro, de licença Apache 2.0. Letra dos cartazes: Alfa Slab One, de licença OFL. Feito com o Godot."]
@@ -74,10 +75,21 @@ func mostrar(nome: String) -> void:
 			lista("Limite de quadros", "quadros")
 			chave("Sombras do sol", Preferencias.valores.sombras, func(sim: bool) -> void: Preferencias.mudar("sombras", sim))
 			chave("Mostrar quadros por segundo", Preferencias.valores.medidor, func(sim: bool) -> void: Preferencias.mudar("medidor", sim))
+		"Visão":
+			barra("Brilho", Preferencias.valores.brilho, 0.6, 1.6, func(v: float) -> void: Preferencias.mudar("brilho", v))
+			barra("Contraste", Preferencias.valores.contraste, 0.7, 1.5, func(v: float) -> void: Preferencias.mudar("contraste", v))
+			lista("Modo daltônico", "daltonico")
+			amostra()
+			explicar("Escolha o modo em que as seis cores ficam mais fáceis de separar. No mapa pequeno, o perigo também muda de forma: vira um quadrado.")
+		"Idioma":
+			lista("Idioma do jogo", "idioma")
+			lista("Legendas", "legendas")
+			lista("Fundo das legendas", "fundo")
+			lista("Letra das falas", "letras")
+			explicar("As vozes são em português em qualquer idioma. A história e as conversas ainda não foram traduzidas.")
 		"Textos":
 			lista("Falas nas cenas", "cenas")
 			lista("Avisos na tela", "textos")
-			lista("Letra das falas", "letras")
 			lista("Tamanho do varal", "varal")
 			lista("Nas conversas, as pessoas", "conversas")
 			chave("Assombrações de noite (sem elas, a noite é só noite)", Preferencias.valores.assombros, func(sim: bool) -> void: Preferencias.mudar("assombros", sim))
@@ -85,7 +97,8 @@ func mostrar(nome: String) -> void:
 		"Controles":
 			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))
 			chave("Inverter a câmera para cima e para baixo", Preferencias.valores.inverter, func(sim: bool) -> void: Preferencias.mudar("inverter", sim))
-			for par: Array in DEDOS if Toque.get_node("Controles").ligado else TECLAS:
+			var comandos: Array = DEDOS if Toque.get_node("Controles").ligado else Controle.BOTOES if Controle.ligado else TECLAS
+			for par: Array in comandos:
 				legenda(par[0], par[1])
 		"Sobre":
 			for texto in SOBRE:
@@ -143,6 +156,19 @@ func lista(texto: String, nome: String) -> void:
 		Preferencias.proximo(nome)
 		novo.text = Preferencias.escrito(nome))
 	linha_de(texto, novo)
+
+
+# As cores que mais se confundem, lado a lado, para escolher o modo olhando.
+func amostra() -> void:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 6)
+	for cor: Color in [Color("c8402c"), Color("6fa35a"), Color("b8862b"), Color("8a5a9e"), Color("3f78b5"), Color("4f9a94")]:
+		var quadro := ColorRect.new()
+		quadro.color = cor
+		quadro.custom_minimum_size.y = 40
+		quadro.size_flags_horizontal = SIZE_EXPAND_FILL
+		linha.add_child(quadro)
+	conteudo.add_child(linha)
 
 
 func explicar(texto: String) -> void:

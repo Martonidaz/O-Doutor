@@ -40,6 +40,7 @@ func esperar(condicao: Callable, limite := 1500) -> bool:
 func abrir(mudar := Callable()) -> void:
 	partida.comecar()
 	partida.historia_ligada = false
+	partida.vida_ligada = false
 	partida.dia = 8
 	partida.cidades_abertas = 5
 	partida.cidades_vistas = 5
@@ -75,6 +76,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_mapa_%d/partida.save" % OS.get_process_id()
+	partida.acasos_ligados = false
 	DirAccess.make_dir_recursive_absolute(partida.arquivo.get_base_dir())
 	var partes := {"mundo": testar_mundo, "animais": testar_animais, "missoes": testar_missoes, "finais": testar_finais}
 	var pedido := OS.get_cmdline_user_args()

@@ -25,9 +25,15 @@ const Reputacao = preload("res://regras/reputacao.gd")
 const Descoberta = preload("res://regras/descoberta.gd")
 const Casos = preload("res://regras/casos.gd")
 const Posse = preload("res://regras/posse.gd")
+const Borboleta = preload("res://regras/borboleta.gd")
+const Segredo = preload("res://regras/segredo.gd")
+const Politica = preload("res://regras/politica.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
+const Vida = preload("res://regras/vida.gd")
+const Missoes = preload("res://regras/missoes.gd")
+const Contador = preload("res://regras/contador.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -143,13 +149,21 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"posses", "emprestados", "bichos",
+	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "acaso_de_hoje", "acasos_vistos",
+	"missoes", "sabem", "boato", "rival",
 	"casa", "despensa", "descansando", "veiculos",
-	"campo",
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
 	"capoeira", "juras", "cobrancas",
+	"campo",
+	"povo",
+	"contos",
+	"politica",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
-var arquivo := "user://partida.save"
+const LUGARES_DE_GUARDAR := 3
+
+var arquivo := "user://partida.save"  # o da partida de agora, um dos três de arquivo_da()
+var falas_da_noite: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/missoes.json")).noite
 var dado := RandomNumberGenerator.new()
 var dia: int
 # Toda moeda que entra conta como renda, venha de onde vier. É sobre ela que se paga imposto.
@@ -185,6 +199,7 @@ var historia_ligada := true  # os testes desligam para jogar só a rotina
 var consultas: Dictionary  # quantas vezes tratou, admitiu e vendeu tônico, desde o começo
 var intimidade: Dictionary  # o que cada morador sente pelo médico, de -100 a 100
 var vividas: Array[String]  # as cenas dentro das casas que já aconteceram
+var contos: Dictionary  # o que você fez com as histórias de Seu João, como em regras/contador.gd
 var favor: String  # o favor que o médico está levando agora, ou ""
 var favores: Array[String]  # os favores já resolvidos
 var protegidos: int  # quantas pessoas da vila não pegam mais a bexiga
@@ -205,6 +220,10 @@ var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em 
 var posses: Array[String]  # os animais e veículos do médico, pelo id de regras/posse.gd
 var emprestados: Array[String]  # os que alguém deixou usar hoje
 var bichos: Dictionary  # a amizade e a fome de cada um, como em regras/bichos.gd
+var missoes: Dictionary  # cada missão começada: o passo em que está ("" se acabou), o dia e como acabou
+var sabem: Dictionary  # quem conhece o segredo do Bento, e a postura: ajuda, cala, cobra ou ataca
+var boato: int  # de 0 a 100: quanta gente da vila ouviu que o doutor não é doutor
+var rival: int  # de 0 a 100: o nome do doutor Praxedes. -1 enquanto ele não está na vila
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var asseio: Dictionary  # quantas noites desde o último banho, a última barba e o último corte
 var de_pijama: bool
@@ -242,6 +261,24 @@ var capoeira: int  # quantos golpes o mestre já ensinou: regras/capoeira.gd
 var juras: Dictionary  # quem quer o doutor morto: {"Firmino": {"motivo": "veneno", "dia": 12}}
 var cobrancas: Dictionary  # há quantas noites cada inimigo manda recado sem resposta
 var sina := RandomNumberGenerator.new()  # um dado só disto, para não mudar os outros sorteios
+# O efeito borboleta. As contas e o jeito de usar estão em regras/borboleta.gd.
+var semente: int  # de onde sai a sorte do acaso: abrir a partida de novo não muda o dia
+var acaso := RandomNumberGenerator.new()  # um dado só do acaso. Também não mexe nos outros sorteios
+var cronica: Array[Dictionary]  # o que aconteceu, com quem e em que dia
+var ondas: Array[Dictionary]  # as consequências que ainda vão chegar
+var passaram: Array[String]  # as que só acontecem uma vez e já foram
+var teia: Array[Dictionary]  # por causa disto, aconteceu aquilo: o que o menu mostra
+var ecos: Array[String]  # as notícias desta manhã
+var obras: Dictionary  # o que está quebrado e em que pé está o conserto: "casa:8", "loja:bodega", "janela:3"
+var mudancas: Array[String]  # o que o mapa ganhou ou perdeu
+var acaso_de_hoje: Dictionary
+var acasos_vistos: Dictionary  # o dia em que cada um veio pela última vez
+var acasos_ligados := true  # os testes desligam: nada vem do nada, e a sorte das ondas é sempre a mesma
+var povo: Dictionary  # a vida dos moradores, como em regras/vida.gd: idade, peso, família, laços e quem já se foi
+var destino := RandomNumberGenerator.new()  # o dado da vida dos moradores, separado para não mudar os outros sorteios
+var vida_ligada := true  # o tempo passa para os moradores e eles saem à rua. Os testes desligam
+var politica: Dictionary  # o governo, a campanha e o complô: regras/politica.gd
+var urna := RandomNumberGenerator.new()  # o dado dos votos, separado pelo mesmo motivo dos outros
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
@@ -250,6 +287,8 @@ func _init() -> void:
 	corpo.seed = 1878
 	clinica.seed = 1878
 	sina.seed = 1878
+	destino.seed = 1878
+	urna.seed = 1878
 	comecar()
 
 
@@ -259,6 +298,8 @@ func _ready() -> void:
 		corpo.randomize()
 		clinica.randomize()
 		sina.randomize()
+		destino.randomize()
+		urna.randomize()
 
 
 func comecar() -> void:
@@ -297,6 +338,7 @@ func comecar() -> void:
 	ultima_cena = 0
 	consultas = {"tratar": 0, "admitir": 0, "tonico": 0}
 	intimidade = {}
+	contos = Contador.novo()
 	vividas = []
 	favor = ""
 	favores = []
@@ -317,6 +359,10 @@ func comecar() -> void:
 	posses = ["alazao"]
 	emprestados = []
 	bichos = {"alazao": {"amizade": 40, "fome": 20}}
+	missoes = {}
+	sabem = {}
+	boato = 0
+	rival = -1
 	asseio = {"banho": 1, "barba": 1, "cabelo": 1}
 	de_pijama = false
 	ressaca = false
@@ -346,6 +392,31 @@ func comecar() -> void:
 	capoeira = 0
 	juras = {}
 	cobrancas = {}
+	semente = randi() if acasos_ligados else 7
+	acaso.seed = semente
+	cronica = []
+	ondas = []
+	passaram = []
+	teia = []
+	ecos = []
+	obras = {}
+	mudancas = []
+	acaso_de_hoje = {}
+	acasos_vistos = {}
+	povo = Vida.nova(self)
+	politica = Politica.nova()
+
+
+# --- Efeito borboleta: para o resto do jogo usar -----------------------------
+
+# "o_que" é um verbo no passado, e "quem" é o id: anotar("curou", "Rita"). "nome" é para quem não tem ficha.
+func anotar(o_que: String, quem := "", nome := "") -> void:
+	Borboleta.anotar(self, o_que, quem, nome)
+
+
+# Quantas vezes aconteceu. Sem "quem", com qualquer um; com "dias", só nos últimos.
+func aconteceu(o_que: String, quem := "", dias := 9999) -> int:
+	return Borboleta.aconteceu(self, o_que, quem, dias)
 
 
 static func campo_novo() -> Dictionary:
@@ -359,8 +430,47 @@ static func campo_novo() -> Dictionary:
 
 # --- Guardar -----------------------------------------------------------------
 
+# A primeira é o "partida.save" de quando só havia uma: quem já jogava encontra a sua no lugar 1.
+func arquivo_da(lugar: int) -> String:
+	return arquivo.get_base_dir().path_join("partida.save" if lugar == 1 else "partida-%d.save" % lugar)
+
+
+func ocupados() -> Array:
+	return range(1, LUGARES_DE_GUARDAR + 1).filter(func(lugar: int) -> bool: return FileAccess.file_exists(arquivo_da(lugar)))
+
+
 func tem_guardada() -> bool:
-	return FileAccess.file_exists(arquivo)
+	return not ocupados().is_empty()
+
+
+# O lugar da partida guardada por último, ou 0 se não há nenhuma.
+func ultima() -> int:
+	var qual := 0
+	for lugar: int in ocupados():
+		if qual == 0 or FileAccess.get_modified_time(arquivo_da(lugar)) > FileAccess.get_modified_time(arquivo_da(qual)):
+			qual = lugar
+	return qual
+
+
+# A partir daqui, guardar() e carregar() usam este lugar.
+func escolher(lugar: int) -> void:
+	arquivo = arquivo_da(lugar)
+
+
+# O que a tela das partidas mostra, sem mexer na partida de agora. Vazio quando o arquivo está estragado.
+func resumo(lugar: int) -> Dictionary:
+	var entrada := FileAccess.open(arquivo_da(lugar), FileAccess.READ)
+	var tudo: Variant = entrada.get_var() if entrada else null
+	if not tudo is Dictionary:
+		return {}
+	var onde: Dictionary = Cidades.LISTA[clampi(tudo.get("cidade", 0), 0, Cidades.LISTA.size() - 1)]
+	return {"dia": tudo.get("dia", 1), "dinheiro": tudo.get("dinheiro", 0), "cidade": onde.nome}
+
+
+func apagar(lugar: int) -> void:
+	for nome: String in [arquivo_da(lugar), arquivo_da(lugar) + ".novo"]:
+		if FileAccess.file_exists(nome):
+			DirAccess.remove_absolute(nome)
 
 
 func guardar() -> void:
@@ -412,6 +522,7 @@ func carregar() -> bool:
 			Descoberta.ver(mapa_visto, Cidades.LISTA[i].centro, 34.0)
 	if not tudo.has("vagas"):
 		vagas = doentes_por_dia()
+	acaso.seed = hash([semente, dia])
 	vida = maxi(vida, 10)  # fechou o jogo caído: volta fraco, mas de pé
 	return true
 
@@ -499,7 +610,7 @@ func andar_a_fila() -> void:
 	atendidos_hoje += 1
 	fila.pop_front()
 	if fila.is_empty():
-		fila = embaralhar(range(TOTAL_DE_FICHAS).filter(func(i: int) -> bool: return not i in mortos()))
+		fila = embaralhar(fichas_da_vila())
 
 
 # O que um caso muda quando vira notícia. Partidas antigas não guardavam o jeito de receitar.
@@ -575,7 +686,7 @@ func exames_disponiveis() -> Array[String]:
 # As duas primeiras cidades abertas trazem mais um doente por dia cada, a partir da manhã seguinte.
 # As outras não: quatro consultas já enchem o dia, e o resto dele é de estrada e de missão.
 func doentes_por_dia() -> int:
-	return maxi(1, PACIENTES_POR_DIA + mini(cidades_abertas - 1, 2) + Reputacao.doentes(fama))
+	return maxi(1, PACIENTES_POR_DIA + mini(cidades_abertas - 1, 2) + Reputacao.doentes(fama) + Politica.doentes(self))
 
 
 func chove() -> bool:
@@ -597,6 +708,7 @@ func pagamento(moedas: int, onde: int) -> int:
 func dormir(na_cama := true) -> void:
 	de_pijama = na_cama and acorda_em_casa
 	ressaca = embriaguez > 0.35
+	var de_ontem := noticias.duplicate()
 	embriaguez = 0.0
 	dia += 1
 	data += 1
@@ -628,14 +740,14 @@ func dormir(na_cama := true) -> void:
 	cobrar_mentiras()
 	jurar_de_morte()
 	contar_as_cobrancas()
-	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
+	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10) - Politica.muda("esquece", 0, self))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
 	Posse.passar_a_noite(self)
 	if na_cama:  # quem acorda na cadeia ou na sarjeta não aproveita os móveis
 		vida = mini(100, vida + Casa.conforto(self))
 	# Quem tem consultório bonito, ou charrete, é assunto na feira.
-	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0)})
+	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0) + (1 if "jornal_emoldurado" in itens else 0)})
 	sujar(1 if na_cama else 1 + Estado.NOITE_NO_CHAO)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
@@ -645,11 +757,22 @@ func dormir(na_cama := true) -> void:
 	atendidos_ontem = atendidos_hoje
 	vendas_hoje = 0
 	atendidos_hoje = 0
+	Politica.amanhecer(self)  # antes das vagas: o governo e o boicote mexem na fila
 	vagas = doentes_por_dia()
 	chamar_quem_piorou()
+	Segredo.noite(self, falas_da_noite)
 	prontos = Oficio.amanhecer(self)
+	if vida_ligada:
+		Vida.amanhecer(self)
+	acaso.seed = hash([semente, dia])
+	Borboleta.passar_a_noite(self, de_ontem)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
+
+
+# Quem morreu ou foi embora não volta ao consultório.
+func fichas_da_vila() -> Array:
+	return Vida.fichas_da_vila(self)
 
 
 # Gente comum só comenta. Gente perigosa faz alguma coisa.
@@ -694,6 +817,8 @@ func levar_golpe(dano: int) -> void:
 func levantar_suspeita(quanto: int) -> void:
 	if quanto > 0 and "botao" in itens:
 		quanto = roundi(quanto * 0.75)
+	if quanto > 0 and "bengala_do_finado" in itens:
+		quanto = roundi(quanto * 0.8)  # ninguém gosta de desconfiar de quem anda com um morto
 	suspeita = clampi(suspeita + quanto, 0, 100)
 
 
@@ -703,6 +828,7 @@ func procurado() -> int:
 
 
 func agredir() -> void:
+	anotar("bateu")
 	aplicar({"dinheiro": 0, "honra": -5, "fama": -3})
 	levantar_suspeita(30)
 
@@ -801,6 +927,7 @@ func resolver_encontro(resultado: Dictionary, quem: String) -> void:
 
 
 func foi_preso() -> void:
+	anotar("foi_preso")
 	dinheiro = floori(dinheiro / 2.0)
 	aplicar({"dinheiro": 0, "honra": 0, "fama": -10})
 	suspeita = 0
@@ -809,6 +936,7 @@ func foi_preso() -> void:
 
 # Bebeu até cair.
 func apagou() -> void:
+	anotar("bebeu_ate_cair")
 	dinheiro = maxi(0, dinheiro - 5)
 	aplicar({"dinheiro": 0, "honra": -2, "fama": -4})
 	dormir(false)
@@ -1048,12 +1176,9 @@ func lembranca_de(paciente: String) -> String:
 	return Casos.lembranca(ultimo_caso(paciente))
 
 
+# Está viva e ainda mora aqui. Quem foi embora também não atende a porta nem manda ninguém atrás do doutor.
 func vivo(paciente: String) -> bool:
-	return not paciente in obitos
-
-
-func mortos() -> Array:
-	return obitos.map(func(quem: String) -> int: return prontuario[quem].ficha)
+	return Vida.mora(self, paciente)
 
 
 # A noite decide se a doença parou, piorou ou levou o doente. Roda antes de a notícia mexer na honra.
@@ -1085,18 +1210,24 @@ func evoluir(caso: Dictionary) -> void:
 
 func enterrar(caso: Dictionary) -> void:
 	var quem: String = caso.paciente
+	Vida.sair(self, quem, "morreu", true)  # a casa, a família e o velório
 	obitos.append(quem)
-	prontuario[quem].ficha = caso.ficha
+
+
+# Morreu ou foi embora: ninguém mais espera nada desta pessoa, nem ela do doutor.
+func esquecer(quem: String) -> void:
 	inimigos.erase(quem)
 	juras.erase(quem)
 	cobrancas.erase(quem)
 	fieis.erase(quem)
 	intimidade.erase(quem)
 	mentiras = mentiras.filter(func(mentira: Dictionary) -> bool: return mentira.quem != quem)
-	fila.erase(caso.ficha)
-	retornos = retornos.filter(func(outro: Dictionary) -> bool: return outro.ficha != caso.ficha)
+	sabem.erase(quem)
+	Missoes.perder(self, quem)
+	fila.erase(Vida.posicao_na_fila(quem))
+	retornos = retornos.filter(func(outro: Dictionary) -> bool: return outro.paciente != quem)
 	if fila.is_empty():
-		fila = embaralhar(range(TOTAL_DE_FICHAS).filter(func(i: int) -> bool: return not i in mortos()))
+		fila = embaralhar(fichas_da_vila())
 
 
 # Quem piorou passa na frente da fila.
@@ -1198,6 +1329,7 @@ func comprar(item: String) -> void:
 	dinheiro -= LOJA[item]
 	if item == "comida":
 		feito_hoje.append(item)
+		anotar("deu_comida")
 		aplicar({"dinheiro": 0, "honra": 4, "fama": 1})
 		return
 	itens.append(item)
@@ -1212,6 +1344,10 @@ func comprar(item: String) -> void:
 func proxima_conversa(quem: String, lista: Array) -> Dictionary:
 	var i: int = conversas.get(quem, 0)
 	if quem in feito_hoje or i >= lista.size():
+		return {}
+	if quem == Contador.QUEM and Contador.calado(contos, dia):
+		return {}  # quem foi desmascarado não conta nada por uns dias
+	if lista[i].has("amizade") and not tem_afinidade(quem, lista[i].amizade):
 		return {}
 	return lista[i] if not lista[i].has("depois_de") or lista[i].depois_de in marcas else {}
 
@@ -1238,11 +1374,24 @@ func responder(quem: String, resposta: Dictionary) -> Dictionary:
 	levantar_suspeita(int(efeito.get("suspeita", 0)))
 	vida = clampi(vida + int(efeito.get("vida", 0)), 0, 100)
 	praticar("plantas", int(efeito.get("plantas", 0)))
-	if not resposta.has("jeito") and (primeira or pesa < 0):  # o jeito já mudou a afinidade
+	if efeito.has("conto"):
+		ouvir_conto(efeito.conto)  # acreditar ou desmascarar pesa mais do que a resposta de sempre
+	elif not resposta.has("jeito") and (primeira or pesa < 0):  # o jeito já mudou a afinidade
 		aproximar(quem, 6 if pesa >= 0 else -6)
 	if efeito.has("marca") and not efeito.marca in marcas:
 		marcas.append(efeito.marca)
 	return efeito
+
+
+# --- Seu João ----------------------------------------------------------------
+
+# O que você fez com a história: "acreditou", "aumentou", "desmascarou", "desculpou" ou "perguntou".
+func ouvir_conto(como: String) -> void:
+	Contador.anotar(contos, como, dia)
+	aproximar(Contador.QUEM, Contador.PESA[como])
+	for marca: String in ["joao_aprendiz", "joao_mudo"]:
+		marcas.erase(marca)
+	marcas.append_array(Contador.marcas(contos))
 
 
 # --- Convivência: o que acontece dentro das casas ----------------------------
@@ -1279,7 +1428,7 @@ func tem_afinidade(quem: String, degrau: String) -> bool:
 # Quem chegou a esse degrau ou passou dele, do mais próximo ao menos.
 func gente_com(degrau: String) -> Array[String]:
 	var lista: Array[String] = []
-	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return tem_afinidade(quem, degrau)))
+	lista.assign(intimidade.keys().filter(func(quem: String) -> bool: return tem_afinidade(quem, degrau) and vivo(quem)))
 	lista.sort_custom(func(a: String, b: String) -> bool: return intimidade[a] > intimidade[b])
 	return lista
 
@@ -1509,7 +1658,7 @@ func chance_escrita(resposta: Dictionary) -> String:
 
 
 func chance_de_intimidar() -> int:
-	return Habilidades.chance_de_intimidar(nivel("intimidacao"), nivel("vigor"), honra)
+	return mini(Habilidades.chance_de_intimidar(nivel("intimidacao"), nivel("vigor"), honra) + (10 if "patente" in itens else 0), 95)
 
 
 # Meter medo custa honra mesmo quando funciona. Quando não funciona, a pessoa vai contar.
@@ -1526,7 +1675,7 @@ func intimidar() -> bool:
 # --- Bichos: as contas estão em Habilidades. A amizade de cada bicho é de quem chama.
 
 func chance_de_carinho(amizade: int, arisco: int) -> int:
-	return Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco)
+	return mini(Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco) + (15 if "berrante" in itens else 0), 100)
 
 
 func chance_de_ataque(amizade: int, bravo: int) -> int:
@@ -1546,7 +1695,7 @@ func aprender_com_bicho(nome: String) -> void:
 
 # O preço de uma coisa para este doutor: o carisma dá desconto, e o nome dele pesa para os dois lados.
 func preco_para(moedas: int) -> int:
-	return Habilidades.preco_para(Reputacao.preco(moedas, honra, fama), nivel("carisma"))
+	return Politica.preco(Habilidades.preco_para(Reputacao.preco(moedas, honra, fama), nivel("carisma")), self)
 
 
 # O guarda da porteira pode ceder antes da hora. Cada ponto de fama que falta tira 2 da chance.
