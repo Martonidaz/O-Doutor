@@ -158,6 +158,8 @@ func noticia() -> String:
 		var dados: Dictionary = recado.dados.duplicate()
 		if dados.has("quem"):
 			dados.nome = nome(dados.quem)
+		if dados.has("dias"):
+			dados.dias = em_dias(dados.dias)
 		if dados.has("bloco"):
 			dados.bloco = textos.blocos[dados.bloco].nome.to_lower()
 		linhas += "\n" + textos.noticias[recado.chave].format(dados)
