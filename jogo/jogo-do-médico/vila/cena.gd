@@ -10,6 +10,7 @@ const Cenario = preload("res://vila/cenario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Figurino = preload("res://vila/figurino.gd")
+const Luta = preload("res://vila/luta.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
 	"entrada": Vector3(-14, 0, -36),
@@ -24,6 +25,10 @@ const LUGARES := {
 # O palco da porta gira um quarto de volta, para a plateia olhar para o consultório.
 const GIROS := {"porta": -PI / 2}
 const LUGAR_DO_MEDICO := Vector3(-3.0, 0, 1.7)
+const RESPIRO := 0.5  # segundos de silêncio entre uma fala e outra
+const LETRAS_POR_SEGUNDO := 15.0  # para as falas sem gravação, que duram o tempo de ler
+const DERIVA := 0.05  # metros por segundo que a câmera chega perto de quem fala
+const PASSO_DE_CENA := 1.25  # metros por segundo de quem entra andando
 
 signal terminou
 signal avancou
@@ -39,11 +44,40 @@ var heranca := ""  # como Inácia vai atender no epílogo
 var armados: Array[Node3D] = []
 var conversa := {}  # a de hoje, no fim da tarde
 var convite: Node3D  # o ponto de onde chamam para ela
+var falta := 0.0  # segundos até a fala que está na tela passar sozinha
+var plano_atual := ""  # quem a câmera mostra agora
+var roteiro: Tween  # a fila de movimentos entre duas falas
 var quem_chama := ""  # o morador que chama, e que por isso não vai para casa cedo
 
 
 func _ready() -> void:
 	add_child(palco)
+
+
+# Uma fala passa sozinha quando a voz acaba. Enquanto isso, a câmera chega perto bem devagar.
+func _process(delta: float) -> void:
+	if falta <= 0.0:
+		return
+	falta -= delta
+	vila.gestos.camera.translate_object_local(Vector3(0, 0, -DERIVA * delta))
+	if falta <= 0.0:
+		avancou.emit()
+
+
+# E, Enter, clique ou toque adiantam a fala, ou o movimento que está passando.
+func _input(evento: InputEvent) -> void:
+	var em_movimento: bool = roteiro != null and roteiro.is_running()
+	if falta <= 0.0 and not em_movimento:
+		return
+	var clicou: bool = evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT
+	if not (clicou or evento.is_action_pressed("falar") or evento.is_action_pressed("ui_accept")):
+		return
+	get_viewport().set_input_as_handled()
+	if em_movimento:
+		roteiro.custom_step(60.0)  # finge que passou um minuto: tudo termina no lugar certo
+	else:
+		falta = 0.0
+		avancou.emit()
 
 
 func comecar(dona: Node3D) -> void:
@@ -278,6 +312,11 @@ func tocar() -> void:
 		ribalta.omni_range = 9.0
 		ribalta.position = centro() + Vector3(-1.2, 1.6, float(cena.get("longe", 5.2)) - 1.0)
 		palco.add_child(ribalta)
+	# Quem ainda vai chegar sai da vista com a tela preta.
+	for passo: Dictionary in Historia.filtrar(cena.passos, lembrancas()):
+		for id: String in passo.get("entram", {}):
+			if atores.has(id):
+				atores[id].hide()
 	if palco.has_node("Sinal"):
 		palco.get_node("Sinal").hide()
 	jogador.velocity = Vector3.ZERO
@@ -301,9 +340,18 @@ func tocar() -> void:
 	filmar({"quem": "", "plano": "geral"}, 0.0)
 	await vila.cartao(cena.capitulo, cena.titulo, cena.get("epigrafe", ""), 2.6 if cena.has("epigrafe") else 1.6)
 	await vila.escurecer(0.0)
+	plano_atual = ""
 	await falas(cena.passos)
+	if cena.has("filme"):
+		vila.painel.hide()
+		await vila.tiroteio.filme.comeco(palco.global_position)
 	var resultado := await escolher()
+	if cena.has("filme"):
+		vila.tiroteio.filme.levantar_bento()
 	await falas(resultado.passos)
+	if resultado.has("filme"):
+		vila.painel.hide()
+		await vila.tiroteio.filme.escondido()
 	vila.painel.hide()
 	if resultado.has("final"):
 		await vila.escurecer(1.0)
@@ -322,7 +370,8 @@ func tocar() -> void:
 		vila.gestos.calar(ator)
 	if cena.has("depois") and not resultado.get("sem_depois", false):
 		vila.fechar_painel()
-		vila.forro.parar()  # os pares correm, e a praça fica para as balas
+		if not vila.forro.debandada:
+			vila.forro.parar()  # a praça fica para as balas
 		vila.painel.deitar(false)
 		await vila.tiroteio.comecar(palco.global_position)
 		vila.abrir_painel()
@@ -335,10 +384,12 @@ func tocar() -> void:
 	jogador.boneco.agachado = 0.0
 	jogador.boneco.curvatura = 0.0
 	jogador.boneco.position.y = 0.0
+	jogador.boneco.get_node("%Pescoco").rotation.y = 0.0
 	jogador.set_physics_process(true)
 	for perna: String in ["%PernaE", "%PernaD"]:
 		jogador.boneco.get_node(perna).rotation.x = 0.0
 	vila.forro.parar()
+	vila.tiroteio.desmontar()
 	palco.queue_free()
 	palco = Node3D.new()
 	add_child(palco)
@@ -397,26 +448,57 @@ func falas(passos: Array) -> void:
 		var ator: Node3D = atores.get(passo.quem, vila.jogador.boneco)
 		if passo.has("gesto"):
 			vila.painel.hide()
-			filmar({"quem": "", "plano": "geral"}, 0.5)
+			mudar_de_plano({"quem": "", "plano": "geral"}, 0.5)
 			await gesticular(passo.gesto)
+		if passo.has("entram"):
+			vila.painel.hide()
+			mudar_de_plano({"quem": "", "plano": "geral"}, 0.6)
+			await entrar(passo.entram)
 		if passo.has("armas"):
 			for alguem in armados:
 				apontar(alguem, passo.armas == "sobem", 0.35)
 		if passo.has("plano") or ator != vila.jogador.boneco:
-			filmar(passo, 0.6)
+			mudar_de_plano(passo, 0.6)
 		if passo.has("som"):
 			Som.tocar(passo.som)
 		if passo.has("sentar"):
 			levantar(atores[passo.sentar])
-		if not ator.posando and ator != vila.jogador.boneco:
+		for id: String in passo.get("faz", {}):
+			reagir(id, passo.faz[id])
+		olhar_para(ator)
+		if not ator.posando and ator.luta == 0 and ator != vila.jogador.boneco:
 			vila.gestos.falar(ator)
-		Som.falar(ficha.nome, texto)
+		var segundos: float = Som.falar(ficha.nome, texto)
 		var opcoes: Array[Dictionary] = [{"texto": historia.seguir, "acao": avancou.emit}]
 		vila.painel.mostrar(ficha.nome, texto, opcoes)
+		var sozinha: bool = Preferencias.valores.cenas == "sozinhas"
+		legendar(sozinha)
+		if sozinha:
+			falta = tempo_da_fala(texto, segundos)
 		await avancou
+		falta = 0.0
 		if ator != vila.jogador.boneco:
 			vila.gestos.calar(ator)
+		if passo.has("saem"):
+			vila.painel.hide()
+			mudar_de_plano({"quem": "", "plano": "geral"}, 0.6)
+			await sair(passo.saem)
+	legendar(false)
 	Som.calar()
+
+
+# Quanto uma fala fica na tela: o tempo da voz, ou o de ler, se ela não tem gravação.
+static func tempo_da_fala(texto: String, voz: float) -> float:
+	if voz > 0.0:
+		return voz + RESPIRO
+	return maxf(1.6, texto.length() / LETRAS_POR_SEGUNDO + RESPIRO)
+
+
+# Legenda de filme: uma faixa baixa, sem botão. O botão continua lá, escondido, e só a escolha o mostra.
+func legendar(sim: bool) -> void:
+	vila.painel.anchor_top = 0.76 if sim else 0.62
+	vila.painel.get_node("Fundo").color.a = 0.62 if sim else 0.82
+	vila.painel.get_node("%Opcoes").visible = not sim
 
 
 func escolher() -> Dictionary:
@@ -430,12 +512,25 @@ func escolher() -> Dictionary:
 		opcoes.append({"texto": texto, "ativa": pode, "acao": func() -> void:
 			escolhida.merge(escolha)
 			avancou.emit()})
-	filmar({"quem": "", "plano": "geral"}, 1.0)
+	mudar_de_plano({"quem": "", "plano": "geral"}, 0.0 if cena.has("filme") else 1.0)
+	olhar_para(vila.jogador.boneco)  # todos esperam a resposta
+	if Preferencias.valores.cenas == "sozinhas":
+		# Quem adiantava as falas ainda está apertando: a escolha espera a mão parar.
+		vila.painel.hide()
+		await get_tree().create_timer(0.6, false).timeout
 	vila.painel.mostrar(cena.titulo, "" if opcoes.size() in [1, 4] else cena.get("pergunta", historia.pergunta), opcoes)
 	await avancou
 	if escolhida.has("convencer") and not Partida.tentar(escolhida.convencer):
 		return escolhida.falha
 	return escolhida
+
+
+# Repetir o plano faria a câmera voltar ao começo a cada fala da mesma pessoa.
+func mudar_de_plano(passo: Dictionary, tempo: float) -> void:
+	var plano: String = passo.get("plano", passo.quem)
+	if plano != plano_atual or passo.has("sentar"):
+		filmar(passo, tempo)
+		plano_atual = plano
 
 
 # A câmera fica do lado da plateia, como num palco.
@@ -456,8 +551,94 @@ func filmar(passo: Dictionary, tempo: float) -> void:
 		de = alvo + palco_vira * (Vector3(0.9, 1.1, 1.3) if absf(ator.rotation.x) > 0.5 else Vector3(0.35, 0.12, 2.0))
 	var fim := Transform3D(Basis.IDENTITY, de).looking_at(alvo)
 	# A legenda cobre a parte de baixo, então a câmera desce e o assunto sobe na tela.
-	vila.gestos.camera.v_offset = -0.15 * de.distance_to(alvo)
+	var baixo: float = (-0.09 if Preferencias.valores.cenas == "sozinhas" else -0.15) * de.distance_to(alvo)
+	if tempo > 0.0:
+		create_tween().set_trans(Tween.TRANS_SINE).tween_property(vila.gestos.camera, "v_offset", baixo, tempo)
+	else:
+		vila.gestos.camera.v_offset = baixo
 	vila.gestos.filmar(fim, 0.0, tempo)
+
+
+# --- Movimento entre as falas --------------------------------------------------
+
+# Quem escuta vira a cabeça para quem fala. Quem fala olha para o médico.
+func olhar_para(quem: Node3D) -> void:
+	var bento: Node3D = vila.jogador.boneco
+	var virar := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	virar.tween_interval(0.01)  # um Tween vazio daria erro
+	for ator: Node3D in atores.values() + [bento]:
+		if absf(ator.rotation.x) > 0.5 or not ator.visible:
+			continue  # deitado, ele olha para o céu
+		var alvo: Node3D = quem if ator != quem else (bento if quem != bento else null)
+		var graus := 0.0
+		if alvo:
+			var ate := ator.global_transform.affine_inverse() * alvo.global_position
+			var alcance := 20.0 if ator == quem else 40.0  # quem fala não esconde o rosto da câmera
+			graus = clampf(rad_to_deg(atan2(ate.x, ate.z)), -alcance, alcance)
+		virar.tween_property(ator.get_node("%Pescoco"), "rotation_degrees:y", graus, 0.45)
+
+
+# "de" e "ate" são pontos do palco. As pernas andam na conta da distância, para o pé não escorregar.
+func caminhar(ator: Node3D, de: Vector3, ate: Vector3) -> void:
+	var giro := ator.rotation.y
+	var metros := de.distance_to(ate)
+	var andou := [0.0]
+	var passeio := roteiro.parallel()
+	passeio.tween_method(func(t: float) -> void:
+		ator.position = de.lerp(ate, t)
+		ator.rotation.y = atan2(ate.x - de.x, ate.z - de.z)
+		var agora := metros * t
+		var delta := get_process_delta_time()
+		if delta > 0.0 and not ator.posando:
+			ator.animar((agora - andou[0]) / delta, delta)
+		andou[0] = agora, 0.0, 1.0, metros / PASSO_DE_CENA)
+	passeio.finished.connect(func() -> void:
+		ator.position = ate
+		ator.passo = 0.0
+		ator.baixou = 0.0
+		for perna: String in ["%PernaE", "%PernaD"]:
+			ator.get_node(perna).rotation = Vector3.ZERO
+		if not ator.posando:
+			ator.get_node("%BracoE").rotation.x = 0.0
+			ator.get_node("%BracoD").rotation.x = 0.0
+		create_tween().tween_property(ator, "rotation:y", lerp_angle(ator.rotation.y, giro, 1.0), 0.35), CONNECT_ONE_SHOT)
+
+
+# Cada um vem do ponto escrito na cena até o lugar que tem no elenco.
+func entrar(quem: Dictionary) -> void:
+	await mover(quem, true)
+
+
+func sair(quem: Dictionary) -> void:
+	await mover(quem, false)
+	for id: String in quem:
+		if atores.has(id):
+			atores[id].hide()
+
+
+func mover(quem: Dictionary, entrando: bool) -> void:
+	var vao: Array = quem.keys().filter(func(id: String) -> bool: return atores.has(id))
+	if vao.is_empty():
+		return
+	roteiro = create_tween()
+	roteiro.tween_interval(0.01)
+	for id: String in vao:
+		var ator: Node3D = atores[id]
+		vila.gestos.calar(ator)
+		var fora := Vector3(quem[id][0], ator.position.y, quem[id][1])
+		ator.show()
+		caminhar(ator, fora if entrando else ator.position, ator.position if entrando else fora)
+	await roteiro.finished
+	roteiro = null
+
+
+# Um gesto de quem não está falando: um susto, uma festa, um chamado. As poses são as da luta.
+func reagir(id: String, pose: String) -> void:
+	if not atores.has(id) or atores[id].posando:
+		return
+	var ator: Node3D = atores[id]
+	Luta.reagir(ator, pose, 1.1, "solto")
+	Luta.gestos[ator.get_instance_id()].tween_callback(func() -> void: ator.luta = 0)
 
 
 # O ponto do palco para onde o plano geral olha.

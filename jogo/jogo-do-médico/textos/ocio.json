@@ -1,0 +1,139 @@
+{
+ "_leia": "O que Bento faz e pensa quando o jogador larga o controle. 'quando' é uma situação de regras/ocio.gd; 'gesto', um dos de vila/ocio.gd.",
+ "pensamentos": [
+  {
+   "quando": "sede",
+   "gesto": "testa",
+   "falas": [
+    "A língua está colando no céu da boca. Preciso de água.",
+    "Receito água a todo mundo. Hoje esqueci de mim."
+   ]
+  },
+  {
+   "quando": "fome",
+   "gesto": "barriga",
+   "falas": [
+    "Meu estômago está falando mais alto do que os doentes.",
+    "Um cuscuz agora valia mais que o diploma. Que eu não tenho."
+   ]
+  },
+  {
+   "quando": "doente",
+   "gesto": "tosse",
+   "falas": [
+    "Se um paciente chegasse assim, eu mandava ele para a cama.",
+    "Doutor doente. Se a vila descobre, acaba a graça."
+   ]
+  },
+  {
+   "quando": "ferido",
+   "gesto": "nuca",
+   "falas": [
+    "Tudo em mim dói, e eu sei o nome de cada osso.",
+    "Mais um tombo desses, e quem vai precisar de doutor sou eu."
+   ]
+  },
+  {
+   "quando": "bebado",
+   "gesto": "tonto",
+   "falas": [
+    "Quem foi que botou essa rua para girar?",
+    "Eu estou bem. O chão é que não está."
+   ]
+  },
+  {
+   "quando": "procurado",
+   "gesto": "espia",
+   "falas": [
+    "Parado assim, eu pareço um cartaz de procurado.",
+    "Toda farda que passa parece que vem me perguntar o nome."
+   ]
+  },
+  {
+   "quando": "doentes",
+   "gesto": "relogio",
+   "falas": [
+    "Ainda tem gente me esperando. E ninguém adoece com hora marcada.",
+    "O tempo do doente anda mais devagar que o meu."
+   ]
+  },
+  {
+   "quando": "chuva",
+   "gesto": "palma",
+   "falas": [
+    "Dá vontade de ficar aqui até molhar por dentro.",
+    "Cada pingo desses alguém pediu de joelhos."
+   ]
+  },
+  {
+   "quando": "noite",
+   "gesto": "bocejo",
+   "falas": [
+    "De noite, a mala do Anselmo pesa mais.",
+    "No escuro, ninguém me chama de doutor. É um descanso."
+   ]
+  },
+  {
+   "quando": "seca",
+   "gesto": "testa",
+   "falas": [
+    "Esse sol não ilumina. Ele cobra.",
+    "Nem sombra quer ficar parada num calor desses."
+   ]
+  },
+  {
+   "quando": "verde",
+   "gesto": "olha_longe",
+   "falas": [
+    "Quem vê esse verde não acredita no que eu vi aqui.",
+    "O sertão perdoa ligeiro. Mais ligeiro do que eu."
+   ]
+  },
+  {
+   "quando": "honra_baixa",
+   "gesto": "mao",
+   "falas": [
+    "Essas mãos já venderam muita água com nome de remédio.",
+    "O pior da mentira é que ela funciona."
+   ]
+  },
+  {
+   "quando": "honra_alta",
+   "gesto": "chapeu",
+   "falas": [
+    "O nome não é meu. Mas o cuidado, esse é.",
+    "Hoje me chamaram de doutor, e eu quase olhei sem susto."
+   ]
+  },
+  {
+   "quando": "sempre",
+   "gesto": "relogio",
+   "falas": [
+    "O relógio era do Anselmo. A pressa é minha."
+   ]
+  },
+  {
+   "quando": "sempre",
+   "gesto": "espreguica",
+   "falas": [
+    "Se minha mãe me visse de paletó, ia perguntar de quem era."
+   ]
+  },
+  {
+   "quando": "sempre",
+   "gesto": "chao",
+   "falas": [
+    "Quando não sei o que fazer, eu risco o chão. O livro não ensina isso."
+   ]
+  }
+ ],
+ "calados": [
+  "chapeu",
+  "relogio",
+  "espreguica",
+  "nuca",
+  "poeira",
+  "olha_longe",
+  "chao"
+ ]
+}

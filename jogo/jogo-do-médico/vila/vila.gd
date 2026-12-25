@@ -63,6 +63,7 @@ var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultó
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
+var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
@@ -163,6 +164,8 @@ func _ready() -> void:
 	mapa_grande.name = "MapaGrande"
 	$Interface.add_child(mapa_grande)
 	$Interface.move_child(mapa_grande, $Interface/Cortina.get_index())  # a cortina preta cobre até o mapa
+	add_child(ocio)
+	ocio.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano

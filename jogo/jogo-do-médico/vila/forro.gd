@@ -2,6 +2,7 @@ extends Node3D
 # O forró: fogueira, sanfoneiro, triângulo e os pares dançando dois para lá, dois para cá.
 
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Boneco = preload("res://vila/pessoa.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Cavalo = preload("res://vila/cavalo.gd")
 const Plantas = preload("res://vila/plantas.gd")
@@ -14,6 +15,7 @@ var salao := Node3D.new()
 var pares: Array[Node3D] = []
 var convidados: Array[Node3D] = []  # quem está sem par, esperando alguém chamar
 var ligado := false
+var debandada := false  # os pares correm da praça: ninguém mais dança
 var tempo := 0.0
 var batidas := 0.0
 var musica: Dictionary
@@ -68,6 +70,7 @@ func parar() -> void:
 	if not ligado:
 		return
 	ligado = false
+	debandada = false
 	pares.clear()
 	if vila.legenda.text.begins_with("♪"):
 		vila.legenda.text = ""
@@ -208,8 +211,45 @@ func bandeirinhas() -> void:
 	salao.add_child(varal)
 
 
+# A música para no meio de um compasso, e cada um corre para longe da fogueira.
+func debandar() -> void:
+	if not ligado or debandada:
+		return
+	debandada = true
+	som.stop()
+	if vila.legenda.text.begins_with("♪"):
+		vila.legenda.text = ""
+	var foge := boi.create_tween()  # o boi também é gente, por baixo do pano
+	foge.tween_property(boi, "position", boi.position + Vector3(-9.0, 0, 1.0), 2.4)
+	foge.tween_callback(boi.hide)
+	boi.rotation.y = -PI / 2
+	for pessoa: Node3D in salao.find_children("*", "Node3D", true, false).filter(func(no: Node) -> bool: return no is Boneco):
+		if pessoa.has_meta("instrumento"):
+			pessoa.create_tween().tween_property(pessoa, "agachado", 1.0, 0.3)  # os músicos se abaixam onde estão
+			continue
+		var de := pessoa.global_position
+		var rumo := (de - salao.global_position) * Vector3(1, 0, 0.35)  # para as casas, e não para os canos
+		if absf(rumo.x) < 0.6:
+			rumo.x = 1.0 if randf() < 0.5 else -1.0
+		rumo = rumo.normalized().rotated(Vector3.UP, randf_range(-0.25, 0.25))
+		pessoa.rotation.z = 0.0
+		for lado: String in ["E", "D"]:
+			pessoa.get_node("%Cotovelo" + lado).rotation_degrees.x = -85
+		var corre := pessoa.create_tween()
+		corre.tween_interval(randf_range(0.0, 0.5))  # cada um demora um pouco para entender
+		corre.tween_method(func(t: float) -> void:
+			pessoa.global_position = de + rumo * 15.0 * t
+			pessoa.global_rotation.y = atan2(rumo.x, rumo.z)
+			var passada := sin(t * 30.0)
+			pessoa.get_node("%PernaE").rotation.x = 0.85 * passada
+			pessoa.get_node("%PernaD").rotation.x = -0.85 * passada
+			pessoa.get_node("%BracoE").rotation.x = -0.9 * passada - 0.3
+			pessoa.get_node("%BracoD").rotation.x = 0.9 * passada - 0.3, 0.0, 1.0, 2.9)
+		corre.tween_callback(pessoa.hide)
+
+
 func _process(delta: float) -> void:
-	if not ligado:
+	if not ligado or debandada:
 		return
 	tempo += delta
 	# "batidas" cresce 1 a cada batida da música, então o pé cai junto com a zabumba.

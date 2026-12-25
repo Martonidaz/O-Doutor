@@ -75,6 +75,7 @@ func mostrar(nome: String) -> void:
 			chave("Sombras do sol", Preferencias.valores.sombras, func(sim: bool) -> void: Preferencias.mudar("sombras", sim))
 			chave("Mostrar quadros por segundo", Preferencias.valores.medidor, func(sim: bool) -> void: Preferencias.mudar("medidor", sim))
 		"Textos":
+			lista("Falas nas cenas", "cenas")
 			lista("Avisos na tela", "textos")
 			lista("Letra das falas", "letras")
 			lista("Tamanho do varal", "varal")

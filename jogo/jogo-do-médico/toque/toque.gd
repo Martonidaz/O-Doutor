@@ -78,6 +78,11 @@ func na_briga() -> bool:
 	return perigo != null and perigo.briga.vila != null and perigo.briga.adversario() != null
 
 
+func no_filme() -> bool:
+	var tiroteio := da_cena("Tiroteio")
+	return tiroteio != null and tiroteio.filme.passando()
+
+
 # A abertura é a única cena com um texto "Pular" e sem jogador.
 func na_abertura() -> bool:
 	return jogador() == null and da_cena("%Pular") != null
@@ -95,7 +100,7 @@ func botoes_visiveis() -> Array:
 	if na_abertura():
 		return ["pular"]
 	if not andando():
-		return ["usar"] if aparece("Encenacao/Interface") else []  # pular a cena
+		return ["usar"] if aparece("Encenacao/Interface") or no_filme() else []  # pular a cena
 	var lista := ["menu", "mapa"]
 	if jogador().cavalo == null:  # montado não dá para bater
 		lista.append("bater")

@@ -1039,6 +1039,16 @@ func testar_finais() -> void:
 					pedidas.append_array([passo.get("se", ""), passo.get("se_nao", "")])
 	conferir("nenhuma fala espera uma marca que não existe",
 		pedidas.filter(func(marca: String) -> bool: return not marca in nascem), [])
+	# Um nome trocado em "entram", "saem" ou "faz" não quebra a cena: a pessoa só não se mexe.
+	var perdidos: Array[String] = []
+	for cena: Dictionary in historia.cenas + historia.tardes:
+		var elenco: Array = cena.elenco.map(func(ator: Dictionary) -> String: return ator.id)
+		for passo: Dictionary in cena.passos:
+			for campo: String in ["entram", "saem", "faz"]:
+				for id: String in passo.get(campo, {}):
+					if id not in elenco:
+						perdidos.append("%s: %s" % [cena.id, id])
+	conferir("quem entra, sai ou reage está no elenco da cena", perdidos, [] as Array[String])
 	var conta := {"tratar": 12, "admitir": 5, "tonico": 3}
 	conferir("Inácia herda na proporção do que você fez: 60%, 25% e 15%",
 		[Historia.heranca(conta, 0.59), Historia.heranca(conta, 0.61), Historia.heranca(conta, 0.84), Historia.heranca(conta, 0.86)],

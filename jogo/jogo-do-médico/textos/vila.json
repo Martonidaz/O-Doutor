@@ -215,6 +215,20 @@
       "Uma pessoa viva. Dos dois lados perguntam quem.",
       "Duas pessoas vivas, e nenhuma pergunta de que lado eram.",
       "As três vivas. Os dois lados abaixaram as armas para ver."
+    ],
+    "filme": [
+      {
+        "quem": "O tenente",
+        "fala": "Em nome da lei! Joguem as armas no chão!"
+      },
+      {
+        "quem": "Um cangaceiro",
+        "fala": "Jogue a sua primeiro, que a gente aprende olhando!"
+      },
+      {
+        "quem": "Bento",
+        "fala": "(Quando o silêncio voltou, eu contei quem estava em pé. Não tive coragem de contar o resto.)"
+      }
     ]
   },
   "passantes": {
