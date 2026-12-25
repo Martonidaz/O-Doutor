@@ -232,6 +232,8 @@ func nome_curto(id: String) -> String:
 		return textos.moveis[id]
 	if textos.veiculos.has(id):
 		return textos.veiculos[id]
+	if Escambo.animais() and Escambo.animais().LISTA.has(id):
+		return Escambo.animais().LISTA[id].nome
 	if comercio.textos.itens.has(id):
 		return comercio.textos.itens[id].split(":")[0].split(",")[0]
 	return id
@@ -244,7 +246,7 @@ func nome(bem: Dictionary) -> String:
 		"produto":
 			return textos.produtos[bem.id]
 		"animal":
-			return bem.nome
+			return vila.montarias.titulo(bem.nome)
 	return nome_curto(bem.id)
 
 
@@ -291,6 +293,11 @@ func mudou_de_dono() -> void:
 			if levava:  # quem ia em cima volta a esperar no lugar onde subiu
 				Partida.levando.animal = ""
 				vila.montarias.quem_espera()
+	# O animal vendido volta para o pasto do dono na mesma hora, e não fica na fila atrás do Alazão.
+	for bicho: Node3D in vila.montarias.animais:
+		var lista: Dictionary = Escambo.animais().LISTA
+		if lista.has(bicho.id) and lista[bicho.id].preco > 0 and bicho != vila.jogador.cavalo and not Escambo.animais().pode_usar(bicho.id, Partida):
+			bicho.global_position = lista[bicho.id].pasto
 
 
 func querer(loja: String) -> void:
@@ -340,16 +347,24 @@ func oferecer(loja: String, item: String, oferta: Array, pagina: int, foco := 0)
 # --- Animais e veículos ------------------------------------------------------
 
 func animais(loja: String) -> void:
-	var opcoes: Array[Dictionary] = []
-	for animal: Dictionary in Escambo.animais().a_venda(Partida):
-		var preco := Comercio.com_desconto(animal.preco, loja, Partida)
-		opcoes.append({"texto": comercio.textos.opcao.format({"nome": animal.nome, "preco": moedas(preco)}), "ativa": Partida.dinheiro >= preco, "acao": func() -> void:
-			if Escambo.animais().comprar(animal.id, Partida):
-				Partida.dinheiro -= preco
-				Som.tocar("moeda")
-			animais(loja)})
+	var opcoes := de_posse("animal", loja, animais)
 	opcoes.append({"texto": textos.voltar, "acao": comercio.mostrar.bind(loja)})
 	vila.painel.mostrar(textos.curral.animais, textos.curral.animais_texto.format({"dinheiro": Partida.dinheiro}), opcoes)
+
+
+# O que regras/posse.gd tem à venda de uma espécie, "animal" ou "veiculo". Depois da compra, "abrir_em" mostra a lista de novo.
+func de_posse(especie: String, loja: String, abrir_em: Callable) -> Array[Dictionary]:
+	var opcoes: Array[Dictionary] = []
+	for bem: Dictionary in Escambo.animais().a_venda(Partida):
+		if bem.especie != especie:
+			continue
+		var preco := Comercio.com_desconto(bem.preco, loja, Partida)
+		opcoes.append({"texto": comercio.textos.opcao.format({"nome": textos.curral.notas[bem.id], "preco": moedas(preco)}), "ativa": Partida.dinheiro >= preco, "acao": func() -> void:
+			if Escambo.animais().comprar(bem.id, Partida):
+				Partida.dinheiro -= preco
+				Som.tocar("moeda")
+			abrir_em.call(loja)})
+	return opcoes
 
 
 func veiculos(loja: String) -> void:
@@ -363,6 +378,7 @@ func veiculos(loja: String) -> void:
 					Som.tocar("moeda")
 					estacionar(tipo)
 				veiculos(loja)})
+	opcoes.append_array(de_posse("veiculo", loja, veiculos))
 	opcoes.append({"texto": textos.voltar, "acao": comercio.mostrar.bind(loja)})
 	vila.painel.mostrar(textos.curral.veiculos, textos.curral.veiculos_texto.format({"dinheiro": Partida.dinheiro}), opcoes)
 
