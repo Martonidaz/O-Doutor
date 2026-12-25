@@ -21,6 +21,7 @@ const Habilidades = preload("res://regras/habilidades.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Descoberta = preload("res://regras/descoberta.gd")
 const Casos = preload("res://regras/casos.gd")
+const Posse = preload("res://regras/posse.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
@@ -138,6 +139,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"asseio", "de_pijama", "ressaca",
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
+	"posses", "emprestados", "bichos",
 	"casa", "despensa", "descansando", "veiculos",
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
 	"capoeira", "juras", "cobrancas",
@@ -196,6 +198,9 @@ var jogos: Dictionary  # partidas ganhas em cada mesa, em regras/mesas.gd
 var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é visto
 var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
 var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
+var posses: Array[String]  # os animais e veículos do médico, pelo id de regras/posse.gd
+var emprestados: Array[String]  # os que alguém deixou usar hoje
+var bichos: Dictionary  # a amizade e a fome de cada um, como em regras/bichos.gd
 var embriaguez := 0.0  # de 0 a 1. Não vai para o arquivo: quem fecha o jogo acorda sóbrio
 var asseio: Dictionary  # quantas noites desde o último banho, a última barba e o último corte
 var de_pijama: bool
@@ -304,6 +309,9 @@ func comecar() -> void:
 	mapa_visto = Descoberta.novo()
 	jornada = {}
 	levando = {}
+	posses = ["alazao"]
+	emprestados = []
+	bichos = {"alazao": {"amizade": 40, "fome": 20}}
 	asseio = {"banho": 1, "barba": 1, "cabelo": 1}
 	de_pijama = false
 	ressaca = false
@@ -608,6 +616,7 @@ func dormir(na_cama := true) -> void:
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
+	Posse.passar_a_noite(self)
 	if na_cama:  # quem acorda na cadeia ou na sarjeta não aproveita os móveis
 		vida = mini(100, vida + Casa.conforto(self))
 	# Quem tem consultório bonito, ou charrete, é assunto na feira.

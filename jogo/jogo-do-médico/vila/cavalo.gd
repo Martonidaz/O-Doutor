@@ -4,6 +4,8 @@ extends Node3D
 const Bicho = preload("res://vila/bicho.gd")
 const Pessoa = preload("res://vila/pessoa.gd")
 const Montaria = preload("res://regras/montaria.gd")
+const Bichos = preload("res://regras/bichos.gd")
+const Posse = preload("res://regras/posse.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const GARUPA := 1.02  # a altura em que o médico senta
 
@@ -17,6 +19,9 @@ var de_sela := true
 var chifres := false
 var corpo: StaticBody3D
 var tipo := "cavalo"
+var id := "alazao"  # em regras/posse.gd. A mula não tem dono, e o dela é vazio
+var largura := 0.9  # para que lado o médico desce, em metros
+var flutua := false
 var leva := ""  # "pessoa" ou "carga"
 var orelha := 0.16
 
@@ -33,7 +38,10 @@ static func jumento(pelo: Color) -> Node3D:
 
 # Quantas vezes é mais rápido que o médico a pé, contando o que leva nas costas.
 func fator() -> float:
-	return Montaria.fator(tipo, Montaria.nivel(Partida), leva, Partida.itens)
+	var quanto := Montaria.fator(tipo, Montaria.nivel(Partida), leva, Partida.itens)
+	if not Posse.LISTA.has(id):
+		return quanto
+	return quanto * Posse.LISTA[id].get("rapidez", 1.0) * (Bichos.pressa(Partida, id) if Posse.e_seu(id, Partida) else 1.0)
 
 
 # Onde o médico senta. O animal menor deixa o pé mais perto do chão.

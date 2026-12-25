@@ -97,6 +97,8 @@ func _physics_process(delta: float) -> void:
 	elif "xale" in Partida.itens:
 		rapidez *= COM_XALE
 	var agua: float = arredores.fundura(global_position) if arredores else 0.0
+	if cavalo and cavalo.flutua:
+		agua = 0.0
 	# A água pela cintura já pesa: cada metro tira metade da pressa.
 	rapidez *= 1.0 - 0.5 * minf(agua, 1.0)
 	# Entra a nado com 95 cm e só volta a pisar com 80: sem a folga, ele ficaria trocando toda hora.
@@ -239,7 +241,7 @@ func apear() -> void:
 	animal.reparent(get_parent())
 	animal.position.y = 0
 	# Desce pela esquerda, como todo cavaleiro. Se houver parede ali, desce pela direita.
-	var para_o_lado := animal.global_basis.x.normalized() * 0.9
+	var para_o_lado: Vector3 = animal.global_basis.x.normalized() * animal.largura
 	move_and_collide(-para_o_lado if test_move(global_transform, para_o_lado) else para_o_lado)
 	boneco.position.y = 0
 	boneco.posando = false

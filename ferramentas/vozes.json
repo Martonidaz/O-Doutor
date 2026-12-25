@@ -196,6 +196,8 @@
   "Sargento Peixoto": {"mistura": {"am_onyx": 0.5, "pm_alex": 0.5}, "tom": 0.94, "ritmo": 0.98},
   "Doutor Valadão": {"mistura": {"bm_daniel": 0.6, "pm_alex": 0.4}, "tom": 1.06, "ritmo": 1.02, "sotaque": "capital"},
   "Vó Jandira": {"mistura": {"if_sara": 0.5, "af_sarah": 0.5}, "tom": 0.88, "ritmo": 0.84},
+  "Cônego Teles": {"mistura": {"bm_daniel": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 0.84, "sotaque": "capital"},
+  "Chefe da estação": {"mistura": {"am_liam": 0.5, "pm_santa": 0.5}, "tom": 1.02, "ritmo": 0.94},
   "Desembargador Nogueira": {"mistura": {"bm_fable": 0.5, "pm_santa": 0.5}, "tom": 0.88, "ritmo": 0.86, "sotaque": "capital"},
   "Dona Carlota": {"mistura": {"bf_lily": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 1.0},
   "Fiscal Abreu": {"mistura": {"im_nicola": 0.6, "pm_alex": 0.4}, "tom": 1.06, "ritmo": 1.0, "sotaque": "capital"},

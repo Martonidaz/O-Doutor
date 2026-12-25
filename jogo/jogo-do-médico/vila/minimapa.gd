@@ -12,7 +12,11 @@ const ICONES: Array[String] = ["consultorio", "bento", "capela", "poco", "loja",
 	"lajedo", "arraial", "mina"]
 # A segunda folha, com o que veio depois. O mapa grande usa as duas.
 const MAIS = preload("res://vila/icones_do_mapa.svg")
-const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento", "junta", "abarracamento", "passeio"]
+const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento", "junta", "abarracamento", "passeio",
+	"trem", "carro"]
+# Cada animal ou veículo de montar tem o seu desenho. Quem não está aqui usa o do cavalo.
+const DE_MONTAR := {"jumento": "jumento", "jangada": "jangada", "carro_de_boi": "carro", "carroca": "carro", "charrete": "carro", "velocipede": "carro"}
+const Trem = preload("res://regras/trem.gd")
 
 var vila: Node3D
 var espera := 0.0
@@ -93,6 +97,9 @@ func _draw() -> void:
 	for alguem: Node3D in vila.jornada.gente.values():
 		if alguem.has_node("Sinal") and alguem.get_node("Sinal").visible:
 			icone("missao", alguem.global_position, 20.0)
+	for i in Trem.ESTACOES.size():
+		if Trem.funciona(i, Partida):
+			icone("trem", Vector3(Trem.TRILHO, 0, Trem.ESTACOES[i].z), 19.0)
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)
 	for dono: Node3D in vila.comercio.donos.values():
@@ -102,10 +109,10 @@ func _draw() -> void:
 	icone("bento", vila.get_node("PortaDoBento").global_position, 22.0, true)
 	if vila.forro.ligado:
 		icone("fogueira", vila.forro.salao.global_position, 19.0, true)
-	for animal: Node3D in vila.montarias.animais:
+	for animal: Node3D in vila.montarias.todos():
 		if animal != vila.jogador.cavalo:
 			# Só o seu cavalo fica preso na borda. Os outros aparecem quando estão perto.
-			icone("jumento" if animal.tipo == "jumento" else "cavalo", animal.global_position, 15.0, animal == vila.cavalo)
+			icone(DE_MONTAR.get(animal.tipo, "cavalo"), animal.global_position, 15.0, animal == vila.cavalo)
 	if vila.perigo.roda.mestre and vila.perigo.roda.mestre.visible:
 		ponto(vila.perigo.roda.LUGAR, Color("e8963c"), 4.0)
 	if Partida.tem_paciente():

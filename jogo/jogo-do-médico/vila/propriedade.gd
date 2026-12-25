@@ -284,8 +284,12 @@ func mudou_de_dono() -> void:
 		if not tipo in Partida.veiculos:
 			if vila.jogador.cavalo == estacionados[tipo]:
 				vila.jogador.apear()
+			var levava: bool = estacionados[tipo].leva != ""
 			estacionados[tipo].queue_free()
 			estacionados.erase(tipo)
+			if levava:  # quem ia em cima volta a esperar no lugar onde subiu
+				Partida.levando.animal = ""
+				vila.montarias.quem_espera()
 
 
 func querer(loja: String) -> void:

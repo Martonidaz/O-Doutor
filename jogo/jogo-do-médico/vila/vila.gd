@@ -63,6 +63,8 @@ var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultó
 var jornada := preload("res://vila/jornada.gd").new()
 var montarias := preload("res://vila/montarias.gd").new()
 var assombros := preload("res://vila/assombros.gd").new()
+var trem := preload("res://vila/trem.gd").new()
+var ritos := preload("res://vila/ritos.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var prosa := preload("res://vila/prosa.gd").new()
@@ -163,6 +165,10 @@ func _ready() -> void:
 	jornada.comecar(self)
 	add_child(montarias)
 	montarias.comecar(self)
+	add_child(trem)
+	trem.comecar(self)
+	add_child(ritos)
+	ritos.comecar(self)
 	mapa_grande.vila = self
 	mapa_grande.name = "MapaGrande"
 	$Interface.add_child(mapa_grande)
@@ -250,6 +256,8 @@ func alvos() -> Array[Dictionary]:
 		return montarias.alvos()
 	lista.append_array(montarias.alvos())
 	lista.append_array(jornada.alvos())
+	lista.append_array(trem.alvos())
+	lista.append_array(ritos.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -295,7 +303,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(moradas.alvos_da_rua())
 	for bicho in $Bichos.get_children():
 		if bicho.quer_carinho():
-			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
+			lista.append(montarias.alvo_do_bicho(bicho))
 	for erva: Node3D in $Ervas.get_children():
 		if erva.visible:
 			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
@@ -492,6 +500,8 @@ func andar_o_dia(de_uma_vez := false) -> void:
 		festa.armar()
 	elif not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
+	if ritos.vila:
+		ritos.reunir()
 	moradas.recolher()
 	comercio.recolher()
 	jogos.recolher()
@@ -577,12 +587,6 @@ func colher(erva: Node3D) -> void:
 	await agir(gestos.colher.bind(erva))  # amanhã ela está de volta, porque a cena recomeça
 	Partida.colher(erva.name)
 	noticias.text = textos.colheu
-
-
-func afagar(bicho: Node3D) -> void:
-	await agir(gestos.afagar.bind(bicho))
-	Partida.aprender_com_bicho(bicho.name)
-	noticias.text = textos.afagou[bicho.tipo]
 
 
 # Transforma um caso guardado pela Partida na frase que a vila conta.

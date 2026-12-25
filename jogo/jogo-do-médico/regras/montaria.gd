@@ -1,11 +1,15 @@
 extends RefCounted
 # Quanto cada animal corre e o que cada um aceita levar. Só contas: quem desenha é vila/cavalo.gd.
 
+const Veiculos = preload("res://regras/veiculos.gd")
+
 # "rapidez" multiplica o passo do médico, que é 3 m/s andando e 6 correndo.
 const ANIMAIS := {
 	"cavalo": {"rapidez": 2.1, "leva": ["pessoa", "carga"], "nivel": 1},
 	"jumento": {"rapidez": 1.5, "leva": ["carga"], "nivel": 1},
 	"mula": {"rapidez": 2.9, "leva": ["pessoa"], "nivel": 3},
+	"carro_de_boi": {"rapidez": 1.05, "leva": ["pessoa", "carga"], "nivel": 1, "rodas": true},
+	"jangada": {"rapidez": 1.8, "leva": ["pessoa", "carga"], "nivel": 1, "rodas": true},
 }
 const PESO := {"": 0.0, "pessoa": 0.2, "carga": 0.35}  # a parte da rapidez que se perde
 const PESO_NO_JUMENTO := 0.1  # ele nasceu para isso
@@ -23,6 +27,8 @@ static func nivel(partida: Object) -> int:
 # Quantas vezes o animal é mais rápido que o médico a pé.
 static func fator(tipo: String, nivel_dele: int, leva: String, itens: Array) -> float:
 	var quanto: float = ANIMAIS[tipo].rapidez * (1.0 + POR_NIVEL * (nivel_dele - 1))
+	if ANIMAIS[tipo].get("rodas", false):
+		return quanto  # quem carrega o peso é a madeira, não o lombo
 	if "fita" in itens:
 		quanto *= COM_FITA
 	if "sela" in itens and tipo == "cavalo":
@@ -35,4 +41,4 @@ static func fator(tipo: String, nivel_dele: int, leva: String, itens: Array) -> 
 
 
 static func aceita(tipo: String, leva: String) -> bool:
-	return leva in ANIMAIS[tipo].leva
+	return leva in (ANIMAIS.get(tipo, Veiculos.LISTA.get(tipo, {"leva": []})).leva as Array)

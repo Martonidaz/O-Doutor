@@ -10,6 +10,11 @@ const Veiculos = preload("res://regras/veiculos.gd")
 const PASSO := 1.0  # o animal vai este tanto à frente do banco
 
 var tipo := "carroca"
+var id: String:  # o mesmo nome que os animais usam em vila/montarias.gd
+	get:
+		return tipo
+var largura := 1.3  # para que lado o médico desce, em metros
+var flutua := false
 var leva := ""
 var corpo: StaticBody3D
 var rodas: Array = []  # cada uma é [nó, raio]
@@ -49,7 +54,8 @@ func animar(velocidade: float, delta: float) -> void:
 func carregar(o_que: String, peso: Node3D) -> void:
 	leva = o_que
 	peso.name = "Leva"
-	peso.position = Vector3(0, 0.62, -0.7)
+	# Na charrete só há um banco: quem viaja vai ao lado do doutor. Na carroça, vai atrás, no assoalho.
+	peso.position = Vector3(0.4, 0.7, -0.1) if tipo == "charrete" else Vector3(0, 0.62 if o_que == "carga" else 0.28, -0.7)
 	add_child(peso)
 
 

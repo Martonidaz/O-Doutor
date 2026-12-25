@@ -296,6 +296,15 @@ def falas_do_jogo():
     for final in jornada["finais"].values():
         narrar(final["texto"])
 
+    # As missas, os cultos e os rituais: entre aspas fala quem conduz.
+    for rito in ler("ritos")["ritos"].values():
+        for chave in ("texto", "bem", "vexame", "batida"):
+            por(rito["quem"], rito.get(chave, ""), contado)
+        narrar(rito["olhou"])
+    trem = ler("trem")
+    for chave in ("fala", "sem_destino"):
+        por("Chefe da estação", trem[chave], contado)
+
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
     for papel, encontro in ler("perigo")["encontros"].items():
