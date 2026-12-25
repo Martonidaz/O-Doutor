@@ -7,16 +7,19 @@ const TIPOS := {
 	"pote": {"massa": 2.0, "raio": 0.17, "altura": 0.34, "cor": Color("a8603a"), "quebra": 4.0, "leve": true},
 	"caixote": {"massa": 12.0, "raio": 0.3, "altura": 0.5, "cor": Color("8a643f"), "quebra": INF, "leve": false},
 	"barril": {"massa": 22.0, "raio": 0.31, "altura": 0.85, "cor": Color("6d4a2e"), "quebra": INF, "leve": false},
+	"lamparina": {"massa": 0.8, "raio": 0.09, "altura": 0.24, "cor": Color("e0a040"), "quebra": 3.0, "leve": true},
 	"pedra": {"massa": 1.5, "raio": 0.1, "altura": 0.2, "cor": Color("8d8272"), "quebra": INF, "leve": true},
 }
 const CACOS := 7
 
 signal acertou(quem: Node)
 
-@export_enum("pote", "caixote", "barril", "pedra") var tipo := "pote"
+@export_enum("pote", "caixote", "barril", "pedra", "lamparina") var tipo := "pote"
 
 var rapidez_antes := 0.0  # a velocidade no quadro anterior, antes da batida
 var arremessado := false
+var molhado := false
+var pele := MeshInstance3D.new()
 
 
 func _ready() -> void:
@@ -27,9 +30,8 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	continuous_cd = ficha.leve  # sem isto, um objeto pequeno e rápido atravessa a parede
-	var pele := MeshInstance3D.new()
 	pele.mesh = malha(ficha)
-	pele.material_override = Materiais.cal(ficha.cor) if tipo in ["pote", "pedra"] else Materiais.madeira(ficha.cor)
+	pintar()
 	add_child(pele)
 	var colisao := CollisionShape3D.new()
 	colisao.shape = forma(ficha)
@@ -46,6 +48,22 @@ func _ready() -> void:
 			ferro.material_override = Materiais.madeira(Color("38322e"))
 			add_child(ferro)
 	body_entered.connect(bater)
+
+
+func pintar() -> void:
+	var cor: Color = TIPOS[tipo].cor.darkened(0.4 if molhado else 0.0)
+	pele.material_override = Materiais.madeira(cor) if tipo in ["caixote", "barril"] else Materiais.cal(cor)
+
+
+# Molhado, fica escuro e não pega fogo.
+func molhar(sim: bool) -> void:
+	if sim != molhado:
+		molhado = sim
+		pintar()
+
+
+func pega_fogo() -> bool:
+	return tipo in ["caixote", "barril"] and not molhado
 
 
 func malha(ficha: Dictionary) -> Mesh:
@@ -93,21 +111,25 @@ func _physics_process(_delta: float) -> void:
 func bater(outro: Node) -> void:
 	if arremessado and outro.has_method("apanhar"):
 		acertou.emit(outro)
+	elif arremessado:
+		get_tree().call_group("borboleta", "bateu_em", self, outro, global_position)
 	arremessado = false
 	# Errou o alvo: quem esperava este arremesso não espera o próximo.
 	for ligacao in acertou.get_connections():
 		acertou.disconnect(ligacao.callable)
 	if rapidez_antes >= TIPOS[tipo].quebra:
-		quebrar.call_deferred()
+		quebrar.call_deferred(outro)
 	elif rapidez_antes > 1.2:
 		Som.tocar("madeira" if tipo in ["caixote", "barril"] else "vidro", self, 0.7)
 
 
+# "em_que" é onde bateu: importa para a lamparina, que derrama fogo.
 # Troca o pote por cacos. Cada um sai com a velocidade do pote e mais um empurrão sorteado.
-func quebrar() -> void:
+func quebrar(em_que: Node = null) -> void:
 	if is_queued_for_deletion():
 		return
 	var rua := get_parent()
+	var cacos: Array[Node] = []
 	for i in CACOS:
 		var caco := RigidBody3D.new()
 		caco.mass = 0.15
@@ -127,6 +149,10 @@ func quebrar() -> void:
 		caco.global_position = global_position + Vector3(randf_range(-0.1, 0.1), randf_range(0, 0.1), randf_range(-0.1, 0.1))
 		caco.linear_velocity = linear_velocity * 0.3 + Vector3(randf_range(-1.6, 1.6), randf_range(0.8, 2.6), randf_range(-1.6, 1.6))
 		caco.angular_velocity = Vector3(randf(), randf(), randf()) * 12.0
-		rua.get_tree().create_timer(7.0).timeout.connect(caco.queue_free)
+		cacos.append(caco)
+		rua.get_tree().create_timer(60.0).timeout.connect(caco.queue_free)  # se ninguém varrer, o vento leva
+	get_tree().call_group("borboleta", "quebrou", cacos, global_position)
+	if tipo == "lamparina":
+		get_tree().call_group("borboleta", "derramou", global_position, em_que if is_instance_valid(em_que) else null)
 	Som.tocar("quebra", rua if rua is Node3D and rua.is_inside_tree() else null)
 	queue_free()

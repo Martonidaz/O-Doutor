@@ -65,6 +65,7 @@ var montarias := preload("res://vila/montarias.gd").new()
 var assombros := preload("res://vila/assombros.gd").new()
 var trem := preload("res://vila/trem.gd").new()
 var ritos := preload("res://vila/ritos.gd").new()
+var borboleta := preload("res://vila/borboleta.gd").new()
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var prosa := preload("res://vila/prosa.gd").new()
@@ -140,6 +141,8 @@ func _ready() -> void:
 	for novo: Node3D in [comercio, jogos, festa, propriedade]:
 		add_child(novo)
 		novo.comecar(self)
+	add_child(borboleta)
+	borboleta.comecar(self)
 	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
@@ -153,6 +156,7 @@ func _ready() -> void:
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
 	noticias.text += festa.noticia()
+	noticias.text += borboleta.noticia()
 	noticias.text += propriedade.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
@@ -281,6 +285,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(comercio.alvos())
 	lista.append_array(jogos.alvos())
 	lista.append_array(festa.alvos())
+	lista.append_array(borboleta.alvos())
 	lista.append_array(propriedade.alvos())
 	lista.append_array(asseio.alvos())
 	if cena.espera_na_rua():
@@ -505,6 +510,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	moradas.recolher()
 	comercio.recolher()
 	jogos.recolher()
+	borboleta.recolher()
 
 
 # De dia o relógio anda com os doentes. De noite, com as casas visitadas.
@@ -686,6 +692,7 @@ func dormir() -> void:
 		await cena.tocar()
 		if perigo.encerrado:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
+	borboleta.fim_do_dia()
 	Partida.dormir()
 	Partida.guardar()
 	get_tree().reload_current_scene()

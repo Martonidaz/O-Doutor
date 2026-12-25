@@ -50,6 +50,7 @@ func jogar() -> void:
 	jogador = vila.get_node("Jogador")
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.acorda_em_casa = false  # a manhã de pijama tem o teste dela, em jogar_asseio.gd
 	partida.casos_ligados = false
 	partida.visitas_ligadas = false

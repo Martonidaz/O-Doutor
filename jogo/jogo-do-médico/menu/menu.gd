@@ -36,6 +36,12 @@ func _ready() -> void:
 	%Arvore.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirHabilidades.grab_focus())
+	%AbrirTeia.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Teia.abrir())
+	%Teia.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirTeia.grab_focus())
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
@@ -62,6 +68,7 @@ func alternar() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		%Opcoes.hide()
 		%Arvore.hide()
+		%Teia.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()

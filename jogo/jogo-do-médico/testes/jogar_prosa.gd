@@ -76,6 +76,7 @@ func abrir(dia := 2) -> void:
 	partida.historia_ligada = false
 	partida.casos_ligados = false
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.visitas_ligadas = false
 	partida.dia = dia
 	partida.dado.seed = 5

@@ -22,6 +22,7 @@ const Reputacao = preload("res://regras/reputacao.gd")
 const Descoberta = preload("res://regras/descoberta.gd")
 const Casos = preload("res://regras/casos.gd")
 const Posse = preload("res://regras/posse.gd")
+const Borboleta = preload("res://regras/borboleta.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
@@ -140,6 +141,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"posses", "emprestados", "bichos",
+	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "acaso_de_hoje", "acasos_vistos",
 	"casa", "despensa", "descansando", "veiculos",
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
 	"capoeira", "juras", "cobrancas",
@@ -239,6 +241,19 @@ var capoeira: int  # quantos golpes o mestre já ensinou: regras/capoeira.gd
 var juras: Dictionary  # quem quer o doutor morto: {"Firmino": {"motivo": "veneno", "dia": 12}}
 var cobrancas: Dictionary  # há quantas noites cada inimigo manda recado sem resposta
 var sina := RandomNumberGenerator.new()  # um dado só disto, para não mudar os outros sorteios
+# O efeito borboleta. As contas e o jeito de usar estão em regras/borboleta.gd.
+var semente: int  # de onde sai a sorte do acaso: abrir a partida de novo não muda o dia
+var acaso := RandomNumberGenerator.new()  # um dado só do acaso. Também não mexe nos outros sorteios
+var cronica: Array[Dictionary]  # o que aconteceu, com quem e em que dia
+var ondas: Array[Dictionary]  # as consequências que ainda vão chegar
+var passaram: Array[String]  # as que só acontecem uma vez e já foram
+var teia: Array[Dictionary]  # por causa disto, aconteceu aquilo: o que o menu mostra
+var ecos: Array[String]  # as notícias desta manhã
+var obras: Dictionary  # o que está quebrado e em que pé está o conserto: "casa:8", "loja:bodega", "janela:3"
+var mudancas: Array[String]  # o que o mapa ganhou ou perdeu
+var acaso_de_hoje: Dictionary
+var acasos_vistos: Dictionary  # o dia em que cada um veio pela última vez
+var acasos_ligados := true  # os testes desligam: nada vem do nada, e a sorte das ondas é sempre a mesma
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
@@ -342,6 +357,29 @@ func comecar() -> void:
 	capoeira = 0
 	juras = {}
 	cobrancas = {}
+	semente = randi() if acasos_ligados else 7
+	acaso.seed = semente
+	cronica = []
+	ondas = []
+	passaram = []
+	teia = []
+	ecos = []
+	obras = {}
+	mudancas = []
+	acaso_de_hoje = {}
+	acasos_vistos = {}
+
+
+# --- Efeito borboleta: para o resto do jogo usar -----------------------------
+
+# "o_que" é um verbo no passado, e "quem" é o id: anotar("curou", "Rita"). "nome" é para quem não tem ficha.
+func anotar(o_que: String, quem := "", nome := "") -> void:
+	Borboleta.anotar(self, o_que, quem, nome)
+
+
+# Quantas vezes aconteceu. Sem "quem", com qualquer um; com "dias", só nos últimos.
+func aconteceu(o_que: String, quem := "", dias := 9999) -> int:
+	return Borboleta.aconteceu(self, o_que, quem, dias)
 
 
 # --- Guardar -----------------------------------------------------------------
@@ -438,6 +476,7 @@ func carregar() -> bool:
 			Descoberta.ver(mapa_visto, Cidades.LISTA[i].centro, 34.0)
 	if not tudo.has("vagas"):
 		vagas = doentes_por_dia()
+	acaso.seed = hash([semente, dia])
 	vida = maxi(vida, 10)  # fechou o jogo caído: volta fraco, mas de pé
 	return true
 
@@ -623,6 +662,7 @@ func pagamento(moedas: int, onde: int) -> int:
 func dormir(na_cama := true) -> void:
 	de_pijama = na_cama and acorda_em_casa
 	ressaca = embriaguez > 0.35
+	var de_ontem := noticias.duplicate()
 	embriaguez = 0.0
 	dia += 1
 	data += 1
@@ -674,6 +714,8 @@ func dormir(na_cama := true) -> void:
 	vagas = doentes_por_dia()
 	chamar_quem_piorou()
 	prontos = Oficio.amanhecer(self)
+	acaso.seed = hash([semente, dia])
+	Borboleta.passar_a_noite(self, de_ontem)
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
 
 
@@ -728,6 +770,7 @@ func procurado() -> int:
 
 
 func agredir() -> void:
+	anotar("bateu")
 	aplicar({"dinheiro": 0, "honra": -5, "fama": -3})
 	levantar_suspeita(30)
 
@@ -826,6 +869,7 @@ func resolver_encontro(resultado: Dictionary, quem: String) -> void:
 
 
 func foi_preso() -> void:
+	anotar("foi_preso")
 	dinheiro = floori(dinheiro / 2.0)
 	aplicar({"dinheiro": 0, "honra": 0, "fama": -10})
 	suspeita = 0
@@ -834,6 +878,7 @@ func foi_preso() -> void:
 
 # Bebeu até cair.
 func apagou() -> void:
+	anotar("bebeu_ate_cair")
 	dinheiro = maxi(0, dinheiro - 5)
 	aplicar({"dinheiro": 0, "honra": -2, "fama": -4})
 	dormir(false)
@@ -1223,6 +1268,7 @@ func comprar(item: String) -> void:
 	dinheiro -= LOJA[item]
 	if item == "comida":
 		feito_hoje.append(item)
+		anotar("deu_comida")
 		aplicar({"dinheiro": 0, "honra": 4, "fama": 1})
 		return
 	itens.append(item)

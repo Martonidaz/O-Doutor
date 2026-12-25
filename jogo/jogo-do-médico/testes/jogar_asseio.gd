@@ -85,6 +85,7 @@ func jogar() -> void:
 	partida.comecar()
 	partida.historia_ligada = false
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
 	chegar()

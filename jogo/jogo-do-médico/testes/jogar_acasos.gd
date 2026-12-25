@@ -93,6 +93,7 @@ func jogar() -> void:
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
 	partida.casos_ligados = false
+	partida.acasos_ligados = false
 	partida.historia_ligada = false
 	partida.visitas_ligadas = false
 	partida.arquivo = "user://teste_acasos/partida.save"
@@ -196,6 +197,7 @@ func testar_ataque() -> void:
 	await quadros(260)
 	conferir("ele levanta e continua sendo quem é", ele.papel == "bebado" and ele.estado == "passear" and not ele.brigando)
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.intimidade.clear()
 
 
@@ -325,3 +327,4 @@ func testar_relogio() -> void:
 		acasos.acontecer("briga")
 	conferir("no máximo três por dia", partida.feito_hoje.count("acaso") == 3 and acasos.espera == INF)
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false

@@ -83,6 +83,8 @@ func em_casa(id: String) -> bool:
 	var hora := quando()
 	if not Partida.vivo(id):
 		return false
+	if em_obra(id):
+		return false  # está do lado de fora, com o martelo
 	if em_cena(id):
 		return false  # está na cena da história que espera na rua
 	if Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(id):
@@ -92,6 +94,10 @@ func em_casa(id: String) -> bool:
 	if ficha.has("em_casa"):
 		return hora in ficha.em_casa
 	return not hora in ficha.get("sai", [])
+
+
+func em_obra(id: String) -> bool:
+	return Partida.obras.has("casa:%d" % vila.get_node("Casas").get_children().find(portas[id]))
 
 
 # Numa cena da história, tocando agora ou à espera na rua, ou chamando para uma conversa.
@@ -140,7 +146,7 @@ func alvos_da_rua() -> Array[Dictionary]:
 		lista.append({"no": destino(), "dica": favor.dica, "acao": entregar.bind(favor), "alcance": 1.8, "cede": 0.0 if destino() != casa_de(favor.leva_a).get_node("Frente") else 0.5})
 	for id: String in portas:
 		var casa: Node3D = portas[id]
-		if not vila.tem_visita(casa):
+		if not vila.tem_visita(casa) and not em_obra(id):
 			lista.append({"no": casa.get_node("Frente"), "dica": fichas[id].dica,
 				"acao": chamar.bind(id), "alcance": DIANTE_DA_PORTA,
 				# Bem na soleira a porta ganha. De longe, ela cede a vez a quem está na rua.

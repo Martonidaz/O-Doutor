@@ -155,6 +155,30 @@ def falas_da_sina(por, sina):
         por("capanga", sina["matador"][motivo], em_cena)
 
 
+def falas_da_borboleta(por, donos):
+    """As obras, os boatos, quem sai na porta depois da pedra e quem chega num acaso."""
+    borboleta = ler("borboleta")
+    for jeito in ("animou", "nao_animou", "doou", "martelou"):
+        por("Narrador", borboleta["obras"][jeito], em_cena)
+    for resposta in borboleta["pedrada"].values():
+        for quem in donos if "fala" in resposta else ():
+            por(quem, resposta["fala"], em_cena)
+    for boato in borboleta["boatos"].values():
+        for dita in {boato, de_noite(boato)}:
+            for voz in FICHAS["vozes"]:
+                if voz.startswith("passante"):
+                    por(voz, dita, em_cena)
+    for frase in borboleta["rua"]["zenobia"]:
+        for dita in {frase, de_noite(frase)}:
+            por("Zenóbia", dita, em_cena)
+    for acaso in borboleta["acasos"]:
+        if "texto" in acaso:
+            # A mesma conta de voz_do, em vila/borboleta.gd.
+            primeiro = acaso["gente"][0] if "gente" in acaso else {"nome": "Narrador"}
+            for texto in [acaso["texto"], *fins(acaso["respostas"])]:
+                por(primeiro.get("voz", primeiro["nome"]), texto, contado)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -235,7 +259,7 @@ def falas_do_jogo():
             por(vila["nomes"][quem], texto, em_cena)
 
     falas_das_casas(todas, por, vila["nomes"])
-    falas_das_prosas(por, vila["nomes"])
+    falas_da_borboleta(por, falas_das_prosas(por, vila["nomes"]))
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
     for quem, frases in vila["moradores"].items():
@@ -399,6 +423,7 @@ def falas_das_prosas(por, nomes):
         if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
             for atos in ler("sentimentos")["atos"].values():
                 por(quem, atos[sum(id.encode()) % len(atos)]["fala"], em_cena)
+    return set(donos.values())
 
 
 def falas_dos_atendimentos(por, casos, nomes):

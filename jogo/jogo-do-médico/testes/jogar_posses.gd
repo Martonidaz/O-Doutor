@@ -102,6 +102,7 @@ func jogar() -> void:
 	partida.arquivo = "user://teste_posses/partida.save"
 	partida.historia_ligada = false
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.dinheiro = 400
 	partida.dia = 5
 	partida.dado.seed = 11

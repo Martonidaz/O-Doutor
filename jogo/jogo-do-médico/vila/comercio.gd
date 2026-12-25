@@ -224,7 +224,7 @@ func contratar(id: String, lugar: Node3D, onde: Vector3) -> Node3D:
 func recolher(escondidos := false) -> void:
 	for id: String in donos:
 		if Comercio.LOJAS[id].has("onde"):
-			donos[id].visible = not escondidos and vila.moradas.quando() != "madrugada"
+			donos[id].visible = not escondidos and vila.moradas.quando() != "madrugada" and not Partida.obras.has("loja:" + id)
 
 
 # Uma câmera na frente de alguém. "de" e "para" são medidos a partir da pessoa; o desvio a põe à esquerda do painel.

@@ -35,6 +35,7 @@ const Posse = preload("res://regras/posse.gd")
 const Bichos = preload("res://regras/bichos.gd")
 const Trem = preload("res://regras/trem.gd")
 const Ritos = preload("res://regras/ritos.gd")
+const Borboleta = preload("res://regras/borboleta.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -103,6 +104,11 @@ func _init() -> void:
 	testar_sina()
 	testar_posse()
 	testar_trem_e_ritos()
+	testar_cronica()
+	testar_ondas()
+	testar_obras()
+	testar_pedradas()
+	testar_acasos()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -918,6 +924,9 @@ func nova_partida() -> RegrasPartida:
 	var partida: RegrasPartida = RegrasPartida.new()
 	partida.arquivo = "user://teste_partida.save"
 	partida.dado.seed = 7
+	partida.acaso.seed = 7
+	partida.semente = 7
+	partida.acasos_ligados = false
 	return partida
 
 
@@ -1056,6 +1065,11 @@ func testar_finais() -> void:
 			for resposta: Dictionary in fala.respostas:
 				nascem.append(resposta.get("marca", ""))
 	var pedidas: Array = historia.epilogos.keys()
+	for vem: Dictionary in ler_json("borboleta").ondas:
+		nascem.append(vem.efeito.get("marca", ""))
+	for caso: Dictionary in ler_json("borboleta").acasos:
+		for resposta: Dictionary in caso.get("respostas", []):
+			nascem.append(resposta.get("efeito", {}).get("marca", ""))
 	nascem.append("seis_portas")  # nasce em vila/jornada.gd, na sexta casa de fé
 	for m: Dictionary in ler_json("jornada").missoes:
 		pedidas.append_array(m.get("se", []))
@@ -1741,6 +1755,155 @@ func testar_jornada() -> void:
 	partida.jornada.passageira = 1
 	conferir("mas quem começou pode acabar", Jornada.aberta(partida, passageira), true)
 	partida.free()
+
+
+# --- Efeito borboleta --------------------------------------------------------
+
+func testar_cronica() -> void:
+	var p := nova_partida()
+	p.anotar("curou", "Rita")
+	p.dia += 4
+	p.anotar("curou", "Chico")
+	conferir("a crônica conta com qualquer um", p.aconteceu("curou"), 2)
+	conferir("ou com uma pessoa só", [p.aconteceu("curou", "Rita"), p.aconteceu("curou", "Tonho")], [1, 0])
+	conferir("ou só nos últimos dias", [p.aconteceu("curou", "", 4), p.aconteceu("curou", "", 5)], [1, 2])
+	p.anotar("plantou", "Zefa")
+	conferir("um nome que ninguém cadastrou também vale", p.aconteceu("plantou", "Zefa"), 1)
+	for i in Borboleta.LEMBRA + 20:
+		p.anotar("passeou")
+	conferir("a crônica não cresce para sempre", p.cronica.size(), Borboleta.LEMBRA)
+	p.free()
+
+
+func testar_ondas() -> void:
+	var p := nova_partida()
+	p.anotar("curou", "Firmino")
+	conferir("curar o ferreiro deixa uma onda a caminho", p.ondas.map(func(o: Dictionary) -> String: return o.id), ["ferramentas"])
+	conferir("ela não chega no mesmo dia", [p.ondas[0].dia > p.dia, p.mudancas], [true, [] as Array[String]])
+	p.anotar("curou", "Firmino")
+	conferir("e só vem uma vez por pessoa", p.ondas.size(), 1)
+	for i in 4:
+		p.dia += 1
+		Borboleta.passar_a_noite(p)
+	conferir("dias depois, a vila tem ferramentas", [p.mudancas, p.ondas.size()], [["ferramentas"] as Array[String], 0])
+	conferir("e o menu sabe a causa e o efeito", [p.teia.size(), p.teia[0].causa, p.teia[0].de], [1, "Você curou Mestre Firmino.", 1])
+	p.free()
+	# A falta de ação também conta.
+	p = nova_partida()
+	p.noticias.append({"dia": 1, "paciente": "Rita", "acao": "tratar", "desfecho": "errado", "descoberto": false, "visitado": false})
+	Borboleta.passar_a_noite(p)
+	p.dia += 1
+	var de_ontem: Array = p.noticias.duplicate()
+	p.noticias.clear()
+	Borboleta.passar_a_noite(p, de_ontem)
+	conferir("quem piorou e não teve visita fica anotado", [p.aconteceu("piorou", "Rita"), p.aconteceu("nao_visitou", "Rita")], [1, 1])
+	p.free()
+	# As que pedem várias vezes só passam na conta certa.
+	p = nova_partida()
+	for i in 4:
+		p.anotar("curou", "vizinho_%d" % i)
+	var antes: int = p.ondas.size()
+	p.anotar("curou", "vizinho_9")
+	conferir("a quinta cura traz as fitas da capela", [antes, p.ondas.size()], [0, 1])
+	p.free()
+	var erros: Array[String] = []
+	var ids := {}
+	var acontecimentos: Array = Borboleta.DESFECHOS.values() + ["enganou", "nao_visitou", "bateu", "foi_preso", "bebeu_ate_cair", "deu_comida", "pedrada",
+		"ateou_fogo", "apagou_fogo", "ignorou_fogo", "ajudou_na_obra", "perdeu_a_casa", "perdeu_a_loja", "reergueu", "ignorou", "morreu"]
+	for caso: Dictionary in ler_json("borboleta").acasos:
+		for resposta: Dictionary in caso.get("respostas", []):
+			acontecimentos.append(resposta.anota)
+		if not caso.get("fogo", false) and caso.id != "vendaval" and not caso.respostas.any(func(r: Dictionary) -> bool: return int(r.get("efeito", {}).get("dinheiro", 0)) >= 0):
+			erros.append("%s pode ficar sem saída" % caso.id)
+	for onda: Dictionary in ler_json("borboleta").ondas:
+		acontecimentos.append(onda.efeito.get("anota", ""))
+	for onda: Dictionary in ler_json("borboleta").ondas:
+		if ids.has(onda.id):
+			erros.append("%s repetida" % onda.id)
+		ids[onda.id] = true
+		if not onda.quando in acontecimentos:
+			erros.append("%s espera %s, que ninguém anota" % [onda.id, onda.quando])
+		if onda.has("quem") and Borboleta.lugar_de(onda.quem) == "" and Borboleta.acaso(onda.quem).is_empty():
+			erros.append("%s fala de %s, que não existe" % [onda.id, onda.quem])
+		for id: String in onda.efeito.get("sente", {}):
+			if id != "ele" and Borboleta.lugar_de(id) == "":
+				erros.append("%s aproxima %s, que não existe" % [onda.id, id])
+	conferir("as %d ondas estão bem amarradas" % ids.size(), erros, [] as Array[String])
+
+
+func testar_obras() -> void:
+	var p := nova_partida()
+	p.dia = 1  # dia sem chuva
+	conferir("um chamuscado não vira obra", [Borboleta.danificar(p, "casa:8", "fogo", 0.1, "Rita"), p.obras.size()], [false, 0])
+	Borboleta.danificar(p, "janela:8", "pedra", 1.0, "Rita")
+	Borboleta.danificar(p, "loja:bodega", "boi", 1.0)
+	Borboleta.danificar(p, "casa:8", "fogo", 0.5, "Rita")
+	Borboleta.danificar(p, "casa:9", "fogo", 1.0, "Firmino")
+	for lugar: String in p.obras:
+		p.obras[lugar].vai = true
+	conferir("meia casa queimada é meia obra", [p.obras["casa:8"].feito, p.obras["casa:9"].feito], [4.0, 0.0])
+	conferir("cada coisa leva o seu tempo", ["janela:8", "loja:bodega", "casa:8", "casa:9"].map(func(l: String) -> int: return Borboleta.dias_que_faltam(p, p.obras[l])), [1, 6, 4, 8])
+	p.mudancas.append("ferramentas")
+	conferir("com as ferramentas do ferreiro, 8 dias viram 6", Borboleta.dias_que_faltam(p, p.obras["casa:9"]), 6)
+	var antes: float = p.obras["casa:9"].feito
+	Borboleta.ajudar(p, "casa:9", false)
+	conferir("ajudar adianta meio dia e cria amizade", [p.obras["casa:9"].feito - antes, p.intimidade.Firmino > 0], [Borboleta.POR_AJUDA, true])
+	p.obras["casa:9"].vai = false
+	conferir("obra parada não anda", Borboleta.ritmo(p, p.obras["casa:9"]), 0.0)
+	Borboleta.trabalhar(p)
+	conferir("a janela fica pronta na primeira noite", p.obras.has("janela:8"), false)
+	for i in 8:
+		p.dia += 1
+		Borboleta.trabalhar(p)
+	conferir("e as que andam acabam", [p.obras.has("casa:8"), p.obras.has("loja:bodega"), p.aconteceu("reergueu", "Rita")], [false, false, 2])
+	p.honra = -100
+	p.mudancas.clear()
+	var malvisto := Borboleta.chance_de_recomecar(p, "Rita")
+	p.honra = 100
+	conferir("quem é respeitado dá ânimo a quem perdeu tudo", [malvisto, Borboleta.chance_de_recomecar(p, "Rita")].map(func(x: float) -> bool: return x > 0.6), [false, true])
+	p.free()
+
+
+func testar_pedradas() -> void:
+	var rita := {"em_casa": true, "briga": false, "santo": false, "jeito": 14, "intimidade": 0, "pedradas": 1}
+	var bravo := rita.merged({"briga": true}, true)
+	conferir("a mesma pedra, em horas diferentes",
+		["tarde", "noite", "madrugada"].map(func(hora: String) -> String: return Borboleta.resposta_da_casa(rita, hora, 0.9)), ["reclama", "chama_o_soldado", "chama_o_soldado"])
+	conferir("na casa de quem briga",
+		["tarde", "noite", "madrugada"].map(func(hora: String) -> String: return Borboleta.resposta_da_casa(bravo, hora, 0.9)), ["reclama", "sai_para_brigar", "tiro"])
+	conferir("amigo ri da primeira e não da terceira",
+		[1, 2, 3].map(func(n: int) -> String: return Borboleta.resposta_da_casa(rita.merged({"intimidade": 60, "pedradas": n}, true), "tarde", 0.9)), ["ri", "reclama", "chama_o_soldado"])
+	conferir("quem reza, reza", Borboleta.resposta_da_casa(rita.merged({"santo": true}, true), "manha", 0.9), "reza")
+	conferir("casa vazia tem testemunha de dia e não tem de madrugada",
+		[Borboleta.resposta_da_casa(rita.merged({"em_casa": false}, true), "tarde", 0.1), Borboleta.resposta_da_casa(rita.merged({"em_casa": false}, true), "madrugada", 0.1)], ["alguem_viu", "ninguem"])
+	conferir("toda resposta tem preço e texto", Borboleta.CUSTO_DA_PEDRA.keys(), ler_json("borboleta").pedrada.keys())
+
+
+func testar_acasos() -> void:
+	var p := nova_partida()
+	p.semente = 7
+	var dias := []
+	for vez in 2:
+		p.acasos_vistos = {}
+		p.obras = {}
+		p.ondas = []
+		dias.append([])
+		for dia in range(2, 40):
+			p.dia = dia
+			p.acaso.seed = hash([p.semente, dia])
+			Borboleta.sortear(p)
+			dias[vez].append(p.acaso_de_hoje.get("id", ""))
+	conferir("a mesma semente traz os mesmos acasos", dias[0], dias[1])
+	var quantos: int = dias[0].filter(func(id: String) -> bool: return id != "").size()
+	conferir("há dias com acaso e dias sem", quantos > 8 and quantos < 30, true)
+	Borboleta.comecar_acaso(p, "boi")
+	Borboleta.passar_a_noite(p)
+	conferir("passar reto também é uma escolha", p.aconteceu("ignorou", "boi"), 1)
+	p.dinheiro = 20
+	Borboleta.comecar_acaso(p, "retratista")
+	Borboleta.responder(p, Borboleta.acaso("retratista").respostas[0])
+	conferir("responder cobra, anota e encerra", [p.dinheiro, p.aconteceu("ajudou", "retratista"), p.acaso_de_hoje.aberto], [16, 1, false])
+	p.free()
 
 
 func testar_estado() -> void:
