@@ -1,9 +1,9 @@
 extends PanelContainer
-# As opções, em cinco páginas. Serve no menu inicial e no menu da tecla M.
+# As opções, em sete páginas. Serve no menu inicial e no menu da tecla M.
 
 signal fechou
 
-const PAGINAS: Array[String] = ["Som", "Tela", "Textos", "Controles", "Sobre"]
+const PAGINAS: Array[String] = ["Som", "Tela", "Visão", "Idioma", "Textos", "Controles", "Sobre"]
 const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
 const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E, ou 1 a 9", "Falar e usar, ou responder"],
 	["F ou clique", "Bater ou arremessar"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu, ou encerrar a conversa"]]
@@ -74,10 +74,21 @@ func mostrar(nome: String) -> void:
 			lista("Limite de quadros", "quadros")
 			chave("Sombras do sol", Preferencias.valores.sombras, func(sim: bool) -> void: Preferencias.mudar("sombras", sim))
 			chave("Mostrar quadros por segundo", Preferencias.valores.medidor, func(sim: bool) -> void: Preferencias.mudar("medidor", sim))
+		"Visão":
+			barra("Brilho", Preferencias.valores.brilho, 0.6, 1.6, func(v: float) -> void: Preferencias.mudar("brilho", v))
+			barra("Contraste", Preferencias.valores.contraste, 0.7, 1.5, func(v: float) -> void: Preferencias.mudar("contraste", v))
+			lista("Modo daltônico", "daltonico")
+			amostra()
+			explicar("Escolha o modo em que as seis cores ficam mais fáceis de separar. No mapa pequeno, o perigo também muda de forma: vira um quadrado.")
+		"Idioma":
+			lista("Idioma do jogo", "idioma")
+			lista("Legendas", "legendas")
+			lista("Fundo das legendas", "fundo")
+			lista("Letra das falas", "letras")
+			explicar("As vozes são em português em qualquer idioma. A história e as conversas ainda não foram traduzidas.")
 		"Textos":
 			lista("Falas nas cenas", "cenas")
 			lista("Avisos na tela", "textos")
-			lista("Letra das falas", "letras")
 			lista("Tamanho do varal", "varal")
 			lista("Nas conversas, as pessoas", "conversas")
 			chave("Assombrações de noite (sem elas, a noite é só noite)", Preferencias.valores.assombros, func(sim: bool) -> void: Preferencias.mudar("assombros", sim))
@@ -143,6 +154,19 @@ func lista(texto: String, nome: String) -> void:
 		Preferencias.proximo(nome)
 		novo.text = Preferencias.escrito(nome))
 	linha_de(texto, novo)
+
+
+# As cores que mais se confundem, lado a lado, para escolher o modo olhando.
+func amostra() -> void:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 6)
+	for cor: Color in [Color("c8402c"), Color("6fa35a"), Color("b8862b"), Color("8a5a9e"), Color("3f78b5"), Color("4f9a94")]:
+		var quadro := ColorRect.new()
+		quadro.color = cor
+		quadro.custom_minimum_size.y = 40
+		quadro.size_flags_horizontal = SIZE_EXPAND_FILL
+		linha.add_child(quadro)
+	conteudo.add_child(linha)
 
 
 func explicar(texto: String) -> void:

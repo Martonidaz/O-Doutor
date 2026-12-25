@@ -44,12 +44,12 @@ func _draw() -> void:
 	if escolhido:
 		draw_rect(folha.grow(1), TINTA, false, 6.0)
 	if aviso != "":
-		escrever(aviso, 36, 16, 4)
+		escrever(tr(aviso), 36, 16, 4)
 	else:
 		var casa := Vector2(GRAVURAS.get_width() / 4.0, GRAVURAS.get_height())
 		var lado := size.x - 28
 		draw_texture_rect_region(GRAVURAS, Rect2(14, 18, lado, lado), Rect2(Vector2(gravura * casa.x, 0), casa))
-	escrever(text, size.y - 24, 19, 1)
+	escrever(tr(text), size.y - 24, 19, 1)
 	Varal.figura(self, "prendedor", Rect2(size.x / 2 - 12, -14, 24, 28))
 
 

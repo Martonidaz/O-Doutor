@@ -245,6 +245,7 @@ func letra_maior() -> bool:
 
 # Escreve no meio do folheto. Se não couber, a letra encolhe na mesma proporção.
 func linha(texto: String, y: float, corpo: int, largura: float, cor := TINTA) -> void:
+	texto = tr(texto)
 	var ocupa := FONTE.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
 	if ocupa > largura:
 		corpo = floori(corpo * largura / ocupa)

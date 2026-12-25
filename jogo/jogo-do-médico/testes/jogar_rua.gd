@@ -110,18 +110,7 @@ func testar_inicio() -> void:
 	conferir("sem partida guardada, não há Continuar", not inicio.get_node("%Continuar").visible)
 	conferir("há um botão para sair do jogo", inicio.get_node("%Sair").visible)
 	await testar_opcoes(inicio)
-	# Com uma partida guardada, o primeiro toque só pergunta.
-	partida.comecar()
-	partida.guardar()
-	inicio.novo_jogo()
-	conferir("Novo jogo pergunta antes de apagar", inicio.get_node("%Novo").aviso != "" and current_scene == inicio)
-	inicio.get_node("%Novo").focus_exited.emit()
-	conferir("sair do folheto desfaz a pergunta", inicio.get_node("%Novo").aviso == "")
-	FileAccess.open(partida.arquivo, FileAccess.WRITE).store_string("isto não é uma partida")
-	inicio.continuar()
-	conferir("uma partida estragada avisa em vez de não fazer nada", current_scene == inicio
-		and inicio.get_node("%Continuar").aviso != "" and inicio.get_node("%Continuar").disabled)
-	DirAccess.remove_absolute(partida.arquivo)
+	await testar_partidas(inicio)
 	inicio.get_node("%Novo").pressed.emit()
 	await scene_changed
 	conferir("Novo jogo começa pela abertura", current_scene.name == "Abertura")
@@ -154,6 +143,43 @@ func testar_inicio() -> void:
 	partida.comecar()
 
 
+# Três lugares. A partida de quem já jogava, no arquivo antigo, é a do lugar 1.
+func testar_partidas(inicio: Node) -> void:
+	var painel: Control = inicio.partidas
+	var primeiro: String = partida.arquivo
+	conferir("o lugar 1 é o arquivo de sempre", partida.arquivo_da(1) == primeiro and primeiro.get_file() == "partida.save")
+	partida.comecar()
+	partida.dinheiro = 31
+	partida.guardar()
+	inicio.novo_jogo()
+	await quadros(2)
+	conferir("Novo jogo com uma partida guardada mostra os lugares", painel.visible and not inicio.get_node("%Coluna").visible and current_scene == inicio)
+	conferir("e já deixa escolhido o primeiro lugar vazio", painel.botao_do(2).has_focus())
+	conferir("a tela mostra o dinheiro da partida guardada", "31 moedas" in painel.botao_do(1).text and "Olho d'Água" in painel.botao_do(1).text)
+	partida.escolher(2)
+	partida.dinheiro = 52
+	partida.guardar()
+	partida.escolher(3)
+	FileAccess.open(partida.arquivo, FileAccess.WRITE).store_string("isto não é uma partida")
+	painel.abrir(true)
+	await quadros(2)
+	conferir("com os três ocupados, Novo jogo pede para apagar uma", "Apague" in painel.titulo.text)
+	conferir("uma partida estragada avisa e não abre", painel.botao_do(3).disabled and "não abre" in painel.botao_do(3).text)
+	painel.apagar(3)
+	conferir("o primeiro toque em Apagar só pergunta", FileAccess.file_exists(partida.arquivo_da(3)))
+	painel.apagar(3)
+	conferir("o segundo apaga só aquela", partida.ocupados() == [1, 2])
+	partida.escolher(1)
+	conferir("cada lugar guarda a sua: a 1", partida.carregar() and partida.dinheiro == 31)
+	partida.escolher(2)
+	conferir("cada lugar guarda a sua: a 2", partida.carregar() and partida.dinheiro == 52)
+	partida.apagar(1)
+	partida.apagar(2)
+	partida.escolher(1)
+	painel.fechar()
+	conferir("sem partidas, fechar traz o varal sem Continuar", inicio.get_node("%Coluna").visible and not inicio.get_node("%Continuar").visible)
+
+
 func testar_opcoes(inicio: Node) -> void:
 	var preferencias := root.get_node("Preferencias")
 	var antes: Dictionary = preferencias.valores.duplicate()
@@ -169,6 +195,14 @@ func testar_opcoes(inicio: Node) -> void:
 		for i in preferencias.LISTAS[nome].size():
 			preferencias.proximo(nome)
 		conferir("a lista %s dá a volta e recomeça" % nome, preferencias.valores[nome] == primeiro)
+	conferir("sem nada mudado, o filtro da tela nem existe", not preferencias.filtro.visible)
+	preferencias.mudar("daltonico", "protanopia")
+	conferir("o modo daltônico liga o filtro", preferencias.filtro.visible)
+	preferencias.mudar("daltonico", "nao")
+	preferencias.mudar("idioma", "en")
+	conferir("em inglês, o menu muda na hora", inicio.opcoes.abas["Som"].atr("Som") == "Sound" and inicio.opcoes.abas["Som"].text == "Som")
+	preferencias.mudar("idioma", "pt")
+	conferir("e volta ao português", inicio.tr("Som") == "Som")
 	preferencias.mudar("qualidade", 0.5)
 	preferencias.mudar("quadros", 30)
 	conferir("a nitidez e o limite de quadros chegam ao motor", root.scaling_3d_scale == 0.5 and Engine.max_fps == 30)

@@ -145,7 +145,9 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"capoeira", "juras", "cobrancas",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
-var arquivo := "user://partida.save"
+const LUGARES_DE_GUARDAR := 3
+
+var arquivo := "user://partida.save"  # o da partida de agora, um dos três de arquivo_da()
 var dado := RandomNumberGenerator.new()
 var dia: int
 # Toda moeda que entra conta como renda, venha de onde vier. É sobre ela que se paga imposto.
@@ -344,8 +346,47 @@ func comecar() -> void:
 
 # --- Guardar -----------------------------------------------------------------
 
+# A primeira é o "partida.save" de quando só havia uma: quem já jogava encontra a sua no lugar 1.
+func arquivo_da(lugar: int) -> String:
+	return arquivo.get_base_dir().path_join("partida.save" if lugar == 1 else "partida-%d.save" % lugar)
+
+
+func ocupados() -> Array:
+	return range(1, LUGARES_DE_GUARDAR + 1).filter(func(lugar: int) -> bool: return FileAccess.file_exists(arquivo_da(lugar)))
+
+
 func tem_guardada() -> bool:
-	return FileAccess.file_exists(arquivo)
+	return not ocupados().is_empty()
+
+
+# O lugar da partida guardada por último, ou 0 se não há nenhuma.
+func ultima() -> int:
+	var qual := 0
+	for lugar: int in ocupados():
+		if qual == 0 or FileAccess.get_modified_time(arquivo_da(lugar)) > FileAccess.get_modified_time(arquivo_da(qual)):
+			qual = lugar
+	return qual
+
+
+# A partir daqui, guardar() e carregar() usam este lugar.
+func escolher(lugar: int) -> void:
+	arquivo = arquivo_da(lugar)
+
+
+# O que a tela das partidas mostra, sem mexer na partida de agora. Vazio quando o arquivo está estragado.
+func resumo(lugar: int) -> Dictionary:
+	var entrada := FileAccess.open(arquivo_da(lugar), FileAccess.READ)
+	var tudo: Variant = entrada.get_var() if entrada else null
+	if not tudo is Dictionary:
+		return {}
+	var onde: Dictionary = Cidades.LISTA[clampi(tudo.get("cidade", 0), 0, Cidades.LISTA.size() - 1)]
+	return {"dia": tudo.get("dia", 1), "dinheiro": tudo.get("dinheiro", 0), "cidade": onde.nome}
+
+
+func apagar(lugar: int) -> void:
+	for nome: String in [arquivo_da(lugar), arquivo_da(lugar) + ".novo"]:
+		if FileAccess.file_exists(nome):
+			DirAccess.remove_absolute(nome)
 
 
 func guardar() -> void:

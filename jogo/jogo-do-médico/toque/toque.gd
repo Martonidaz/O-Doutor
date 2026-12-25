@@ -26,9 +26,7 @@ const BOTOES := {
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 104)}
 const ALTURA_PARA_O_DEDO := 52.0  # altura mínima dos botões; com mais, a consulta não cabe na tela
 
-const Traducao = preload("res://toque/traducao.gd")
 
-var traducao := Traducao.new()
 var ligado := false
 var dedo_de_andar := NENHUM
 var dedo_da_camera := NENHUM
@@ -219,12 +217,8 @@ func ligar(sim: bool) -> void:
 	if ligado and not sim:
 		soltar_tudo()
 	if sim != ligado:
-		if sim:
-			TranslationServer.add_translation(traducao)
-		else:
-			TranslationServer.remove_translation(traducao)
-		# Os textos que já estão na tela só mudam se forem avisados.
-		get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
+		Preferencias.no_toque = sim
+		Preferencias.falar_em(Preferencias.valores.idioma)
 	ligado = sim
 	visible = sim
 	arrumar_a_tela()
@@ -307,7 +301,7 @@ func desenhar_botao(botao: String) -> void:
 	if botao == "menu":
 		desenhar_menu(meio, raio * 0.4)
 	else:
-		escrever(palavra(botao), meio, raio)
+		escrever(tr(palavra(botao)), meio, raio)
 
 
 # Três riscos abrem o menu; um X fecha.
@@ -324,7 +318,7 @@ func desenhar_menu(meio: Vector2, braco: float) -> void:
 # O botão diz o que vai acontecer: perto do cavalo, "Montar"; com uma pedra na mão, "Lançar".
 func palavra(botao: String) -> String:
 	if botao == "usar" and andando():
-		return primeira_palavra(da_cena("%Dica").text)
+		return primeira_palavra(tr(da_cena("%Dica").text))
 	if botao == "bater" and da_cena(".").get("na_mao") != null:
 		return "Lançar"
 	if botao == "bater" and Partida.arma:

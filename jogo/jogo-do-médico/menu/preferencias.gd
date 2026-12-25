@@ -13,8 +13,16 @@ const LISTAS := {
 	"varal": {1.0: "Grande", 0.8: "Médio", 0.7: "Pequeno"},
 	"textos": {"na_hora": "Só na hora certa", "sempre": "O tempo todo"},
 	"conversas": {"viva": "Cansam de esperar", "calma": "Esperam o tempo todo"},
-	"letras": {1.0: "Normal", 1.25: "Grande"},
+	"letras": {1.0: "Normal", 1.25: "Grande", 1.5: "Muito grande"},
+	"idioma": {"pt": "Português", "en": "English"},
+	"legendas": {"sempre": "Todas as falas", "sem_voz": "Só o que não tem voz"},
+	"fundo": {"nenhum": "Sem fundo", "claro": "Meio escuro", "escuro": "Escuro"},
+	"daltonico": {"nao": "Desligado", "protanopia": "Protanopia (vermelho)", "deuteranopia": "Deuteranopia (verde)", "tritanopia": "Tritanopia (azul)"},
 }
+
+const Idioma = preload("res://regras/idioma.gd")
+const NoToque = preload("res://toque/traducao.gd")
+const Filtro = preload("res://menu/filtro.gd")
 
 # Os textos de leitura, que crescem com a opção "Letra das falas". São nomes de Label nas cenas.
 const TEXTOS_DE_LEITURA: Array[StringName] = [&"Legenda", &"Dica", &"Texto", &"Fala", &"Explicacao"]
@@ -25,8 +33,13 @@ var valores := {
 	"varal": 1.0, "textos": "na_hora", "conversas": "viva", "letras": 1.0,
 	"camera": 1.0, "inverter": false,
 	"cenas": "sozinhas",
+	"idioma": "pt", "legendas": "sempre", "fundo": "nenhum",
+	"brilho": 1.0, "contraste": 1.0, "daltonico": "nao",
 }
 var de_fabrica := {}
+var filtro := Filtro.new()
+var traducao: Translation  # nenhuma quando o jogo está em português e se joga no teclado
+var no_toque := false  # quem joga com o dedo lê "Toque em Dormir" no lugar de "Aperte N"
 
 
 func _ready() -> void:
@@ -37,6 +50,7 @@ func _ready() -> void:
 		valores.quadros = Engine.max_fps
 	de_fabrica = valores.duplicate()
 	get_tree().node_added.connect(ajustar)
+	add_child(filtro)
 	var arquivo := ConfigFile.new()
 	arquivo.load(ARQUIVO)  # se não existir, ficam os valores de cima
 	for nome: String in valores:
@@ -76,9 +90,36 @@ func aplicar(nome: String) -> void:
 		"sombras":
 			for luz in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
 				ajustar(luz)
+		"brilho", "contraste", "daltonico":
+			filtro.acertar(valores)
+		"idioma":
+			falar_em(valores.idioma)
 		"letras":
 			for texto in get_tree().root.find_children("*", "Label", true, false):
 				ajustar(texto)
+
+
+# As falas, as vozes e a partida continuam em português por dentro. Só o que se lê na tela muda.
+func falar_em(lingua: String) -> void:
+	if traducao:
+		TranslationServer.remove_translation(traducao)
+		traducao = null
+	if lingua != "pt":
+		traducao = Idioma.criar(lingua)
+		if no_toque:
+			traducao.no_toque = NoToque.new(NoToque.TROCAS_EM_INGLES)
+	elif no_toque:
+		traducao = NoToque.new()
+	if traducao:
+		TranslationServer.add_translation(traducao)
+	TranslationServer.set_locale(lingua)
+	# Os textos que já estão na tela só mudam se forem avisados.
+	get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
+
+
+# Com "Só o que não tem voz", a legenda some quando a mesma frase está gravada e a voz não está no mudo.
+func ja_se_ouve(texto: String) -> bool:
+	return valores.legendas == "sem_voz" and Som.dita != "" and Som.dita in texto and Som.volumes.Voz * valores.volume > 0.0
 
 
 # Roda para cada nó que entra no jogo, então as cenas novas já nascem com as escolhas feitas.

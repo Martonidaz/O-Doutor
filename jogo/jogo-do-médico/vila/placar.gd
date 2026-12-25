@@ -47,7 +47,7 @@ func _draw() -> void:
 	var nome: String = Briga.ARMAS[Partida.arma].nome if Partida.arma else "Mãos limpas"
 	if Partida.arma == "garrucha":
 		nome += "  (%d)" % Partida.chumbo
-	var frase := "Fôlego   ·   " + nome
+	var frase := tr("Fôlego   ·   " + nome)
 	draw_string_outline(FONTE, meio + Vector2(-200, -8), frase, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, 6, TINTA)
 	draw_string(FONTE, meio + Vector2(-200, -8), frase, HORIZONTAL_ALIGNMENT_CENTER, 400, 16, PAPEL)
 

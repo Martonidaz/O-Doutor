@@ -116,7 +116,9 @@ func dizer(texto: String, segundos := 2.5) -> void:
 	texto = Tempo.saudar(texto, medico.get_parent().ceu.hora if medico else 12.0)
 	fala.text = texto
 	fala.show()
-	await get_tree().create_timer(maxf(segundos, Som.falar_na_rua(self, minha_voz(), texto))).timeout
+	segundos = maxf(segundos, Som.falar_na_rua(self, minha_voz(), texto))
+	fala.layers = 0 if Preferencias.ja_se_ouve(texto) else 1
+	await get_tree().create_timer(segundos).timeout
 	if fala.text == texto:
 		fala.hide()
 

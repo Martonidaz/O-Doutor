@@ -1,5 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
+[ext_resource type="Script" path="res://vila/legenda.gd" id="legenda_gd"]
 [ext_resource type="Script" path="res://abertura/abertura.gd" id="1"]
 [ext_resource type="Script" path="res://abertura/palco.gd" id="2"]
 [ext_resource type="Script" path="res://vila/gestos.gd" id="3"]
@@ -52,6 +53,7 @@ vertical_alignment = 1
 
 [node name="Fala" type="Label" parent="Interface"]
 unique_name_in_owner = true
+script = ExtResource("legenda_gd")
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
