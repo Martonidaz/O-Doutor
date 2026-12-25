@@ -164,13 +164,14 @@ func acabou(ele: Variant, como: String) -> String:
 
 # --- O fim -------------------------------------------------------------------
 
-func morrer(quem: String) -> void:
-	var motivo: String = Partida.juras.get(quem, {}).get("motivo", "odio")
+# "de" é a causa, quando não foi ninguém que matou: "queimado" ou "fumaca".
+func morrer(quem: String, de := "") -> void:
+	var motivo: String = de if de != "" else Partida.juras.get(quem, {}).get("motivo", "odio")
 	Partida.morto = true  # daqui em diante nada vai para o arquivo: ele fica no último dia vivo
 	vila.perigo.encerrar("morto")
 	vila.perigo.aviso.text = textos.morto.titulo
 	var explica: Label = vila.get_node("%Explicacao")
-	explica.text = textos.morto[motivo].format({"nome": nome_de(quem)})
+	explica.text = textos.morto[motivo].format({"nome": nome_de(quem) if quem != "" else ""})
 	await get_tree().create_timer(2.0).timeout
 	var coluna := VBoxContainer.new()
 	coluna.name = "Lapide"

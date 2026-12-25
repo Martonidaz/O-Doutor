@@ -13,6 +13,8 @@ const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Luta = preload("res://vila/luta.gd")
 const Obra = preload("res://vila/obra.gd")
 const Incendio = preload("res://vila/incendio.gd")
+const Socorro = preload("res://vila/socorro.gd")
+const Fogo = preload("res://regras/fogo.gd")
 
 const CASA_NOVA := Vector3(13.5, 0, -28.5)  # o terreno vazio atrás da rua
 const POCO_NOVO := Vector3(22.9, 0, -11.2)
@@ -37,12 +39,15 @@ var visitantes: Node3D  # quem ou o que o acaso trouxe hoje
 var zenobia: Node3D
 var balde: Node3D  # cheio, na mão do médico
 var pavio := PAVIO
+var socorro := Socorro.new()  # as pessoas no fogo, e o doutor também
 
 
 func comecar(dona: Node3D) -> void:
 	vila = dona
 	textos = Borboleta.textos()
 	casas = vila.get_node("Casas").get_children()
+	add_child(socorro)
+	socorro.comecar(vila, self)
 	add_to_group("borboleta")  # é assim que um objeto solto avisa onde bateu
 	pocos = [vila.get_node("Poco")]
 	enfeitar()
@@ -100,7 +105,8 @@ func alvos() -> Array[Dictionary]:
 		lista.append({"no": zenobia, "dica": textos.rua.falar.format({"nome": "Zenóbia"}), "acao": func() -> void: vila.prosear(zenobia, "Zenóbia", textos.rua.zenobia)})
 	for monte in montes:
 		lista.append({"no": monte.no, "dica": textos.rua.varrer, "acao": varrer.bind(monte), "alcance": 1.8, "cede": 0.5})
-	if not fogos.is_empty():
+	lista.append_array(socorro.alvos())
+	if not fogos.is_empty() or socorro.queima > 0:
 		for poco in pocos:
 			lista.append({"no": poco, "dica": textos.rua.encher, "acao": encher, "alcance": 2.8, "cede": -1.0})
 		for fogo in fogos:
@@ -152,10 +158,11 @@ func montar_obra(lugar: String) -> void:
 	nova.hora = vila.hora_de_agora()
 	nova.chove = vila.tempo_de_hoje() == "chuva"
 	var dono := Callable()
-	if vila.moradas.fichas.has(ficha.quem):
+	if vila.moradas.fichas.has(ficha.quem) and Partida.vivo(ficha.quem):
 		dono = vila.moradas.boneco_de.bind(ficha.quem)
 	nova.montar(ficha, medidas, cor, dono, vila.jogador)
 	obras[lugar] = nova
+	socorro.velar(ficha, nova)
 
 
 func abrir_obra(lugar: String) -> void:
@@ -176,8 +183,9 @@ func abrir_obra(lugar: String) -> void:
 			contar(nome, frases.doou), Partida.dinheiro >= Borboleta.DOACAO))
 	else:
 		opcoes.append(opcao(frases.animar.format({"chance": Partida.chance_de_convencer()}), animar.bind(lugar), not "animar:" + lugar in Partida.feito_hoje))
+	opcoes.append_array(socorro.da_obra(lugar))
 	opcoes.append(opcao(frases.fechar, vila.fechar_painel))
-	vila.painel.mostrar(frases.titulo, texto, opcoes)
+	vila.painel.mostrar(frases.titulo, texto + socorro.pista(lugar), opcoes)
 
 
 # O narrador diz o fim e sobra o botão de sair.
@@ -391,6 +399,7 @@ func incendiar(lugar: String, de_proposito := false) -> Node3D:
 		Partida.anotar("ateou_fogo", dono)
 	vila.noticias.text = textos.rua.fogo.format({"nome": chamar_de(lugar, dono)})
 	Som.tocar("sino", null, 1.4)
+	socorro.comecou(fogo)
 	chamar_ajuda(fogo)
 	return fogo
 
@@ -497,6 +506,8 @@ func terminou(fogo: Node3D) -> void:
 	fogos.erase(fogo)
 	if fogo.lugar == "":
 		return
+	var nome := {"nome": chamar_de(fogo.lugar, fogo.dono)}
+	socorro.acertar(fogo)  # se quem morava aqui morreu, o dono já é outro
 	if fogo.dono != "" and not fogo.de_proposito:
 		if fogo.baldes > 0:
 			Partida.anotar("apagou_fogo", fogo.dono)
@@ -504,7 +515,6 @@ func terminou(fogo: Node3D) -> void:
 			Partida.anotar("ignorou_fogo", fogo.dono)
 	if fogo.lugar == "casa:%d" % Partida.acaso_de_hoje.get("casa", -1):
 		Partida.acaso_de_hoje.erase("casa")
-	var nome := {"nome": chamar_de(fogo.lugar, fogo.dono)}
 	var frase: String = textos.rua.apagou if fogo.baldes > 0 else textos.rua.apagou_sozinho
 	if fogo.dano >= Borboleta.PERDEU_TUDO:
 		frase = textos.rua.perdeu.format(nome)
@@ -512,10 +522,11 @@ func terminou(fogo: Node3D) -> void:
 		frase += " " + textos.rua.queimou.format(nome)
 	else:
 		frase += " " + textos.rua.chamuscou
-	vila.noticias.text = frase
 	if Borboleta.danificar(Partida, fogo.lugar, "fogo", fogo.dano, fogo.dono):
 		montar_obra(fogo.lugar)
+	vila.noticias.text = frase + socorro.terminou(fogo)
 	vila.moradas.recolher()
+	socorro.arrumar()
 	vila.comercio.recolher()
 
 
@@ -538,6 +549,10 @@ func fim_do_dia() -> void:
 		var lugar := "casa:%d" % Partida.acaso_de_hoje.casa
 		var dono: String = Borboleta.dono_da(Partida, int(Partida.acaso_de_hoje.casa))
 		Borboleta.danificar(Partida, lugar, "fogo", 0.4, dono)
+		if dono != "" and vila.moradas.fichas.has(dono):
+			var ficha: Dictionary = vila.moradas.fichas[dono]
+			Fogo.anotar(Partida, lugar, Fogo.causa(Fogo.pesos(ficha.get("enfeites", []), ficha.get("cachaca", false), "tarde", vila.tempo_de_hoje()), Partida.acaso.randf()), socorro.moradores(lugar, dono))
+			Fogo.fechar(Partida, lugar, 0.4)
 		Partida.recados.append(textos.rua.longe.format({"nome": chamar_de(lugar, dono)}))
 		Partida.acaso_de_hoje.erase("casa")
 
@@ -551,7 +566,7 @@ func _process(delta: float) -> void:
 		visitantes.visible = not vila.cena.tocando and not vila.tiroteio.ligado
 	if vila.conversando or vila.cena.tocando or vila.tiroteio.ligado:
 		return
-	if Partida.acaso_de_hoje.has("casa") and Partida.cidade == 0 and vila.jogador.global_position.x < 60 and fogos.is_empty():
+	if Partida.acaso_de_hoje.has("casa") and Partida.cidade == 0 and esta_por_perto() and fogos.is_empty():
 		pavio -= delta
 		if pavio <= 0:
 			incendiar("casa:%d" % Partida.acaso_de_hoje.casa)
@@ -560,10 +575,17 @@ func _process(delta: float) -> void:
 		if fogo.lugar != "" and not fogo.apagado:
 			fogo.visto = fogo.visto or vila.distancia(fogo) < 35.0 and vila.jogador.global_position.x < 60
 			escurecer_parede(fogo)
+	socorro.passo(delta)
 	for monte: Dictionary in montes.duplicate():
 		esperar_vassoura(monte, delta)
 	for tarefa: Dictionary in correndo.duplicate():
 		levar(tarefa, delta)
+
+
+# Na rua, ou de visita na casa que vai pegar fogo. No meio de uma briga na sala, o fogo espera.
+func esta_por_perto() -> bool:
+	return vila.jogador.global_position.x < 60 or vila.moradas.brigao == null and vila.moradas.dentro != "" \
+		and Borboleta.lugar_de(vila.moradas.dentro, Partida) == "casa:%d" % Partida.acaso_de_hoje.casa
 
 
 # Quem está passando mais perto vem varrer, sem ninguém pedir.

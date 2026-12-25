@@ -11,6 +11,7 @@ const TROCAS := {
 	"Segure C ou o botão direito: defender": "Segure LT: defender",
 	"\\nEspaço: esquivar": "\nB: esquivar",
 	"saia do caminho: Espaço": "saia do caminho: B",
+	"no chão: tecla Espaço": "no chão: B",
 	"tecla 1, ou toque no nome dele na tela": "direcional para a esquerda",
 	"tecla 2, ou toque no nome dele na tela": "direcional para cima",
 	"tecla 3, ou toque no nome dele na tela": "direcional para a direita",

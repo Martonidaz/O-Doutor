@@ -4,6 +4,7 @@ extends Node3D
 
 const Comercio = preload("res://regras/comercio.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Fogo = preload("res://regras/fogo.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Materiais = preload("res://vila/materiais.gd")
@@ -45,6 +46,8 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	mapa = vila.get_node("Mapa")
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/comercio.json"))
+	for id: String in Fogo.ler().lojas:
+		textos.lojas[id].dono = Fogo.nome_de(Partida, "loja:" + id)  # quem morreu no fogo deixou o balcão para outro
 	for id: String in Comercio.LOJAS:
 		if Comercio.LOJAS[id].has("onde") and Comercio.existe(id):
 			erguer(id)
@@ -212,6 +215,8 @@ func contratar(id: String, lugar: Node3D, onde: Vector3) -> Node3D:
 	dono.position = onde
 	var fixo: Dictionary = Comercio.LOJAS[id].fixo.duplicate()
 	fixo.bengala = false
+	if Fogo.herdou(Partida, "loja:" + id):
+		fixo.idade = "adulto"
 	if fixo.usa_saia and fixo.has("cor_roupa"):
 		fixo.cor_calca = fixo.cor_roupa
 	Aparencia.vestir(dono, textos.lojas[id].dono, fixo)
@@ -224,7 +229,8 @@ func contratar(id: String, lugar: Node3D, onde: Vector3) -> Node3D:
 func recolher(escondidos := false) -> void:
 	for id: String in donos:
 		if Comercio.LOJAS[id].has("onde"):
-			donos[id].visible = not escondidos and vila.moradas.quando() != "madrugada" and not Partida.obras.has("loja:" + id)
+			donos[id].visible = not escondidos and vila.moradas.quando() != "madrugada" and not Partida.obras.has("loja:" + id) \
+				and not vila.borboleta.socorro.fora_do_balcao(id)
 
 
 # Uma câmera na frente de alguém. "de" e "para" são medidos a partir da pessoa; o desvio a põe à esquerda do painel.
@@ -283,6 +289,7 @@ func mostrar(id: String, foco := 0) -> void:
 	if Comercio.LOJAS[id].get("armas", false) and vila.perigo.has_method("abrir_arsenal"):
 		opcoes.append({"texto": textos.armas, "acao": vila.perigo.abrir_arsenal.bind(textos.lojas[id].placa, fala[id], mostrar.bind(id))})
 	opcoes.append_array(vila.propriedade.opcoes_da_loja(id))
+	opcoes.append_array(vila.borboleta.socorro.da_loja(id))
 	opcoes.append_array(pechincha_e_saida(id))
 	vila.painel.mostrar(textos.lojas[id].placa,
 		"\"%s\"\n%s" % [fala[id], textos.mala.format({"dinheiro": Partida.dinheiro})], opcoes, 1, foco)

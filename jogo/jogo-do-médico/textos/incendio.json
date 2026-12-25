@@ -1,0 +1,136 @@
+{
+ "causas": {
+  "candeeiro": {
+   "pista": "Nas cinzas há um candeeiro virado, com o pavio torrado.",
+   "aviso": "Foi um candeeiro que ficou aceso.",
+   "falas": ["Foi o candeeiro, doutor. Eu ia apagar. Todo dia eu apago. Justo hoje eu só ia fechar os olhos um minuto.", "O candeeiro caiu da mesa. Querosene corre mais que a gente."]},
+  "fogao": {
+   "pista": "O preto mais preto fica perto do fogão. Uma brasa pulou para a lenha seca.",
+   "aviso": "Foi uma brasa do fogão de lenha.",
+   "falas": ["Foi uma brasa do fogão. Pulou para a lenha enquanto o feijão pegava ponto. O feijão também se perdeu.", "Deixei o fogão aceso para ter café cedo. O café saiu cedo demais."]},
+  "gato": {
+   "pista": "Há marcas de patas na fuligem, e uma lamparina no chão. As patas vão embora sem pressa.",
+   "aviso": "Foi o gato, que derrubou a lamparina.",
+   "falas": ["Foi o gato, doutor. Subiu na mesa e derrubou a lamparina. Ele está bem. Ele está sempre bem.", "O gato e a lamparina não se davam. Hoje resolveram a questão, e quem perdeu fui eu."]},
+  "palha": {
+   "pista": "Começou por fora, na palha seca do beiral. Com um sol destes, qualquer fagulha basta.",
+   "aviso": "Foi a palha do beiral, seca de tanto sol.",
+   "falas": ["Foi a palha do beiral. Do jeito que está seco, acho que ela pegou fogo de tanto pensar nisso.", "Uma fagulha veio no vento e achou a palha. Num ano de chuva, isso era só uma fagulha."]},
+  "vela": {
+   "pista": "No canto do santo há cera derretida por todo lado. O santo caiu de pé.",
+   "aviso": "Foi a vela do santo.",
+   "falas": ["Foi a vela do santo. Eu pedi luz para a minha vida, doutor. Devia ter explicado melhor.", "A vela do santo tombou na toalha. Eu estava pedindo proteção. Ele devia estar na outra casa."]},
+  "forja": {
+   "pista": "Há um buraco redondo no assoalho, do tamanho de uma fagulha de ferro quente.",
+   "aviso": "Foi uma fagulha do ferro quente.",
+   "falas": ["Foi uma fagulha do ferro. Trinta anos lidando com fogo, e ele esperou eu virar as costas.", "O ferro ainda estava quente quando eu guardei. Ferro não avisa. Fica quieto, igual a gente com raiva."]},
+  "cachimbo": {
+   "pista": "Há um cachimbo debaixo do que era a rede, e um cheiro forte de cachaça queimada.",
+   "aviso": "Foi um cachimbo aceso perto da cachaça.",
+   "falas": ["Dormi com o cachimbo aceso, e a garrafa estava aberta. Dos três, só a garrafa morreu contente.", "O cachimbo caiu na cachaça. Eu sempre disse que aquela cachaça era forte. Ninguém acreditava."]},
+  "posto": {
+   "pista": "O fogo começou do lado de fora, e o chão cheira a querosene. Isto não foi descuido.",
+   "aviso": "Acharam querosene do lado de fora. Alguém pôs fogo.",
+   "falas": ["Isso não foi vela nem fogão, doutor. Tinha querosene no chão. Foi mão de gente. E eu fico olhando para as mãos de todo mundo.", "Alguém pôs fogo na minha vida, e eu nem sei a quem perguntar por quê. O senhor ouviu alguma coisa?"]},
+  "viram": {
+   "pista": "O fogo começou do lado de fora, e o chão cheira a querosene. Todo mundo sabe quem estava ali.",
+   "aviso": "Viram quem jogou a lamparina. Foi você.",
+   "falas": ["O senhor quer saber o que houve? Eu vi o senhor com a lamparina na mão. Eu vi. O que falta contar?", "Pergunte ao homem que jogou a lamparina. Ele está de paletó, na minha frente, com cara de visita."]}
+ },
+ "jeitos": {
+  "triste": {
+   "grito": "A minha casa! Está tudo lá dentro!",
+   "logo": ["Tinha uma colcha que a minha mãe fez. Eu fico procurando a colcha, doutor, como se fogo devolvesse.", "Eu contei as cadeiras que sobraram. Não sobrou nenhuma, e eu contei duas vezes.", "O pior não é a parede. É que o cheiro da casa era outro, e eu já não lembro qual era."],
+   "obra": ["Estão levantando a parede no mesmo lugar. Eu agradeço. Mas a marca da altura dos meninos era na outra.", "De noite eu ainda ponho a mão na parede para achar a porta. A parede não está lá."],
+   "erguida": ["A casa ficou bonita. Eu ainda peço licença para entrar, como se fosse de outra pessoa.", "Está tudo novo. É esse o defeito."],
+   "luto": ["Eu ponho dois pratos na mesa. Depois tiro um. Todo dia, doutor.", "Casa se levanta outra vez. O nome de quem ficou lá dentro, eu ainda não consigo dizer alto."]},
+  "resiliente": {
+   "grito": "Saiam da frente! Quem tem balde, venha comigo!",
+   "logo": ["Queimou. Agora é varrer, e depois é barro, e depois é telha. Chorar eu choro no domingo, que tem hora.", "O chão ficou. Quem tem chão começa pelo chão.", "Perdi a casa e achei um martelo no meio da cinza. Entendi o recado."],
+   "obra": ["Hoje subiu mais uma fiada de barro. Eu durmo contando fiada, e durmo bem.", "Minha mão está cheia de calo novo. Os antigos eram de outra casa, e também serviram."],
+   "erguida": ["Está de pé. Mais alta que a outra, que eu aproveitei. E o fogão agora fica longe da parede.", "Se queimar outra vez, eu já sei o caminho. Mas agora tem dois baldes atrás da porta."],
+   "luto": ["Eu levanto cedo e faço o que tem de ser feito. Por dois. Um dia o corpo aprende.", "A casa eu refaço. A falta eu carrego. São dois serviços, e nenhum deles eu largo."]},
+  "otimista": {
+   "grito": "Saí! Estou na rua, e estou respirando! Saí!",
+   "logo": ["Perdi tudo, doutor, até as goteiras. Olhe pelo lado bom: as goteiras eram muitas.", "Estou respirando, doutor! Parede é coisa que se faz com barro. Pulmão, eu nunca vi fazer.", "O senhor reparou na vista? Com a parede no caminho, eu nunca tinha visto o sol se pôr daqui."],
+   "obra": ["Vai ter janela para os dois lados! Se eu soubesse, tinha brigado com aquela casa antes.", "A vizinhança inteira veio ajudar. Gente que não se falava desde o batizado do Tonho carregou telha junto."],
+   "erguida": ["Venha ver! Tem cheiro de barro novo. É o mesmo cheiro de quando chove, só que mora comigo.", "O fogo me fez um favor, e nem mandou a conta. Mandou, mas já paguei."],
+   "luto": ["Quem se foi ria de tudo. Eu tento rir no lugar. Às vezes sai direito.", "Eu converso com a fotografia que não queimou. Uma só não queimou, doutor. Não me diga que não é nada."]},
+  "pessimista": {
+   "grito": "Eu avisei! Eu disse que ia pegar fogo!",
+   "logo": ["Eu sabia. Quando uma coisa vai bem três dias seguidos, eu já deixo os sapatos perto da porta.", "Fogo hoje, chuva amanhã, em cima do que sobrou. O senhor vai ver.", "Dizem que podia ser pior. Sempre pode, e sempre fica."],
+   "obra": ["Estão refazendo. Para quê, eu não sei. Madeira nova queima melhor que madeira velha.", "Esse telhado está torto. Ninguém me escuta, mas eu ouço o telhado, e ele também não acredita."],
+   "erguida": ["Ficou pronta. Agora é esperar a próxima. Eu nem desfiz a trouxa.", "Casa nova, imposto novo. O fogo pelo menos não mandava papel."],
+   "luto": ["Eu sempre achei que ia primeiro. Fiz tudo contando com isso. Nem nisso eu acertei.", "Dizem que o tempo cura. O senhor é médico: já viu o tempo atender alguém?"]}
+ },
+ "socorro": ["Socorro! Eu não acho a porta!", "Aqui dentro! Não consigo respirar! Alguém!"],
+ "salvo": ["Eu vi o senhor entrar. Eu pensei que era sonho, porque ninguém entra. Deus lhe pague, doutor, que eu não tenho com quê.", "O senhor me carregou. Eu peso mais do que pareço, eu sei. Deus lhe pague é pouco, mas é o que não queimou."],
+ "bento": {
+  "queima": ["Está queimando! Está queimando!", "O paletó! Tire o paletó! Quem é que abotoou isto?", "Água! Alguém me jogue água!"],
+  "apagou": ["Eu trato queimadura. Eu nunca tinha entendido queimadura.", "Um médico assado não atende ninguém."],
+  "fumaca": "Não enxergo a porta. Era ali. Tinha de ser ali.",
+  "carrega": "Segure no meu pescoço. Não fale. Se falar, tosse. Se tossir, eu tusso junto."
+ },
+ "rua": {
+  "tem_gente": "Fogo! É {nome}! Ainda tem gente lá dentro: {quem}!",
+  "saiu": "{quem} saiu correndo pela porta.",
+  "saiu_queimando": "{quem} saiu com a roupa pegando fogo e rolou no chão até apagar.",
+  "preso": "{quem} não conseguiu sair. A fumaça tomou conta da casa.",
+  "entrar": "E   Entrar no fogo e tirar {quem}",
+  "entrar_vazia": "E   Entrar na casa em chamas",
+  "falar": "E   Falar com {nome}",
+  "vizinho_tirou": "Um vizinho arrombou a porta e tirou {quem} dali, com vida por um triz.",
+  "rua_tirou": "Quando o fogo baixou, a rua tirou {quem} lá de dentro. Ainda respira, e tosse.",
+  "morreu": "O telhado caiu. {quem} não saiu.",
+  "queimando": "Você está pegando fogo! {como}",
+  "como_apagar": "Role no chão: tecla Espaço, três vezes. Ou corra para a água.",
+  "molhar_se": "E   Jogar a água em si mesmo",
+  "apagou": "As chamas da sua roupa apagaram. Você cheira a churrasco e a sorte.",
+  "calor": "Está quente demais aqui. Mais um passo e a roupa pega."
+ },
+ "dentro": {
+  "entrou": "Não se vê nada além de um palmo. Alguém tosse no fundo da sala.",
+  "entrou_vazia": "Só há fumaça. Não há ninguém aqui dentro.",
+  "comecou": "O teto começou a queimar com você dentro. Saia já!",
+  "pegar": "E   Carregar {quem}",
+  "sair": "E   Sair para a rua",
+  "sair_com": "E   Levar {quem} para fora",
+  "ar": "Ar: {n}%",
+  "sem_ar": "Você não consegue mais respirar!",
+  "telhado": "O telhado cedeu!",
+  "salvou": "Você saiu do fogo com {quem} nas costas. A rua inteira ficou muda, e depois não ficou mais."
+ },
+ "conversa": {
+  "pergunta": "Perguntar o que houve no incêndio",
+  "da_obra": "Falar com {nome} sobre o fogo",
+  "confessar": "Contar que fui eu que pus fogo",
+  "confessou": "\"Foi o senhor.\" O silêncio dura o tempo de uma parede cair. \"Pelo menos o senhor disse na minha cara. Agora saia dela.\"",
+  "consolar": "Sentar um pouco ao lado",
+  "fechar": "Ir embora",
+  "consolou": {
+   "triste": "Você não disse nada. Ficaram os dois olhando a cinza. Na saída, a mão apertou a sua por mais tempo que o costume.",
+   "resiliente": "Você sentou. Em dois minutos já estava segurando a ponta de uma tábua, sem saber como.",
+   "otimista": "Você foi consolar e saiu consolado.",
+   "pessimista": "Você disse que ia melhorar. Ouviu onze motivos para não melhorar. No décimo segundo, veio um meio sorriso."
+  }
+ },
+ "manha": {
+  "causa": "Sobre o fogo n{lugar}: {causa}",
+  "morreram": "O fogo levou {quem}. O velório é hoje.",
+  "herdeiro": "{nome} veio tomar conta d{lugar}. Disse que o balcão ainda tem o cheiro de quem estava nele.",
+  "acusou": "Viram você pôr fogo n{lugar}. O delegado já escreveu o seu nome, e com a grafia certa."
+ },
+ "lojas": {
+  "bodega": {"dono": "Dona Mocinha", "herdeiro": "Nina", "enfeites": ["caixotes", "potes"], "jeito": "otimista"},
+  "ferraria": {"dono": "Mestre Laurindo", "herdeiro": "Laurindo Filho", "enfeites": ["ferro"], "jeito": "resiliente"},
+  "selaria": {"dono": "Seu Gerôncio", "herdeiro": "Gerôncio Neto", "enfeites": ["sela"], "jeito": "pessimista"}
+ },
+ "saia": {"Dona Mocinha": true, "Nina": true},
+ "quem": {
+  "Juca": "otimista", "Zefa": "resiliente", "Honorio": "pessimista", "Nicolau": "otimista", "Tonho": "triste", "Inacia": "resiliente",
+  "Celeste": "resiliente", "Elias": "otimista", "Salustiano": "otimista", "Ze": "otimista", "Neves": "triste", "Rita": "resiliente",
+  "Firmino": "pessimista", "Belmira": "resiliente", "Chico": "resiliente", "Quiteria": "pessimista", "Bastiao": "resiliente", "Luzia": "triste",
+  "Januario": "pessimista", "Nazinha": "otimista", "Zulmira": "triste", "Tiao": "otimista", "Perpetua": "triste", "Osorio": "pessimista",
+  "Filo": "otimista", "Damasio": "pessimista", "Iria": "triste", "Venancio": "otimista", "Socorro": "resiliente", "Ambrosio": "triste", "Joao": "otimista"
+ }
+}

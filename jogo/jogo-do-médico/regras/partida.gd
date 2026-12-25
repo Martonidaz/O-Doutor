@@ -26,6 +26,7 @@ const Descoberta = preload("res://regras/descoberta.gd")
 const Casos = preload("res://regras/casos.gd")
 const Posse = preload("res://regras/posse.gd")
 const Borboleta = preload("res://regras/borboleta.gd")
+const Fogo = preload("res://regras/fogo.gd")
 const Segredo = preload("res://regras/segredo.gd")
 const Politica = preload("res://regras/politica.gd")
 const Convivio = preload("res://regras/convivio.gd")
@@ -149,7 +150,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"arma", "chumbo", "brigas", "jogos",
 	"mapa_visto", "jornada", "levando",
 	"posses", "emprestados", "bichos",
-	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "acaso_de_hoje", "acasos_vistos",
+	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "incendios", "acaso_de_hoje", "acasos_vistos",
 	"missoes", "sabem", "boato", "rival",
 	"casa", "despensa", "descansando", "veiculos",
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
@@ -272,6 +273,7 @@ var ecos: Array[String]  # as notícias desta manhã
 var obras: Dictionary  # o que está quebrado e em que pé está o conserto: "casa:8", "loja:bodega", "janela:3"
 var mudancas: Array[String]  # o que o mapa ganhou ou perdeu
 var acaso_de_hoje: Dictionary
+var incendios: Dictionary  # o último de cada lugar: a causa, quem estava dentro e quem morreu (regras/fogo.gd)
 var acasos_vistos: Dictionary  # o dia em que cada um veio pela última vez
 var acasos_ligados := true  # os testes desligam: nada vem do nada, e a sorte das ondas é sempre a mesma
 var povo: Dictionary  # a vida dos moradores, como em regras/vida.gd: idade, peso, família, laços e quem já se foi
@@ -403,6 +405,7 @@ func comecar() -> void:
 	mudancas = []
 	acaso_de_hoje = {}
 	acasos_vistos = {}
+	incendios = {}
 	povo = Vida.nova(self)
 	politica = Politica.nova()
 
@@ -766,6 +769,7 @@ func dormir(na_cama := true) -> void:
 		Vida.amanhecer(self)
 	acaso.seed = hash([semente, dia])
 	Borboleta.passar_a_noite(self, de_ontem)
+	Fogo.esquecer_os_velhos(self)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
 
@@ -1500,11 +1504,12 @@ func contar_as_cobrancas() -> void:
 
 
 # O aviso sai de manhã, e o matador só vem no dia seguinte: há um dia para consertar.
-func jurar(quem: String) -> void:
+# "motivo" vazio é o da conta de sempre: veneno, ódio ou engano.
+func jurar(quem: String, motivo := "") -> void:
 	if juras.has(quem):
 		return
 	var envenenou := "veneno:" + quem in marcas
-	juras[quem] = {"motivo": Sina.motivo(quem, envenenou, afinidade(quem) <= Sentimentos.MORTE), "dia": dia + Sina.PREVINE}
+	juras[quem] = {"motivo": motivo if motivo != "" else Sina.motivo(quem, envenenou, afinidade(quem) <= Sentimentos.MORTE), "dia": dia + Sina.PREVINE}
 	inimigos.erase(quem)  # agora é outro homem que vem
 	cobrancas.erase(quem)
 	if quem != "povo":

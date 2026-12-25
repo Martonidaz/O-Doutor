@@ -125,7 +125,7 @@
    "causa": "Você bateu em gente da vila.", "noticia": "Agora, quando você passa, as mães chamam as crianças para dentro."},
   {"id": "meninos_imitam", "quando": "pedrada", "vezes": 3, "dias": 6, "demora": [1, 2], "efeito": {"honra": -2, "dinheiro": -3},
    "causa": "Você jogou pedra nas casas.", "noticia": "Os meninos da rua aprenderam com você. Você pagou três moedas pelo pote que eles quebraram."},
-  {"id": "fogo_de_proposito", "quando": "ateou_fogo", "demora": [1, 1], "efeito": {"suspeita": 25, "honra": -8, "sente": {"ele": -40}, "marca": "pos_fogo"},
+  {"id": "fogo_de_proposito", "quando": "ateou_fogo", "demora": [1, 1], "efeito": {"suspeita": 25, "honra": -8, "marca": "pos_fogo"},
    "causa": "Você pôs fogo na casa de {nome}.", "noticia": "O cheiro de querosene ficou na sua manga. O delegado tem bom nariz."},
   {"id": "fogo_vencido", "quando": "apagou_fogo", "demora": [1, 2], "efeito": {"honra": 5, "fama": 4, "sente": {"ele": 25}, "marca": "venceu_o_fogo"},
    "causa": "Você carregou água no incêndio.", "noticia": "{nome} deixou um balde novo na sua porta. Dentro, um bilhete: \"para a próxima\"."},
