@@ -2,7 +2,7 @@ extends RefCounted
 # A pesca de vara: que peixe há em cada água, a sorte de quem morde e a briga na linha.
 # Aqui só há contas. A vara, a boia e as teclas estão em vila/pesca.gd.
 #
-# Só há peixe que já nadava aqui em 1878. A tilápia veio da África e o tucunaré, da Amazônia, no século XX.
+# Tilápia e tucunaré ficam de fora: chegaram aos açudes daqui no século XX.
 
 # "vez" é o peso no sorteio, "kg" é o menor e o maior, "forca" é quanto ele puxa (1 é o normal)
 # e "isca" é quantas vezes mais ele aparece com minhoca no anzol.
