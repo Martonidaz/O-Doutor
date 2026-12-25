@@ -138,19 +138,18 @@ Medi os seis lugares à noite, em quatro direções, com as configurações de c
 
 | Lugar | Pior vista com ela | Pior vista sem ela | Maior acréscimo numa vista |
 |---|---|---|---|
-| sino | 978 | 978 | 3 |
-| procissão | 857 | 851 | 6 |
-| poço | 701 | 701 | 1 |
-| tropel | 711 | 712 | 1 |
-| rede | 544 | 511 | 84 |
-| pegadas | 413 | 412 | 1 |
+| sino | 934 | 934 | 3 |
+| procissão | 758 | 752 | 6 |
+| poço | 630 | 630 | 1 |
+| tropel | 577 | 577 | 1 |
+| rede | 427 | 410 | 84 |
+| pegadas | 343 | 342 | 1 |
 
 1. O número conta desenhos por quadro, e o limite do jogo é 1.000.
 2. As nove almas da procissão saem em poucos desenhos, porque a mesma peça é desenhada nove vezes de uma vez só (`MultiMesh`).
 3. A rede custa mais porque leva dois homens de corpo inteiro. Fica num lugar vazio, com folga.
-4. Perto da capela já eram 978 antes. Uma construção nova ali passaria do limite.
-5. No tropel, uma pessoa que entra ou sai da vista entre as duas medidas explica a diferença de 1.
-6. A medida é do computador. Não foi feita num celular de verdade.
+4. Perto da capela já eram 934 antes. Uma construção nova ali pode passar do limite.
+5. A medida é do computador. Não foi feita num celular de verdade.
 
 ## O que vem da tradição e o que é do jogo
 

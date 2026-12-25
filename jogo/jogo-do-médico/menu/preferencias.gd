@@ -11,6 +11,7 @@ const LISTAS := {
 	"quadros": {30: "30 por segundo", 60: "60 por segundo", 0: "Sem limite"},
 	"varal": {1.0: "Grande", 0.8: "Médio", 0.7: "Pequeno"},
 	"textos": {"na_hora": "Só na hora certa", "sempre": "O tempo todo"},
+	"conversas": {"viva": "Cansam de esperar", "calma": "Esperam o tempo todo"},
 	"letras": {1.0: "Normal", 1.25: "Grande"},
 }
 
@@ -20,7 +21,7 @@ const TEXTOS_DE_LEITURA: Array[StringName] = [&"Legenda", &"Dica", &"Texto", &"F
 var valores := {
 	"volume": 1.0,  # multiplica todos os outros volumes
 	"qualidade": 1.0, "quadros": 0, "sombras": true, "medidor": false, "assombros": true,
-	"varal": 1.0, "textos": "na_hora", "letras": 1.0,
+	"varal": 1.0, "textos": "na_hora", "conversas": "viva", "letras": 1.0,
 	"camera": 1.0, "inverter": false,
 }
 var de_fabrica := {}

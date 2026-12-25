@@ -11,13 +11,15 @@
       "inimigo": "não quer ver você",
       "estranho": "mal conhece você",
       "conhecido": "conhece você",
-      "amigo": "é seu amigo"
+      "amigo": "tem amizade por você",
+      "compadre": "trata você como gente da casa"
     },
     "mudou": {
       "inimigo": "{nome} não quer mais ver você.",
       "estranho": "{nome} se afastou de você.",
       "conhecido": "{nome} já conhece o seu jeito de bater na porta.",
-      "amigo": "{nome} agora chama você de amigo."
+      "amigo": "{nome} agora chama você de amigo.",
+      "compadre": "{nome} já põe o seu prato na mesa sem perguntar."
     },
     "opcoes": {
       "entrar": "Entrar",
@@ -2395,6 +2397,383 @@
           "garrafas": -1,
           "honra": -9,
           "intimidade": -6
+        }
+      ]
+    },
+    {
+      "id": "bilhete_do_juca",
+      "quem": "Juca",
+      "intimidade": 45,
+      "pede": "Doutor, eu vou pedir uma moça em casamento, e a mão me treme. O senhor leva o bilhete a Dona Rita? Não leia. Se ler, corrija.",
+      "aceitar": {
+        "texto": "Levar o bilhete",
+        "fim": "\"Escrevi sozinho. Demorou a seca inteira.\""
+      },
+      "recusar": {
+        "texto": "Dizer que amor não é caso de médico",
+        "fim": "\"E isto aqui no peito é caso de quem? De ferreiro?\"",
+        "intimidade": -4
+      },
+      "leva_a": "Rita",
+      "dica": "E   Entregar o bilhete",
+      "chega": "Dona Rita seca as mãos no avental e olha o papel de cabeça para baixo. \"Doutor, eu não sei ler. O que é que está escrito?\"",
+      "respostas": [
+        {
+          "texto": "Ler como está, com os erros",
+          "fim": "\"Rita, eu não tenho mula, mas tenho você no pensar.\" Ela pede para ouvir de novo. Depois pede para guardar o papel.",
+          "honra": 6,
+          "intimidade_la": 12,
+          "intimidade": 16
+        },
+        {
+          "texto": "Melhorar a carta enquanto lê",
+          "jeito": "mentir",
+          "fim": "\"Ele escreveu isso? Juca?\" Ela sorri para o papel. Vai casar com um homem que fala como o senhor.",
+          "honra": -2,
+          "fama": 3,
+          "intimidade_la": 8,
+          "intimidade": 14,
+          "falha": {
+            "fim": "\"Juca não sabe o que é 'crepúsculo', doutor. Nem eu.\"",
+            "intimidade_la": -6,
+            "intimidade": -4
+          }
+        },
+        {
+          "texto": "Ler que é uma conta atrasada de sabão",
+          "fim": "Ela paga três vinténs e rasga o papel. Juca espera a resposta até hoje.",
+          "dinheiro": 3,
+          "honra": -14,
+          "intimidade": -20
+        }
+      ]
+    },
+    {
+      "id": "tesoura_da_zefa",
+      "quem": "Zefa",
+      "intimidade": 45,
+      "pede": "Meu fi, leve esta tesoura à Irmã Celeste. É de cortar cordão. Cortou a vila inteira. A minha mão já não fecha, e eu não quero que ela acabe cortando pano.",
+      "aceitar": {
+        "texto": "Levar a tesoura",
+        "fim": "\"Não deixe cair. Ela nunca errou, e não vai começar com o senhor.\""
+      },
+      "recusar": {
+        "texto": "Dizer que ela ainda vai precisar dela",
+        "fim": "\"Vou. É por isso que dói.\"",
+        "intimidade": -2
+      },
+      "leva_a": "Celeste",
+      "dica": "E   Entregar a tesoura",
+      "chega": "A Irmã abre o pano e reconhece o aço. \"Foi ela que pediu ou foi a mão dela?\"",
+      "respostas": [
+        {
+          "texto": "Contar que a mão não fecha mais",
+          "fim": "Na manhã seguinte há duas mulheres em cada parto. Uma corta, a outra manda.",
+          "honra": 7,
+          "intimidade_la": 10,
+          "intimidade": 14
+        },
+        {
+          "texto": "Dizer que Zefa só quer descansar",
+          "jeito": "mentir",
+          "fim": "\"Descansar, Zefa?\" Ela finge que acredita. Guarda a tesoura e o segredo no mesmo bolso.",
+          "honra": 2,
+          "intimidade_la": 4,
+          "intimidade": 16,
+          "falha": {
+            "fim": "\"Doutor, eu conheço Zefa. Ela não descansou nem no próprio casamento.\"",
+            "intimidade_la": -6,
+            "intimidade": 4
+          }
+        },
+        {
+          "texto": "Ficar com a tesoura",
+          "fim": "É boa. Corta gaze que é uma beleza. Toda vez que corta, você escuta um choro de menino.",
+          "honra": -12,
+          "intimidade": -22
+        }
+      ]
+    },
+    {
+      "id": "duvida_do_padre",
+      "quem": "Elias",
+      "intimidade": 45,
+      "pede": "Filho, preciso de um conselho que não posso pedir ao bispo. Faz um ano que eu rezo e não escuto nada. Pergunte a Dona Nazinha como é que ela faz. Não diga que é para mim.",
+      "aceitar": {
+        "texto": "Guardar o segredo e perguntar",
+        "fim": "\"Diga que é para um amigo. Todo mundo diz.\""
+      },
+      "recusar": {
+        "texto": "Dizer que fé não está na sua mala",
+        "fim": "\"Na minha também não. Foi por isso que eu pedi.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Nazinha",
+      "dica": "E   Perguntar sobre a fé",
+      "chega": "\"Quem perdeu a fé foi o padre ou foi o senhor?\" Ela nem esperou a pergunta acabar.",
+      "respostas": [
+        {
+          "texto": "Dizer que foi você",
+          "jeito": "mentir",
+          "fim": "\"Os dois, então. Diga a ele que eu também não escuto nada. Eu é que falo.\" O padre ri pela primeira vez no ano.",
+          "honra": 3,
+          "intimidade_la": 6,
+          "intimidade": 18,
+          "falha": {
+            "fim": "\"O senhor mente tão mal que parece promessa.\" Ela manda um rosário, com o nome do padre.",
+            "intimidade_la": 2,
+            "intimidade": 8
+          }
+        },
+        {
+          "texto": "Contar a verdade",
+          "fim": "\"Eu já sabia. Ele reza olhando a goteira.\" No domingo, alguém consertou o telhado da igreja.",
+          "honra": 5,
+          "intimidade_la": 8,
+          "intimidade": 6
+        },
+        {
+          "texto": "Espalhar na feira que o padre não crê",
+          "fim": "No domingo a igreja está meio vazia. O padre reza assim mesmo, e olha para você.",
+          "honra": -16,
+          "fama": 4,
+          "intimidade_la": -10,
+          "intimidade": -40
+        }
+      ]
+    },
+    {
+      "id": "carta_do_coronel",
+      "quem": "Honorio",
+      "intimidade": 75,
+      "pede": "Eu tive um filho, doutor. Foi embora com a idade do senhor. Leve esta carta a Luzia, que ela sabe para onde mandar. E não comente que a letra treme.",
+      "aceitar": {
+        "texto": "Levar a carta",
+        "fim": "\"Se perguntarem, é cobrança.\""
+      },
+      "recusar": {
+        "texto": "Dizer que ele mesmo devia levar",
+        "fim": "\"Um homem como eu não leva carta. Um homem como eu manda.\" Ele guarda a carta.",
+        "intimidade": -4
+      },
+      "leva_a": "Luzia",
+      "dica": "E   Entregar a carta do coronel",
+      "chega": "Luzia lê o endereço e perde a cor. \"Ele me escreve todo ano. Pede que eu diga ao pai que morreu.\"",
+      "respostas": [
+        {
+          "texto": "Pedir que ela mande a carta assim mesmo",
+          "fim": "A resposta chega no fim do mês, com uma linha só. O coronel perdoa três dívidas e não explica.",
+          "honra": 8,
+          "fama": 2,
+          "intimidade_la": 6,
+          "intimidade": 16
+        },
+        {
+          "texto": "Dizer ao coronel que o filho morreu",
+          "fim": "Ele agradece como quem assina um papel. À noite, a luz do escritório não apaga.",
+          "honra": -6,
+          "intimidade_la": 12,
+          "intimidade": 4
+        },
+        {
+          "texto": "Abrir a carta e guardar para quando precisar",
+          "fim": "São duas páginas de desculpa. Valem mais que a fazenda, e você sabe disso.",
+          "honra": -12,
+          "suspeita": -20,
+          "intimidade_la": -8,
+          "intimidade": -12
+        }
+      ]
+    },
+    {
+      "id": "espelho_do_nicolau",
+      "quem": "Nicolau",
+      "intimidade": 45,
+      "pede": "Doutor, vendi um espelho a Socorro e agora estou com vergonha de entregar. Ele deixa a pessoa mais bonita. É defeito de fábrica. O senhor leva e explica?",
+      "aceitar": {
+        "texto": "Levar o espelho",
+        "fim": "\"Não se olhe no caminho, que vicia.\""
+      },
+      "recusar": {
+        "texto": "Dizer que quem vende é que explica",
+        "fim": "\"Explicar eu explico. O que eu não sei é dizer a verdade.\"",
+        "intimidade": -2
+      },
+      "leva_a": "Socorro",
+      "dica": "E   Entregar o espelho",
+      "chega": "Socorro segura o espelho longe, como quem segura um bicho. \"Sou eu, isso?\"",
+      "respostas": [
+        {
+          "texto": "Contar que o espelho embeleza",
+          "fim": "Ela ri. \"Então ele é que nem o senhor.\" Fica com ele assim mesmo, virado para a janela.",
+          "honra": 5,
+          "intimidade_la": 12,
+          "intimidade": 10
+        },
+        {
+          "texto": "Dizer que é ela mesma, sem tirar nem pôr",
+          "jeito": "mentir",
+          "fim": "Ela passa a carregar água com a cabeça mais alta. Não derrama mais nenhuma gota.",
+          "honra": 1,
+          "intimidade_la": 16,
+          "intimidade": 14,
+          "falha": {
+            "fim": "\"Doutor, eu me vejo no pote todo dia. Esta aqui nunca carregou água.\"",
+            "intimidade_la": -2,
+            "intimidade": 6
+          }
+        },
+        {
+          "texto": "Cobrar pelo espelho outra vez",
+          "fim": "Ela paga de novo, em moeda miúda. São os três potes da manhã.",
+          "dinheiro": 5,
+          "honra": -12,
+          "intimidade_la": -12,
+          "intimidade": -14
+        }
+      ]
+    },
+    {
+      "id": "reza_da_celeste",
+      "quem": "Celeste",
+      "intimidade": 45,
+      "pede": "Doutor, há um doente que só toma remédio se Dona Quitéria benzer antes. O bispo me proibiu de pedir. Ao senhor ele não proibiu nada.",
+      "aceitar": {
+        "texto": "Levar o vidro para benzer",
+        "fim": "\"Eu não vi o senhor sair com ele. Ande logo, que eu estou não vendo.\""
+      },
+      "recusar": {
+        "texto": "Dizer que remédio não precisa de bênção",
+        "fim": "\"O remédio não. O doente precisa.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Quiteria",
+      "dica": "E   Pedir a bênção do remédio",
+      "chega": "Dona Quitéria cheira o vidro e faz uma careta. \"Isso é amargo de verdade ou é amargo de doutor?\"",
+      "respostas": [
+        {
+          "texto": "Pedir que ela benza, com respeito",
+          "fim": "Ela benze o vidro, a mala e você, por garantia. O doente toma tudo e pede a reza de sobremesa.",
+          "honra": 6,
+          "intimidade_la": 14,
+          "intimidade": 16
+        },
+        {
+          "texto": "Pedir que ela benza só de mentira, para agradar",
+          "jeito": "convencer",
+          "fim": "\"Benzer de mentira é mais difícil. Cobro o dobro de ave-maria.\" O doente sara.",
+          "honra": 1,
+          "intimidade_la": 4,
+          "intimidade": 12,
+          "falha": {
+            "fim": "\"De mentira o senhor já tem quem faça.\"",
+            "intimidade_la": -10,
+            "intimidade": 2
+          }
+        },
+        {
+          "texto": "Vender a bênção ao doente, por fora",
+          "fim": "Ele paga seis moedas pelo que era de graça. Sara do mesmo jeito. Só você piora.",
+          "dinheiro": 6,
+          "honra": -12,
+          "intimidade": -18
+        }
+      ]
+    },
+    {
+      "id": "trinta_moedas",
+      "quem": "Salustiano",
+      "intimidade": 75,
+      "pede": "Colega, agora é sério, sem bigode. Um menino tomou o meu tônico no lugar do remédio. Leve este dinheiro ao padre, para a mãe dele. Não diga que fui eu.",
+      "aceitar": {
+        "texto": "Levar o dinheiro",
+        "fim": "\"São trinta moedas. Eu sei. Eu também li esse livro.\""
+      },
+      "recusar": {
+        "texto": "Dizer que ele mesmo devia ir",
+        "fim": "\"Devia. Por isso eu pedi ao senhor, e não a um homem corajoso.\"",
+        "intimidade": -3
+      },
+      "leva_a": "Elias",
+      "dica": "E   Entregar as trinta moedas",
+      "chega": "O padre pesa a bolsa na mão. \"Trinta. Quem é que pede perdão com troco certo?\"",
+      "respostas": [
+        {
+          "texto": "Dizer que foi um homem sem bigode",
+          "fim": "O padre olha para a feira por muito tempo. \"Diga a esse homem que a porta da igreja não cobra entrada.\"",
+          "honra": 6,
+          "intimidade_la": 8,
+          "intimidade": 18
+        },
+        {
+          "texto": "Dizer que o dinheiro é seu",
+          "jeito": "mentir",
+          "fim": "A mãe do menino reza por você toda noite. Salustiano escuta e não diz nada.",
+          "honra": -8,
+          "fama": 8,
+          "intimidade_la": 6,
+          "intimidade": -6,
+          "falha": {
+            "fim": "\"Seu, doutor? O senhor nunca teve trinta moedas juntas.\"",
+            "honra": -6,
+            "intimidade": -4
+          }
+        },
+        {
+          "texto": "Entregar quinze",
+          "fim": "O padre agradece. Quinze também é dinheiro. O menino precisava de trinta.",
+          "dinheiro": 15,
+          "honra": -18,
+          "intimidade": -12
+        }
+      ]
+    },
+    {
+      "id": "estudo_da_inacia",
+      "quem": "Tonho",
+      "intimidade": 45,
+      "pede": "Doutor, Inácia quer estudar de verdade. Eu juntei isto aqui em dois anos de boi. Leve à professora Luzia e pergunte se chega. Se não chegar, não me diga quanto falta.",
+      "aceitar": {
+        "texto": "Levar as economias",
+        "fim": "\"Não conte a Inácia. Se não der certo, eu digo que era para um boi.\""
+      },
+      "recusar": {
+        "texto": "Dizer que é cedo para ela",
+        "fim": "\"Para ela é cedo. Para mim é que já vai ficando tarde.\"",
+        "intimidade": -4
+      },
+      "leva_a": "Luzia",
+      "dica": "E   Entregar as economias de Tonho",
+      "chega": "Luzia conta as moedas duas vezes, para ter certeza de que é pouco. \"Faltam dez, doutor.\"",
+      "respostas": [
+        {
+          "texto": "Pôr as dez que faltam",
+          "fim": "Tonho nunca soube. Inácia começa na segunda-feira e corrige a professora na terça.",
+          "dinheiro": -10,
+          "honra": 12,
+          "intimidade_la": 10,
+          "intimidade": 20
+        },
+        {
+          "texto": "Pedir que ela ensine pelo que há",
+          "jeito": "convencer",
+          "fim": "\"Está bem. O resto ela me paga quando for doutora.\" As duas acreditam.",
+          "honra": 6,
+          "intimidade_la": 4,
+          "intimidade": 18,
+          "falha": {
+            "fim": "\"Eu também como, doutor.\" Você devolve o dinheiro e diz a Tonho que a professora viajou.",
+            "intimidade_la": -4,
+            "intimidade": 2
+          }
+        },
+        {
+          "texto": "Dizer a Tonho que não chega e guardar uma parte",
+          "fim": "Ele compra um boi. É um boi bom. Inácia aprende a chamá-lo pelo nome.",
+          "dinheiro": 8,
+          "honra": -18,
+          "intimidade_la": -5,
+          "intimidade": -25
         }
       ]
     }

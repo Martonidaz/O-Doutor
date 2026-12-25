@@ -23,6 +23,15 @@ const NA_PRATELEIRA := {
 	"alianca": ["tubo", "e3c069", 0.08], "baralho_marcado": ["caixa", "a3271b", 0.12], "camisa_xadrez": ["caixa", "b5382c", 0.3],
 	"gravata": ["rolo", "2f6f5a", 0.2], "cartola": ["cartola", "18161a", 0.28], "agasalhos": ["caixa", "8a8f9a", 0.34],
 	"enxada": ["cabo", "8a643f", 1.1],
+	"lupa": ["bola", "c8d8dc", 0.14], "martelo_de_reflexo": ["cabo", "3a3a40", 0.3], "pincas": ["rolo", "b8bcc4", 0.18],
+	"lampiao_de_exame": ["garrafa", "f0d890", 0.3], "microscopio": ["garrafa", "b08a3a", 0.36],
+	"aguardente": ["garrafa", "e8e4d0", 0.34], "acucar": ["cone", "a87a48", 0.28], "fruta": ["bola", "c8a838", 0.22], "sebo": ["tubo", "ece4cc", 0.2],
+	"colete": ["caixa", "4a5a7a", 0.28], "panama": ["cartola", "e8dcb8", 0.26], "boina": ["bola", "4a4a44", 0.24],
+	"flor": ["bola", "e8e0f0", 0.14], "lenco_de_chita": ["rolo", "d0486a", 0.22], "poncho": ["caixa", "9a3a2a", 0.34],
+	"monoculo": ["bola", "d8c070", 0.1], "fraque": ["caixa", "1c1b20", 0.34],
+	# Estas não se vendem: são só para se ver na marcenaria e na coletoria.
+	"cadeira": ["caixa", "8a5a34", 0.4], "caixa": ["caixa", "a9764a", 0.3], "banco": ["caixa", "6b4326", 0.44], "cabide": ["cabo", "9a7248", 0.5],
+	"papelada": ["caixa", "efe6cf", 0.28], "livro_caixa": ["livro", "6a2a2a", 0.36], "carimbo": ["tubo", "5a3a24", 0.16],
 }
 
 var vila: Node3D
@@ -57,9 +66,11 @@ func erguer(id: String) -> void:
 		contratar(id, lugar, Vector3(1.75, 0, 1.0))
 		return
 	predio(lugar, Color(loja.cor), textos.lojas[id].placa)
-	expor(lugar, Comercio.a_venda(id))
+	expor(lugar, loja.get("mostra", Comercio.a_venda(id)))
 	if id == "ferraria":
 		forja(lugar)
+	mapa.so_de_perto(lugar)
+	mapa.juntar(lugar)
 	contratar(id, lugar, LUGAR_DO_DONO)
 
 
@@ -227,7 +238,7 @@ func alvos() -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
 	for id: String in donos:
 		if donos[id].is_visible_in_tree():
-			lista.append({"no": donos[id], "dica": textos.dica.format(textos.lojas[id]), "acao": entrar.bind(id)})
+			lista.append({"no": donos[id], "dica": textos.lojas[id].get("dica", textos.dica.format(textos.lojas[id])), "acao": entrar.bind(id)})
 	return lista
 
 
@@ -254,6 +265,9 @@ func em_moedas(n: int) -> String:
 
 
 func mostrar(id: String, foco := 0) -> void:
+	if Comercio.LOJAS[id].has("painel"):
+		vila.propriedade.mostrar(id, foco)
+		return
 	var opcoes: Array[Dictionary] = []
 	for item: String in Comercio.a_venda(id):
 		var situacao := Comercio.situacao(item, Partida)
@@ -268,11 +282,18 @@ func mostrar(id: String, foco := 0) -> void:
 				mostrar(id, Comercio.a_venda(id).size())})
 	if Comercio.LOJAS[id].get("armas", false) and vila.perigo.has_method("abrir_arsenal"):
 		opcoes.append({"texto": textos.armas, "acao": vila.perigo.abrir_arsenal.bind(textos.lojas[id].placa, fala[id], mostrar.bind(id))})
+	opcoes.append_array(vila.propriedade.opcoes_da_loja(id))
+	opcoes.append_array(pechincha_e_saida(id))
+	vila.painel.mostrar(textos.lojas[id].placa,
+		"\"%s\"\n%s" % [fala[id], textos.mala.format({"dinheiro": Partida.dinheiro})], opcoes, 1, foco)
+
+
+func pechincha_e_saida(id: String) -> Array[Dictionary]:
+	var opcoes: Array[Dictionary] = []
 	if textos.lojas[id].sim != "" and Comercio.pechincha(id, Partida) == "":
 		opcoes.append({"texto": textos.pechinchar.format({"chance": Partida.chance_de_convencer()}), "acao": pechinchar.bind(id)})
 	opcoes.append({"texto": textos.sair, "acao": sair.bind(id)})
-	vila.painel.mostrar(textos.lojas[id].placa,
-		"\"%s\"\n%s" % [fala[id], textos.mala.format({"dinheiro": Partida.dinheiro})], opcoes, 1, foco)
+	return opcoes
 
 
 func levar(id: String, item: String, foco: int) -> void:

@@ -11,6 +11,7 @@ const LARGURA := 980.0
 const FIO := 124.0  # a largura do fio de prática, em cada botão
 
 var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/habilidades.json"))
+var asseio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/asseio.json"))
 var botoes := {}  # um para cada ramo
 var barras := {}
 var escolhido := "oratoria"
@@ -124,7 +125,9 @@ func como_esta() -> String:
 	var texto: String = (frases.bem if Partida.doente == "" else frases.mal).format({
 		"fome": frases.fome[grau(Partida.fome)], "sede": frases.sede[grau(Partida.sede)], "noites": noites,
 		"doenca": Doencas.DOENCAS[Partida.doente].nome.trim_prefix("um ") if Partida.doente != "" else ""})
-	return "Você está %s." % texto
+	var nomes: Dictionary = asseio.estados
+	var outros := Partida.estados().filter(func(estado: String) -> bool: return estado in nomes).map(func(estado: String) -> String: return nomes[estado])
+	return "Você está %s." % texto + ("\nTambém está %s." % ", ".join(outros) if outros else "")
 
 
 static func grau(quanto: int) -> int:

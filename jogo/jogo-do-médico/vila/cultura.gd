@@ -38,6 +38,7 @@ func comecar(dona: Node3D) -> void:
 	boteco()
 	varal()
 	forno()
+	vila.get_node("Mapa").so_de_perto(self)
 
 
 # "quem" é a ficha, e "assunto", a lista de frases em vila.json: um menino sem nome na rua pode ser o Vintém.

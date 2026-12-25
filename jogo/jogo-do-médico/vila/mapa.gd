@@ -73,6 +73,34 @@ func so_de_perto(raiz: Node) -> void:
 			no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+# Troca as peças paradas de um lugar por uma só de cada material: 60 pedidos à placa viram uns 10.
+# As miúdas ficam à parte, porque somem mais cedo. Só serve para o que nunca se mexe.
+func juntar(lugar: Node3D) -> void:
+	var grupos := {}
+	for peca in lugar.get_children():
+		if peca is MeshInstance3D and peca.get_child_count() == 0:
+			var chave := [peca.material_override, peca.visibility_range_end < 60.0]
+			if not grupos.has(chave):
+				grupos[chave] = []
+			grupos[chave].append(peca)
+	for chave: Array in grupos:
+		var pecas: Array = grupos[chave]
+		if pecas.size() == 1:
+			continue
+		var malha := SurfaceTool.new()
+		var unida := MeshInstance3D.new()
+		unida.material_override = chave[0]
+		unida.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for peca: MeshInstance3D in pecas:
+			malha.append_from(peca.mesh, 0, peca.transform)
+			unida.visibility_range_end = maxf(unida.visibility_range_end, peca.visibility_range_end)
+			if peca.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				unida.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			peca.free()
+		unida.mesh = malha.commit()
+		lugar.add_child(unida)
+
+
 # O mapa ficou mais largo, então os morros recuam e crescem para cima.
 func afastar_morros() -> void:
 	for morro: Node3D in vila.get_node("Morros").get_children():

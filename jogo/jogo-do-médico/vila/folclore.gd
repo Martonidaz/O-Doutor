@@ -326,7 +326,7 @@ func prosear(quem: String) -> void:
 	if "atento" in alguem:  # só os moradores da vila param o que estão fazendo
 		vila.interlocutor = alguem
 		alguem.atento = true
-	await vila.gestos.aproximar(alguem)
+	vila.gestos.aproximar(alguem)  # a conversa abre na hora, e a câmera chega depois
 	vila.gestos.falar(alguem)
 	if Regras.assunto(id, Partida.marcas) == "conto":
 		var marca: String = ficha.conto.keys().filter(func(nome: String) -> bool: return nome in Partida.marcas).front()

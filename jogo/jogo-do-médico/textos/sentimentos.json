@@ -1,0 +1,102 @@
+{
+  "como": {
+    "admira": " e admira você",
+    "inveja": ", mas tem inveja de você",
+    "raiva": " e está com raiva",
+    "odeia": " e tem ódio de você",
+    "quer_matar": " e quer você morto"
+  },
+  "jurou": "{nome} jurou você de morte. Alguém já foi pago para o serviço.",
+  "atos": {
+    "gosta": [
+      {
+        "fala": "Doutor, o senhor está magro. Tome este cuscuz, que ainda está quente.",
+        "conta": "{nome} trouxe comida para você. A fome passa um pouco.",
+        "fome": 30
+      },
+      {
+        "fala": "Essa eu pago, doutor. É caldo de cana, para o senhor não dizer que eu lhe desencaminho.",
+        "conta": "{nome} pagou a sua bebida. A sede passa um pouco.",
+        "sede": 35
+      },
+      {
+        "fala": "Passei no mato e lembrei do senhor. São para a mala.",
+        "conta": "{nome} colheu ervas para você: +1 erva.",
+        "ervas": 1
+      },
+      {
+        "fala": "Hoje falaram mal do senhor lá em casa. Botei a visita para fora.",
+        "conta": "{nome} defendeu o seu nome: +2 de fama.",
+        "fama": 2
+      }
+    ],
+    "admira": [
+      {
+        "fala": "Isto é seu, doutor. Não é pagamento, é vergonha na cara. O senhor cobra pouco demais.",
+        "conta": "{nome} lhe deu uma gorjeta: +{moedas} moedas.",
+        "gorjeta": true
+      },
+      {
+        "fala": "Eu digo a meu menino: se for para crescer, cresça feito o doutor. Ele tem quarenta anos, mas ainda escuta.",
+        "conta": "{nome} dá você como exemplo: +3 de fama.",
+        "fama": 3
+      },
+      {
+        "fala": "O cabo veio perguntar do senhor. Eu disse que homem direito não se investiga, se cumprimenta.",
+        "conta": "{nome} falou por você à polícia: a suspeita diminui.",
+        "suspeita": -15
+      }
+    ],
+    "inveja": [
+      {
+        "fala": "Lá vai o santo. Eu também seria santo, com uma mala dessas.",
+        "conta": "{nome} tem inveja e espalha que o mérito é da mala: -2 de fama.",
+        "fama": -2
+      },
+      {
+        "fala": "Muito bonito, doutor. Cresceu depressa. Capim também cresce.",
+        "conta": "{nome} tem inveja e diz por aí que isso não dura: -2 de fama.",
+        "fama": -2
+      },
+      {
+        "fala": "De onde vem tanta moeda, doutor? Pergunto por perguntar. Já perguntei ao cabo também.",
+        "conta": "{nome} tem inveja e foi puxar conversa com a polícia: a suspeita aumenta.",
+        "suspeita": 8
+      }
+    ],
+    "raiva": [
+      {
+        "fala": "Não me dê bom dia, doutor. Eu ainda estou gastando o mau que o senhor me deu.",
+        "conta": "{nome} está com raiva, e a rua ouviu: -1 de fama.",
+        "fama": -1
+      },
+      {
+        "fala": "Eu atravesso a rua para não ver o senhor. Hoje atravessei para dizer isso.",
+        "conta": "{nome} está com raiva, e a rua ouviu: -1 de fama.",
+        "fama": -1
+      },
+      {
+        "fala": "O que o senhor me fez eu não esqueço, doutor. Eu anotei.",
+        "conta": "{nome} está com raiva e deu queixa: a suspeita aumenta.",
+        "suspeita": 5
+      }
+    ],
+    "odeia": [
+      {
+        "fala": "Tome! A pedra é de graça, doutor. O senhor é que cobra por tudo.",
+        "conta": "{nome} odeia você e jogou uma pedra: -8 de vida.",
+        "vida": -8
+      },
+      {
+        "fala": "Eu contei tudo ao delegado. O que eu não sabia, eu inventei com capricho.",
+        "conta": "{nome} odeia você e foi ao delegado: a suspeita aumenta.",
+        "suspeita": 15
+      },
+      {
+        "fala": "Gente, olhem bem para este homem! Quando ele chegar na casa de vocês, tranquem a porta e a galinha!",
+        "conta": "{nome} odeia você e gritou para a rua inteira: -5 de fama.",
+        "fama": -5
+      }
+    ]
+  }
+}

@@ -66,7 +66,22 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
-max_lines_visible = 11
+max_lines_visible = 7
+custom_minimum_size = Vector2(400, 0)
+
+[node name="TituloGente" type="Label" parent="Centro/Papel/Coluna/Lados/Esquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
+text = "Gente"
+
+[node name="Gente" type="Label" parent="Centro/Papel/Coluna/Lados/Esquerda"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+max_lines_visible = 8
 custom_minimum_size = Vector2(400, 0)
 
 [node name="Direita" type="VBoxContainer" parent="Centro/Papel/Coluna/Lados"]
