@@ -146,8 +146,8 @@ Ele também anota, a cada dois segundos, a cena, os quadros por segundo e a mem�
 
 1. **Project > Setup Android Build:** baixa o Java e as ferramentas do Android. Só uma vez.
 2. **Editor > Manage Export Templates:** instala os modelos de exportação do Godot 4.8. Só uma vez por versão.
-3. **Project > Export > Android > Export Project:** salve como `ODoutorDaVila-versao.apk`, fora do repositório.
-   Troque `versao` pelo valor de `version/name` em `export_presets.cfg`: `ODoutorDaVila-0.13.apk`, por exemplo.
+3. **Project > Export > Android > Export Project:** salve como `ODoutor-versao.apk`, fora do repositório.
+   Troque `versao` pelo valor de `version/name` em `export_presets.cfg`: `ODoutor-0.13.apk`, por exemplo.
    Deixe **Export With Debug** ligado enquanto for teste.
 
 O Android só atualiza um app se a versão nova tiver a **mesma assinatura** da antiga. Se aparecer
@@ -208,7 +208,7 @@ Ele cria a pasta `android/`, que o `.gitignore` já deixa de fora.
 
 **4. Exportar.** Em **Project > Export > Play Store**, preencha **Keystore**: **Release** com o arquivo,
 **Release User** com `envio` e **Release Password** com a senha. O Godot guarda isso em `.godot/`, que também não vai
-para o GitHub. Depois, **Export Project**, com **Export With Debug desligado**, e salve como `ODoutorDaVila-versao.aab`.
+para o GitHub. Depois, **Export Project**, com **Export With Debug desligado**, e salve como `ODoutor-versao.aab`.
 
 **A cada envio**, suba `version/code` em um. A loja recusa um número repetido. Mude nas duas receitas, para não se perder.
 

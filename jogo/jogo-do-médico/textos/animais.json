@@ -1,0 +1,65 @@
+{
+ "fechar": "Seguir",
+ "dicas": {
+  "montar": {
+   "cavalo": "E   Montar em {nome}", "jumento": "E   Montar em {nome}",
+   "carro_de_boi": "E   Subir no carro de boi", "jangada": "E   Subir na jangada"
+  },
+  "de_outro": "E   Saber de quem é {nome}",
+  "cuidar": "E   Cuidar de {nome}",
+  "comida": {"cachorro": "E   Dar um osso ao cachorro (1 moeda)", "gato": "E   Dar um peixe ao gato (1 moeda)"}
+ },
+ "dono": {
+  "texto": "O dono é {dono}. Sem licença, ninguém leva.",
+  "a_venda": "Está à venda por {preco} moedas, na selaria.",
+  "exige": "É bicho de gênio forte: pede montaria nível {exige}.",
+  "missao": "Explicar que é para levar gente ou carga da missão",
+  "pedir": "Pedir emprestado até a noite     (convencer: {chance}%)",
+  "alugar": "Pagar o aluguel do dia     (moedas: {aluguel})",
+  "deixar": "Deixar onde está",
+  "deu_a_missao": "{dono} ouve o motivo e concorda. É emprestado até a noite.",
+  "alugou": "{dono} conta as moedas duas vezes. É seu até a noite.",
+  "deixou": "{dono} deixa. \"Mas me traga inteiro. O senhor também.\"",
+  "negou": "{dono} diz que não. Amanhã dá para pedir de novo, e o aluguel vale hoje."
+ },
+ "fome": {
+  "satisfeito": "Está de barriga cheia.",
+  "com_fome": "Cheira o seu bolso. Está com fome.",
+  "faminto": "As costelas aparecem. Com fome assim, ele anda devagar."
+ },
+ "amizade": {
+  "magoado": "Vira o rosto quando o senhor chega.",
+  "estranho": "Ainda não conhece bem o senhor.",
+  "amigo": "Reconhece os seus passos.",
+  "seu": "Encosta a testa no seu peito."
+ },
+ "comida": {
+  "cavalo": "Dar milho     ({custo})", "jumento": "Cortar capim     (de graça)", "boi": "Dar palma picada     ({custo})"
+ },
+ "escovar": "Escovar o pelo",
+ "carinho": "Passar a mão no pescoço",
+ "feito": {
+  "comida": "Ele come sem levantar a cabeça.",
+  "escova": "O pelo solta a poeira da estrada. Ele fecha os olhos.",
+  "carinho": "Ele abaixa a cabeça e deixa."
+ },
+ "recusou": "Hoje ele não quer. Puxa a cabeça e dá um passo para trás.",
+ "coice": "{nome} deu um coice! Bicho que ainda não confia se aproxima devagar, com comida primeiro.",
+ "derrubou": "{nome} empina e joga o senhor no chão. Falta montaria para ele.",
+ "fraco": "{nome} está fraco de fome e vai devagar. Dê comida a ele.",
+ "bicho": {
+  "recusou": {
+   "cachorro": "O cachorro mostra os dentes e se afasta. Hoje não.", "gato": "O gato olha para a sua mão como quem lê um contrato. Não assina.",
+   "jumento": "O jumento vira de costas. É a opinião dele.", "bode": "O bode abaixa a cabeça. Não é cumprimento.",
+   "ovelha": "A ovelha corre para trás da outra ovelha.", "porco": "O porco grita antes de o senhor encostar."
+  },
+  "mordeu": {
+   "cachorro": "O cachorro mordeu! Bicho que não conhece o senhor pede calma, ou um osso.", "gato": "O gato arranhou e saiu andando, sem pressa.",
+   "jumento": "O jumento deu um coice!", "bode": "O bode deu uma marrada!", "porco": "O porco mordeu a sua mão!",
+   "onca": "A onça pulou! Dê um golpe para ela recuar, ou corra para a estrada.", "cobra": "A cobra deu o bote! O chocalho estava avisando.",
+   "caititu": "O caititu avançou!"
+  },
+  "aviso": {"onca": "Há uma onça-parda por perto. Ela já viu o senhor.", "cobra": "Um chocalho. Há uma cascavel no mato, bem perto."},
+  "comeu": {"cachorro": "O cachorro come o osso e lembra da sua mão.", "gato": "O gato come o peixe. A amizade dele tem preço, e o senhor pagou."}
+ }
+}

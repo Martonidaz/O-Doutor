@@ -52,7 +52,17 @@ var visitas: Array[Dictionary] = []  # cada uma: o caso, a ficha e a porta
 @onready var moradas: Node3D = $Moradas
 var sertao := preload("res://vila/sertao.gd").new()
 var sustento := preload("res://vila/sustento.gd").new()
+var asseio := preload("res://vila/asseio.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
+var comercio := preload("res://vila/comercio.gd").new()
+var jogos := preload("res://vila/jogos.gd").new()
+var festa := preload("res://vila/festa.gd").new()
+var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultório, impostos, trocas e veículos
+var jornada := preload("res://vila/jornada.gd").new()
+var montarias := preload("res://vila/montarias.gd").new()
+var trem := preload("res://vila/trem.gd").new()
+var ritos := preload("res://vila/ritos.gd").new()
+var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 @onready var legenda: Label = %Legenda
@@ -64,6 +74,7 @@ var interlocutor: Node3D  # com quem o médico está conversando
 var frase_atual := 0  # muda a cada frase solta, para a anterior saber que acabou
 var proseando: Node3D  # quem está falando com o médico no meio da rua
 var bau := Bau.new()  # as roupas do Bento
+var na_rua: Vector3  # onde o dia começa na cidade de hoje
 
 
 func _ready() -> void:
@@ -73,6 +84,7 @@ func _ready() -> void:
 	add_child(sertao)
 	add_child(caderno)
 	add_child(sustento)
+	add_child(asseio)
 	caderno.comecar(self)
 	sustento.comecar(self)
 	sertao.comecar(self)
@@ -87,6 +99,7 @@ func _ready() -> void:
 	# Quem dormiu em outra cidade acorda lá.
 	var chegada: Vector3 = Cidades.LISTA[Partida.cidade].centro
 	jogador.global_position += chegada
+	na_rua = jogador.global_position
 	cavalo.global_position += chegada
 	%Minimapa.vila = self
 	%Varal.vila = self
@@ -119,6 +132,9 @@ func _ready() -> void:
 	sentimentos.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
+	for novo: Node3D in [comercio, jogos, festa, propriedade]:
+		add_child(novo)
+		novo.comecar(self)
 	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
@@ -131,14 +147,30 @@ func _ready() -> void:
 	if cena.espera_na_rua():
 		noticias.text += "\n" + cena.cena.aviso
 	mudar_de_cidade(Partida.cidade, false)
+	noticias.text += festa.noticia()
+	noticias.text += propriedade.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	perigo.comecar(self)
 	folclore.comecar(self)
+	jornada.name = "Jornada"
+	add_child(jornada)
+	jornada.comecar(self)
+	add_child(montarias)
+	montarias.comecar(self)
+	add_child(trem)
+	trem.comecar(self)
+	add_child(ritos)
+	ritos.comecar(self)
+	mapa_grande.vila = self
+	mapa_grande.name = "MapaGrande"
+	$Interface.add_child(mapa_grande)
+	$Interface.move_child(mapa_grande, $Interface/Cortina.get_index())  # a cortina preta cobre até o mapa
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
 		insistente.global_position = chegada + Vector3(1.6, 0, 10.2)
+	asseio.comecar(self)  # por último: tudo o que nasce perto do médico nasce na rua
 	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -202,8 +234,11 @@ func alvos() -> Array[Dictionary]:
 		return moradas.alvos_de_dentro()
 	var lista: Array[Dictionary] = []
 	if jogador.cavalo:
-		return [{"no": cavalo, "dica": textos.apear, "acao": jogador.apear}]
-	lista.append({"no": cavalo, "dica": textos.montar, "acao": jogador.montar.bind(cavalo)})
+		return montarias.alvos()
+	lista.append_array(montarias.alvos())
+	lista.append_array(jornada.alvos())
+	lista.append_array(trem.alvos())
+	lista.append_array(ritos.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -221,6 +256,11 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(folclore.alvos())
 	lista.append_array(sertao.alvos())
 	lista.append_array(sustento.alvos())
+	lista.append_array(comercio.alvos())
+	lista.append_array(jogos.alvos())
+	lista.append_array(festa.alvos())
+	lista.append_array(propriedade.alvos())
+	lista.append_array(asseio.alvos())
 	if cena.espera_na_rua():
 		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
 	if cena.convite:
@@ -240,8 +280,8 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": visita.porta, "dica": textos.visitar.format(visita.ficha), "acao": visitar.bind(visita)})
 	lista.append_array(moradas.alvos_da_rua())
 	for bicho in $Bichos.get_children():
-		if bicho.manso():
-			lista.append({"no": bicho, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
+		if bicho.quer_carinho():
+			lista.append(montarias.alvo_do_bicho(bicho))
 	for erva: Node3D in $Ervas.get_children():
 		if erva.visible:
 			lista.append({"no": erva, "dica": textos.colher, "acao": colher.bind(erva)})
@@ -271,7 +311,8 @@ func alvos() -> Array[Dictionary]:
 	lista.append({"no": casa.get_node("Saida"), "dica": textos.sair, "acao": sair})
 	lista.append({"no": casa.get_node("Bancada"), "dica": textos.bancada, "acao": abrir_bancada})
 	lista.append({"no": casa.get_node("CamaLugar"), "dica": textos.deitar, "acao": dormir})
-	lista.append({"no": casa.get_node("Bau"), "dica": bau.textos.abrir, "acao": bau.abrir})
+	lista.append({"no": casa.get_node("Bau"), "dica": asseio.textos.vestir if Partida.de_pijama else bau.textos.abrir,
+		"acao": asseio.vestir if Partida.de_pijama else bau.abrir})
 	return lista
 
 
@@ -432,10 +473,16 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	for ave: Node3D in get_tree().get_nodes_in_group("asa_branca"):
 		ave.visible = tempo_de_hoje() != "seca"
 	cena.convidar()
-	# De três em três dias, a noite é de forró na praça.
-	if not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
+	# Em noite de festa junina, o forró é no terreiro. Nas outras, de três em três dias, é na praça.
+	if festa.e_agora():
+		festa.armar()
+	elif not Partida.tem_paciente() and Partida.dia % 3 == 1 and tempo_de_hoje() != "chuva":
 		forro.comecar(Cidades.LISTA[Partida.cidade].centro + Vector3(0, 0, 3.5))
+	if ritos.vila:
+		ritos.reunir()
 	moradas.recolher()
+	comercio.recolher()
+	jogos.recolher()
 
 
 # De dia o relógio anda com os doentes. De noite, com as casas visitadas.
@@ -516,12 +563,6 @@ func colher(erva: Node3D) -> void:
 	noticias.text = textos.colheu
 
 
-func afagar(bicho: Node3D) -> void:
-	await agir(gestos.afagar.bind(bicho))
-	Partida.aprender_com_bicho(bicho.name)
-	noticias.text = textos.afagou[bicho.tipo]
-
-
 # Transforma um caso guardado pela Partida na frase que a vila conta.
 func contar(caso: Dictionary) -> String:
 	var quem := ficha_de(caso.paciente)
@@ -584,6 +625,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 			alvo.acao.call()
 	elif evento.is_action_pressed("arma"):
 		perigo.briga.trocar_de_arma()
+	elif evento.is_action_pressed("mapa") and not tiroteio.ligado:
+		mapa_grande.abrir()
 	elif evento.is_action_pressed("novo_dia"):
 		dormir()
 
@@ -628,12 +671,18 @@ func entrar() -> void:
 	de_dentro.mover(0.0)
 
 
-func sair() -> void:
+func sair(de_pijama := false) -> void:
+	if Partida.de_pijama and not de_pijama:
+		asseio.perguntar_na_porta()
+		return
 	var folha: Node3D = $Casas/Casa7.get_node("%Porta")
 	await agir(gestos.mexer_na_porta.bind(casa.get_node("PortaDeCasa"), casa.get_node("Entrada").global_position, true))
 	folha.abertura = folha.ABERTA
-	# PI / 2 é um quarto de volta: a câmera sai olhando para a rua.
-	await levar_para(Vector3(3.6, 0, -16.5), PI / 2)
+	# PI / 2 é um quarto de volta: a câmera sai olhando para a rua. Noutra cidade, a porta é a do quarto de pouso.
+	if Partida.cidade == 0:
+		await levar_para(Vector3(3.6, 0, -16.5), PI / 2)
+	else:
+		await levar_para(na_rua, 0.0)
 	casa.get_node("PortaDeCasa").abertura = 0.0
 	folha.mover(0.0)
 
@@ -753,6 +802,9 @@ func argumento(quem: String) -> String:
 
 # A fama abre a porteira sozinha. Quem não quer esperar por ela pode tentar o guarda, uma vez por dia.
 func pedir_passagem(qual: int) -> void:
+	if Cidades.LISTA[qual].has("marca"):  # na capital só a carta passa
+		noticias.text = jornada.textos.carta_falta
+		return
 	var frases: Dictionary = textos.painel_porteira
 	var fechar: Array[Dictionary] = [{"texto": textos.painel_conversa.fechar, "acao": fechar_painel}]
 	var pode: bool = qual == Partida.cidades_abertas and not "porteira" in Partida.feito_hoje
@@ -789,6 +841,7 @@ func abrir_bancada() -> void:
 	var sabe := Partida.sabe_preparar("veneno")
 	opcoes.append({"texto": frases.venenos if sabe else frases.falta_saber, "ativa": sabe, "acao": abrir_venenos})
 	opcoes.append_array(caderno.opcoes_da_bancada())
+	opcoes.append_array(propriedade.opcoes_da_bancada())
 	if Partida.doente != "":
 		opcoes.append({"texto": frases.tratar_de_si if Doencas.e_grave(Partida.doente) else frases.so_repouso,
 			"ativa": Partida.pode_se_tratar(), "acao": func() -> void:

@@ -275,7 +275,7 @@ func chegar_perto(pessoa: Node3D) -> void:
 
 
 func acolhida(id: String) -> int:
-	return Convivio.acolhida(Partida.intimidade.get(id, 0), int(fichas[id].jeito), Partida.fama, Partida.honra, quando(), Partida.embriaguez > 0.5)
+	return Convivio.acolhida(Partida.intimidade.get(id, 0), int(fichas[id].jeito), Partida.fama, Partida.honra, quando()) + Partida.Estado.soma(Partida.estados(), "porta")
 
 
 func receber(id: String) -> void:
@@ -313,7 +313,9 @@ func receber(id: String) -> void:
 
 # Uma linha para o jogador saber em que pé está a amizade.
 func como_vai(id: String) -> String:
-	return vila.prosa.como_vai(id)
+	var reparou := Partida.estados().filter(func(estado: String) -> bool: return estado in vila.asseio.textos.na_porta)
+	var antes: String = vila.asseio.textos.na_porta[reparou[0]] + "\n\n" if reparou else ""
+	return antes + vila.prosa.como_vai(id)
 
 
 func dizer_na_porta(id: String, texto: String, quem: String = fichas[id].voz) -> void:

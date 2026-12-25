@@ -235,10 +235,12 @@ def falas_do_jogo():
     for papel, grito in vila["gritos"].items():
         por(papel, grito, em_cena)
 
+    falas_do_comercio(por)
+
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
     for ser in lendas["seres"].values():
-        nome = vila["nomes"][ser["conta"]]
+        nome = {**vila["nomes"], **lendas["nomes"]}[ser["conta"]]
         for texto in [ser["causo"]["fala"], *(r["fim"] for r in ser["causo"]["respostas"]), *ser["conto"].values()]:
             por(nome, texto, em_cena)
         for texto in [ser["encontro"], *(r["fim"] for resposta in ser["respostas"] for r in (resposta, resposta.get("falha")) if r)]:
@@ -247,12 +249,38 @@ def falas_do_jogo():
             if voz.startswith("passante"):
                 por(voz, ser["boato"], em_cena)
     por("um menino", lendas["papa_figo"], em_cena)
+    for quem, frases in lendas["contadores"].items():
+        for frase in frases:
+            por(lendas["nomes"][quem], frase, em_cena)
+
+    # A viagem até a capital: o narrador conta, e entre aspas fala quem está na missão.
+    jornada = ler("jornada")
+    for missao in jornada["missoes"]:
+        for etapa in missao["etapas"]:
+            for texto in [etapa["texto"], *fins(etapa["respostas"])]:
+                por(etapa["quem"], texto, contado)
+        for frase in missao.get("volta", []):
+            for dita in {frase, de_noite(frase)}:
+                por(missao["etapas"][0]["quem"], dita, em_cena)
+    for final in jornada["finais"].values():
+        narrar(final["texto"])
+
+    # As missas, os cultos e os rituais: entre aspas fala quem conduz.
+    for rito in ler("ritos")["ritos"].values():
+        for chave in ("texto", "bem", "vexame", "batida"):
+            por(rito["quem"], rito.get(chave, ""), contado)
+        narrar(rito["olhou"])
+    trem = ler("trem")
+    for chave in ("fala", "sem_destino"):
+        por("Chefe da estação", trem[chave], contado)
 
     consulta = ler("consulta")
     pacientes = consulta["pacientes"]
     for papel, encontro in ler("perigo")["encontros"].items():
         for paciente in pacientes:
             por(papel, encontro["fala"].replace("{nome}", paciente["nome"]), em_cena)
+        if "fala_pijama" in encontro:
+            por(papel, encontro["fala_pijama"], em_cena)
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
@@ -281,6 +309,36 @@ def falas_do_jogo():
                 nome = paciente["nome"]
                 por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
     return todas
+
+
+def falas_do_comercio(por):
+    """Quem vende, quem joga e quem faz a festa junina."""
+    for loja in ler("comercio")["lojas"].values():
+        for texto in [*loja["falas"], *loja["levou"], loja["sim"], loja["nao"]]:
+            por(loja["dono"], texto, em_cena)
+    for loja in ("marcenaria", "coletoria"):
+        for texto in ler("propriedade")[loja]["falas"].values():
+            por(ler("comercio")["lojas"][loja]["dono"], texto, em_cena)
+    for mesa in ler("jogos")["mesas"].values():
+        for texto in [*mesa["falas"], mesa["ganhou"], mesa["perdeu"], mesa["empatou"], *mesa["conversa"]]:
+            por(mesa["rival"], texto, em_cena)
+    festa = ler("festa")
+    beijo, pescaria, elenco = festa["beijo"], festa["pescaria"], festa["elenco"]
+    for texto in (beijo["convite"], beijo["bebado"], beijo["render"]):
+        por(beijo["voz"], texto, em_cena)
+    for pessoa in beijo["gente"].values():
+        por(pessoa["nome"], pessoa["fim"], em_cena)
+    for texto in (pescaria["convite"], pescaria["chega"], *(prenda["fim"] for prenda in pescaria["prendas"])):
+        por(pescaria["voz"], texto, em_cena)
+    for casamento in festa["casamentos"]:
+        for passo in casamento["passos"]:
+            por(elenco[passo["quem"]]["nome"], passo["fala"], em_cena)
+            for resposta in passo["respostas"]:
+                for fim in (resposta, resposta.get("falha")):
+                    if fim:
+                        por(elenco[fim.get("quem", passo["quem"])]["nome"], fim["fim"], em_cena)
+    for grito in festa["quadrilha"]:
+        por(festa["marcador"], grito, em_cena)
 
 
 def falas_das_prosas(por, nomes):

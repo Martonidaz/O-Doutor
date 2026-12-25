@@ -624,7 +624,7 @@ func vencer(alguem: CharacterBody3D, como: String) -> void:
 	if not vila.jogador.boneco.posando:
 		Luta.reagir(vila.jogador.boneco, "festejou", 0.6)
 	await get_tree().create_timer(0.7).timeout
-	if not is_instance_valid(alguem) or vila.perigo.encerrado:
+	if not is_inside_tree() or not is_instance_valid(alguem) or vila.perigo.encerrado:
 		resolvendo = false
 		return
 	var opcoes: Array[Dictionary] = []

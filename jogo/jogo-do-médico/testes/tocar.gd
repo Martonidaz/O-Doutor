@@ -154,11 +154,18 @@ func jogar() -> void:
 	await tocar_em(continuar.get_global_rect().get_center())
 	conferir("tocar em Continuar também fecha", not paused)
 
+	await botao("mapa")
+	conferir("tocar no mapinha abre o mapa inteiro", vila.mapa_grande.visible)
+	await foto("mapa")
+	await tocar_em(Vector2(640, 360))
+	conferir("tocar no mapa inteiro o fecha", not vila.mapa_grande.visible and jogador.ativo)
+
 	# Conversa inteira por toque, com o dedo de andar ainda na tela.
 	jogador.global_position = vila.tonho.global_position + Vector3(-1.5, 0, 0)
 	jogador.velocity = Vector3.ZERO
 	await quadros(5)
 	conferir("o botão diz a ação, sem letra de teclado", toque.palavra("usar") == "Falar")
+	conferir("nem os dois-pontos da dica", toque.primeira_palavra("E   Comprar: remédios") == "Comprar")
 	conferir("a dica na tela também", vila.dica.tr(vila.dica.text).begins_with("Falar com"))
 	await foto("perto")
 	await dedo(3, apoio, true)

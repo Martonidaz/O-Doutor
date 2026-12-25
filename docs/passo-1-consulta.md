@@ -182,7 +182,7 @@ JSONL é isso: um JSON por linha. Acrescentar uma linha não exige reler o arqui
 | `pasta = pasta.get_base_dir()` | Não achou? Sobe um nível e tenta de novo. |
 | `return DIARIO_DO_JOGADOR` | Acabaram as pastas e não havia repositório: é o caso de um amigo com o jogo exportado. Grava em `user://consultas.jsonl`. |
 
-`user://` é o apelido da pasta de dados que o Godot reserva para cada jogo. No Windows, ela fica em `%APPDATA%\Godot\app_userdata\Jogo do Médico`. O arquivo fica só no computador de quem jogou: nada é enviado.
+`user://` é o apelido da pasta de dados que o Godot reserva para cada jogo. No Windows, ela fica em `%APPDATA%\Godot\app_userdata\O Doutor da Vila`. O jogo hoje se chama O Doutor, mas a pasta guarda o nome antigo de propósito: `config/custom_user_dir_name`, em `project.godot`, prende o caminho para ninguém perder a partida. O arquivo fica só no computador de quem jogou: nada é enviado.
 
 A busca ficou separada em `caminho_a_partir_de(inicio)` para o teste poder passar uma pasta sem repositório.
 

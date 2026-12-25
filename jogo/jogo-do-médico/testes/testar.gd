@@ -20,9 +20,19 @@ const Calendario = preload("res://regras/calendario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Passada = preload("res://regras/passada.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Estado = preload("res://regras/estado.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Briga = preload("res://regras/briga.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
+const Cidades = preload("res://regras/cidades.gd")
+const Lugares = preload("res://regras/lugares.gd")
+const Mapa = preload("res://regras/descoberta.gd")
+const Montaria = preload("res://regras/montaria.gd")
+const Jornada = preload("res://regras/jornada.gd")
+const Posse = preload("res://regras/posse.gd")
+const Bichos = preload("res://regras/bichos.gd")
+const Trem = preload("res://regras/trem.gd")
+const Ritos = preload("res://regras/ritos.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -46,6 +56,7 @@ func _init() -> void:
 	testar_dialogos()
 	testar_textos()
 	testar_falas()
+	testar_nome()
 	testar_trilha()
 	testar_pratica()
 	testar_descoberta()
@@ -70,12 +81,18 @@ func _init() -> void:
 	testar_habilidades()
 	testar_receitar()
 	testar_corpo()
+	testar_estado()
 	testar_reputacao()
 	testar_sertao()
 	testar_fichas()
 	testar_vizinhanca()
 	testar_passada()
 	testar_briga()
+	testar_mapa_visto()
+	testar_montaria()
+	testar_jornada()
+	testar_posse()
+	testar_trem_e_ritos()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -99,7 +116,7 @@ func testar_convivio() -> void:
 	# As contas do docs/passo-15: 20 + 10 + 8 + 3 = 41, e de madrugada 41 - 45 = -4.
 	conferir("a soma da porta", Convivio.acolhida(20, 10, 70, 30, "tarde"), 41)
 	conferir("a mesma soma de madrugada", Convivio.acolhida(20, 10, 70, 30, "madrugada"), -4)
-	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde", true), 21)
+	conferir("a cachaça pesa", Convivio.acolhida(20, 10, 70, 30, "tarde") + Estado.soma(["bebado"] as Array[String], "porta"), 21)
 	conferir("os três jeitos de receber", [30, 29, 0, -1].map(Convivio.reacao), ["convida", "porta", "porta", "frio"])
 	var vezes := 0
 	for dia in 2000:
@@ -426,7 +443,11 @@ func testar_folclore() -> void:
 	var quem := func(muda: Dictionary) -> Array:
 		var agora := calmo.duplicate()
 		agora.merge(muda, true)
-		return Folclore.IDS.filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
+		return Folclore.IDS.slice(0, 8).filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
+	var longe := func(muda: Dictionary) -> Array:
+		var agora := calmo.duplicate()
+		agora.merge(muda, true)
+		return Folclore.IDS.slice(8).filter(func(id: String) -> bool: return Folclore.aparece(id, agora))
 	conferir("ao meio-dia, só o Saci", quem.call({}), ["saci"])
 	conferir("na chuva, nem ele", quem.call({"tempo": "chuva"}), [])
 	conferir("quem colhe demais encontra a Caipora", quem.call({"hora": 8.0, "ervas": 3}), ["caipora"])
@@ -437,6 +458,20 @@ func testar_folclore() -> void:
 	conferir("com o açude cheio, a mãe-d'água", quem.call({"hora": 19.2, "noite": true, "tempo": "verde", "data": quinta + 3}), ["fogo", "mae_dagua"])
 	conferir("a botija só depois do sonho", quem.call({"hora": 19.2, "noite": true, "data": quinta + 3, "marcas": ["viu_fogo", "sonhou_botija"]}), ["botija"])
 	conferir("quem já foi visto não volta", quem.call({"marcas": ["viu_saci"]}), [])
+
+	# 17 de abril de 1878 teve lua cheia, e 3 de abril, quase nova.
+	var cheia := Calendario.ler("1878-04-17")
+	var escura := Calendario.ler("1878-04-03")
+	conferir("a lua cheia está quase toda acesa, e a nova, quase apagada", [Folclore.luz_da_lua(cheia) > 0.97, Folclore.luz_da_lua(escura) < 0.03], [true, true])
+	var claras := range(3000).filter(func(i: int) -> bool: return Folclore.lua_clara(cheia + i)).size()
+	conferir("metade das noites tem lua clara", absf(claras / 3000.0 - 0.5) < 0.01, true)
+	conferir("longe da vila, ao meio-dia, ninguém", longe.call({}), [])
+	conferir("no fim da tarde, o corpo-seco", longe.call({"hora": 16.5}), ["corpo_seco"])
+	conferir("noite de lua clara", longe.call({"hora": 19.2, "noite": true, "data": cheia}), ["papa_figo", "mae_da_lua", "cabriola", "corpo_seco", "labatut"])
+	conferir("noite escura, com o cavalo", longe.call({"hora": 19.2, "noite": true, "cavalo": true, "data": escura}), ["moca", "papa_figo", "cabriola", "corpo_seco", "mae_do_ouro", "labatut"])
+	conferir("na chuva, três se escondem", longe.call({"hora": 19.2, "noite": true, "cavalo": true, "tempo": "chuva", "data": escura}), ["moca", "cabriola", "corpo_seco", "labatut"])
+	var pontos: Array = [0.0, 0.25, 0.5, 1.0].map(func(parte: float) -> Vector3: return Folclore.voo(Vector3.ZERO, Vector3(8, 0, 0), parte, 9.0))
+	conferir("a mãe do ouro voa em parábola", pontos, [Vector3.ZERO, Vector3(2, 6.75, 0), Vector3(4, 9, 0), Vector3(8, 0, 0)])
 
 	var partida := nova_partida()
 	partida.colher("Erva1")
@@ -455,6 +490,50 @@ func testar_folclore() -> void:
 	Folclore.viver(partida, "mae_dagua", {"marca": "mae_mergulho", "dinheiro": -10, "vida": -200, "fim": ""})
 	conferir("um encontro não deixa dívida nem mata", [partida.dinheiro, partida.vida], [0, 10])
 	partida.free()
+	testar_tesouros_de_longe()
+
+
+# A mesma conta, sem e com cada item.
+func testar_tesouros_de_longe() -> void:
+	var contas := func(itens: Array[String]) -> Array:
+		var partida := nova_partida()
+		partida.itens = itens
+		partida.mala.ervas = 1
+		var antes: int = partida.mala.doses
+		partida.preparar("dose")
+		var doses: int = partida.mala.doses - antes
+		var fala: int = partida.pontos.oratoria
+		partida.praticar("oratoria", 2)
+		fala = partida.pontos.oratoria - fala
+		partida.levantar_suspeita(20)
+		var suspeita: int = partida.suspeita
+		partida.fama = 60
+		partida.dinheiro = 0
+		partida.pendentes.assign([{"dia": partida.dia + 1, "desfecho": "certo", "acao": "tratar", "descoberto": false, "paciente": "Tonho"}])
+		partida.dormir()
+		var pago: int = partida.dinheiro
+		partida.fama = 60
+		partida.pendentes.assign([{"dia": partida.dia + 1, "desfecho": "outra", "acao": "admitir", "descoberto": true, "paciente": "Tonho"}])
+		partida.dormir()
+		var fama: int = partida.fama
+		partida.free()
+		return [doses, fala, suspeita, pago, fama]
+	conferir("sem os itens de longe, as contas de sempre", contas.call([] as Array[String]), [1, 2, 20, 10, 30])
+	conferir("saco, chocalho, botão, peso e terra mudam uma conta cada", contas.call(["saco", "chocalho", "botao", "peso", "terra"] as Array[String]), [2, 3, 15, 11, 40])
+	# Mil casos perdidos, com e sem a pena. O esperado é a chance vezes mil.
+	var milagres := func(itens: Array[String]) -> int:
+		var partida := nova_partida()
+		partida.itens = itens
+		var casos: Array[Dictionary] = []
+		for i in 1000:
+			casos.append({"dia": partida.dia + 1, "desfecho": "errado", "acao": "tratar", "descoberto": false, "paciente": "Tonho"})
+		partida.pendentes = casos
+		partida.dormir()
+		var quantos: int = casos.filter(func(caso: Dictionary) -> bool: return caso.desfecho == "milagre").size()
+		partida.free()
+		return quantos
+	conferir("sem a pena, perto de 80 milagres em mil", absi(milagres.call([] as Array[String]) - 80) < 30, true)
+	conferir("com ela, perto de 160", absi(milagres.call(["pena"] as Array[String]) - 160) < 40, true)
 
 
 # Um texto que falta só apareceria no meio do jogo, então o teste passa por todos.
@@ -462,7 +541,8 @@ func testar_textos_do_folclore() -> void:
 	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/folclore.json"))
 	var estrofes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/cultura.json")).cordel.estrofes
 	var nomes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json")).nomes
-	conferir("as oito lendas têm texto", textos.seres.keys(), Folclore.IDS)
+	nomes.merge(textos.nomes)
+	conferir("as quinze lendas têm texto", textos.seres.keys(), Folclore.IDS)
 	var narradores := {}
 	for id: String in textos.seres:
 		var ficha: Dictionary = textos.seres[id]
@@ -473,7 +553,7 @@ func testar_textos_do_folclore() -> void:
 			return resposta.has("tesouro")).map(func(resposta: Dictionary) -> String: return resposta.tesouro), [Folclore.TESOUROS[id]])
 		conferir("%s: há saída sem precisar de nada" % id, ficha.respostas.any(func(resposta: Dictionary) -> bool: return not resposta.has("precisa")), true)
 		conferir("%s: tem estrofe de seis versos" % id, estrofes["viu_" + id].split("\n").size(), 6)
-	conferir("cada morador conta a sua", narradores.size() == 8 and nomes.has_all(narradores.keys()), true)
+	conferir("cada morador conta a sua", narradores.size() == Folclore.IDS.size() and nomes.has_all(narradores.keys()), true)
 
 
 func testar_compras_e_bancada() -> void:
@@ -669,12 +749,15 @@ func testar_falas() -> void:
 	var contadas: Array = [["um menino", lendas.papa_figo]]
 	for ser: Dictionary in lendas.seres.values():
 		for texto: String in [ser.causo.fala] + ser.conto.values() + ser.causo.respostas.map(func(r: Dictionary) -> String: return r.fim):
-			contadas.append([vila.nomes[ser.conta], texto])
+			contadas.append([lendas.nomes.get(ser.conta, vila.nomes.get(ser.conta)), texto])
 		contadas += [[ser.voz, ser.encontro], ["passante homem 1", ser.boato], ["passante mulher 3", ser.boato]]
 		for resposta: Dictionary in ser.respostas:
 			contadas.append([ser.voz, resposta.fim])
 			if resposta.has("falha"):
 				contadas.append([ser.voz, resposta.falha.fim])
+	for quem: String in lendas.contadores:
+		for frase: String in lendas.contadores[quem]:
+			contadas.append([lendas.nomes[quem], frase])
 	conferir("as lendas e quem conta têm voz", contadas.filter(func(dita: Array) -> bool:
 		return not ResourceLoader.exists(Som.arquivo_da_fala(dita[0], dita[1]))), [])
 	conferir("duas pessoas com o mesmo texto têm arquivos diferentes",
@@ -936,6 +1019,13 @@ func testar_finais() -> void:
 			for resposta: Dictionary in fala.respostas:
 				nascem.append(resposta.get("marca", ""))
 	var pedidas: Array = historia.epilogos.keys()
+	nascem.append("seis_portas")  # nasce em vila/jornada.gd, na sexta casa de fé
+	for m: Dictionary in ler_json("jornada").missoes:
+		pedidas.append_array(m.get("se", []))
+		for etapa: Dictionary in m.etapas:
+			for resposta: Dictionary in etapa.respostas:
+				nascem.append_array(resposta.get("marcas", []) + resposta.get("falha", {}).get("marcas", []))
+				pedidas.append_array(resposta.get("provas", []) + resposta.get("se", []) + resposta.get("se_nao", []))
 	conferir("toda conversa de fim de tarde abre depois de uma cena que existe",
 		historia.tardes.all(func(conversa: Dictionary) -> bool: return cenas.has(String(conversa.depois_de).trim_prefix("cena_"))), true)
 	for cena: Dictionary in historia.cenas + historia.tardes:
@@ -998,6 +1088,20 @@ func testar_tardes() -> void:
 	conferir("Joana volta em 1885", Historia.tarde(historia.tardes, partida).id, "tarde_jangada")
 	partida.marcas.append("cena_porta")
 	conferir("e não volta depois da última consulta", Historia.tarde(historia.tardes, partida), {})
+	# Quem é cativo em 1878 não pode aparecer assim em 1885: a conversa tem prazo.
+	var abre := {"tarde_preco": ["retirantes", "dose"], "tarde_conta": ["peste_terra", "capela"], "tarde_livro": ["iria", "capela"],
+		"tarde_remo": ["irma", "capela"], "tarde_dragao": ["capela", "porta"], "tarde_carta": ["capela", "porta"]}
+	for id: String in abre:
+		var so_ela: Array = historia.tardes.filter(func(conversa: Dictionary) -> bool: return conversa.id == id)
+		partida.marcas.assign(["cena_" + abre[id][0]])
+		conferir("%s abre depois de %s" % [id, abre[id][0]], Historia.tarde(so_ela, partida).get("id", ""), id)
+		partida.marcas.append("cena_" + abre[id][1])
+		conferir("%s fecha com %s" % [id, abre[id][1]], Historia.tarde(so_ela, partida), {})
+	# Há cenas que só um dos caminhos vê, e a conversa que espera uma delas some no outro.
+	var de_um_caminho: Array = historia.cenas.filter(func(cena: Dictionary) -> bool: return cena.has("se")).map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	conferir("nenhuma conversa de fim de tarde some num dos caminhos",
+		historia.tardes.filter(func(conversa: Dictionary) -> bool: return conversa.depois_de in de_um_caminho), [])
+	conferir("a conta de Sabino: 6 anos e meio, 52 semanas, 2 mil-réis", int(6.5 * 52 * 2), 676)
 	for conversa: Dictionary in historia.tardes:
 		for joana: Array in [[], ["joana_entregue"]]:
 			var quantas := Historia.filtrar(conversa.escolhas, joana).size()
@@ -1024,7 +1128,8 @@ func testar_partida_guardada() -> void:
 
 func testar_trilha() -> void:
 	var musicas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/musicas.json"))
-	var cenas: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json")).cenas
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var cenas: Array = historia.cenas + historia.tardes
 	conferir("toda cena da história tem música escolhida, ou silêncio de propósito", cenas.filter(func(cena: Dictionary) -> bool:
 		return not musicas.cenas.has(cena.id) or (musicas.cenas[cena.id] == "") != cena.get("forro", false)), [])
 	conferir("e o lugar dela existe", musicas.cenas.values().filter(func(lugar: String) -> bool:
@@ -1114,7 +1219,7 @@ func testar_guarda_roupa() -> void:
 	conferir("não dá para vestir o que não ganhou", partida.aparencia.roupa, "anselmo")
 	partida.dia = 11
 	partida.marcas.append("sereno_vive")
-	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia"])
+	conferir("uma escolha e o tempo trazem peças", GuardaRoupa.novas(partida), ["gibao", "bigode", "cavanhaque", "cheia", "cheio", "trancas"])
 	conferir("cada uma é anunciada uma vez só", GuardaRoupa.novas(partida), [])
 	GuardaRoupa.usar("roupa", "gibao", partida)
 	conferir("agora veste", partida.aparencia.roupa, "gibao")
@@ -1144,6 +1249,7 @@ func testar_fichas() -> void:
 	for achado: Dictionary in ler_json("sertao").achados.values():
 		if achado.has("veste"):
 			nomes.append(achado.nome)
+	nomes.append_array(ler_json("folclore").nomes.values())
 	for cena: Dictionary in ler_json("historia").cenas + ler_json("historia").tardes:
 		for ator: Dictionary in cena.get("elenco", []):
 			nomes.append(Aparencia.na_cena(cena.id, ator.nome))
@@ -1405,3 +1511,173 @@ func testar_reputacao() -> void:
 		abriu = abriu or partida.tentar_porteira(1, false)
 	conferir("de tanto pedir, a porteira abre uma vez só", [abriu, partida.cidades_abertas], [true, 2])
 	partida.free()
+
+
+# O nome do jogo mudou, mas a pasta das partidas guardadas não pode mudar junto.
+func testar_nome() -> void:
+	conferir("o jogo se chama O Doutor", ProjectSettings.get_setting("application/config/name"), "O Doutor")
+	conferir("a partida continua na pasta de sempre", OS.get_user_data_dir().ends_with("/Godot/app_userdata/O Doutor da Vila"), true)
+
+
+# --- A viagem até a capital --------------------------------------------------
+
+func testar_mapa_visto() -> void:
+	var grade := Mapa.novo()
+	conferir("o mapa começa escuro", [grade.size(), Mapa.por_cento(grade)], [Mapa.COLUNAS * Mapa.LINHAS, 0])
+	conferir("olhar em volta clareia", [Mapa.ver(grade, Vector3.ZERO), Mapa.visto(grade, Vector3(3, 0, 3)), Mapa.visto(grade, Vector3(0, 0, 80))], [true, true, false])
+	conferir("olhar de novo não muda nada", Mapa.ver(grade, Vector3.ZERO), false)
+	conferir("fora do mundo não há o que ver", [Mapa.ver(grade, Vector3(0, 0, 9000)), Mapa.visto(grade, Vector3(900, 0, 0))], [false, false])
+	for linha in Mapa.LINHAS:
+		for coluna in Mapa.COLUNAS:
+			Mapa.ver(grade, Mapa.meio(coluna, linha), 1.0)
+	conferir("quem anda tudo chega a 100", Mapa.por_cento(grade), 100)
+
+
+func testar_montaria() -> void:
+	conferir("quem começa, a cavalo, anda 2,1 vezes mais", Montaria.fator("cavalo", 1, "", []), 2.1)
+	conferir("com carga vai mais devagar, e o jumento sente menos",
+		[Montaria.fator("cavalo", 1, "carga", []) / 2.1 < Montaria.fator("jumento", 1, "carga", []) / 1.5, Montaria.fator("jumento", 1, "carga", []) < 1.5], [true, true])
+	conferir("quem monta bem quase não sente o peso", Montaria.fator("cavalo", 5, "pessoa", []) > Montaria.fator("cavalo", 1, "", []), true)
+	conferir("com alforje a carga não pesa", Montaria.fator("cavalo", 1, "carga", ["alforje"]), 2.1)
+	conferir("gente não vai no jumento, nem carga na mula", [Montaria.aceita("jumento", "pessoa"), Montaria.aceita("mula", "carga"), Montaria.aceita("mula", "pessoa")], [false, false, true])
+
+
+func testar_posse() -> void:
+	var partida := nova_partida()
+	conferir("Bento começa só com o Alazão", [Posse.pode_usar("alazao", partida), Posse.pode_usar("canela", partida)], [true, false])
+	conferir("o Alazão não se vende", [Posse.vender("alazao", partida), Posse.meus(partida).size()], [false, 0])
+	conferir("comprar uma vez, e não duas", [Posse.comprar("canela", partida), Posse.comprar("canela", partida), Posse.meus(partida)[0].preco], [true, false, 12])
+	conferir("o que é seu sai da lista da loja", Posse.a_venda(partida).any(func(um: Dictionary) -> bool: return um.id == "canela"), false)
+	partida.levando = {"missao": "agua", "tipo": "carga", "nome": "", "animal": "jumento", "id": "canela"}
+	conferir("animal carregado não se vende, nem aparece para vender", [Posse.vender("canela", partida), Posse.meus(partida).size()], [false, 0])
+	partida.levando = {}
+	conferir("vender devolve ao dono", [Posse.vender("canela", partida), Posse.e_seu("canela", partida)], [true, false])
+	partida.dinheiro = 1
+	conferir("sem moedas não há aluguel", [Posse.alugar("mansinha", partida), Posse.alugar("sereno", partida), partida.dinheiro], [false, true, 0])
+	# As contas do docs/passo-22: 20 de fome no começo e 20 por noite.
+	partida.ano = 1878
+	for noite in 3:
+		Bichos.passar_a_noite(partida, "alazao", "cavalo")
+	conferir("três noites sem comida: 80, e ele enfraquece", [Bichos.fome(partida, "alazao"), Bichos.pressa(partida, "alazao")], [80, 0.7])
+	Bichos.passar_a_noite(partida, "alazao", "cavalo")
+	conferir("na quarta ele se magoa", [Bichos.fome(partida, "alazao"), Bichos.amizade(partida, "alazao")], [100, 25])
+	partida.ano = 1881
+	partida.bichos.alazao.fome = 0
+	Bichos.passar_a_noite(partida, "alazao", "cavalo")
+	conferir("depois da seca ele pasta sozinho, e a fome cresce a metade", Bichos.fome(partida, "alazao"), 10)
+	Posse.comprar("mansinha", partida)
+	partida.bichos.mansinha = {"amizade": -40, "fome": 100}
+	Posse.passar_a_noite(partida)
+	conferir("maltratado demais, foge", [Posse.e_seu("mansinha", partida), "bicho_fugiu" in partida.avisos], [false, true])
+	conferir("a charrete leva gente e não leva carga, e o velocípede não leva nada",
+		[Montaria.aceita("charrete", "pessoa"), Montaria.aceita("charrete", "carga"), Montaria.aceita("carroca", "carga"), Montaria.aceita("velocipede", "pessoa")], [true, false, true, false])
+	var textos := ler_json("animais")
+	conferir("todo animal e veículo tem dica", Posse.LISTA.values().all(func(um: Dictionary) -> bool: return textos.dicas.montar.has(um.tipo)), true)
+	partida.free()
+
+
+func testar_trem_e_ritos() -> void:
+	conferir("o trem sai e chega parado, e no meio está no meio", [Trem.lugar(0, 100, 0.0), Trem.lugar(0, 100, 0.5), Trem.lugar(0, 100, 1.0)], [0.0, 50.0, 100.0])
+	conferir("no primeiro décimo da viagem anda só 2,8% do caminho", is_equal_approx(Trem.lugar(0, 100, 0.1), 2.8), true)
+	conferir("nada nasce em cima dos trilhos", [Lugares.livre(Vector3(Trem.TRILHO, 0, 420)), Lugares.livre(Vector3(46, 0, 470))], [false, true])
+	var textos := ler_json("ritos")
+	conferir("todo rito tem os textos de que precisa", Ritos.LISTA.keys().all(func(id: String) -> bool:
+		return textos.ritos[id].has_all(["titulo", "hora", "quem", "texto", "bem", "vexame", "olhou"]) and textos.ritos[id].has("batida") == Ritos.LISTA[id].has("batida_policial")), true)
+	conferir("toda casa de fé tem a sua reunião", Lugares.SAGRADOS.keys().all(func(casa: String) -> bool:
+		return Ritos.LISTA.values().any(func(rito: Dictionary) -> bool: return rito.casa == casa)), true)
+	conferir("a polícia bate em uma noite de cada cinco", [Ritos.como_foi("toque", 0.0, 0.19), Ritos.como_foi("toque", 0.0, 0.21), Ritos.como_foi("missa", 0.0, 0.0)], ["batida", "bem", "bem"])
+
+
+func testar_jornada() -> void:
+	conferir("fama 100 sem carta não abre a capital", Cidades.abertas_com(100, 1), 4)
+	conferir("com a carta, abre", Cidades.abertas_com(90, 4, ["carta_da_capital"]), 5)
+	conferir("a carta não pula as outras cidades", Cidades.abertas_com(70, 1, ["carta_da_capital"]), 2)
+	var insistente := nova_partida()
+	insistente.cidades_abertas = 4
+	insistente.fama = 100
+	conferir("lábia nenhuma abre a capital sem carta", [insistente.tentar_porteira(4, false), insistente.cidades_abertas, insistente.feito_hoje], [false, 4, [] as Array[String]])
+	insistente.free()
+	conferir("há uma porteira entre cada duas cidades", range(Cidades.PORTEIRAS.size()).all(func(i: int) -> bool:
+		return Cidades.PORTEIRAS[i] > Cidades.LISTA[i].centro.z and Cidades.PORTEIRAS[i] < Cidades.LISTA[i + 1].centro.z), true)
+	var textos := ler_json("jornada")
+	var ids := {}
+	var erros: Array[String] = []
+	for m: Dictionary in textos.missoes:
+		ids[m.id] = true
+	for m: Dictionary in textos.missoes:
+		for antes: String in m.get("depois_de", []):
+			if not ids.has(antes):
+				erros.append("%s depende de %s" % [m.id, antes])
+		if m.get("fe", false) and not Lugares.SAGRADOS.has(m.id):
+			erros.append("%s não tem casa" % m.id)
+		for i in m.etapas.size():
+			var etapa: Dictionary = m.etapas[i]
+			if i > 0 and etapa.diario == "":
+				erros.append("%s, etapa %d sem diário" % [m.id, i])
+			for resposta: Dictionary in etapa.respostas:
+				for fim: Dictionary in [resposta] + ([resposta.falha] if resposta.has("falha") else []):
+					if fim.get("vai", 1) >= m.etapas.size() and m.etapas.size() > 1 or fim.fim == "":
+						erros.append("%s, etapa %d: %s" % [m.id, i, resposta.texto])
+					# Quem pega gente ou carga tem de achar, na etapa seguinte, quem recebe.
+					if fim.has("leva") and not m.etapas[int(fim.vai)].get("espera_carga", false):
+						erros.append("%s: ninguém recebe a carga" % m.id)
+					if fim.has("final") and not textos.finais.has(fim.final):
+						erros.append("%s: final sem texto" % m.id)
+			# Sempre há uma saída que não pede moeda, prova nem marca.
+			if not etapa.respostas.any(func(r: Dictionary) -> bool: return not (r.has("provas") or r.has("se") or r.get("dinheiro", 0) < 0)):
+				erros.append("%s, etapa %d: pode ficar sem saída" % [m.id, i])
+	conferir("as %d missões estão bem amarradas" % ids.size(), erros, [] as Array[String])
+	var partida := nova_partida()
+	var passageira: Dictionary = textos.missoes.filter(func(m: Dictionary) -> bool: return m.id == "passageira")[0]
+	conferir("em 1878 a passageira espera", Jornada.aberta(partida, passageira), true)
+	partida.ano = 1885
+	conferir("depois da abolição no Ceará, não há de quem fugir", Jornada.aberta(partida, passageira), false)
+	partida.jornada.passageira = 1
+	conferir("mas quem começou pode acabar", Jornada.aberta(partida, passageira), true)
+	partida.free()
+
+
+func testar_estado() -> void:
+	var partida := nova_partida()
+	conferir("no primeiro dia nada pesa", partida.estados(), [] as Array[String])
+	conferir("uma dose solta a língua, muitas enrolam", ["", "alegre", "tonto", "bebado"], [0.0, 0.3, 0.4, 0.6].map(Estado.de_bebida))
+	var chance: int = partida.chance_de_convencer()
+	partida.embriaguez = 0.6
+	partida.de_pijama = true
+	conferir("bêbado e de pijama: 25 pontos a menos", chance - partida.chance_de_convencer(), 25)
+	conferir("e uma pergunta a menos", partida.perguntas_por_consulta(), 1)
+	var antes := [partida.honra, partida.fama]
+	partida.atender("Rita", "admitir", "resfriado")
+	var custou := [partida.honra - antes[0], partida.fama - antes[1]]
+	var sobrio := nova_partida()
+	antes = [sobrio.honra, sobrio.fama]
+	sobrio.atender("Rita", "admitir", "resfriado")
+	conferir("atender assim custa 3 de honra e 6 de fama a mais", [sobrio.honra - antes[0] - custou[0], sobrio.fama - antes[1] - custou[1]], [3, 6])
+	partida.dormir()
+	conferir("dorme bêbado, acorda de ressaca e de pijama", partida.estados(), ["ressaca", "pijama"] as Array[String])
+	partida.alimentar(0, 80)
+	conferir("água cura a ressaca", partida.ressaca, false)
+	partida.de_pijama = false
+	for i in 2:
+		partida.dormir()
+		partida.de_pijama = false
+	conferir("com quatro noites sem banho a manhã avisa", [partida.asseio.banho, "falta_banho" in partida.avisos], [4, true])
+	conferir("sujo, o risco de adoecer cresce", snappedf(Estado.vezes(partida.estados(), "risco"), 0.01), 1.3)
+	partida.guardar()
+	var outra := nova_partida()
+	outra.carregar()
+	conferir("o estado fica guardado", [outra.asseio, outra.de_pijama], [partida.asseio, partida.de_pijama])
+	partida.foi_preso()
+	conferir("a cadeia suja três noites de uma vez e não dá pijama", [partida.asseio.banho, partida.de_pijama], [7, false])
+	partida.cuidar_de_si("banho")
+	partida.fome = 0
+	partida.sede = 0
+	partida.asseio.barba = 0
+	conferir("de banho tomado e alimentado, fica bem", partida.estados(), ["bem"] as Array[String])
+	conferir("e convence 5 pontos mais", partida.chance_de_convencer(), 40 + roundi(0.2 * partida.fama) + RegrasPartida.Reputacao.palavra(partida.honra))
+	DirAccess.remove_absolute(partida.arquivo)
+	for uma: Node in [partida, sobrio, outra]:
+		uma.free()
+	var textos := ler_json("asseio")
+	conferir("todo estado que se vê tem nome no menu", Estado.PESOS.keys().filter(func(estado: String) -> bool: return not textos.estados.has(estado)), ["doente"])
+	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.fala_pijama)), true)

@@ -61,7 +61,7 @@ func particulas(quais: CPUParticles3D, forma: Mesh, quantas: int, vida: float, r
 	add_child(quais)
 
 
-# Poças nas três ruas principais: uma forma só, desenhada 60 vezes de uma vez.
+# Poças nas ruas principais: uma forma só, desenhada 20 vezes por cidade, de uma vez.
 func empocar() -> void:
 	var forma := CylinderMesh.new()
 	forma.top_radius = 1.0
@@ -77,12 +77,12 @@ func empocar() -> void:
 	var todas := MultiMesh.new()
 	todas.transform_format = MultiMesh.TRANSFORM_3D
 	todas.mesh = forma
-	todas.instance_count = 60
+	todas.instance_count = 20 * Cidades.LISTA.size()
 	var dado := RandomNumberGenerator.new()
 	dado.seed = 1880
 	for i in todas.instance_count:
 		var tamanho := Vector3(dado.randf_range(0.25, 0.9), 1, dado.randf_range(0.2, 0.6))
-		var centro: Vector3 = Cidades.LISTA[i % 3].centro
+		var centro: Vector3 = Cidades.LISTA[i % Cidades.LISTA.size()].centro
 		todas.set_instance_transform(i, Transform3D(Basis(Vector3.UP, dado.randf() * TAU).scaled_local(tamanho),
 			centro + Vector3(dado.randf_range(-3.5, 3.5), 0.014, dado.randf_range(-22, 16))))
 	pocas.multimesh = todas

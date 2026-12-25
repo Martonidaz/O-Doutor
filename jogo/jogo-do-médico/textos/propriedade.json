@@ -1,0 +1,138 @@
+{
+ "em_moedas": "{n} moedas",
+ "mais": "Ver mais",
+ "voltar": "Voltar",
+ "moveis": {
+  "piano": "Piano de armário", "poltrona": "Poltrona de couro", "comoda": "Cômoda com espelho", "estante": "Estante de livros",
+  "oratorio": "Oratório com vela", "filtro": "Filtro de barro", "vaso": "Vaso de mandacaru",
+  "maca": "Maca de exame", "armario": "Armário de vidros", "placa": "Placa pintada a ouro", "biombo": "Biombo de pano",
+  "lavatorio": "Lavatório com jarro", "jardineira": "Jardineira de flores"
+ },
+ "cantos": {"fundo": "ao lado da bancada", "bau": "junto do baú", "canto": "no canto da entrada", "porta_esquerda": "à esquerda da porta", "porta_direita": "à direita da porta", "": "guardado"},
+ "partes": {"dentro": "Paredes de dentro", "fora": "Fachada da casa", "porta": "Porta e barrado da casa", "consultorio": "Fachada do consultório", "detalhe": "Porta e barrado do consultório"},
+ "cores": {"cal": "Branco de cal", "amarelo": "Amarelo de ocre", "rosa": "Rosa antigo", "azul": "Azul de céu", "verde": "Verde de folha", "barro": "Vermelho de barro", "anil": "Azul de anil", "vinho": "Vinho", "mata": "Verde de mata"},
+ "marcenaria": {
+  "texto": "Conforto da casa: {conforto}. É vida a mais ao acordar.\nCapricho do consultório: {capricho}. Cada 10 dão 1 de fama por manhã.\nVocê tem {dinheiro} moedas.",
+  "casa": "Móveis para a casa",
+  "consultorio": "Reformas do consultório",
+  "tintas": "Tintas     (5 moedas a lata)",
+  "arrumar": "Mudar um móvel de canto",
+  "movel": "{nome}, {pontos} de conforto     ({preco})",
+  "reforma": "{nome}, {pontos} de capricho     ({preco})",
+  "seu": "já é seu",
+  "arrumar_texto": "A casa tem cinco cantos. Um toque leva o móvel para o próximo canto vazio. O que fica guardado não dá conforto.",
+  "arrumar_opcao": "{nome}     ({canto})",
+  "tintas_texto": "Que parte vamos pintar?",
+  "sem_escritura": "A casa ainda não é sua, e Mestre Jurandir só pinta parede de quem tem escritura. Ela se compra na coletoria.",
+  "cor_em_uso": "é a de agora",
+  "falas": {
+   "movel": "Entrego hoje mesmo, doutor. Meu menino já saiu com ele na cabeça.",
+   "tinta": "Duas demãos, e não encoste antes de secar. Todo mundo encosta."
+  }
+ },
+ "coletoria": {
+  "texto_vazio": "Você não deve nada. A próxima conta chega em {dias} dias. Nesta semana entraram {renda} moedas.\nVocê tem {dinheiro} moedas.",
+  "texto": "Imposto de 10% do que entrou na semana{decima}.\nDepois do prazo: multa de 10% e juros de 5% ao dia.\nCom 5 dias de atraso, seu nome vai para a porta. Com 10, vem a penhora.\nVocê tem {dinheiro} moedas.",
+  "decima": ", mais 3 moedas da casa própria",
+  "conta": "Pagar a conta do dia {chegou}: {valor} moedas     ({prazo})",
+  "prazo": "vence no dia {vence}",
+  "prazo_hoje": "vence hoje",
+  "prazo_atraso": "{dias} dias de atraso, era {era}",
+  "esconder": "Declarar só a metade: {valor} moedas     (30% de ser pego)",
+  "pedir": "Pedir mais 3 dias     (convencer: {chance}%)",
+  "escritura": "Comprar a escritura da sua casa     ({preco} moedas)",
+  "tem_escritura": "A casa é sua, com papel e carimbo.",
+  "escritura_nota": "Com a escritura, você acorda com 5 de vida a mais e pode pintar a casa. E paga 3 moedas a mais por semana.",
+  "falas": {
+   "pagou": "Recebido. Carimbado. O Império agradece, e eu também, que aqui ninguém nunca vem sorrindo.",
+   "pagou_tarde": "Com multa e juros. O tempo, doutor, também cobra imposto.",
+   "metade": "Só isso, doutor? Semana fraca. Eu anoto. E às vezes eu confiro.",
+   "deu_prazo": "Três dias. Eu nunca disse isso, e o senhor nunca ouviu.",
+   "negou_prazo": "Se eu der prazo a um, a fila chega em Pernambuco. Não.",
+   "escritura": "Assine aqui, aqui e aqui. Parabéns: agora o telhado que pinga é seu."
+  }
+ },
+ "recados": {
+  "chegou": "Chegou uma conta da coletoria: {valor} moedas. Você tem {dias} dias para pagar sem multa.",
+  "vence_hoje": "O imposto de {valor} moedas vence hoje. Amanhã ele começa a crescer.",
+  "atrasada": "Seu imposto está atrasado {dias} dias. Já são {valor} moedas.",
+  "na_porta": "Seu nome amanheceu na porta da coletoria, na lista dos devedores. São {valor} moedas. Em {dias} dias vem a penhora.",
+  "malha": "Seu Epaminondas conferiu os livros e achou a metade que faltava. Chegou uma conta de {valor} moedas, para dois dias.",
+  "penhora": "O fiscal veio com dois soldados. Levou {valor} moedas{bens}. A dívida acabou.",
+  "penhora_e_policia": "O fiscal veio com dois soldados. Levou {valor} moedas{bens}. Não bastou, e a polícia tomou nota do seu nome.",
+  "bens": " e também: {lista}"
+ },
+ "escambo": {
+  "abrir": "Vender ou trocar o que é seu",
+  "titulo": "Vender ou trocar",
+  "texto": "Vendendo, você recebe metade do preço. Trocando por mercadoria, o que é seu vale 70%.",
+  "nada": "Você não tem nada que interesse a esta loja.",
+  "vender": "Vender",
+  "trocar": "Trocar por mercadoria",
+  "vender_texto": "O que você vende?",
+  "vender_opcao": "{nome}     (recebe {valor})",
+  "querer_texto": "O que você quer levar? Na troca vale o preço cheio, sem pechincha.",
+  "querer_opcao": "{nome}     (vale {preco})",
+  "oferta_texto": "Você quer: {nome}, que vale {preco}.\nVocê pôs no balcão {soma}. {falta}",
+  "falta": "Faltam {n} em moedas.",
+  "sobra": "Passou {n}, e o que passa não volta.",
+  "certo": "É a conta certa.",
+  "por": "{nome}     (vale {valor})",
+  "tirar": "No balcão: {nome}     (vale {valor})",
+  "fechar": "Fechar a troca",
+  "fechar_com": "Fechar a troca, com mais {n} moedas",
+  "mala": {"ervas": "Uma erva", "doses": "Uma dose caseira"}
+ },
+ "curral": {
+  "animais": "Ver os animais",
+  "animais_texto": "Depois da compra, o animal espera no pasto onde está hoje. Amanhã ele amanhece atrás do Alazão. Precisa de comida e de carinho.\nVocê tem {dinheiro} moedas.",
+  "veiculos": "Ver os veículos",
+  "veiculos_texto": "Os três primeiros esperam na rua da vila. Os outros, onde o dono deixou.\nVocê tem {dinheiro} moedas.",
+  "seu": "já é seu",
+  "notas": {
+   "canela": "Canela, jumenta mansa: leva carga quase sem perder o passo",
+   "mansinha": "Mansinha, égua calma: leva gente e carga",
+   "corisco": "Corisco, cavalo ligeiro e bravo: pede montaria nível 3",
+   "carro_de_boi": "Carro de boi: lento, leva gente e carga, está com Seu Crispim",
+   "jangada": "Jangada: leva gente e carga na água, está com Mestre Libânio"
+  }
+ },
+ "veiculos": {
+  "carroca": "Carroça com burro", "velocipede": "Velocípede de roda alta", "charrete": "Charrete de passeio"
+ },
+ "veiculos_notas": {
+  "carroca": "Carroça com burro: o que você faz vende 25% mais caro",
+  "velocipede": "Velocípede de roda alta: voa na estrada e empaca no mato",
+  "charrete": "Charrete de passeio: a mais rápida, e 1 de fama por manhã"
+ },
+ "subir": {"carroca": "E   Subir na carroça", "velocipede": "E   Subir no velocípede", "charrete": "E   Subir na charrete"},
+ "oficio": {
+  "abrir": "Fazer bebidas e produtos",
+  "usar": "Abrir a despensa",
+  "titulo": "Tacho e alambique",
+  "texto": "Na despensa: {insumos}.{descansando}\nO que falta se compra no engenho, no sul da vila. Erva se colhe no mato.",
+  "opcao": "{nome}: {leva}     (rende {rende}{espera})",
+  "espera_um": ", pronto amanhã",
+  "espera": ", pronto em {dias} dias",
+  "descansando": "\nDescansando: {lista}.",
+  "tacho": "{nome}, até o dia {dia}",
+  "despensa_titulo": "A despensa",
+  "despensa_texto": "O que você fez e ainda não vendeu. Quem compra é o engenho.",
+  "despensa_vazia": "A despensa está vazia. Nem o rato veio olhar.",
+  "consumir": "{nome}, você tem {n}     ({efeito})",
+  "so_vender": "serve para vender",
+  "prontos": "Ficou pronto na sua despensa: {lista}.",
+  "vender": "Vender o que você fez",
+  "vender_texto": "A primeira vale mais. Cada uma igual, no mesmo dia, baixa 15% do preço da próxima.",
+  "vender_opcao": "{nome}, você tem {n}     (recebe {valor})",
+  "nada": "Você ainda não fez nada para vender. A bancada fica na sua casa.",
+  "dar_sabao": "Dar um sabão às lavadeiras do poço",
+  "sabao": "Você deu sabão às lavadeiras. Elas riram, cheiraram e guardaram na trouxa, que sabão de cheiro não se gasta à toa.",
+  "efeitos": {"vida": "vida", "fome": "fome", "sede": "sede", "embriaguez": "embriaga"}
+ },
+ "insumos": {"aguardente": "aguardente", "acucar": "açúcar", "fruta": "fruta", "sebo": "sebo", "ervas": "erva"},
+ "produtos": {
+  "refresco": "Refresco de umbu", "alua": "Aluá de abacaxi", "licor": "Licor de jenipapo", "vinho_de_caju": "Vinho de caju", "raizada": "Raizada na cachaça",
+  "xarope": "Xarope de casca", "pomada": "Pomada de sebo e erva", "sabao": "Sabão de cheiro", "vela": "Vela de sebo"
+ }
+}

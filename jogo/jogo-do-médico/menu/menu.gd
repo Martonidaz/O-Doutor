@@ -7,7 +7,17 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"peneira": "peneira", "fumo": "fumo de corda", "mingau": "cuia de mingau", "pente": "pente de osso",
 	"assobio": "assobio do Saci", "cipo": "cipó da Caipora", "fita": "fita da Comadre", "freio": "freio da mula",
 	"figa": "figa de Cícero", "lamparina": "lamparina azul", "concha": "concha do açude", "caco": "caco da botija",
-	"cacete": "cacete de jucá", "relho": "relho", "facao": "facão", "garrucha": "garrucha"}
+	"cacete": "cacete de jucá", "relho": "relho", "facao": "facão", "garrucha": "garrucha",
+	"almofariz": "almofariz", "balanca": "balança de pó", "caderneta": "caderneta de sintomas", "termometro": "termômetro",
+	"guia_de_plantas": "guia das plantas", "manual_de_quimica": "manual de química", "livro_de_retorica": "livro de retórica",
+	"rede": "rede de algodão", "botas": "botas de couro", "sela": "sela", "alforje": "alforje", "relogio": "relógio de bolso",
+	"camisa_xadrez": "camisa xadrez", "gravata": "gravata de seda", "cartola": "cartola", "livro_de_xadrez": "livro de xadrez",
+	"baralho_marcado": "baralho marcado", "alianca": "aliança",
+	"lupa": "lupa", "martelo_de_reflexo": "martelo de reflexo", "pincas": "pinças", "lampiao_de_exame": "lampião de exame", "microscopio": "microscópio",
+	"colete": "colete listrado", "panama": "chapéu panamá", "boina": "boina", "flor": "flor de lapela", "lenco_de_chita": "lenço de chita",
+	"poncho": "poncho", "monoculo": "monóculo", "fraque": "fraque",
+	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
+	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
 
 
 var mouse_antes := Input.MOUSE_MODE_CAPTURED
@@ -75,7 +85,10 @@ func por_selos(texto: Label, nomes: Array[String]) -> void:
 func agora() -> String:
 	var vila := get_tree().current_scene
 	var objetivo := vila.get_node_or_null("%Objetivo") as Label
-	return (objetivo.text + "\n" + vila.get_node("%Noticias").text).strip_edges() if objetivo else ""
+	if objetivo == null:
+		return ""
+	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.jornada.andamento()
+	return "\n".join(linhas).strip_edges()
 
 
 func preencher() -> void:

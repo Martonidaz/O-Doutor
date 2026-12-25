@@ -16,7 +16,27 @@
   "virar": "Virar a página",
   "fechar": "Fechar o caderno",
   "ouviu": "Você ouviu, e ainda não viu.",
+  "faltam": "Páginas em branco: {n}.\n\nOs causos não moram só em Olho d'Água. Pergunte ao tropeiro depois da primeira porteira, em Pedra Branca e no lajedo dela, ao vaqueiro da estrada, no arraial, em Serra Dourada e na mina.",
   "fim": "Você veio de longe para dizer ao povo o que é verdade, e encheu um caderno com o que não sabe explicar. Continua sendo médico. Só aprendeu a escrever \"não sei\" com a letra mais bonita."
+ },
+ "nomes": {"Zeferino": "Seu Zeferino, o tropeiro", "Donana": "Donana, a rendeira", "Zabele": "Zabelê, o vaqueiro", "Amalia": "Mestra Amália", "quirino": "Mestre Quirino", "bernarda": "Tia Bernarda", "anselmo": "Seu Anselmo"},
+ "contadores": {
+   "Zeferino": [
+     "O burro sabe o caminho. Eu só pago a comida dele.",
+     "Tropeiro não mora, doutor. Tropeiro passa."
+   ],
+   "Donana": [
+     "Renda é paciência com linha, doutor.",
+     "Esta aqui é para um casamento. O noivo ainda não sabe."
+   ],
+   "Zabele": [
+     "Boi manso anda sozinho. Gente é que precisa de vaqueiro.",
+     "Esse gibão já levou mais espinho que São Sebastião."
+   ],
+   "Amalia": [
+     "Tenho doze alunos e sete cartilhas. Hoje a conta foi: dividir.",
+     "Quem aprende a ler nunca mais assina com o dedo dos outros."
+   ]
  },
  "seres": {
   "saci": {
@@ -264,6 +284,384 @@
    "boato": "Amanheceu um buraco debaixo do juazeiro. Tatu não faz canto reto.",
    "tesouro": "Caco da botija. Quem já deu ouro fala de outro jeito: convencer fica mais fácil.",
    "pista": "Dormir e esperar o sonho. Depois, cavar de noite, sem ninguém por perto."
+  },
+  "moca": {
+   "conta": "Zeferino",
+   "titulo": "A moça da estrada",
+   "voz": "A moça da estrada",
+   "causo": {
+    "fala": "Tropeiro velho não viaja de noite sem olhar a garupa, doutor. Tem uma moça de branco que espera na beira desta estrada, antes de Pedra Branca. Ela só fala com quem vem a cavalo. Pede para ir na garupa, e o cavalo não sente peso nenhum.",
+    "respostas": [
+     {
+      "texto": "Perguntar se ele já a levou",
+      "fim": "Uma vez. Falei a viagem inteira. No arco da cidade, eu estava falando sozinho."
+     },
+     {
+      "texto": "Perguntar o que ela quer",
+      "fim": "Chegar, doutor. Todo mundo na estrada só quer isso."
+     }
+    ]
+   },
+   "dica": "E   Falar com a moça",
+   "encontro": "Ela está de branco, na beira da estrada, com um xale dobrado no braço. Olha a maleta antes de olhar o senhor. \"É médico? Meu marido foi buscar um. Disseram que era só até amanhecer. Faz vinte anos que eu espero amanhecer.\"",
+   "respostas": [
+    {
+     "texto": "Levar a moça na garupa até Pedra Branca",
+     "marca": "moca_garupa",
+     "honra": 6,
+     "tesouro": "xale",
+     "leva": [
+      0,
+      98
+     ],
+     "fim": "A estrada passa calada. O cavalo não estranha. No arco da cidade, o frio sai das suas costas. \"Chegou tarde\", diz a voz, já de longe. \"Mas chegou.\" Na sela ficou o xale, ainda dobrado, do tamanho certo para uma criança."
+    },
+    {
+     "texto": "Perguntar o nome do médico que não veio",
+     "marca": "moca_nome",
+     "honra": 2,
+     "fim": "\"Se eu soubesse, não esperava. Rogava praga.\" Ela ri, e o riso não sai do lugar. \"O senhor também tem alguém esperando?\" Quando você pensa na resposta, a beira da estrada está vazia."
+    },
+    {
+     "texto": "Receitar um calmante e cobrar a consulta",
+     "marca": "moca_cobrou",
+     "honra": -8,
+     "dinheiro": 3,
+     "fim": "Ela paga com três moedas frias, do tempo de outro imperador. \"Obrigada, doutor. O primeiro também cobrou antes.\" Você passa a noite tentando esquentar a mão."
+    }
+   ],
+   "conto": {
+    "moca_garupa": "O senhor não falou nada a viagem toda? Então foi melhor companhia do que eu.",
+    "moca_nome": "Ela lhe perguntou isso? A mim, perguntou se a estrada acabava.",
+    "moca_cobrou": "Três moedas do outro imperador? Não gaste, doutor. Alguém ainda vem buscar o troco."
+   },
+   "boato": "Dizem que tem moça na estrada pedindo garupa. A minha mula já se ofereceu.",
+   "tesouro": "Xale da moça da estrada. Quem o leva chega antes: a pé, o senhor anda e corre um décimo mais depressa.",
+   "pista": "De noite e com o cavalo, na beira da estrada entre a primeira porteira e Pedra Branca. Apear para conversar."
+  },
+  "papa_figo": {
+   "conta": "Donana",
+   "titulo": "O Papa-Figo",
+   "voz": "O velho do saco",
+   "causo": {
+    "fala": "Quando escurece, eu recolho a renda e os netos. O Papa-Figo desce esta rua com um saco nas costas e uma sineta na mão. Dizem que ele tem uma doença que só passa comendo fígado de criança. Eu nunca vi faltar criança. Mas também nunca abri a porta para contar.",
+    "respostas": [
+     {
+      "texto": "Perguntar por que ele toca uma sineta",
+      "fim": "Agora que o senhor falou... Bicho que caça não avisa, não é?"
+     },
+     {
+      "texto": "Dizer que fígado não cura doença nenhuma",
+      "fim": "Então avise a ele, doutor. Mas avise de longe."
+     }
+    ]
+   },
+   "dica": "E   Falar com o velho do saco",
+   "encontro": "O velho para a três passos e toca a sineta, como quem pede desculpa. Tem o rosto inchado e as mãos enroladas em pano. \"Não chegue perto, doutor. É mal de lázaro. No saco? Minha rede, uma caneca e a boneca da minha filha. Foi ela quem jogou a primeira pedra. Ensinaram bem.\"",
+   "respostas": [
+    {
+     "texto": "Chegar perto e tratar as feridas dele",
+     "marca": "figo_tratou",
+     "honra": 9,
+     "fama": -3,
+     "medicina": 3,
+     "tesouro": "saco",
+     "fim": "Você lava as feridas e troca os panos. Remédio para a doença não existe, e você diz isso. Ele chora de susto: fazia onze anos que ninguém encostava nele. Dá a você o saco vazio. \"A rede eu levo no ombro. O medo deles é que pesava.\""
+    },
+    {
+     "texto": "Vender a ele um tônico para o fígado",
+     "marca": "figo_vendeu",
+     "honra": -10,
+     "dinheiro": 8,
+     "fim": "Oito moedas, contadas com dedos que não sentem o metal. \"E é do meu ou do das crianças?\", ele pergunta, e guarda a garrafa ao lado da boneca."
+    },
+    {
+     "texto": "Gritar que pegou o Papa-Figo",
+     "marca": "figo_gritou",
+     "honra": -8,
+     "fama": 6,
+     "fim": "As janelas se abrem todas de uma vez, e as pedras também. O velho sai da cidade tocando a sineta, para ninguém se assustar no escuro. No outro dia, três pais lhe agradecem."
+    }
+   ],
+   "conto": {
+    "figo_tratou": "Uma boneca? Eu fiz a renda do vestido dessa boneca, doutor. Traga ele aqui. De dia.",
+    "figo_vendeu": "Tônico para o fígado? O senhor vendeu a história de volta para ele.",
+    "figo_gritou": "Pois é, doutor. Dormimos bem. Eu só queria ter escutado a sineta de outro jeito."
+   },
+   "boato": "Minha avó diz que o doutor apertou a mão do Papa-Figo. E contou os dedos depois.",
+   "tesouro": "Saco de estopa. Cabe mais do que parece: cada preparo de doses rende uma a mais.",
+   "pista": "De noite, sem chuva, na rua de Pedra Branca. Escutar a sineta."
+  },
+  "mae_da_lua": {
+   "conta": "quirino",
+   "titulo": "A mãe-da-lua",
+   "voz": "A mãe-da-lua",
+   "causo": {
+    "fala": "Em noite de lua clara, uma mulher chora aqui atrás do lajedo, doutor. De dia, o senhor procura e só acha um toco. É a mãe-da-lua. Dizem que foi moça, e que o noivo saiu para trabalhar na pedra e não voltou. Ela canta descendo, como quem perde o fôlego. Eu conheço bem esse canto. É o da minha tosse.",
+    "respostas": [
+     {
+      "texto": "Perguntar como se chega perto",
+      "fim": "Devagar, e sem lampião. Ela vê de olho fechado."
+     },
+     {
+      "texto": "Dizer que é só um pássaro",
+      "fim": "Pode ser. O senhor nunca chorou por uma coisa que era só uma coisa?"
+     }
+    ]
+   },
+   "aviso": "A lua hoje está clara. No lajedo de Pedra Branca, um toco vai abrir os olhos.",
+   "dica": "E   Chegar perto do toco",
+   "andando": "O canto parou. Aqui só há um toco. Fique quieto e espere.",
+   "encontro": "O toco abre dois olhos amarelos, grandes demais. O canto desce em cinco notas, e na última parece dizer um nome. \"Foi, foi, foi...\" Pode ser um pássaro. Pode ser uma mulher que não achou outro jeito de continuar esperando.",
+   "respostas": [
+    {
+     "texto": "Sentar na pedra e ouvir até o fim",
+     "marca": "lua_ouviu",
+     "honra": 5,
+     "tesouro": "pena",
+     "fim": "Você não pergunta nada, não receita nada. Quando a lua muda de lado, ela se cala. No chão há uma pena da cor da pedra. Foi a única consulta do mês em que ninguém mentiu."
+    },
+    {
+     "texto": "Responder imitando o canto",
+     "marca": "lua_imitou",
+     "honra": 1,
+     "fama": 3,
+     "fim": "Você canta as cinco notas. Ela inclina a cabeça e responde com seis. Passam a noite nisso. De manhã você está rouco, e alguém em Pedra Branca jura que agora são duas."
+    },
+    {
+     "texto": "Atirar uma pedra para ver se é toco",
+     "marca": "lua_pedra",
+     "honra": -5,
+     "fim": "Era toco. A pedra bate em madeira seca. Mas o canto continua, agora atrás de você, e assim vai até a porta de casa."
+    }
+   ],
+   "conto": {
+    "lua_ouviu": "Ouviu até o fim? Pois eu, em trinta anos, sempre fui dormir antes da última nota.",
+    "lua_imitou": "Então era o senhor! Eu disse à mulher: essa segunda está desafinada.",
+    "lua_pedra": "Pedra, doutor? Aqui a gente já joga pedra o dia inteiro. De noite, deixe a moça cantar."
+   },
+   "boato": "Deram bom-dia para um toco no lajedo. O toco piscou.",
+   "tesouro": "Pena da mãe-da-lua. Quem sabe escutar vê mais gente sarar sem explicação: o dobro de milagres.",
+   "pista": "No lajedo de Pedra Branca, em noite de lua clara e sem chuva: de meia-lua crescente a meia-lua minguante."
+  },
+  "cabriola": {
+   "conta": "anselmo",
+   "titulo": "A Cabra Cabriola",
+   "voz": "A Cabriola",
+   "causo": {
+    "fala": "Esta moda da rabeca é antiga: \"Eu sou a Cabra Cabriola, que come meninos aos pares\". A mãe sai de noite para trabalhar e diz: só abram para a minha voz. Aí vem a Cabriola e imita a mãe. Aqui no arraial ela passa de porta em porta. Mas anda rouca, coitada. Menino nenhum acredita.",
+    "respostas": [
+     {
+      "texto": "Perguntar o que acontece se ela ficar boa",
+      "fim": "Aí o senhor me diz, doutor. Quem cura garganta é o senhor."
+     },
+     {
+      "texto": "Perguntar onde as mães trabalham de noite",
+      "fim": "Na casa de quem tem empregada para cuidar dos filhos."
+     }
+    ]
+   },
+   "dica": "E   Falar com quem bate na porta",
+   "encontro": "É uma cabra em pé, do tamanho de um homem, com brasa nos olhos e um lenço amarrado no pescoço. A voz sai em lascas. \"Doutor, que sorte. Perdi a voz de mãe. Sem ela, porta nenhuma se abre. O senhor jurou tratar qualquer doente, não jurou?\"",
+   "respostas": [
+    {
+     "texto": "Receitar um ano de silêncio absoluto",
+     "convencer": true,
+     "marca": "cabra_silencio",
+     "honra": 7,
+     "tesouro": "chocalho",
+     "falha": {
+      "volta": "amanha",
+      "fim": "\"Silêncio?\", ela desconfia. \"O outro médico receitou mel.\" E vai para a porta seguinte, pigarreando. Amanhã de noite ela tenta de novo. Você também pode."
+     },
+     "fim": "Você olha a garganta com muita seriedade. \"É grave. Um ano sem uma palavra, ou perde o berro também.\" Ela arregala as brasas, tira o chocalho do pescoço para não fazer barulho e o põe na sua mão. Agradece com a cabeça. Atrás da porta, um menino ri baixinho."
+    },
+    {
+     "texto": "Curar a garganta dela: doente é doente",
+     "marca": "cabra_curou",
+     "honra": -6,
+     "fama": 2,
+     "medicina": 3,
+     "fim": "Mel, limão e repouso. A voz volta redonda, doce, igual à de qualquer mãe. \"O senhor é um homem de palavra.\" Nesta noite você fica sentado no terreiro até o sol nascer, vigiando quatro portas."
+    },
+    {
+     "texto": "Ficar na porta e cantar mais alto que ela",
+     "marca": "cabra_cantou",
+     "honra": 4,
+     "vida": -15,
+     "fim": "Você canta tudo o que sabe, até o hino. Ela perde a paciência, lhe dá uma cabeçada e vai embora. As crianças não dormiram, mas também não abriram."
+    }
+   ],
+   "conto": {
+    "cabra_silencio": "Um ano calada! Nem o padre conseguiu isso com a comadre dele. Já estou fazendo a moda.",
+    "cabra_curou": "Doente é doente, sei. Mas eu troquei a tranca da minha porta, doutor. É a terceira peça nova da casa.",
+    "cabra_cantou": "O hino, doutor? Eu ouvi. Pensei que fosse a Cabriola piorando."
+   },
+   "boato": "Lá no arraial, a mãe chega em casa e tem de provar que é a mãe.",
+   "tesouro": "Chocalho da Cabriola. Ensina a medir a voz: cada conversa rende um ponto a mais de oratória.",
+   "pista": "De noite, nas quatro portas do arraial, a leste da estrada, depois da segunda porteira."
+  },
+  "corpo_seco": {
+   "conta": "Zabele",
+   "titulo": "O corpo-seco",
+   "voz": "O corpo-seco",
+   "causo": {
+    "fala": "Está vendo aquele mato do lado de lá da estrada, doutor? Tem um pé de pau seco que cada dia amanhece num lugar. É o corpo-seco. Homem tão ruim que o céu não quis, o inferno não quis e a terra cuspiu. Ele só anda quando ninguém está olhando. Se der as costas, eu não respondo.",
+    "respostas": [
+     {
+      "texto": "Perguntar o que ele fez de tão ruim",
+      "fim": "Negou cova. Na outra seca, mandou deixar os retirantes na beira da estrada, para não gastar enxada."
+     },
+     {
+      "texto": "Perguntar como se escapa",
+      "fim": "Olhando para ele. É o que ele mais quer e menos teve."
+     }
+    ]
+   },
+   "dica": "E   Encarar o corpo-seco",
+   "encostou": "Uma mão de casca encostou no seu ombro. Quando você olhou, o pau seco estava outra vez no mato.",
+   "encontro": "De perto não é árvore. É um homem que secou em pé, com casca no lugar da pele. \"Não pisque\", ele pede. \"Quando me olham, eu descanso. Neguei sete palmos a quarenta pessoas. Agora a terra me nega a mim. O senhor tem uma enxada?\"",
+   "respostas": [
+    {
+     "texto": "Abrir primeiro as covas dos quarenta, e depois a dele",
+     "marca": "seco_enterrou",
+     "honra": 9,
+     "vida": -20,
+     "tesouro": "terra",
+     "fim": "Leva a noite inteira. Quarenta montes de pedra e quarenta cruzes de graveto. Na última cova, a terra pensa um pouco e aceita. Sobra na sua mão um punhado dela, morno, como pão."
+    },
+    {
+     "texto": "Dizer que justiça é ele ficar de pé",
+     "marca": "seco_justica",
+     "honra": -2,
+     "fim": "\"É\", ele responde. Não discute, não ameaça. Você vai embora de costas, para continuar olhando, e tropeça duas vezes na própria certeza."
+    },
+    {
+     "texto": "Quebrar um galho para vender como relíquia",
+     "marca": "seco_reliquia",
+     "honra": -9,
+     "dinheiro": 10,
+     "fim": "O galho estala como osso, porque é. Rende dez moedas na feira, e o freguês reclama que a relíquia muda de lugar de noite."
+    }
+   ],
+   "conto": {
+    "seco_enterrou": "Então foi isso! Passei lá de manhã e o mato estava só mato. Quase senti falta dele.",
+    "seco_justica": "Pode ser justiça, doutor. Mas sou eu que passo lá toda tarde.",
+    "seco_reliquia": "O senhor vendeu um pedaço dele? E se ele vier buscar andando?"
+   },
+   "boato": "Eu juro que aquela árvore estava do outro lado ontem.",
+   "tesouro": "Terra da cova do corpo-seco. Quem enterrou o nome dos outros guarda o seu: uma mentira descoberta tira um terço da fama, e não metade.",
+   "pista": "Do fim da tarde em diante, no mato a oeste da estrada, depois da segunda porteira. Não tirar os olhos dele."
+  },
+  "mae_do_ouro": {
+   "conta": "bernarda",
+   "titulo": "A mãe do ouro",
+   "voz": "A mãe do ouro",
+   "causo": {
+    "fala": "Em noite de lua fraca, doutor, passa uma bola de fogo por cima desta mina. É a mãe do ouro. Onde ela pousa, tem veio. O dono já botou gente para correr atrás dela, e ela pousou no poço. Não subiu ninguém. Ela não mostra ouro. Ela mostra quem a pessoa é perto dele.",
+    "respostas": [
+     {
+      "texto": "Perguntar se ela já correu atrás",
+      "fim": "Eu? Eu fiquei sentada, com a peneira no colo. Foi a única noite em que ela me deu boa-noite."
+     },
+     {
+      "texto": "Perguntar o que se pede a ela",
+      "fim": "O que não brilha."
+     }
+    ]
+   },
+   "aviso": "Hoje a lua quase não vem. Em Serra Dourada, quem tem juízo não olha para cima da mina.",
+   "dica": "E   Falar com a luz",
+   "encontro": "O fogo pousa sem queimar o chão e vira uma mulher de cabelo aceso. Debaixo dos pés dela, a terra brilha. \"Todos chegam correndo e com um saco na mão. Diga depressa, antes que eu suba: quanto?\"",
+   "respostas": [
+    {
+     "texto": "Pedir uma balança que não minta",
+     "marca": "ouro_balanca",
+     "honra": 9,
+     "tesouro": "peso",
+     "fim": "Ela para de brilhar por um segundo. \"Isso ninguém pediu.\" Da brasa sai um peso de latão, pequeno e exato. \"Dê o primeiro uso a quem compra a liberdade por grama.\" Na manhã seguinte, a balança da mina perdeu dois dedos de mentira."
+    },
+    {
+     "texto": "Encher os bolsos",
+     "marca": "ouro_bolsos",
+     "honra": -7,
+     "dinheiro": 12,
+     "fim": "Doze moedas de ouro bruto. Ela não impede. \"Agora ouça\", diz. Debaixo da terra, alguém tosse. Você ouve essa tosse toda vez que paga alguma coisa."
+    },
+    {
+     "texto": "Vender o lugar ao dono da mina",
+     "marca": "ouro_vendeu",
+     "honra": -14,
+     "dinheiro": 20,
+     "medicina": 2,
+     "fim": "Ele paga vinte moedas e manda descer gente na mesma noite. O veio era fundo, e a madeira era velha. De manhã, chamam o médico. É você."
+    }
+   ],
+   "conto": {
+    "ouro_balanca": "Então foi o senhor! O dono pesou o meu grão três vezes, e nas três deu o que era. Ele nunca tinha visto isso.",
+    "ouro_bolsos": "Tosse, é? Conheço quem é. Se quiser, eu lhe apresento.",
+    "ouro_vendeu": "Eu sei quem vendeu, doutor. Nesta terra, notícia sobe do poço mais depressa que gente."
+   },
+   "boato": "Passou uma estrela rente ao chão, e meu patrão saiu correndo atrás com um balde.",
+   "tesouro": "Peso de latão que não mente. Quem paga vê que a conta é certa: cada paciente que o senhor curar deixa uma moeda a mais.",
+   "pista": "Na mina de Serra Dourada, em noite sem chuva e de lua fraca: de meia-lua minguante a meia-lua crescente. Esperar a luz pousar."
+  },
+  "labatut": {
+   "conta": "Amalia",
+   "titulo": "O Labatut",
+   "voz": "O Labatut",
+   "causo": {
+    "fala": "Na escola, eu ensino que o general Pedro Labatut era francês e veio ao Ceará em 1832, mandado contra a revolta de Pinto Madeira. Fora da escola, ensinam que ele é um gigante de um olho só, que anda no mato de noite e ouve até cochicho. Os dois castigaram o mesmo povo. Só um deles tem retrato.",
+    "respostas": [
+     {
+      "texto": "Perguntar em qual ela acredita",
+      "fim": "No que ainda dá medo. O outro já virou página."
+     },
+     {
+      "texto": "Perguntar como não ser ouvido",
+      "fim": "Andando devagar, doutor. Ele investe contra quem corre, como todo general."
+     }
+    ]
+   },
+   "dica": "E   Falar com o gigante",
+   "ouviu": "O gigante ouviu a sua corrida e veio na direção do barulho. Devagar ele não escuta.",
+   "encontro": "O gigante se abaixa até o olho único ficar na sua altura. A farda que ele não tira é de outro século. \"Quem vem lá? Rebelde ou governo? Faz quase cinquenta anos que ninguém me traz ordem nova. A última dizia: castigar.\"",
+   "respostas": [
+    {
+     "texto": "Dizer a ele que a guerra acabou",
+     "convencer": true,
+     "marca": "labatut_paz",
+     "honra": 7,
+     "tesouro": "botao",
+     "falha": {
+      "volta": "amanha",
+      "fim": "\"Boato de rebelde\", ele decide, e se levanta. A terra treme até a cerca. Talvez amanhã, com outras palavras."
+     },
+     "fim": "Ele demora a entender a palavra. \"Acabou? E ninguém avisou o medo?\" Arranca um botão da farda e o entrega como quem depõe armas. Senta no chão, e o chão inteiro descansa."
+    },
+    {
+     "texto": "Bater continência e dar uma ordem nova",
+     "marca": "labatut_ordem",
+     "fama": 5,
+     "honra": 1,
+     "fim": "\"General! Ordem da capital: vigiar as cabras.\" Ele bate os calcanhares, e cai uma telha em Serra Dourada. Nunca uma cabra desta terra dormiu tão protegida."
+    },
+    {
+     "texto": "Denunciar um desafeto como rebelde",
+     "marca": "labatut_denunciou",
+     "honra": -12,
+     "dinheiro": 6,
+     "fim": "Você diz um nome qualquer. O gigante vai. De manhã há uma porta quebrada, seis moedas no chão e uma família na estrada. Foi assim em 1832 também."
+    }
+   ],
+   "conto": {
+    "labatut_paz": "Vou mudar a lição de amanhã, doutor. No fim, o general foi ouvido por um médico.",
+    "labatut_ordem": "Vigiar cabras! Se todo exército tivesse só essa ordem, eu dava aula de história em meia hora.",
+    "labatut_denunciou": "O senhor deu um nome a ele. Eu dou aula para os filhos desse nome."
+   },
+   "boato": "Aqui ninguém corre de noite. Nem de dívida.",
+   "tesouro": "Botão da farda do Labatut. Soldado respeita: a suspeita sobe um quarto a menos.",
+   "pista": "De noite, no mato a oeste de Serra Dourada. Andar devagar: ele investe contra quem corre."
   }
  }
 }

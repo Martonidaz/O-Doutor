@@ -67,7 +67,14 @@ func mostrar(titulo: String, texto: String, opcoes: Array[Dictionary], colunas :
 	%Ajuda.hide()
 	espera = 0.0
 	saida = null
+	# Botão para o dedo é mais alto: no celular, lista comprida vai em duas colunas.
+	if colunas == 1 and opcoes.size() > 8 and Toque.get_node("Controles").ligado:
+		colunas = 2
 	%Opcoes.columns = colunas
+	# Lista comprida em uma coluna só: os botões encostam um no outro, para o último não sair da tela.
+	var cheio := opcoes.size() > 9 and colunas == 1
+	%Opcoes.add_theme_constant_override("v_separation", 3 if cheio else 8)
+	%Modelo.custom_minimum_size.y = 38 if cheio else 44
 	%Titulo.text = titulo
 	%Texto.text = texto
 	%Texto.visible = texto != ""

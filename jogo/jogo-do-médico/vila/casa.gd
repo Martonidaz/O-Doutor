@@ -14,8 +14,27 @@ const Materiais = preload("res://vila/materiais.gd")
 		pintar()
 
 
+# As duas janelas, e os três vãos escuros, saem numa peça só. Todas as casas usam as mesmas formas.
+static var formas := {}
+
+
 func _ready() -> void:
 	pintar()
+	if not Engine.is_editor_hint():
+		unir([%JanelaE, %JanelaD])
+		unir([$Vao, $VaoE, $VaoD])
+
+
+func unir(pecas: Array[MeshInstance3D]) -> void:
+	var primeira := pecas[0]
+	if not formas.has(primeira.name):
+		var malha := SurfaceTool.new()
+		for peca in pecas:
+			malha.append_from(peca.mesh, 0, primeira.transform.affine_inverse() * peca.transform)
+		formas[primeira.name] = malha.commit()
+	primeira.mesh = formas[primeira.name]
+	for peca: MeshInstance3D in pecas.slice(1):
+		peca.hide()
 
 
 func pintar() -> void:

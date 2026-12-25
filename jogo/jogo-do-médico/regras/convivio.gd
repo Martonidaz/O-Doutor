@@ -40,8 +40,8 @@ static func alcanca(intimidade: int, degrau: String) -> bool:
 
 
 # A soma que decide a porta. A intimidade pesa inteira; a fama e a honra são só o que se ouviu dizer.
-static func acolhida(intimidade: int, jeito: int, fama: int, honra: int, quando: String, bebado := false) -> int:
-	return intimidade + jeito + roundi((fama - 50) / 2.5) + roundi(honra / 10.0) + int(PESO_DA_HORA[quando]) - (20 if bebado else 0)
+static func acolhida(intimidade: int, jeito: int, fama: int, honra: int, quando: String) -> int:
+	return intimidade + jeito + roundi((fama - 50) / 2.5) + roundi(honra / 10.0) + int(PESO_DA_HORA[quando])
 
 
 static func reacao(soma: int) -> String:

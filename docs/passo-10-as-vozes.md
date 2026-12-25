@@ -13,7 +13,10 @@ As vozes saem do [Kokoro](https://github.com/hexgrad/kokoro), um programa de có
 - **Na rua:** os moradores cumprimentam com a própria voz, e quem passa usa uma entre seis. O som vem de onde a pessoa está. O texto fica na tela só enquanto ela fala.
 - **No sertão:** as plantas não falam, então o narrador conta. Mestre Quirino, Tia Bernarda e Seu Anselmo têm cada um a sua voz. O que acontece depois da sua escolha é do narrador, e o que está entre aspas volta para a pessoa.
 - **Nas casas:** cada pessoa fala com a sua voz na porta, no café e nos favores. O que pode acontecer em qualquer casa é o narrador quem conta.
-- **Bento em cena:** tem outra voz, mais nova.
+- **Bento em cena:** tem outra voz, mais nova e mais animada: 60% da voz antiga dele e 40% de outra mais alegre, com `tom` 1,12 e `ritmo` 1,06.
+  Em 24 falas medidas, ela vibra perto de 160 vezes por segundo. A antiga vibrava 139, muito perto das 126 do narrador.
+  O ouvido compara por divisão, não por subtração. Cada semitom (uma tecla do piano) multiplica por 2^(1/12) ≈ 1,0595,
+  então a distância é 12 × log₂(160 ÷ 126) ≈ **4,1 semitons**. Antes era 12 × log₂(139 ÷ 126) ≈ 1,7.
 - **Sotaque:** quem é do sertão diz "leite quente" com o t de "tatu". Clara, Anselmo e o tenente, que vêm da capital, dizem "leitchi quentchi".
 - **Mesma pessoa, outra idade:** Ismael e Das Dores têm voz de criança e voz de adulto.
 

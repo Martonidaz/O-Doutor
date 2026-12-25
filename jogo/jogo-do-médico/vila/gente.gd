@@ -81,6 +81,7 @@ func _ready() -> void:
 	vida = PAPEIS[papel].vida
 	brigando = papel in ["brigao", "capanga"]  # quem vem conversar antes passa por briga.preparar
 	collision_layer = 4
+	axis_lock_linear_y = true
 	collision_mask = 7  # 1 é o mundo, 2 é o médico, 4 são as outras pessoas: 1 + 2 + 4
 	add_child(boneco)
 	var colisao := CollisionShape3D.new()
@@ -176,7 +177,8 @@ func comentar(delta: float) -> void:
 	calado -= delta
 	if calado <= 0 and not frases.is_empty() and estado == "passear" and ate_o_medico().length() < 4.0 and not Som.alguem_fala():
 		calado = randf_range(14.0, 30.0)
-		dizer(medico.get_parent().textos.passantes.bebado.pick_random() if Partida.embriaguez > 0.5 else frases.pick_random())
+		var assunto := Partida.Estado.comentario(Partida.estados())
+		dizer((medico.get_parent().textos.passantes[assunto] if assunto else frases).pick_random())
 
 
 func decidir_passante() -> float:
@@ -441,7 +443,8 @@ func andar(rapidez: float, delta: float) -> void:
 		else:
 			travado = 0.0
 	var chao := Vector3(velocity.x, 0, velocity.z).move_toward(direcao * rapidez, 12.0 * delta)
-	velocity = Vector3(chao.x, velocity.y - 9.8 * delta, chao.z)
+	global_position.y = 0.0  # o chão é plano, como em vila/jogador.gd
+	velocity = chao
 	move_and_slide()
 	if estado == "caido":
 		return

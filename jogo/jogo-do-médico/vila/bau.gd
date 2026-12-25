@@ -13,7 +13,11 @@ var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://
 
 func comecar(dona: Node3D) -> void:
 	vila = dona
-	Figurino.arrumar(vila.jogador.boneco, Partida.aparencia)
+	arrumar()
+
+
+func arrumar() -> void:
+	Figurino.arrumar(vila.jogador.boneco, GuardaRoupa.no_corpo(Partida))
 
 
 # O que chegou desde ontem, numa linha só.
@@ -76,7 +80,7 @@ func mostrar(lugar: String) -> void:
 
 func usar(lugar: String, peca: String) -> void:
 	GuardaRoupa.usar(lugar, peca, Partida)
-	Figurino.arrumar(vila.jogador.boneco, Partida.aparencia)
+	arrumar()
 	avisar_a_vila()
 
 

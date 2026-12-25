@@ -1,0 +1,121 @@
+{
+ "avisos": {
+  "antonio": "Hoje é noite de Santo Antônio. Tem festa no terreiro, ao sul da vila, e tem gente com pressa de casar.",
+  "joao": "Hoje é noite de São João! Fogueira, quadrilha e casamento no terreiro, ao sul da vila.",
+  "pedro": "Hoje é noite de São Pedro, a última do mês. Tem festa no terreiro, ao sul da vila.",
+  "junho": "É junho, e em junho toda noite é de festa. O terreiro fica ao sul da vila.",
+  "promessa": "A vila paga hoje uma promessa aos santos de junho: de noite tem festa no terreiro, ao sul."
+ },
+ "sair": "Ir embora",
+ "continuar": "Continuar",
+ "ja_foi": "já foi hoje",
+ "beijo": {
+  "placa": "Barraca do Beijo",
+  "dica": "E   Chegar na barraca do beijo",
+  "voz": "Marialva",
+  "convite": "Beijo no rosto a duas moedas, doutor, e o dinheiro todo é dos retirantes! É caridade com estalo!",
+  "texto": "Você tem {dinheiro} moedas.",
+  "gente": {
+   "marialva": {"nome": "Marialva", "opcao": "Um beijo de Marialva, a bordadeira     (2 moedas)",
+    "fim": "Pronto! Se amanhã o rosto arder, é a barba, doutor, não é o beijo."},
+   "valdemar": {"nome": "Valdemar", "opcao": "Um beijo de Valdemar, o vaqueiro     (2 moedas)",
+    "fim": "Pelos retirantes, doutor! E se alguém rir, eu dou outro de graça nele."},
+   "pureza": {"nome": "Dona Pureza", "opcao": "Um beijo de Dona Pureza, de 82 anos     (2 moedas)",
+    "fim": "Venha cá, menino! Já beijei dois padres e um deputado, e só o senhor cheira a sabão."}
+  },
+  "bebado": "Com esse quentão todo na cara, doutor? Beije primeiro um copo de água.",
+  "ajudar": "Ficar meia hora na barraca, no lugar dela",
+  "fila": "Formou fila: {pessoas} na sua frente. Uma senhora aproveitou e mostrou a língua, para saber se era grave. Rendeu {moedas} moedas para os retirantes.",
+  "fila_curta": "Veio uma pessoa só, e era para perguntar as horas. Mas deixou uma moeda para os retirantes.",
+  "render": "Bonita fila, doutor! O padre pediu para contar o dinheiro e contou duas vezes."
+ },
+ "pescaria": {
+  "placa": "Pescaria",
+  "dica": "E   Pescar uma prenda",
+  "voz": "Biu da Vara",
+  "convite": "Uma moeda, três puxadas! Peixe de madeira, prenda de verdade!",
+  "jogar": "Pescar     (1 moeda)",
+  "chega": "Doutor, deixe peixe para as crianças! Volte na próxima festa.",
+  "prendas": [
+   {"ate": 0, "fim": "Nada? Tome uma bala de rapadura, que tristeza de doutor espanta freguês.", "efeito": {"vida": 2, "fome": 5}},
+   {"ate": 3, "fim": "Ganhou um pé de moleque! Se fosse maior, era pé de adulto.", "efeito": {"vida": 5, "fome": 12}},
+   {"ate": 6, "fim": "Um vidro de mel de jandaíra! Esse eu queria para mim.", "efeito": {"vida": 22, "dinheiro": 1}},
+   {"ate": 99, "fim": "Vixe! Levou a prenda grande: seis moedas e o meu respeito!", "efeito": {"dinheiro": 6, "fama": 1}}
+  ]
+ },
+ "pau": {
+  "placa": "Pau de Sebo",
+  "dica": "E   Tentar subir no pau de sebo",
+  "titulo": "O pau de sebo",
+  "texto": "Um tronco de cinco metros, besuntado de sebo, com {premio} moedas amarradas na ponta. Cada um que cai leva um pouco do sebo na roupa, e facilita para o próximo.",
+  "subir": "Subir     (chance: {chance}%)",
+  "caiu": ["Você subiu dois metros e desceu os dois de uma vez. A praça aplaudiu a segunda parte.", "Chegou a um palmo das moedas. O sebo tinha outros planos.", "Você abraçou o tronco com amor. Não foi correspondido."],
+  "venceu": "Você chegou lá em cima! Cheirando a vela, mas chegou. A praça inteira grita o seu nome, ou coisa parecida.",
+  "acabou": "As moedas já têm dono. O tronco agora é só um tronco, e escorrega do mesmo jeito."
+ },
+ "casamento": {
+  "placa": "Casamento Matuto",
+  "dica": "E   Assistir ao casamento matuto",
+  "esperar": "O casamento de hoje já foi. A noiva está dançando, e o noivo está olhando a porteira."
+ },
+ "elenco": {
+  "padre": {"nome": "O padre de mentira", "lugar": [0, 0, -1.2], "fixo": {"usa_saia": false, "cor_roupa": "1c1a1e", "cor_calca": "1c1a1e", "idade": "adulto", "pecas": ["rosario"]}},
+  "noiva": {"nome": "A noiva", "lugar": [0.8, 0, 0], "fixo": {"usa_saia": true, "cor_roupa": "f4f0e4", "cor_calca": "f4f0e4", "idade": "adulto", "usa_chapeu": false}},
+  "noivo": {"nome": "O noivo", "lugar": [-0.8, 0, 0], "fixo": {"usa_saia": false, "cor_roupa": "b5382c", "cor_calca": "3f5f8a", "idade": "adulto", "usa_chapeu": true}},
+  "pai": {"nome": "O pai da noiva", "lugar": [1.9, 0, 0.7], "fixo": {"usa_saia": false, "cor_roupa": "6b5a34", "cor_calca": "3a2f24", "idade": "velho", "usa_chapeu": true}}
+ },
+ "casamentos": [
+  {
+   "titulo": "O noivo que fugiu",
+   "ausente": "noivo",
+   "passos": [
+    {"quem": "pai", "fala": "Parem a sanfona! O noivo fugiu pela porteira, minha filha está de barriga, e a espingarda já está carregada! De milho, mas está!",
+     "respostas": [
+      {"texto": "Ir buscar o noivo atrás da fogueira", "fim": "Achou! Estava escondido no balaio de milho, com a palha na cabeça.", "efeito": {"honra": 1}, "volta": true},
+      {"texto": "Oferecer-se para casar no lugar dele", "fim": "Um doutor! Minha filha, largue o chapéu do outro, que este tem diploma!", "efeito": {"fama": 2}, "noivo": true},
+      {"texto": "Inventar uma doença para salvar o rapaz", "fim": "Febre de altar? Coitado! E pega? Então casa logo, antes que passe!", "efeito": {"fama": 1}, "volta": true,
+       "falha": {"fim": "Febre de altar? Doutor, essa eu tive três vezes, e casei nas três!", "efeito": {}, "volta": true}}
+     ]},
+    {"quem": "padre", "fala": "Estamos aqui reunidos por livre e espontânea espingarda. Quem souber de algum impedimento fale agora, ou coma canjica para sempre!",
+     "respostas": [
+      {"texto": "\"Eu sei: a barriga dela é um travesseiro!\"", "fim": "É travesseiro, sim! E vai nascer com pena de quem espalha!", "efeito": {"fama": 1}, "quem": "noiva"},
+      {"texto": "\"Quem não sabe ler assina onde?\"", "fim": "Assina aqui, com o polegar. O outro polegar segura as calças.", "efeito": {"honra": 1}},
+      {"texto": "Emprestar a sua aliança", "precisa": "alianca", "fim": "Ouro de verdade! Doutor, isso não é mais teatro. Eu estou emocionada, e a barriga também.", "efeito": {"honra": 3, "fama": 2, "pratica": "carisma", "pontos": 2}, "quem": "noiva"}
+     ]},
+    {"quem": "noiva", "fala": "Eu aceito! Aceitava até mais, mas só veio um! Agora quero a bênção do doutor, que a do padre é de mentira!",
+     "respostas": [
+      {"texto": "\"Que o amor dure mais que a fogueira.\"", "fim": "Que coisa bonita! Anotem aí, que ano que vem a gente usa de novo.", "efeito": {"honra": 1, "pratica": "carisma", "pontos": 2}},
+      {"texto": "\"Que o travesseiro tenha saúde.\"", "fim": "Vai se chamar Paina, em homenagem ao recheio!", "efeito": {"fama": 1, "pratica": "carisma", "pontos": 2}}
+     ]}
+   ]
+  },
+  {
+   "titulo": "Dois noivos e uma noiva",
+   "ausente": "",
+   "passos": [
+    {"quem": "noivo", "fala": "Eu caso, eu caso! Mas o senhor avise ao povo que eu fui trazido na corda, e que a corda era boa!",
+     "respostas": [
+      {"texto": "Examinar o noivo antes da cerimônia", "fim": "Doutor, diga que é grave! Diga que é grave e eu lhe pago uma vaca!", "efeito": {"fama": 1}},
+      {"texto": "\"Coragem. Dói menos que dente.\"", "fim": "Dente o senhor arranca. Sogro, não.", "efeito": {"honra": 1}},
+      {"texto": "Convencer o pai a guardar a espingarda", "fim": "Está bem, eu guardo. Mas guardo apontada para ele.", "efeito": {"honra": 2}, "quem": "pai",
+       "falha": {"fim": "Guardo sim! Guardo na mão, que é o lugar dela!", "efeito": {}, "quem": "pai"}}
+     ]},
+    {"quem": "padre", "fala": "Aceita esta mulher na alegria, na tristeza, na seca, no inverno e na casa da mãe dela?",
+     "respostas": [
+      {"texto": "Soprar no ouvido do noivo: \"Diga que sim\"", "fim": "Sim! Quer dizer, quanto tempo eu tenho para pensar?", "efeito": {"honra": 1}, "quem": "noivo"},
+      {"texto": "Soprar no ouvido do noivo: \"Corra\"", "fim": "Segurem o noivo! Doutor, o senhor cura gente ou solta passarinho?", "efeito": {"fama": 2}, "quem": "pai"},
+      {"texto": "Emprestar a sua aliança", "precisa": "alianca", "fim": "Ouro! Olhe, pai, é ouro! Agora fui eu que gostei da corda.", "efeito": {"honra": 3, "fama": 2, "pratica": "carisma", "pontos": 2}, "quem": "noivo"}
+     ]},
+    {"quem": "noiva", "fala": "Está casado! Quem não chorou chore agora, que a sanfona já vai começar!",
+     "respostas": [
+      {"texto": "Chorar alto, como quem perdeu um boi", "fim": "Olhe o doutor chorando! Assim nem o viúvo da minha tia!", "efeito": {"fama": 1, "pratica": "carisma", "pontos": 2}},
+      {"texto": "Desejar saúde, que o resto se arranja", "fim": "Amém, doutor. Essa é a única parte séria da noite.", "efeito": {"honra": 1, "pratica": "carisma", "pontos": 2}}
+     ]}
+   ]
+  }
+ ],
+ "marcador": "O marcador da quadrilha",
+ "quadrilha": ["Anarriê! Cavalheiros, cumprimentem as damas!", "Balancê! Todo mundo no caminho da roça!", "Olha a chuva! É mentira!", "Olha a cobra! É mentira!", "Olha o doutor, que não errou o passo! É mentira também!", "Agora o grande baile! Viva São João!"],
+ "dancou": "Você dançou a quadrilha inteira. Errou para o lado certo, e ninguém reparou.",
+ "assistir": "Bater palmas e entrar na quadrilha"
+}

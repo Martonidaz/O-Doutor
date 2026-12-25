@@ -8,14 +8,24 @@ const Tempo = preload("res://regras/tempo.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Bicho = preload("res://vila/bicho.gd")
+const Lugares = preload("res://regras/lugares.gd")
+const Pessoa = preload("res://vila/pessoa.tscn")
+const Aparencia = preload("res://vila/aparencia.gd")
 const PENTE := Seres.ACUDE + Vector3(4.7, 0, -1.8)
 const ESTANTE := Vector3(-3.78, 1.35, 1.3)  # na parede esquerda da casa do Bento
+const ANDAR_DE_CIMA := Vector3(0, 0.42, 0)
+const POR_PRATELEIRA := 8
 const PERTO_DO_CAVALO := 14.0  # metros: basta ter vindo com ele
+const OUTRO_RUMO := 60.0  # daqui para o sul já não é a vila: o ser só existe com você por perto
+const CHEGA := 110.0  # metros
+const SOME := 140.0  # maior que CHEGA, para ninguém piscar na divisa
 const CURIOSO := 5.0  # metros: perto assim, a botija não aparece
 
 var vila: Node3D
 var textos: Dictionary
 var seres := {}  # o id e o nó de quem está na vila agora
+var contadores := {}  # quem conta causo longe da vila
+var viagem := Vector3.INF  # para onde a moça da estrada leva você, no escuro
 var toco := Marker3D.new()
 var pente := Node3D.new()
 var caderno := Marker3D.new()
@@ -26,6 +36,7 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/folclore.json"))
 	montar_lugares()
+	montar_contadores()
 	montar_estante()
 	usar_tesouros()
 	espalhar_boatos()
@@ -56,22 +67,41 @@ func montar_lugares() -> void:
 	vila.get_node("Mapa").so_de_perto(self)
 
 
-# Uma prateleira com o caderno e um lugar para cada tesouro.
+# O tropeiro, a rendeira, o vaqueiro e a mestra. Os outros três narradores de longe já moram em vila/sertao.gd.
+func montar_contadores() -> void:
+	for quem: String in Lugares.CONTADORES:
+		var alguem := Pessoa.instantiate()
+		Aparencia.vestir(alguem, textos.nomes[quem])
+		alguem.position = Lugares.CONTADORES[quem]
+		alguem.rotation.y = PI / 2 if alguem.position.x < 0 else -PI / 2  # de frente para a estrada
+		add_child(alguem)
+		alguem.ficar_na_rua()
+		vila.get_node("Mapa").so_de_perto(alguem)
+		contadores[quem] = alguem
+
+
+# Duas prateleiras, com o caderno na de baixo e um lugar para cada tesouro.
 func montar_estante() -> void:
 	var casa: Node3D = vila.casa
 	por(caixa(Vector3(0.34, 0.05, 2.3)), Materiais.madeira(Color("5a3f2a")), ESTANTE, casa)
 	por(caixa(Vector3(0.24, 0.05, 0.32)), Materiais.pano(Color("6b2f26")), ESTANTE + Vector3(0.02, 0.05, 0.9), casa)
+	por(caixa(Vector3(0.34, 0.05, 2.3)), Materiais.madeira(Color("5a3f2a")), ESTANTE + ANDAR_DE_CIMA, casa)
 	casa.add_child(caderno)
 	caderno.position = ESTANTE * Vector3(1, 0, 1) + Vector3(0.9, 0, 0.6)
 	var formas := {
 		"assobio": [Bicho.capsula(0.025, 0.2), "c9a25a"], "cipo": [Bicho.capsula(0.045, 0.24), "5d7a3a"],
 		"fita": [caixa(Vector3(0.05, 0.16, 0.12)), "c8281e"], "freio": [Bicho.bola(0.08), "8a8f94"],
 		"figa": [Bicho.cone(0.05, 0.17), "3a2519"], "lamparina": [Bicho.capsula(0.055, 0.2), "5aa8ff"],
-		"concha": [Bicho.bola(0.075), "f0d9cc"], "caco": [caixa(Vector3(0.04, 0.13, 0.15)), "a8603a"]}
+		"concha": [Bicho.bola(0.075), "f0d9cc"], "caco": [caixa(Vector3(0.04, 0.13, 0.15)), "a8603a"],
+		"xale": [caixa(Vector3(0.18, 0.07, 0.2)), "f2efe6"], "saco": [Bicho.bola(0.09), "b39a6b"],
+		"pena": [Bicho.cone(0.025, 0.22), "8d8680"], "chocalho": [Bicho.cone(0.07, 0.14), "b0793a"],
+		"terra": [Bicho.cone(0.1, 0.08), "7a4a2e"], "peso": [caixa(Vector3(0.09, 0.09, 0.09)), "d9b23c"],
+		"botao": [Bicho.bola(0.045), "e8c65a"]}
 	for i in Regras.IDS.size():
 		var tesouro: String = Regras.TESOUROS[Regras.IDS[i]]
 		if tesouro in Partida.itens:
-			por(formas[tesouro][0], Materiais.pano(Color(formas[tesouro][1])), ESTANTE + Vector3(0.02, 0.12, -1.0 + 0.22 * i), casa)
+			var prateleira := ESTANTE + (ANDAR_DE_CIMA if i >= POR_PRATELEIRA else Vector3.ZERO)
+			por(formas[tesouro][0], Materiais.pano(Color(formas[tesouro][1])), prateleira + Vector3(0.02, 0.12, -1.0 + 0.22 * (i % POR_PRATELEIRA)), casa)
 
 
 func caixa(tamanho: Vector3) -> BoxMesh:
@@ -125,7 +155,8 @@ func dar_sinais() -> void:
 		Partida.marcas.append("sonhou_botija")
 		vila.noticias.text += "\n" + textos.seres.botija.sonho
 	var hoje := {"mula": Regras.dia_da_semana(Partida.data) == Regras.QUINTA,
-		"lobisomem": Regras.noite_de_lobisomem(Partida.data), "mae_dagua": vila.tempo_de_hoje() in ["verde", "chuva"]}
+		"lobisomem": Regras.noite_de_lobisomem(Partida.data), "mae_dagua": vila.tempo_de_hoje() in ["verde", "chuva"],
+		"mae_da_lua": Regras.lua_clara(Partida.data), "mae_do_ouro": not Regras.lua_clara(Partida.data)}
 	for id: String in hoje:
 		if hoje[id] and "ouviu_" + id in Partida.marcas and not "viu_" + id in Partida.marcas:
 			vila.noticias.text += "\n" + textos.seres[id].aviso
@@ -151,17 +182,27 @@ func _process(delta: float) -> void:
 	pente.visible = tem_pente()
 	if vila.jogador.has_node("Lamparina"):
 		vila.jogador.get_node("Lamparina").visible = Tempo.de_noite(vila.ceu.hora) and visible
+	for alguem: Node3D in contadores.values():
+		# De noite vão dormir. Invisível, o corpo também deixa de barrar o caminho (veja dar_corpo, em pessoa.gd).
+		alguem.visible = not Tempo.de_noite(vila.ceu.hora_certa)
+		alguem.process_mode = PROCESS_MODE_INHERIT if visible and alguem.visible else PROCESS_MODE_DISABLED
 	espera -= delta
 	if espera > 0 or vila.conversando or not visible:
 		return
 	espera = 0.5  # duas vezes por segundo basta, e poupa o celular
 	var como_esta := agora()
 	for id: String in Regras.IDS:
-		var deve: bool = Regras.aparece(id, como_esta) and not "ser_" + id in Partida.feito_hoje
+		var deve: bool = Regras.aparece(id, como_esta) and not "ser_" + id in Partida.feito_hoje and no_alcance(id)
 		if deve and not seres.has(id):
 			chegar(id)
 		elif seres.has(id) and not deve:
 			sumir(id)
+
+
+# As lendas de longe só ganham corpo quando você está na região delas.
+func no_alcance(id: String) -> bool:
+	var lugar: Vector3 = Seres.LUGARES[id]
+	return lugar.z < OUTRO_RUMO or vila.jogador.global_position.distance_to(lugar) < (SOME if seres.has(id) else CHEGA)
 
 
 func chegar(id: String) -> void:
@@ -203,6 +244,14 @@ func alvos() -> Array[Dictionary]:
 			lista.append({"no": ser, "dica": ficha.dica, "acao": encontrar.bind(id)})
 	if not seres.has("caipora"):
 		lista.append({"no": toco, "dica": textos.seres.caipora.sem, "alcance": 1.8, "acao": anotar.bind(textos.seres.caipora.olhar)})
+	for quem: String in textos.nomes:
+		var alguem := pessoa(quem)
+		if tem_assunto(quem) and (contadores.has(quem) or quem in Partida.feito_hoje):
+			# -0,5: o causo vem antes do "por hoje chega" de vila/sertao.gd.
+			lista.append({"no": alguem, "dica": dica(quem), "cede": -0.5, "acao": prosear.bind(quem)})
+		elif contadores.has(quem):
+			lista.append({"no": alguem, "dica": vila.textos.falar.format({"nome": nome_de(quem)}),
+				"acao": vila.prosear.bind(alguem, nome_de(quem), textos.contadores[quem])})
 	if tem_pente():
 		lista.append({"no": pente, "dica": textos.seres.mae_dagua.achar, "alcance": 1.8, "acao": pegar_pente})
 	lista.append({"no": caderno, "dica": textos.caderno.dica, "alcance": 1.4, "acao": abrir_caderno})
@@ -230,6 +279,17 @@ func cavar() -> void:
 
 # --- Causos ------------------------------------------------------------------
 
+func nome_de(quem: String) -> String:
+	return textos.nomes.get(quem, vila.textos.nomes.get(quem, quem))
+
+
+# Quem conta pode estar na vila, na beira da estrada ou entre os achados do sertão.
+func pessoa(quem: String) -> Node3D:
+	if contadores.has(quem):
+		return contadores[quem]
+	return vila.sertao.get_node(quem) if textos.nomes.has(quem) else vila.get_node("Moradores").get_node(quem)
+
+
 # A lenda que este morador conta.
 func lenda_de(quem: String) -> String:
 	for id: String in Regras.IDS:
@@ -244,7 +304,7 @@ func tem_assunto(quem: String) -> bool:
 
 func dica(quem: String) -> String:
 	var frase: String = textos.contar if Regras.assunto(lenda_de(quem), Partida.marcas) == "conto" else textos.ouvir
-	return frase.format({"nome": vila.textos.nomes[quem]})
+	return frase.format({"nome": nome_de(quem)})
 
 
 # Nicolau só mostra a peneira a quem já sabe para que serve.
@@ -262,10 +322,12 @@ func prosear(quem: String) -> void:
 	var ficha: Dictionary = textos.seres[id]
 	vila.abrir_painel()
 	vila.painel.hide()  # a loja pode estar aberta por baixo
-	vila.interlocutor = vila.get_node("Moradores").get_node(quem)
-	vila.interlocutor.atento = true
-	vila.gestos.aproximar(vila.interlocutor)
-	vila.gestos.falar(vila.interlocutor)
+	var alguem := pessoa(quem)
+	if "atento" in alguem:  # só os moradores da vila param o que estão fazendo
+		vila.interlocutor = alguem
+		alguem.atento = true
+	vila.gestos.aproximar(alguem)  # a conversa abre na hora, e a câmera chega depois
+	vila.gestos.falar(alguem)
 	if Regras.assunto(id, Partida.marcas) == "conto":
 		var marca: String = ficha.conto.keys().filter(func(nome: String) -> bool: return nome in Partida.marcas).front()
 		Partida.marcas.append("contou_" + id)
@@ -277,14 +339,14 @@ func prosear(quem: String) -> void:
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in ficha.causo.respostas:
 		opcoes.append({"texto": resposta.texto, "acao": responder.bind(quem, resposta.fim)})
-	vila.painel.mostrar(vila.textos.nomes[quem], ficha.causo.fala, opcoes)
-	vila.dizer(quem, ficha.causo.fala)
+	vila.painel.mostrar(nome_de(quem), ficha.causo.fala, opcoes)
+	Som.falar(nome_de(quem), ficha.causo.fala)
 
 
 func responder(quem: String, fim: String) -> void:
 	var opcoes: Array[Dictionary] = [{"texto": textos.ir_embora, "acao": vila.fechar_painel}]
-	vila.painel.mostrar(vila.textos.nomes[quem], fim, opcoes)
-	vila.dizer(quem, fim)
+	vila.painel.mostrar(nome_de(quem), fim, opcoes)
+	Som.falar(nome_de(quem), fim)
 
 
 # --- Encontros ---------------------------------------------------------------
@@ -302,7 +364,7 @@ func encontrar(id: String) -> void:
 		var texto: String = resposta.texto
 		var pode: bool = not resposta.has("precisa") or resposta.precisa in Partida.itens
 		if resposta.has("convencer"):
-			texto += "     (medicina: %d%%)" % Partida.chance_na_cena(resposta.convencer)
+			texto += "     (%s: %d%%)" % ["medicina" if resposta.convencer is String else "convencer", Partida.chance_na_cena(resposta.convencer)]
 		if not pode:
 			texto += "     (%s)" % textos.falta.format({"item": textos.itens[resposta.precisa]})
 		opcoes.append({"texto": texto, "ativa": pode, "acao": escolher.bind(id, resposta)})
@@ -315,6 +377,8 @@ func escolher(id: String, resposta: Dictionary) -> void:
 	if resposta.has("convencer") and not Partida.tentar(resposta.convencer):
 		resposta = resposta.falha
 	var acabou := Regras.viver(Partida, id, resposta)
+	if resposta.has("leva"):
+		viagem = Vector3(resposta.leva[0], 0.05, resposta.leva[1])
 	if int(resposta.get("dinheiro", 0)) > 0:
 		Som.tocar("moeda")
 	if int(resposta.get("vida", 0)) < 0:
@@ -335,6 +399,10 @@ func despedir(id: String, vai_embora: bool) -> void:
 		await vila.escurecer(1.0)  # some no escuro: ninguém vê como
 		sumir(id)
 		usar_tesouros()
+		if viagem != Vector3.INF:
+			vila.jogador.global_position = viagem
+			vila.cavalo.global_position = viagem + Vector3(2.2, 0, 0)
+			viagem = Vector3.INF
 	else:
 		seres[id].esperar_a_volta()
 	vila.fechar_painel()
@@ -359,6 +427,9 @@ func paginas() -> Array[String]:
 			folhas.append(folha)
 		elif "ouviu_" + id in Partida.marcas:
 			folhas.append("%s\n\n%s\n\n%s" % [ficha.titulo, textos.caderno.ouviu, ficha.pista])
+	var faltam := Regras.IDS.size() - folhas.size()
+	if faltam > 0 and not folhas.is_empty():
+		folhas.append(textos.caderno.faltam.format({"n": faltam}))
 	if vistos == Regras.IDS.size():
 		folhas.append(textos.caderno.fim)
 	if folhas.is_empty():

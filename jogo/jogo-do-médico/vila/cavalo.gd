@@ -1,8 +1,12 @@
 extends Node3D
-# O cavalo. Parado, espera na rua. Montado, vira filho do médico e galopa com ele.
+# O cavalo, o jumento e a mula sem cabeça. Parado, espera na rua. Montado, vira filho do médico e galopa com ele.
 
 const Bicho = preload("res://vila/bicho.gd")
 const Pessoa = preload("res://vila/pessoa.gd")
+const Montaria = preload("res://regras/montaria.gd")
+const Bichos = preload("res://regras/bichos.gd")
+const Posse = preload("res://regras/posse.gd")
+const Materiais = preload("res://vila/materiais.gd")
 const GARUPA := 1.02  # a altura em que o médico senta
 
 var patas: Array[Node3D] = []
@@ -14,6 +18,64 @@ var cor := Color("6b4226")
 var de_sela := true
 var chifres := false
 var corpo: StaticBody3D
+var tipo := "cavalo"
+var id := "alazao"  # em regras/posse.gd. A mula não tem dono, e o dela é vazio
+var largura := 0.9  # para que lado o médico desce, em metros
+var flutua := false
+var leva := ""  # "pessoa" ou "carga"
+var orelha := 0.16
+
+
+# Menor, mais lento, orelhudo, e feito para carregar.
+static func jumento(pelo: Color) -> Node3D:
+	var novo: Node3D = new()
+	novo.tipo = "jumento"
+	novo.cor = pelo
+	novo.orelha = 0.34
+	novo.scale = Vector3.ONE * 0.84
+	return novo
+
+
+# Quantas vezes é mais rápido que o médico a pé, contando o que leva nas costas.
+func fator() -> float:
+	var quanto := Montaria.fator(tipo, Montaria.nivel(Partida), leva, Partida.itens)
+	if not Posse.LISTA.has(id):
+		return quanto
+	return quanto * Posse.LISTA[id].get("rapidez", 1.0) * (Bichos.pressa(Partida, id) if Posse.e_seu(id, Partida) else 1.0)
+
+
+# Onde o médico senta. O animal menor deixa o pé mais perto do chão.
+func altura_da_sela() -> float:
+	return GARUPA * scale.y
+
+
+# Põe alguém na garupa ou dois volumes na cangalha. Quem leva não sente a escala do animal.
+func carregar(o_que: String, peso: Node3D) -> void:
+	leva = o_que
+	peso.name = "Leva"
+	add_child(peso)
+	peso.scale = peso.scale / scale
+	peso.position = Vector3(0, 0.62 / scale.y if o_que == "pessoa" else 1.05, -0.52 if o_que == "pessoa" else -0.1)
+
+
+func descarregar() -> void:
+	leva = ""
+	if has_node("Leva"):
+		var peso := get_node("Leva")
+		remove_child(peso)
+		peso.queue_free()
+
+
+static func barris() -> Node3D:
+	var par := Node3D.new()
+	for lado: float in [-1.0, 1.0]:
+		var barril := MeshInstance3D.new()
+		barril.mesh = Bicho.capsula(0.24, 0.8)
+		barril.material_override = Materiais.madeira(Color("7a5638"))
+		barril.position = Vector3(0.52 * lado, 0, 0)
+		barril.rotation_degrees.x = 90
+		par.add_child(barril)
+	return par
 
 
 # O mesmo corpo, em tamanho de bode, com chifres.
@@ -39,7 +101,7 @@ func _ready() -> void:
 	peca(Bicho.capsula(0.09, 0.24), cor.darkened(0.45), Vector3(0, 0.45, 0.76), Vector3(112, 0, 0), pescoco)
 	peca(Bicho.capsula(0.06, 0.9), cor.darkened(0.6), Vector3(0, 0.36, 0.04), Vector3(33, 0, 0), pescoco)
 	for lado: float in [1.0, -1.0]:
-		peca(Bicho.cone(0.045, 0.16), cor, Vector3(0.07 * lado, 0.75, 0.32), Vector3.ZERO, pescoco)
+		peca(Bicho.cone(0.045, orelha), cor, Vector3(0.07 * lado, 0.67 + orelha / 2, 0.32), Vector3.ZERO, pescoco)
 		peca(Bicho.bola(0.022), Color.BLACK, Vector3(0.105 * lado, 0.6, 0.48), Vector3.ZERO, pescoco)
 		if chifres:
 			peca(Bicho.cone(0.05, 0.42), Color("4a4036"), Vector3(0.08 * lado, 0.88, 0.2), Vector3(-45, 0, -18 * lado), pescoco)

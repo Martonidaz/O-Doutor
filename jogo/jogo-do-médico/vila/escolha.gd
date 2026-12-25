@@ -6,6 +6,8 @@ const LARGURA := 900.0
 const LETRA := 16
 const EMBAIXO := 26.0  # pontos até a borda da tela
 const EM_CIMA_DO_FOLEGO := 92.0  # numa briga, a barra de fôlego continua à vista
+const DIRECIONAL := 262.0  # no celular, a caixa fica entre o direcional, à esquerda...
+const BOTOES := 418.0  # ...e os botões de briga, à direita. Só em tela larga cabe tudo
 
 var vila: Node3D
 var opcoes: Array[Dictionary] = []
@@ -63,7 +65,7 @@ func mostrar(nome: String, texto: String, novas: Array[Dictionary], segundos := 
 		antigo.queue_free()
 	for i in novas.size():
 		var botao := Button.new()
-		botao.text = "%d   %s" % [i + 1, novas[i].texto]
+		botao.text = novas[i].texto if no_toque() else "%d   %s" % [i + 1, novas[i].texto]  # sem teclado, sem número
 		botao.disabled = not novas[i].get("ativa", true)
 		botao.focus_mode = FOCUS_NONE  # Enter e espaço são do jogo, não do botão
 		botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -86,6 +88,13 @@ func centrar() -> void:
 	var tela := get_viewport_rect().size
 	var folga := EM_CIMA_DO_FOLEGO if vila.perigo.briga.adversario() else EMBAIXO
 	position = Vector2((tela.x - size.x) / 2, tela.y - folga - size.y)
+	var entre_os_dedos := tela.x - BOTOES - size.x
+	if no_toque() and entre_os_dedos >= DIRECIONAL:
+		position.x = minf(position.x, entre_os_dedos)
+
+
+func no_toque() -> bool:
+	return Toque.get_node("Controles").ligado
 
 
 func fechar() -> void:
