@@ -998,6 +998,20 @@ func testar_tardes() -> void:
 	conferir("Joana volta em 1885", Historia.tarde(historia.tardes, partida).id, "tarde_jangada")
 	partida.marcas.append("cena_porta")
 	conferir("e não volta depois da última consulta", Historia.tarde(historia.tardes, partida), {})
+	# Quem é cativo em 1878 não pode aparecer assim em 1885: a conversa tem prazo.
+	var abre := {"tarde_preco": ["retirantes", "dose"], "tarde_conta": ["peste_terra", "capela"], "tarde_livro": ["iria", "capela"],
+		"tarde_remo": ["irma", "capela"], "tarde_dragao": ["capela", "porta"], "tarde_carta": ["capela", "porta"]}
+	for id: String in abre:
+		var so_ela: Array = historia.tardes.filter(func(conversa: Dictionary) -> bool: return conversa.id == id)
+		partida.marcas.assign(["cena_" + abre[id][0]])
+		conferir("%s abre depois de %s" % [id, abre[id][0]], Historia.tarde(so_ela, partida).get("id", ""), id)
+		partida.marcas.append("cena_" + abre[id][1])
+		conferir("%s fecha com %s" % [id, abre[id][1]], Historia.tarde(so_ela, partida), {})
+	# Há cenas que só um dos caminhos vê, e a conversa que espera uma delas some no outro.
+	var de_um_caminho: Array = historia.cenas.filter(func(cena: Dictionary) -> bool: return cena.has("se")).map(func(cena: Dictionary) -> String: return "cena_" + cena.id)
+	conferir("nenhuma conversa de fim de tarde some num dos caminhos",
+		historia.tardes.filter(func(conversa: Dictionary) -> bool: return conversa.depois_de in de_um_caminho), [])
+	conferir("a conta de Sabino: 6 anos e meio, 52 semanas, 2 mil-réis", int(6.5 * 52 * 2), 676)
 	for conversa: Dictionary in historia.tardes:
 		for joana: Array in [[], ["joana_entregue"]]:
 			var quantas := Historia.filtrar(conversa.escolhas, joana).size()
@@ -1024,7 +1038,8 @@ func testar_partida_guardada() -> void:
 
 func testar_trilha() -> void:
 	var musicas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/musicas.json"))
-	var cenas: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json")).cenas
+	var historia: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
+	var cenas: Array = historia.cenas + historia.tardes
 	conferir("toda cena da história tem música escolhida, ou silêncio de propósito", cenas.filter(func(cena: Dictionary) -> bool:
 		return not musicas.cenas.has(cena.id) or (musicas.cenas[cena.id] == "") != cena.get("forro", false)), [])
 	conferir("e o lugar dela existe", musicas.cenas.values().filter(func(lugar: String) -> bool:

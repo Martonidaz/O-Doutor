@@ -43,7 +43,19 @@
   "mao_errada": "O remédio foi muitas vezes o errado. Inácia fez a conta, e não contou a ninguém.",
   "terra_familias": "O caderno de Das Dores foi aceito em juízo. Era o único livro da vila sem nenhuma mentira.",
   "terra_aceitou": "Metade da vila pagava aluguel ao santo.",
-  "terra_devolveu": "Dez famílias sabem quem passou as chaves por baixo da porta. Nenhuma contou."
+  "terra_devolveu": "Dez famílias sabem quem passou as chaves por baixo da porta. Nenhuma contou.",
+  "rufina_tossiu": "Rufina nunca mais tossiu.",
+  "rufina_verdade": "Rufina ficou livre em 1884, com o Ceará inteiro. Os quatrocentos mil-réis, ela gastou numa casa com tanque.",
+  "rufina_sem_preco": "Rufina levou três anos para juntar o resto. Emoldurou o recibo e riscou o número.",
+  "conta_inteira": "Num caderno de botica, há um número com os erros de um doutor dentro.",
+  "conta_nomes": "Das Dores ainda tem a cópia dos nomes. Todo dezembro, ela lê em voz alta.",
+  "sabino_soube": "Sabino nunca recebeu os 676 mil-réis. Cobra todo ano, na missa, em voz alta.",
+  "sabino_vendido": "No livro do cartório, um dos doze nomes tem a tinta mais nova.",
+  "sabino_leu": "Sabino lê os papéis dos outros antes que eles assinem. Não cobra.",
+  "remo_um": "Em janeiro de 1881, a praia parou inteira. Simoa tinha contado certo.",
+  "remo_lei": "Em janeiro de 1881, a praia parou. Ninguém esperou a lei.",
+  "remo_pao": "Em janeiro de 1881, a praia parou três dias. O pão deu.",
+  "dragao_nomes": "De vez em quando, alguém em Olho d'Água diz os outros nomes."
  },
  "cenas": [
   {
@@ -5995,6 +6007,509 @@
  },
  "tardes": [
   {
+   "id": "tarde_preco",
+   "capitulo": "Fim de tarde",
+   "titulo": "O preço de Rufina",
+   "quando": "noite",
+   "depois_de": "cena_retirantes",
+   "ate": "cena_dose",
+   "lugar": "praca",
+   "onde": [
+    -3.0,
+    -5.0
+   ],
+   "dica": "E   Falar com a lavadeira",
+   "hora": 17.6,
+   "objetos": [
+    {
+     "tipo": "trouxa",
+     "x": 0.7,
+     "z": 0.3
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Rufina",
+     "nome": "Rufina",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Uma lavadeira me espera com um papel dobrado na mão. Ela olha a praça inteira antes de falar.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Rufina",
+     "fala": "Meu nome é Rufina. O papel do comendador diz que eu sou dele. O meu papel diz outra coisa."
+    },
+    {
+     "quem": "Bento",
+     "fala": "(A lei é de 1871. Quem junta o próprio preço pode se comprar. Se o dono pede demais, o juiz manda avaliar.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Rufina",
+     "fala": "Juntei quatrocentos mil-réis, lavando roupa de noite. Ele pede novecentos. O juiz mandou um doutor dizer quanto eu valho. O doutor é o senhor."
+    },
+    {
+     "quem": "Bento",
+     "fala": "E quanto a senhora acha que vale?",
+     "plano": "medico"
+    },
+    {
+     "quem": "Rufina",
+     "fala": "Eu não estou à venda, doutor. Eu estou é comprando. E eu sei tossir. Treinei a semana toda."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Escrever que ela é doente do peito",
+     "efeitos": {
+      "honra": 4,
+      "suspeita": 8
+     },
+     "marca": "rufina_tossiu",
+     "recado": "Rufina pagou os quatrocentos e saiu do cartório tossindo. Parou de tossir na primeira esquina.",
+     "passos": [
+      {
+       "quem": "Rufina",
+       "fala": "(Ela tosse uma vez só, para assinar embaixo.)"
+      },
+      {
+       "quem": "Rufina",
+       "fala": "Saúde eu já tinha. Agora tenho também o papel."
+      }
+     ],
+     "caderno": "Doente do peito. Canta o dia inteiro."
+    },
+    {
+     "texto": "Escrever a verdade: forte como um touro",
+     "efeitos": {
+      "honra": -3,
+      "dinheiro": 15
+     },
+     "marca": "rufina_verdade",
+     "recado": "O comendador mandou quinze moedas, \"pela honestidade\". Rufina voltou para o tanque.",
+     "passos": [
+      {
+       "quem": "Rufina",
+       "fala": "O senhor não mentiu. Eu vou me lembrar disso toda noite, com a mão na água."
+      }
+     ],
+     "caderno": "A verdade custou quinhentos mil-réis a ela."
+    },
+    {
+     "texto": "Escrever: \"Não dou preço em gente.\"",
+     "efeitos": {
+      "honra": 5,
+      "fama": -2
+     },
+     "marca": "rufina_sem_preco",
+     "recado": "O juiz chamou outro avaliador. O outro escreveu setecentos.",
+     "passos": [
+      {
+       "quem": "Rufina",
+       "fala": "Bonito. Mas o juiz precisa de um número, doutor. Se não for o seu, vai ser o de outro."
+      }
+     ],
+     "caderno": "Não dou preço em gente. O juiz chamou quem dá."
+    }
+   ],
+   "pergunta": "O que você escreve no laudo?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_conta",
+   "capitulo": "Fim de tarde",
+   "titulo": "O homem que contava",
+   "quando": "noite",
+   "depois_de": "cena_peste_terra",
+   "ate": "cena_capela",
+   "lugar": "estrada",
+   "onde": [
+    1.8,
+    17.0
+   ],
+   "dica": "E   Falar com o moço do caderno",
+   "hora": 17.6,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Teofilo",
+     "nome": "Rodolfo Teófilo",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Um moço chega com uma caixa de frascos e um caderno grosso. Ele limpa a pena antes de limpar a poeira.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Teofilo",
+     "fala": "Rodolfo Teófilo, boticário. Venho de Fortaleza. Lá, no dia dez de dezembro, a bexiga levou mil e quatro pessoas. Num dia só."
+    },
+    {
+     "quem": "Bento",
+     "fala": "O senhor veio trazer remédio?",
+     "plano": "medico"
+    },
+    {
+     "quem": "Teofilo",
+     "fala": "Remédio eu trouxe pouco. Vim contar. Um dia alguém vai dizer que não foi tanto assim. Eu quero estar com o número na mão."
+    },
+    {
+     "quem": "Teofilo",
+     "fala": "Quantos morreram aqui, doutor? E quantos desses já eram doentes seus?"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Dizer tudo, com os seus erros dentro",
+     "efeitos": {
+      "honra": 8,
+      "fama": -4
+     },
+     "marca": "conta_inteira",
+     "recado": "Rodolfo Teófilo contou a sua conta em outras vilas. Uns admiraram. Outros trocaram de doutor.",
+     "passos": [
+      {
+       "quem": "Teofilo",
+       "fala": "(Ele escreve devagar.)"
+      },
+      {
+       "quem": "Teofilo",
+       "fala": "É a primeira vez que um doutor me dá um número que o prejudica. Por isso eu acredito no resto."
+      }
+     ],
+     "caderno": "Um número com os meus erros dentro."
+    },
+    {
+     "texto": "Dizer só os da bexiga, e arredondar",
+     "efeitos": {
+      "honra": -4,
+      "fama": 3
+     },
+     "marca": "conta_redonda",
+     "recado": "No caderno dele, ao lado de Olho d'Água, há um ponto de interrogação.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "Uns vinte.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Teofilo",
+       "fala": "Vinte. Número redondo, doutor, quase sempre está com vergonha de alguma coisa."
+      }
+     ],
+     "caderno": "Vinte. Número redondo."
+    },
+    {
+     "texto": "Ditar os nomes, um por um",
+     "efeitos": {
+      "honra": 5
+     },
+     "marca": "conta_nomes",
+     "recado": "Ele escreveu até acabar o azeite do lampião. Das Dores guardou uma cópia.",
+     "passos": [
+      {
+       "quem": "Teofilo",
+       "fala": "Nome não cabe em tabela, doutor."
+      },
+      {
+       "quem": "Bento",
+       "fala": "Então faça a tabela maior.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Teofilo",
+       "fala": "(Ele vira a página. Depois vira outra.)"
+      }
+     ],
+     "caderno": "Ditei os nomes. Ele virou a página duas vezes."
+    }
+   ],
+   "pergunta": "O que ele anota?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_livro",
+   "capitulo": "Fim de tarde",
+   "titulo": "O livro da matrícula",
+   "quando": "noite",
+   "depois_de": "cena_iria",
+   "ate": "cena_capela",
+   "lugar": "praca",
+   "onde": [
+    -3.0,
+    -5.0
+   ],
+   "dica": "E   Falar com Luzia",
+   "hora": 17.6,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Luzia",
+     "nome": "Luzia",
+     "x": 0,
+     "z": 0,
+     "veste": {
+      "cor_roupa": "6a7a9a",
+      "cor_calca": "6a7a9a",
+      "usa_saia": true,
+      "usa_chapeu": false,
+      "cor_pele": "a9744f"
+     }
+    },
+    {
+     "id": "Sabino",
+     "nome": "Sabino",
+     "x": 2.3,
+     "z": -1.6
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Luzia me puxa pela manga. Atrás dela, Sabino descansa da pedra que carrega para o coronel.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Luzia",
+     "fala": "Eu copio os livros do cartório, para ganhar um dinheirinho. Em 1872, o coronel matriculou onze escravos. Ele tem doze."
+    },
+    {
+     "quem": "Bento",
+     "fala": "E o que acontece com quem ficou fora do livro?",
+     "plano": "medico"
+    },
+    {
+     "quem": "Luzia",
+     "fala": "A lei considera liberto. O prazo acabou em setembro de 1873. Faz seis anos e meio que Sabino é um homem livre carregando pedra."
+    },
+    {
+     "quem": "Bento",
+     "fala": "E ninguém contou a ele.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Luzia",
+     "fala": "O coronel ainda pode ir ao juiz, jurar que foi engano. E pode ir atrás de quem contou. Estou com isso na garganta desde ontem."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "Contar a Sabino, agora",
+     "efeitos": {
+      "honra": 8,
+      "suspeita": 12
+     },
+     "marca": "sabino_soube",
+     "recado": "Sabino entrou no cartório de chapéu na mão e saiu de chapéu na cabeça.",
+     "passos": [
+      {
+       "quem": "Sabino",
+       "fala": "Livre desde quando?"
+      },
+      {
+       "quem": "Bento",
+       "fala": "Setembro de 1873.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Sabino",
+       "fala": "(Ele põe a pedra no chão com muito cuidado.)"
+      },
+      {
+       "quem": "Sabino",
+       "fala": "Dois mil-réis por semana, é o que se paga por esse serviço. O senhor, que é bom de conta: quanto dá?"
+      },
+      {
+       "quem": "Bento",
+       "fala": "Seiscentos e setenta e seis mil-réis.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Sabino",
+       "fala": "Então eu não vou fugir, não. Eu vou cobrar."
+      }
+     ],
+     "caderno": "Seis anos e meio, a dois mil-réis por semana: 676 mil-réis."
+    },
+    {
+     "texto": "Vender o silêncio ao coronel, por quarenta moedas",
+     "efeitos": {
+      "dinheiro": 40,
+      "honra": -14
+     },
+     "marca": "sabino_vendido",
+     "recado": "Apareceu mais um nome no livro do cartório. A tinta é mais nova que a dos outros.",
+     "passos": [
+      {
+       "quem": "Luzia",
+       "fala": "Eu contei ao senhor porque achei que o senhor era o senhor."
+      }
+     ],
+     "caderno": "Quarenta moedas por um homem livre."
+    },
+    {
+     "texto": "Pedir que Luzia ensine Sabino a ler o livro",
+     "efeitos": {
+      "honra": 4
+     },
+     "marca": "sabino_leu",
+     "recado": "Sabino leu os onze nomes em voz alta, no balcão do cartório. Procurou o dele duas vezes. Depois riu.",
+     "passos": [
+      {
+       "quem": "Luzia",
+       "fala": "Ele vai descobrir sozinho, e ninguém pode ser castigado por ter contado. É esperto."
+      },
+      {
+       "quem": "Luzia",
+       "fala": "Mas são uns quatro meses a mais de pedra, doutor. O senhor pesou isso?"
+      }
+     ],
+     "caderno": "Quatro meses a mais de pedra."
+    }
+   ],
+   "pergunta": "O que você faz com o que sabe?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_remo",
+   "capitulo": "Fim de tarde",
+   "titulo": "Quem rema",
+   "quando": "noite",
+   "depois_de": "cena_irma",
+   "ate": "cena_capela",
+   "lugar": "estrada",
+   "onde": [
+    1.8,
+    17.0
+   ],
+   "dica": "E   Falar com o casal da estrada",
+   "hora": 17.6,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Napoleao",
+     "nome": "José Napoleão",
+     "x": 0,
+     "z": 0
+    },
+    {
+     "id": "Simoa",
+     "nome": "Tia Simoa",
+     "x": 0.95,
+     "z": 0.15
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(O ano de 1880 está no fim. Um casal descansa na beira da estrada. Ela conta alguma coisa nos dedos, sem mexer a boca.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Napoleao",
+     "fala": "José Napoleão, natural do Icó. Nasci cativo. Me libertei, e depois trabalhei para libertar as minhas irmãs. Hoje carrego carga na praia de Fortaleza."
+    },
+    {
+     "quem": "Bento",
+     "fala": "E o que o senhor faz tão longe do mar?",
+     "plano": "medico"
+    },
+    {
+     "quem": "Napoleao",
+     "fala": "Vim ver por onde eles descem. A seca vendeu gente do sertão inteiro para o Sul. Vem tudo por esta estrada, e acaba na nossa praia."
+    },
+    {
+     "quem": "Simoa",
+     "fala": "Navio grande não encosta na areia, doutor. Só chega nele quem vai de jangada. E jangada só anda se alguém quiser."
+    },
+    {
+     "quem": "Napoleao",
+     "fala": "Se a praia cruzar os braços, tem quem perca o pão e tem quem apanhe. Eu perguntei a ela se é justo pedir isso aos outros."
+    },
+    {
+     "quem": "Simoa",
+     "fala": "E eu perguntei a ele quem foi que pediu licença para vender. O que o doutor acha?"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Basta um não remar. Os outros olham.\"",
+     "efeitos": {},
+     "marca": "remo_um",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Simoa",
+       "fala": "Um só, eles prendem. Eu já contei nos dedos: tem que ser a praia toda, e no mesmo dia."
+      }
+     ],
+     "caderno": "Um só, eles prendem. Tem que ser a praia toda."
+    },
+    {
+     "texto": "\"Vocês vão apanhar. Esperem a lei.\"",
+     "efeitos": {},
+     "marca": "remo_lei",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Simoa",
+       "fala": "A lei anda a cavalo, doutor. O navio sai terça."
+      },
+      {
+       "quem": "Napoleao",
+       "fala": "(Ele ri baixinho. Ela, não.)"
+      }
+     ],
+     "caderno": "A lei anda a cavalo. O navio sai terça."
+    },
+    {
+     "texto": "Dar dez moedas, para o pão de quem parar",
+     "efeitos": {
+      "dinheiro": -10,
+      "honra": 8
+     },
+     "marca": "remo_pao",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Napoleao",
+       "fala": "Isso é pão para três dias de praia parada."
+      },
+      {
+       "quem": "Simoa",
+       "fala": "Três dias bastam. No quarto, já virou história."
+      }
+     ],
+     "caderno": "Dez moedas: três dias de pão."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
    "id": "tarde_jangada",
    "capitulo": "Fim de tarde",
    "titulo": "Os homens da jangada",
@@ -6749,6 +7264,210 @@
       }
      ],
      "caderno": "Não sabia."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_dragao",
+   "capitulo": "Fim de tarde",
+   "titulo": "Jangada em lugar seco",
+   "quando": "noite",
+   "depois_de": "cena_capela",
+   "ate": "cena_porta",
+   "lugar": "estrada",
+   "onde": [
+    1.8,
+    17.0
+   ],
+   "dica": "E   Falar com o homem do mar",
+   "hora": 17.6,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Chico",
+     "nome": "Chico da Matilde",
+     "x": 0,
+     "z": 0
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(O viajante pisa a terra dura como quem estranha a falta de onda. Nos jornais, ele é o Dragão do Mar.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Chico",
+     "fala": "Francisco José do Nascimento. Lá em casa, Chico da Matilde. Matilde é a minha mãe."
+    },
+    {
+     "quem": "Chico",
+     "fala": "Me levaram ao Rio de Janeiro com jangada e tudo. Teve banda, flor e discurso. A jangada ficou por lá, num museu. O senhor já viu coisa mais triste? Jangada em lugar seco."
+    },
+    {
+     "quem": "Bento",
+     "fala": "Dizem que o senhor fechou o porto sozinho.",
+     "plano": "medico"
+    },
+    {
+     "quem": "Chico",
+     "fala": "Sozinho eu não fecho nem a porta de casa. Teve José Napoleão. Teve Simoa, que era a cabeça. Teve Dona Maria Tomásia e as senhoras dela, juntando dinheiro para carta de alforria. Teve a praia inteira."
+    },
+    {
+     "quem": "Chico",
+     "fala": "Mas jornal gosta de um nome só. O senhor, que virou santo por aqui, me diga: o que a gente faz com isso?"
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Diga os outros nomes, toda vez.\"",
+     "efeitos": {
+      "honra": 3
+     },
+     "marca": "dragao_nomes",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Chico",
+       "fala": "Eu digo. Eles cortam."
+      },
+      {
+       "quem": "Chico",
+       "fala": "Então vou dizer mais alto."
+      }
+     ],
+     "caderno": "Dizer os outros nomes, toda vez."
+    },
+    {
+     "texto": "\"Use. Herói abre porta que gente não abre.\"",
+     "efeitos": {
+      "fama": 2
+     },
+     "marca": "dragao_porta",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Chico",
+       "fala": "Abre, sim. E quando eu entro, fecha atrás de mim."
+      }
+     ],
+     "caderno": "Herói abre porta. Ela fecha atrás dele."
+    },
+    {
+     "texto": "\"Suma. Deixe a história sem dono.\"",
+     "efeitos": {},
+     "marca": "dragao_sumir",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Chico",
+       "fala": "História sem dono, doutor, é que nem terra. O primeiro coronel que passa bota cerca."
+      }
+     ],
+     "caderno": "História sem dono, alguém cerca."
+    }
+   ],
+   "pergunta": "O que você responde?",
+   "medico": [
+    -2.1,
+    1.2
+   ]
+  },
+  {
+   "id": "tarde_carta",
+   "capitulo": "Fim de tarde",
+   "titulo": "O padre que ficou",
+   "quando": "noite",
+   "depois_de": "cena_capela",
+   "ate": "cena_porta",
+   "lugar": "praca",
+   "dica": "E   Falar com o Padre Elias",
+   "hora": 17.6,
+   "objetos": [],
+   "elenco": [
+    {
+     "id": "Elias",
+     "nome": "Padre Elias",
+     "x": 0,
+     "z": 0,
+     "como": "Elias"
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Padre Elias lê uma carta na porta da igreja e não resolve se ri ou se reza.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Elias",
+     "fala": "É do Cariri. No Juazeiro, um lugarejo de nada, tem um padre moço chamado Cícero. Ia de passagem. Contam que teve um sonho, e ficou. Já faz treze anos."
+    },
+    {
+     "quem": "Bento",
+     "fala": "Que sonho?",
+     "plano": "medico"
+    },
+    {
+     "quem": "Elias",
+     "fala": "Contam que Cristo apontou aquele povo e disse: tome conta. E ele tomou. Vai gente a pé pedir bênção, conselho e chá."
+    },
+    {
+     "quem": "Elias",
+     "fala": "Ele nunca fez milagre nenhum, doutor. O senhor, que fez menos ainda, já tem capela."
+    }
+   ],
+   "escolhas": [
+    {
+     "texto": "\"Então ele ainda está a salvo.\"",
+     "efeitos": {},
+     "marca": "cicero_salvo",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Elias",
+       "fala": "Reze por ele. Milagre é doença que pega primeiro no santo."
+      }
+     ],
+     "caderno": "Milagre pega primeiro no santo."
+    },
+    {
+     "texto": "\"Vai ver que o segredo é só ficar.\"",
+     "efeitos": {
+      "honra": 2
+     },
+     "marca": "cicero_ficar",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Elias",
+       "fala": "Eu li três vezes, procurando o segredo. Era só isso."
+      }
+     ],
+     "caderno": "O segredo é ficar."
+    },
+    {
+     "texto": "\"Escreva a ele: cuidado com o paletó.\"",
+     "efeitos": {},
+     "marca": "cicero_paleto",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Elias",
+       "fala": "Ele vai achar que é parábola."
+      },
+      {
+       "quem": "Bento",
+       "fala": "E é.",
+       "plano": "medico"
+      }
+     ],
+     "caderno": "Cuidado com o paletó."
     }
    ],
    "pergunta": "O que você responde?",
