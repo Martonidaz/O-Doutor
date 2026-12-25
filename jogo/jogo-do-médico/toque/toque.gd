@@ -76,6 +76,11 @@ func na_briga() -> bool:
 	return perigo != null and perigo.briga.vila != null and (perigo.briga.adversario() != null or perigo.roda.ligada)
 
 
+func em_chamas() -> bool:
+	var borboleta := get_tree().get_first_node_in_group("borboleta")
+	return borboleta != null and borboleta.socorro.queima > 0
+
+
 func no_filme() -> bool:
 	var tiroteio := da_cena("Tiroteio")
 	return tiroteio != null and tiroteio.filme.passando()
@@ -105,6 +110,8 @@ func botoes_visiveis() -> Array:
 		if na_briga():
 			lista.append("defender")
 			lista.append("esquivar")
+		elif em_chamas():
+			lista.append("esquivar")  # é assim que se rola no chão
 		if not Partida.armas().is_empty():
 			lista.append("arma")
 	if aparece("%Dica"):

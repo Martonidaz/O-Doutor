@@ -214,6 +214,7 @@ func caminhos(id: String) -> Array[Dictionary]:
 		var quando: String = "" if dias == 0 else "     (%s)" % (textos.amanha if dias == 1 else textos.daqui_a.format({"dias": dias}))
 		opcoes.append({"texto": pedido.texto + quando, "ativa": dias == 0, "acao": pedir.bind(id, degrau, pedido)})
 	opcoes.append_array(vila.vida.opcoes_da_prosa(id))
+	opcoes.append_array(vila.borboleta.socorro.caminhos(id))
 	if not "jeito:" + id in Partida.feito_hoje:
 		for jeito: String in textos.jeitos:
 			opcoes.append({"texto": escrever_chance(id, textos.jeitos[jeito], jeito), "acao": tentar.bind(id, jeito)})
@@ -257,6 +258,7 @@ func de_mal(id: String) -> void:
 		opcoes.append({"texto": escrever_chance(id, textos.desculpa, "convencer"), "acao": desculpar.bind(id)})
 	if not "jeito:" + id in Partida.feito_hoje:
 		opcoes.append({"texto": escrever_chance(id, textos.jeitos.intimidar, "intimidar"), "acao": tentar.bind(id, "intimidar")})
+	opcoes.append_array(vila.borboleta.socorro.caminhos(id))
 	opcoes.append_array(vila.politica.caminhos(id))  # com um inimigo também se negocia
 	if opcoes.is_empty():
 		vila.despedir_falando(boneco(id), voz(id), fala)

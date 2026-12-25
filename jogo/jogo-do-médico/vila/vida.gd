@@ -287,7 +287,7 @@ func ferramenta(boneco: Node3D, pose: String) -> void:
 
 func armar_encontros(agora: String) -> void:
 	for cena: Dictionary in Partida.povo.cenas:
-		if cena.get("feito", false):
+		if cena.get("feito", false) or cena.get("data", 0) > Partida.data:
 			continue
 		if [cena.quem, cena.get("com", "")].any(func(id: String) -> bool: return id != "" and cena.tipo != "velorio" and ocupado(id)):
 			continue

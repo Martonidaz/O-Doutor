@@ -194,7 +194,7 @@ func alvos_da_rua() -> Array[Dictionary]:
 		lista.append({"no": destino(), "dica": favor.dica, "acao": entregar.bind(favor), "alcance": 1.8, "cede": 0.0 if destino() != casa_de(favor.leva_a).get_node("Frente") else 0.5})
 	for id: String in portas:
 		var casa: Node3D = portas[id]
-		if not vila.tem_visita(casa) and not em_obra(id):
+		if not vila.tem_visita(casa) and not em_obra(id) and not vila.borboleta.socorro.arde(casa):
 			lista.append({"no": casa.get_node("Frente"), "dica": fichas[id].dica,
 				"acao": chamar.bind(id), "alcance": DIANTE_DA_PORTA,
 				# Bem na soleira a porta ganha. De longe, ela cede a vez a quem está na rua.
@@ -203,6 +203,8 @@ func alvos_da_rua() -> Array[Dictionary]:
 
 
 func alvos_de_dentro() -> Array[Dictionary]:
+	if vila.borboleta.socorro.dentro_de:
+		return vila.borboleta.socorro.alvos_de_dentro()
 	var lista: Array[Dictionary] = []
 	if brigao:
 		if not pediu_calma:

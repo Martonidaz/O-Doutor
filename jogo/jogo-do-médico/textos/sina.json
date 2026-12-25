@@ -3,6 +3,7 @@
     "veneno": "{nome} jurou você de morte pelo remédio que matou. Há um dia para acertar as contas. Depois vem um homem.",
     "odio": "{nome} cansou de mandar recado e jurou você de morte. Há um dia para acertar as contas. Depois vem um homem.",
     "engano": "{nome} cobrou três vezes e você não ouviu. Agora jurou você de morte. Há um dia para acertar as contas.",
+    "fogo": "{nome} sabe quem pôs o fogo que levou gente sua, e jurou você de morte. Há um dia para acertar as contas. Depois vem um homem.",
     "povo": "A vila juntou moedas num chapéu para pagar um homem de fora. É para você. O padre ainda escuta quem se arrepende."
   },
   "dica": "E   Acertar as contas com {nome}",
@@ -12,6 +13,7 @@
     "veneno": "\"O seu remédio foi a última coisa que ele bebeu.\" A mão não larga a porta.",
     "odio": "\"O senhor tem coragem de aparecer. Diga logo, que eu já paguei o homem.\"",
     "engano": "\"Eu mandei recado três vezes, doutor. O senhor é surdo ou é só ruim?\"",
+    "fogo": "\"O senhor ainda cheira a querosene.\" A cinza no batente ninguém varreu. \"Eu deixei aí para o senhor ver.\"",
     "povo": "\"Eles não querem missa, meu filho. Querem ver o senhor diferente. Eu posso falar, mas preciso ter o que dizer.\""
   },
   "opcoes": {
@@ -37,6 +39,7 @@
     "veneno": "Doutor Bento? Eu vim por causa de um remédio. Disseram que o senhor ia entender.",
     "odio": "Doutor Bento? Me pagaram para o senhor não envelhecer. Não me contaram o motivo, e eu não pergunto.",
     "engano": "Doutor Bento? Mandaram três recados. Eu sou o quarto.",
+    "fogo": "Doutor Bento? É sobre um incêndio. Me pediram para o senhor também não ter tempo de sair.",
     "povo": "Doutor Bento? Quem me pagou foi a vila inteira. Veio até moeda de menino.",
     "pagar": "Pagar o dobro para ele ir embora ({n} moedas)"
   },
@@ -52,6 +55,9 @@
     "veneno": "Você deu veneno a quem pediu cura. {nome} não esqueceu.",
     "odio": "Você fez {nome} odiar você. Odiar cansa, e um dia alguém resolve.",
     "engano": "Você enganou {nome} e não ouviu nenhum recado.",
+    "fogo": "Você pôs fogo na casa de {nome}. Quem morreu lá dentro também tinha nome.",
+    "queimado": "O fogo não pergunta quem é médico. A roupa pegou, e não havia água por perto. No chão da rua, três voltas teriam bastado.",
+    "fumaca": "Não foi a chama. Foi a fumaça, que chega antes e não faz barulho. A porta estava a quatro passos.",
     "povo": "Você tratou a vila como freguesia. Ela pagou a última conta."
   },
   "lapide": "Aqui jaz Bento, doutor desta vila até {ano}.\n{curou}\n{chora}",

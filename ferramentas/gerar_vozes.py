@@ -184,6 +184,47 @@ def falas_da_borboleta(por, donos):
                 por(primeiro.get("voz", primeiro["nome"]), texto, contado)
 
 
+def falas_do_incendio(por, nomes):
+    """O que cada um grita, pede e conta em vila/socorro.gd. Cada pessoa só diz as frases do seu jeito."""
+    textos, casas, vida = ler("incendio"), ler("moradas"), ler("vida")
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    gente = {}  # o id, a voz, o que há na casa e se bebe
+    for id, ficha in casas["moradores"].items():
+        gente[id] = (ficha.get("nome") or nomes.get(id) or pacientes[id], ficha.get("enfeites", []), ficha.get("cachaca", False))
+    gente["Inacia"] = (nomes["Inacia"], ["sela", "livros"], False)  # mora com Tonho
+    gente["vizinho_30"] = (casas["vizinhos"][0]["voz"], casas["vizinhos"][0]["enfeites"], False)
+    for id, ficha in vida["vindos"].items():
+        gente[id] = (ficha["nome"], ficha.get("enfeites", []), False)
+    for id, loja in textos["lojas"].items():
+        for quem in (loja["dono"], loja["herdeiro"]):
+            gente[f"loja:{id}", quem] = (quem, loja["enfeites"], False)
+
+    def costume(id, lista):
+        """A mesma conta de regras/sentimentos.gd."""
+        return lista[sum(id.encode()) % len(lista)]
+
+    for chave, (quem, enfeites, bebe) in gente.items():
+        id = chave if isinstance(chave, str) else chave[0]
+        jeito = textos["lojas"][id[5:]]["jeito"] if id.startswith("loja:") else textos["quem"].get(id, costume(id, list(textos["jeitos"])))
+        # As mesmas condições de pesos(), em regras/fogo.gd.
+        causas = ["candeeiro", "fogao", "gato", "palha", "posto", "viram"]
+        causas += ["vela"] * ("santo" in enfeites) + ["forja"] * ("ferro" in enfeites) + ["cachimbo"] * (bebe or "garrafas" in enfeites)
+        dele = textos["jeitos"][jeito]
+        for texto in [*(costume(id, textos["causas"][causa]["falas"]) for causa in causas), dele["grito"],
+                      *(costume(id, dele[fase]) for fase in ("logo", "obra", "erguida", "luto")),
+                      costume(id, textos["socorro"]), costume(id, textos["salvo"])]:
+            por(quem, texto, em_cena)
+    for loja_id, loja in textos["lojas"].items():  # quem herda o balcão atende com as frases da casa
+        antiga = ler("comercio")["lojas"][loja_id]
+        for texto in [*antiga["falas"], *antiga["levou"], antiga["sim"], antiga["nao"]]:
+            por(loja["herdeiro"], texto, em_cena)
+    for texto in [*textos["bento"]["queima"], *textos["bento"]["apagou"], textos["bento"]["fumaca"], textos["bento"]["carrega"]]:
+        por("Bento", texto, em_cena)
+    por("Narrador", textos["conversa"]["confessou"], em_cena)
+    for texto in textos["conversa"]["consolou"].values():
+        por("Narrador", texto, em_cena)
+
+
 def falas_do_jogo():
     """Devolve {(quem, texto): [(voz, trecho), ...]} com tudo o que o jogo pode dizer."""
     todas = {}
@@ -266,6 +307,7 @@ def falas_do_jogo():
     falas_da_vida(por, vila["nomes"])
     falas_das_casas(todas, por, vila["nomes"])
     falas_da_borboleta(por, falas_das_prosas(por, vila["nomes"]))
+    falas_do_incendio(por, vila["nomes"])
     falas_das_missoes(todas, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.

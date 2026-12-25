@@ -271,7 +271,8 @@ static func danificar(p: Object, lugar: String, causa: String, dano: float, quem
 		p.obras[lugar] = nova_obra(p, lugar, causa, quem, dano)
 	if dano >= PERDEU_TUDO and tipo_de(lugar) in ["casa", "loja"]:
 		p.obras[lugar].vai = p.acaso.randf() < chance_de_recomecar(p, quem)
-		anotar(p, "perdeu_a_casa" if tipo_de(lugar) == "casa" else "perdeu_a_loja", quem)
+		if quem != "" or tipo_de(lugar) == "loja":  # a casa vazia não era de ninguém
+			anotar(p, "perdeu_a_casa" if tipo_de(lugar) == "casa" else "perdeu_a_loja", quem)
 	return true
 
 

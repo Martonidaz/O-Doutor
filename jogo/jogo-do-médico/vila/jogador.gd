@@ -35,6 +35,7 @@ var guarda_ha := -1.0  # há quantos segundos a guarda está levantada; negativo
 var esquiva := -DESCANSO_DA_ESQUIVA  # segundos que faltam do salto; negativo é o descanso depois dele
 var rumo_da_esquiva := Vector3.ZERO
 var tremida := 0.0
+var carga := 1.0  # da velocidade: menos de 1 é quem leva alguém nas costas
 var na_frente := false  # encostado na parede, ele some para não tapar a câmera
 var arredores: Node3D  # quem sabe onde há água
 var nadando := false
@@ -94,6 +95,7 @@ func _physics_process(delta: float) -> void:
 		rapidez = ANDAR
 	if "botas" in Partida.itens and cavalo == null:
 		rapidez *= 1.1  # botas de couro, da selaria
+	rapidez *= carga
 	if cavalo:
 		rapidez *= cavalo.fator()
 	elif "xale" in Partida.itens:
