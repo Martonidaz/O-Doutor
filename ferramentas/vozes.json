@@ -258,6 +258,10 @@
   "Mister Reed": {"mistura": {"bm_fable": 0.65, "pm_alex": 0.35}, "tom": 1.04, "ritmo": 0.94, "sotaque": "gales"},
   "Dona Jaci Kariri": {"mistura": {"jf_alpha": 0.3, "pf_dora": 0.7}, "tom": 0.92, "ritmo": 0.86},
   "Seu Manuel Padeiro": {"mistura": {"bm_daniel": 0.45, "pm_santa": 0.55}, "tom": 0.92, "ritmo": 1.04, "sotaque": "portugal"},
-  "Dona Zoraide": {"mistura": {"ef_dora": 0.45, "pf_dora": 0.55}, "tom": 1.0, "ritmo": 0.98}
+  "Dona Zoraide": {"mistura": {"ef_dora": 0.45, "pf_dora": 0.55}, "tom": 1.0, "ritmo": 0.98},
+  "Coronel Teodorico": {"mistura": {"am_echo": 0.4, "pm_santa": 0.6}, "tom": 1.0, "ritmo": 0.82},
+  "Dona Hermengarda": {"mistura": {"hf_alpha": 0.4, "pf_dora": 0.6}, "tom": 0.84, "ritmo": 0.84},
+  "Coronel Florêncio": {"mistura": {"em_alex": 0.5, "pm_alex": 0.5}, "tom": 1.14, "ritmo": 1.1},
+  "Tibúrcio": {"mistura": {"am_puck": 0.5, "pm_alex": 0.5}, "tom": 0.96, "ritmo": 1.12}
  }
 }

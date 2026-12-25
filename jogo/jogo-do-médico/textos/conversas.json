@@ -2121,6 +2121,420 @@
       ]
     }
   ],
+  "Teodorico": [
+    {
+      "fala": "O senhor é o doutor? Que mãos bonitas. Eu reparo em mãos. Um homem pode ensinar o rosto a mentir, mas a mão nunca aprende.",
+      "respostas": [
+        {
+          "texto": "Mostrar as mãos",
+          "fim": "Ele olha as duas, como quem lê uma carta. \"Esta cura. Esta outra já fez alguma coisa que o senhor não conta.\" Ele devolve as suas mãos, com cuidado.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Todo mundo tem uma dessas.\"",
+              "fim": "\"Eu tenho as duas\", ele diz, e parece triste de verdade.",
+              "honra": 1
+            },
+            {
+              "texto": "\"E a do senhor?\"",
+              "fim": "Ele abre a mão. Falta um dedo. \"Este apontou para o meu irmão, numa partilha. Eu mesmo cuidei do assunto.\""
+            }
+          ]
+        },
+        {
+          "texto": "Pôr as mãos no bolso",
+          "fim": "\"Também é uma resposta.\" Ele sorri. \"A maioria faz isso.\""
+        },
+        {
+          "texto": "Dizer que curou um senador com estas mãos",
+          "fim": "\"Um senador! Mandarei flores a ele. Qual o nome, para a fita?\" O senhor inventa um nome. Ele anota.",
+          "jeito": "mentir",
+          "fama": 3,
+          "falha": {
+            "fim": "\"Senador de onde?\" Ele espera. O silêncio dele tem modos. \"Não faz mal. Eu também minto, mas só no enterro.\"",
+            "fama": -3
+          }
+        }
+      ]
+    },
+    {
+      "fala": "Mandei flores para a viúva do Tomás. Ela me devolveu. Disse que o Tomás estava vivo. O senhor acredita? Eu mandei as flores na terça, e o homem só caiu do cavalo na quinta.",
+      "respostas": [
+        {
+          "texto": "\"O senhor mandou as flores antes.\"",
+          "fim": "\"Eu sou um homem pontual, doutor. O cavalo é que se atrasou.\" Ele limpa uma lágrima, e é uma lágrima mesmo.",
+          "respostas": [
+            {
+              "texto": "\"O senhor matou esse homem.\"",
+              "fim": "\"Eu? Eu estava escolhendo os lírios.\" Ele põe a mão no seu ombro. É leve. É isso que assusta.",
+              "honra": 5,
+              "suspeita": 5
+            },
+            {
+              "texto": "\"Eu examino o corpo, se o senhor pagar.\"",
+              "fim": "Ele paga adiantado. \"Escreva o que o senhor achar. Mas ache pouco.\" No pescoço de Tomás há a marca de uma corda. O senhor acha pouco.",
+              "dinheiro": 15,
+              "honra": -9
+            },
+            {
+              "texto": "Examinar o corpo sem pedir licença",
+              "fim": "No pescoço há a marca de uma corda. O senhor escreve isso no atestado, com a letra bem redonda. À noite chegam lírios na sua porta.",
+              "honra": 8,
+              "fama": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Meus sentimentos.\"",
+          "fim": "\"Obrigado. O senhor é o primeiro que me dá os sentimentos. Todos dão à viúva.\"",
+          "honra": -2
+        },
+        {
+          "texto": "Convencê-lo a dar uma pensão à viúva",
+          "fim": "\"Uma pensão.\" Ele prova a palavra. \"É como mandar flores todo mês. Gostei.\"",
+          "jeito": "convencer",
+          "honra": 8,
+          "falha": {
+            "fim": "\"Pensão estraga a viúva, doutor. Elas param de chorar e começam a pensar.\"",
+            "honra": 2
+          }
+        }
+      ]
+    },
+    {
+      "fala": "Eu não durmo, doutor. Há vinte anos. Deito, fecho os olhos, e ouço o gado. Conto as cabeças. Sempre falta uma. O senhor tem remédio para isso?",
+      "respostas": [
+        {
+          "texto": "\"Quem é que falta?\"",
+          "fim": "Ele fica muito tempo calado. \"O meu irmão tinha um chocalho no pescoço, de brincadeira, quando era menino. É esse o que falta.\" Ele olha a mão sem o dedo.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Então o remédio não é para dormir.\"",
+              "fim": "\"Não\", ele diz. \"É para acordar, não é?\" Vai embora sem se despedir. No outro dia, um homem reza sozinho no cemitério de Pedra Branca, sem mandar flores antes.",
+              "honra": 8
+            },
+            {
+              "texto": "\"O senhor quer confessar? Chamo o padre.\"",
+              "fim": "\"O padre me dá penitência. O senhor me olha. O senhor é pior.\"",
+              "honra": 3
+            }
+          ]
+        },
+        {
+          "texto": "Vender um tônico para dormir",
+          "fim": "Ele bebe ali mesmo. \"Água com açúcar\", diz, com carinho. \"Minha mãe fazia igual. Quanto é?\" Paga o dobro.",
+          "dinheiro": 20,
+          "honra": -5
+        },
+        {
+          "texto": "Mandar contar carneiros",
+          "fim": "\"Carneiro não me serve. Eu começo a contar e já penso no preço.\""
+        }
+      ]
+    }
+  ],
+  "Hermengarda": [
+    {
+      "fala": "Boa tarde, doutor. Cumprimente o meu marido. Ele está na cadeira. O senhor não está vendo? Ninguém vê. Mas ninguém senta.",
+      "respostas": [
+        {
+          "texto": "Cumprimentar a cadeira",
+          "fim": "O senhor tira o chapéu para a cadeira. Dona Hermengarda não sorri, mas serve café para três. O terceiro esfria, e é ela quem bebe.",
+          "honra": 2,
+          "respostas": [
+            {
+              "texto": "\"Do que foi que ele morreu?\"",
+              "fim": "\"De assinar. Ele assinava tudo o que punham na frente dele. Um dia puseram uma dívida. Eu passei a assinar no lugar, e a mina parou de falir.\"",
+              "respostas": [
+                {
+                  "texto": "\"E o povo sabe?\"",
+                  "fim": "\"O povo sabe que uma viúva não pode mandar em mina. Então quem manda é o finado. Todos fingimos muito bem, doutor. O senhor devia entender disso.\"",
+                  "honra": 1
+                },
+                {
+                  "texto": "\"A senhora manda melhor do que ele.\"",
+                  "fim": "Ela olha a cadeira, como quem pede desculpa. \"Não diga isso perto dele.\" Mas serve mais café, e desta vez para dois.",
+                  "fama": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "texto": "\"Dona Hermengarda, a cadeira está vazia.\"",
+          "fim": "\"Eu sei, doutor. Sei há onze anos, todos os dias, às seis da manhã.\" Ela endireita o encosto. \"Sente nela, então, se tem coragem.\" O senhor não senta.",
+          "honra": 3
+        },
+        {
+          "texto": "Sentar na cadeira",
+          "fim": "A sala inteira para de respirar. Ela lhe entrega uma pena e um papel. \"Já que está aí, Ataliba, assine.\" O senhor assina o nome de um morto. Tem prática.",
+          "dinheiro": 10,
+          "honra": -6,
+          "fama": -2
+        }
+      ]
+    },
+    {
+      "fala": "Tenho quarenta homens na mina, e doze tossem. O capataz diz que é preguiça. O senhor vai me dizer que é pulmão, e pulmão custa caro.",
+      "respostas": [
+        {
+          "texto": "\"É pulmão. É a poeira da pedra.\"",
+          "fim": "Ela anota num livro grosso. \"Poeira.\" Pergunta quanto custa um homem parado e quanto custa um homem enterrado. Faz a conta na sua frente, e a conta fica do seu lado por três vinténs.",
+          "honra": 5,
+          "respostas": [
+            {
+              "texto": "Mandar molhar a pedra antes de quebrar",
+              "fim": "\"Água, no sertão, para molhar pedra?\" Ela pensa. \"A água da galeria de baixo é salobra. Nem bicho bebe. Serve?\" Serve. Em um mês, os doze tossem menos.",
+              "honra": 9,
+              "fama": 3
+            },
+            {
+              "texto": "\"E se a senhora descesse lá um dia?\"",
+              "fim": "\"Eu desci. No dia seguinte ao enterro.\" Ela mostra a palma da mão, com um calo antigo. \"Alguém tinha de aprender. Ataliba nunca foi.\"",
+              "honra": 4
+            }
+          ]
+        },
+        {
+          "texto": "Dizer que é preguiça mesmo, e cobrar a consulta",
+          "fim": "Ela paga sem olhar para o senhor. \"O capataz também cobrou.\"",
+          "dinheiro": 18,
+          "honra": -14
+        },
+        {
+          "texto": "Dizer que mina com doente dá multa na capital",
+          "fim": "\"Dá?\" Ela fecha o livro. \"Então os doze descansam no domingo. E na segunda.\"",
+          "jeito": "mentir",
+          "honra": 5,
+          "falha": {
+            "fim": "\"Doutor, a multa seria no nome do meu marido. Que venham cobrar dele.\"",
+            "honra": 2
+          }
+        }
+      ]
+    },
+    {
+      "fala": "Ontem eu esqueci a voz dele. Lembro o que ele dizia, mas quem diz sou eu. Doutor, isso é doença ou é o fim da doença?",
+      "respostas": [
+        {
+          "texto": "\"É o fim. E dói igual.\"",
+          "fim": "Ela fica olhando a cadeira. Depois pega o chapéu do finado, tira o pó e pendura na parede, no lugar de um retrato. \"Assim ele vê melhor a mesa.\" E, pela primeira vez, a cadeira é só uma cadeira.",
+          "honra": 4,
+          "respostas": [
+            {
+              "texto": "Ajudar a tirar a cadeira da sala",
+              "fim": "Os dois carregam. É mais leve do que parecia. \"Ele também era\", ela diz.",
+              "honra": 6
+            },
+            {
+              "texto": "\"E as assinaturas?\"",
+              "fim": "\"Ah, essas continuam. Eu enviuvei, doutor. Não enlouqueci.\"",
+              "fama": 2
+            }
+          ]
+        },
+        {
+          "texto": "Imitar a voz que ela descrever",
+          "fim": "\"Mais grossa. Mais triste. Não. Pare.\" Ela cobre o rosto. \"Era assim. Agora vá embora, por favor, enquanto eu ainda ouço.\"",
+          "honra": 1,
+          "fama": 1
+        },
+        {
+          "texto": "Vender um tônico para a memória",
+          "fim": "\"Isto é aguardente com casca de laranja.\" Ela paga e bebe. \"Ataliba também comprava essas coisas.\"",
+          "dinheiro": 14,
+          "honra": -6
+        }
+      ]
+    }
+  ],
+  "Florencio": [
+    {
+      "fala": "Doutor, veja esta planta! É a ponte. Tem estátuas, tem lampiões e uma sala de espera. Só falta o rio aceitar.",
+      "respostas": [
+        {
+          "texto": "\"Onde ficam os pilares?\"",
+          "fim": "Ele vira a folha. Vira de novo. \"Pilares.\" Escreve a palavra no canto, com um ponto de interrogação. \"O senhor é engenheiro também?\"",
+          "respostas": [
+            {
+              "texto": "\"Não. Mas já vi gente cair.\"",
+              "fim": "Ele ri. Depois para de rir. \"Quantos?\" O senhor diz o número. Ele desenha os pilares ali mesmo, tortos, mas desenha.",
+              "honra": 5
+            },
+            {
+              "texto": "Desenhar os pilares para ele",
+              "fim": "O senhor desenha quatro. Ele acrescenta um anjo em cada um. \"Agora sim, é nossa.\" E paga a sua metade do anjo.",
+              "dinheiro": 8,
+              "fama": 2
+            }
+          ]
+        },
+        {
+          "texto": "Elogiar as estátuas",
+          "fim": "\"A do meio sou eu! O leão também!\"",
+          "fama": 2,
+          "honra": -1
+        },
+        {
+          "texto": "Convencê-lo a comprar um barco, por enquanto",
+          "fim": "\"Um barco!\" Ele prova a ideia. \"Uma ponte que se mexe! Doutor, isso é modernidade!\" Na semana seguinte há um barco.",
+          "jeito": "convencer",
+          "honra": 6,
+          "fama": 2,
+          "falha": {
+            "fim": "\"Um barco? Como os fenícios?\" Ele tem pena do senhor.",
+            "fama": -2
+          }
+        }
+      ]
+    },
+    {
+      "fala": "Cobro um vintém de quem atravessa o rio. O povo reclama. Mas pense, doutor: sem o vintém, eles iam atravessar de graça, e o que é de graça ninguém valoriza!",
+      "respostas": [
+        {
+          "texto": "\"Atravessar para quê, coronel?\"",
+          "fim": "\"Para buscar água, ora.\" Ele ouve o que disse. Fica um tempo com a boca aberta, que é raro nele, sem sair nada.",
+          "respostas": [
+            {
+              "texto": "Esperar ele acabar de pensar",
+              "fim": "\"Estou cobrando pela água.\" Ele diz isso baixo. \"Meu Deus. Eu sou o Honório de gravata.\" Durante três dias, passa-se de graça.",
+              "honra": 7
+            },
+            {
+              "texto": "\"Cobre de quem leva mercadoria, não de quem leva pote.\"",
+              "fim": "\"Uma tarifa progressiva!\" Ele anota. \"Pote, zero. Barril, dois. Doutor, isso é quase justo. Ninguém vai entender!\"",
+              "honra": 6,
+              "fama": 2
+            }
+          ]
+        },
+        {
+          "texto": "Pagar o vintém e calar",
+          "fim": "Ele lhe dá um recibo com um trem desenhado."
+        },
+        {
+          "texto": "Pedir uma parte do vintém para o consultório",
+          "fim": "\"Saúde pública! Magnífico!\" O senhor recebe um saco de vinténs. Cada um ainda está molhado.",
+          "dinheiro": 16,
+          "honra": -8
+        }
+      ]
+    },
+    {
+      "fala": "Fundei um jornal. Preciso de uma notícia boa para a primeira página, e não acontece nenhuma. O senhor podia fazer acontecer? Uma cura, uma coisa assim?",
+      "respostas": [
+        {
+          "texto": "\"Publique os nomes dos que morreram de sede.\"",
+          "fim": "\"Isso não é notícia boa.\" \"Mas é notícia.\" Ele olha a folha em branco. No domingo, o jornal sai com duzentos e onze nomes e nenhum anúncio. Vende tudo.",
+          "honra": 5,
+          "respostas": [
+            {
+              "texto": "Ler os nomes em voz alta na feira",
+              "fim": "Leva uma hora. Ninguém vai embora. Florêncio segura o chapéu contra o peito e, no fim, não faz discurso.",
+              "honra": 9,
+              "fama": 4
+            },
+            {
+              "texto": "\"Agora o senhor tem um jornal.\"",
+              "fim": "\"Eu tinha um jornal. Agora eu tenho um problema\", ele diz, e parece dez anos mais velho e mais gente.",
+              "honra": 4
+            }
+          ]
+        },
+        {
+          "texto": "Inventar uma cura",
+          "fim": "\"DOUTOR LEVANTA PARALÍTICO.\" O paralítico é o primo dele, que estava com preguiça.",
+          "fama": 9,
+          "honra": -9
+        },
+        {
+          "texto": "Contar a do homem que engoliu a dentadura",
+          "fim": "\"E ela continuava mastigando?\" Ele escreve tão depressa que rasga o papel. A vila ri uma semana inteira, e rir, naquele ano, é quase comer.",
+          "fama": 5,
+          "honra": 1
+        }
+      ]
+    }
+  ],
+  "Tiburcio": [
+    {
+      "fala": "Doutor, o senhor já votou? Eu já. Dezessete vezes. Numa eleição só. Na última, eu fui votar no meu próprio nome, e já tinham votado.",
+      "respostas": [
+        {
+          "texto": "\"E o senhor reclamou?\"",
+          "fim": "\"Reclamei com quem? O fósforo que votou no meu lugar era o meu cunhado. E ele votou melhor do que eu ia votar!\"",
+          "respostas": [
+            {
+              "texto": "\"O que é um fósforo?\"",
+              "fim": "\"É quem risca em qualquer caixa, doutor. Vota no lugar do morto, do doente, do que está na roça. É profissão de respeito. O senhor, por exemplo, tem jeito.\" Ele olha o seu paletó um segundo a mais.",
+              "honra": 1
+            },
+            {
+              "texto": "\"Isso é crime.\"",
+              "fim": "\"É. Mas é um crime com fila, doutor. Crime organizado é quando tem senha.\"",
+              "honra": 2
+            }
+          ]
+        },
+        {
+          "texto": "\"Dezessete é pouco.\"",
+          "fim": "Ele aperta a sua mão com as duas. \"Finalmente, um homem com ambição!\"",
+          "fama": 1,
+          "honra": -1
+        }
+      ]
+    },
+    {
+      "fala": "O segredo da cédula é a dobra. Voto de Honório dobra em quatro. O de Teodorico, em três. O de Florêncio vem com fita. O da viúva vem com vela. Aí a mesa conta sem abrir. É mais higiênico.",
+      "respostas": [
+        {
+          "texto": "\"E quem dobra diferente?\"",
+          "fim": "\"Um homem dobrou em forma de barquinho, em 1872. Foi a eleição mais triste da minha vida: ninguém sabia de quem era o barquinho.\" Ele abaixa a voz. \"Era meu, doutor.\"",
+          "respostas": [
+            {
+              "texto": "\"Em quem o senhor votou?\"",
+              "fim": "\"Em ninguém. Eu só queria ver ele flutuar.\"",
+              "honra": 2
+            },
+            {
+              "texto": "Fazer um barquinho com uma receita",
+              "fim": "Ele guarda o barquinho dentro do chapéu, com muito cuidado, e passa o dia sem cobrar de ninguém.",
+              "honra": 2,
+              "fama": 1
+            }
+          ]
+        },
+        {
+          "texto": "Pedir que ele ensine as dobras",
+          "fim": "Em dez minutos o senhor sabe dobrar para os quatro lados. É uma habilidade horrível, e o senhor é bom nela.",
+          "honra": -3,
+          "fama": 2
+        }
+      ]
+    },
+    {
+      "fala": "Doutor, me tire uma dúvida de consciência. Se eu recebi dos quatro, e votei uma vez em cada um, eu fui desonesto com quem?",
+      "respostas": [
+        {
+          "texto": "\"Com o senhor mesmo.\"",
+          "fim": "Ele pensa. Conta nos dedos. \"Comigo eu me acerto. Eu me devo desde pequeno.\" Mas naquela tarde ele devolve um dos quatro pagamentos. O senhor nunca soube qual.",
+          "honra": 4
+        },
+        {
+          "texto": "\"Com ninguém. Foi a eleição mais justa que eu já vi.\"",
+          "fim": "Ele tira o chapéu. Dentro há um barquinho de papel, um título de eleitor e meia rapadura. Ele lhe dá a rapadura.",
+          "fama": 2
+        },
+        {
+          "texto": "Pedir a parte do senhor",
+          "fim": "\"Ah, o senhor é do ramo!\" Ele divide na hora, e divide direito. Ladrão de voto é o homem mais honesto com o sócio.",
+          "dinheiro": 8,
+          "honra": -5
+        }
+      ]
+    }
+  ],
   "Salustiano": [
     {
       "fala": "Colega, eu descobri o segredo do negócio. Não é o tônico. É a pausa. Eu digo: este remédio cura... e paro. O freguês completa sozinho! O senhor quer tentar?",

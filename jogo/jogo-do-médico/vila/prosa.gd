@@ -184,8 +184,8 @@ func tinir(antes: int) -> void:
 # --- Conversa solta ----------------------------------------------------------
 
 # Sem assunto marcado: o que dá para pedir, tentar ou oferecer.
-func solta(id: String, fala: String) -> void:
-	chegar(id)
+func solta(id: String, fala: String, alguem: Node3D = null) -> void:
+	chegar(id, alguem)
 	if Partida.nivel_de_afinidade(id) == "inimigo":
 		de_mal(id)
 	else:
@@ -217,6 +217,7 @@ func caminhos(id: String) -> Array[Dictionary]:
 	if not "jeito:" + id in Partida.feito_hoje:
 		for jeito: String in textos.jeitos:
 			opcoes.append({"texto": escrever_chance(id, textos.jeitos[jeito], jeito), "acao": tentar.bind(id, jeito)})
+	opcoes.append_array(vila.politica.caminhos(id))
 	# Se nada disso serve agora, não há o que escolher.
 	if not opcoes.any(func(opcao: Dictionary) -> bool: return opcao.get("ativa", true)):
 		opcoes.clear()
@@ -256,6 +257,7 @@ func de_mal(id: String) -> void:
 		opcoes.append({"texto": escrever_chance(id, textos.desculpa, "convencer"), "acao": desculpar.bind(id)})
 	if not "jeito:" + id in Partida.feito_hoje:
 		opcoes.append({"texto": escrever_chance(id, textos.jeitos.intimidar, "intimidar"), "acao": tentar.bind(id, "intimidar")})
+	opcoes.append_array(vila.politica.caminhos(id))  # com um inimigo também se negocia
 	if opcoes.is_empty():
 		vila.despedir_falando(boneco(id), voz(id), fala)
 		return

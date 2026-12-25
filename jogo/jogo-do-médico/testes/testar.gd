@@ -40,6 +40,7 @@ const Missoes = preload("res://regras/missoes.gd")
 const Segredo = preload("res://regras/segredo.gd")
 const Vida = preload("res://regras/vida.gd")
 const Contador = preload("res://regras/contador.gd")
+const Politica = preload("res://regras/politica.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -120,6 +121,11 @@ func _init() -> void:
 	testar_obras()
 	testar_pedradas()
 	testar_acasos()
+	testar_votos()
+	testar_campanha()
+	testar_governos()
+	testar_complo()
+	testar_textos_da_politica()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -209,7 +215,8 @@ func testar_jeitos() -> void:
 func testar_amizade() -> void:
 	var tudo := ler_json("prosas")
 	var nomes := ler_json("vila").nomes as Dictionary
-	conferir("os nove da rua e o resto da vila têm o que dizer", tudo.gente.keys(), ["Juca", "Zefa", "Inacia", "Elias", "Honorio", "Nicolau", "Celeste", "Salustiano", "Joao", "qualquer"])
+	conferir("os nove da rua, os coronéis e o resto da vila têm o que dizer", tudo.gente.keys(), ["Juca", "Zefa", "Inacia", "Elias", "Honorio", "Nicolau", "Celeste", "Salustiano", "Joao",
+		"Teodorico", "Hermengarda", "Florencio", "Tiburcio", "qualquer"])
 	conferir("e os nomes são os da vila", nomes.has_all(tudo.gente.keys().slice(0, 8)), true)
 	var partida := nova_partida()
 	const PEDIDO := ["texto", "fim", "dinheiro", "honra", "fama", "suspeita", "vida", "ervas", "garrafas", "especiais", "doses", "pratica", "pontos"]
@@ -261,7 +268,8 @@ func testar_sentimentos() -> void:
 	conferir("a gorjeta cresce com a honra", [0, 24, 25, 60, 100].map(Sentimentos.gorjeta), [2, 2, 3, 4, 6])
 	var tudo := ler_json("sentimentos")
 	var casas: Dictionary = ler_json("moradas").moradores
-	conferir("invejosos e vingativos moram na vila", casas.has_all(Sentimentos.INVEJOSOS + Sentimentos.VINGATIVOS), true)
+	var da_rua: Dictionary = ler_json("vila").nomes  # os coronéis de fora não têm porta na vila, mas têm nome
+	conferir("invejosos e vingativos são gente conhecida", casas.merged(da_rua).has_all(Sentimentos.INVEJOSOS + Sentimentos.VINGATIVOS), true)
 	conferir("há o que fazer por cada sentimento", tudo.atos.keys(), ["gosta", "admira", "inveja", "raiva", "odeia"])
 	const ATO := ["fala", "conta", "fome", "sede", "ervas", "fama", "suspeita", "vida", "gorjeta"]
 	for sente: String in tudo.atos:
@@ -1168,6 +1176,9 @@ func testar_finais() -> void:
 	for caso: Dictionary in ler_json("borboleta").acasos:
 		for resposta: Dictionary in caso.get("respostas", []):
 			nascem.append(resposta.get("efeito", {}).get("marca", ""))
+	for quem: String in Politica.GOVERNOS:
+		nascem.append("governo_" + quem)  # estas nascem em regras/politica.gd
+	nascem.append_array(["complo_desfeito", "complo_venceu"])
 	nascem.append("seis_portas")  # nasce em vila/jornada.gd, na sexta casa de fé
 	for m: Dictionary in ler_json("jornada").missoes:
 		pedidas.append_array(m.get("se", []))
@@ -2521,3 +2532,213 @@ func vila_torta(p: RegrasPartida, semente: int, noite: int) -> Array:
 	if p.fila.is_empty() or p.fila.any(func(i: int) -> bool: return not i in p.fichas_da_vila()):
 		ruins.append([semente, noite, "fila", p.fila])
 	return ruins
+
+
+# --- Eleições e coronéis -----------------------------------------------------
+
+func testar_votos() -> void:
+	var partida := nova_partida()
+	conferir("41 votos antes da lei", Politica.total_de_votos(partida), 41)
+	partida.ano = 1881
+	conferir("e 7 depois, três deles de mortos", [Politica.total_de_votos(partida), Politica.votos_de("mortos", partida)], [7, 3])
+	partida.ano = 1878
+	Politica.abrir_campanha(partida)
+	for bloco: String in Politica.BLOCOS:
+		var soma := 0.0
+		for parte: float in Politica.partes(bloco, partida).values():
+			soma += parte
+		conferir("as partes de %s somam 1" % bloco, is_equal_approx(soma, 1.0), true)
+	# As contas do docs/passo-24: e^1,4 = 4,055 contra três e^0 = 1. 4,055 / 7,055 = 57%.
+	conferir("Honório leva 57% dos devedores", roundi(Politica.partes("Juca", partida).Honorio * 100), 57)
+	Politica.mudar("Zefa", "Florencio", 18, partida)
+	var partes := Politica.partes("Zefa", partida)
+	conferir("dez pontos a mais valem 2,7 vezes", roundi(partes.Florencio / partes.Teodorico * 10), 27)
+	conferir("a roleta para na fatia certa", [0.0, 0.59, 0.61, 0.99, 1.0].map(func(s: float) -> String:
+		return Politica.sortear({"a": 0.6, "b": 0.4}, s)), ["a", "a", "b", "b", "b"])
+	# A amostra: em mil pesquisas, a média chega perto da parte de verdade entre os vivos.
+	partida.dinheiro = 100000
+	var de_verdade := 0.0
+	for bloco in Politica.JURADOS:
+		de_verdade += Politica.partes(bloco, partida).Honorio * Politica.votos_de(bloco, partida) / 35.0
+	var media := 0.0
+	var longe := 0
+	for i in 1000:
+		var n: int = Politica.pesquisar(partida).Honorio
+		media += n / 1000.0
+		longe += int(absf(n - de_verdade * 10) > 3.0)
+	conferir("a pesquisa acerta na média (%.2f de %.2f)" % [media, de_verdade * 10], absf(media - de_verdade * 10) < 0.15, true)
+	conferir("e quase nunca erra por mais de três (%d em mil)" % longe, longe < 80, true)
+	partida.free()
+
+
+func testar_campanha() -> void:
+	var partida := nova_partida()
+	conferir("no começo ninguém governa", [partida.politica.governo, Politica.fase(partida)], ["", "fechada"])
+	while partida.dia < 5:
+		partida.dormir()
+	conferir("a campanha abre cinco dias antes", [Politica.fase(partida), Politica.dias_ate(partida), partida.politica.recados[0].chave], ["campanha", 5, "abriu"])
+	conferir("sem candidato, não se pede voto", Politica.pedir("Juca", "convencer", partida), false)
+	conferir("a palavra é uma só", [Politica.apoiar("Florencio", partida), Politica.apoiar("Honorio", partida)], [true, false])
+	conferir("e os outros coronéis reparam", [partida.afinidade("Florencio"), partida.afinidade("Honorio"), partida.afinidade("Hermengarda")], [10, -6, -6])
+	partida.dinheiro = 100
+	conferir("comprar os nove devedores custa 18", [Politica.pedir("Juca", "comprar", partida), partida.dinheiro, partida.honra, partida.suspeita], [true, 82, -6, 8])
+	conferir("uma vez por dia", Politica.pedir("Juca", "comprar", partida), false)
+	var honra: int = partida.honra
+	Politica.pedir("Zefa", "livrar", partida)
+	partida.feito_hoje.clear()
+	Politica.pedir("Zefa", "livrar", partida)
+	conferir("soltar duas vezes a mesma turma não é honra em dobro", partida.honra, honra + 3)
+	conferir("solta, a turma fica dividida", Politica.como_esta("Zefa", partida), "dividido")
+	Politica.riscar_mortos(partida)
+	conferir("morto riscado não vota", Politica.total_de_votos(partida), 35)
+	partida.arquivo = "user://teste_politica.save"
+	partida.guardar()
+	var antes := str(partida.politica)
+	partida.comecar()
+	conferir("a campanha fica guardada", [partida.carregar(), str(partida.politica) == antes], [true, true])
+	DirAccess.remove_absolute(partida.arquivo)
+	while partida.dia < 10:
+		partida.dormir()
+	conferir("no décimo dia se vota", Politica.fase(partida), "votacao")
+	var conta := Politica.apurar(partida, "Florencio")
+	conferir("36 papéis: 35 vivos e o seu", [conta.total, conta.papeis.size(), conta.votos.values().reduce(func(a: int, b: int) -> int: return a + b)], [36, 36, 36])
+	conferir("quem ganhou governa, e só há um governo", [partida.politica.governo, partida.marcas.filter(func(m: String) -> bool: return m.begins_with("governo_")).size()], [conta.vencedor, 1])
+	conferir("a próxima é daqui a 14 dias", [Politica.dias_ate(partida), Politica.fase(partida)], [14, "governa"])
+	partida.free()
+
+	# Quem não vai à urna acorda com o resultado.
+	partida = nova_partida()
+	partida.casos_ligados = false
+	while partida.dia < 11:
+		partida.dormir()
+	conferir("a eleição passa sem o doutor", [partida.politica.governo != "", partida.politica.recados.any(func(r: Dictionary) -> bool: return r.chave == "sem_voce")], [true, true])
+	partida.free()
+
+	# Uma partida antiga, já no dia 40, entra numa campanha nova.
+	partida = nova_partida()
+	partida.dia = 40
+	partida.dormir()
+	conferir("partida antiga começa uma campanha inteira", [Politica.fase(partida), Politica.dias_ate(partida)], ["campanha", 5])
+	# Durante os saltos da história, a Câmara fica quieta. Em 1880 o coronel volta.
+	partida.marcas.append("cena_lembranca")
+	partida.dormir()
+	conferir("a história cala a campanha", [Politica.fase(partida), partida.politica.pontos.is_empty()], ["calada", true])
+	partida.marcas.append("cena_eleicao")
+	partida.dormir()
+	conferir("em 1880 Honório volta", partida.politica.governo, "Honorio")
+	partida.marcas.append_array(["politica_denunciou", "cena_capela"])
+	partida.aproximar("Hermengarda", 30)
+	partida.dormir()
+	conferir("em 1885 perde para quem o doutor mais ajudou", partida.politica.governo, "Hermengarda")
+	partida.free()
+
+	# O doutor influencia? A mesma eleição mil vezes, com e sem ele.
+	var vitorias := {"parado": 0, "um_pouco": 0, "trabalhando": 0, "bode": 0}
+	for modo: String in vitorias:
+		for i in 300:
+			partida = nova_partida()
+			partida.urna.seed = i
+			partida.dado.seed = i
+			partida.dia = 5
+			partida.dinheiro = 200
+			var quem := "Barao" if modo == "bode" else "Florencio"
+			Politica.abrir_campanha(partida)
+			if modo != "parado":
+				Politica.registrar_bode(partida)
+				Politica.apoiar(quem, partida)
+				for d in 1 if modo == "um_pouco" else 5:
+					partida.feito_hoje.clear()
+					Politica.discursar("agua" if d % 2 else "progresso", partida)
+					for bloco in Politica.JURADOS:
+						Politica.pedir(bloco, "convencer", partida)
+					Politica.pedir_dos_outros(partida)
+			vitorias[modo] += int(Politica.apurar(partida).vencedor == quem)
+			partida.free()
+	print("       vitórias em 300: ", vitorias)
+	conferir("sozinho o candidato raramente ganha, e com o doutor quase sempre", vitorias.parado < 60 and vitorias.trabalhando > 200 and vitorias.bode > 100, true)
+
+
+func testar_governos() -> void:
+	var partida := nova_partida()
+	conferir("sem governo nada muda", [partida.preco_para(20), partida.doentes_por_dia(), Politica.imposto(10, partida)], [20, 2, 10])
+	var esperado := {"Honorio": [22, 2, 10], "Teodorico": [20, 3, 10], "Hermengarda": [20, 3, 10], "Florencio": [23, 2, 15], "Barao": [18, 2, 0]}
+	for quem: String in Politica.GOVERNOS:
+		Politica.empossar(quem, partida)
+		conferir("preço, doentes e imposto com " + quem, [partida.preco_para(20), partida.doentes_por_dia(), Politica.imposto(10, partida)], esperado[quem])
+	conferir("um governo por vez nas marcas", partida.marcas, ["governo_Barao"])
+	partida.itens.append("sineta")
+	conferir("a sineta desconta mais um pouco", partida.preco_para(100), 85)
+	var antes: int = partida.chance_de_intimidar()
+	partida.itens.append("patente")
+	conferir("patente assusta", partida.chance_de_intimidar(), antes + 10)
+	partida.itens.append("bengala_do_finado")
+	partida.levantar_suspeita(50)
+	conferir("bengala de finado desvia a suspeita", partida.suspeita, 40)
+	partida.free()
+	const Acasos = preload("res://regras/acasos.gd")
+	conferir("com guarda não há ladrão, com Teodorico há mais assalto",
+		[Acasos.pesos(5, true, 50, 0, 0, 0, 1).roubo, Acasos.pesos(5, true, 50, 0, 0, 1, 2).assalto], [0, 12])
+	conferir("todo governo tem presente", Politica.PRESENTES.keys(), Politica.GOVERNOS.keys())
+
+
+func testar_complo() -> void:
+	var partida := nova_partida()
+	conferir("ninguém odeia quem acabou de chegar", [Politica.membros(partida).size(), Politica.passo(partida)], [0, -12.0])
+	partida.aproximar("Honorio", -30)
+	conferir("um só não faz complô", Politica.passo(partida), -12.0)
+	partida.aproximar("Teodorico", -50)
+	conferir("(30 + 50) ÷ 8 = 10 por noite", Politica.passo(partida), 10.0)
+	partida.politica.complo.discordia = 1
+	conferir("brigados, andam a metade", Politica.passo(partida), 5.0)
+	partida.politica.complo.discordia = 0
+	partida.politica.proxima = 999
+	var fases := []
+	while partida.politica.complo.juri == 0 and partida.dia < 40:
+		partida.dormir()
+		for recado: Dictionary in partida.politica.recados:
+			fases.append(recado.chave)
+	conferir("os quatro degraus, nesta ordem", fases, ["sussurro", "boicote", "denuncia", "juri"])
+	conferir("no dia do júri, a Câmara é tribunal", Politica.fase(partida), "juri")
+	partida.dormir()
+	conferir("quem falta é condenado", ["complo_venceu" in partida.marcas, partida.procurado(), partida.politica.complo.juri], [true, 3, 0])
+	partida.politica.complo.provas = 2
+	Politica.denunciar(partida)
+	conferir("com provas, acaba", ["complo_desfeito" in partida.marcas, "complo_venceu" in partida.marcas, partida.politica.complo.forca], [true, false, 0.0])
+	partida.free()
+
+	# A curva do júri: com x igual a zero a chance é a metade.
+	partida = nova_partida()
+	conferir("x = 0 dá 50%", Politica.chance_do_jurado("Juca", 20, partida), 0.5)
+	conferir("sem argumento, 31%", roundi(Politica.chance_do_jurado("Juca", 0, partida) * 100), 31)
+	partida.acertos = 8
+	partida.tratados = 10
+	conferir("oito em dez valem 22 pontos", Politica.argumento("caderno", true, partida), 22)
+	partida.politica.complo.provas = 1
+	conferir("uma prova vale 18", Politica.argumento("cartas", true, partida), 18)
+	var livres := {0: 0, 45: 0}
+	for pontos: int in livres:
+		for i in 400:
+			partida.politica = Politica.nova()
+			partida.marcas.clear()
+			partida.honra = 0  # ser absolvido dá honra, e honra ajuda no próximo
+			partida.fama = 50
+			livres[pontos] += int(Politica.julgar(pontos, partida).values().count(true) >= 3)
+	print("       absolvido em 400: ", livres)
+	conferir("bons argumentos soltam", livres[0] < 120 and livres[45] > 300, true)
+	partida.free()
+
+
+func testar_textos_da_politica() -> void:
+	var textos := ler_json("politica")
+	var ids: Array = Politica.CORONEIS + [Politica.BODE]
+	conferir("cada candidato tem ficha, governo e vida nova", [textos.candidatos.has_all(ids), textos.governos.has_all(ids), textos.vidas.has_all(ids)], [true, true, true])
+	conferir("cada turma tem nome", textos.blocos.keys(), Politica.BLOCOS.keys())
+	conferir("cada dono de turma tem o que dizer", Politica.JURADOS.all(func(id: String) -> bool:
+		return textos.pedir.gente[id].has_all(["abre", "convencer", "comprar", "medo", "livrar"])), true)
+	conferir("cada coronel tem o que dizer", Politica.CORONEIS.all(func(id: String) -> bool:
+		return textos.coronel.gente[id].has_all(["abre", "apoiou", "paz", "presente", "intriga", "venceu", "acusa", "reuniao"])), true)
+	conferir("cada tema de discurso tem fala", textos.palanque.temas.keys(), Politica.TEMAS.keys())
+	var moradores: Dictionary = ler_json("vila").moradores
+	for quem: String in textos.vidas:
+		var vestes: Dictionary = textos.vidas[quem].Juca.veste
+		conferir("com %s, Juca muda de roupa e de fala" % quem, vestes.has("cor_roupa") and textos.vidas[quem].Juca.has_all(["rua", "prosa"]) and moradores.has("Juca"), true)

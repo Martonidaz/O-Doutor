@@ -75,6 +75,7 @@ var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
+var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -130,11 +131,12 @@ func _ready() -> void:
 	textos.avisos.merge(campo.textos.avisos)
 	controles.text = textos.controles
 	conversas = JSON.parse_string(FileAccess.get_file_as_string(ARQUIVO_DAS_CONVERSAS))
+	politica.mudar_as_vidas(textos)
 	# Uns reagem ao que a vila acredita (fama), outros ao que você fez (honra).
 	for morador in $Moradores.get_children():
 		var pela_honra: bool = morador.name in ["Zefa", "Inacia", "Elias", "Celeste"]
 		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
-		Aparencia.vestir(morador, "Inácia, moça" if morador.name == "Inacia" and Partida.ano >= 1885 else String(morador.name))
+		Aparencia.vestir(morador, "Inácia, moça" if morador.name == "Inacia" and Partida.ano >= 1885 else String(morador.name), politica.veste_de(morador.name))
 		morador.preparar(textos.nomes[morador.name], textos.moradores[morador.name], humor, jogador)
 	# No primeiro dia, Inácia está com o pai no consultório.
 	$Moradores/Inacia.visible = Partida.dia > 1
@@ -170,6 +172,7 @@ func _ready() -> void:
 	noticias.text += festa.noticia()
 	noticias.text += borboleta.noticia()
 	noticias.text += propriedade.noticia()
+	noticias.text += politica.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	campo.comecar(self)
@@ -186,6 +189,9 @@ func _ready() -> void:
 	trem.comecar(self)
 	add_child(ritos)
 	ritos.comecar(self)
+	politica.name = "Politica"
+	add_child(politica)
+	politica.comecar(self)
 	mapa_grande.vila = self
 	mapa_grande.name = "MapaGrande"
 	$Interface.add_child(mapa_grande)
@@ -278,6 +284,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(jornada.alvos())
 	lista.append_array(trem.alvos())
 	lista.append_array(ritos.alvos())
+	lista.append_array(politica.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -994,7 +1001,7 @@ func abrir_loja() -> void:
 	if tem_conversa("Nicolau"):
 		opcoes.append({"texto": moradas.textos.opcoes.assunto, "acao": conversar.bind("Nicolau")})
 	elif prosa.tem_caminho("Nicolau"):
-		opcoes.append({"texto": prosa.textos.conversar.format({"nome": "Nicolau"}), "acao": prosa.solta.bind("Nicolau", moradas.fichas.Nicolau.cafe[Partida.dia % 2])})
+		opcoes.append({"texto": prosa.textos.conversar.format({"nome": "Nicolau"}), "acao": prosa.solta.bind("Nicolau", textos.prosa.get("Nicolau", moradas.fichas.Nicolau.cafe).pick_random())})
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
 	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
 

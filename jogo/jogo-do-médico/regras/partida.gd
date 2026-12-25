@@ -27,6 +27,7 @@ const Casos = preload("res://regras/casos.gd")
 const Posse = preload("res://regras/posse.gd")
 const Borboleta = preload("res://regras/borboleta.gd")
 const Segredo = preload("res://regras/segredo.gd")
+const Politica = preload("res://regras/politica.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
@@ -156,6 +157,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"campo",
 	"povo",
 	"contos",
+	"politica",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
@@ -275,6 +277,8 @@ var acasos_ligados := true  # os testes desligam: nada vem do nada, e a sorte da
 var povo: Dictionary  # a vida dos moradores, como em regras/vida.gd: idade, peso, família, laços e quem já se foi
 var destino := RandomNumberGenerator.new()  # o dado da vida dos moradores, separado para não mudar os outros sorteios
 var vida_ligada := true  # o tempo passa para os moradores e eles saem à rua. Os testes desligam
+var politica: Dictionary  # o governo, a campanha e o complô: regras/politica.gd
+var urna := RandomNumberGenerator.new()  # o dado dos votos, separado pelo mesmo motivo dos outros
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
@@ -284,6 +288,7 @@ func _init() -> void:
 	clinica.seed = 1878
 	sina.seed = 1878
 	destino.seed = 1878
+	urna.seed = 1878
 	comecar()
 
 
@@ -294,6 +299,7 @@ func _ready() -> void:
 		clinica.randomize()
 		sina.randomize()
 		destino.randomize()
+		urna.randomize()
 
 
 func comecar() -> void:
@@ -410,6 +416,7 @@ func anotar(o_que: String, quem := "", nome := "") -> void:
 # Quantas vezes aconteceu. Sem "quem", com qualquer um; com "dias", só nos últimos.
 func aconteceu(o_que: String, quem := "", dias := 9999) -> int:
 	return Borboleta.aconteceu(self, o_que, quem, dias)
+	politica = Politica.nova()
 
 
 static func campo_novo() -> Dictionary:
@@ -679,7 +686,7 @@ func exames_disponiveis() -> Array[String]:
 # As duas primeiras cidades abertas trazem mais um doente por dia cada, a partir da manhã seguinte.
 # As outras não: quatro consultas já enchem o dia, e o resto dele é de estrada e de missão.
 func doentes_por_dia() -> int:
-	return maxi(1, PACIENTES_POR_DIA + mini(cidades_abertas - 1, 2) + Reputacao.doentes(fama))
+	return maxi(1, PACIENTES_POR_DIA + mini(cidades_abertas - 1, 2) + Reputacao.doentes(fama) + Politica.doentes(self))
 
 
 func chove() -> bool:
@@ -733,14 +740,14 @@ func dormir(na_cama := true) -> void:
 	cobrar_mentiras()
 	jurar_de_morte()
 	contar_as_cobrancas()
-	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
+	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10) - Politica.muda("esquece", 0, self))
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
 	Posse.passar_a_noite(self)
 	if na_cama:  # quem acorda na cadeia ou na sarjeta não aproveita os móveis
 		vida = mini(100, vida + Casa.conforto(self))
 	# Quem tem consultório bonito, ou charrete, é assunto na feira.
-	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0)})
+	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0) + (1 if "jornal_emoldurado" in itens else 0)})
 	sujar(1 if na_cama else 1 + Estado.NOITE_NO_CHAO)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
@@ -750,6 +757,7 @@ func dormir(na_cama := true) -> void:
 	atendidos_ontem = atendidos_hoje
 	vendas_hoje = 0
 	atendidos_hoje = 0
+	Politica.amanhecer(self)  # antes das vagas: o governo e o boicote mexem na fila
 	vagas = doentes_por_dia()
 	chamar_quem_piorou()
 	Segredo.noite(self, falas_da_noite)
@@ -809,6 +817,8 @@ func levar_golpe(dano: int) -> void:
 func levantar_suspeita(quanto: int) -> void:
 	if quanto > 0 and "botao" in itens:
 		quanto = roundi(quanto * 0.75)
+	if quanto > 0 and "bengala_do_finado" in itens:
+		quanto = roundi(quanto * 0.8)  # ninguém gosta de desconfiar de quem anda com um morto
 	suspeita = clampi(suspeita + quanto, 0, 100)
 
 
@@ -1648,7 +1658,7 @@ func chance_escrita(resposta: Dictionary) -> String:
 
 
 func chance_de_intimidar() -> int:
-	return Habilidades.chance_de_intimidar(nivel("intimidacao"), nivel("vigor"), honra)
+	return mini(Habilidades.chance_de_intimidar(nivel("intimidacao"), nivel("vigor"), honra) + (10 if "patente" in itens else 0), 95)
 
 
 # Meter medo custa honra mesmo quando funciona. Quando não funciona, a pessoa vai contar.
@@ -1665,7 +1675,7 @@ func intimidar() -> bool:
 # --- Bichos: as contas estão em Habilidades. A amizade de cada bicho é de quem chama.
 
 func chance_de_carinho(amizade: int, arisco: int) -> int:
-	return Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco)
+	return mini(Habilidades.chance_de_carinho(nivel("animais"), amizade, arisco) + (15 if "berrante" in itens else 0), 100)
 
 
 func chance_de_ataque(amizade: int, bravo: int) -> int:
@@ -1685,7 +1695,7 @@ func aprender_com_bicho(nome: String) -> void:
 
 # O preço de uma coisa para este doutor: o carisma dá desconto, e o nome dele pesa para os dois lados.
 func preco_para(moedas: int) -> int:
-	return Habilidades.preco_para(Reputacao.preco(moedas, honra, fama), nivel("carisma"))
+	return Politica.preco(Habilidades.preco_para(Reputacao.preco(moedas, honra, fama), nivel("carisma")), self)
 
 
 # O guarda da porteira pode ceder antes da hora. Cada ponto de fama que falta tira 2 da chance.
