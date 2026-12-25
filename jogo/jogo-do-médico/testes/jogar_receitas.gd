@@ -67,6 +67,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.arquivo = "user://teste_receitas/partida.save"
 	partida.historia_ligada = false
 	partida.dinheiro = 40

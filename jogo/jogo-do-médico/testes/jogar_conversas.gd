@@ -102,6 +102,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.arquivo = "user://teste_conversas/partida.save"
+	partida.acasos_ligados = false
 	partida.comecar()
 	partida.dia = 2
 	partida.marcas.append_array(["cena_defunto", "cena_bode"] as Array[String])

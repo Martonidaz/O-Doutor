@@ -115,6 +115,7 @@ func jogar() -> void:
 	await process_frame
 	partida = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.historia_ligada = false
 	partida.arquivo = "user://teste_briga/partida.save"
 	partida.dinheiro = 200
@@ -361,6 +362,7 @@ func testar_revide() -> void:
 			break
 	conferir("quem apanha de graça às vezes revida", voltou and caidas > 0)
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	await quadros(3)
 
 

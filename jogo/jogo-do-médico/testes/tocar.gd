@@ -86,6 +86,7 @@ func jogar() -> void:
 	await process_frame
 	var partida: Node = root.get_node("Partida")
 	partida.valentoes_ligados = false
+	partida.acasos_ligados = false
 	partida.arquivo = "user://teste_toque/partida.save"  # nunca a partida de verdade
 	if "historia_ligada" in partida:
 		partida.historia_ligada = false
