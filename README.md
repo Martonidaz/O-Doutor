@@ -200,4 +200,9 @@ As ideias, as decisões e os testes no celular são de [Marton](https://github.c
 - Vozes: [Kokoro](https://github.com/hexgrad/kokoro), licença Apache 2.0.
 - Letra dos cartazes: Alfa Slab One, [licença OFL](jogo/jogo-do-médico/varal/alfa_slab_one_licenca.txt).
 
-O código e a arte deste repositório ainda não têm uma licença de uso definida. Para reutilizar alguma parte, peça antes.
+Copyright © 2026 Daniel Marton Barbosa. Você pode usar, estudar e modificar O Doutor, desde que mantenha o crédito:
+
+- **Código:** [AGPL-3.0 ou posterior](LICENSE). Quem distribuir uma versão modificada, ou a oferecer pela rede, publica o código dela sob a mesma licença.
+- **História, textos, desenhos, músicas e vozes:** [CC BY-NC-SA 4.0](LICENSE-ARTE). Pode adaptar e compartilhar com crédito, sob a mesma licença e sem uso comercial.
+
+O crédito a manter está no [NOTICE](NOTICE). Para uso comercial da arte ou da história, peça antes.

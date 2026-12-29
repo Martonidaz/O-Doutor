@@ -1,0 +1,18 @@
+O Doutor
+Copyright (C) 2026 Daniel Marton Barbosa
+https://github.com/Martonidaz/O-Doutor
+
+- Código (.gd, .gdshader, .py, .sql, .yml, cenas e arquivos de projeto do Godot):
+  GNU Affero General Public License, versão 3 ou posterior (arquivo LICENSE).
+- História, personagens, falas, letras, textos, desenhos, músicas, sons, vozes gravadas e documentação, inclusive os
+  textos guardados em .json: Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional
+  (arquivo LICENSE-ARTE).
+
+Crédito a manter em cópias e versões modificadas, no repositório e na tela de créditos do jogo:
+  "Baseado em O Doutor, de Daniel Marton Barbosa (https://github.com/Martonidaz/O-Doutor)"
+e uma indicação do que foi mudado.
+
+Material de terceiros, com a licença de cada um:
+- Godot Engine, MIT
+- Kokoro, usado para gerar as vozes, Apache 2.0
+- Alfa Slab One, SIL OFL 1.1: jogo/jogo-do-médico/varal/alfa_slab_one_licenca.txt
