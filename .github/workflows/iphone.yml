@@ -33,7 +33,7 @@ jobs:
           for arquivo in Godot_v${GODOT}_macos.arm64.zip Godot_v${GODOT}_export_templates.tpz SHA512-SUMS.txt; do
             curl -fsSL --retry 3 -O "$de/$arquivo"
           done
-          grep -E "_macos.arm64.zip$|v${GODOT}_export_templates.tpz$" SHA512-SUMS.txt | shasum -a 512 -c
+          grep -E "v${GODOT}_macos.arm64.zip$|v${GODOT}_export_templates.tpz$" SHA512-SUMS.txt | shasum -a 512 -c
           unzip -q Godot_v${GODOT}_macos.arm64.zip
           modelos="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$modelos"
