@@ -77,7 +77,8 @@ linha valer só ali.
 | `--import` e `--export-release iOS` | Prepara as imagens e os sons, e gera o projeto do Xcode. |
 | `CODE_SIGNING_ALLOWED=NO` | Monta sem pedir uma conta da Apple. |
 | `Payload` e `zip` | Um `.ipa` é um `.zip` com o jogo dentro de uma pasta chamada `Payload`. |
-| `simctl` | Abre o jogo num iPhone simulado, espera um minuto e fotografa a tela. |
+| `ARCHS=x86_64` e `macos-26-intel` | O motor do Godot para o simulador só vem para processador Intel. Então o segundo trabalho, `abrir`, roda num Mac Intel. |
+| `simctl` | Abre o jogo num iPhone simulado, espera um minuto e meio e fotografa a tela. |
 
 ## O que muda no código
 

@@ -66,26 +66,49 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-      - name: Abrir o jogo num iPhone simulado
+      # O motor do Godot para o simulador só vem para processador Intel, e por isso a segunda etapa roda em outro Mac.
+      - name: Montar para o iPhone simulado
         run: |
           xcodebuild -project saida/xcode/ODoutor.xcodeproj -scheme ODoutor -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath saida/simulado \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+            ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO -quiet build
+          tar -cf saida/simulado.tar -C saida/simulado/Build/Products/Release-iphonesimulator ODoutor.app
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: para-o-simulador
+          path: saida/simulado.tar
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  abrir:
+    needs: montar
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: para-o-simulador
+
+      - name: Abrir o jogo num iPhone simulado
+        run: |
+          tar -xf simulado.tar
           qual=$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$qual"
           xcrun simctl bootstatus "$qual" -b
-          xcrun simctl install "$qual" saida/simulado/Build/Products/Release-iphonesimulator/ODoutor.app
+          xcrun simctl install "$qual" ODoutor.app
+          mkdir saida
           xcrun simctl launch --stdout="$PWD/saida/jogo.log" --stderr="$PWD/saida/erros.log" "$qual" com.martonidaz.odoutor
-          sleep 60
+          sleep 90
           xcrun simctl io "$qual" screenshot saida/menu.png
           cat saida/jogo.log saida/erros.log
+          cp ~/Library/Logs/DiagnosticReports/ODoutor* saida/ 2>/dev/null || true
           xcrun simctl spawn "$qual" launchctl list | grep com.martonidaz.odoutor
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tela-do-iphone
-          path: |
-            saida/menu.png
-            saida/*.log
+          path: saida/
           retention-days: 14
