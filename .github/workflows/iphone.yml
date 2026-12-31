@@ -69,6 +69,14 @@ jobs:
       # O motor do Godot para o simulador só vem para processador Intel, e por isso a segunda etapa roda em outro Mac.
       - name: Montar para o iPhone simulado
         run: |
+          # Falta ao Godot 4.8 a peça de acessibilidade (AccessKit) para esse processador. Aqui entra uma vazia, só para o simulador.
+          motor=saida/xcode/ODoutor.xcframework/ios-arm64_x86_64-simulator/libgodot.a
+          nm -u "$motor" 2>/dev/null | grep -oE '^ *_accesskit_[a-z0-9_]+' | tr -d ' ' | sort -u \
+            | sed -E 's/^_(.*)$/void *\1(void) { return 0; }/' > saida/vazia.c
+          wc -l saida/vazia.c
+          xcrun -sdk iphonesimulator clang -target x86_64-apple-ios15.0-simulator -c saida/vazia.c -o saida/vazia.o
+          rm saida/xcode/AccessKit.xcframework/ios-arm64-simulator/libaccesskit.a
+          xcrun libtool -static -o saida/xcode/AccessKit.xcframework/ios-arm64-simulator/libaccesskit.a saida/vazia.o
           xcodebuild -project saida/xcode/ODoutor.xcodeproj -scheme ODoutor -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath saida/simulado \
             ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO -quiet build
@@ -99,7 +107,7 @@ jobs:
           xcrun simctl bootstatus "$qual" -b
           xcrun simctl install "$qual" ODoutor.app
           mkdir saida
-          xcrun simctl launch --stdout="$PWD/saida/jogo.log" --stderr="$PWD/saida/erros.log" "$qual" com.martonidaz.odoutor
+          xcrun simctl launch --stdout="$PWD/saida/jogo.log" --stderr="$PWD/saida/erros.log" "$qual" com.martonidaz.odoutor --accessibility disabled
           sleep 90
           xcrun simctl io "$qual" screenshot saida/menu.png
           cat saida/jogo.log saida/erros.log

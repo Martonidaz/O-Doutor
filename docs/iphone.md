@@ -78,6 +78,7 @@ linha valer só ali.
 | `CODE_SIGNING_ALLOWED=NO` | Monta sem pedir uma conta da Apple. |
 | `Payload` e `zip` | Um `.ipa` é um `.zip` com o jogo dentro de uma pasta chamada `Payload`. |
 | `ARCHS=x86_64` e `macos-26-intel` | O motor do Godot para o simulador só vem para processador Intel. Então o segundo trabalho, `abrir`, roda num Mac Intel. |
+| `vazia.c` | Falta ao Godot 4.8 a peça de acessibilidade para esse processador. Entra uma que não faz nada, só no simulador. O `.ipa` leva a verdadeira. |
 | `simctl` | Abre o jogo num iPhone simulado, espera um minuto e meio e fotografa a tela. |
 
 ## O que muda no código
