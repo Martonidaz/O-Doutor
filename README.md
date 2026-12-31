@@ -20,6 +20,7 @@ Sertão, 1878, no meio de uma grande seca. Bento carregava a mala de um médico 
 | **O forró** tem letra na tela, fogueira e par para dançar. | **O incêndio** pode ter gente dentro, e o ar acaba. |
 
 - **Medicina e mentira.** Em cada consulta você trata, admite que não sabe ou vende um tônico que não cura nada. Cada caminho mexe com o dinheiro, a fama e a honra.
+- **Dois protagonistas.** Comece com um homem ou uma mulher, escolha os nomes e troque de um para o outro durante o jogo.
 - **História.** São 33 cenas, de 1878 a 1885, e nove finais. Nenhuma partida mostra todas.
 - **Efeito borboleta.** 58 regras ligam o que você fez a algo que acontece dias depois, em outro lugar.
 - **Política.** Há eleição a cada quatorze dias, com quatro coronéis e um bode candidato.
@@ -58,6 +59,7 @@ Copie o arquivo `.apk` para o aparelho, abra e permita a instalação quando o A
 | Bater ou lançar | F | X | Botão **Soco** ou **Lançar** |
 | Defender | C | LT | Botão na tela, durante a briga |
 | Esquivar | Espaço | B | Botão na tela, durante a briga |
+| Trocar de protagonista | T | RB | Botão com o nome do irmão |
 | Dormir | N | Direcional para baixo | Botão **Dormir** |
 | Mapa | Tab | View | Tocar no mapa pequeno |
 | Menu | M | Menu | Botão de três riscos |
@@ -181,6 +183,7 @@ A pasta [`docs/`](docs) explica o código para quem está aprendendo, com a mate
 | Como uma escolha volta dias depois | [Passo 22: o efeito borboleta](docs/passo-22-o-efeito-borboleta.md) |
 | A rede entre aparelhos | [Passo 23: jogar junto](docs/passo-23-jogar-junto.md) |
 | As eleições | [Eleições, coronéis e o complô](docs/passo-25-eleicoes-e-coroneis.md) |
+| Os dois protagonistas | [Passo 28: dois protagonistas](docs/passo-28-dois-protagonistas.md) |
 | O desempenho no celular | [O jogo liso no celular](docs/desempenho.md) |
 
 ## Como foi feito

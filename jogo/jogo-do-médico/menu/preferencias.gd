@@ -21,6 +21,7 @@ const LISTAS := {
 }
 
 const Idioma = preload("res://regras/idioma.gd")
+const Tratamento = preload("res://regras/tratamento.gd")
 const NoToque = preload("res://toque/traducao.gd")
 const Filtro = preload("res://menu/filtro.gd")
 
@@ -50,6 +51,7 @@ func _ready() -> void:
 		valores.quadros = Engine.max_fps
 	de_fabrica = valores.duplicate()
 	get_tree().node_added.connect(ajustar)
+	Partida.protagonista_mudou.connect(func() -> void: falar_em(valores.idioma))
 	add_child(filtro)
 	var arquivo := ConfigFile.new()
 	arquivo.load(ARQUIVO)  # se não existir, ficam os valores de cima
@@ -111,17 +113,38 @@ func falar_em(lingua: String) -> void:
 	if traducao:
 		TranslationServer.remove_translation(traducao)
 		traducao = null
-	if lingua != "pt":
+	if Tratamento.precisa(Partida.e_ela(), Partida.meu_nome()):
+		traducao = Tratamento.new(Partida.e_ela(), Partida.meu_nome(), falado(lingua))
+		if comando != "teclas":
+			traducao.comandos = NoToque.new(trocas(lingua))
+	elif lingua != "pt":
 		traducao = Idioma.criar(lingua)
 		if comando != "teclas":
-			traducao.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES if comando == "dedo" else Controle.TROCAS_EM_INGLES)
+			traducao.comandos = NoToque.new(trocas(lingua))
 	elif comando != "teclas":
-		traducao = NoToque.new(NoToque.TROCAS if comando == "dedo" else Controle.TROCAS)
+		traducao = NoToque.new(trocas(lingua))
 	if traducao:
 		TranslationServer.add_translation(traducao)
 	TranslationServer.set_locale(lingua)
 	# Os textos que já estão na tela só mudam se forem avisados.
 	get_tree().root.propagate_notification(NOTIFICATION_TRANSLATION_CHANGED)
+
+
+# Nada em português. A tabela do inglês é lida uma vez, porque trocar de personagem passa por aqui a toda hora.
+var lidas := {}
+func falado(lingua: String) -> Translation:
+	if lingua == "pt":
+		return null
+	if not lidas.has(lingua):
+		lidas[lingua] = Idioma.criar(lingua)
+	return lidas[lingua]
+
+
+# O que trocar nos textos que falam de teclas, para quem joga com o dedo ou com o controle.
+func trocas(lingua: String) -> Dictionary:
+	if comando == "dedo":
+		return NoToque.TROCAS if lingua == "pt" else NoToque.TROCAS_EM_INGLES
+	return Controle.TROCAS if lingua == "pt" else Controle.TROCAS_EM_INGLES
 
 
 # Com "Só o que não tem voz", a legenda some quando a mesma frase está gravada e a voz não está no mudo.

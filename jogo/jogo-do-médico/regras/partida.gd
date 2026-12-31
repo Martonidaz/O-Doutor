@@ -35,6 +35,10 @@ const Sentimentos = preload("res://regras/sentimentos.gd")
 const Vida = preload("res://regras/vida.gd")
 const Missoes = preload("res://regras/missoes.gd")
 const Contador = preload("res://regras/contador.gd")
+const Dupla = preload("res://regras/dupla.gd")
+
+# Trocou quem está na mão do jogador, ou começou outra partida: os textos e as vozes mudam junto.
+signal protagonista_mudou
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -159,6 +163,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"povo",
 	"contos",
 	"politica",
+	"dupla",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
@@ -238,6 +243,7 @@ var cidades_abertas: int
 var cidades_vistas: int  # quantas já foram anunciadas nas notícias
 var cidade := 0  # onde o médico está agora
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
+var dupla: Dictionary = Dupla.nova()  # quem está jogando, os nomes e o corpo de quem ficou: regras/dupla.gd
 var aparencia: Dictionary  # o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
 var casa: Dictionary  # os móveis, as tintas e a escritura, como em regras/casa.gd
 var despensa: Dictionary  # insumos e produtos de regras/oficio.gd, e quantos há de cada
@@ -304,7 +310,9 @@ func _ready() -> void:
 		urna.randomize()
 
 
-func comecar() -> void:
+# "quem" é Dupla.ELE ou Dupla.ELA: com quem o jogador começa.
+func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
+	dupla = Dupla.nova(quem, nomes)
 	morto = false
 	dia = 1
 	dinheiro = DINHEIRO_INICIAL
@@ -365,7 +373,7 @@ func comecar() -> void:
 	sabem = {}
 	boato = 0
 	rival = -1
-	asseio = {"banho": 1, "barba": 1, "cabelo": 1}
+	asseio = Dupla.asseio_novo(quem)
 	de_pijama = false
 	ressaca = false
 	vendas_hoje = 0
@@ -373,7 +381,7 @@ func comecar() -> void:
 	atendidos_ontem = 0
 	cidade = 0
 	feito_hoje = []
-	aparencia = GuardaRoupa.NO_COMECO.duplicate()
+	aparencia = Dupla.corpo_novo(quem, true).aparencia
 	pecas_vistas = []
 	casa = Casa.nova()
 	despensa = {}
@@ -408,6 +416,22 @@ func comecar() -> void:
 	incendios = {}
 	povo = Vida.nova(self)
 	politica = Politica.nova()
+	protagonista_mudou.emit()
+
+
+# --- Os dois protagonistas ---------------------------------------------------
+
+func e_ela() -> bool:
+	return dupla.agora == Dupla.ELA
+
+
+func meu_nome() -> String:
+	return dupla.nomes[dupla.agora]
+
+
+func trocar_de_protagonista() -> void:
+	Dupla.trocar(self)
+	protagonista_mudou.emit()
 
 
 # --- Efeito borboleta: para o resto do jogo usar -----------------------------
@@ -467,7 +491,8 @@ func resumo(lugar: int) -> Dictionary:
 	if not tudo is Dictionary:
 		return {}
 	var onde: Dictionary = Cidades.LISTA[clampi(tudo.get("cidade", 0), 0, Cidades.LISTA.size() - 1)]
-	return {"dia": tudo.get("dia", 1), "dinheiro": tudo.get("dinheiro", 0), "cidade": onde.nome}
+	var dois := Dupla.conferir(tudo.get("dupla", {}))
+	return {"dia": tudo.get("dia", 1), "dinheiro": tudo.get("dinheiro", 0), "cidade": onde.nome, "nome": Dupla.nome_de(dois.agora, dois)}
 
 
 func apagar(lugar: int) -> void:
@@ -517,6 +542,10 @@ func carregar() -> bool:
 		else:
 			set(nome, tudo[nome])
 	aparencia = GuardaRoupa.NO_COMECO.merged(aparencia, true)  # as partidas antigas não tinham cabelo
+	dupla = Dupla.conferir(dupla)
+	if e_ela():
+		asseio.erase("barba")
+	protagonista_mudou.emit()
 	if not tudo.has("fisco"):
 		fisco = Impostos.nova()
 	if mapa_visto.size() != Descoberta.novo().size() or not tudo.has("mapa_visto"):
@@ -752,6 +781,7 @@ func dormir(na_cama := true) -> void:
 	# Quem tem consultório bonito, ou charrete, é assunto na feira.
 	aplicar({"dinheiro": 0, "honra": 0, "fama": Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0) + (1 if "jornal_emoldurado" in itens else 0)})
 	sujar(1 if na_cama else 1 + Estado.NOITE_NO_CHAO)
+	Dupla.descansar(dupla)
 	# Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size()})
 	if ano >= 1885 and "terra_aceitou" in marcas:

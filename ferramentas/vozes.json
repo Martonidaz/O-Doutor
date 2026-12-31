@@ -16,7 +16,9 @@
   "parente de Seu Tonho": "Inácia",
   "parente de Dona Iria": "Seu Amaro",
   "Um devoto ferido": "Um devoto",
-  "Virgílio": "Virgílio Dedo-de-Ouro"
+  "Virgílio": "Virgílio Dedo-de-Ouro",
+  "Irmã": "Teresa",
+  "Irmão": "Bento"
  },
  "aspas_de_outro": {
   "Bento": ["E quando for parto com febre?", "Não. É meu.", "E se for menino?", "Não. Como você se chama.", "É para quando a pessoa sarar.", "E agora?", "Às vezes.", "Eu sei.", "Para você lembrar que tentou.", "Eu contei errado, padre.", "Com sopa.", "Dormir.", "Hoje, eu.", "Todos.", "Para enterro.", "É dominó.", "Dois.", "Então ela é igual em toda parte.", "Já lavei", "Depende do dia.", "Isso é conta.", "A senhora já fala demais e anda demais.", "Este remédio cura...", "Pedreiro", "Parede não mente.", "Pode ser verdade.", "De graça.", "E o seu?", "Bu!", "Não.", "Está dormindo bem?", "De catorze anos", "Leva tempo para passar.", "Quase sempre.", "Varro.", "Provou que o senhor fez uma experiência.", "Sei.", "Um pouco.", "Virei.", "Hoje, não.", "Viver.", "E como era?", "Não foi isso que eu perguntei.", "Então é o boi", "Eu não sou doutor", "Eu carregava a mala.", "É tudo verdade. Eu carregava a mala.", "O imperador é igual a qualquer um", "só que mais comprido.", "O morto não colaborava", "Mexia-se.", "Atesto, para os devidos fins, que este homem respira.", "Atesto que chove."],
@@ -98,6 +100,7 @@
   "Rosa Punhal": {"mistura": {"af_alloy": 0.6, "pf_dora": 0.4}, "tom": 1.0, "ritmo": 0.92},
   "Tião Navalha": {"mistura": {"hm_omega": 1.0}, "tom": 1.0, "ritmo": 1.0},
   "Doutor Anselmo": {"mistura": {"hm_omega": 1.0}, "tom": 0.88, "ritmo": 1.0, "sotaque": "capital"},
+  "Teresa": {"mistura": {"if_sara": 0.3, "af_aoede": 0.3, "pf_dora": 0.4}, "tom": 1.04, "ritmo": 1.04},
   "Bento, aos doze anos": {"mistura": {"af_jessica": 1.0}, "tom": 1.1, "ritmo": 1.02},
   "Filó": {"mistura": {"ff_siwis": 1.0}, "tom": 1.0, "ritmo": 1.02},
   "Uma velha": {"mistura": {"af_sarah": 1.0}, "tom": 0.9, "ritmo": 0.86},

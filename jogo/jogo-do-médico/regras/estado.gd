@@ -50,7 +50,7 @@ static func quais(partida: Object) -> Array[String]:
 
 
 static func passou(asseio: Dictionary, cuidado: String) -> bool:
-	return asseio[cuidado] >= PRAZOS[cuidado]
+	return asseio.get(cuidado, 0) >= PRAZOS[cuidado]  # ela não tem "barba" na lista
 
 
 # Pontos se somam.

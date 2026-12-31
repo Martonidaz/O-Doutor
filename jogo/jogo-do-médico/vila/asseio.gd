@@ -101,12 +101,12 @@ func abrir() -> void:
 	vila.abrir_painel()
 	var frases := {}
 	var opcoes: Array[Dictionary] = []
-	for cuidado: String in Estado.PRAZOS:
+	for cuidado: String in Partida.asseio:
 		var dias: int = Partida.asseio[cuidado]
 		frases[cuidado] = textos.ha[cuidado][mini(dias, 2)].format({"dias": dias})
 		opcoes.append({"texto": textos.fazer[cuidado], "ativa": dias > 0, "acao": cuidar.bind(cuidado)})
 	opcoes.append({"texto": textos.fechar, "acao": vila.fechar_painel})
-	vila.painel.mostrar(textos.titulo, textos.texto.format(frases), opcoes)
+	vila.painel.mostrar(textos.titulo, "\n".join(frases.values()), opcoes)
 
 
 func cuidar(cuidado: String) -> void:

@@ -73,7 +73,7 @@ func linha_do(lugar: int) -> HBoxContainer:
 		abrir_esta.text = "%d.  Esta partida não abre mais" % lugar
 		abrir_esta.disabled = true
 	else:
-		abrir_esta.text = "%d.  Dia %d da história\n%s, %d moedas" % [lugar, resumo.dia, resumo.cidade, resumo.dinheiro]
+		abrir_esta.text = "%d.  %s, dia %d da história\n%s, %d moedas" % [lugar, Partida.Dupla.proteger(resumo.nome, Partida.meu_nome()), resumo.dia, resumo.cidade, resumo.dinheiro]
 		abrir_esta.pressed.connect(func() -> void: continuou.emit(lugar))
 	var apagar_esta := Button.new()
 	apagar_esta.name = "Apagar"
