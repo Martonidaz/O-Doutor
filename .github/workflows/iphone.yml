@@ -1,0 +1,91 @@
+# Monta o jogo para iPhone num Mac emprestado pelo GitHub. A explicação de cada passo está em docs/iphone.md.
+name: iPhone
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/iphone.yml
+      - jogo/jogo-do-médico/export_presets.cfg
+      - jogo/jogo-do-médico/project.godot
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+
+jobs:
+  montar:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Baixar o Godot e os modelos de exportação
+        run: |
+          mkdir baixados && cd baixados
+          de=https://github.com/godotengine/godot/releases/download/$GODOT
+          for arquivo in Godot_v${GODOT}_macos.universal.zip Godot_v${GODOT}_export_templates.tpz SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$de/$arquivo"
+          done
+          grep -E "_macos.universal.zip$|v${GODOT}_export_templates.tpz$" SHA512-SUMS.txt | shasum -a 512 -c
+          unzip -q Godot_v${GODOT}_macos.universal.zip
+          modelos="$HOME/Library/Application Support/Godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$modelos"
+          unzip -qj Godot_v${GODOT}_export_templates.tpz templates/ios.zip templates/version.txt -d "$modelos"
+          echo "GODOT_APP=$PWD/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Gerar o projeto do Xcode
+        run: |
+          mkdir -p saida/xcode
+          "$GODOT_APP" --headless --path jogo/jogo-do-médico --import
+          "$GODOT_APP" --headless --path jogo/jogo-do-médico --export-release iOS "$PWD/saida/xcode/ODoutor.xcodeproj"
+          test -s saida/xcode/ODoutor.pck
+
+      - name: Montar o .ipa sem assinatura
+        run: |
+          xcodebuild -version
+          xcodebuild -project saida/xcode/ODoutor.xcodeproj -scheme ODoutor -configuration Release \
+            -sdk iphoneos -destination generic/platform=iOS -derivedDataPath saida/aparelho \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= -quiet build
+          mkdir saida/Payload
+          cp -R saida/aparelho/Build/Products/Release-iphoneos/ODoutor.app saida/Payload/
+          (cd saida && zip -qry ODoutor-sem-assinatura.ipa Payload)
+          ls -lh saida/*.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ODoutor-iPhone
+          path: saida/ODoutor-sem-assinatura.ipa
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Abrir o jogo num iPhone simulado
+        run: |
+          xcodebuild -project saida/xcode/ODoutor.xcodeproj -scheme ODoutor -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath saida/simulado \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+          qual=$(xcrun simctl list devices available | grep -E 'iPhone [0-9]+ Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$qual"
+          xcrun simctl bootstatus "$qual" -b
+          xcrun simctl install "$qual" saida/simulado/Build/Products/Release-iphonesimulator/ODoutor.app
+          xcrun simctl launch --stdout="$PWD/saida/jogo.log" --stderr="$PWD/saida/erros.log" "$qual" com.martonidaz.odoutor
+          sleep 60
+          xcrun simctl io "$qual" screenshot saida/menu.png
+          cat saida/jogo.log saida/erros.log
+          xcrun simctl spawn "$qual" launchctl list | grep com.martonidaz.odoutor
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tela-do-iphone
+          path: |
+            saida/menu.png
+            saida/*.log
+          retention-days: 14

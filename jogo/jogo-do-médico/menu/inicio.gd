@@ -39,6 +39,7 @@ func _ready() -> void:
 		%Coluna.show()
 		%AbrirJunto.grab_focus())
 	%Sair.pressed.connect(get_tree().quit)
+	%Sair.visible = OS.get_name() != "iOS"  # no iPhone, quem fecha o jogo é o próprio aparelho
 	%Barbante.draw.connect(desenhar_barbante)
 	(%Continuar if %Continuar.visible else %Novo).grab_focus()
 

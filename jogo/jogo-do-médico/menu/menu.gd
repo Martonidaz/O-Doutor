@@ -60,6 +60,7 @@ func _ready() -> void:
 	%Sair.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().quit())
+	%Sair.visible = OS.get_name() != "iOS"  # no iPhone, quem fecha o jogo é o próprio aparelho
 
 
 func _unhandled_input(evento: InputEvent) -> void:

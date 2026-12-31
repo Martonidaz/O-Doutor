@@ -6,6 +6,7 @@ extends Node
 const Regras = preload("res://regras/rede.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Companheiro = preload("res://rede/companheiro.gd")
+const DE_PORTA_EM_PORTA := 4  # uma em cada quatro perguntas vai também a cada endereço da rede
 const PACIENCIA := 8.0  # segundos à espera de uma vila que não responde
 
 signal mudou  # a conexão, a lista de quem está junto ou a de vilas achadas
@@ -30,6 +31,7 @@ var ultima_foto := PackedFloat32Array()
 var desde_a_foto := 0.0
 var desde_a_ficha := 0.0
 var desde_a_pergunta := 0.0
+var perguntas := 0  # quantas já saíram nesta procura
 var esperando := 0.0
 
 
@@ -142,6 +144,7 @@ func procurar() -> void:
 	busca.set_broadcast_enabled(true)
 	procurando = busca.bind(0, "0.0.0.0") == OK  # 0 pede qualquer porta livre
 	desde_a_pergunta = INF
+	perguntas = 0
 
 
 func parar_de_procurar() -> void:
@@ -173,7 +176,12 @@ func ouvir_a_busca() -> void:
 
 
 func perguntar() -> void:
-	for onde in Regras.onde_perguntar(IP.get_local_addresses()):
+	var meus := IP.get_local_addresses()
+	var lista := Regras.onde_perguntar(meus)
+	if perguntas % DE_PORTA_EM_PORTA == 0:
+		lista.append_array(Regras.porta_em_porta(meus))
+	perguntas += 1
+	for onde in lista:
 		busca.set_dest_address(onde, Regras.PORTA_DA_BUSCA)
 		busca.put_packet(Regras.PERGUNTA.to_utf8_buffer())
 

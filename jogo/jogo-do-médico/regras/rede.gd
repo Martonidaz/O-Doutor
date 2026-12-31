@@ -131,6 +131,18 @@ static func onde_perguntar(meus: Array) -> Array[String]:
 	return lista
 
 
+# O iPhone não ouve nem faz pergunta à rede toda sem uma licença especial da Apple.
+# Então, de vez em quando, se pergunta também de porta em porta: de 1 a 254, menos o próprio aparelho.
+static func porta_em_porta(meus: Array) -> Array[String]:
+	var lista: Array[String] = []
+	for endereco: String in de_casa(meus).slice(0, 1):
+		var rua := endereco.left(endereco.rfind(".") + 1)
+		for casa in range(1, 255):
+			if rua + str(casa) != endereco:
+				lista.append(rua + str(casa))
+	return lista
+
+
 # Dos endereços do aparelho, só os que uma rede de casa usa. Os do Wi-Fi comum vêm primeiro.
 static func de_casa(meus: Array) -> Array[String]:
 	var lista: Array[String] = []
