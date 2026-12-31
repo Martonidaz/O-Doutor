@@ -1764,7 +1764,7 @@ func testar_briga() -> void:
 	conferir("facão contra mão vazia pesa", Briga.fim("venceu", false, "facao"), {"dinheiro": 0, "honra": -3, "fama": 4, "suspeita": 15})
 	conferir("contra outro armado, não", Briga.fim("venceu", false, "facao", true).suspeita, 0)
 	conferir("ninguém vem nos dois primeiros dias, e o primeiro vem com certeza",
-		[Briga.vem_alguem(2, false, 0, 0.0), Briga.vem_alguem(3, false, 0, 0.99), Briga.vem_alguem(4, true, 0, 0.4), Briga.vem_alguem(4, true, -20, 0.4)], [false, true, false, true])
+		[Briga.vem_alguem(1, false, 0, 0.0), Briga.vem_alguem(2, false, 0, 0.99), Briga.vem_alguem(4, true, 0, 0.5), Briga.vem_alguem(4, true, -20, 0.5)], [false, true, false, true])
 	var perigo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
 	var t: Dictionary = perigo.briga
 	for humor: String in Briga.HUMORES:
@@ -2759,7 +2759,30 @@ func testar_governos() -> void:
 	const Acasos = preload("res://regras/acasos.gd")
 	conferir("com guarda não há ladrão, com Teodorico há mais assalto",
 		[Acasos.pesos(5, true, 50, 0, 0, 0, 1).roubo, Acasos.pesos(5, true, 50, 0, 0, 1, 2).assalto], [0, 12])
+	conferir("quem é malquisto leva mais encontrão", Acasos.pesos(5, false, 0, -60, 0).encontrao > Acasos.pesos(5, false, 0, 0, 0).encontrao, true)
+	conferir("no mato aparece fera; de dia, na rua, não", [Acasos.pesos(5, false, 0, 0, 0, 1, 1, true).fera, Acasos.pesos(5, false, 0, 0, 0).fera], [7, 0])
+	testar_rixas()
 	conferir("todo governo tem presente", Politica.PRESENTES.keys(), Politica.GOVERNOS.keys())
+
+
+func testar_rixas() -> void:
+	const Rixas = preload("res://regras/rixas.gd")
+	const Feras = preload("res://regras/feras.gd")
+	const Quebraveis = preload("res://regras/quebraveis.gd")
+	const DosBichos = preload("res://regras/bichos.gd")
+	conferir("a raiva vira chance de vir cobrar", [Rixas.chance_de_cobrar(0), Rixas.chance_de_cobrar(-14), Rixas.chance_de_cobrar(-15), Rixas.chance_de_cobrar(-40), Rixas.chance_de_cobrar(-100)], [0, 0, 25, 50, 85])
+	conferir("a mão nua quebra pela metade", [Rixas.estrago(3, false), Rixas.estrago(1, false), Rixas.estrago(3, true)], [1, 1, 3])
+	conferir("na água vem jacaré, e no primeiro dia só bicho pequeno", [Feras.quem_vem(9, true, true, 0.5), Feras.quem_vem(1, true, false, 0.1), Feras.quem_vem(1, true, false, 0.9)], ["jacare", "teiu", "caititu"])
+	conferir("a pintada espera uma semana", [Feras.quem_vem(6, true, false, 0.999), Feras.quem_vem(7, true, false, 0.999)], ["teiu", "pintada"])
+	conferir("uma em cada cinco tem moeda", [Quebraveis.achado(0.0), Quebraveis.achado(0.19), Quebraveis.achado(0.2)], [1, 3, 0])
+	var das_feras: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/feras.json"))
+	var dos_animais: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/animais.json")).bicho
+	for tipo: String in Feras.LISTA:
+		conferir("%s tem gênio, distância e frases" % tipo, DosBichos.JEITO.has(tipo) and DosBichos.GUARDA.has(tipo) and das_feras.vem.has(tipo) and das_feras.nomes.has(tipo) and dos_animais.mordeu.has(tipo), true)
+	var das_rixas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/rixas.json"))
+	var sem_nome: Array = Quebraveis.TIPOS.keys().filter(func(tipo: String) -> bool: return not das_rixas.destruiu.nomes.has(tipo))
+	conferir("toda coisa que quebra tem nome", sem_nome, [])
+	conferir("um valente para cada lugar", das_rixas.valentes.lista.size(), Rixas.LUGAR_DO_VALENTE.size())
 
 
 func testar_complo() -> void:

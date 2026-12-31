@@ -201,7 +201,7 @@ func bicho_manso() -> void:
 	partida.amigos.append("Baleia")
 	mirar(baleia, 1.1)
 	jogador.atacou.emit()
-	await quadros(2)
+	await quadros(25)
 	conferir("bater na Baleia sem plateia custa honra e a amizade", partida.honra < 0 and partida.suspeita == 0 and not "Baleia" in partida.amigos and partida.bichos.Baleia.amizade < 0)
 	conferir("ela foge", baleia.estado == "fugindo")
 	await foto("3-baleia")
@@ -209,9 +209,13 @@ func bicho_manso() -> void:
 	var honra: int = partida.honra
 	var curioso: CharacterBody3D = vila.perigo.chamar("passante", jogador.global_position + Vector3(5, 0, 0), 0)
 	curioso.falta = 60.0
+	baleia.set_process(false)  # o golpe demora a chegar, e ela não pode sair do lugar antes
+	baleia.global_position = Vector3(0, 0, 8)  # longe da mesa do boteco: com gente ao lado, o golpe é da gente
 	mirar(baleia, 1.1)
+	curioso.global_position = jogador.global_position + Vector3(4, 0, 0)
 	jogador.atacou.emit()
-	await quadros(2)
+	await quadros(25)
+	baleia.set_process(true)
 	conferir("com alguém vendo, dá queixa e tira fama", partida.honra < honra and partida.acusacoes.has("maus_tratos") and partida.fama < 50)
 	await quadros(60)
 	var suspeita: int = partida.suspeita

@@ -182,6 +182,7 @@ A pasta [`docs/`](docs) explica o código para quem está aprendendo, com a mate
 | A rede entre aparelhos | [Passo 23: jogar junto](docs/passo-23-jogar-junto.md) |
 | As eleições | [Eleições, coronéis e o complô](docs/passo-25-eleicoes-e-coroneis.md) |
 | Crimes, procurados e suborno | [Crimes e suborno](docs/passo-27-crimes-e-suborno.md) |
+| Brigar com todos, feras e coisas que quebram | [Brigas, feras e coisas que quebram](docs/passo-28-brigar-com-todos-feras-e-coisas-que-quebram.md) |
 | O desempenho no celular | [O jogo liso no celular](docs/desempenho.md) |
 
 ## Como foi feito

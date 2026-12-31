@@ -56,10 +56,15 @@
   "mordeu": {
    "cachorro": "O cachorro mordeu! Bicho que não conhece o senhor pede calma, ou um osso.", "gato": "O gato arranhou e saiu andando, sem pressa.",
    "jumento": "O jumento deu um coice!", "bode": "O bode deu uma marrada!", "porco": "O porco mordeu a sua mão!",
-   "onca": "A onça pulou! Dê um golpe para ela recuar, ou corra para a estrada.", "cobra": "A cobra deu o bote! O chocalho estava avisando.",
+   "onca": "A onça pulou! Quando ela se abaixa, vem o bote: saia do lugar ou levante a guarda.",
+   "pintada": "A pintada pulou! Quando ela se abaixa, vem o bote: saia do lugar ou levante a guarda.",
+   "jacare": "O jacaré fechou a boca, e havia um doutor dentro.", "teiu": "O teiú deu uma lambada com o rabo!",
+   "cobra": "A cobra deu o bote! O chocalho estava avisando.",
    "caititu": "O caititu avançou!"
   },
-  "aviso": {"onca": "Há uma onça-parda por perto. Ela já viu o senhor.", "cobra": "Um chocalho. Há uma cascavel no mato, bem perto."},
+  "aviso": {"onca": "Há uma onça-parda por perto. Ela já viu o senhor.",
+   "pintada": "Uma onça-pintada. Ela é mais calma que a parda, porque nunca precisou correr.", "jacare": "Aquele tronco na beira da água tem olhos.",
+   "cobra": "Um chocalho. Há uma cascavel no mato, bem perto."},
   "comeu": {"cachorro": "O cachorro come o osso e lembra da sua mão.", "gato": "O gato come o peixe. A amizade dele tem preço, e o senhor pagou."}
  }
 }

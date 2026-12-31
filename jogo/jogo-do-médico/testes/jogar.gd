@@ -228,7 +228,7 @@ func botoes() -> Array[Node]:
 func testar_loja() -> void:
 	partida.dinheiro = 45
 	await usar(vila.get_node("Moradores/Nicolau"))
-	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 9)  # cinco coisas, as armas, o causo dele, a conversa e a saída
+	conferir("E abre a banca de Nicolau", vila.painel.visible and botoes().size() == 10)  # cinco coisas, as armas, o causo dele, a conversa, a briga e a saída
 	botoes()[2].pressed.emit()
 	conferir("o paletó é comprado uma vez só", partida.dinheiro == 25 and botoes()[2].disabled)
 	conferir("o alambique fica para depois", botoes()[3].disabled)

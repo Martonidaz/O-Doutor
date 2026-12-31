@@ -1,0 +1,26 @@
+{
+  "vem": {
+    "caititu": "O mato estala. Um caititu sai de cabeça baixa, e ele não veio se consultar.",
+    "onca": "Um miado grosso demais para ser gato. A onça-parda está com fome.",
+    "pintada": "Os passarinhos se calaram todos ao mesmo tempo. É a onça-pintada.",
+    "cobra": "Um chocalho bem perto do seu pé.",
+    "jacare": "Um tronco sobe da água e vem andando.",
+    "teiu": "Um teiú do tamanho de um cachorro acha que este caminho é dele."
+  },
+  "na_vila": "A seca empurra o bicho para dentro da vila.",
+  "nomes": {
+    "caititu": "O caititu",
+    "onca": "A onça-parda",
+    "pintada": "A onça-pintada",
+    "cobra": "A cascavel",
+    "jacare": "O jacaré",
+    "teiu": "O teiú"
+  },
+  "caiu": "Está no chão, ainda respira, e olha para o senhor sem entender de medicina.",
+  "cuidar": "Fazer um curativo e soltar",
+  "couro": "Levar o couro ({n} moedas)",
+  "deixar": "Deixar quieto e ir embora",
+  "cuidou": "O senhor limpa a ferida. O paciente vai embora sem pagar, como os outros.",
+  "levou": "O couro vale {n} moedas no curtume. O mato fica um pouco mais calado.",
+  "deixou": "Quando o senhor olha para trás, já não há nada ali."
+}

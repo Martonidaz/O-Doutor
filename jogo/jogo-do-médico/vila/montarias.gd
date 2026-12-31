@@ -18,7 +18,6 @@ const MAR_DE_DENTRO := 613.0
 const MAR_DE_FORA := 636.0
 const Vista = preload("res://regras/vista.gd")
 const ENTRE_GOLPES := 0.5  # segundos: um clique repetido não vale por dois golpes
-const GOLPE_NO_BICHO := 1.7  # metros até o meio do corpo dele
 const GOLPE_NA_MONTARIA := 2.2  # o cavalo é comprido
 const GOLPE_NA_GENTE := 2.0
 const SUSTO := 8.0  # metros: até onde o fogo da mula espanta a rua
@@ -298,30 +297,32 @@ func afagar(bicho: Node3D) -> void:
 	bicho.fugir(1.5)
 
 
-const VOZES := {"cachorro": "latido", "gato": "miado", "bode": "bode", "onca": "onca", "cobra": "chocalho"}
+const VOZES := {"cachorro": "latido", "gato": "miado", "bode": "bode", "onca": "onca", "pintada": "onca", "cobra": "chocalho",
+	"caititu": "grunhido", "jacare": "grunhido", "teiu": "grunhido"}
 
 
 func morder(bicho: Node3D) -> void:
 	Som.tocar(VOZES.get(bicho.tipo, "cavalo"), bicho)
 	vila.noticias.text = donos.bicho.mordeu[bicho.tipo]
-	vila.perigo.sofrer(int(Bichos.jeito(String(bicho.name), bicho.tipo).dano))
+	vila.perigo.sofrer(int(Bichos.jeito(String(bicho.name), bicho.tipo).dano), bicho if bicho.brigando else null)
 
 
 func avisar(bicho: Node3D) -> void:
 	Som.tocar(VOZES[bicho.tipo], bicho)
-	vila.noticias.text = donos.bicho.aviso[bicho.tipo]
+	if not bicho.brigando:  # durante a briga, o som já diz que lá vem o bote
+		vila.noticias.text = donos.bicho.aviso[bicho.tipo]
 
 
 # Um golpe no ar, perto deles, já faz correr quem estava atacando.
 func espantar() -> void:
 	for bicho: Node3D in vila.get_node("Bichos").get_children():
-		if bicho.estado == "atacando" and vila.distancia(bicho) < 3.2:
+		if bicho.estado == "atacando" and vila.distancia(bicho) < 3.2 and not bicho.brigando:
 			bicho.fugir(3.0)
 			return  # quem se defende de uma mordida não está maltratando ninguém
 	bater_em_manso()
 
 
-# O golpe pegou um bicho manso? Só quando não há gente na frente: aí o soco é da pessoa.
+# O golpe pegou um animal de montar? Os bichos soltos levam o golpe por vila/briga.gd. Só quando não há gente na frente: aí o soco é da pessoa.
 func bater_em_manso() -> void:
 	var jogador: CharacterBody3D = vila.jogador
 	if vila.conversando or vila.na_mao or jogador.nadando or Partida.arma == "garrucha" or descanso > 0:
@@ -331,13 +332,12 @@ func bater_em_manso() -> void:
 		return
 	var melhor: Node3D = null
 	var menor := INF
-	for bicho: Node3D in vila.get_node("Bichos").get_children() + animais:
+	for bicho: Node3D in animais:
 		if bicho is Carro or bicho.get("flutua") or bicho == mula or not Bichos.manso(bicho.tipo) or not bicho.is_visible_in_tree():
 			continue
 		var ate := bicho.global_position - jogador.global_position
 		ate.y = 0
-		var alcance: float = GOLPE_NA_MONTARIA if bicho in animais else GOLPE_NO_BICHO
-		if ate.length() < menor and Vista.no_cone(ate, frente, alcance, 60.0):
+		if ate.length() < menor and Vista.no_cone(ate, frente, GOLPE_NA_MONTARIA, 60.0):
 			menor = ate.length()
 			melhor = bicho
 	if melhor:

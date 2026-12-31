@@ -24,6 +24,8 @@ var frases_da_rua: Array = []
 var briga := preload("res://vila/briga.gd").new()
 var acasos := preload("res://vila/acasos.gd").new()
 var roda := preload("res://vila/roda.gd").new()
+var rixa := preload("res://vila/rixa.gd").new()
+var feras := preload("res://vila/feras.gd").new()
 var sina := preload("res://vila/sina.gd").new()
 var escolha := preload("res://vila/escolha.gd").new()
 var acusacoes := Label.new()  # debaixo das estrelas, o motivo
@@ -47,6 +49,10 @@ func comecar(dona: Node3D) -> void:
 	acasos.comecar(vila, briga)
 	add_child(roda)
 	roda.comecar(vila)
+	add_child(rixa)
+	rixa.comecar(vila, briga)
+	add_child(feras)
+	feras.comecar(vila, briga)
 	add_child(sina)
 	sina.comecar(vila, briga)
 	# O que a rua comenta depende da fama e do tempo que faz.
@@ -292,6 +298,9 @@ func cair_ou_levantar(quem: Node = null) -> void:
 		alguem.segurar(4.0)
 		if alguem.papel in alguem.LUTADORES:
 			alguem.ficar_tonto(4.0)  # até o capanga para, com medo
+	for bicho in vila.get_node("Bichos").get_children():
+		if bicho.brigando:
+			bicho.largar(4.0)
 
 
 # O médico acertou alguém, com a mão ou com um objeto.
@@ -303,6 +312,8 @@ func atingir(quem: Node) -> void:
 			quem.caiu.connect(vai_revidar.bind(quem), CONNECT_ONE_SHOT)
 	elif quem.papel == "bebado":
 		acasos.apanhou(quem)
+	elif quem.papel == "morador":
+		rixa.apanhou(quem)
 	elif quem.papel == "soldado":
 		Partida.levantar_suspeita(20, "briga")
 	for outro in rua.get_children():
@@ -379,6 +390,8 @@ func dica(alguem: Node) -> String:
 		return ""  # já há uma pergunta na tela, ou a briga é dos outros
 	if alguem.brigando:
 		return vila.textos.abordar.na_briga
+	if alguem.papel == "morador":
+		return vila.textos.abordar.valentao if alguem.cobrando else ""
 	if alguem.papel == "bebado":
 		return acasos.textos.abordar_bebado.format({"nome": alguem.get_meta("nome")})
 	return vila.textos.abordar[alguem.papel]

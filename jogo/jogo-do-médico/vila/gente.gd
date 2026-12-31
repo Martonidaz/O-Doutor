@@ -16,6 +16,7 @@ const PAPEIS := {
 	"capanga": {"andar": 2.2, "correr": 4.4, "vida": 3, "dano": 21},
 	"brigao": {"andar": 2.0, "correr": 3.8, "vida": 3, "dano": 14},  # o dono da casa, quando a visita dá errado
 	"valentao": {"andar": 2.3, "correr": 4.4, "vida": 4, "dano": 12},  # quem procura briga na rua
+	"morador": {"andar": 1.9, "correr": 4.2, "vida": 4, "dano": 11},  # quem estava parado e entrou na briga: vila/rixa.gd
 	"bebado": {"andar": 1.0, "correr": 3.4, "vida": 4, "dano": 9},  # os do boteco: textos/acasos.json
 	"ladrao": {"andar": 3.4, "correr": 5.5, "vida": 1},  # leva as moedas e corre, um pouco menos que o médico
 	"visita": {"andar": 2.0, "correr": 3.6, "vida": 1},  # quem vem dizer ao doutor o que sente
@@ -23,7 +24,9 @@ const PAPEIS := {
 }
 const ALCANCE_DO_GOLPE := 1.5
 const PREPARO := 0.55  # o golpe demora isto para sair: dá tempo de recuar
-const LUTADORES: Array[String] = ["capanga", "brigao", "valentao", "bebado"]
+const LUTADORES: Array[String] = ["capanga", "brigao", "valentao", "bebado", "morador"]
+const SOLTOS: Array[String] = ["valentao", "morador"]  # os que emendam golpes e não batem sempre no mesmo ritmo
+const ARREBENTA := 2.6  # metros por segundo: jogado contra a mobília com mais que isto, ele a quebra
 # Quanto a arma dele soma no dano, e o golpe que ele dá com ela.
 const DANO_DA_ARMA := {"": 0, "cacete": 4, "facao": 8}
 const DE_MAO_VAZIA: Array[String] = ["soco", "cruzado", "soco", "chute", "cabecada"]
@@ -166,6 +169,8 @@ func _physics_process(delta: float) -> void:
 			"bebado":
 				comentar(delta)
 				rapidez = decidir_lutador(delta) if brigando else cobrar() if cobrando else passear()
+			"morador":
+				rapidez = decidir_lutador(delta) if brigando else cobrar() if cobrando else voltar()
 			"ladrao":
 				rapidez = decidir_ladrao()
 			"visita":
@@ -215,6 +220,14 @@ func proximo_ponto() -> Vector3:
 	perto.sort_custom(func(a: Vector3, b: Vector3) -> bool:
 		return a.distance_squared_to(global_position) < b.distance_squared_to(global_position))
 	return perto[randi_range(1, mini(4, perto.size() - 1))]
+
+
+# Acabou a briga: volta para o seu canto, onde vila/rixa.gd espera por ele.
+func voltar() -> float:
+	if falta > 0:
+		return 0.0
+	destino = caminhos[0]
+	return 0.0 if ate_o_ponto(destino) < 0.5 else PAPEIS[papel].andar
 
 
 func enxerga() -> bool:
@@ -291,9 +304,9 @@ func decidir_lutador(delta: float) -> float:
 		golpe += delta
 		if golpe >= PREPARO:
 			golpe = -1.0
-			falta = 0.9 if papel != "valentao" else randf_range(0.7, 1.4)
+			falta = 0.9 if not papel in SOLTOS else randf_range(0.7, 1.4)
 			# Um golpe puxa o outro: quem acerta às vezes emenda mais um, e a luta não fica contada em passos.
-			if papel == "valentao" and emendou < 2 and longe <= ALCANCE_DO_GOLPE and randf() < 0.35:
+			if papel in SOLTOS and emendou < 2 and longe <= ALCANCE_DO_GOLPE and randf() < 0.35:
 				emendou += 1
 				falta = 0.12
 			else:
@@ -377,8 +390,15 @@ func ir_embora(novas_frases: Array) -> void:
 	alheia = false
 	rival = null
 	for nota: String in ["bando", "exige", "fala", "nome", "aliado", "mata"]:
-		if has_meta(nota):
+		if has_meta(nota) and not (nota == "nome" and papel == "morador"):
 			remove_meta(nota)
+	if papel == "morador":  # este tem nome, casa e memória: não vira um passante qualquer
+		empunhar("")
+		Luta.soltar(boneco)
+		vida = int(get_meta("vida_cheia"))
+		estado = "passear"
+		falta = 1.0
+		return
 	humor = ""
 	empunhar("")
 	Luta.soltar(boneco)
@@ -448,6 +468,8 @@ func andar(rapidez: float, delta: float) -> void:
 	global_position.y = 0.0  # o chão é plano, como em vila/jogador.gd
 	velocity = chao
 	move_and_slide()
+	if chao.length() > ARREBENTA:
+		arrebentar(chao)
 	if estado == "caido":
 		return
 	var olhar := direcao
@@ -462,8 +484,19 @@ func andar(rapidez: float, delta: float) -> void:
 
 # --- Apanhar -----------------------------------------------------------------
 
+# Quem voa contra a mesa leva a mesa junto. Não conta como estrago do médico: a mesa é que não devia estar ali.
+func arrebentar(com: Vector3) -> void:
+	for i in get_slide_collision_count():
+		var coisa: Object = get_slide_collision(i).get_collider()
+		if coisa is Node and coisa.is_in_group("quebravel"):
+			coisa.apanhar(com, 4, true, self)
+	for coisa: Node in get_tree().get_nodes_in_group("quebravel"):  # a mesa do boteco não tem corpo, mas quebra igual
+		if coisa is StaticBody3D and coisa.collision_layer == 0 and ate_o_ponto(coisa.global_position) < coisa.raio + 0.3:
+			coisa.apanhar(com, 4, true, self)
+
+
 func machucado() -> bool:
-	return vida * 2 <= PAPEIS[papel].vida
+	return vida * 2 <= int(get_meta("vida_cheia", PAPEIS[papel].vida))
 
 
 # "fura" é o golpe que passa pela guarda. "de" é quem bateu, quando não foi o médico. Devolve falso se ele segurou.
@@ -516,7 +549,7 @@ func cair() -> void:
 
 
 func levantar() -> void:
-	vida = PAPEIS[papel].vida
+	vida = int(get_meta("vida_cheia")) if papel == "morador" else PAPEIS[papel].vida
 	var subida := create_tween().set_parallel()
 	subida.tween_property(boneco, "rotation:x", 0.0, 0.8)
 	subida.tween_property(boneco, "rotation:z", 0.0, 0.8)

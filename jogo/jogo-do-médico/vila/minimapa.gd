@@ -168,10 +168,16 @@ func _draw() -> void:
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true, true)
 			"capanga", "valentao", "ladrao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true, true)
+			"morador":
+				if alguem.brigando or alguem.cobrando:
+					ponto(alguem.global_position, Color("b03cff"), 4.0, true, true)
 			"visita":  # quem vem dizer o que sente: vermelho é encrenca
 				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true, Partida.afinidade(alguem.quem) < 0)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
+	for bicho in vila.get_node("Bichos").get_children():
+		if bicho.brigando:
+			ponto(bicho.global_position, Color("ff9a2e"), 4.5, true, true)
 	draw_arc(meio, RAIO, 0, TAU, 48, Color(0.15, 0.1, 0.07, 0.9), 3.0, true)
 	var seta := PackedVector2Array([meio + Vector2(0, -8), meio + Vector2(5.5, 6), meio + Vector2(0, 3), meio + Vector2(-5.5, 6)])
 	var giro: float = vila.jogador.braco.rotation.y - vila.jogador.boneco.rotation.y + PI

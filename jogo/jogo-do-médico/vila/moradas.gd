@@ -622,6 +622,7 @@ func falar() -> void:
 		uma_vez_por_dia("prosa:", id, {"intimidade": 3})
 		vila.prosa.solta(id, fichas[id].cafe.pick_random())))
 	opcoes.append(opcao(textos.opcoes.favor, oferecer_ajuda))
+	opcoes.append_array(vila.perigo.rixa.opcao(dono))
 	opcoes.append(opcao(textos.opcoes.voltar, vila.fechar_painel).merged({"sai": true}))
 	Som.falar(fichas[id].voz, fala)
 	vila.painel.mostrar(fichas[id].nome, fala + "\n\n" + como_vai(id), opcoes)

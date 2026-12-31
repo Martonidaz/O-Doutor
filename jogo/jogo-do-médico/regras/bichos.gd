@@ -16,7 +16,10 @@ const JEITO := {
 	"porco": {"arisco": 50, "bravo": 15, "dano": 8, "fome": 0, "custo": 0, "carinho": 8, "comida": 15},
 	"onca": {"arisco": 100, "bravo": 85, "dano": 22},
 	"cobra": {"arisco": 100, "bravo": 90, "dano": 18},
-	"caititu": {"arisco": 100, "bravo": 35, "dano": 10},
+	"caititu": {"arisco": 100, "bravo": 55, "dano": 10},
+	"pintada": {"arisco": 100, "bravo": 95, "dano": 26},
+	"jacare": {"arisco": 100, "bravo": 80, "dano": 20},
+	"teiu": {"arisco": 100, "bravo": 40, "dano": 7},
 }
 # Quem tem nome tem gênio próprio. Baleia e Alazão conhecem Bento desde o primeiro dia.
 const GENIO := {
@@ -28,7 +31,7 @@ const GENIO := {
 	"corisco": {"arisco": 60, "bravo": 55},
 }
 # A quantos metros cada um avança. Quem não está aqui só ataca quando é tocado.
-const GUARDA := {"onca": 7.0, "cobra": 1.6, "cachorro": 3.0, "bode": 1.8, "caititu": 2.5}
+const GUARDA := {"onca": 7.0, "cobra": 1.6, "cachorro": 3.0, "bode": 1.8, "caititu": 5.0, "pintada": 8.0, "jacare": 4.0, "teiu": 2.2}
 const AMIGO := 20  # com esta amizade o cachorro segue o médico e ninguém mais o morde
 const FOME_INICIAL := 20
 const COM_FOME := 50  # daqui para cima ele pede comida
@@ -56,6 +59,13 @@ const NO_MAPA := [
 	["bode", "5a4638", Vector3(-17, 0, 118), 4.0],
 	["ovelha", "efe8d8", Vector3(20, 0, 208), 3.0],
 	["ovelha", "e2d8c4", Vector3(21, 0, 206), 3.0],
+	["pintada", "c8944a", Vector3(-44, 0, 206), 8.0],
+	["caititu", "4a423a", Vector3(30, 0, 88), 6.0],
+	["caititu", "5a5046", Vector3(31, 0, 90), 6.0],
+	["caititu", "4a423a", Vector3(-34, 0, 470), 6.0],
+	["teiu", "4a4a3c", Vector3(-24, 0, 58), 4.0],
+	["teiu", "56503e", Vector3(24, 0, 196), 4.0],
+	["cobra", "7a6238", Vector3(24, 0, 60), 2.0],
 	["porco", "3c3430", Vector3(-17, 0, 402), 3.0],
 	["porco", "c8a08c", Vector3(-15, 0, 404), 3.0],
 ]
