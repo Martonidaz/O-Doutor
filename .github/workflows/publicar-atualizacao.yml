@@ -1,0 +1,101 @@
+name: Publicar atualização
+
+# Dois caminhos (docs/atualizacao.md explica cada um):
+#   1. versao.txt mudou na main: monta o pacote com o que mudou desde o último .apk e o publica.
+#   2. Uma versão com .apk foi publicada à mão: põe nela o aviso que os jogos instalados leem.
+on:
+  push:
+    branches: [main]
+    paths: ["jogo/*/versao.txt"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publicar-atualizacao
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: agora
+
+      - name: Ler as versões
+        id: ler
+        run: |
+          jogo=$(dirname agora/jogo/*/project.godot)
+          versao=$(tr -d '[:space:]' < "$jogo/versao.txt")
+          base=$(grep -m1 '^version/name=' "$jogo/export_presets.cfg" | cut -d'"' -f2)
+          for numero in "$versao" "$base"; do
+            [[ "$numero" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::\"$numero\" não é um número de versão"; exit 1; }
+          done
+          { echo "pasta=${jogo#agora/}"; echo "versao=$versao"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
+
+      - name: Avisar os jogos instalados que há um .apk novo
+        if: github.event_name == 'release'
+        env:
+          ETIQUETA: ${{ github.event.release.tag_name }}
+          VERSAO: ${{ steps.ler.outputs.versao }}
+          BASE: ${{ steps.ler.outputs.base }}
+        run: |
+          if [ "$ETIQUETA" != "v$VERSAO" ] || [ "$VERSAO" != "$BASE" ]; then
+            echo "::error::A versão $ETIQUETA tem versao.txt $VERSAO e version/name $BASE. Num .apk, os três números são iguais."
+            exit 1
+          fi
+          printf '{"versao":"%s","base":"%s","sha256":"","tamanho":0}\n' "$VERSAO" "$BASE" > atualizacao.json
+          gh release upload "$ETIQUETA" atualizacao.json --clobber
+
+      - name: Decidir se há pacote para montar
+        id: decidir
+        if: github.event_name != 'release'
+        env:
+          VERSAO: ${{ steps.ler.outputs.versao }}
+          BASE: ${{ steps.ler.outputs.base }}
+        run: |
+          if [ "$VERSAO" = "$BASE" ]; then
+            echo "::notice::A $VERSAO é uma versão de .apk. Publique o .apk na página v$VERSAO."
+          elif gh release view "v$VERSAO" > /dev/null 2>&1; then
+            echo "::notice::A v$VERSAO já está publicada."
+          else
+            gh release view "v$BASE" > /dev/null || { echo "::error::Falta publicar o .apk da v$BASE antes."; exit 1; }
+            echo "montar=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.decidir.outputs.montar == 'sim'
+        with:
+          ref: refs/tags/v${{ steps.ler.outputs.base }}
+          path: base
+
+      - name: Instalar o Godot
+        if: steps.decidir.outputs.montar == 'sim'
+        env:
+          # A mesma versão que gera o .apk. Ao trocar o Godot, o .apk tem de ser novo também.
+          GODOT_VERSAO: 4.8-stable
+          GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+        run: |
+          curl -fsSLo godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSAO/Godot_v${GODOT_VERSAO}_linux.x86_64.zip"
+          echo "$GODOT_SHA512  godot.zip" | sha512sum -c
+          unzip -q godot.zip
+          echo "GODOT=$PWD/Godot_v${GODOT_VERSAO}_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Montar, provar e publicar
+        if: steps.decidir.outputs.montar == 'sim'
+        env:
+          PASTA: ${{ steps.ler.outputs.pasta }}
+          VERSAO: ${{ steps.ler.outputs.versao }}
+          BASE: ${{ steps.ler.outputs.base }}
+        run: |
+          agora/ferramentas/preparar_atualizacao.sh "base/$PASTA" "agora/$PASTA" saida
+          gh release create "v$VERSAO" saida/atualizacao.pck saida/atualizacao.json \
+            --target "$GITHUB_SHA" --title "O Doutor $VERSAO" \
+            --notes "Quem já tem o jogo (versão $BASE ou mais nova) recebe esta versão pelo botão do menu inicial. Para instalar pela primeira vez, baixe o .apk da [versão $BASE](https://github.com/$GH_REPO/releases/tag/v$BASE)."

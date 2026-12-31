@@ -146,6 +146,13 @@ offset_right = 269.0
 offset_bottom = 504.0
 text = "Jogar junto"
 
+[node name="Atualizar" type="Button" parent="Coluna"]
+unique_name_in_owner = true
+visible = false
+offset_top = 516.0
+offset_right = 480.0
+offset_bottom = 564.0
+
 [node name="Lugar" type="Label" parent="."]
 layout_mode = 1
 anchor_top = 1.0

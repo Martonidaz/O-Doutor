@@ -11,10 +11,11 @@ const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado
 # A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
 const SOBRE: Array[String] = [
 	"Privacidade: este jogo não coleta nenhum dado seu. Não tem anúncios, compras nem cadastro.",
-	"A rede só é usada em \"Jogar junto\". O nome que você escolheu, a roupa, os movimentos e as frases prontas vão direto para os aparelhos ligados ao seu. Nada passa por nós.",
+	"Em \"Jogar junto\", o nome que você escolheu, a roupa, os movimentos e as frases prontas vão direto para os aparelhos ligados ao seu. Nada passa por nós.",
 	"A partida, as opções e o caderno de decisões ficam só neste aparelho. Desinstalar o jogo apaga tudo.",
 	"Esta é uma obra de ficção, passada no sertão de 1878. Os remédios, as doses e as plantas do jogo não servem para a vida real. Se você está doente, procure um profissional de saúde.",
 	"Vozes criadas com o Kokoro, de licença Apache 2.0. Letra dos cartazes: Alfa Slab One, de licença OFL. Feito com o Godot."]
+const BUSCA := "Para isso, o jogo pergunta ao GitHub, onde ele fica guardado, qual é a versão mais recente. O GitHub vê o endereço de internet do aparelho, como qualquer site."
 const LARGURA := 600.0
 const VOLUMES := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}  # os mesmos com que som.gd começa
 
@@ -101,6 +102,10 @@ func mostrar(nome: String) -> void:
 			for par: Array in comandos:
 				legenda(par[0], par[1])
 		"Sobre":
+			explicar(tr("Versão %s") % Atualizador.versao)
+			if Atualizador.ligado:
+				chave("Procurar versão nova ao abrir o jogo", Preferencias.valores.atualizar, func(sim: bool) -> void: Preferencias.mudar("atualizar", sim))
+				explicar(BUSCA)
 			for texto in SOBRE:
 				explicar(texto)
 
