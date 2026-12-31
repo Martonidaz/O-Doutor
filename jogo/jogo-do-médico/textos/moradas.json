@@ -103,6 +103,7 @@
           "fim": "A lenha se espalha pela sala. Um pedaço acha você.",
           "honra": -6,
           "fama": -4,
+          "crime": "briga",
           "suspeita": 15,
           "intimidade": -20,
           "vida": -8,
@@ -139,6 +140,7 @@
           "fim": "São seis. Ninguém impede. É isso que incomoda.",
           "dinheiro": 6,
           "honra": -14,
+          "crime": "roubo",
           "suspeita": 25,
           "intimidade": -40
         },
@@ -1625,6 +1627,7 @@
           "fim": "A estante ganha um buraco do tamanho exato da sua letra.",
           "honra": -9,
           "intimidade": -25,
+          "crime": "roubo",
           "suspeita": 15,
           "pratica": "medicina"
         }
@@ -1677,6 +1680,7 @@
           "fim": "O pano ainda está morno do sol. O pote fica mais leve, e você também.",
           "dinheiro": 9,
           "honra": -12,
+          "crime": "roubo",
           "suspeita": 12,
           "intimidade": -12
         }

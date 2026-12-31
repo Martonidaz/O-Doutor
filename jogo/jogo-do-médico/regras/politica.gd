@@ -247,7 +247,7 @@ static func pedir(bloco: String, como: String, partida: Object) -> bool:
 			partida.dinheiro -= preco_da_turma(bloco, partida)
 			mudar(bloco, politica.apoio, 15, partida)
 			partida.aplicar({"dinheiro": 0, "honra": -6, "fama": 0})
-			partida.levantar_suspeita(8)
+			partida.levantar_suspeita(8, "suborno")
 			if partida.urna.randf() * 100 < RISCO_DA_COMPRA:
 				partida.aplicar({"dinheiro": 0, "honra": 0, "fama": -5})
 		"medo":

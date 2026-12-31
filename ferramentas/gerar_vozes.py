@@ -386,8 +386,8 @@ def falas_do_jogo():
     for papel, encontro in ler("perigo")["encontros"].items():
         for paciente in pacientes:
             por(papel, encontro["fala"].replace("{nome}", paciente["nome"]), em_cena)
-        if "fala_pijama" in encontro:
-            por(papel, encontro["fala_pijama"], em_cena)
+        for texto in encontro.get("acusa", {}).values():  # o soldado tem uma fala para cada crime
+            por(papel, texto, em_cena)
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)

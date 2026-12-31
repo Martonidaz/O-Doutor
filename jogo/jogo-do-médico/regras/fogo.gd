@@ -205,7 +205,7 @@ static func distancia_da_parede(ponto: Vector3, tamanho: Vector3) -> float:
 # Pôs fogo e foi visto: a suspeita, a raiva e, se alguém morreu, a jura.
 static func acusar(p: Object, lugar: String) -> void:
 	var ele: Dictionary = p.incendios[lugar]
-	p.levantar_suspeita(35)
+	p.levantar_suspeita(35, "destruicao")
 	p.aplicar({"dinheiro": 0, "honra": -10 - 15 * ele.mortos.size(), "fama": -5})
 	for id: String in ele.gente:
 		if id.begins_with("loja:") or id in ele.mortos:
@@ -220,7 +220,7 @@ static func acusar(p: Object, lugar: String) -> void:
 static func confessar(p: Object, id: String) -> void:
 	p.incendios[de_quem(p, id).lugar].causa = "viram"
 	p.aplicar({"dinheiro": 0, "honra": 6, "fama": -4})
-	p.levantar_suspeita(15)
+	p.levantar_suspeita(15, "destruicao")
 	if not id.begins_with("loja:"):
 		p.aproximar(id, -35)
 

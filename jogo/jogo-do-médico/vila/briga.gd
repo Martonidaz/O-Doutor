@@ -498,7 +498,7 @@ func jogar_capoeira(qual: int) -> void:
 			jogou = true
 			var pesa := Capoeira.suspeita(Partida.ano)
 			if pesa > 0:
-				Partida.levantar_suspeita(pesa)
+				Partida.levantar_suspeita(pesa, "capoeira")
 				vila.noticias.text = roda.textos.crime
 	await get_tree().create_timer(0.36 if descansado else 0.6).timeout
 	desde = 0.0
@@ -552,7 +552,7 @@ func atirar() -> void:
 	Luta.armar(jogador.boneco, "tiro", 0.22)
 	await get_tree().create_timer(0.24).timeout
 	Partida.chumbo -= 1
-	Partida.levantar_suspeita(10)
+	Partida.levantar_suspeita(10, "briga")
 	recarregando = RECARGA
 	desde = 0.0
 	var frente: Vector3 = jogador.boneco.global_basis.z.normalized()

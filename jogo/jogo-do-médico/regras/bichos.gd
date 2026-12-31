@@ -35,6 +35,9 @@ const COM_FOME := 50  # daqui para cima ele pede comida
 const FRACO := 80  # daqui para cima ele anda mais devagar
 const MAGOA := 15  # a amizade que se perde em cada noite de barriga vazia
 const PRESSA_COM_FOME := 0.7
+# Os que têm dono ou vivem na rua com a gente. Bater num deles é crime; os outros são do mato.
+const MANSOS: Array[String] = ["cachorro", "gato", "galinha", "jumento", "cabra", "bode", "ovelha", "porco", "cavalo", "boi"]
+const APANHOU := 40  # a amizade que se perde com um golpe
 
 # Os bichos do mato e do terreiro: [tipo, cor, onde, até onde ele se afasta].
 const NO_MAPA := [
@@ -100,6 +103,18 @@ static func fazer_carinho(partida: Object, nome: String, tipo: String) -> String
 		agradar(partida, nome, tipo, "carinho")
 		return "aceitou"
 	return "atacou" if avanca(partida, nome, tipo) else "recusou"
+
+
+static func manso(tipo: String) -> bool:
+	return tipo in MANSOS
+
+
+# O médico bateu nele. O bicho não entende por quê, e a vila também não.
+static func maltratar(partida: Object, nome: String, visto: bool) -> void:
+	var dele := ficha(partida, nome)
+	dele.amizade = maxi(-100, mini(dele.amizade, 0) - APANHOU)
+	partida.amigos.erase(nome)
+	partida.cometer("maus_tratos", "", visto)
 
 
 static func avanca(partida: Object, nome: String, tipo: String) -> bool:

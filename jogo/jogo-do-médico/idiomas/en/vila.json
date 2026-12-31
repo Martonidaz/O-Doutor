@@ -112,7 +112,6 @@
 	"E   Encarar quem vem aí": "E   Face the one coming",
 	"E   Falar no meio da briga": "E   Speak in the middle of the fight",
 	"E   Falar com o devoto": "E   Talk to the devotee",
-	"E   Falar com o soldado": "E   Talk to the soldier",
 	"E   Pegar o pote": "E   Grab the pot",
 	"E   Pegar a pedra": "E   Grab the stone",
 	"Aperte F ou clique para arremessar.": "Press F or click to throw.",
@@ -261,5 +260,6 @@
 	"Eu, doutor? Eu só danço com a minha boiada, e ela também não gosta.": "Me, doctor? I only dance with my cattle, and they don't like it either.",
 	"Agradeço, doutor, mas o meu joelho tem opinião própria.": "Much obliged, doctor, but my knee has a mind of its own.",
 	"Chame a moça ali, homem de Deus. Ela está olhando para o senhor desde ontem.": "Ask the young lady over there, man of God. She's been looking at you since yesterday.",
-	"Doutor, o senhor está chamando a cerca. Eu estou deste lado.": "Doctor, you're asking the fence. I'm on this side."
+	"Doutor, o senhor está chamando a cerca. Eu estou deste lado.": "Doctor, you're asking the fence. I'm on this side.",
+	"E   Falar com o soldado, ou pagar para ele esquecer": "E   Talk to the soldier, or pay him to forget"
 }

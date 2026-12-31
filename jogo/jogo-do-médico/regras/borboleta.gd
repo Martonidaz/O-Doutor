@@ -157,7 +157,7 @@ static func ligar(p: Object, de: int, causa: String, efeito: String) -> void:
 # Tudo o que uma onda ou uma resposta pode mudar.
 static func aplicar(p: Object, efeito: Dictionary, quem := "") -> void:
 	p.aplicar({"dinheiro": maxi(int(efeito.get("dinheiro", 0)), -p.dinheiro), "honra": int(efeito.get("honra", 0)), "fama": int(efeito.get("fama", 0))})
-	p.levantar_suspeita(int(efeito.get("suspeita", 0)))
+	p.levantar_suspeita(int(efeito.get("suspeita", 0)), efeito.get("crime", "queixa"))
 	if efeito.has("vida"):
 		p.vida = clampi(p.vida + int(efeito.vida), mini(p.vida, 10), 100)
 	for item: String in ["ervas", "garrafas", "doses"]:
@@ -390,7 +390,7 @@ const CUSTO_DA_PEDRA := {
 static func pagar_pela_pedra(p: Object, id: String, resposta: String, quebrou_janela: bool) -> void:
 	var custo: Dictionary = CUSTO_DA_PEDRA[resposta]
 	p.aplicar({"dinheiro": 0, "honra": int(custo.get("honra", 0)) - int(quebrou_janela), "fama": int(custo.get("fama", 0))})
-	p.levantar_suspeita(int(custo.get("suspeita", 0)))
+	p.levantar_suspeita(int(custo.get("suspeita", 0)), "destruicao")
 	if custo.has("sente"):
 		p.aproximar(id, int(custo.sente))
 

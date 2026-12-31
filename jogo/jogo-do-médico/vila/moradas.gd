@@ -8,6 +8,8 @@ const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Vida = preload("res://regras/vida.gd")
 const Interior = preload("res://vila/interior.gd")
+const Crimes = preload("res://regras/crimes.gd")
+const FLAGRANTE := 0.45  # a chance de o dono voltar enquanto o médico mexe no que não é seu
 const LONGE := Vector3(80, 0.04, -45)  # fora do mapa, como a casa do Bento, e um dedo acima da areia
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
 const CASA_DO_BENTO := 6  # a posição dela na lista de casas
@@ -221,6 +223,8 @@ func alvos_de_dentro() -> Array[Dictionary]:
 				"acao": func() -> void: vila.prosa.solta(id_do_companheiro, fichas[id_do_companheiro].cafe.pick_random())})
 	elif objeto and not "objeto:" + dentro in Partida.feito_hoje:
 		lista.append({"no": sala.objeto, "dica": objeto.dica, "acao": mexer, "alcance": 1.6})
+	if not dono and Partida.aconteceu("cometeu_roubo", dentro, Crimes.DIAS_ENTRE_ROUBOS) == 0:
+		lista.append({"no": sala.mesa, "dica": vila.perigo.textos.crimes.gaveta, "acao": roubar_gaveta, "alcance": 1.6})
 	return lista
 
 
@@ -423,7 +427,7 @@ func errar_de_casa(id: String) -> void:
 
 
 func forcar(id: String) -> void:
-	mudar(id, {"honra": -6, "fama": -2, "suspeita": 20, "intimidade": -20})
+	mudar(id, {"honra": -6, "fama": -2, "suspeita": 20, "crime": "invasao", "intimidade": -20})
 	vila.noticias.text = textos.forcou
 	entrar(id, "forcou")
 
@@ -666,8 +670,23 @@ func mexer() -> void:
 	contar(objeto.fala, dentro)
 	perguntar(dentro, objeto.fala, objeto.respostas, func(_resultado: Dictionary) -> void:
 		vila.fechar_painel()
-		if Partida.dado.randf() < 0.45:
+		if Partida.dado.randf() < FLAGRANTE:
 			flagrar(), true)
+
+
+# Ninguém em casa, e a gaveta não tem chave. Se o dono chega no meio, ele vê.
+func roubar_gaveta() -> void:
+	await vila.agir(vila.gestos.chegar.bind(sala.mesa.global_position, 0.6))
+	var quanto := Partida.dado.randi_range(Crimes.RENDE_DA_CASA.x, Crimes.RENDE_DA_CASA.y)
+	var visto: bool = Partida.dado.randf() < FLAGRANTE
+	Partida.dinheiro += quanto
+	Som.tocar("moeda")
+	Partida.cometer("roubo", dentro, visto)
+	Partida.aproximar(dentro, -25 if visto else -8)
+	vila.noticias.text = vila.perigo.textos.crimes.gavetou.format({"n": vila.comercio.em_moedas(quanto)})
+	vila.perigo.policiar()
+	if visto:
+		flagrar()
 
 
 func flagrar() -> void:

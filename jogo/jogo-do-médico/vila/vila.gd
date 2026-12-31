@@ -285,6 +285,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(trem.alvos())
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
+	lista.append_array(perigo.alvos_do_bolso())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
