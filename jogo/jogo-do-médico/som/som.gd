@@ -222,10 +222,12 @@ func alguem_fala() -> bool:
 # A gravação que serve para quem está jogando: no feminino, com a voz dela e com o nome certo.
 # Quando essa não existe, fica a de sempre. É melhor ouvir "doutor" que não ouvir nada.
 func gravacao_de(quem: String, texto: String) -> String:
-	var ela := Partida.e_ela()
+	# Os testes leem este arquivo antes de a Partida existir, então ela é procurada só na hora de falar.
+	var partida := get_node("/root/Partida")
+	var ela: bool = partida.e_ela()
 	var padrao: String = Dupla.NOMES[int(ela)]
 	var dito := texto
-	if Partida.meu_nome() != padrao:
+	if partida.meu_nome() != padrao:
 		dito = sem_nome.get(texto, texto)
 	if ela:
 		dito = dela.get(dito, dito).replace(Dupla.NOMES[Dupla.ELE], padrao)

@@ -121,7 +121,7 @@ A conta foi feita antes de gravar. As gravações antigas têm 185 MB para cerca
 
 As falas novas somam cerca de 295 mil letras. Multiplicando, `295.000 × 329 ≈ 97 MB`. É uma **estimativa por razão**: mede-se a taxa numa amostra e aplica-se ao resto. Serve aqui porque o tempo de fala cresce em linha reta com o número de letras.
 
-O tamanho medido no fim foi de @@MB@@ MB, em @@N@@ gravações.
+O tamanho medido no fim foi de 97 MB, em 3.718 gravações.
 
 ## 4. A câmera que sobe
 

@@ -30,8 +30,10 @@ func comecar(dona: Node3D) -> void:
 	vestir()
 	outro.ficar_na_rua()
 	# A física só responde depois do primeiro quadro dela.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in 2:
+		if not is_inside_tree():
+			return
+		await get_tree().physics_frame
 	if is_inside_tree():
 		esperar_em(lugar_livre(PERTO_DE_CASA if cidade == 0 else vila.na_rua + NA_CHEGADA))
 
