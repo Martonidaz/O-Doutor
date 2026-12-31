@@ -5,6 +5,8 @@ extends RefCounted
 
 const CORONEIS: Array[String] = ["Honorio", "Teodorico", "Hermengarda", "Florencio"]
 const BODE := "Barao"
+const BENTO := "Bento"  # o próprio doutor, quando o caminho dele é o de coronel: regras/caminhos.gd
+const Caminhos = preload("res://regras/caminhos.gd")
 
 # As turmas de votantes. A chave é o dono da turma, e "mortos" são os nomes que estão também no cemitério.
 # Em janeiro de 1881 a Lei Saraiva exigiu ler e provar a renda, e quase ninguém pôde mais votar: é a coluna "depois".
@@ -37,6 +39,9 @@ const TEMPERATURA := 10.0
 const PRECO_DO_VOTO := 2  # moedas
 const PESQUISA := 3
 const REGISTRO := 6  # para o bode entrar na lista
+const REGISTRO_DO_DOUTOR := 30
+const DEGRAU_DO_CANDIDATO := 2  # do caminho de coronel
+const FEITOS_DA_VITORIA := 8  # ganhar a Câmara vale por oito dias de mando
 const NA_PESQUISA := 10  # pessoas ouvidas
 const NA_URNA := 5  # papéis que entram juntos
 const RISCO_DA_URNA := 35  # em cem
@@ -53,6 +58,7 @@ const TEMAS := {
 # O que cada governo muda. Quem não tem a chave não muda nada.
 # "preco" e "imposto" multiplicam. "doentes" e "esquece" somam, por noite. "ladrao" e "assalto" multiplicam a chance da rua.
 const GOVERNOS := {
+	"Bento": {"doentes": 1, "imposto": 0.5, "esquece": 5},
 	"Honorio": {"preco": 1.1, "esquece": -4, "ladrao": 0},
 	"Teodorico": {"doentes": 1, "esquece": 5, "assalto": 2},
 	"Hermengarda": {"doentes": 1, "povo": 0.6},
@@ -130,6 +136,8 @@ static func candidatos(partida: Object) -> Array[String]:
 	var lista: Array[String] = CORONEIS.duplicate()
 	if partida.politica.bode:
 		lista.append(BODE)
+	if partida.politica.get("bento", false):
+		lista.append(BENTO)
 	return lista
 
 
@@ -140,9 +148,12 @@ static func abrir_campanha(partida: Object) -> void:
 	politica.bode = politica.governo == BODE  # quem governa não precisa se registrar outra vez
 	politica.mortos = ""
 	politica.livres = []
+	politica.bento = politica.governo == BENTO and partida.caminho.qual == "coronel"
+	if politica.bento:
+		politica.apoio = BENTO  # quem está na cadeira pede voto para si
 	for bloco: String in BLOCOS:
 		politica.pontos[bloco] = {}
-		for quem: String in CORONEIS + [BODE]:
+		for quem: String in CORONEIS + [BODE, BENTO]:
 			politica.pontos[bloco][quem] = float(COMECO[bloco].get(quem, 0) + (DE_QUEM_GOVERNA if quem == politica.governo else 0))
 
 
@@ -217,6 +228,27 @@ static func registrar_bode(partida: Object) -> bool:
 	partida.dinheiro -= REGISTRO
 	partida.politica.bode = true
 	partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 2})
+	return true
+
+
+# O doutor em pessoa. Precisa mandar em alguma coisa antes, e não pode ter dado a palavra a outro.
+static func pode_se_candidatar(partida: Object) -> bool:
+	return em_campanha(partida) and partida.politica.apoio == "" and partida.dinheiro >= REGISTRO_DO_DOUTOR \
+		and partida.caminho.qual == "coronel" and Caminhos.degrau(partida) >= DEGRAU_DO_CANDIDATO
+
+
+static func candidatar(partida: Object) -> bool:
+	if not pode_se_candidatar(partida):
+		return false
+	partida.dinheiro -= REGISTRO_DO_DOUTOR
+	partida.politica.bento = true
+	partida.politica.apoio = BENTO
+	for bloco: String in BLOCOS:  # uma campanha começada antes desta versão não tinha o nome dele
+		partida.politica.pontos[bloco].get_or_add(BENTO, 0.0)
+	for bloco in JURADOS:
+		mudar(bloco, BENTO, 0.4 * palavra(partida) * (100 + partida.afinidade(bloco)) / 100.0, partida)
+	for outro in CORONEIS:
+		partida.aproximar(outro, -8)  # agora é concorrência
 	return true
 
 
@@ -362,7 +394,13 @@ static func apurar(partida: Object, voto := "", gravida := false, presente := tr
 	var conta := {"votos": votos, "papeis": papeis, "total": papeis.size(), "vencedor": vencedor,
 		"empate": na_frente.size() > 1, "anulada": anulada, "apoio": politica.apoio, "presente": presente, "dia": partida.dia}
 	politica.ultima = conta
-	if politica.apoio == vencedor:
+	if vencedor == BENTO:
+		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 10})
+		partida.caminho.feitos.coronel = Caminhos.feitos(partida, "coronel") + FEITOS_DA_VITORIA
+		conta.subiu = Caminhos.subir(partida)
+	elif politica.apoio == BENTO:
+		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": -4})
+	elif politica.apoio == vencedor:
 		partida.aproximar(vencedor, 20)
 		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 5})
 		if not PRESENTES[vencedor] in partida.itens:
@@ -372,6 +410,7 @@ static func apurar(partida: Object, voto := "", gravida := false, presente := tr
 		partida.aproximar(politica.apoio, 10)  # perder junto também aproxima
 	empossar(vencedor, partida)
 	politica.pontos = {}
+	politica.bento = false
 	politica.proxima = partida.dia + PERIODO
 	return conta
 

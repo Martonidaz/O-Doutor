@@ -189,8 +189,15 @@ static func livre(p: Object, id: String) -> bool:
 
 
 static func em_cena(p: Object, id: String) -> bool:
+	if e_do_doutor(p, id):
+		return true  # quem namora o doutor não noiva com outro, não parte e não morre de velho
 	return p.povo.cenas.any(func(cena: Dictionary) -> bool: return cena.quem == id or cena.get("com", "") == id) \
 		or p.povo.noivos.any(func(par: Dictionary) -> bool: return par.quem == id or par.com == id)
+
+
+# Quem namora ou casou com o doutor: as contas são de regras/namoro.gd.
+static func e_do_doutor(p: Object, id: String) -> bool:
+	return "coracao" in p and p.get("coracao").com == id
 
 
 # O que a pessoa responde quando perguntam o que dói: o que ela vive agora vale mais que a dor antiga.
@@ -346,7 +353,7 @@ static func viver_quinzena(p: Object, id: String, visivel: bool) -> void:
 static func pode_engravidar(p: Object, id: String) -> bool:
 	var dela: Dictionary = p.povo.gente[id]
 	var anos := idade(p, id)
-	return ficha(id).ela and ficha(id).get("filhos", true) and dela.estado == "casado" and dela.filhos.size() < 4 \
+	return ficha(id).ela and ficha(id).get("filhos", true) and dela.estado == "casado" and dela.filhos.size() < 4 and not e_do_doutor(p, id) \
 		and anos >= IDADE_FERTIL.x and anos <= IDADE_FERTIL.y
 
 
