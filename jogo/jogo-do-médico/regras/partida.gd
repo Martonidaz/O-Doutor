@@ -159,12 +159,17 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"povo",
 	"contos",
 	"politica",
+	"relogio",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
 
 var arquivo := "user://partida.save"  # o da partida de agora, um dos três de arquivo_da()
 var falas_da_noite: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/missoes.json")).noite
+var relogio := Tempo.COMECO  # a hora da vila, de 7,5 a 29,5. Quem faz andar é vila/relogio.gd
+var relogio_ligado := true  # os testes desligam para a hora só mudar com os doentes
+var passeio_ligado := true  # o passeio pela casa e pelo consultório, na primeira vez. Os testes desligam
+var acordar_em := Vector3.INF  # quem viu o dia nascer na rua continua onde estava. Não vai para o arquivo
 var dado := RandomNumberGenerator.new()
 var dia: int
 # Toda moeda que entra conta como renda, venha de onde vier. É sobre ela que se paga imposto.
@@ -296,7 +301,9 @@ func _init() -> void:
 
 # No jogo, a saúde é sorte de verdade. Nos testes, a mesma partida adoece sempre no mesmo dia.
 func _ready() -> void:
-	if get_tree().get_script() == null:
+	relogio_ligado = get_tree().get_script() == null
+	passeio_ligado = relogio_ligado
+	if relogio_ligado:
 		corpo.randomize()
 		clinica.randomize()
 		sina.randomize()
@@ -307,6 +314,8 @@ func _ready() -> void:
 func comecar() -> void:
 	morto = false
 	dia = 1
+	relogio = Tempo.COMECO
+	acordar_em = Vector3.INF
 	dinheiro = DINHEIRO_INICIAL
 	honra = 0
 	fama = FAMA_INICIAL
@@ -611,6 +620,7 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 
 func andar_a_fila() -> void:
 	atendidos_hoje += 1
+	relogio += Tempo.CONSULTA
 	fila.pop_front()
 	if fila.is_empty():
 		fila = embaralhar(fichas_da_vila())
@@ -713,6 +723,7 @@ func dormir(na_cama := true) -> void:
 	ressaca = embriaguez > 0.35
 	var de_ontem := noticias.duplicate()
 	embriaguez = 0.0
+	relogio = Tempo.COMECO
 	dia += 1
 	data += 1
 	ano = maxi(ano, Calendario.partes(data).year)
@@ -772,6 +783,23 @@ func dormir(na_cama := true) -> void:
 	Fogo.esquecer_os_velhos(self)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
+
+
+# Anoiteceu com gente no alpendre: ninguém atende no escuro. Quem esperou continua na frente da fila amanhã,
+# e cada um conta em casa que o doutor não apareceu. Devolve quantos foram embora.
+func fechar_o_consultorio() -> int:
+	var esperavam := maxi(0, vagas - atendidos_hoje)
+	vagas = atendidos_hoje
+	aplicar({"dinheiro": 0, "honra": 0, "fama": -esperavam})
+	return esperavam
+
+
+# O sol nasceu e o doutor não dormiu. O dia vira do mesmo jeito, só que o corpo não descansa.
+func virar_a_noite() -> void:
+	var antes := vida
+	dormir(false)
+	vida = mini(vida, antes)
+	avisos.append("noite_em_claro")
 
 
 # Quem morreu ou foi embora não volta ao consultório.

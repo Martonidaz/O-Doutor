@@ -8,6 +8,7 @@ const Companheiro = preload("res://vila/companheiro.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Materiais = preload("res://vila/materiais.gd")
+const Letreiro = preload("res://vila/letreiro.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const CORES := {"estranho": Color("ffd23f"), "pedido": Color("8fe0ff"), "trama": Color("ff9a5c"), "rival": Color("c9a0ff"), "segredo": Color("ff7a7a")}
 const CHEGOU := 3.5  # metros: a que distância do fim do caminho a pessoa já está entregue
@@ -118,8 +119,8 @@ func congelar(sim: bool) -> void:
 		for alguem: Node in cena.gente:
 			if is_instance_valid(alguem) and alguem is CharacterBody3D:
 				alguem.set_physics_process(not sim)
-			elif is_instance_valid(alguem) and alguem is Label3D:
-				alguem.visible = not sim  # de perto, o "?" taparia o rosto de quem fala
+			elif is_instance_valid(alguem) and alguem.has_meta("letra"):
+				alguem.visible = not sim  # de perto, a letra taparia o rosto de quem fala
 			elif is_instance_valid(alguem) and alguem is Marker3D:
 				alguem.get_child(0).visible = not sim
 
@@ -147,7 +148,7 @@ func arrumar() -> void:
 				montar(id, devem[id], passo)
 
 
-# Um "?" numa porta onde ninguém atende só engana. Quem está no forró ou viajando fica para outra hora.
+# Uma letra numa porta onde ninguém atende só engana. Quem está no forró ou viajando fica para outra hora.
 func da_para_achar(passo: Dictionary) -> bool:
 	if not passo.has("com") or passo.has("gente") or not vila.moradas.fichas.has(passo.com):
 		return true
@@ -306,9 +307,9 @@ func texto_no_ar(texto: String, cor: Color, tamanho: int) -> Label3D:
 	return letra
 
 
-# "?" é quem tem uma história para começar. "!" é quem espera por uma já começada.
+# A letra é a inicial de quem espera. Disco vazado é história para começar; cheio, uma já começada.
 func letreiro(cena: Dictionary, id: String, onde: Node3D, na_porta: bool) -> void:
-	var letra := texto_no_ar("?" if cena.oferta else "!", CORES[fichas[id].tipo], 170)
+	var letra := Letreiro.criar(nome_de(cena.ficha.com, cena.ficha), CORES[fichas[id].tipo], not cena.oferta)
 	add_child(letra)
 	letra.global_position = onde.global_position + Vector3.UP * (2.9 if na_porta else 2.35)
 	cena.letra = letra
@@ -694,7 +695,7 @@ func detalhes(id: String, passo: Dictionary) -> String:
 	return "\n" + "   ".join(partes) if partes else ""
 
 
-# O minimapa pergunta: onde está cada uma, a cor, a letra e se ela fica presa na borda.
+# O mapa pergunta: onde está cada uma, a cor, a letra e se ela já começou. Começada, fica presa na borda.
 func no_mapa() -> Array[Dictionary]:
 	var pontos: Array[Dictionary] = []
 	for id: String in cenas:
@@ -704,5 +705,13 @@ func no_mapa() -> Array[Dictionary]:
 			marcas = range(cena.lugares.size()).filter(func(i: int) -> bool: return not cena.achou.has(i)).map(func(i: int) -> Node3D: return cena.lugares[i])
 		for no: Variant in marcas:
 			if is_instance_valid(no):
-				pontos.append({"lugar": no.global_position, "cor": CORES[fichas[id].tipo], "letra": "?" if cena.oferta else "!", "prende": not cena.oferta})
+				pontos.append({"lugar": no.global_position, "cor": CORES[fichas[id].tipo], "letra": letra_de(cena.ficha), "prende": not cena.oferta})
 	return pontos
+
+
+# A inicial de quem se procura ou segue. Numa busca não há ninguém: fica o "!".
+func letra_de(passo: Dictionary) -> String:
+	for papel: String in ["com", "quem"]:
+		if passo.has(papel):
+			return Letreiro.inicial(nome_de(passo[papel], passo))
+	return "!"
