@@ -66,7 +66,7 @@ func mostrar(nome: String) -> void:
 					Som.mudar_volume(canal, v)
 					if canal == "Efeitos":
 						Som.tocar("vidro"))
-			if not OS.has_feature("mobile"):
+			if not OS.has_feature("mobile") and not OS.has_feature("web"):
 				botao(conteudo, "Abrir a pasta das minhas músicas", Som.abrir_minhas_musicas).tooltip_text = \
 					"Os arquivos .mp3 e .ogg desta pasta entram no sorteio do forró."
 		"Tela":
@@ -98,7 +98,7 @@ func mostrar(nome: String) -> void:
 		"Controles":
 			barra("Velocidade da câmera", Preferencias.valores.camera, 0.4, 2.0, func(v: float) -> void: Preferencias.mudar("camera", v))
 			chave("Inverter a câmera para cima e para baixo", Preferencias.valores.inverter, func(sim: bool) -> void: Preferencias.mudar("inverter", sim))
-			var comandos: Array = DEDOS if Toque.get_node("Controles").ligado else Controle.BOTOES if Controle.ligado else TECLAS
+			var comandos: Array = DEDOS if Toque.get_node("Controles").ligado else Controle.botoes() if Controle.ligado else TECLAS
 			for par: Array in comandos:
 				legenda(par[0], par[1])
 		"Sobre":

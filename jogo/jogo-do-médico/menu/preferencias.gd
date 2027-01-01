@@ -145,7 +145,7 @@ func falado(lingua: String) -> Translation:
 func trocas(lingua: String) -> Dictionary:
 	if comando == "dedo":
 		return NoToque.TROCAS if lingua == "pt" else NoToque.TROCAS_EM_INGLES
-	return Controle.TROCAS if lingua == "pt" else Controle.TROCAS_EM_INGLES
+	return Controle.trocas(lingua != "pt")
 
 
 # Com "Só o que não tem voz", a legenda some quando a mesma frase está gravada e a voz não está no mudo.

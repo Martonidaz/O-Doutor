@@ -45,6 +45,10 @@ No computador, ande com W A S D e use E para falar e agir. A [lista completa de 
 
 Copie o arquivo `.apk` para o aparelho, abra e permita a instalação quando o Android pedir. Para gerar o seu próprio `.apk`, siga [O jogo no celular](docs/celular.md).
 
+### No navegador
+
+Abra [martonidaz.github.io/O-Doutor](https://martonidaz.github.io/O-Doutor/), no computador ou no Edge do Xbox. Como ela é montada está em [O jogo no navegador](docs/navegador.md).
+
 ## O que há por trás
 
 - **Teorema de Bayes.** Um sinal muda a chance de cada doença. Quem diz que tem calafrio passa de 25% para 61% de

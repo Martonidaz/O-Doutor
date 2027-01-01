@@ -1,0 +1,91 @@
+name: Publicar no navegador
+
+# Monta a versão de navegador e a põe em https://martonidaz.github.io/O-Doutor/
+# A explicação linha a linha está em docs/navegador.md.
+on:
+  push:
+    branches: [main]
+    paths: ["jogo/**", ".github/workflows/navegador.yml"]
+  pull_request:  # só monta, para provar que a receita funciona; não publica
+    paths:
+      - .github/workflows/navegador.yml
+      - jogo/jogo-do-médico/export_presets.cfg
+      - jogo/jogo-do-médico/project.godot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navegador-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar o Godot
+        env:
+          GODOT_VERSAO: 4.8-stable
+          GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo godot.zip "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSAO/Godot_v${GODOT_VERSAO}_linux.x86_64.zip"
+          echo "$GODOT_SHA512  godot.zip" | sha512sum -c
+          unzip -q godot.zip
+          echo "GODOT=$PWD/Godot_v${GODOT_VERSAO}_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Procurar o molde guardado
+        id: molde
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: molde-navegador-4.8-stable
+
+      - name: Baixar o molde do navegador
+        if: steps.molde.outputs.cache-hit != 'true'
+        env:
+          MOLDES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/moldes.tpz" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          echo "$MOLDES_SHA512  $RUNNER_TEMP/moldes.tpz" | sha512sum -c
+          destino=~/.local/share/godot/export_templates/4.8.stable
+          mkdir -p "$destino"
+          unzip -qjo "$RUNNER_TEMP/moldes.tpz" 'templates/web_nothreads_*' templates/version.txt -d "$destino"
+          rm "$RUNNER_TEMP/moldes.tpz"
+
+      - name: Montar a página
+        run: |
+          mkdir pagina
+          saida="$PWD/pagina/index.html"
+          cd "$(dirname jogo/*/project.godot)"
+          "$GODOT" --headless --import
+          "$GODOT" --headless --export-release Navegador "$saida"
+          cd "$(dirname "$saida")"
+          for arquivo in index.html index.js index.wasm index.pck; do
+            test -s "$arquivo" || { echo "::error::Faltou $arquivo"; exit 1; }
+          done
+          du -ch -- * | sort -h
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: pagina
+
+  publicar:
+    needs: montar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v5

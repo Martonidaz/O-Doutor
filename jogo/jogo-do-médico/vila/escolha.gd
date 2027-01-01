@@ -55,7 +55,7 @@ func _ready() -> void:
 func mostrar(nome: String, texto: String, novas: Array[Dictionary], segundos := INF, cansou := Callable(), enquanto := Callable()) -> void:
 	opcoes = novas
 	marcada = -1
-	titulo.text = nome + (tr(COMO_ESCOLHER) if Controle.ligado else "")
+	titulo.text = nome + (Controle.no_aparelho(tr(COMO_ESCOLHER)) if Controle.ligado else "")
 	fala.text = texto
 	fala.visible = texto != ""
 	ao_cansar = cansou

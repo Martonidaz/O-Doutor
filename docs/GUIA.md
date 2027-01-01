@@ -158,6 +158,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | Brigas, bichos do mato e coisas que quebram | [Passo 28: brigar com todos](passo-28-brigar-com-todos-feras-e-coisas-que-quebram.md) |
 | Bento e Teresa, e como trocar entre eles | [Passo 28: dois protagonistas](passo-28-dois-protagonistas.md) |
 | O desempenho no celular | [O jogo liso no celular](desempenho.md) |
+| O jogo no navegador e no Xbox | [O jogo no navegador](navegador.md) |
 
 ## Como foi feito
 
