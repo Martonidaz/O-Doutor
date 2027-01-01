@@ -51,7 +51,9 @@ um() {
 	fi
 }
 export -f um
-printf '%s\n' "${minhas[@]}" | xargs -P "$JUNTOS" -I{} bash -c 'um {}'
+# jogar_junto mede a rede no relógio de verdade: vai sozinho, no fim, para os vizinhos não o atrasarem.
+printf '%s\n' "${minhas[@]}" | grep -vx jogar_junto | xargs -r -P "$JUNTOS" -I{} bash -c 'um {}'
+[[ " ${minhas[*]} " != *" jogar_junto "* ]] || um jogar_junto
 
 falharam=("$saidas"/*.falhou)
 if [ ! -e "${falharam[0]}" ]; then
