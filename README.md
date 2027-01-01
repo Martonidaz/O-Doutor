@@ -61,7 +61,7 @@ O [guia](docs/GUIA.md) reúne os detalhes e indica por onde começar a ler o có
 - O jogo está em desenvolvimento. A versão atual é a 0.24.
 - No celular, foi testado até agora em um único aparelho, e ainda não há medida de quadros por segundo.
 - A tradução para o inglês está incompleta. O que falta aparece em português.
-- O modo de jogar junto só funciona dentro da mesma rede Wi-Fi.
+- Jogar junto pela internet depende de publicar o servidor da pasta `servidor/`. No mesmo Wi-Fi, já funciona.
 
 ## Créditos e licença
 

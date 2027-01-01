@@ -65,6 +65,7 @@ func _process(delta: float) -> void:
 	if not a_arrumar.is_empty() and livre(aqui):
 		arrumar(aqui)
 	if rede.estado == rede.DONO and 1 in querem_dormir and faltam_dormir().is_empty() and livre(aqui):
+		querem_dormir.erase(1)  # se ainda não puder, ele precisa se deitar de novo
 		aqui.dormir()
 
 

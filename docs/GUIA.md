@@ -112,6 +112,7 @@ Dentro do projeto do Godot:
 | `menu/`, `abertura/`, `varal/` | Os menus, a cena de abertura e o painel de folhetos no alto da tela |
 | `toque/`, `controle/` | Os comandos do celular e do controle de videogame |
 | `rede/` | O modo de jogar junto |
+| `servidor/`, na raiz | O servidor que liga quem joga pela internet |
 | `registro/` | A gravação de cada decisão |
 | `som/` | As falas gravadas, as músicas e os efeitos |
 | `testes/` | Os testes que jogam sozinhos |
@@ -149,6 +150,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | As músicas feitas por cálculo | [Passo 13: a trilha](passo-13-a-trilha.md) |
 | Como uma escolha volta dias depois | [Passo 22: o efeito borboleta](passo-22-o-efeito-borboleta.md) |
 | A rede entre aparelhos | [Passo 23: jogar junto](passo-23-jogar-junto.md) |
+| A vila em comum e o jogo pela internet | [Passo 29: a mesma vila](passo-29-a-mesma-vila.md) |
 | As eleições | [Eleições, coronéis e o complô](passo-25-eleicoes-e-coroneis.md) |
 | Crimes, acusações e suborno | [Passo 27: crimes e suborno](passo-27-crimes-e-suborno.md) |
 | O relógio, as letras e o que fazer agora | [Passo 27: o relógio e as letras](passo-27-o-relogio-e-as-letras.md) |

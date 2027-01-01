@@ -71,6 +71,8 @@ func testar_partida() -> void:
 	partida.comecar()
 	var nomes: Array = Regras.campos(partida)
 	conferir("tudo o que é da vila vai para o arquivo", nomes.all(func(nome: String) -> bool: return nome in partida.GUARDADOS))
+	var sem_dono: Array = partida.GUARDADOS.filter(func(nome: String) -> bool: return (nome in Regras.DE_TODOS) == (nome in Regras.DE_CADA_UM))
+	conferir("cada variável é de todos ou de cada um %s" % str(sem_dono), sem_dono.is_empty())
 	var sombra: Dictionary = Regras.fotografar(partida)
 	var dono: Dictionary = Regras.copia(sombra)
 	conferir("sem mexer, nada mudou", Regras.o_que_mudou(sombra, partida).is_empty())
