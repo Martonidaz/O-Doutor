@@ -68,6 +68,7 @@ var assombros := preload("res://vila/assombros.gd").new()
 var trem := preload("res://vila/trem.gd").new()
 var ritos := preload("res://vila/ritos.gd").new()
 var borboleta := preload("res://vila/borboleta.gd").new()
+var cantoria := preload("res://vila/cantoria.gd").new()  # quem toca e canta na rua, de vez em quando
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var missoes := preload("res://vila/missoes.gd").new()
@@ -158,6 +159,8 @@ func _ready() -> void:
 		novo.comecar(self)
 	add_child(borboleta)
 	borboleta.comecar(self)
+	add_child(cantoria)
+	cantoria.comecar(self)
 	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
@@ -308,6 +311,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(Rede.alvos())
 	lista.append_array(cultura.alvos())
 	lista.append_array(perigo.roda.alvos())
+	lista.append_array(cantoria.alvos())
 	lista.append_array(perigo.sina.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(assombros.alvos())
