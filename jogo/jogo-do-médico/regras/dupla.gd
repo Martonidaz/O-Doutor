@@ -1,7 +1,9 @@
 extends RefCounted
 # Os dois protagonistas: ele e ela, irmãos, que chegaram juntos com a mala do doutor Anselmo.
 # O jogador escolhe com quem começa e troca quando quer. O dinheiro, a fama e a história são dos dois.
-# O corpo é de cada um: a fome, a doença, o banho e a roupa.
+# O corpo é de cada um: a fome, a doença, o banho e a roupa. O coração também.
+
+const Namoro = preload("res://regras/namoro.gd")
 
 const ELE := 0
 const ELA := 1
@@ -9,7 +11,7 @@ const NOMES: Array[String] = ["Bento", "Teresa"]  # estes dois têm voz gravada
 const LETRAS_DO_NOME := 16
 # O que cada um leva no próprio corpo. São nomes de variáveis da Partida.
 const DO_CORPO: Array[String] = ["vida", "fome", "sede", "folego", "embriaguez", "ressaca", "doente", "cama",
-	"asseio", "de_pijama", "aparencia", "arma"]
+	"asseio", "de_pijama", "aparencia", "arma", "coracao"]
 # Uma letra que não se vê. Dentro de um nome, ela diz: este é o outro, não troque pelo nome de quem joga.
 const MARCA := "\u200b"
 const DESCANSO := 60  # quanto de vida volta por noite para quem ficou em casa
@@ -27,7 +29,7 @@ static func corpo_novo(quem: int, de_paleto: bool) -> Dictionary:
 	if de_paleto:
 		roupa.merge({"roupa": "anselmo", "chapeu": "preto"}, true)
 	return {"vida": 100, "fome": 20, "sede": 20, "folego": 1.0, "embriaguez": 0.0, "ressaca": false, "doente": "", "cama": 0,
-		"asseio": asseio_novo(quem), "de_pijama": false, "aparencia": roupa, "arma": ""}
+		"asseio": asseio_novo(quem), "de_pijama": false, "aparencia": roupa, "arma": "", "coracao": Namoro.novo()}
 
 
 # Ela não faz a barba: o cuidado nem existe na lista dela.
@@ -92,6 +94,9 @@ static func descansar(dupla: Dictionary) -> void:
 	corpo.asseio = asseio_novo(1 - dupla.agora).merged({"cabelo": corpo.asseio.get("cabelo", 0) + 1}, true)
 	if corpo.asseio.cabelo > 15:
 		corpo.asseio.cabelo = 0  # corta sozinho antes de alguém reparar
+	if corpo.coracao.com != "":  # o namoro de quem ficou em casa não esfria, e o casamento espera por ele
+		corpo.coracao.dia += 1
+		corpo.coracao.gesto += 1
 	if corpo.doente != "":
 		corpo.cama -= 1
 		if corpo.cama <= 0:

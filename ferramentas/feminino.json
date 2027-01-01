@@ -43,7 +43,8 @@
   "Um doutor sem mãos",
   "O maior doutor daquela rua",
   "Dizer que foi um doutor de mentira",
-  "\"Quanto o senhor quer por ela?\""
+  "\"Quanto o senhor quer por ela?\"",
+  "Rimou \"amor\" com \"doutor\""
  ],
  "ajustes": {
   "não há outra doutora": "não há outro doutor",
@@ -260,11 +261,46 @@
   "Ah. É o colega.": "Ah. É a colega.",
   "Você acorda bom.": "Você acorda boa.",
   "um charlatão de nome feito": "uma charlatã de nome feito",
-  "um homem bom de quem": "uma mulher boa de quem"
+  "um homem bom de quem": "uma mulher boa de quem",
+  "é o tal doutora": "é a tal doutora",
+  "a senhora não é sócio. É freguês": "a senhora não é sócia. É freguesa",
+  "A senhora é mais fino": "A senhora é mais fina",
+  "Estava descalço e não reclamava. Acordei": "Estava descalça e não reclamava. Acordei",
+  "Se a lei doer, ele passa remédio": "Se a lei doer, ela passa remédio",
+  "Não é o homem do tônico. É a doutora": "Não é a mulher do tônico. É a doutora",
+  "doutora respeitado": "doutora respeitada",
+  "Venha cá, menino! Doutora": "Venha cá, menina! Doutora",
+  "é o mesmo culpado. Prático": "é a mesma culpada. Prático",
+  "Beato! Uma mulher cortou": "Beata! Uma mulher cortou",
+  "Gatuno! A senhora passou": "Gatuna! A senhora passou",
+  "O rei do mato! O governo": "A rainha do mato! O governo",
+  "Segure esse homem!": "Segure essa mulher!",
+  "só um homem de bota": "só gente de bota",
+  "homem de Deus": "mulher de Deus",
+  "o santo do sertão": "a santa do sertão"
  },
  "a_mais": {
   "bêbado": "bêbada",
   "Você está %s.": "Você está %s.",
-  "Para a vila, você é %s.": "Para a vila, você é %s."
+  "Para a vila, você é %s.": "Para a vila, você é %s.",
+  "curioso de jaleco": "curiosa de jaleco",
+  "dono do comércio": "dona do comércio",
+  "fazendeiro sem fazenda": "fazendeira sem fazenda",
+  "capitão de terras": "capitã de terras",
+  "o dono do mapa": "a dona do mapa",
+  "beato": "beata",
+  "coiteiro": "coiteira",
+  "cangaceiro": "cangaceira",
+  "o rei do mato": "a rainha do mato",
+  "gatuno": "gatuna",
+  "ladrão de nome": "ladra de nome",
+  "lavador de vidro": "lavadora de vidro",
+  "boticário do escuro": "boticária do escuro",
+  "mestre dos venenos": "mestra dos venenos",
+  "Doutor": "Doutora",
+  "Santo": "Santa",
+  "Cangaceiro": "Cangaceira",
+  "Bandido": "Bandida",
+  "Vendedor de veneno": "Vendedora de veneno"
  }
 }

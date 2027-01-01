@@ -148,6 +148,8 @@ func virar_o_outro() -> void:
 		vila.mudar_de_cidade(cidade, false)
 	cidade = minha_cidade
 	vestir()
+	vila.caminhos.morar_junto()
+	vila.caminhos.arrumar()
 	vila.bau.arrumar()
 	vila.bau.avisar_a_vila()
 
