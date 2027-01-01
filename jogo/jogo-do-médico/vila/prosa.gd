@@ -214,6 +214,7 @@ func caminhos(id: String) -> Array[Dictionary]:
 		var quando: String = "" if dias == 0 else "     (%s)" % (textos.amanha if dias == 1 else textos.daqui_a.format({"dias": dias}))
 		opcoes.append({"texto": pedido.texto + quando, "ativa": dias == 0, "acao": pedir.bind(id, degrau, pedido)})
 	opcoes.append_array(vila.vida.opcoes_da_prosa(id))
+	opcoes.append_array(vila.caminhos.opcoes_da_prosa(id))
 	opcoes.append_array(vila.borboleta.socorro.caminhos(id))
 	if not "jeito:" + id in Partida.feito_hoje:
 		for jeito: String in textos.jeitos:

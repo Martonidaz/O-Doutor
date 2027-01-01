@@ -24,10 +24,13 @@ const BOTOES := {
 }
 # O que ficaria debaixo do dedo muda de canto: o mapa sai do direcional e as estrelas, do botão de menu.
 const LUGARES := {"%Minimapa": Vector2(18, 112), "%Estrelas": Vector2(-300, 104)}
+# Peças presas aos lados da tela, que o recorte da câmera do iPhone cobriria. O varal cede dos dois lados.
+const NAS_BEIRADAS: Array[String] = ["%Varal", "Interface/Medidor", "%Coluna", "CentroDasOpcoes", "Lugar"]
 const ALTURA_PARA_O_DEDO := 52.0  # altura mínima dos botões; com mais, a consulta não cabe na tela
 
 
 var ligado := false
+var margens := Vector2.ZERO  # quanto fugir do recorte da câmera, à esquerda (x) e à direita (y)
 var dedo_de_andar := NENHUM
 var dedo_da_camera := NENHUM
 var dedo_da_guarda := NENHUM  # defender é segurar, e não só tocar
@@ -40,6 +43,9 @@ func _ready() -> void:
 	# Sem isto, o botão Voltar do Android fecharia o jogo sem avisar.
 	get_tree().quit_on_go_back = false
 	get_tree().node_added.connect(engrossar)
+	if OS.get_name() == "iOS":
+		medir_a_tela()
+		get_tree().root.size_changed.connect(medir_a_tela)
 
 
 func _notification(aviso: int) -> void:
@@ -243,6 +249,7 @@ func soltar_tudo() -> void:
 # --- O desenho --------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	fugir_do_recorte()
 	if not ligado:
 		return
 	arrumar_a_tela()
@@ -250,6 +257,30 @@ func _process(_delta: float) -> void:
 	if not andando() and (dedo_de_andar != NENHUM or dedo_da_camera != NENHUM or dedo_da_guarda != NENHUM):
 		soltar_tudo()
 	queue_redraw()
+
+
+func medir_a_tela() -> void:
+	margens = medir_margens(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(), get_viewport_rect().size.x)
+
+
+# A parte segura vem em pontos do aparelho. A regra de três troca pelos pontos em que o jogo desenha.
+static func medir_margens(segura: Rect2i, janela: Vector2i, largura: float) -> Vector2:
+	if janela.x <= 0 or segura.size.x <= 0:
+		return Vector2.ZERO
+	return Vector2(maxf(segura.position.x, 0), maxf(janela.x - segura.end.x, 0)) * largura / janela.x
+
+
+# Cada peça guarda quanto já se afastou, para andar só a diferença quando a margem muda.
+func fugir_do_recorte() -> void:
+	for nome in NAS_BEIRADAS:
+		var peca := da_cena(nome) as Control
+		if peca == null or peca.get_meta("margens", Vector2.ZERO) == margens:
+			continue
+		var falta: Vector2 = margens - peca.get_meta("margens", Vector2.ZERO)
+		var estica := peca.anchor_right > peca.anchor_left
+		peca.offset_left += falta.x
+		peca.offset_right += -falta.y if estica else falta.x
+		peca.set_meta("margens", margens)
 
 
 # Deixa a tela da vila pronta para o toque, ou de volta como era no teclado.
@@ -278,7 +309,7 @@ func engrossar(no: Node) -> void:
 
 func no_canto(canto: Vector2) -> Vector2:
 	return Vector2(
-		canto.x if canto.x >= 0 else size.x + canto.x,
+		margens.x + canto.x if canto.x >= 0 else size.x - margens.y + canto.x,
 		canto.y if canto.y >= 0 else size.y + canto.y)
 
 
@@ -290,7 +321,7 @@ func _draw() -> void:
 	for botao: String in botoes_visiveis():
 		desenhar_botao(botao)
 	if andando():
-		var meio := centro if dedo_de_andar != NENHUM else Vector2(170, size.y - 170)
+		var meio := centro if dedo_de_andar != NENHUM else Vector2(margens.x + 170, size.y - 170)
 		var forca := 0.9 if dedo_de_andar != NENHUM else 0.45
 		draw_circle(meio, RAIO, FUNDO)
 		draw_arc(meio, RAIO, 0, TAU, 48, Color(TINTA, forca), 2.0, true)

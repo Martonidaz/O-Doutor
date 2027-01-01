@@ -15,7 +15,8 @@ const ICONES: Array[String] = ["consultorio", "bento", "capela", "poco", "loja",
 const MAIS = preload("res://vila/icones_do_mapa.svg")
 const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento", "junta", "abarracamento", "passeio",
 	"trem", "carro", "camara", "casa_grande",
-	"governo_Honorio", "governo_Teodorico", "governo_Hermengarda", "governo_Florencio", "governo_Barao", "complo"]
+	"governo_Honorio", "governo_Teodorico", "governo_Hermengarda", "governo_Florencio", "governo_Barao", "complo",
+	"governo_Bento", "encruzilhada", "mestre"]
 # Cada animal ou veículo de montar tem o seu desenho. Quem não está aqui usa o do cavalo.
 const DE_MONTAR := {"jumento": "jumento", "jangada": "jangada", "carro_de_boi": "carro", "carroca": "carro", "charrete": "carro", "velocipede": "carro"}
 const Trem = preload("res://regras/trem.gd")
@@ -121,7 +122,7 @@ func _draw() -> void:
 	icone("roca", vila.campo.roca.canteiros[1].global_position + Vector3(1.5, 0, 1.4), 15.0)
 	for boi: Node3D in vila.campo.gado.bois:
 		ponto(boi.global_position, Color("6b3f22"), 2.5)
-	for item: Array in vila.politica.no_mapa():
+	for item: Array in vila.politica.no_mapa() + vila.caminhos.no_mapa():
 		icone(item[0], item[1], 21.0 if item[2] else 18.0, item[2])
 	icone("capela", vila.get_node("Capela").global_position, 19.0)
 	icone("loja", vila.get_node("Moradores/Nicolau").global_position, 15.0)

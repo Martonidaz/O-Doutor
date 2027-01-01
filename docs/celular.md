@@ -3,6 +3,8 @@
 O mesmo projeto roda no computador e no Android. O Godot leva o motor dele para cada sistema, e as cenas,
 regras e textos são os mesmos. Só duas coisas mudam: **como o jogador comanda** e **como o jogo é empacotado**.
 
+Para o iPhone, veja [O jogo no iPhone](iphone.md).
+
 ## Como jogar por toque
 
 | Dedo | O que faz | No teclado |
@@ -149,6 +151,9 @@ Ele também anota, a cada dois segundos, a cena, os quadros por segundo e a mem�
 3. **Project > Export > Android > Export Project:** salve como `ODoutor-versao.apk`, fora do repositório.
    Troque `versao` pelo valor de `version/name` em `export_presets.cfg`: `ODoutor-0.13.apk`, por exemplo.
    Deixe **Export With Debug** ligado enquanto for teste.
+
+Nem toda versão precisa de `.apk` novo: veja [Atualizar sem reinstalar](atualizacao.md). O número em `versao.txt`
+tem de ser o mesmo de `version/name` quando se gera um.
 
 O Android só atualiza um app se a versão nova tiver a **mesma assinatura** da antiga. Se aparecer
 "App não instalado", desinstale o jogo e instale de novo. Isso apaga as decisões gravadas no celular.

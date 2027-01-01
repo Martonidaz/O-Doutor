@@ -157,6 +157,7 @@ func mudou_o_governo() -> void:
 		"Hermengarda": estatua(largo)
 		"Florencio": coreto(largo)
 		"Barao": chafariz(largo)
+		"Bento": posto_de_saude(largo)
 	mapa.so_de_perto(obra)
 	varal(-9.0, cor, obra)
 
@@ -289,6 +290,26 @@ func chafariz(largo: Node3D) -> void:
 	bode(Vector3(2.9, 0, 1.4), -0.8, largo)
 
 
+# Uma casa branca com a cruz vermelha, um banco comprido e quem espera nele.
+func posto_de_saude(largo: Node3D) -> void:
+	var vermelho := Materiais.cal(Color("b3322c"))
+	var madeira := Materiais.madeira(Color("7a5638"))
+	mapa.alem.casinha(largo, Vector3(0, 0, -1.0), 0.0, Color("f2ecdc"), Color("b3322c"), Vector3(4.6, 2.8, 3))
+	mapa.bloco(Vector3(0.24, 0.8, 0.06), Vector3(1.6, 1.9, 0.56), vermelho, false, largo)
+	mapa.bloco(Vector3(0.8, 0.24, 0.06), Vector3(1.6, 1.9, 0.56), vermelho, false, largo)
+	mapa.bloco(Vector3(2.2, 0.08, 0.4), Vector3(-1.9, 0.45, 1.6), madeira, true, largo)
+	for x: float in [-2.8, -1.0]:
+		mapa.bloco(Vector3(0.1, 0.45, 0.34), Vector3(x, 0.22, 1.6), madeira, false, largo)
+	vila.comercio.placa(largo, textos.placas.saude, Vector3(0, 2.75, 0.75), 0.6)
+	for i in 2:
+		var alguem := Pessoa.instantiate()
+		Aparencia.vestir(alguem, "quem espera %d" % i, {"usa_saia": i == 0}, 740 + i)
+		alguem.position = Vector3(1.0 + 0.9 * i, 0, 1.9)
+		alguem.rotation.y = PI - 0.4 * i
+		largo.add_child(alguem)
+		alguem.ficar_na_rua()
+
+
 func bode(onde: Vector3, giro: float, pai: Node3D) -> void:
 	var barao := Cavalo.bode(Color("e4dccb"))
 	barao.position = onde
@@ -310,7 +331,9 @@ func mudou_a_campanha() -> void:
 	if Partida.politica.apoio:  # o cartaz do seu candidato fica na sua porta
 		cartaz(Partida.politica.apoio, Vector3(1.9, 0, -18.3), -PI / 2)
 	for i in lista.size():
-		cartaz(lista[i], Vector3([23.0, 25.0, 37.2, 39.1, 41.0][i], 0, -28.6), 0.0)
+		cartaz(lista[i], Vector3([23.0, 25.0, 37.2, 39.1, 41.0, 42.9][i], 0, -28.6), 0.0)
+		if i == 5:
+			continue  # na rua, o sexto cartaz cairia em cima do livro da vila
 		cartaz(lista[i], Vector3(4.9 if i % 2 else -4.9, 0, 13.0 - 7.5 * i), -PI / 2 if i % 2 else PI / 2)
 	if Partida.politica.bode:
 		bode(Vector3(26.6, 0, -30.6), 0.6, campanha)

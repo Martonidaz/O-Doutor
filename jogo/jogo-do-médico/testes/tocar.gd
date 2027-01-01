@@ -224,6 +224,7 @@ func jogar() -> void:
 	conferir("usar o teclado esconde os controles de toque", not toque.visible and vila.controles.modulate.a == 1.0)
 	conferir("e as dicas voltam a falar de teclas", vila.dica.tr("E   Apear") == "E   Apear")
 	conferir("e o mapa volta ao lugar", vila.get_node("%Minimapa").position.y > 400)
+	await testar_recorte()
 	await testar_frases()
 	await testar_abertura()
 	print("Falhas: %d" % falhas)
@@ -258,6 +259,28 @@ func testar_briga(partida: Node) -> void:
 	ele.queue_free()
 	partida.brigas = {}
 	await quadros(30)
+
+
+# O iPhone deitado perde um pedaço de cada lado para o recorte da câmera.
+func testar_recorte() -> void:
+	# Um iPhone 15: 2556 x 1179 pontos, com 177 de cada lado fora da parte segura.
+	var margens: Vector2 = toque.medir_margens(Rect2i(177, 0, 2202, 1116), Vector2i(2556, 1179), 1560.0)
+	conferir("a margem vira pontos do jogo (%.0f)" % margens.x, absf(margens.x - 108.0) < 0.1 and absf(margens.y - 108.0) < 0.1)
+	conferir("tela sem recorte não tem margem", toque.medir_margens(Rect2i(0, 0, 1280, 720), Vector2i(1280, 720), 1280.0) == Vector2.ZERO)
+	var varal: Control = vila.get_node("%Varal")
+	var largura := varal.size.x
+	var menu: Vector2 = toque.lugar_do_botao("menu")
+	toque.margens = Vector2(108, 90)
+	await quadros(3)
+	conferir("o varal cede dos dois lados", is_equal_approx(varal.position.x, 108) and is_equal_approx(varal.size.x, largura - 198))
+	conferir("o botão de menu sai do recorte", is_equal_approx(menu.x - toque.lugar_do_botao("menu").x, 90))
+	await dedo(0, Vector2(900, 300), true)
+	await dedo(0, Vector2(900, 300), false)
+	conferir("e o mapa também", is_equal_approx(vila.get_node("%Minimapa").position.x, 126))
+	await foto("recorte")
+	toque.margens = Vector2.ZERO
+	await quadros(3)
+	conferir("sem a margem, o varal volta", is_equal_approx(varal.position.x, 0) and is_equal_approx(varal.size.x, largura))
 
 
 # Nenhum texto do jogo pode citar uma tecla quando os controles de toque estão ligados.

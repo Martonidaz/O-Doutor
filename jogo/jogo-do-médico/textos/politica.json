@@ -29,6 +29,12 @@
    "curto": "Barão",
    "cor": "5d7a2e",
    "lema": "Come de tudo, promete nada"
+  },
+  "Bento": {
+   "nome": "Doutor Bento",
+   "curto": "Bento",
+   "cor": "b3322c",
+   "lema": "Tome uma dose e vote depois"
   }
  },
  "blocos": {
@@ -358,6 +364,11 @@
    "efeito": "Um chafariz aberto, tudo mais barato, e nenhum imposto: o bode comeu o livro.",
    "posse": "O bode Barão tomou posse. Comeu a ata, a faixa e o livro dos impostos, nessa ordem.",
    "conta": "O bode Barão subiu na mesa da Câmara e comeu a ata. A oposição exigiu outra, e ele comeu também. Sem livro, não há imposto. Sem dono, abriram o chafariz. Ninguém mandou, e por isso mesmo a água chegou para todo mundo."
+  },
+  "Bento": {
+   "efeito": "Um posto de saúde aberto, mais um doente por dia, metade do imposto e a polícia de boa vontade.",
+   "posse": "O doutor tomou posse. É a primeira vez que o presidente da Câmara sabe o nome da doença de cada eleitor.",
+   "conta": "O doutor sentou na cadeira da presidência, e a cadeira rangeu, porque nunca tinha visto um avental. No Largo da Câmara abriram um posto de saúde, com porta, banco e fila. A fila chegou antes do banco."
   }
  },
  "noticias": {
@@ -618,10 +629,44 @@
     "Viva o bode! E eu nem sou de política!",
     "Comeu a lei, coitado. Tomara que não faça mal."
    ]
+  },
+  "Bento": {
+   "Juca": {
+    "veste": {
+     "cor_roupa": "2a2630",
+     "cor_calca": "2a2630",
+     "cor2": "e8e2d4",
+     "cor3": "b3322c",
+     "usa_chapeu": false,
+     "pecas": [
+      "paleto",
+      "gravata"
+     ]
+    },
+    "rua": "Presidente! Digo, doutor! Digo, coronel! Eu devia ter treinado.",
+    "prosa": "O senhor manda na Câmara e ainda pergunta do meu joelho. Eu não sei o que fazer com isso."
+   },
+   "Zefa": {
+    "rua": "Votei no senhor, meu fi. Agora endireite, que eu vi votar em pior.",
+    "prosa": "Quem manda fica surdo em seis meses. Eu lhe aviso no quinto."
+   },
+   "Nicolau": {
+    "rua": "Doutor presidente! Metade do imposto! Eu quase baixei os preços!",
+    "prosa": "O senhor governa e receita. Se der errado, é o mesmo culpado. Prático."
+   },
+   "Inacia": {
+    "rua": "Doutor, eu abri a caderneta do posto. A primeira página ainda está limpa.",
+    "prosa": "Agora o senhor assina a lei e a receita. Só não troque os papéis."
+   },
+   "passantes": [
+    "O doutor é que manda agora. Se a lei doer, ele passa remédio.",
+    "Nunca tive presidente que me visse a língua."
+   ]
   }
  },
  "placas": {
   "agua": "ÁGUA: 1 VINTÉM",
-  "finado": "CORONEL ATALIBA"
+  "finado": "CORONEL ATALIBA",
+  "saude": "POSTO DE SAÚDE"
  }
 }

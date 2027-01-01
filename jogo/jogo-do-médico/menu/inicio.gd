@@ -39,7 +39,13 @@ func _ready() -> void:
 		%Coluna.show()
 		%AbrirJunto.grab_focus())
 	%Sair.pressed.connect(get_tree().quit)
+	%Sair.visible = OS.get_name() != "iOS"  # no iPhone, quem fecha o jogo é o próprio aparelho
 	%Barbante.draw.connect(desenhar_barbante)
+	%Atualizar.pressed.connect(tocar_em_atualizar)
+	Atualizador.mudou.connect(mostrar_atualizacao)
+	mostrar_atualizacao()
+	if Preferencias.valores.atualizar:
+		Atualizador.procurar()
 	(%Continuar if %Continuar.visible else %Novo).grab_focus()
 
 
@@ -67,11 +73,42 @@ func _unhandled_input(evento: InputEvent) -> void:
 # O cordão que segura os folhetos cede no meio, em parábola.
 func desenhar_barbante() -> void:
 	var pontos := PackedVector2Array()
-	var largura: float = %Botoes.size.x
+	var largura: float = %Botoes.get_combined_minimum_size().x  # só os folhetos à mostra
 	for i in 25:
 		var t := i / 12.0 - 1.0  # de -1 a 1
 		pontos.append(Vector2(largura / 2 + t * (largura / 2 + 34), 2.0 - 12.0 * t * t))
 	%Barbante.draw_polyline(pontos, Color("1d1512"), 3.0, true)
+
+
+# Só anda sozinho enquanto baixa, para mostrar a porcentagem.
+func _process(_tempo: float) -> void:
+	if Atualizador.estado == Atualizador.BAIXANDO:
+		%Atualizar.text = tr("Baixando: %d%%. Toque para parar") % roundi(Atualizador.andamento() * 100)
+
+
+func mostrar_atualizacao() -> void:
+	%Atualizar.visible = Atualizador.estado != Atualizador.NADA
+	match Atualizador.estado:
+		Atualizador.TEM:
+			%Atualizar.text = "Baixar a versão %s (%d MB)" % [Atualizador.nova.versao, ceili(Atualizador.nova.tamanho / 1e6)]
+		Atualizador.PRONTA:
+			%Atualizar.text = "Versão %s pronta. Feche e abra o jogo" % Atualizador.nova.versao
+		Atualizador.INSTALAR:
+			%Atualizar.text = "Instalar a versão %s pelo site" % Atualizador.nova.versao
+		Atualizador.FALHOU:
+			%Atualizar.text = "Não deu para baixar. Tentar de novo"
+
+
+func tocar_em_atualizar() -> void:
+	match Atualizador.estado:
+		Atualizador.TEM, Atualizador.FALHOU:
+			Atualizador.baixar()
+		Atualizador.BAIXANDO:
+			Atualizador.parar()
+		Atualizador.PRONTA:
+			get_tree().quit()
+		Atualizador.INSTALAR:
+			OS.shell_open(Atualizador.PAGINA % Atualizador.nova.base)
 
 
 func abrir_partidas(para_comecar: bool) -> void:

@@ -80,6 +80,7 @@ var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de hist
 var relogio := preload("res://vila/relogio.gd").new()  # faz a hora andar e o dia virar
 var passeio := preload("res://vila/passeio.gd").new()  # mostra a casa e o consultório
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
+var caminhos := preload("res://vila/caminhos.gd").new()  # bandido, santo, coronel e o resto, e com quem o doutor se casa
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -143,8 +144,6 @@ func _ready() -> void:
 		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
 		Aparencia.vestir(morador, "Inácia, moça" if morador.name == "Inacia" and Partida.ano >= 1885 else String(morador.name), politica.veste_de(morador.name))
 		morador.preparar(textos.nomes[morador.name], textos.moradores[morador.name], humor, jogador)
-	# No primeiro dia, Inácia está com o pai no consultório.
-	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
 	if Partida.cidades_abertas > Partida.cidades_vistas:
 		Partida.cidades_vistas = Partida.cidades_abertas
@@ -178,6 +177,7 @@ func _ready() -> void:
 	noticias.text += borboleta.noticia()
 	noticias.text += propriedade.noticia()
 	noticias.text += politica.noticia()
+	noticias.text += caminhos.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	campo.comecar(self)
@@ -204,6 +204,9 @@ func _ready() -> void:
 	add_child(ocio)
 	ocio.comecar(self)
 	missoes.comecar(self)
+	caminhos.name = "Caminhos"
+	add_child(caminhos)
+	caminhos.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -263,10 +266,29 @@ func aviso(chave: String) -> String:
 		var quem := chave.get_slice(":", 1)
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
 		return textos.mentira_apareceu.format({"nome": prosa.apelido(quem) if conhecido else "Alguém"})
-	return textos.avisos.get(chave, chave)
+	var do_caminho: String = caminhos.aviso(chave)
+	return do_caminho if do_caminho else textos.avisos.get(chave, chave)
+
+
+# Quem está na cena que espera na rua não pode estar também no alpendre, nem o parente que o acompanha:
+# a vez passa para o próximo da fila, e ele vem depois.
+func passar_a_vez() -> void:
+	if not cena.espera_na_rua():
+		return
+	var na_cena: Array = cena.atores.values().map(func(ator: Node3D) -> String: return ator.get_meta("pessoa", ""))
+	var fora_da_cena := func(qual: int) -> bool:
+		var nome: String = textos_da_consulta.pacientes[qual].nome
+		return not Aparencia.chave(nome) in na_cena and not Aparencia.chave("parente de " + nome) in na_cena
+	var i: int = Partida.fila.find_custom(fora_da_cena)
+	if i < 0:  # a fila estava no fim: começa outra volta
+		Partida.fila.append_array(Partida.embaralhar(Partida.fichas_da_vila()).filter(func(qual: int) -> bool: return not qual in Partida.fila))
+		i = Partida.fila.find_custom(fora_da_cena)
+	if i > 0:
+		Partida.fila.push_front(Partida.fila.pop_at(i))
 
 
 func receber_paciente() -> void:
+	passar_a_vez()
 	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	Aparencia.vestir(tonho, ficha.nome)
 	if letra_do_doente:
@@ -329,6 +351,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(trem.alvos())
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
+	lista.append_array(caminhos.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -581,6 +604,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	if ritos.vila:
 		ritos.reunir()
 	vida.povoar()
+	caminhos.arrumar()
 	moradas.recolher()
 	joao.arrumar()
 	comercio.recolher()

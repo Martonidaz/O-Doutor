@@ -300,5 +300,13 @@
 	"ERVAS": "HERBS",
 	"TÔNICOS": "TONICS",
 	"DOSES": "DOSES",
-	"VENENOS": "POISONS"
+	"VENENOS": "POISONS",
+	"Baixar a versão %s (%d MB)": "Download version %s (%d MB)",
+	"Baixando: %d%%. Toque para parar": "Downloading: %d%%. Tap to stop",
+	"Versão %s pronta. Feche e abra o jogo": "Version %s is ready. Close and reopen the game",
+	"Instalar a versão %s pelo site": "Install version %s from the website",
+	"Não deu para baixar. Tentar de novo": "Could not download. Try again",
+	"Versão %s": "Version %s",
+	"Procurar versão nova ao abrir o jogo": "Look for a new version when the game opens",
+	"Para isso, o jogo pergunta ao GitHub, onde ele fica guardado, qual é a versão mais recente. O GitHub vê o endereço de internet do aparelho, como qualquer site.": "To do that, the game asks GitHub, where it is stored, for the latest version. GitHub sees the device's internet address, like any website."
 }

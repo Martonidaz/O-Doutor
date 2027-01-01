@@ -439,7 +439,7 @@ func esconder_a_rua(escondida: bool) -> void:
 	vila.pacientes.visible = not escondida and Partida.tem_paciente()
 	if not escondida:
 		for morador in vila.get_node("Moradores").get_children():
-			morador.visible = morador.name != "Inacia" or Partida.dia > 1
+			morador.visible = true  # quem não devia estar na rua sai na linha de baixo
 		vila.moradas.recolher()
 
 

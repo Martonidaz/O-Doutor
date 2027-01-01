@@ -62,6 +62,12 @@ func _ready() -> void:
 	%Junto.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirJunto.grab_focus())
+	%AbrirCaminho.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Caminho.abrir())
+	%Caminho.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirCaminho.grab_focus())
 	%IrAoInicio.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().paused = false
@@ -69,6 +75,7 @@ func _ready() -> void:
 	%Sair.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().quit())
+	%Sair.visible = OS.get_name() != "iOS"  # no iPhone, quem fecha o jogo é o próprio aparelho
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -76,7 +83,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventJoypadButton and not visible and not evento.is_action_pressed("menu"):
 		return
 	if evento.is_action_pressed("ui_cancel"):  # das opções e das habilidades, volta um passo só
-		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Guia, %Junto]:
+		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Guia, %Junto, %Caminho]:
 			if visible and pagina.visible:
 				pagina.fechar()
 				get_viewport().set_input_as_handled()
@@ -97,6 +104,7 @@ func alternar() -> void:
 		%Teia.hide()
 		%Guia.hide()
 		%Junto.hide()
+		%Caminho.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
@@ -123,7 +131,7 @@ func agora() -> String:
 	var objetivo := vila.get_node_or_null("%Objetivo") as Label
 	if objetivo == null:
 		return ""
-	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.politica.andamento() + vila.jornada.andamento()
+	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.caminhos.andamento() + vila.politica.andamento() + vila.jornada.andamento()
 	return "\n".join(linhas).strip_edges() + vila.missoes.para_o_menu()
 
 
@@ -145,5 +153,6 @@ func preencher() -> void:
 		mala += ", " + ITENS[item]
 	%Mala.text = mala
 	var vila := get_tree().current_scene
+	%AbrirCaminho.visible = "caminhos" in vila
 	%Gente.text = vila.prosa.quem_gosta() if "prosa" in vila else ""
 	%TituloGente.visible = %Gente.text != ""
