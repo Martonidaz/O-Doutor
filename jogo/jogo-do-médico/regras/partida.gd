@@ -42,6 +42,8 @@ const Namoro = preload("res://regras/namoro.gd")
 signal afinidade_mudou(quem: String, antes: String, agora: String)
 # Quem tinha jurado o doutor de morte desistiu.
 signal desistiu(quem: String)
+# Outra partida tomou o lugar desta. Quem joga junto precisa saber.
+signal recomecou
 
 const DINHEIRO_INICIAL := 10
 const FAMA_INICIAL := 50  # a vila já esperava um médico
@@ -290,6 +292,10 @@ var urna := RandomNumberGenerator.new()  # o dado dos votos, separado pelo mesmo
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
 
+# Na vila de outro doutor (rede/junta.gd), as coisas da própria vila esperam aqui. Em casa, está vazio.
+var da_casa := {}
+var vez_na_vila := 0  # quantas vezes a vila do outro já foi montada nesta visita
+
 
 func _init() -> void:
 	corpo.seed = 1878
@@ -313,6 +319,8 @@ func _ready() -> void:
 
 
 func comecar() -> void:
+	da_casa = {}
+	recomecou.emit()
 	morto = false
 	dia = 1
 	dinheiro = DINHEIRO_INICIAL
@@ -491,7 +499,7 @@ func guardar() -> void:
 		return
 	var tudo := {}
 	for nome in GUARDADOS:
-		tudo[nome] = get(nome)
+		tudo[nome] = da_casa.get(nome, get(nome))  # em visita, a vila que vai para o arquivo é a própria
 	DirAccess.make_dir_recursive_absolute(arquivo.get_base_dir())
 	# Escreve num arquivo novo e só depois troca. Se a energia ou a bateria acabar no meio, o antigo está inteiro.
 	var novo := arquivo + ".novo"
@@ -719,6 +727,9 @@ func pagamento(moedas: int, onde: int) -> int:
 # Passa a noite: o que venceu vira notícia, e o resto continua esperando.
 # Quem dorme na própria cama acorda de pijama. Na cadeia ou no chão, com a roupa de ontem.
 func dormir(na_cama := true) -> void:
+	if e_visita():
+		dormir_fora(na_cama)
+		return
 	de_pijama = na_cama and acorda_em_casa
 	ressaca = embriaguez > 0.35
 	var de_ontem := noticias.duplicate()
@@ -784,6 +795,25 @@ func dormir(na_cama := true) -> void:
 	Fogo.esquecer_os_velhos(self)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
+
+
+# Está na vila de outro doutor, com o corpo e a mala desta partida?
+func e_visita() -> bool:
+	return not da_casa.is_empty()
+
+
+# A noite de quem está em visita: só o corpo passa por ela. O dia da vila quem vira é o dono.
+func dormir_fora(na_cama: bool) -> void:
+	de_pijama = na_cama and acorda_em_casa
+	ressaca = embriaguez > 0.35
+	embriaguez = 0.0
+	avisos.clear()
+	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10))
+	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
+	passar_a_noite()
+	if na_cama:
+		vida = mini(100, vida + Casa.conforto(self))
+	sujar(1 if na_cama else 1 + Estado.NOITE_NO_CHAO)
 
 
 # Quem morreu ou foi embora não volta ao consultório.
@@ -1060,6 +1090,8 @@ func sortear_atendimento() -> Dictionary:
 	var novo := {"tipo": "doente", "doenca": "", "fase": 1, "riscadas": [], "volta": false}
 	if not casos_ligados:
 		return novo
+	if Rede.junto():  # cada aparelho sorteia sozinho, e precisa dar o mesmo doente
+		clinica.seed = hash([semente, dia, atendidos_hoje])
 	for retorno in retornos:
 		if retorno.ficha == fila[0]:
 			novo.merge(retorno, true)

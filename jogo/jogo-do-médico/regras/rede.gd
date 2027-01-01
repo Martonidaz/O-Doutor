@@ -6,7 +6,7 @@ extends RefCounted
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
-const VERSAO := 1  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
+const VERSAO := 2  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
 const PORTA := 24878  # a porta do jogo
 const PORTA_DA_BUSCA := 24879  # a porta em que a vila aberta responde a quem procura
 const GENTE := 4  # quantos cabem numa vila, contando quem a abriu
@@ -82,6 +82,7 @@ static func conferir_ficha(vinda: Dictionary) -> Dictionary:
 		"montaria": montaria if montaria in MONTARIAS else "cavalo",
 		"pelo": palavra(vinda, "pelo") if Color.html_is_valid(palavra(vinda, "pelo")) else "6b4226",
 		"onde": palavra(vinda, "onde").left(40),
+		"usa": palavra(vinda, "usa").left(60),
 	}
 
 

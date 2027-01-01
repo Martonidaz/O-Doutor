@@ -102,6 +102,7 @@ func _ready() -> void:
 
 
 func vestir(aparencia: Dictionary) -> void:
+	set_meta("roupa", aparencia)  # os outros aparelhos precisam dela: rede/vultos.gd
 	Aparencia.por(boneco, aparencia)
 
 

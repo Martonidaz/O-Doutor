@@ -1,6 +1,6 @@
 {
 	"titulo": "Jogar junto",
-	"explica": "Cada um joga a sua partida, e vocês se veem andando na mesma vila. Os dois aparelhos precisam estar no mesmo Wi-Fi e com a mesma versão do jogo.",
+	"explica": "Vocês jogam na mesma vila: os doentes, os moradores, os inimigos e o dinheiro são de todos. Cada um traz o próprio corpo, a mala e o que já aprendeu. Todos precisam da mesma versão do jogo.",
 	"seu_nome": "Seu nome",
 	"abrir": "Abrir a minha vila",
 	"abertas": "Vilas abertas nesta rede",
@@ -26,7 +26,7 @@
 	"voltar": "Voltar",
 	"chegou": "{nome} chegou à vila.",
 	"partiu": "{nome} foi embora.",
-	"fechou": "A outra vila foi fechada. Você continua na sua partida.",
+	"fechou": "A outra vila foi fechada. Você voltou para a sua.",
 	"nao_respondeu": "Ninguém respondeu. Veja se os dois estão no mesmo Wi-Fi e se a vila está aberta.",
 	"outra_versao": "O outro aparelho está com outra versão do jogo.",
 	"porta_ocupada": "Não deu para abrir. Talvez o jogo já esteja aberto neste aparelho com uma vila.",
@@ -43,5 +43,11 @@
 		"Cuidado, tem perigo por perto.",
 		"Obrigado!",
 		"Até mais ver."
-	]
+	],
+	"entrou": "Você está na vila de {nome}. O dinheiro e os doentes daqui são de todos. A sua vila espera por você, do jeito que estava.",
+	"em_casa": "Você voltou para a sua vila.",
+	"na_consulta": "{nome} já está atendendo este doente.",
+	"na_conversa": "{nome} já está de conversa aqui. Espere um pouco.",
+	"esperando_dormir": "Você se deitou. O dia vira quando todos forem dormir.",
+	"quer_dormir": "{nome} quer dormir. Vá dormir também, e o dia vira."
 }

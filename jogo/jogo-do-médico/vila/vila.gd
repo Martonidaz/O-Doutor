@@ -698,7 +698,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if evento.is_action_pressed("falar"):
 		var alvo := alvo_perto()
-		if alvo:
+		if alvo and not Rede.junta.barrado(alvo):
 			alvo.acao.call()
 	elif evento.is_action_pressed("arma"):
 		perigo.briga.trocar_de_arma()
@@ -730,6 +730,8 @@ func dormir() -> void:
 		return
 	if jogador.cavalo:
 		jogador.apear()
+	if Rede.junta.espera_os_outros():
+		return
 	while cena.espera_a_noite():  # uma cena pode emendar na outra
 		await cena.tocar()
 		if perigo.encerrado:

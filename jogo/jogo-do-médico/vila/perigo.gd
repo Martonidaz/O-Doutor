@@ -48,6 +48,9 @@ func comecar(dona: Node3D) -> void:
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), []) + vila.borboleta.boatos()
+	if Partida.e_visita():  # quem passa na rua e quem quer vingança vêm do aparelho do dono: rede/vultos.gd
+		policiar()
+		return
 	for i in Cidades.LISTA.size():
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
@@ -132,7 +135,8 @@ func perseguido() -> bool:
 func adormecer() -> void:
 	for alguem: Node3D in rua.get_children():
 		if alguem.papel == "passante":
-			var longe: bool = alguem.global_position.distance_to(vila.jogador.global_position) > DORME
+			var longe: bool = alguem.global_position.distance_to(vila.jogador.global_position) > DORME \
+				and not Rede.vultos.alguem_perto(alguem.global_position)
 			alguem.process_mode = PROCESS_MODE_DISABLED if longe else PROCESS_MODE_INHERIT
 
 

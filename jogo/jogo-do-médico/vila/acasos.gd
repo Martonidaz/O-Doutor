@@ -27,8 +27,8 @@ func comecar(dona: Node3D, das_brigas: Node3D) -> void:
 	briga = das_brigas
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/acasos.json"))
 	for id: String in textos.bebados:
-		if id == "Ze":
-			continue  # este já está sentado: vila/cultura.gd
+		if id == "Ze" or Partida.e_visita():
+			continue  # Zé já está sentado: vila/cultura.gd. Em visita, os outros vêm do aparelho do dono
 		var lugar: Vector3 = RODA[bebados.size()]
 		var veste := {"usa_saia": false, "idade": "adulto"}
 		chegar_bebado(id, Cultura.BOTECO + lugar, Aparencia.sortear(int(textos.bebados[id].numero), 1, veste))

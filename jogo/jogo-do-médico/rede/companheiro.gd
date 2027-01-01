@@ -98,17 +98,22 @@ func _process(delta: float) -> void:
 
 func posar(foto: PackedFloat32Array, delta: float) -> void:
 	global_position = Regras.lugar(foto)
-	boneco.position.y = foto[Regras.ALTO]
-	boneco.agachado = clampf(foto[Regras.AGACHADO], 0.0, 1.0)
-	boneco.rotation = Vector3(foto[Regras.TOMBO], foto[Regras.GIRO], 0)
-	boneco.curvatura = foto[Regras.TRONCO]
-	boneco.torcao = foto[Regras.TRONCO + 1]
-	for i in Regras.JUNTAS.size():
-		var onde := Regras.MEMBROS + i * 3
-		boneco.get_node(Regras.JUNTAS[i]).rotation = Vector3(foto[onde], foto[onde + 1], foto[onde + 2])
+	por_no_boneco(boneco, foto)
 	if animal:
 		animal.rotation.y = foto[Regras.GIRO]
 		animal.animar(foto[Regras.ANDOU], delta)
 	var topo := foto[Regras.ALTO] + 2.0
 	placa.position.y = topo
 	fala.position.y = topo + 0.32
+
+
+# Serve também para quem anda na rua de outro aparelho: rede/vulto.gd.
+static func por_no_boneco(qual: Node3D, foto: PackedFloat32Array) -> void:
+	qual.position.y = foto[Regras.ALTO]
+	qual.agachado = clampf(foto[Regras.AGACHADO], 0.0, 1.0)
+	qual.rotation = Vector3(foto[Regras.TOMBO], foto[Regras.GIRO], 0)
+	qual.curvatura = foto[Regras.TRONCO]
+	qual.torcao = foto[Regras.TRONCO + 1]
+	for i in Regras.JUNTAS.size():
+		var onde := Regras.MEMBROS + i * 3
+		qual.get_node(Regras.JUNTAS[i]).rotation = Vector3(foto[onde], foto[onde + 1], foto[onde + 2])

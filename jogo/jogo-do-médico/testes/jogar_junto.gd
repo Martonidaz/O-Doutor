@@ -161,6 +161,8 @@ func ser_visita() -> void:
 	avisar("achou", rede.achadas.values()[0].nome)
 	rede.entrar(rede.achadas.keys()[0])
 	conferir("entra", await esperar(func() -> bool: return rede.estado == rede.VISITA and not rede.outros.is_empty()))
+	conferir("a vila de Ana toma o lugar da dela", await esperar(func() -> bool: return partida.e_visita() and rede.vila() != null and rede.vila() != vila))
+	vila = current_scene
 	var jogador: CharacterBody3D = vila.jogador
 	jogador.global_position = Vector3(2, 0, 6)
 	await create_timer(0.5).timeout  # a física pode tirá-lo de dentro de alguma coisa
@@ -185,6 +187,6 @@ func ser_visita() -> void:
 	await create_timer(0.3).timeout
 	conferir("o que Ana mandou errado não quebrou nada", rede.outros[1].nome == "Doutor" and rede.corpos[1].is_inside_tree())
 	rede.sair()
-	conferir("a partida dela continua", vila.is_inside_tree() and rede.estado == rede.SOZINHO)
+	conferir("a vila dela volta", await esperar(func() -> bool: return rede.vila() != null and rede.vila() != vila) and not partida.e_visita() and rede.estado == rede.SOZINHO)
 	avisar("fim", str(falhas))
 	quit(falhas)

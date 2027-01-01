@@ -1,7 +1,8 @@
 extends Node
 # Jogar junto: liga este aparelho a outros e mostra na vila os doutores que estão neles.
 # O Godot cria um só, com o nome Rede, e ele continua vivo quando a vila recomeça de manhã.
-# Cada um joga a sua partida. Pela rede vão só o corpo, o nome, a roupa e as frases prontas.
+# Aqui fica a conexão: quem está junto, o corpo de cada um e as frases prontas.
+# A vila em comum está em rede/junta.gd, e quem anda na rua, em rede/vultos.gd.
 
 const Regras = preload("res://regras/rede.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
@@ -33,10 +34,16 @@ var desde_a_ficha := 0.0
 var desde_a_pergunta := 0.0
 var perguntas := 0  # quantas já saíram nesta procura
 var esperando := 0.0
+var junta := preload("res://rede/junta.gd").new()
+var vultos := preload("res://rede/vultos.gd").new()
 
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS  # com o menu aberto, os outros continuam andando
+	junta.name = "Junta"  # o nome precisa ser o mesmo em todos os aparelhos
+	add_child(junta)
+	vultos.name = "Vultos"
+	add_child(vultos)
 	multiplayer.peer_connected.connect(chegou)
 	multiplayer.peer_disconnected.connect(partiu)
 	multiplayer.connected_to_server.connect(entrou)
@@ -49,6 +56,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Partida.da_casa = {}  # o jogo está fechando, e a partida já foi guardada
 	desligar()
 
 
@@ -114,17 +122,17 @@ func entrou() -> void:
 
 func sair(porque := "") -> void:
 	var estava := junto()
-	desligar()
+	desligar(porque)
 	recado = porque
 	if estava and porque != "":
 		anunciar(porque)
 	mudou.emit()
 
 
-func desligar() -> void:
+func desligar(porque := "") -> void:
 	parar_de_procurar()
 	estado = SOZINHO
-	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	outros.clear()
@@ -133,6 +141,8 @@ func desligar() -> void:
 			corpo.queue_free()
 	corpos.clear()
 	minha_ficha = {}
+	vultos.largar()
+	junta.largar(porque)
 
 
 # --- Procurar na rede da casa ------------------------------------------------
@@ -190,6 +200,7 @@ func perguntar() -> void:
 
 func chegou(quem: int) -> void:
 	minha_ficha = ficha()
+	vultos.esquecer_o_que_contei()
 	apresentar.rpc_id(quem, Regras.VERSAO, minha_ficha)
 
 
@@ -197,6 +208,7 @@ func partiu(quem: int) -> void:
 	if outros.has(quem):
 		anunciar(textos.partiu.format(outros[quem]))
 	outros.erase(quem)
+	junta.partiu(quem)
 	if is_instance_valid(corpos.get(quem)):
 		corpos[quem].queue_free()
 	corpos.erase(quem)
@@ -257,11 +269,7 @@ func _process(delta: float) -> void:
 		return
 	desde_a_ficha += delta
 	if desde_a_ficha >= 0.25:
-		desde_a_ficha = 0.0
-		var agora := ficha()
-		if agora != minha_ficha:
-			minha_ficha = agora
-			apresentar.rpc(Regras.VERSAO, agora)
+		contar_quem_sou()
 	var aqui := vila()
 	if aqui == null:
 		return
@@ -274,6 +282,14 @@ func _process(delta: float) -> void:
 			desde_a_foto = 0.0
 			ultima_foto = foto
 			mover.rpc(foto)
+
+
+func contar_quem_sou() -> void:
+	desde_a_ficha = 0.0
+	var agora := ficha()
+	if agora != minha_ficha:
+		minha_ficha = agora
+		apresentar.rpc(Regras.VERSAO, agora)
 
 
 # A vila, quando é ela que está na tela e já terminou de se montar.
@@ -308,7 +324,7 @@ func marcar_no_mapa() -> void:
 # --- O que este aparelho conta aos outros ------------------------------------
 
 func ficha() -> Dictionary:
-	var minha := {"nome": nome, "roupa": GuardaRoupa.no_corpo(Partida), "montaria": "", "pelo": "", "onde": "fora"}
+	var minha := {"nome": nome, "roupa": GuardaRoupa.no_corpo(Partida), "montaria": "", "pelo": "", "onde": "fora", "usa": junta.meu_uso}
 	var aqui := vila()
 	if aqui == null:
 		return minha
