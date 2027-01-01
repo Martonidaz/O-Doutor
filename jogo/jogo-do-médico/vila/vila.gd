@@ -140,8 +140,6 @@ func _ready() -> void:
 		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
 		Aparencia.vestir(morador, "Inácia, moça" if morador.name == "Inacia" and Partida.ano >= 1885 else String(morador.name), politica.veste_de(morador.name))
 		morador.preparar(textos.nomes[morador.name], textos.moradores[morador.name], humor, jogador)
-	# No primeiro dia, Inácia está com o pai no consultório.
-	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
 	if Partida.cidades_abertas > Partida.cidades_vistas:
 		Partida.cidades_vistas = Partida.cidades_abertas

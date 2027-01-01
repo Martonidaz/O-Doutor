@@ -171,8 +171,13 @@ func recolher() -> void:
 			boneco.remove_meta("recolhido")
 
 
+# No primeiro dia, e sempre que Seu Tonho é o doente, Inácia está com ele no alpendre (o boneco "Filha").
+func com_o_pai() -> bool:
+	return Partida.dia == 1 or Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(COM_A_ROTINA_DO_PAI.Inacia)
+
+
 func filha_em_casa() -> bool:
-	return quando() in ["noite", "madrugada"] and not vila.forro.ligado and not em_cena("Inacia")
+	return com_o_pai() or quando() in ["noite", "madrugada"] and not vila.forro.ligado and not em_cena("Inacia")
 
 
 func boneco_de(id: String) -> Node3D:
