@@ -84,12 +84,15 @@ dbt show --select gold_resumo_acoes
 
 O `dbt build` deve terminar com `PASS=6`: três modelos e três testes. No `.apk`, sem o repositório por perto, as decisões ficam só no aparelho do jogador.
 
+O mesmo `dbt build` roda em todo pull request. As regras da `main` ficam em Terraform, na pasta `infra/`: [veja linha a linha](terraform.md).
+
 ## Como o código é organizado
 
 ```
 dados/          as decisões das consultas, em JSONL
 docs/           um texto linha a linha para cada parte do jogo
 ferramentas/    programas em Python que geram vozes, músicas, sons e gravuras
+infra/          as configurações do repositório, em Terraform
 jogo/           o projeto do Godot
 transformacao/  o projeto dbt
 ```
