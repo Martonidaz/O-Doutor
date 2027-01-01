@@ -116,5 +116,9 @@
 	"Limão, para escorbuto": "Lime, for scurvy",
 	"É limão puro. Falta fruta nessa mesa, e o corpo está cobrando.": "It's pure lime. There's no fruit on that table, and the body is asking for it.",
 	"Água e descanso, para resfriado": "Water and rest, for a cold",
-	"É só água fresca. O resto é descanso, e o corpo faz sozinho.": "It's just fresh water. The rest is rest, and the body does it on its own."
+	"É só água fresca. O resto é descanso, e o corpo faz sozinho.": "It's just fresh water. The rest is rest, and the body does it on its own.",
+	"Filó casou, e o vestido ainda está na cadeira. Quer estar de pé para arrumar a casa nova. A madrinha pede um remédio forte.": "Filó got married, and the dress is still on the chair. She wants to be on her feet to set up the new house. Her godmother asks for a strong medicine.",
+	"{nome} não resistiu. Era {doenca}, e o remédio certo não veio, ou veio tarde. {Parente} ainda trouxe de volta a sua colher.": "{nome} did not survive. It was {doenca}, and the right medicine did not come, or came late. {Parente} still brought back your spoon.",
+	"{nome} não chegou à cidade. {Parente} mandou dizer que a culpa foi da estrada.": "{nome} did not make it to the city. {Parente} sent word that the road was to blame.",
+	"{nome} morreu de madrugada: era {doenca}. A garrafa do tônico ficou vazia ao lado da rede, e {parente} não consegue olhar para ela.": "{nome} died in the small hours: it was {doenca}. The tonic bottle was left empty beside the hammock, and {parente} cannot bear to look at it."
 }

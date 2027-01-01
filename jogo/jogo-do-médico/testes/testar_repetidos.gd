@@ -15,7 +15,7 @@ const FINAIS_QUE_NAO_GUARDAM: Array[String] = ["_ligada", "_ligadas", "_ligado",
 # A, B, X e Y ficam de fora porque também são botões do controle. (*UCP) faz o \\b entender acento.
 const TECLA := "(*UCP)\\b(Espaço|Space|Shift|Tab|Esc)\\b(?! em branco)|(ou|or) Enter\\b|\\b[Tt]ecla\\b|\\b([Aa]perte|[Pp]ress|Segure|Hold) [CEFMNQRT0-9]\\b|^[CEFMNQRT] ( |ou |or )"
 # A legenda do teclado e a página de teclas das opções não aparecem para quem joga de outro jeito.
-const SO_NO_TECLADO: Array[String] = ["W A S D", "1 a {n}", "F or click", "M or Esc"]
+const SO_NO_TECLADO: Array[String] = ["W A S D", "1 a {n}", "1 to {n}", "F or click", "M or Esc"]
 const FOLGA := 1.5  # metros entre duas pessoas paradas
 const PERTO_DAS_CASAS := 31.0  # metros do meio da rua
 const DO_CAMINHO := 1.1  # metros até o meio do caminho: meia largura de boi e meia de gente, com sobra

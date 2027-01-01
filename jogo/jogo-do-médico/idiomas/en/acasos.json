@@ -67,5 +67,8 @@
 	"Entregar {n} moedas": "Hand over {n} coins",
 	"\"Muito agradecido.\" Ladrão educado custa o mesmo.": "\"Much obliged.\" A polite thief costs the same.",
 	"Tem gente nesta vila que não esqueceu o que o senhor fez, doutor. E gente que lembra paga bem.": "There are people in this village who haven't forgotten what you did, doctor. And people who remember pay well.",
-	"É uma emboscada! São {n}.": "It's an ambush! There are {n} of them."
+	"É uma emboscada! São {n}.": "It's an ambush! There are {n} of them.",
+	"passante homem 1": "passerby, man 1",
+	"passante homem 2": "passerby, man 2",
+	"passante homem 3": "passerby, man 3"
 }

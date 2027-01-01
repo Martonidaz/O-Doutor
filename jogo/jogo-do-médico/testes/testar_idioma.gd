@@ -16,6 +16,7 @@ func _init() -> void:
 	lingua = Idioma.criar("en")
 	testar_lacunas()
 	testar_frases()
+	testar_quem_e_mulher()
 	listar_o_que_falta()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
@@ -58,10 +59,30 @@ func testar_frases() -> void:
 	conferir("duas frases coladas", diz("Boa tarde, doutor. A paz.") == "Good afternoon, doctor. Peace.")
 	conferir("linhas coladas", diz("Sair\nVoltar") == "Quit\nBack")
 	conferir("lista de coisas", diz("2 ervas, 1 tônicos simples, 0 especiais, 0 doses caseiras, 0 venenos, peneira, relho") == "2 herbs, 1 plain tonics, 0 special, 0 homemade doses, 0 poisons, sieve, whip")
+	conferir("lacuna vazia no fim da palavra", diz("Milho     (3 sementes, 4 dias, dá milho)") == "Corn     (3 seeds, 4 days, gives corn)")
+	conferir("lacunas encostadas", diz("Dona Mocinha, 44 anos, bodegueiro, com Seu Tonho, de luto.") == "Dona Mocinha, 44 years old, tavern keeper, with Seu Tonho, in mourning.")
+	conferir("dois nomes juntos", diz("Hoje tem casamento na capela: Filó e Seu Chico.") == "Today there is a wedding at the chapel: Filó and Seu Chico.")
+	conferir("o aviso depois da opção", diz("Pedir para entrar     (convencer: 40%)").ends_with("     (persuade: 40%)"))
+	conferir("de noite, o bom dia vira boa noite", diz("Noite, doutor.") == "Evening, doctor.")
+	conferir("opção com número e chance", diz("5   Brigar") == "5   Fight" and diz("Brigar  (esse já viu coisa pior)").begins_with("Fight  (") and not "esse" in diz("Brigar  (esse já viu coisa pior)"))
+	conferir("minúscula de uma palavra traduzida com maiúscula", diz("milho verde 4.") == diz("Milho verde 4.").to_lower())
+	conferir("a lacuna não leva a frase seguinte", "'s house. " in diz("Não sobrou parede. Quem morava ali vai dormir na casa dos outros até refazer a casa de Seu Juca. O telhado caiu. Seu Juca não saiu."))
 	conferir("o que ninguém traduziu fica em português", diz("Isto ninguém traduziu ainda.") == "Isto ninguém traduziu ainda.")
 	lingua.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES)
 	lingua.memoria.clear()
 	conferir("no celular, a dica em inglês fala do dedo", diz("E   Falar com Dona Zefa") == "Talk to Dona Zefa" and "tap Sleep" in diz("Por hoje acabou. Siga as letras no mapa, ou aperte N para dormir e virar o dia. Sua casa é a azul, perto da capela."))
+
+
+# Cada troca precisa ser de uma frase que existe, com as mesmas lacunas.
+func testar_quem_e_mulher() -> void:
+	var trocas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://idiomas/en_ela/trocas.json"))
+	var soltas := trocas.keys().filter(func(frase: String) -> bool:
+		return not lingua.frases.has(frase) or lacunas(frase) != lacunas(trocas[frase]))
+	conferir("as trocas para mulher são de frases traduzidas: %s" % [soltas], soltas.is_empty())
+	var dela := Idioma.criar("en", "en_ela")
+	conferir("para mulher, \"meu filho\" vira \"my daughter\"", "My daughter" in dela.traduzir("Meu filho! A sua penitência hoje sou eu."))
+	conferir("e para homem continua \"my son\"", "My son" in diz("Meu filho! A sua penitência hoje sou eu."))
+	conferir("em português, de noite a doutora ouve boa noite", Idioma.criar("ela").traduzir("Boa noite, doutor. Com todo o respeito, e de longe.") == "Boa noite, doutora. Com todo o respeito, e de longe.")
 
 
 func listar_o_que_falta() -> void:
@@ -85,8 +106,9 @@ func juntar(coisa: Variant, faltam: Array[String]) -> void:
 		for parte: Variant in coisa:
 			juntar(parte, faltam)
 	elif coisa is Dictionary:
-		for parte: Variant in coisa.values():
-			juntar(parte, faltam)
+		for chave: Variant in coisa:
+			if str(chave) not in ["_leia", "sem_nome"]:  # uma nota para quem programa, e o que só se ouve
+				juntar(coisa[chave], faltam)
 
 
 func nome_proprio(texto: String) -> bool:

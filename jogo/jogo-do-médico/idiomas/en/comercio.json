@@ -162,5 +162,6 @@
 	"Fraque de baile": "Ballroom tailcoat",
 	"Enxada para quem perdeu a roça na seca": "Hoe for someone who lost their field in the drought",
 	"Panos e agasalhos para os retirantes": "Cloth and warm clothes for the refugees",
-	"Cartilhas para os meninos da olaria": "Primers for the brickyard children"
+	"Cartilhas para os meninos da olaria": "Primers for the brickyard children",
+	"{nome}     ({preco})": "{nome}     ({preco})"
 }

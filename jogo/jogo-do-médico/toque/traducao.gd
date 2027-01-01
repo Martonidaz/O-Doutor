@@ -31,6 +31,9 @@ const TROCAS_EM_INGLES := {
 	"^F or click: hit": "Tap Punch to hit",
 	"Hold C or the right mouse button: block": "Hold Block to defend yourself",
 	"\\nSpace: dodge": "\nTap Dodge to jump aside",
+	"out of the way: Space": "out of the way: tap Dodge",
+	"on the ground: Space key": "on the ground: tap Dodge",
+	"key \\S+, or tap": "tap",
 	"Press N": "Tap Sleep",
 	"press N": "tap Sleep",
 	"Press E": "Tap the action button",
@@ -39,6 +42,7 @@ const TROCAS_EM_INGLES := {
 	"^E or Enter: skip$": " ",
 	"\\nF3 hides$": "",
 	"^Tab, Esc or click": "Tap the screen",
+	"^E or tap: count": "Tap the screen to count",
 }
 
 var regras := {}

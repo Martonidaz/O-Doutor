@@ -87,7 +87,7 @@ func mostrar(nome: String) -> void:
 			lista("Legendas", "legendas")
 			lista("Fundo das legendas", "fundo")
 			lista("Letra das falas", "letras")
-			explicar("As vozes são em português em qualquer idioma. A história e as conversas ainda não foram traduzidas.")
+			explicar("As vozes são em português em qualquer idioma.")
 		"Textos":
 			lista("Falas nas cenas", "cenas")
 			lista("Avisos na tela", "textos")

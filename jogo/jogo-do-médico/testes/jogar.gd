@@ -307,7 +307,13 @@ func testar_casa() -> void:
 
 
 func testar_visita() -> void:
-	vila.missoes.hide()  # a fila é sorteada, e às vezes quem se visita também tem uma missão na porta
+	# A fila é sorteada, e às vezes há outra conversa na mesma porta: uma missão, um mestre, quem passa ou um bicho.
+	# Só esconder não basta: missões e caminhos voltam a aparecer a cada quadro, no _process deles.
+	for no: Node3D in [vila.missoes, vila.caminhos]:
+		no.process_mode = Node.PROCESS_MODE_DISABLED
+		no.hide()
+	for no in vila.get_node("Gente").get_children() + vila.get_node("Bichos").get_children():
+		no.queue_free()
 	var visita: Dictionary = vila.visitas[0]
 	var porta: Node3D = visita.porta
 	# Um passo para dentro da rua, onde o médico alcança a pé.

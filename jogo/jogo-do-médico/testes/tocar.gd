@@ -189,6 +189,10 @@ func jogar() -> void:
 	conferir("tocar no mapa inteiro o fecha", not vila.mapa_grande.visible and jogador.ativo)
 
 	# Conversa inteira por toque, com o dedo de andar ainda na tela.
+	# Quem passa e os bichos andam ao acaso: um deles encostado no médico ficaria com o botão no lugar do Tonho.
+	for no in vila.get_node("Gente").get_children() + vila.get_node("Bichos").get_children():
+		no.queue_free()
+	await quadros(3)
 	jogador.global_position = vila.tonho.global_position + Vector3(-1.5, 0, 0)
 	jogador.velocity = Vector3.ZERO
 	await quadros(5)
