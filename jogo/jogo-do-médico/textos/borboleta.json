@@ -249,7 +249,7 @@
    "respostas": [
     {"texto": "Sentar e mostrar a diferença folha por folha", "anota": "ajudou", "efeito": {"pratica": "farmacia"}, "fim": "Ele cheirou, mordeu a ponta e cuspiu. \"A que mata é mais bonita.\" É. Quase sempre é."},
     {"texto": "Tomar as ervas dele e mandar embora", "anota": "dispensou", "efeito": {"ervas": 1, "honra": -2}, "fim": "Ele foi. Olhou para trás duas vezes, e não era para você, era para as folhas."}]},
-  {"id": "gafanhotos", "chuva": false, "dia": 4, "lugar": [-3.2, 17.9], "noticia": "Uma nuvem baixou sobre as roças, e não é de chuva: são gafanhotos.",
+  {"id": "gafanhotos", "chuva": false, "dia": 4, "lugar": [-1.4, 18.0], "noticia": "Uma nuvem baixou sobre as roças, e não é de chuva: são gafanhotos.",
    "gente": [{"nome": "uma lavradora", "voz": "passante mulher 1", "veste": {"usa_saia": true, "idade": "adulto", "cor_roupa": "9a8a4a", "cor_calca": "9a8a4a", "usa_chapeu": true}}],
    "dica": "E   Perguntar pela roça", "titulo": "Os gafanhotos",
    "texto": "\"Pegue uma lata e bata, doutor! Eles não gostam de barulho, e barulho a gente tem de sobra!\"",
