@@ -1,9 +1,11 @@
 extends Node3D
-# A história de Bento em quatro cenas. No fim, o jogo começa.
+# A história de Bento, ou de Teresa, em quatro cenas. No fim, o jogo começa.
 
 const Aparencia = preload("res://vila/aparencia.gd")
 const VILA := "res://vila/vila.tscn"
 const Casa = preload("res://vila/casa.tscn")
+const Figurino = preload("res://vila/figurino.gd")
+const Dupla = preload("res://regras/dupla.gd")
 const Movimento = preload("res://regras/movimento.gd")
 
 signal avancou
@@ -23,6 +25,8 @@ var acabou := false
 
 func _ready() -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/abertura.json"))
+	var dos_dois: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/dupla.json"))
+	textos.estrada.insert(2, dos_dois.abertura_dela if Partida.e_ela() else dos_dois.abertura_dele)
 	%Pular.text = textos.pular
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	camera.fov = 42.0
@@ -75,7 +79,7 @@ func dizer(texto: String) -> void:
 	if acabou:
 		return
 	%Fala.text = texto
-	var fala := Som.falar("Narrador", texto)
+	var fala := Som.falar(Dupla.NOMES[Dupla.ELA] if Partida.e_ela() else "Narrador", texto)  # é a história dela: ela mesma conta
 	# Tempo para ler: cerca de 14 letras por segundo, e nunca menos de 3 segundos.
 	# O narrador fala com calma: a cena espera ele terminar.
 	var espera := get_tree().create_timer(maxf(fala + 0.8, maxf(3.0, texto.length() / 14.0 + 1.0)))
@@ -113,6 +117,16 @@ func ator(lugar: Vector3, giro: float, aparencia: Dictionary) -> Node3D:
 	return novo
 
 
+# Quem o jogador escolheu, ou quem ficou para a segunda metade da viagem.
+func irmao(lugar: Vector3, giro: float, aparencia: Dictionary, ela: bool) -> Node3D:
+	var novo := ator(lugar, giro, aparencia)
+	novo.set_meta("figurino", [])
+	Figurino.dar_corpo(novo, ela)
+	if ela:
+		Figurino.pentear(novo, "comprido")
+	return novo
+
+
 # A câmera desliza devagar entre dois lugares durante a cena.
 func filmar(de: Vector3, ate: Vector3, alvo: Vector3, segundos: float) -> void:
 	camera.position = de
@@ -147,8 +161,9 @@ func estrada() -> void:
 	Som.fundo("ambiente_dia", -6.0)
 	var doutor := ator(Vector3(0.5, 0, -1.2), PI, palco.DOUTOR)
 	Aparencia.vestir(doutor, "Doutor Anselmo", {"tem_maleta": false})  # quem leva a maleta é o Bento
-	var bento := ator(Vector3(-0.4, 0, 0.8), PI, palco.BENTO)
-	andando = [[doutor, 1.3, INF], [bento, 1.3, INF]]
+	var bento := irmao(Vector3(-0.4, 0, 0.8), PI, palco.BENTO, Partida.e_ela())
+	var outro := irmao(Vector3(0.9, 0, 1.3), PI, palco.BENTO.merged({"cor_roupa": Color("8a7050"), "tem_maleta": false}, true), not Partida.e_ela())
+	andando = [[doutor, 1.3, INF], [bento, 1.3, INF], [outro, 1.3, INF]]
 	filmar(Vector3(4.4, 1.3, -3), Vector3(3.8, 1.7, -17), Vector3(0, 1.2, -8), 16.0)
 	await escurecer(0.0)
 	await dizer_todas("estrada")
@@ -163,7 +178,7 @@ func fogueira() -> void:
 	Aparencia.vestir(doutor, "Doutor Anselmo", {"tem_maleta": false, "usa_chapeu": false})
 	doutor.rotation = Vector3(-PI / 2, PI / 2, 0)  # deitado de costas
 	doutor.tremor = 1.0
-	var bento := ator(Vector3(-0.3, 0, -0.75), 0.0, palco.BENTO)
+	var bento := irmao(Vector3(-0.3, 0, -0.75), 0.0, palco.BENTO, Partida.e_ela())
 	bento.tem_maleta = false
 	bento.posando = true
 	bento.agachado = 1.0
@@ -247,7 +262,7 @@ func cova() -> void:
 	terra.scale = Vector3(1.0, 0.8, 2.0)
 	objeto(caixa(Vector3(0.07, 1.0, 0.07)), Color("5b3d27"), Vector3(-0.8, 0.5, -1.05))
 	objeto(caixa(Vector3(0.6, 0.07, 0.07)), Color("5b3d27"), Vector3(-0.8, 0.72, -1.05), Vector3(0, 0, 4))
-	var bento := ator(Vector3(0.5, 0, 0.1), -PI / 2, palco.BENTO)
+	var bento := irmao(Vector3(0.5, 0, 0.1), -PI / 2, palco.BENTO, Partida.e_ela())
 	bento.tem_maleta = false
 	bento.posando = true
 	gestos.braco(bento, "E", "peito", 0.01)
@@ -280,7 +295,7 @@ func chegada() -> void:
 		objetos.append(casa)
 	var novo: Dictionary = palco.BENTO.merged(palco.DOUTOR, true)
 	novo.usa_chapeu = true
-	var bento := ator(Vector3(0, 0, -1), PI, novo)
+	var bento := irmao(Vector3(0, 0, -1), PI, novo, Partida.e_ela())
 	var tonho := ator(Vector3(-0.7, 0, -8.6), 0.0, {"tem_febre": true})
 	Aparencia.vestir(tonho, "Seu Tonho")
 	var inacia := ator(Vector3(0.0, 0, -8.8), 0.0, {})

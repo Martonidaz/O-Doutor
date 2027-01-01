@@ -78,6 +78,9 @@ var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
+var maleta := preload("res://vila/maleta.gd").new()  # soltar e pegar a maleta do doutor
+var chapeu := preload("res://vila/chapeu.gd").new()  # tirar e pôr o chapéu
+var dupla := preload("res://vila/dupla.gd").new()  # os dois protagonistas, e a troca de um para o outro
 var relogio := preload("res://vila/relogio.gd").new()  # faz a hora andar e o dia virar
 var passeio := preload("res://vila/passeio.gd").new()  # mostra a casa e o consultório
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
@@ -214,6 +217,15 @@ func _ready() -> void:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
 		insistente.global_position = chegada + Vector3(1.6, 0, 10.2)
+	dupla.name = "Dupla"
+	add_child(dupla)
+	dupla.comecar(self)
+	maleta.name = "MaletaNoChao"
+	add_child(maleta)
+	maleta.comecar(self)
+	chapeu.name = "ChapeuNaMao"
+	add_child(chapeu)
+	chapeu.comecar(self)
 	asseio.comecar(self)  # por último: tudo o que nasce perto do médico nasce na rua
 	if Partida.acordar_em != Vector3.INF:  # não dormiu: o dia nasceu com ele onde estava
 		jogador.global_position = Partida.acordar_em
@@ -355,6 +367,9 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
 	lista.append_array(caminhos.alvos())
+	lista.append_array(perigo.alvos_do_bolso())
+	lista.append_array(dupla.alvos())
+	lista.append_array(maleta.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -373,6 +388,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(perigo.roda.alvos())
 	lista.append_array(cantoria.alvos())
 	lista.append_array(perigo.sina.alvos())
+	lista.append_array(perigo.rixa.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(assombros.alvos())
 	lista.append_array(missoes.alvos())
@@ -764,7 +780,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if evento.is_action_pressed("falar"):
 		var alvo := alvo_perto()
-		if alvo:
+		if alvo and not Rede.junta.barrado(alvo):
 			alvo.acao.call()
 	elif evento.is_action_pressed("arma"):
 		perigo.briga.trocar_de_arma()
@@ -793,6 +809,8 @@ func dormir() -> void:
 		return
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao
+		return
+	if Rede.junta.espera_os_outros():
 		return
 	await passar_a_noite(Partida.dormir)
 
@@ -941,6 +959,8 @@ func propor(quem: String) -> void:
 		{"texto": trato.aceitar, "acao": aceitar.bind(quem)},
 		{"texto": prosa.textos.outra_coisa, "acao": prosa.solta.bind(quem, textos.prosa[quem][0])},
 		{"texto": trato.recusar, "acao": fechar_painel, "sai": true}]
+	for a_mais: Dictionary in perigo.rixa.opcao(interlocutor):
+		opcoes.insert(opcoes.size() - 1, a_mais)
 	painel.mostrar(textos.nomes[quem], fala + "\n\n" + trato.pedido, opcoes)
 	dizer(quem, fala)
 
@@ -1012,7 +1032,7 @@ func abrir_venenos() -> void:
 	var frases: Dictionary = textos.painel_bancada
 	painel.mostrar(frases.titulo_veneno, frases.texto_veneno.format(Partida.mala).format({"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()}), [
 		{"texto": frases.veneno, "ativa": Partida.pode_preparar("veneno"), "acao": preparar.bind("veneno")},
-		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.mala.venenos > 0, "acao": func() -> void:
+		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.com_maleta() and Partida.mala.venenos > 0, "acao": func() -> void:
 			Partida.vender_veneno()
 			Som.tocar("moeda")
 			abrir_venenos()},
@@ -1081,6 +1101,7 @@ func abrir_loja() -> void:
 		opcoes.append({"texto": moradas.textos.opcoes.assunto, "acao": conversar.bind("Nicolau")})
 	elif prosa.tem_caminho("Nicolau"):
 		opcoes.append({"texto": prosa.textos.conversar.format({"nome": "Nicolau"}), "acao": prosa.solta.bind("Nicolau", textos.prosa.get("Nicolau", moradas.fichas.Nicolau.cafe).pick_random())})
+	opcoes.append_array(perigo.rixa.opcao(moradas.dono if moradas.dentro else $Moradores/Nicolau))
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
 	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
 
@@ -1097,6 +1118,7 @@ func abrir_consulta() -> void:
 	conversando = true
 	jogador.ativo = false
 	await escurecer(1.0)
+	maleta.trazer_para(tonho)
 	# Com a tela preta, põe cada um no seu lugar e troca de câmera.
 	jogador.global_position = lugar_do_medico.global_position
 	jogador.velocity = Vector3.ZERO

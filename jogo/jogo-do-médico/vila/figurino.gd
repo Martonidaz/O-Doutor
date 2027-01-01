@@ -15,17 +15,23 @@ const ROUPAS := {  # a cor de cima e a da calça
 	"colete": [Color("ece4d2"), Color("3f3a38")],
 	"poncho": [Color("8a7050"), Color("4a4038")],
 	"fraque": [Color("18171b"), Color("5a5a62")],
+	"vestido": [Color("7d3b46"), Color("4a4038")],
 	"pijama": [Color("dfe3e0"), Color("dfe3e0")],
 }
 const PRETO := Color("1d1a1a")
 const PELO := Color("1b1411")
 const BRANCO := Color("efe9dc")
+# O boneco é um só. Para ser ela, ele fica mais baixo e mais estreito de ombros, e a cabeça desfaz o aperto do tronco.
+const TAMANHO_DELA := 0.95
+const TRONCO_DELA := Vector3(0.88, 1.0, 0.92)
 
 
 static func arrumar(boneco: Node3D, aparencia: Dictionary) -> void:
 	for velha: Node in boneco.get_meta("figurino", []):
 		velha.free()
 	boneco.set_meta("figurino", [])
+	dar_corpo(boneco, aparencia.get("ela", false))
+	boneco.usa_saia = aparencia.roupa == "vestido"
 	boneco.cor_roupa = ROUPAS[aparencia.roupa][0]
 	boneco.cor_calca = ROUPAS[aparencia.roupa][1]
 	boneco.usa_chapeu = aparencia.chapeu != "sem_chapeu"
@@ -39,9 +45,22 @@ static func arrumar(boneco: Node3D, aparencia: Dictionary) -> void:
 		por(boneco, "%Pescoco", bola(0.12), Materiais.pano(boneco.cor_pele.lerp(PELO, 0.45)), Vector3(0, 0.062, 0.027), Vector3.ZERO, Vector3(1.03, 0.79, 1.0))
 	if aparencia.get("cabelo_grande", false):
 		por(boneco, "%Pescoco", bola(0.15), Materiais.pano(PELO), Vector3(0, 0.1, -0.055), Vector3.ZERO, Vector3(1.12, 0.95, 0.8))
-	vestir_pescoco(boneco, aparencia.pescoco)
+	vestir_pescoco(boneco, aparencia.pescoco, aparencia.get("letra", "B"))
 	vestir_lembranca(boneco, aparencia.lembranca)
 	pentear(boneco, aparencia.cabelo)
+
+
+static func dar_corpo(boneco: Node3D, ela: bool) -> void:
+	var tronco := TRONCO_DELA if ela else Vector3.ONE
+	boneco.scale = Vector3.ONE * (TAMANHO_DELA if ela else 1.0)
+	boneco.get_node("%Tronco").scale = tronco
+	boneco.get_node("%Pescoco").scale = Vector3.ONE / tronco * (0.96 if ela else 1.0)
+	for lado: String in ["E", "D"]:
+		boneco.peca("Sobrancelha" + lado).scale = Vector3(0.9, 0.55, 1.0) if ela else Vector3.ONE
+	var boca: MeshInstance3D = boneco.peca(&"Boca")
+	if not boneco.has_meta("boca"):
+		boneco.set_meta("boca", boca.material_override)
+	boca.material_override = Materiais.pele(Color("a8504a")) if ela else boneco.get_meta("boca")
 
 
 # Uma peça nova, guardada na lista para sair na próxima troca. "onde" é um nó do boneco, como "%Tronco".
@@ -64,6 +83,12 @@ static func vestir_roupa(boneco: Node3D, qual: String) -> void:
 	var pano := Materiais.pano(ROUPAS[qual][0])
 	var branco := Materiais.pano(BRANCO)
 	match qual:
+		"vestido":
+			# Gola branca, botões até a cintura e uma faixa de pano.
+			por(boneco, "%Tronco", anel(0.075, 0.12), branco, Vector3(0, 0.585, 0.005), Vector3(6, 0, 0), Vector3(1.15, 1.0, 1.1))
+			for i in 4:
+				por(boneco, "%Tronco", bola(0.012), branco, Vector3(0, 0.5 - 0.09 * i, 0.145 + 0.007 * i))
+			por(boneco, "%Tronco", tubo(0.212, 0.216, 0.07), Materiais.pano(Color("4c2229")), Vector3(0, 0.03, 0), Vector3.ZERO, Vector3(1.16, 1, 0.83))
 		"camisa":
 			por(boneco, "%Tronco", caixa(0.012, 0.3, 0.01), Materiais.pano(Color("5f4b34")), Vector3(0, 0.42, 0.15), Vector3(-3, 0, 0))
 		"linho":
@@ -207,7 +232,7 @@ static func crescer_barba(boneco: Node3D, qual: String) -> void:
 		por(boneco, "%Pescoco", bola(0.1), Materiais.pano(Color("6e665f")), Vector3(0, -0.055, 0.095), Vector3(-12, 0, 0), Vector3(1.05, 1.5, 0.75))
 
 
-static func vestir_pescoco(boneco: Node3D, qual: String) -> void:
+static func vestir_pescoco(boneco: Node3D, qual: String, inicial: String) -> void:
 	match qual:
 		"gravata":
 			gravata(boneco, Color("2f6f5a"))
@@ -236,7 +261,7 @@ static func vestir_pescoco(boneco: Node3D, qual: String) -> void:
 			ponta.size = Vector3(0.2, 0.17, 0.02)
 			por(boneco, "%Tronco", ponta, pano, Vector3(0, 0.49, 0.155), Vector3(3, 0, 180))
 			var letra := TextMesh.new()
-			letra.text = "B"
+			letra.text = inicial
 			letra.font_size = 9
 			letra.depth = 0.004
 			por(boneco, "%Tronco", letra, Materiais.pano(Color("a02c28")), Vector3(0, 0.515, 0.168), Vector3(-3, 0, 9))
@@ -324,6 +349,16 @@ static func pentear(boneco: Node3D, qual: String) -> void:
 						var raio := sqrt(0.187 * 0.187 - x * x)
 						por(boneco, "%Pescoco", bola(0.02), pelo, Vector3(x, 0.21 + sin(volta) * raio, -0.035 + cos(volta) * raio))
 				por(boneco, "%Pescoco", bola(0.012), metal(Color("d9b04a")), Vector3(x, -0.03, z - 0.04))
+		"rabo":
+			por(boneco, "%Pescoco", bola(0.05), Materiais.pano(Color("7d3b46")), Vector3(0, 0.15, -0.2), Vector3.ZERO, Vector3(1, 0.7, 1))
+			por(boneco, "%Pescoco", capsula(0.05, 0.36), pelo, Vector3(0, 0.0, -0.235), Vector3(8, 0, 0))
+		"coque":
+			por(boneco, "%Pescoco", bola(0.09), pelo, Vector3(0, 0.15, -0.225), Vector3.ZERO, Vector3(1.1, 0.95, 0.8))
+			por(boneco, "%Pescoco", caixa(0.24, 0.01, 0.01), Materiais.madeira(Color("8a5a30")), Vector3(0, 0.16, -0.25), Vector3(0, 0, 24))
+		"comprido":
+			por(boneco, "%Pescoco", bola(0.18), pelo, Vector3(0, 0.03, -0.09), Vector3.ZERO, Vector3(1.05, 1.55, 0.65))
+			for lado: float in [-1.0, 1.0]:
+				por(boneco, "%Pescoco", capsula(0.045, 0.34), pelo, Vector3(0.155 * lado, 0.07, -0.02), Vector3(4, 0, 4 * lado))
 		"grisalho":
 			base.material_override = Materiais.pano(Color("8d8680"))
 

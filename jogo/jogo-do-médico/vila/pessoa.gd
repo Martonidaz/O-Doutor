@@ -6,6 +6,7 @@ extends Node3D
 const Materiais = preload("res://vila/materiais.gd")
 const Corpo = preload("res://vila/corpo.gd")
 const Passada = preload("res://regras/passada.gd")
+const Parado = preload("res://vila/parado.gd")
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
 const DESCIDA := 0.32  # quanto o quadril desce ao agachar, em metros
@@ -176,6 +177,10 @@ func ficar_na_rua(quem := "") -> void:
 	capsula.radius = 0.25
 	capsula.height = 1.7 * scale.y
 	corpo = dar_corpo(self, capsula, 0.85)
+	corpo.set_script(Parado)  # quem leva um golpe ali se levanta e responde
+	corpo.dono = self
+	corpo.collision_mask = 1  # e uma pedra jogada também bate nele
+	add_to_group("de_pe")
 	if quem != "":
 		prosa = quem
 		add_to_group("prosa")

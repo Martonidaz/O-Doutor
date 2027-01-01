@@ -7,8 +7,8 @@
 [ext_resource type="Script" path="res://menu/habilidades.gd" id="5"]
 [ext_resource type="Script" path="res://menu/teia.gd" id="6"]
 [ext_resource type="Script" path="res://rede/painel.gd" id="junto"]
-[ext_resource type="Script" path="res://menu/guia.gd" id="guia"]
 [ext_resource type="Script" path="res://menu/caminho.gd" id="caminho"]
+[ext_resource type="Script" path="res://menu/guia.gd" id="guia"]
 
 [node name="Menu" type="Control"]
 process_mode = 3
@@ -161,12 +161,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Como avançar"
 
-[node name="AbrirJunto" type="Button" parent="Centro/Papel/Coluna/Botoes"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Jogar junto"
-
 [node name="AbrirOpcoes" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -178,6 +172,12 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "A sua vida"
+
+[node name="AbrirJunto" type="Button" parent="Centro/Papel/Coluna/Botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Jogar junto"
 
 [node name="IrAoInicio" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
@@ -230,17 +230,17 @@ visible = false
 layout_mode = 2
 script = ExtResource("6")
 
-[node name="Guia" type="PanelContainer" parent="CentroDaTeia"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-script = ExtResource("guia")
-
 [node name="Caminho" type="PanelContainer" parent="CentroDasOpcoes"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("caminho")
+
+[node name="Guia" type="PanelContainer" parent="CentroDaTeia"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("guia")
 
 [node name="Junto" type="PanelContainer" parent="CentroDasOpcoes"]
 unique_name_in_owner = true

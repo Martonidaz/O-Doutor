@@ -9,7 +9,11 @@ const FALAS := "res://som/falas/%s.ogg"
 const SILABAS := 5
 const PASTA_DAS_MINHAS := "user://musicas"
 const Trilha = preload("res://regras/trilha.gd")
+const Dupla = preload("res://regras/dupla.gd")
 
+# As frases que mudam quando ela está jogando, e as que se dizem sem o nome, que o jogador inventou.
+var dela: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://idiomas/ela/falas.json"))
+var sem_nome: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/dupla.json")).sem_nome
 var volumes := {"Musica": 0.6, "Efeitos": 0.9, "Voz": 0.9}
 var tela_cheia := false
 var guardados := {}  # cada som lido do disco uma vez só
@@ -180,7 +184,7 @@ func falar_em_fila(quem: String, textos: Array) -> float:
 	calar()
 	var segundos := 0.0
 	for texto: String in textos:
-		var arquivo := arquivo_da_fala(quem, texto)
+		var arquivo := gravacao_de(quem, texto)
 		if ResourceLoader.exists(arquivo):
 			var gravacao: AudioStream = load(arquivo)
 			fila.append(gravacao)
@@ -195,7 +199,7 @@ func falar_em_fila(quem: String, textos: Array) -> float:
 
 # Quem passa na rua fala de onde está: longe é baixo, e de lado soa num ouvido só.
 func falar_na_rua(lugar: Node3D, quem: String, texto: String) -> float:
-	var arquivo := arquivo_da_fala(quem, texto)
+	var arquivo := gravacao_de(quem, texto)
 	if alguem_fala() or not ResourceLoader.exists(arquivo):
 		return 0.0
 	boca_da_rua = AudioStreamPlayer3D.new()
@@ -213,6 +217,32 @@ func falar_na_rua(lugar: Node3D, quem: String, texto: String) -> float:
 
 func alguem_fala() -> bool:
 	return boca.playing or (is_instance_valid(boca_da_rua) and boca_da_rua.playing)
+
+
+# A gravação que serve para quem está jogando: no feminino, com a voz dela e com o nome certo.
+# Quando essa não existe, fica a de sempre. É melhor ouvir "doutor" que não ouvir nada.
+func gravacao_de(quem: String, texto: String) -> String:
+	# Os testes leem este arquivo antes de a Partida existir, então ela é procurada só na hora de falar.
+	var partida := get_node("/root/Partida")
+	var ela: bool = partida.e_ela()
+	var padrao: String = Dupla.NOMES[int(ela)]
+	var dito := texto
+	if partida.meu_nome() != padrao:
+		dito = sem_nome.get(texto, texto)
+	if ela:
+		dito = dela.get(dito, dito).replace(Dupla.NOMES[Dupla.ELE], padrao)
+		if quem == Dupla.NOMES[Dupla.ELE]:
+			quem = padrao
+		# As mesmas palavras, mas com a voz dela no lugar da voz dele, dentro da fala de outra pessoa.
+		var com_ela := arquivo_da_fala(quem + " e Teresa", dito)
+		if ResourceLoader.exists(com_ela):
+			return com_ela
+	var arquivo := arquivo_da_fala(quem, dito)
+	return arquivo if ResourceLoader.exists(arquivo) else arquivo_da_fala(voz_de_sempre(quem), texto)
+
+
+func voz_de_sempre(quem: String) -> String:
+	return Dupla.NOMES[Dupla.ELE] if quem == Dupla.NOMES[Dupla.ELA] else quem
 
 
 # O nome do arquivo é uma conta feita com quem fala e o texto. O gerador faz a mesma.

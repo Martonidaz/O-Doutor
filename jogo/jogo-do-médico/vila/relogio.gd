@@ -27,9 +27,10 @@ func anda() -> bool:
 		and not vila.tiroteio.ligado and not vila.perigo.encerrado
 
 
-# O dia não vira no meio de uma briga, de uma fuga, de um incêndio, de uma pescaria ou na casa dos outros.
+# O dia não vira no meio de uma briga, de uma fuga, de uma escolha, de um incêndio, de uma pescaria ou na casa dos outros.
 func livre() -> bool:
-	return vila.jogador.ativo and not vila.ocupado and vila.moradas.dentro == "" and vila.campo.pesca.estado == "" \
+	return vila.jogador.ativo and not vila.ocupado and vila.perigo.escolha.opcoes.is_empty() and vila.caminhos.luta.is_empty() \
+		and vila.moradas.dentro == "" and vila.campo.pesca.estado == "" \
 		and not vila.perigo.perseguido() and vila.perigo.briga.adversario() == null and not vila.perigo.roda.ligada \
 		and vila.borboleta.socorro.queima <= 0 and vila.borboleta.socorro.dentro_de == null and vila.borboleta.socorro.correm.is_empty()
 
@@ -37,7 +38,9 @@ func livre() -> bool:
 func _process(delta: float) -> void:
 	if vila == null or not anda():
 		return
-	Partida.relogio = minf(vila.hora_de_agora() + delta * Tempo.HORAS_POR_SEGUNDO, Tempo.AMANHECE)
+	var manda := not Partida.e_visita()  # na vila de outro doutor, a hora e o dia vêm do aparelho dele: rede/junta.gd
+	if manda:
+		Partida.relogio = minf(vila.hora_de_agora() + delta * Tempo.HORAS_POR_SEGUNDO, Tempo.AMANHECE)
 	falta -= delta
 	if falta > 0:
 		return
@@ -46,9 +49,9 @@ func _process(delta: float) -> void:
 	vila.ritos.reunir()
 	if not livre():
 		return
-	if Partida.relogio >= Tempo.AMANHECE:
+	if manda and Partida.relogio >= Tempo.AMANHECE:
 		amanhecer()
-	elif Partida.tem_paciente() and Partida.relogio >= Tempo.ANOITECE:
+	elif manda and Partida.tem_paciente() and Partida.relogio >= Tempo.ANOITECE:
 		anoitecer()
 	elif vila.moradas.quando() != periodo:
 		mudar_de_periodo()

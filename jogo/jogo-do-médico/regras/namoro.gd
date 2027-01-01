@@ -159,7 +159,8 @@ static func terminar(p: Object, como: String) -> void:
 	if com == "":
 		return
 	if casado(p):
-		p.marcas.erase("bento_casou")
+		if p.dupla.outro.coracao.fase != "casado":
+			p.marcas.erase("bento_casou")  # o outro irmão ainda pode estar casado, e a marca é dos dois
 		if p.povo.gente.has(com):
 			p.povo.gente[com].estado = "solteiro"
 	if como != "morreu":

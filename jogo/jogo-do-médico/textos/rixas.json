@@ -1,0 +1,348 @@
+{
+ "partir": "Partir para a briga",
+ "partir_porque": "Acabou a conversa. Agora é no braço.",
+ "crianca": [
+  "Você abaixa a mão. É um menino, e ele já aprendeu a correr.",
+  "O menino desvia antes de você pensar. Ainda bem, para os dois."
+ ],
+ "doente": "Você abaixa a mão. É o seu doente, e ele pagou para sair melhor do que entrou.",
+ "de_volta": "{nome} volta para o seu canto. A rua finge que não viu.",
+ "gente": {
+  "Celeste": {
+   "humor": "bravo",
+   "vida": 5,
+   "arma": "cacete",
+   "bate": "A régua da catequese não era para isso. Agora é.",
+   "aceita": "Deus perdoa, doutor. Eu ainda estou decidindo.",
+   "cai": "Eu dou a outra face, doutor. A mão eu não prometo.",
+   "vem": "Doutor! Ajoelhe-se ou defenda-se, que eu vim resolver.",
+   "acode": {
+    "n": 1,
+    "humor": "bravo",
+    "fala": "Bateram na Irmã! Segure esse homem!"
+   }
+  },
+  "Joao": {
+   "humor": "medroso",
+   "vida": 4,
+   "arma": "cacete",
+   "bate": "Bater em velho sentado! Essa história eu vou contar com o seu nome inteiro!",
+   "aceita": "Eu já venci onça com um tamborete, doutor. O senhor nem ruge.",
+   "cai": "Pronto, caí. Na minha versão, eram doze contra mim.",
+   "vem": "Doutor! Me levantei do tamborete por sua causa. Isso não fica assim."
+  },
+  "Honorio": {
+   "humor": "frio",
+   "vida": 5,
+   "arma": "cacete",
+   "bate": "O senhor sabe de quem é essa cara, doutor? Metade da vila mora de favor nela!",
+   "aceita": "Coronel não briga, doutor. Coronel manda brigar. Mas hoje eu abro exceção.",
+   "cai": "Isto não aconteceu. E quem viu, não viu.",
+   "vem": "Doutor Bento! Venha cá prestar contas ao seu coronel!",
+   "acode": {
+    "n": 2,
+    "humor": "frio",
+    "fala": "Mexeu com o coronel, mexeu com a folha de pagamento."
+   }
+  },
+  "Juca": {
+   "humor": "bravo",
+   "vida": 5,
+   "arma": "",
+   "bate": "Quem bate em Juca paga a conta e a cadeira, doutor!",
+   "aceita": "Eu carrego saco de sal desde os nove anos. Venha.",
+   "cai": "Tá bom, tá bom. Bota essa na minha conta.",
+   "vem": "Doutor! Hoje é na mão, que na conversa o senhor ganha!"
+  },
+  "Zefa": {
+   "humor": "medroso",
+   "vida": 3,
+   "arma": "cacete",
+   "bate": "Ai! Cabra sem-vergonha! Eu lhe dei café!",
+   "aceita": "Eu enterrei marido maior que o senhor. Venha com calma.",
+   "cai": "Eu fiquei no chão porque quis. A vista daqui é boa.",
+   "vem": "Venha cá, menino! Doutor também leva pisa!",
+   "acode": {
+    "n": 1,
+    "humor": "bravo",
+    "fala": "Em viúva, não! Em viúva ninguém bate!"
+   }
+  },
+  "Elias": {
+   "humor": "medroso",
+   "vida": 4,
+   "arma": "",
+   "bate": "Bater em padre dá sete anos de azar e uma missa muito comprida!",
+   "aceita": "Eu fui pugilista no seminário, meu filho. Peso-pena, mas com fé.",
+   "cai": "Perdoai-o, Senhor. Mas anotai o nome.",
+   "vem": "Meu filho! A sua penitência hoje sou eu.",
+   "acode": {
+    "n": 1,
+    "humor": "bravo",
+    "fala": "Largue o padre, seu herege!"
+   }
+  },
+  "Nicolau": {
+   "humor": "medroso",
+   "vida": 3,
+   "arma": "",
+   "bate": "No rosto, não! O rosto é que vende!",
+   "aceita": "Eu brigo, doutor, mas é dois por um.",
+   "cai": "Eu lhe faço um desconto. Só tire o pé.",
+   "vem": "Doutor! O senhor me deve, e eu vim cobrar com juro!"
+  },
+  "Salustiano": {
+   "humor": "medroso",
+   "vida": 4,
+   "arma": "",
+   "bate": "Concorrência desleal! Todos viram! Concorrência desleal!",
+   "aceita": "Eu já vi esta briga nas cartas. O senhor perde no terceiro soco.",
+   "cai": "As cartas falaram em queda. Eu achei que era do cruzeiro.",
+   "vem": "Colega! Só há lugar para um milagre nesta praça!"
+  },
+  "Inacia": {
+   "humor": "bravo",
+   "vida": 4,
+   "arma": "",
+   "bate": "O senhor me ensinou onde dói, doutor. Lembra?",
+   "aceita": "Eu decorei os ossos no seu livro. Vou começar pelos menores.",
+   "cai": "Eu escorreguei. Anote aí: escorreguei.",
+   "vem": "Doutor! Aula prática. Agora."
+  },
+  "Teodorico": {
+   "humor": "frio",
+   "vida": 5,
+   "arma": "cacete",
+   "bate": "O senhor bateu num engenho inteiro, doutor.",
+   "aceita": "Meu avô resolvia assim, e meu avô está enterrado de medalha.",
+   "cai": "Ajudem-me a levantar. Com respeito.",
+   "vem": "Doutor! Um homem me disse o que o senhor disse.",
+   "acode": {
+    "n": 2,
+    "humor": "frio",
+    "fala": "O coronel pediu para a gente entrar na conversa."
+   }
+  },
+  "Hermengarda": {
+   "humor": "frio",
+   "vida": 5,
+   "arma": "relho",
+   "bate": "O senhor tem muita coragem ou pouca informação.",
+   "aceita": "Seguro o seu chapéu, doutor? Depois o senhor não vai conseguir.",
+   "cai": "Guarde bem este dia. Eu vou guardar.",
+   "vem": "Doutor! Com o senhor, eu mesma vim.",
+   "acode": {
+    "n": 2,
+    "humor": "frio",
+    "fala": "Dona Hermengarda não repete ordem, doutor."
+   }
+  },
+  "Florencio": {
+   "humor": "medroso",
+   "vida": 4,
+   "arma": "",
+   "bate": "Isto é um atentado! Alguém escreva isto!",
+   "aceita": "Eu tenho um discurso para esta ocasião. São quarenta minutos.",
+   "cai": "A história me fará justiça. O chão, não.",
+   "vem": "Doutor! Exijo uma reparação, de preferência rápida!",
+   "acode": {
+    "n": 1,
+    "humor": "frio",
+    "fala": "O coronel é ruim de briga, doutor. Eu, não."
+   }
+  },
+  "Tiburcio": {
+   "humor": "medroso",
+   "vida": 4,
+   "arma": "facao",
+   "bate": "Bata, doutor, que ano de eleição machucado dá voto!",
+   "aceita": "Eu compro voto, vendo voto e apanho por voto. Venha.",
+   "cai": "Anote: Tibúrcio caiu com o povo.",
+   "vem": "Doutor! Vamos apurar isto aqui no braço!"
+  },
+  "Damasio": {
+   "humor": "bravo",
+   "vida": 5,
+   "arma": "facao",
+   "bate": "Eu corto cana o dia inteiro, doutor. O senhor é mais fino.",
+   "aceita": "Venha, que eu estava mesmo cansado de trabalhar.",
+   "cai": "Foi o sol. Diga que foi o sol.",
+   "vem": "Doutor! Larguei o serviço por sua causa!"
+  },
+  "o guarda": {
+   "humor": "frio",
+   "vida": 5,
+   "arma": "cacete",
+   "bate": "Bateu no guarda! Isso tem nome, doutor, e o nome tem cela.",
+   "aceita": "Finalmente. Seis anos olhando porteira.",
+   "cai": "Pode passar. Eu digo que dormi.",
+   "vem": "Alto lá, doutor!"
+  }
+ },
+ "todos": {
+  "homem": {
+   "bate": [
+    "Oxente, doutor! O remédio agora é soco?",
+    "Eu ia lhe dar bom-dia, doutor! Agora lhe dou outra coisa!",
+    "Bateu no homem errado e no dia certo!"
+   ],
+   "aceita": [
+    "Então vamos ali no meio, para todo mundo ver.",
+    "Eu só vim buscar água, mas já que o senhor insiste."
+   ],
+   "cai": [
+    "Chega, doutor. Eu tenho roça amanhã.",
+    "O senhor bate bem para quem conserta."
+   ],
+   "vem": [
+    "Doutor! A gente tem uma conta, e ela é antiga!",
+    "Ei, doutor! Eu ensaiei isto a semana toda!"
+   ]
+  },
+  "mulher": {
+   "bate": [
+    "O senhor bateu em mim? Pois segure o seu chapéu!",
+    "Minha mãe avisou de doutor, e eu não quis ouvir!",
+    "Agora o senhor vai saber por que meu marido anda na linha!"
+   ],
+   "aceita": [
+    "Deixe eu só arregaçar as mangas.",
+    "Eu bato roupa em pedra desde menina, doutor. O senhor é mais mole."
+   ],
+   "cai": [
+    "Basta, doutor. O feijão está no fogo.",
+    "Eu paro porque quero, e porque estou no chão."
+   ],
+   "vem": [
+    "Doutor! Venha cá ouvir umas verdades, e umas mãos!",
+    "Pare aí, doutor! Hoje o senhor me escuta deitado!"
+   ]
+  }
+ },
+ "encontrao": {
+  "conta": "Alguém esbarra em você de propósito.",
+  "homem": [
+   "Não olha por onde anda, doutor? Pois agora vai olhar!",
+   "Pisou no meu pé, doutor. O meu pé tem família.",
+   "Está me encarando por quê? Eu sou bonito, por acaso?",
+   "O senhor respirou perto de mim, doutor. De novo."
+  ],
+  "mulher": [
+   "O senhor derrubou a minha farinha, doutor. Com os olhos, mas derrubou!",
+   "Está rindo de mim, doutor? Ria agora!",
+   "O senhor pisou na minha saia! Isso, na minha terra, é pedido de briga!"
+  ]
+ },
+ "valentes": {
+  "dica": "E   Falar com {nome}",
+  "titulo": "{nome}, o valente de {cidade}",
+  "lutar": "Aceitar a briga, valendo {n} moedas",
+  "honra": "Brigar só pela fama",
+  "recusar": "Recusar com educação",
+  "recusou": "Você recusa. {nome} repete a história para quem não ouviu.",
+  "perdeu_o_medo": "Você derrubou {nome}, o valente de {cidade}. Isso corre a estrada antes de você.",
+  "todos": "Não sobrou valente em pé no caminho da capital. As mães já usam o nome do doutor para fazer menino dormir.",
+  "lista": [
+   {
+    "id": "trovoada",
+    "nome": "Chico Trovoada",
+    "voz": "passante homem 2",
+    "humor": "bravo",
+    "vida": 6,
+    "arma": "",
+    "aposta": 10,
+    "semente": 811,
+    "chama": "Doutor! Dizem que o senhor levanta defunto. Eu faço o contrário. Vamos ver quem trabalha mais depressa?",
+    "ola": "Eu nunca perdi uma briga, doutor. Já me perdi voltando de uma.",
+    "aceita": "Afasta, povo! Afasta, que o doutor vai precisar de espaço para cair!",
+    "cai": "Rapaz. Eu ouvi a trovoada, e dessa vez não era eu.",
+    "depois": "Bom dia, doutor. Com todo o respeito, e de longe."
+   },
+   {
+    "id": "ferro",
+    "nome": "Maria Ferro",
+    "voz": "passante mulher 1",
+    "humor": "bravo",
+    "vida": 7,
+    "arma": "cacete",
+    "aposta": 15,
+    "semente": 822,
+    "saia": true,
+    "chama": "Ei, doutor de estrada! Eu quebro pedra com a mão. O senhor quebra o quê, promessa?",
+    "ola": "Eu carrego lajedo no ombro, doutor. Homem, eu carrego pelo colarinho.",
+    "aceita": "Tire os óculos, doutor. Ah, não usa? Então tire a esperança.",
+    "cai": "Está certo. Hoje a pedra ganhou.",
+    "depois": "O senhor me derrubou uma vez, doutor. Venha comer lá em casa, que eu não esqueço favor."
+   },
+   {
+    "id": "sete",
+    "nome": "Sete Dedos",
+    "voz": "passante homem 1",
+    "humor": "frio",
+    "vida": 7,
+    "arma": "facao",
+    "aposta": 20,
+    "semente": 833,
+    "chama": "Doutor. Eu tinha dez dedos quando comecei a brigar. Pense no estado dos outros.",
+    "ola": "Não me aperte a mão, doutor. Faz falta.",
+    "aceita": "Eu conto até sete.",
+    "cai": "Oito. Nove. Dez. Perdi, doutor.",
+    "depois": "Sete, doutor. Continuam sete. Obrigado por perguntar."
+   },
+   {
+    "id": "mare",
+    "nome": "Zeca Maré",
+    "voz": "passante homem 3",
+    "humor": "bebado",
+    "vida": 8,
+    "arma": "",
+    "aposta": 25,
+    "semente": 844,
+    "chama": "Doutor do sertão! Aqui na praia quem não nada, apanha. O senhor nada?",
+    "ola": "Eu brigo conforme a maré, doutor. E a maré está enchendo.",
+    "aceita": "Lá vem onda!",
+    "cai": "A maré baixou, doutor. Baixou comigo dentro.",
+    "depois": "Maré mansa, doutor. Mansa, mansa."
+   },
+   {
+    "id": "canhao",
+    "nome": "Sargento Canhão",
+    "voz": "passante homem 2",
+    "humor": "frio",
+    "vida": 9,
+    "arma": "cacete",
+    "aposta": 40,
+    "semente": 855,
+    "chama": "Alto! O senhor é o tal doutor que derruba valente? Eu lutei no Paraguai, e o Paraguai ainda manda carta.",
+    "ola": "Eu fui dado por morto três vezes, doutor. Recorri das três.",
+    "aceita": "Em posição! O senhor, na de quem vai cair.",
+    "cai": "Cessar fogo. Cessar tudo.",
+    "depois": "Sentido! Passa o doutor. À vontade, doutor."
+   }
+  ]
+ },
+ "destruiu": {
+  "sem_dono": [
+   "Virou lenha.",
+   "Isso não volta a ser o que era.",
+   "Ninguém ia usar mesmo. Agora, com certeza."
+  ],
+  "com_dono": "Você quebrou {o_que} de {dono}. Alguém vai querer saber quem paga.",
+  "achou": "No meio dos pedaços, {n} moedas que alguém escondia de alguém.",
+  "vem": "{dono} viu, e vem vindo.",
+  "nomes": {
+   "mesa": "a mesa",
+   "banca": "a banca de frutas",
+   "banco": "o banco",
+   "cercado": "o cercado",
+   "vaso": "o vaso",
+   "placa": "a placa",
+   "lenha": "a pilha de lenha",
+   "varal": "o varal de roupa",
+   "espantalho": "o espantalho",
+   "moringa": "a prateleira de moringas",
+   "carrinho": "o carrinho de mão"
+  },
+  "ze": "A mesa do boteco se foi. Zé olha para o copo na mão, que se salvou, e agradece a Deus pela ordem das coisas."
+ }
+}

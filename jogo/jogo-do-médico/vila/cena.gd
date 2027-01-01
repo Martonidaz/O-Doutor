@@ -165,7 +165,10 @@ func vestido(ficha: Dictionary, onde: String, numero: int) -> Node3D:
 	for campo: String in ficha.get("veste", {}):
 		if campo not in ["cor_pele", "usa_veu"]:
 			roupa[campo] = ficha.veste[campo]
-	Aparencia.vestir(ator, Aparencia.na_cena(onde, ficha.nome), roupa, numero)
+	var nome: String = Aparencia.na_cena(onde, ficha.nome)
+	if nome.begins_with("Bento,") and Partida.e_ela():
+		nome = nome.replace("Bento", "Teresa")  # a criança do sonho é quem está jogando
+	Aparencia.vestir(ator, nome, roupa, numero)
 	return ator
 
 
@@ -326,7 +329,7 @@ func tocar() -> void:
 	jogador.velocity = Vector3.ZERO
 	jogador.collision_mask = 1  # em cena, o roteiro diz onde cada um fica, e ninguém empurra ninguém
 	var lugar := lugar_do_medico()
-	Figurino.arrumar(jogador.boneco, GuardaRoupa.para_a_cena(Partida.aparencia, cena.id))
+	Figurino.arrumar(jogador.boneco, GuardaRoupa.para_a_cena(GuardaRoupa.de_rua(Partida), cena.id))
 	jogador.global_position = palco.global_transform * lugar
 	jogador.boneco.rotation.y = atan2(-lugar.x, -lugar.z) + palco.rotation.y
 	jogador.boneco.visible = not cena.get("sem_medico", false)

@@ -28,11 +28,11 @@ func _draw() -> void:
 		return
 	for i in golpes().size():
 		desenhar_golpe(i)
-	var ele: CharacterBody3D = briga.adversario()
+	var ele: Node3D = briga.adversario()
 	if ele == null:
 		return
 	var camera := get_viewport().get_camera_3d()
-	var cabeca: Vector3 = ele.global_position + Vector3.UP * 2.05
+	var cabeca: Vector3 = ele.global_position + Vector3.UP * (2.05 if ele is CharacterBody3D else 1.3)
 	if not camera.is_position_behind(cabeca):
 		var total: int = maxi(ele.vida, ele.get_meta("vida_cheia", ele.vida))
 		ele.set_meta("vida_cheia", total)
