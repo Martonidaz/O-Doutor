@@ -19,9 +19,9 @@ const BOTOES := {
 	"esquivar": {"acao": "esquivar", "raio": 40.0, "canto": Vector2(-368, -170)},
 	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
-	"trocar": {"acao": "trocar", "raio": 40.0, "canto": Vector2(-172, 240)},
-	"maleta": {"acao": "maleta", "raio": 36.0, "canto": Vector2(-262, 240)},
-	"chapeu": {"acao": "chapeu", "raio": 36.0, "canto": Vector2(-172, 332)},
+	"trocar": {"acao": "trocar", "raio": 40.0, "canto": Vector2(-150, 350)},
+	"maleta": {"acao": "maleta", "raio": 36.0, "canto": Vector2(-242, 350)},
+	"chapeu": {"acao": "chapeu", "raio": 36.0, "canto": Vector2(-150, 436)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
 	"mapa": {"acao": "mapa", "raio": 65.0, "canto": Vector2(96, 190)},  # o próprio mapinha: tocar nele abre o grande
 }
