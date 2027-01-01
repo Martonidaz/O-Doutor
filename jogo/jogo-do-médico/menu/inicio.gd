@@ -73,7 +73,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 # O cordão que segura os folhetos cede no meio, em parábola.
 func desenhar_barbante() -> void:
 	var pontos := PackedVector2Array()
-	var largura: float = %Botoes.size.x
+	var largura: float = %Botoes.get_combined_minimum_size().x  # só os folhetos à mostra
 	for i in 25:
 		var t := i / 12.0 - 1.0  # de -1 a 1
 		pontos.append(Vector2(largura / 2 + t * (largura / 2 + 34), 2.0 - 12.0 * t * t))
