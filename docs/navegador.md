@@ -15,7 +15,8 @@ o Xbox One e o Xbox Series têm o navegador Edge, e ele abre a página como qual
 
 Os passos 4 e 5 vêm do [guia do webЯcade](https://docs.webrcade.com/platforms/xbox/), outro jogo de navegador que roda no Xbox.
 
-Ainda não foi testado num Xbox de verdade. O que foi testado está em [Conferir](#conferir).
+Ainda não foi testado num Xbox de verdade. O risco é a memória: aberto, o jogo ocupou 410 MB no Chromium, e um
+console antigo pode fechar a página. O que foi testado está em [Conferir](#conferir).
 
 ## O que muda no navegador
 

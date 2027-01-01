@@ -13,6 +13,8 @@ botão de controle. Agora dá para jogar só com ele, no computador também.
 | X | □ | Bater, arremessar | F |
 | Y | △ | Trocar de arma | X |
 | LT | L2 | Defender (segurar) | C |
+| RB | R1 | Trocar de protagonista | T |
+| RS, apertar a alavanca direita | R3 | Maleta; segurar, chapéu | G, H |
 | Direcional para baixo | igual | Dormir | N |
 | Os outros lados do direcional | igual | Golpes de capoeira | 1, 2 e 3 |
 | View | Create | Mapa | Tab |
