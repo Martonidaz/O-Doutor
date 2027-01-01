@@ -18,6 +18,10 @@ Sertão, 1878, no meio de uma grande seca. Bento carregava a mala de um médico 
 | **O forró** tem letra na tela, fogueira e par para dançar. | **O incêndio** pode ter gente dentro, e o ar acaba. |
 
 - **Medicina e mentira.** Em cada consulta você trata, admite que não sabe ou vende um tônico que não cura nada. Cada caminho mexe com o dinheiro, a fama e a honra.
+- **Dois protagonistas.** Bento e a irmã, Teresa. Você escolhe com quem começa, dá nome aos dois e troca quando quiser.
+- **Caminhos de vida.** Doutor, comerciante, coronel, cangaceiro, bandido, santo ou vendedor de veneno. Também dá para namorar e casar, se você quiser.
+- **Crime e briga.** A polícia diz de que acusa você, e um soldado pode aceitar suborno ou não. Dá para brigar com os moradores, enfrentar bichos do mato e quebrar coisas.
+- **Um relógio que anda.** Um minuto seu é uma hora na vila, e o dia vira mesmo para quem não dorme.
 - **História.** São 33 cenas, de 1878 a 1885, e nove finais. Nenhuma partida mostra todas.
 - **Efeito borboleta.** 58 regras ligam o que você fez a algo que acontece dias depois, em outro lugar.
 - **Política.** Há eleição a cada quatorze dias, com quatro coronéis e um bode candidato.
@@ -54,7 +58,7 @@ O [guia](docs/GUIA.md) reúne os detalhes e indica por onde começar a ler o có
 
 ## Limites conhecidos
 
-- O jogo está em desenvolvimento. A versão atual é a 0.23.
+- O jogo está em desenvolvimento. A versão atual é a 0.24.
 - No celular, foi testado até agora em um único aparelho, e ainda não há medida de quadros por segundo.
 - A tradução para o inglês está incompleta. O que falta aparece em português.
 - O modo de jogar junto só funciona dentro da mesma rede Wi-Fi.

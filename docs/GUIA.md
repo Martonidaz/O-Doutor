@@ -111,7 +111,7 @@ Dentro do projeto do Godot:
 | `som/` | As falas gravadas, as músicas e os efeitos |
 | `testes/` | Os testes que jogam sozinhos |
 
-Em números, na versão 0.23: cerca de 40 mil linhas de GDScript no jogo, 14 mil nos testes e 7.610 falas gravadas.
+Em números, na versão 0.24: cerca de 45 mil linhas de GDScript no jogo, 16 mil nos testes e 12,5 mil falas gravadas.
 
 As músicas, os efeitos e as gravuras saem de contas feitas pelos programas em `ferramentas/`. As falas são sintéticas.
 
