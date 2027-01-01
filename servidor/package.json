@@ -1,0 +1,14 @@
+{
+  "name": "o-doutor-salas",
+  "private": true,
+  "type": "module",
+  "description": "Liga os jogadores de O Doutor que estão em redes diferentes",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

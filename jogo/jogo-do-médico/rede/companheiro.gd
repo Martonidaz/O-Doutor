@@ -8,7 +8,7 @@ const Cavalo = preload("res://vila/cavalo.gd")
 const Veiculo = preload("res://vila/veiculo.gd")
 const COR := Color("ffb84a")
 # Um pouco mais que o tempo entre duas fotos. Se uma atrasa, ele ainda está andando e não dá tranco.
-const DURACAO := 1.5 / Regras.POR_SEGUNDO
+var duracao := 1.5 / Regras.POR_SEGUNDO
 
 var boneco := Pessoa.instantiate()
 var placa := Label3D.new()
@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 	if not tem_foto:
 		return
 	tempo += delta
-	atual = Regras.entre(antes, depois, minf(tempo / DURACAO, 1.0))
+	atual = Regras.entre(antes, depois, minf(tempo / duracao, 1.0))
 	posar(atual, delta)
 
 

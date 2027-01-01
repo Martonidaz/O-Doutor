@@ -7,10 +7,13 @@ const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
 const VERSAO := 2  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
+# O servidor das salas, para jogar de casas diferentes: pasta servidor/. Vazio, a opção da internet não aparece.
+const SERVIDOR := ""
 const PORTA := 24878  # a porta do jogo
 const PORTA_DA_BUSCA := 24879  # a porta em que a vila aberta responde a quem procura
 const GENTE := 4  # quantos cabem numa vila, contando quem a abriu
 const POR_SEGUNDO := 20.0  # quantas fotos do corpo saem por segundo
+const POR_SEGUNDO_LONGE := 15.0  # e pela internet
 const PERGUNTA := "o-doutor: tem vila aberta?"
 const NOME_COMUM := "Doutor"
 const LETRAS_DO_NOME := 16

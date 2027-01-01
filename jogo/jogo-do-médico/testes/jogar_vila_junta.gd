@@ -1,13 +1,17 @@
 extends SceneTree
 # A mesma vila em dois jogos de verdade: doentes, dinheiro, gente da rua, inimigos e a noite em comum.
 #   godot --headless --path . --script res://testes/jogar_vila_junta.gd
+# Pela internet, com o servidor ligado neste computador (cd servidor && npx wrangler dev --port 8787):
+#   godot --headless --path . --script res://testes/jogar_vila_junta.gd -- ws://127.0.0.1:8787
 # Sem --fixed-fps: a rede corre no relógio de verdade, e as esperas daqui também.
 
 const PASTA := "user://teste_vila/"
 const LIMITE := 20000  # milésimos de segundo
 
 var falhas := 0
+var servidor := "".join(Array(OS.get_cmdline_user_args()).filter(func(texto: String) -> bool: return texto.begins_with("ws")))
 var visita := "visita" in OS.get_cmdline_user_args()
+var terceiro := "terceiro" in OS.get_cmdline_user_args()
 var rede: Node
 var partida: Node
 var vila: Node3D
@@ -65,15 +69,25 @@ func jogar() -> void:
 	if visita:
 		await ser_visita()
 		return
+	if terceiro:
+		await ser_terceiro()
+		return
 	DirAccess.make_dir_recursive_absolute(PASTA)
 	for velho in DirAccess.get_files_at(PASTA):
 		DirAccess.remove_absolute(PASTA + velho)
 	await preparar("Ana")
+	partida.relogio_ligado = false
 	partida.dinheiro = 50
 	partida.intimidade["Zefa"] = 33
-	rede.abrir()
+	if servidor:
+		rede.servidor = servidor
+		rede.abrir_na_internet()
+		conferir("o servidor dá uma sala", await esperar(func() -> bool: return rede.estado == rede.DONO))
+		avisar("codigo", rede.codigo_da_sala())
+	else:
+		rede.abrir()
 	var outro := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"--script", "res://testes/jogar_vila_junta.gd", "--", "visita"])
+		"--script", "res://testes/jogar_vila_junta.gd", "--", "visita", servidor])
 	conferir("a visita entra na vila", await esperar(aviso.bind("entrei"), 60000))
 	if not aviso("entrei"):
 		OS.kill(outro)
@@ -104,6 +118,8 @@ func jogar() -> void:
 	conferir("quem ela acerta cai aqui", await esperar(func() -> bool: return rua.any(func(alguem: Variant) -> bool: return is_instance_valid(alguem) and alguem.estado == "caido")))
 	conferir("e a honra é de todos", await esperar(func() -> bool: return partida.honra < honra))
 
+	await esperar(aviso.bind("longe de todos"))
+	await esperar(func() -> bool: return rede.corpos[quem].global_position.distance_to(Vector3(2, 0, 6)) < 1.0)
 	# Um inimigo daqui, do lado dela, vai atrás dela.
 	vila.jogador.global_position = Vector3(-19, 0, 14)
 	var capanga: CharacterBody3D = vila.perigo.chamar("capanga", rede.corpos[quem].global_position + Vector3(0, 0, -9), 0)
@@ -123,11 +139,21 @@ func jogar() -> void:
 	conferir("com os dois deitados, o dia vira", await esperar(func() -> bool: return partida.dia == 2 and rede.vila() != null and rede.vila() != vila))
 	conferir("lá também", await esperar(aviso.bind("amanheceu")))
 	vila = current_scene
+
+	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+		"--script", "res://testes/jogar_vila_junta.gd", "--", "terceiro", servidor])
+	conferir("cabe mais um", await esperar(aviso.bind("somos tres"), 60000) and rede.outros.size() == 2)
+	var tinha: int = partida.dinheiro
+	avisar("terceiro paga")
+	conferir("o que ele ganha chega aqui", await esperar(func() -> bool: return partida.dinheiro == tinha + 3))
+	conferir("e em Beto, que não é dono de nada", await esperar(aviso.bind("beto viu")))
+
 	partida.dinheiro += 100
 	avisar("saia")
 	conferir("a visita também passou", await esperar(aviso.bind("fim")) and FileAccess.get_file_as_string(PASTA + "fim") == "0")
 	conferir("a minha vila continua", partida.dia == 2 and not partida.e_visita() and partida.dinheiro > 100)
 	rede.sair()
+	conferir("fechada a vila, o terceiro também volta para casa", await esperar(aviso.bind("fim do terceiro")) and FileAccess.get_file_as_string(PASTA + "fim do terceiro") == "0")
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
 
@@ -137,7 +163,13 @@ func ser_visita() -> void:
 	partida.dinheiro = 7
 	partida.vida = 80
 	partida.pontos.medicina = 30
-	rede.entrar("127.0.0.1")
+	if servidor:
+		rede.servidor = servidor
+		rede.entrar("ZZZ ZZZ")
+		conferir("código errado é recusado", await esperar(func() -> bool: return rede.estado == rede.SOZINHO) and rede.recado == rede.textos.sala_nao_existe)
+		rede.entrar(FileAccess.get_file_as_string(PASTA + "codigo").to_lower())
+	else:
+		rede.entrar("127.0.0.1")
 	conferir("entra na vila", await esperar(func() -> bool: return partida.e_visita() and rede.vila() != null and rede.vila() != vila))
 	vila = current_scene
 	conferir("o dinheiro e os moradores são os de Ana", partida.dinheiro == 50 and partida.intimidade.get("Zefa") == 33)
@@ -172,6 +204,9 @@ func ser_visita() -> void:
 	alvo.apanhar(Vector3(1, 0, 0), 2)
 	conferir("quem eu acerto cai aqui também", await esperar(func() -> bool: return is_instance_valid(alvo) and alvo.estado == "caido"))
 	vila.jogador.global_position = Vector3(2, 0, 6)
+	partida.suspeita = 0  # a pancada chamou a polícia, e ela não faz parte deste teste
+	vila.perigo.policiar()
+	avisar("longe de todos")
 	conferir("o inimigo de Ana vem a mim", await esperar(func() -> bool: return rede.vultos.meus(vila).any(func(alguem: Node) -> bool: return alguem.papel == "capanga" and alguem.quem == "Firmino")))
 	avisar("veio a mim")
 	await esperar(aviso.bind("chega dele"))
@@ -189,6 +224,10 @@ func ser_visita() -> void:
 	conferir("e a noite passou no meu corpo", partida.vida == 100 and partida.feito_hoje.is_empty())
 	conferir("a minha vila espera na gaveta", partida.da_casa.dia == 1 and partida.da_casa.dinheiro == 7)
 	avisar("amanheceu")
+	await esperar(aviso.bind("terceiro paga"), 60000)
+	conferir("o terceiro também anda na minha rua", await esperar(func() -> bool: return rede.corpos.size() == 2))
+	conferir("e o dinheiro dele chega a mim", await esperar(func() -> bool: return aviso("pagou") and partida.dinheiro == int(FileAccess.get_file_as_string(PASTA + "pagou"))))
+	avisar("beto viu")
 	await esperar(aviso.bind("saia"))
 	await esperar(func() -> bool: return partida.dinheiro > 100)
 	rede.sair()
@@ -196,4 +235,20 @@ func ser_visita() -> void:
 	conferir("e o que aprendi veio comigo", partida.pontos.medicina >= 30 and partida.visitas_ligadas == false)
 	conferir("o arquivo também é o meu", partida.carregar() and partida.dinheiro == 7 and partida.dia == 1)
 	avisar("fim", str(falhas))
+	quit(falhas)
+
+
+func ser_terceiro() -> void:
+	await preparar("Caio")
+	partida.dinheiro = 1
+	rede.servidor = servidor
+	rede.entrar(FileAccess.get_file_as_string(PASTA + "codigo") if servidor else "127.0.0.1")
+	conferir("o terceiro entra no segundo dia", await esperar(func() -> bool: return partida.e_visita() and rede.vila() != null and rede.vila() != vila and rede.corpos.size() == 2) and partida.dia == 2)
+	vila = current_scene
+	avisar("somos tres")
+	await esperar(aviso.bind("terceiro paga"))
+	partida.dinheiro += 3
+	avisar("pagou", str(partida.dinheiro))
+	conferir("quando a vila fecha, eu volto para a minha", await esperar(func() -> bool: return rede.estado == rede.SOZINHO and rede.vila() != null and rede.vila() != vila) and partida.dinheiro == 1 and partida.dia == 1)
+	avisar("fim do terceiro", str(falhas))
 	quit(falhas)

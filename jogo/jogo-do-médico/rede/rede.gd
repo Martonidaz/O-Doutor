@@ -7,8 +7,11 @@ extends Node
 const Regras = preload("res://regras/rede.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Companheiro = preload("res://rede/companheiro.gd")
+const Sala = preload("res://rede/sala.gd")
 const DE_PORTA_EM_PORTA := 4  # uma em cada quatro perguntas vai também a cada endereço da rede
 const PACIENCIA := 8.0  # segundos à espera de uma vila que não responde
+
+const PACIENCIA_LONGE := 15.0
 
 signal mudou  # a conexão, a lista de quem está junto ou a de vilas achadas
 
@@ -34,6 +37,8 @@ var desde_a_ficha := 0.0
 var desde_a_pergunta := 0.0
 var perguntas := 0  # quantas já saíram nesta procura
 var esperando := 0.0
+var servidor := Regras.SERVIDOR
+var abrindo := false  # esperando o servidor dar a sala
 var junta := preload("res://rede/junta.gd").new()
 var vultos := preload("res://rede/vultos.gd").new()
 
@@ -47,8 +52,12 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(chegou)
 	multiplayer.peer_disconnected.connect(partiu)
 	multiplayer.connected_to_server.connect(entrou)
-	multiplayer.connection_failed.connect(func() -> void: sair(textos.nao_respondeu))
-	multiplayer.server_disconnected.connect(func() -> void: sair(textos.fechou))
+	multiplayer.connection_failed.connect(func() -> void:
+		if not pela_internet():  # lá, quem sabe o motivo é olhar_a_sala
+			sair(textos.nao_respondeu))
+	multiplayer.server_disconnected.connect(func() -> void:
+		if not pela_internet():
+			sair(textos.fechou))
 	var guardado := ConfigFile.new()
 	guardado.load(arquivo)
 	nome = Regras.limpar_nome(str(guardado.get_value("rede", "nome", nome)))
@@ -95,7 +104,59 @@ func abrir() -> bool:
 	return true
 
 
+# Para quem está em outra casa. O código da sala é o endereço: quem o tem, entra.
+func abrir_na_internet() -> bool:
+	return ligar_ao_servidor(Sala.sortear_codigo(), true)
+
+
+func ligar_ao_servidor(codigo: String, dono: bool) -> bool:
+	desligar()
+	var ponte := Sala.new()
+	if ponte.ligar(servidor, codigo, dono) != OK:
+		sair(textos.sem_servidor)
+		return false
+	multiplayer.multiplayer_peer = ponte
+	abrindo = dono
+	estado = ENTRANDO
+	recado = ""
+	esperando = PACIENCIA_LONGE
+	mudou.emit()
+	return true
+
+
+func pela_internet() -> bool:
+	return multiplayer.multiplayer_peer is Sala
+
+
+func codigo_da_sala() -> String:
+	return multiplayer.multiplayer_peer.codigo if pela_internet() else ""
+
+
+# O servidor respondeu, recusou ou caiu?
+func olhar_a_sala() -> void:
+	var ponte: Sala = multiplayer.multiplayer_peer
+	match ponte.conexao:
+		MultiplayerPeer.CONNECTION_CONNECTED:
+			if abrindo:
+				abrindo = false
+				estado = DONO
+				mudou.emit()
+		MultiplayerPeer.CONNECTION_DISCONNECTED:
+			if abrindo and ponte.motivo == Sala.OCUPADA:
+				abrir_na_internet()  # o código sorteado já era de outra sala: sorteia de novo
+			else:
+				sair(motivo(ponte))
+
+
+func motivo(ponte: Sala) -> String:
+	return textos.get({Sala.DONO_SAIU: "fechou", Sala.CHEIA: "sala_cheia", Sala.NAO_EXISTE: "sala_nao_existe", Sala.TIRADO: "outra_versao"}.get(ponte.motivo, ""),
+		textos.caiu if junto() else textos.sem_servidor)
+
+
 func entrar(texto: String) -> bool:
+	var codigo := Sala.ler_codigo(texto)
+	if codigo != "" and servidor != "":
+		return ligar_ao_servidor(codigo, false)
 	var endereco := Regras.ler_endereco(texto)
 	if endereco.is_empty():
 		sair(textos.endereco_errado)
@@ -132,6 +193,7 @@ func sair(porque := "") -> void:
 func desligar(porque := "") -> void:
 	parar_de_procurar()
 	estado = SOZINHO
+	abrindo = false
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -256,6 +318,8 @@ func dizer(qual: int) -> void:
 
 func _process(delta: float) -> void:
 	ouvir_a_busca()
+	if pela_internet():
+		olhar_a_sala()
 	if procurando:
 		desde_a_pergunta += delta
 		if desde_a_pergunta >= 1.0:
@@ -264,7 +328,7 @@ func _process(delta: float) -> void:
 	if estado == ENTRANDO:
 		esperando -= delta
 		if esperando <= 0.0:
-			sair(textos.nao_respondeu)
+			sair(textos.sem_servidor if pela_internet() else textos.nao_respondeu)
 	if not junto():
 		return
 	desde_a_ficha += delta
@@ -275,7 +339,7 @@ func _process(delta: float) -> void:
 		return
 	mostrar_os_outros(aqui)
 	desde_a_foto += delta
-	if desde_a_foto >= 1.0 / Regras.POR_SEGUNDO and not outros.is_empty():
+	if desde_a_foto >= 1.0 / (Regras.POR_SEGUNDO_LONGE if pela_internet() else Regras.POR_SEGUNDO) and not outros.is_empty():
 		var foto := fotografar(aqui.jogador)
 		# Parado, basta uma foto a cada meio segundo.
 		if foto != ultima_foto or desde_a_foto >= 0.5:
@@ -306,6 +370,8 @@ func mostrar_os_outros(aqui: Node3D) -> void:
 			aqui.add_child(novo)
 			novo.vestir(outros[quem])
 			corpos[quem] = novo
+			if pela_internet():  # as fotos chegam mais espaçadas e com mais atraso
+				novo.duracao = 2.0 / Regras.POR_SEGUNDO_LONGE
 			var mapa: Control = aqui.get_node("%Minimapa")
 			if not mapa.draw.is_connected(marcar_no_mapa):
 				mapa.draw.connect(marcar_no_mapa)
