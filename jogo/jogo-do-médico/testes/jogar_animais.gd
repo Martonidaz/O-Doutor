@@ -249,9 +249,10 @@ func testar_bichos() -> void:
 	partida.vida = 100
 	await ir(onca.global_position + Vector3(5, 0, 0))
 	conferir("a onça corre atrás", await esperar(func() -> bool: return onca.estado == "atacando", 120))
-	await esperar(func() -> bool: return vila.distancia(onca) < 3.0, 200)
-	vila.jogador.atacou.emit()
-	conferir("um golpe faz a onça recuar", onca.estado == "fugindo")
+	var antes: int = onca.vida
+	onca.apanhar(Vector3.ZERO, 1)
+	conferir("um golpe faz a onça recuar", onca.estado == "fugindo" and onca.vida == antes - 1)
+	onca.largar(1.0)
 	partida.valentoes_ligados = false
 	partida.visitas_ligadas = false
 	partida.acorda_em_casa = false  # o dia começa na rua, ao lado do Alazão

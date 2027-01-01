@@ -1,0 +1,308 @@
+extends SceneTree
+# Monta a vila no Godot, como no jogo, e grava as formas para a versão do Unreal ler.
+#   unreal/exportar.sh
+# Saem dois arquivos em unreal/ODoutor/Content/Dados: mundo.bin, com os números das formas, e mundo.json,
+# que diz o que é cada pedaço dele. As medidas ficam como no Godot: metros, com Y para cima.
+
+const Aparencia = preload("res://vila/aparencia.gd")
+const Pessoa = preload("res://vila/pessoa.tscn")
+const PASTA := "res://../../unreal/ODoutor/Content/Dados/"
+const BYTES_POR_PONTO := 36  # posição (3 x 4), normal (3 x 4), cor (4 x 1) e lugar na textura (2 x 4)
+# O que anda ou muda durante o jogo sai à parte, e não como cenário.
+const NAO_E_CENARIO: Array[String] = ["Jogador", "Pacientes", "Moradores", "Gente", "Bichos", "Cavalo", "Encenacao", "Interface", "Gestos", "Ceu", "Chuva"]
+
+var numeros := StreamPeerBuffer.new()
+var malhas: Array[Dictionary] = []
+var materiais: Array[Dictionary] = []
+var das_malhas := {}  # o resumo de cada forma já gravada: duas iguais viram uma
+var dos_materiais := {}
+var texturas := {}
+var triangulos := 0
+
+
+func _init() -> void:
+	exportar()
+
+
+func exportar() -> void:
+	if DisplayServer.get_name() == "headless":  # sem janela, o Godot esquece onde fica cada planta das multidões
+		push_error("Rode com janela, sem --headless. Veja unreal/exportar.sh")
+		quit(1)
+		return
+	RenderingServer.render_loop_enabled = false  # nada precisa aparecer
+	await process_frame  # espera Partida e Som nascerem
+	var partida := root.get_node("Partida")
+	partida.vida_ligada = false
+	change_scene_to_file("res://vila/vila.tscn")
+	await scene_changed
+	var vila := current_scene
+	for i in 30:
+		await process_frame
+	var mundo := {
+		"pecas": [], "multidoes": [], "corpos": [], "luzes": [], "letreiros": [],
+		"materiais": materiais, "malhas": malhas, "pessoas": {},
+	}
+	vila.casa.show()  # o interior da casa do Bento some para quem está na rua
+	for filho in vila.get_children():
+		if filho is Node3D and not String(filho.name) in NAO_E_CENARIO:
+			cenario(filho, mundo)
+	var onde := {}
+	lugares(vila, onde)
+	await pessoas(vila, mundo.pessoas)
+	await gravar_texturas()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PASTA))
+	var bin := FileAccess.open(PASTA + "mundo.bin", FileAccess.WRITE)
+	bin.store_buffer(numeros.data_array)
+	bin.close()
+	gravar("mundo.json", mundo)
+	gravar("lugares.json", onde)
+	print("%d peças, %d multidões, %d formas, %d materiais, %d corpos, %d luzes, %d letreiros, %d pessoas, %d mil triângulos diferentes, %.1f MB" % [
+		mundo.pecas.size(), mundo.multidoes.size(), malhas.size(), materiais.size(), mundo.corpos.size(), mundo.luzes.size(),
+		mundo.letreiros.size(), mundo.pessoas.size(), triangulos / 1000, numeros.get_size() / 1048576.0])
+	quit()
+
+
+func gravar(nome: String, tudo: Dictionary) -> void:
+	var json := FileAccess.open(PASTA + nome, FileAccess.WRITE)
+	json.store_string(JSON.stringify(tudo, "", false))
+	json.close()
+
+
+func cenario(raiz: Node, mundo: Dictionary) -> void:
+	var todos := [raiz]
+	todos.append_array(raiz.find_children("*", "Node3D", true, false))
+	for no: Node3D in todos:
+		if no is CollisionShape3D:
+			if not no.disabled and no.get_parent() is StaticBody3D and no.get_parent().collision_layer & 1:
+				corpo(no, mundo.corpos)
+		elif not no.is_visible_in_tree():
+			continue
+		elif no is MultiMeshInstance3D and no.multimesh and no.multimesh.mesh:
+			multidao(no, mundo.multidoes)
+		elif no is MeshInstance3D and no.mesh:
+			mundo.pecas.append({"m": malha(no.mesh), "t": medidas(no.global_transform), "c": cobertura(no),
+				"s": int(no.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "ate": snappedf(no.visibility_range_end, 0.1)})
+		elif no is OmniLight3D:
+			mundo.luzes.append({"t": medidas(no.global_transform), "cor": cor(no.light_color), "forca": no.light_energy, "alcance": no.omni_range})
+		elif no is Label3D and no.text != "":
+			mundo.letreiros.append({"t": medidas(no.global_transform), "texto": no.text, "cor": cor(no.modulate),
+				"altura": no.font_size * no.pixel_size, "vira": no.billboard != BaseMaterial3D.BILLBOARD_DISABLED})
+
+
+# --- Formas -----------------------------------------------------------------
+
+# O número da forma. Cada superfície dela tem um material e um trecho do arquivo de números.
+func malha(qual: Mesh) -> int:
+	if das_malhas.has(qual):
+		return das_malhas[qual]
+	var superficies := []
+	for i in qual.get_surface_count():
+		var partes := qual.surface_get_arrays(i)
+		if partes.is_empty() or partes[Mesh.ARRAY_VERTEX] == null:
+			push_warning("forma vazia: %s" % qual)
+			continue
+		superficies.append(superficie(partes, material(qual.surface_get_material(i))))
+	var resumo := hash(superficies)
+	if das_malhas.has(resumo):
+		das_malhas[qual] = das_malhas[resumo]
+		return das_malhas[qual]
+	das_malhas[qual] = malhas.size()
+	das_malhas[resumo] = malhas.size()
+	malhas.append({"s": superficies})
+	return das_malhas[qual]
+
+
+var das_superficies := {}
+
+
+func superficie(partes: Array, tinta: int) -> Dictionary:
+	var pontos: PackedVector3Array = partes[Mesh.ARRAY_VERTEX]
+	var normais: PackedVector3Array = partes[Mesh.ARRAY_NORMAL]
+	var cores: PackedColorArray = partes[Mesh.ARRAY_COLOR] if partes[Mesh.ARRAY_COLOR] else PackedColorArray()
+	var uvs: PackedVector2Array = partes[Mesh.ARRAY_TEX_UV] if partes[Mesh.ARRAY_TEX_UV] else PackedVector2Array()
+	var indices: PackedInt32Array = partes[Mesh.ARRAY_INDEX] if partes[Mesh.ARRAY_INDEX] else PackedInt32Array(range(pontos.size()))
+	var resumo := "%d %d %d %d" % [hash(pontos.to_byte_array()), hash(normais.to_byte_array()), hash(cores.to_byte_array()), hash(indices.to_byte_array())]
+	if not das_superficies.has(resumo):
+		das_superficies[resumo] = {"p": numeros.get_position(), "n": pontos.size(), "i": numeros.get_position() + pontos.size() * BYTES_POR_PONTO, "k": indices.size()}
+		for i in pontos.size():
+			vetor(pontos[i])
+			vetor(normais[i] if i < normais.size() else Vector3.UP)
+			numeros.put_u32((cores[i] if i < cores.size() else Color.WHITE).to_abgr32())
+			var uv := uvs[i] if i < uvs.size() else Vector2.ZERO
+			numeros.put_float(uv.x)
+			numeros.put_float(uv.y)
+		for i in indices:
+			numeros.put_u32(i)
+		triangulos += indices.size() / 3
+	return das_superficies[resumo].merged({"t": tinta})
+
+
+func vetor(v: Vector3) -> void:
+	numeros.put_float(v.x)
+	numeros.put_float(v.y)
+	numeros.put_float(v.z)
+
+
+# Capim, pedras e estrelas: uma forma repetida muitas vezes. Cada cópia são 12 números.
+func multidao(no: MultiMeshInstance3D, lista: Array) -> void:
+	var qual := no.multimesh
+	var quantas := qual.instance_count if qual.visible_instance_count < 0 else qual.visible_instance_count
+	if quantas == 0:
+		return
+	var onde := numeros.get_position()
+	for i in quantas:
+		for n in medidas(no.global_transform * qual.get_instance_transform(i)):
+			numeros.put_float(n)
+	lista.append({"m": malha(qual.mesh), "c": cobertura(no), "p": onde, "n": quantas, "ate": snappedf(no.visibility_range_end, 0.1),
+		"s": int(no.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)})
+
+
+# --- Materiais ----------------------------------------------------------------
+
+# O material que cobre a forma inteira, ou -1 se cada superfície usa o seu.
+func cobertura(no: GeometryInstance3D) -> int:
+	if no.material_override:
+		return material(no.material_override)
+	if no is MeshInstance3D and no.get_surface_override_material_count() > 0 and no.get_surface_override_material(0):
+		return material(no.get_surface_override_material(0))
+	return -1
+
+
+func material(qual: Material) -> int:
+	var chave: Variant = qual if qual else "nenhum"
+	if dos_materiais.has(chave):
+		return dos_materiais[chave]
+	var ficha := {"cor": [1, 1, 1, 1], "aspereza": 1.0}
+	if qual is BaseMaterial3D:
+		ficha.cor = cor(qual.albedo_color)
+		ficha.aspereza = snappedf(qual.roughness, 0.01)
+		if qual.metallic > 0:
+			ficha.metal = snappedf(qual.metallic, 0.01)
+		if qual.vertex_color_use_as_albedo:
+			ficha.pintada = 1  # a cor está em cada ponto da forma
+			if not qual.vertex_color_is_srgb:
+				push_warning("tinta com a cor em outra conta: %s" % qual)
+		if qual.emission_enabled:
+			ficha.brilho = cor(qual.emission)
+			ficha.forca = qual.emission_energy_multiplier
+		if qual.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+			ficha.sem_luz = 1
+		if qual.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			ficha.transparente = 1
+		if qual.cull_mode == BaseMaterial3D.CULL_DISABLED:
+			ficha.dois_lados = 1
+		if qual.albedo_texture and qual.uv1_triplanar:
+			ficha.textura = textura(qual.albedo_texture)
+			ficha.escala = [qual.uv1_scale.x, qual.uv1_scale.y, qual.uv1_scale.z]
+			ficha.no_mundo = int(qual.uv1_world_triplanar)
+			if qual.normal_enabled and qual.normal_texture:
+				ficha.relevo = textura(qual.normal_texture)
+				ficha.altura = snappedf(qual.normal_scale, 0.01)
+	elif qual:
+		ficha.outro = qual.resource_path.get_file() if qual.resource_path else qual.get_class()
+	var resumo := str(ficha)
+	if not dos_materiais.has(resumo):
+		dos_materiais[resumo] = materiais.size()
+		materiais.append(ficha)
+	dos_materiais[chave] = dos_materiais[resumo]
+	return dos_materiais[chave]
+
+
+func textura(qual: Texture2D) -> String:
+	if not texturas.has(qual):
+		texturas[qual] = "textura_%d" % texturas.size()
+	return texturas[qual]
+
+
+func gravar_texturas() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PASTA + "texturas"))
+	for qual: Texture2D in texturas:
+		var imagem := qual.get_image()
+		while imagem == null:  # o ruído é calculado em outra linha de execução
+			await process_frame
+			imagem = qual.get_image()
+		if imagem.has_mipmaps():
+			imagem.clear_mipmaps()
+		imagem.save_png(PASTA + "texturas/%s.png" % texturas[qual])
+
+
+# --- Paredes, pessoas e lugares -------------------------------------------------
+
+func corpo(no: CollisionShape3D, lista: Array) -> void:
+	var forma := no.shape
+	var ficha := {"t": medidas(no.global_transform)}
+	if forma is BoxShape3D:
+		ficha.caixa = [forma.size.x, forma.size.y, forma.size.z]
+	elif forma is CylinderShape3D or forma is CapsuleShape3D:
+		ficha.cilindro = [forma.radius, forma.height]
+	elif forma is SphereShape3D:
+		ficha.bola = forma.radius
+	elif forma is WorldBoundaryShape3D:
+		ficha.plano = 1
+	else:
+		push_warning("parede que não sei exportar: %s em %s" % [forma, no.get_path()])
+		return
+	lista.append(ficha)
+
+
+# Cada pessoa é uma árvore: a mão presa ao braço, o braço preso ao tronco. Quem anima gira as juntas.
+func pessoas(vila: Node3D, lista: Dictionary) -> void:
+	var nomes: Array = Aparencia.ler().pessoas.keys()
+	for nome: String in nomes:
+		var boneco: Node3D = Pessoa.instantiate()
+		vila.add_child(boneco)
+		Aparencia.vestir(boneco, nome)
+		await process_frame
+		await process_frame
+		lista[nome] = arvore(boneco)
+		lista[nome].jeito = Aparencia.ler().pessoas[nome].get("andar", "comum")
+		boneco.free()
+	lista["Doutor"] = arvore(vila.jogador.find_child("Pessoa", true, false) if vila.jogador.find_child("Pessoa", true, false) else vila.jogador)
+	lista["Doutor"].jeito = "comum"
+
+
+func arvore(boneco: Node3D) -> Dictionary:
+	var juntas := []
+	var numero := {boneco: -1}
+	for no: Node3D in boneco.find_children("*", "Node3D", true, false):
+		if not numero.has(no.get_parent()) or no is CollisionObject3D or no is Camera3D or no is SpringArm3D or not no.visible:
+			continue
+		numero[no] = juntas.size()
+		var junta := {"nome": String(no.name), "pai": numero[no.get_parent()], "t": medidas(no.transform)}
+		if no is MeshInstance3D and no.mesh:
+			junta.m = malha(no.mesh)
+			junta.c = cobertura(no)
+		juntas.append(junta)
+	return {"juntas": juntas, "tamanho": [boneco.scale.x, boneco.scale.y, boneco.scale.z]}
+
+
+func lugares(vila: Node3D, onde: Dictionary) -> void:
+	onde.doutor = medidas(vila.jogador.global_transform)
+	onde.doente = medidas(vila.tonho.global_transform)
+	onde.parente = medidas(vila.get_node("Pacientes/Filha").global_transform)
+	onde.medico = medidas(vila.lugar_do_medico.global_transform)
+	onde.camera = medidas(vila.camera_da_conversa.global_transform)
+	onde.casa_do_bento = medidas(vila.casa.global_transform)
+	onde.porta_do_bento = medidas(vila.get_node("PortaDoBento").global_transform)
+	onde.poco = medidas(vila.get_node("Poco").global_transform)
+	onde.moradores = {}
+	for morador: Node3D in vila.get_node("Moradores").get_children():
+		onde.moradores[String(morador.name)] = medidas(morador.global_transform)
+	# As casas vão na ordem do jogo: o número de cada uma é a posição nesta lista.
+	onde.casas = vila.get_node("Casas").get_children().map(func(casa: Node3D) -> Array: return medidas(casa.get_node("Frente").global_transform))
+	for par: Array in [["entrada", "Entrada"], ["saida", "Saida"], ["bancada", "Bancada"], ["cama", "CamaLugar"]]:
+		onde[par[0]] = medidas(vila.casa.get_node(par[1]).global_transform)
+	onde.na_rua = medidas(Transform3D(Basis.IDENTITY, Vector3(3.6, 0, -16.5)))  # onde se sai da casa do Bento
+	onde.ervas = vila.get_node("Ervas").get_children().map(func(erva: Node3D) -> Array: return medidas(erva.global_transform))
+
+
+func medidas(t: Transform3D) -> Array:
+	var lista := []
+	for v: Vector3 in [t.basis.x, t.basis.y, t.basis.z, t.origin]:
+		for n in [v.x, v.y, v.z]:
+			lista.append(snappedf(n, 0.0001))
+	return lista
+
+
+func cor(c: Color) -> Array:
+	return [snappedf(c.r, 0.001), snappedf(c.g, 0.001), snappedf(c.b, 0.001), snappedf(c.a, 0.001)]

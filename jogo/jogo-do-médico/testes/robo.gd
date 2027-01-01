@@ -69,6 +69,8 @@ func preparar(semente: int) -> void:
 	partida.fama = 86
 	partida.cidades_abertas = 3
 	partida.cidade = semente % 3
+	partida.relogio_ligado = true  # como no jogo de verdade: a hora anda e o dia vira sozinho
+	partida.passeio_ligado = true
 
 
 func jogar() -> void:

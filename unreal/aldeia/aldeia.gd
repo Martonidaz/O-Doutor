@@ -1,0 +1,308 @@
+extends Node3D
+# A vila sem o desenho: o que há perto do doutor, o que a tecla E faz ali e o que se lê na tela.
+# É a parte de vila/vila.gd que não depende do motor. O Unreal só mostra o que está aqui dentro.
+# As funções da lista abaixo são copiadas do jogo por ferramentas/gd_para_cpp.py. As outras são desta versão.
+# recorta vila/vila.gd: ficha_de contar faixa tem_conversa conversar chamado propor argumento aceitar dizer
+# recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar
+
+const Casos = preload("res://regras/casos.gd")
+const Cidades = preload("res://regras/cidades.gd")
+const Convivio = preload("res://regras/convivio.gd")
+const Doencas = preload("res://regras/doencas.gd")
+const Tempo = preload("res://regras/tempo.gd")
+const Calado = preload("calado.gd")
+const Boneco = preload("boneco.gd")
+const Portas = preload("portas.gd")
+const Joao = preload("joao.gd")
+const Lida = preload("lida.gd")
+const Prosa = preload("res://vila/prosa.gd")
+const Caderno = preload("res://vila/caderno.gd")
+const ALCANCE := 2.6  # metros: a que distância dá para conversar
+
+# --- O que o motor lê a cada quadro
+signal abriu_consulta  # é a hora de mostrar a tela da consulta
+signal amanheceu  # a noite passou: o motor arruma a rua de novo
+var conversando := false  # com um painel aberto, o doutor não anda
+var noticias := Node3D.new()  # o texto no alto da tela
+var legenda := Node3D.new()  # a fala de quem está na rua
+var objetivo := ""
+var leva_para: Array = []  # [lugar, giro]: o motor põe o doutor ali e esvazia a lista
+var interlocutor: Node3D  # com quem o doutor está falando
+
+# --- O que o motor conta
+var lugares: Dictionary  # onde fica cada coisa, de Dados/mundo.json
+var painel: Node
+var doutor := Vector3.ZERO  # onde ele está agora
+
+var textos: Dictionary
+var textos_da_consulta: Dictionary
+var textos_dos_casos: Dictionary
+var conversas: Dictionary
+var visitas: Array[Dictionary] = []
+var moradas := Portas.new()
+var prosa := Prosa.new()
+var caderno := Caderno.new()
+var joao := Joao.new()
+var vida := Lida.new()
+var sentimentos := {"textos": {}}
+var asseio := {"textos": {}}
+# O que ainda não veio para esta versão responde "nada" a tudo.
+var falta := Calado.new()
+var gestos := falta
+var perigo := falta
+var folclore := falta
+var propriedade := falta
+var politica := falta
+var caminhos := falta
+var borboleta := {"socorro": falta}
+
+
+func comecar(onde: Dictionary, tela: Node) -> void:
+	lugares = onde
+	painel = tela
+	textos = ler("vila")
+	textos_da_consulta = ler("consulta")
+	textos_dos_casos = ler("atendimentos")
+	conversas = ler("conversas")
+	sentimentos.textos = ler("sentimentos")
+	asseio.textos = ler("asseio")
+	noticias.set_meta("texto", "")
+	legenda.set_meta("texto", "")
+	falta.comecar(self)
+	var moradores := Node3D.new()
+	moradores.name = "Moradores"
+	add_child(moradores)
+	for nome: String in textos.moradores:
+		var novo := Boneco.new()
+		novo.name = nome
+		moradores.add_child(novo)
+	prosa.comecar(self)
+	caderno.comecar(self)
+	joao.comecar(self)
+	vida.comecar(self)
+	amanhecer()
+
+
+func ler(nome: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://textos/%s.json" % nome))
+
+
+# O que muda de um dia para o outro.
+func amanhecer() -> void:
+	moradas.comecar(self)
+	visitas = []
+	for caso: Dictionary in Partida.noticias:
+		visitas.append({"caso": caso, "ficha": ficha_de(caso.paciente)})
+	avisar("\n".join(Partida.noticias.map(contar)))
+	dizer_o_objetivo()
+	leva_para = [ponto(lugares.doutor), 0.0]
+	amanheceu.emit()
+
+
+func dizer_o_objetivo() -> void:
+	if not Partida.tem_paciente():
+		objetivo = textos.depois
+		return
+	var ficha: Dictionary = textos_da_consulta.pacientes[Partida.fila[0]]
+	objetivo = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
+	var vez: Dictionary = Partida.atendimento()
+	var qual: String = "volta" if vez.volta else vez.tipo
+	if textos_dos_casos.objetivo.has(qual):
+		objetivo = Cidades.LISTA[Partida.cidade].nome + ". " + textos_dos_casos.objetivo[qual].format({"nome": ficha.nome,
+			"bicho": textos_dos_casos.bichos.get(vez.get("bicho", ""), ""), "ferida": Casos.nome_de(vez.doenca) if vez.tipo == "ferida" else ""})
+
+
+# Um lugar do arquivo são 12 números. Os três últimos dizem onde, em metros.
+func ponto(medidas: Array) -> Vector3:
+	return Vector3(medidas[9], medidas[10], medidas[11])
+
+
+func avisar(texto: String) -> void:
+	noticias.set_meta("texto", texto)
+
+
+func legendar(_pessoa: Node3D, quem: String, texto: String) -> void:
+	legenda.set_meta("texto", texto)
+	legenda.set_meta("segundos", maxf(Som.falar(quem, texto), 1.5 + texto.length() / 16.0))
+
+
+# --- O que a tecla E faz --------------------------------------------------------
+
+func alvos() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	if moradas.dentro != "":
+		return lista  # a visita inteira acontece no painel
+	if Partida.tem_paciente():
+		var ficha: Dictionary = textos_da_consulta.pacientes[Partida.fila[0]]
+		lista.append({"onde": ponto(lugares.doente), "dica": textos.falar.format(ficha), "acao": abrir_consulta})
+	for quem: String in lugares.moradores:
+		if Partida.vivo(quem) and textos.nomes.has(quem) and not moradas.em_casa(quem):
+			lista.append(alvo_do_morador(quem, ponto(lugares.moradores[quem])))
+	for id: String in moradas.portas:
+		var casa: int = moradas.portas[id]
+		lista.append({"onde": ponto(lugares.casas[casa]), "dica": moradas.fichas[id].dica, "acao": bater.bind(id), "alcance": 1.2, "cede": 1.0})
+	for i: int in lugares.ervas.size():
+		if not "Erva%d" % (i + 1) in Partida.feito_hoje:
+			lista.append({"onde": ponto(lugares.ervas[i]), "dica": textos.colher, "acao": colher.bind("Erva%d" % (i + 1))})
+	lista.append({"onde": ponto(lugares.porta_do_bento), "dica": textos.entrar, "acao": entrar})
+	lista.append({"onde": ponto(lugares.saida), "dica": textos.sair, "acao": sair})
+	lista.append({"onde": ponto(lugares.bancada), "dica": textos.bancada, "acao": abrir_bancada})
+	lista.append({"onde": ponto(lugares.cama), "dica": textos.deitar, "acao": dormir})
+	return lista
+
+
+func alvo_do_morador(quem: String, onde: Vector3) -> Dictionary:
+	if quem == "Nicolau":
+		return {"onde": onde, "dica": textos.comprar, "acao": abrir_loja}
+	if textos.tratos.has(quem) and Partida.promessa == "" and Partida.tem_paciente():
+		return {"onde": onde, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": propor.bind(quem)}
+	if tem_conversa(quem):
+		return {"onde": onde, "dica": textos.conversar.format({"nome": textos.nomes[quem]}), "acao": conversar.bind(quem)}
+	return {"onde": onde, "dica": textos.falar.format({"nome": textos.nomes[quem]}), "acao": prosear_solto.bind(quem)}
+
+
+# O assunto de hoje acabou, mas ninguém fica mudo.
+func prosear_solto(quem: String) -> void:
+	var frases: Array = joao.frases() if quem == "Joao" else textos.prosa[quem]
+	var frase: String = Tempo.saudar(frases[Partida.dado.randi() % frases.size()], hora_de_agora())
+	if prosa.tem_caminho(quem):
+		prosa.solta(quem, frase)
+	else:
+		legendar(null, textos.nomes[quem], textos.disse.format({"nome": textos.nomes[quem], "frase": frase}))
+
+
+# O alvo mais próximo dentro do alcance, ou um dicionário vazio. Mede só no chão.
+func alvo_perto() -> Dictionary:
+	var melhor := {}
+	var menor := INF
+	if conversando:
+		return melhor
+	for alvo in alvos():
+		var metros := Vector2(alvo.onde.x - doutor.x, alvo.onde.z - doutor.z).length()
+		if metros > alvo.get("alcance", ALCANCE):
+			continue
+		metros += alvo.get("cede", 0.0)
+		if metros < menor:
+			menor = metros
+			melhor = alvo
+	return melhor
+
+
+func agir() -> void:
+	var alvo := alvo_perto()
+	if alvo:
+		alvo.acao.call()
+
+
+# --- A consulta ------------------------------------------------------------------
+
+func abrir_consulta() -> void:
+	abrir_painel()
+	abriu_consulta.emit()
+
+
+func acabou_a_consulta() -> void:
+	fechar_painel()
+	dizer_o_objetivo()
+
+
+# --- A rua -----------------------------------------------------------------------
+
+func abrir_painel() -> void:
+	legenda.set_meta("texto", "")
+	conversando = true
+
+
+func fechar_painel(cala := true) -> void:
+	painel.hide()
+	if cala:
+		Som.calar()
+	interlocutor = null
+	conversando = false
+	moradas.voltar_a_sala()
+
+
+func bater(id: String) -> void:
+	Som.tocar("madeira")
+	for visita in visitas:
+		if visita.ficha.id == id and not visita.caso.visitado:
+			visitar(visita)
+			return
+	moradas.chamar(id)
+
+
+func visitar(visita: Dictionary) -> void:
+	Partida.visitar(visita.caso)
+	avisar(textos.visita.format(visita.ficha) if Partida.vivo(visita.ficha.id) else textos_dos_casos.luto.visita.format(visita.ficha))
+	if visita.caso.desfecho == "milagre":
+		explicar_milagre(visita.ficha)
+
+
+func colher(erva: String) -> void:
+	Partida.colher(erva)
+	avisar(textos.colheu)
+
+
+func entrar() -> void:
+	Som.tocar("porta_abre")
+	leva_para = [ponto(lugares.entrada), 0.0]
+
+
+func sair() -> void:
+	Som.tocar("porta_abre")
+	leva_para = [ponto(lugares.na_rua), PI / 2]
+
+
+func preparar(receita: String) -> void:
+	Partida.preparar(receita)
+	Som.tocar("liquido")
+	abrir_bancada()
+
+
+# Como em vila/vila.gd, sem as armas escondidas: elas vêm com a etapa das lutas.
+func abrir_loja() -> void:
+	abrir_painel()
+	var frases: Dictionary = textos.painel_loja
+	var opcoes: Array[Dictionary] = []
+	for item: String in Partida.LOJA:
+		if not folclore.a_venda(item):
+			continue
+		var preco := "%d moedas" % Partida.LOJA[item]
+		if item in Partida.itens:
+			preco = frases.comprado
+		elif item in Partida.feito_hoje:
+			preco = frases.hoje
+		opcoes.append({"texto": "%s     (%s)" % [frases[item], preco], "ativa": Partida.pode_comprar(item), "acao": comprar.bind(item)})
+	if tem_conversa("Nicolau"):
+		opcoes.append({"texto": moradas.textos.opcoes.assunto, "acao": conversar.bind("Nicolau")})
+	elif prosa.tem_caminho("Nicolau"):
+		opcoes.append({"texto": prosa.textos.conversar.format({"nome": "Nicolau"}), "acao": prosa.solta.bind("Nicolau", moradas.fichas.Nicolau.cafe[0])})
+	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
+	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
+
+
+func comprar(item: String) -> void:
+	Partida.comprar(item)
+	Som.tocar("moeda")
+	abrir_loja()
+
+
+func misturar_na_mesa(_com_erva: bool) -> void:
+	Som.tocar("liquido")
+
+
+func arrumar_prateleira() -> void:
+	pass
+
+
+func corpo_de(alguem: Node3D) -> Node3D:
+	return alguem
+
+
+func dormir() -> void:
+	if Partida.tem_paciente():
+		avisar(textos.ainda_nao)
+		return
+	Partida.dormir()
+	Partida.guardar()
+	amanhecer()

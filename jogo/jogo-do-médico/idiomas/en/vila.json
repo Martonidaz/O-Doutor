@@ -1,9 +1,7 @@
 {
 	"{cidade}. {nome} espera no alpendre do consultório.": "{cidade}. {nome} is waiting on the porch of your office.",
-	"Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir. Sua casa é a azul, no fim da rua, perto da capela.": "That is all for today. Visit, talk, pick herbs or press N to sleep. Your house is the blue one, at the end of the street, near the chapel.",
 	"Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.": "Day {dia}. Nobody is waiting on the porch. Press N to let the day go by.",
 	"E   Falar com {nome}": "E   Talk to {nome}",
-	"W A S D: andar     Shift: correr     Mouse, Q e R: câmera     E: agir     F: bater ou lançar     C: defender     Espaço: esquivar     X: arma     Tab: mapa     M: menu": "W A S D: walk     Shift: run     Mouse, Q and R: camera     E: act     F: hit or throw     C: block     Space: dodge     X: weapon     Tab: map     M: menu",
 	"Bom dia, doutor! Se achegue, que a casa é sua e o café é novo!": "Good morning, doctor! Come on in, the house is yours and the coffee is fresh!",
 	"Dia, doutor. Calor da bexiga, né não?": "Morning, doctor. Devil of a heat, ain't it?",
 	"(Seu Juca vira o rosto.)": "(Seu Juca looks away.)",
@@ -47,7 +45,6 @@
 	"E   Sair para a rua": "E   Go out to the street",
 	"E   Usar a bancada": "E   Use the workbench",
 	"E   Dormir até amanhã": "E   Sleep until tomorrow",
-	"Ainda há gente esperando no consultório.": "There are still people waiting at the office.",
 	"{nome} descobriu que você mentiu. Ninguém gritou. Foi pior.": "{nome} found out that you lied. Nobody shouted. It was worse.",
 	"Ir embora sem responder": "Leave without answering",
 	"Encerrar a conversa": "End the conversation",
@@ -112,7 +109,6 @@
 	"E   Encarar quem vem aí": "E   Face the one coming",
 	"E   Falar no meio da briga": "E   Speak in the middle of the fight",
 	"E   Falar com o devoto": "E   Talk to the devotee",
-	"E   Falar com o soldado": "E   Talk to the soldier",
 	"E   Pegar o pote": "E   Grab the pot",
 	"E   Pegar a pedra": "E   Grab the stone",
 	"Aperte F ou clique para arremessar.": "Press F or click to throw.",
@@ -308,5 +304,13 @@
 	"Eu já sei aboiar. O boi é que ainda não sabe que sou eu.": "I already know how to sing to the herd. It's just that the oxen don't know it's me yet.",
 	"Gonçalo disse para eu não conversar. Bom dia, doutor!": "Gonçalo told me not to chat. Good morning, doctor!",
 	"Por hoje acabou, doutor. A história, não. Eu.": "That's all for today, doctor. Not the story. Me.",
-	"Volte amanhã, que eu estou deixando a próxima de molho.": "Come back tomorrow, I'm leaving the next one to soak."
+	"Volte amanhã, que eu estou deixando a próxima de molho.": "Come back tomorrow, I'm leaving the next one to soak.",
+	"Por hoje acabou. Siga as letras no mapa, ou aperte N para dormir e virar o dia. Sua casa é a azul, perto da capela.": "That is all for today. Follow the letters on the map, or press N to sleep and end the day. Your house is the blue one, near the chapel.",
+	"W A S D: andar   Shift: correr   Mouse: câmera   E: agir   F: bater   C: defender   Espaço: esquivar   X: arma   T: trocar   G: maleta   H: chapéu   Tab: mapa   M: menu": "W A S D: walk   Shift: run   Mouse: camera   E: act   F: hit   C: block   Space: dodge   X: weapon   T: switch   G: bag   H: hat   Tab: map   M: menu",
+	"Ainda há gente esperando no consultório. Atenda, ou espere anoitecer: quem ficar sem consulta volta amanhã.": "There are still people waiting at the office. See them, or wait for nightfall: whoever is left comes back tomorrow.",
+	"Anoiteceu. {nome} cansou de esperar no alpendre e volta amanhã.": "Night has fallen. {nome} got tired of waiting on the porch and will come back tomorrow.",
+	"Anoiteceu. {nome} e mais gente cansaram de esperar no alpendre. Voltam amanhã.": "Night has fallen. {nome} and others got tired of waiting on the porch. They will come back tomorrow.",
+	"Já passa das duas da madrugada. Durma, ou o sol vai nascer com você acordado.": "It is past two in the morning. Sleep, or the sun will rise with you still awake.",
+	"O sol nasceu e você não dormiu. O dia virou assim mesmo, mas o corpo não descansou.": "The sun came up and you did not sleep. The day changed all the same, but your body did not rest.",
+	"E   Falar com o soldado, ou pagar para ele esquecer": "E   Talk to the soldier, or pay him to forget"
 }

@@ -4,6 +4,7 @@ extends Control
 const RAIO := 78.0  # pontos na tela
 const METROS := 46.0  # quantos metros cabem do meio até a borda
 const Cidades = preload("res://regras/cidades.gd")
+const Letreiro = preload("res://vila/letreiro.gd")
 const Lugares = preload("res://regras/lugares.gd")
 # Uma imagem só, com quatro quadrados de 64 pontos por linha. A ordem é da esquerda para a direita, linha a linha.
 const FOLHA = preload("res://vila/icones.svg")
@@ -72,7 +73,7 @@ func icone(nome: String, lugar: Vector3, tamanho := 17.0, prende := false) -> vo
 	draw_texture_rect_region(folha, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
 
 
-# As missões: "?" é uma história que ninguém começou, e "!" é uma que espera por você.
+# A inicial de quem tem uma missão. Disco cheio é a que espera por você, e fica presa na borda.
 func letra(qual: String, lugar: Vector3, cor: Color, prende: bool) -> void:
 	var onde := na_tela(lugar)
 	if onde.length() > RAIO - 9:
@@ -80,8 +81,7 @@ func letra(qual: String, lugar: Vector3, cor: Color, prende: bool) -> void:
 			return
 		onde = onde.normalized() * (RAIO - 9)
 	onde += Vector2.ONE * RAIO
-	draw_circle(onde, 9.0, Color(0.1, 0.07, 0.05, 0.85))
-	draw_string(get_theme_default_font(), onde + Vector2(-9, 6), qual, HORIZONTAL_ALIGNMENT_CENTER, 18, 17, cor)
+	Letreiro.desenhar(self, qual, onde, 10.0, cor, prende)
 
 
 func _draw() -> void:
@@ -115,7 +115,7 @@ func _draw() -> void:
 		icone(id, Lugares.CAPITAL[id].centro, 19.0)
 	for alguem: Node3D in vila.jornada.gente.values():
 		if alguem.has_node("Sinal") and alguem.get_node("Sinal").visible:
-			icone("missao", alguem.global_position, 20.0)
+			letra(alguem.get_node("Sinal").get_meta("letra"), alguem.global_position, Letreiro.JORNADA, false)
 	for i in Trem.ESTACOES.size():
 		if Trem.funciona(i, Partida):
 			icone("trem", Vector3(Trem.TRILHO, 0, Trem.ESTACOES[i].z), 19.0)
@@ -140,7 +140,7 @@ func _draw() -> void:
 	if vila.perigo.roda.mestre and vila.perigo.roda.mestre.visible:
 		ponto(vila.perigo.roda.LUGAR, Color("e8963c"), 4.0)
 	if Partida.tem_paciente():
-		icone("paciente", vila.tonho.global_position, 20.0, true)
+		letra(Letreiro.inicial(vila.ficha.nome), vila.tonho.global_position, Letreiro.DOENTE, true)
 	if vila.cultura.entrega:
 		icone("entrega", vila.cultura.destino.global_position, 20.0, true)
 	if vila.moradas.destino():
@@ -156,9 +156,9 @@ func _draw() -> void:
 		if not visita.caso.visitado:
 			ponto(visita.porta.global_position, Color("ffe08a"), 3.5, true)
 	if vila.cena.espera_na_rua():
-		icone("historia", vila.cena.palco.global_position, 22.0, true)
+		letra(vila.cena.letra(), vila.cena.palco.global_position, Letreiro.HISTORIA, true)
 	elif vila.cena.convite:
-		icone("historia", vila.cena.convite.global_position, 18.0)
+		letra(vila.cena.convite.get_node("Sinal").get_meta("letra"), vila.cena.convite.global_position, Letreiro.HISTORIA, true)
 	for item: Array in vila.borboleta.no_mapa():
 		ponto(item[0], item[1], 4.5, true)
 	for marca: Dictionary in vila.missoes.no_mapa():
@@ -169,10 +169,16 @@ func _draw() -> void:
 				ponto(alguem.global_position, Color("ff5040"), 4.0, true, true)
 			"capanga", "valentao", "ladrao":
 				ponto(alguem.global_position, Color("b03cff"), 4.0, true, true)
+			"morador":
+				if alguem.brigando or alguem.cobrando:
+					ponto(alguem.global_position, Color("b03cff"), 4.0, true, true)
 			"visita":  # quem vem dizer o que sente: vermelho é encrenca
 				ponto(alguem.global_position, Color("ff8a70") if Partida.afinidade(alguem.quem) < 0 else Color("a8e67a"), 4.0, true, Partida.afinidade(alguem.quem) < 0)
 			"devoto":
 				ponto(alguem.global_position, Color.WHITE, 2.5)
+	for bicho in vila.get_node("Bichos").get_children():
+		if bicho.brigando:
+			ponto(bicho.global_position, Color("ff9a2e"), 4.5, true, true)
 	draw_arc(meio, RAIO, 0, TAU, 48, Color(0.15, 0.1, 0.07, 0.9), 3.0, true)
 	var seta := PackedVector2Array([meio + Vector2(0, -8), meio + Vector2(5.5, 6), meio + Vector2(0, 3), meio + Vector2(-5.5, 6)])
 	var giro: float = vila.jogador.braco.rotation.y - vila.jogador.boneco.rotation.y + PI

@@ -48,7 +48,8 @@
   "amanha": "Hoje não entrou. Beba água, durma e volte amanhã.",
   "jogou": "Bonito jogo, doutor. O senhor já cai feito gente.",
   "musicas": {
-    "olhar": {"arquivo": "roda_angola", "titulo": "Balança, maré", "bpm": 88, "batidas_por_verso": 8, "entrada": 16, "palmas": 4,
+    "olhar": [
+    {"arquivo": "roda_angola", "toque": "angola", "titulo": "Balança, maré", "bpm": 88, "batidas_por_verso": 8, "entrada": 16, "palmas": 4,
       "coro": [6, 8, 10, 12, 14, 16], "letra": [
       "Iê!",
       "Carregou saco no porto, onze anos sem parar",
@@ -68,7 +69,43 @@
       "A roda dá sua volta e me devolve ao lugar",
       "Balança, maré, balança!"
     ]},
-    "jogar": {"arquivo": "roda_sao_bento", "titulo": "O chão ensina", "bpm": 112, "batidas_por_verso": 8, "entrada": 8, "palmas": 3,
+    {"arquivo": "roda_cabaca", "toque": "angola", "titulo": "Cabaça vazia", "bpm": 82, "batidas_por_verso": 8, "entrada": 16, "palmas": 4,
+      "coro": [5, 7, 9, 11, 13, 15], "letra": [
+      "Iê!",
+      "Minha cabaça é vazia, por isso sabe cantar",
+      "Quem anda cheio de si não deixa o som entrar",
+      "O arame veio da cerca que prendia o meu avô",
+      "Hoje ele canta na roda, e a cerca se acabou",
+      "Canta, cabaça, canta!",
+      "Uma pedra, uma vareta, um caxixi na mão",
+      "Canta, cabaça, canta!",
+      "Quem não tem ouro nem terra tem a voz e tem o chão",
+      "Canta, cabaça, canta!",
+      "Menino, chegue mais perto, que a roda não tem portão",
+      "Canta, cabaça, canta!",
+      "O mais velho joga baixo, com a cabeça no coração",
+      "Canta, cabaça, canta!",
+      "Quando o arame se calar, fica o canto do irmão",
+      "Canta, cabaça, canta!"
+    ]},
+    {"arquivo": "roda_jangada", "toque": "benguela", "titulo": "Jangada sem dono", "bpm": 94, "batidas_por_verso": 8, "entrada": 8, "palmas": 4,
+      "coro": [1, 3, 5, 7, 9, 11], "letra": [
+      "Saí de casa cedinho, com o vento por patrão",
+      "Ô, jangada, me leva pro mar!",
+      "O mar não pede licença, nem carta de alforria",
+      "Ô, jangada, me leva pro mar!",
+      "Quem rema contra a corrente aprende a força que tem",
+      "Ô, jangada, me leva pro mar!",
+      "Quem rema junto com outro chega mais longe também",
+      "Ô, jangada, me leva pro mar!",
+      "A onda derruba o moço, a onda torna a erguer",
+      "Ô, jangada, me leva pro mar!",
+      "Quem joga com a maré não tem medo de perder",
+      "Ô, jangada, me leva pro mar!"
+    ]}
+    ],
+    "jogar": [
+    {"arquivo": "roda_sao_bento", "toque": "sao_bento", "titulo": "O chão ensina", "bpm": 112, "batidas_por_verso": 8, "entrada": 8, "palmas": 3,
       "coro": [1, 3, 5, 7, 9, 11], "letra": [
       "O doutor entrou na roda, cheio de medicina",
       "Cuidado que o chão ensina!",
@@ -82,6 +119,37 @@
       "Cuidado que o chão ensina!",
       "Quem sabe derrubar gente também levanta a pessoa",
       "Cuidado que o chão ensina!"
+    ]},
+    {"arquivo": "roda_poeira", "toque": "sao_bento", "titulo": "Poeira do largo", "bpm": 118, "batidas_por_verso": 8, "entrada": 8, "palmas": 3,
+      "coro": [1, 3, 5, 7, 9, 11], "letra": [
+      "Levantou poeira no largo, quem foi que mandou varrer?",
+      "Foi o pé do capoeira!",
+      "Não foi vento nem boiada, e eu cheguei aqui pra ver",
+      "Foi o pé do capoeira!",
+      "O soldado veio olhar, esqueceu de me prender",
+      "Foi o pé do capoeira!",
+      "A beata fez o sinal e ficou até anoitecer",
+      "Foi o pé do capoeira!",
+      "Meu chapéu caiu no chão, e ninguém viu quem bateu",
+      "Foi o pé do capoeira!",
+      "Quem procura o valentão já passou e não percebeu",
+      "Foi o pé do capoeira!"
+    ]},
+    {"arquivo": "roda_samba", "toque": "samba", "titulo": "Samba do lampião", "bpm": 104, "batidas_por_verso": 8, "entrada": 8, "palmas": 4,
+      "coro": [1, 3, 5, 7, 9, 11], "letra": [
+      "Acenda esse lampião, que a roda vai virar",
+      "Samba, morena, samba!",
+      "Quem jogou já está cansado, quem olhou vai ter que entrar",
+      "Samba, morena, samba!",
+      "A saia rodou ligeiro, o chão ficou pequenino",
+      "Samba, morena, samba!",
+      "O velho largou a bengala, sambou que nem menino",
+      "Samba, morena, samba!",
+      "O doutor bateu a palma no lugar que não devia",
+      "Samba, morena, samba!",
+      "Mas quem erra dando risada acerta no outro dia",
+      "Samba, morena, samba!"
     ]}
+    ]
   }
 }

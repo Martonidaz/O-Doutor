@@ -45,7 +45,7 @@ func abrir() -> void:
 func mostrar_tudo(foco := 0) -> void:
 	filmar(3.0, 0.95)
 	var opcoes: Array[Dictionary] = []
-	for lugar: String in GuardaRoupa.PECAS:
+	for lugar: String in GuardaRoupa.lugares(Partida):
 		opcoes.append({"texto": "%s:   %s" % [textos.lugares[lugar], textos.pecas[Partida.aparencia[lugar]].nome],
 			"acao": mostrar.bind(lugar)})
 	opcoes.append({"texto": textos.fechar, "acao": fechar})
@@ -70,9 +70,9 @@ func mostrar(lugar: String) -> void:
 			usar(lugar, peca)
 			Som.tocar("folhas", null, 0.7)
 			mostrar(lugar)})
-	opcoes.append({"texto": textos.voltar, "acao": mostrar_tudo.bind(GuardaRoupa.PECAS.keys().find(lugar))})
+	opcoes.append({"texto": textos.voltar, "acao": mostrar_tudo.bind(GuardaRoupa.lugares(Partida).find(lugar))})
 	var texto: String = textos.pecas[em_uso].historia
-	if pecas.size() < GuardaRoupa.PECAS[lugar].size():
+	if pecas.size() < GuardaRoupa.pecas_de(lugar, Partida).size():
 		texto += "\n\n" + textos.faltam
 	vila.painel.mostrar(textos.lugares[lugar], texto, opcoes)
 	focar(pecas.find(em_uso))

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
 [ext_resource type="Script" path="res://menu/opcoes.gd" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://menu/teia.gd" id="6"]
 [ext_resource type="Script" path="res://rede/painel.gd" id="junto"]
 [ext_resource type="Script" path="res://menu/caminho.gd" id="caminho"]
+[ext_resource type="Script" path="res://menu/guia.gd" id="guia"]
 
 [node name="Menu" type="Control"]
 process_mode = 3
@@ -154,11 +155,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Continuar"
 
-[node name="AbrirJunto" type="Button" parent="Centro/Papel/Coluna/Botoes"]
+[node name="AbrirGuia" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Jogar junto"
+text = "Como avançar"
 
 [node name="AbrirOpcoes" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
@@ -171,6 +172,12 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "A sua vida"
+
+[node name="AbrirJunto" type="Button" parent="Centro/Papel/Coluna/Botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Jogar junto"
 
 [node name="IrAoInicio" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
@@ -228,6 +235,12 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("caminho")
+
+[node name="Guia" type="PanelContainer" parent="CentroDaTeia"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("guia")
 
 [node name="Junto" type="PanelContainer" parent="CentroDasOpcoes"]
 unique_name_in_owner = true

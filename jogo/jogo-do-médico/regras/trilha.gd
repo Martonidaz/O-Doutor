@@ -13,7 +13,7 @@ static func do_momento(agora: Dictionary) -> String:
 	if agora.em_casa:
 		return "casa"
 	if agora.forro or agora.roda:
-		return ""  # quem toca são os músicos da praça, ou a roda de capoeira. A trilha não toca por cima deles
+		return ""  # quem toca são os músicos da praça, a roda de capoeira ou alguém na rua. A trilha não toca por cima deles
 	if agora.noite:
 		return "noite"
 	if agora.tempo in ["chuva", "verde"]:

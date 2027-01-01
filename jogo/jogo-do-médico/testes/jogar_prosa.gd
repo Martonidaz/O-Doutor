@@ -163,7 +163,7 @@ func responder_pelo_teclado() -> void:
 	await acao("falar")
 	conferir("o painel abre na hora, sem esperar a câmera", vila.painel.visible and "cinco moedas" in texto())
 	conferir("a barra da paciência aparece", vila.painel.get_node("%Paciencia").visible)
-	conferir("há quatro jeitos de responder, calar e sair (%d)" % botoes().size(), botoes().size() == 6 and botao("mentir: ") != null)
+	conferir("há quatro jeitos de responder, calar, brigar e sair (%d)" % botoes().size(), botoes().size() == 7 and botao("mentir: ") != null)
 	await foto("conversa")
 	await tecla(KEY_1)
 	conferir("a tecla 1 dá as moedas", partida.dinheiro == 5 and "Deus lhe pague" in texto())

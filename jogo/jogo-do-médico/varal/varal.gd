@@ -76,9 +76,9 @@ func _process(delta: float) -> void:
 		conferir()
 
 
-# Some quando a tela é de outra coisa: a consulta, um painel aberto ou uma cena da história.
+# Some quando a tela é de outra coisa: a consulta, um painel aberto, o passeio ou uma cena da história.
 func aparece() -> bool:
-	if vila.painel.visible or vila.lugar_da_consulta.get_child_count() > 0:
+	if vila.painel.visible or vila.lugar_da_consulta.get_child_count() > 0 or vila.passeio.tocando:
 		return false
 	return vila.tiroteio.ligado or not vila.cena.tocando
 

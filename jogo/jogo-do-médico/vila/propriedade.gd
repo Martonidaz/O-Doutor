@@ -10,7 +10,6 @@ const Oficio = preload("res://regras/oficio.gd")
 const Veiculos = preload("res://regras/veiculos.gd")
 const Veiculo = preload("res://vila/veiculo.gd")
 const Reforma = preload("res://vila/reforma.gd")
-const Figurino = preload("res://vila/figurino.gd")
 const POR_PAGINA := 7
 const PARADAS: Array[Vector3] = [Vector3(3.9, 0, 39.0), Vector3(3.9, 0, 34.0), Vector3(3.9, 0, 29.0)]  # onde cada veículo amanhece: do lado de lá da rua fica a roda de capoeira
 
@@ -281,7 +280,7 @@ func vender(loja: String, pagina: int) -> void:
 
 # O que saiu da mão sai também do corpo, da casa e da rua.
 func mudou_de_dono() -> void:
-	Figurino.arrumar(vila.jogador.boneco, Partida.aparencia)
+	vila.bau.arrumar()
 	reforma.arrumar()
 	for tipo: String in estacionados.keys():
 		if not tipo in Partida.veiculos:

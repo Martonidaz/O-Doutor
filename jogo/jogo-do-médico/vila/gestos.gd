@@ -324,8 +324,12 @@ func calar(quem: Node3D) -> void:
 
 
 func soltar_camera() -> void:
-	for quem: Node3D in gesticulando.keys():
-		calar(quem)
+	for quem: Variant in gesticulando.keys():
+		if is_instance_valid(quem):
+			calar(quem)
+		else:  # quem falava já foi embora da rua
+			gesticulando[quem].kill()
+			gesticulando.erase(quem)
 	camera.v_offset = 0.0
 	jogador.get_node("BracoDaCamera/Camera").make_current()
 
@@ -369,5 +373,5 @@ func misturar(garrafa: Node3D, erva: Node3D, com_erva: bool) -> void:
 	await braco(boneco, "E", "estender", 0.4)
 	garrafa.hide()
 	await braco(boneco, "E", "solto", 0.3)
-	boneco.tem_maleta = true
+	boneco.tem_maleta = Partida.com_maleta()
 	boneco.posando = false

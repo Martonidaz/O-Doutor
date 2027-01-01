@@ -38,6 +38,7 @@ const Ritos = preload("res://regras/ritos.gd")
 const Borboleta = preload("res://regras/borboleta.gd")
 const Missoes = preload("res://regras/missoes.gd")
 const Segredo = preload("res://regras/segredo.gd")
+const Crimes = preload("res://regras/crimes.gd")
 const Vida = preload("res://regras/vida.gd")
 const Contador = preload("res://regras/contador.gd")
 const Politica = preload("res://regras/politica.gd")
@@ -76,6 +77,9 @@ func _init() -> void:
 	testar_evento()
 	testar_gravacao()
 	testar_rua()
+	testar_crimes()
+	testar_suborno()
+	testar_maus_tratos()
 	testar_milagre()
 	testar_tempo()
 	testar_calendario()
@@ -337,7 +341,7 @@ func testar_moradas() -> void:
 	var partida := nova_partida()
 	var habilidades: Array = partida.pontos.keys()
 	partida.free()
-	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "jeito", "falha", "depois", "marca"]
+	const EFEITOS := ["texto", "fim", "intimidade", "intimidade_la", "honra", "fama", "dinheiro", "vida", "suspeita", "ervas", "garrafas", "custo", "pratica", "convencer", "jeito", "falha", "depois", "marca", "crime"]
 	var ruins := respostas.filter(func(resposta: Dictionary) -> bool:
 		var falha: Dictionary = resposta.get("falha", {"fim": ""})
 		return not (resposta.keys() + falha.keys()).all(func(chave: String) -> bool: return chave in EFEITOS) \
@@ -1035,6 +1039,83 @@ func nova_partida() -> RegrasPartida:
 	return partida
 
 
+# Cada crime é uma acusação à parte, e é ela que o soldado lê.
+func testar_crimes() -> void:
+	var partida := nova_partida()
+	conferir("sem crime, sem acusação", Crimes.principal(partida.acusacoes), "queixa")
+	for crime: String in Crimes.LISTA:
+		partida = nova_partida()
+		var ficha: Dictionary = Crimes.LISTA[crime]
+		partida.cometer(crime)
+		conferir("%s visto pesa na polícia, na honra e na fama" % crime, [partida.suspeita, partida.honra, partida.fama],
+			[ficha.suspeita, ficha.honra, 50 + ficha.fama])
+		conferir("%s vira acusação" % crime, Crimes.principal(partida.acusacoes), crime)
+	partida = nova_partida()
+	partida.cometer("maus_tratos", "", false)
+	conferir("sem ninguém por perto, só a honra sabe", [partida.suspeita, partida.honra, partida.fama, partida.acusacoes], [0, Crimes.LISTA.maus_tratos.honra, 50, {}])
+	partida.cometer("roubo", "Rita", false)
+	conferir("quem é roubado dá pela falta, mesmo sem ver", partida.suspeita, floori(Crimes.LISTA.roubo.suspeita / 3.0))
+	conferir("e o jogo lembra de quem", partida.aconteceu("cometeu_roubo", "Rita"), 1)
+	partida = nova_partida()
+	partida.agredir()
+	conferir("bater em alguém custa o mesmo de antes", [partida.suspeita, partida.honra, partida.fama, Crimes.principal(partida.acusacoes)], [30, -5, 47, "briga"])
+	partida.cometer("roubo")
+	partida.cometer("roubo")
+	conferir("a acusação maior vem primeiro", Crimes.nomes(partida.acusacoes), ["roubo", "briga"] as Array[String])
+	partida.levantar_suspeita(-100)
+	conferir("sem suspeita, as acusações caducam", partida.acusacoes, {})
+	partida.levantar_suspeita(30, "imposto")
+	partida.guardar()
+	partida.comecar()
+	partida.carregar()
+	conferir("a acusação vai para o arquivo", Crimes.nomes(partida.acusacoes), ["imposto"] as Array[String])
+	partida.foi_preso()
+	conferir("quem cumpriu a noite não deve mais nada", [partida.suspeita, partida.acusacoes], [0, {}])
+	var perigo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
+	conferir("toda acusação tem nome e fala do soldado", Crimes.TODOS.filter(func(crime: String) -> bool:
+		return not perigo.crimes.nomes.has(crime) or not perigo.encontros.soldado.acusa.has(crime)), [])
+
+
+func testar_suborno() -> void:
+	conferir("quem é mais procurado paga mais", Crimes.PRECO[1] < Crimes.PRECO[2] and Crimes.PRECO[2] < Crimes.PRECO[3], true)
+	conferir("e é mais difícil de aceitar", Crimes.chance_de_suborno(1, 0, 1) > Crimes.chance_de_suborno(3, 0, 1), true)
+	conferir("quem já pagou muito paga mais", Crimes.preco_do_suborno(1, 2) > Crimes.preco_do_suborno(1, 0), true)
+	var partida := nova_partida()
+	partida.levantar_suspeita(60, "roubo")
+	partida.dinheiro = 5
+	conferir("sem moedas não há conversa", [partida.subornar(), partida.dinheiro, partida.suspeita], ["", 5, 60])
+	partida.dinheiro = 100
+	var custo: int = partida.preco_do_suborno()
+	partida.dado.seed = semente_que_da(partida, true)
+	conferir("ele aceita, esquece tudo e leva as moedas", [partida.subornar(), partida.dinheiro, partida.suspeita, partida.acusacoes], ["aceitou", 100 - custo, 0, {}])
+	conferir("e da próxima vez custa mais", Crimes.preco_do_suborno(2, 1) > custo, true)
+	partida.levantar_suspeita(60, "roubo")
+	partida.dado.seed = semente_que_da(partida, false)
+	var tinha: int = partida.dinheiro
+	conferir("ele recusa: as moedas ficam, e há mais uma acusação", [partida.subornar(), partida.dinheiro, partida.suspeita, partida.acusacoes.has("suborno")], ["recusou", tinha, 60 + Crimes.LISTA.suborno.suspeita, true])
+
+
+# Uma semente em que o próximo sorteio fica de um lado ou do outro da chance.
+func semente_que_da(partida: RegrasPartida, sim: bool) -> int:
+	var teste := RandomNumberGenerator.new()
+	for i in 1000:
+		teste.seed = i
+		if (teste.randf() * 100 < partida.chance_de_suborno()) == sim:
+			return i
+	return 0
+
+
+func testar_maus_tratos() -> void:
+	var partida := nova_partida()
+	conferir("bicho de casa é manso", ["cachorro", "gato", "galinha", "jumento", "cabra", "bode", "ovelha", "porco", "cavalo"].all(Bichos.manso), true)
+	conferir("onça, cobra e veado não são", ["onca", "cobra", "caititu", "raposa", "tatu", "veado", "calango", "asa_branca", "urubu"].any(Bichos.manso), false)
+	partida.amigos.append("Baleia")
+	partida.bichos.Baleia = {"amizade": 30, "fome": 0}
+	Bichos.maltratar(partida, "Baleia", true)
+	conferir("bater na Baleia custa a amizade dela, honra e uma queixa", [Bichos.amizade(partida, "Baleia") < 0, "Baleia" in partida.amigos, partida.honra, partida.suspeita],
+		[true, false, Crimes.LISTA.maus_tratos.honra, Crimes.LISTA.maus_tratos.suspeita])
+
+
 func testar_rua() -> void:
 	var partida := nova_partida()
 	conferir("sem suspeita, nenhuma estrela", partida.procurado(), 0)
@@ -1685,7 +1766,7 @@ func testar_briga() -> void:
 	conferir("facão contra mão vazia pesa", Briga.fim("venceu", false, "facao"), {"dinheiro": 0, "honra": -3, "fama": 4, "suspeita": 15})
 	conferir("contra outro armado, não", Briga.fim("venceu", false, "facao", true).suspeita, 0)
 	conferir("ninguém vem nos dois primeiros dias, e o primeiro vem com certeza",
-		[Briga.vem_alguem(2, false, 0, 0.0), Briga.vem_alguem(3, false, 0, 0.99), Briga.vem_alguem(4, true, 0, 0.4), Briga.vem_alguem(4, true, -20, 0.4)], [false, true, false, true])
+		[Briga.vem_alguem(1, false, 0, 0.0), Briga.vem_alguem(2, false, 0, 0.99), Briga.vem_alguem(4, true, 0, 0.5), Briga.vem_alguem(4, true, -20, 0.5)], [false, true, false, true])
 	var perigo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/perigo.json"))
 	var t: Dictionary = perigo.briga
 	for humor: String in Briga.HUMORES:
@@ -2186,7 +2267,7 @@ func testar_estado() -> void:
 		uma.free()
 	var textos := ler_json("asseio")
 	conferir("todo estado que se vê tem nome no menu", Estado.PESOS.keys().filter(func(estado: String) -> bool: return not textos.estados.has(estado)), ["doente"])
-	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.fala_pijama)), true)
+	conferir("o soldado tem voz para o pijama", ResourceLoader.exists(Som.arquivo_da_fala("soldado", ler_json("perigo").encontros.soldado.acusa.pijama)), true)
 
 
 # --- Os tipos de atendimento -------------------------------------------------
@@ -2681,6 +2762,29 @@ func testar_governos() -> void:
 	conferir("com guarda não há ladrão, com Teodorico há mais assalto",
 		[Acasos.pesos(5, true, 50, 0, 0, 0, 1).roubo, Acasos.pesos(5, true, 50, 0, 0, 1, 2).assalto], [0, 12])
 	conferir("todo governo tem presente, menos o do próprio doutor", Politica.PRESENTES.keys(), Politica.GOVERNOS.keys().filter(func(quem: String) -> bool: return quem != Politica.BENTO))
+	conferir("quem é malquisto leva mais encontrão", Acasos.pesos(5, false, 0, -60, 0).encontrao > Acasos.pesos(5, false, 0, 0, 0).encontrao, true)
+	conferir("no mato aparece fera; de dia, na rua, não", [Acasos.pesos(5, false, 0, 0, 0, 1, 1, true).fera, Acasos.pesos(5, false, 0, 0, 0).fera], [7, 0])
+	testar_rixas()
+
+
+func testar_rixas() -> void:
+	const Rixas = preload("res://regras/rixas.gd")
+	const Feras = preload("res://regras/feras.gd")
+	const Quebraveis = preload("res://regras/quebraveis.gd")
+	const DosBichos = preload("res://regras/bichos.gd")
+	conferir("a raiva vira chance de vir cobrar", [Rixas.chance_de_cobrar(0), Rixas.chance_de_cobrar(-14), Rixas.chance_de_cobrar(-15), Rixas.chance_de_cobrar(-40), Rixas.chance_de_cobrar(-100)], [0, 0, 25, 50, 85])
+	conferir("a mão nua quebra pela metade", [Rixas.estrago(3, false), Rixas.estrago(1, false), Rixas.estrago(3, true)], [1, 1, 3])
+	conferir("na água vem jacaré, e no primeiro dia só bicho pequeno", [Feras.quem_vem(9, true, true, 0.5), Feras.quem_vem(1, true, false, 0.1), Feras.quem_vem(1, true, false, 0.9)], ["jacare", "teiu", "caititu"])
+	conferir("a pintada espera uma semana", [Feras.quem_vem(6, true, false, 0.999), Feras.quem_vem(7, true, false, 0.999)], ["teiu", "pintada"])
+	conferir("uma em cada cinco tem moeda", [Quebraveis.achado(0.0), Quebraveis.achado(0.19), Quebraveis.achado(0.2)], [1, 3, 0])
+	var das_feras: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/feras.json"))
+	var dos_animais: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/animais.json")).bicho
+	for tipo: String in Feras.LISTA:
+		conferir("%s tem gênio, distância e frases" % tipo, DosBichos.JEITO.has(tipo) and DosBichos.GUARDA.has(tipo) and das_feras.vem.has(tipo) and das_feras.nomes.has(tipo) and dos_animais.mordeu.has(tipo), true)
+	var das_rixas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/rixas.json"))
+	var sem_nome: Array = Quebraveis.TIPOS.keys().filter(func(tipo: String) -> bool: return not das_rixas.destruiu.nomes.has(tipo))
+	conferir("toda coisa que quebra tem nome", sem_nome, [])
+	conferir("um valente para cada lugar", das_rixas.valentes.lista.size(), Rixas.LUGAR_DO_VALENTE.size())
 
 
 func testar_complo() -> void:

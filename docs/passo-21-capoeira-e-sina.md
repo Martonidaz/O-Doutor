@@ -8,7 +8,7 @@ Este passo tem duas partes. Na primeira, o doutor aprende três golpes com Mestr
 |---|---|
 | `regras/capoeira.gd` | os golpes, a aula e a lei de 1890, só com números |
 | `vila/roda.gd` | o mestre, a música, as palmas e a aula |
-| `ferramentas/gerar_roda.py` | fabrica as duas músicas da roda |
+| `ferramentas/gerar_roda.py` | fabrica as seis músicas da roda |
 | `regras/sina.gd` | quem jura, por quê e quando vem |
 | `vila/sina.gd` | acertar as contas, o matador e a tela do fim |
 | `vila/briga.gd` | `jogar_capoeira`, `quem_leva` e `gingar` |
@@ -71,14 +71,14 @@ Quem aprendeu o primeiro golpe também **ginga** quando briga de mãos limpas, e
 
 ### A música da roda
 
-Antes, a roda tinha só um berimbau repetindo, e a viola da vila tocava por cima dele. Agora são duas músicas cantadas, compostas para o jogo na forma tradicional: um puxa o verso, e a roda responde.
+Antes, a roda tinha só um berimbau repetindo, e a viola da vila tocava por cima dele. Agora são seis músicas cantadas, compostas para o jogo na forma tradicional: um puxa o verso, e a roda responde.
 
 | Ficha | Música | Quando toca | Toque do berimbau |
 |---|---|---|---|
-| `olhar` | "Balança, maré", 88 batidas por minuto | o dia todo, enquanto você assiste | Angola, lento |
-| `jogar` | "O chão ensina", 112 batidas por minuto | da entrada na roda até o fim da aula ou do jogo | São Bento Grande, rápido |
+| `olhar`, a primeira | "Balança, maré", 88 batidas por minuto | o dia todo, enquanto você assiste | Angola, lento |
+| `jogar`, a primeira | "O chão ensina", 112 batidas por minuto | da entrada na roda até o fim da aula ou do jogo | São Bento Grande, rápido |
 
-A primeira conta a vida de Mestre Aniceto, que comprou a própria liberdade carregando saco no porto.
+As outras quatro estão em [Passo 29](passo-29-musica-na-rua.md). A primeira conta a vida de Mestre Aniceto, que comprou a própria liberdade carregando saco no porto.
 
 **A ficha**, em `textos/capoeira.json`:
 
@@ -134,7 +134,7 @@ O som está no canal `Forro`, que obedece ao volume da Música e abaixa quando a
 - **Pandeiro e palmas**: ruído filtrado que some depressa. Cada palma são três estalos quase juntos, porque três pessoas nunca batem no mesmo instante.
 - **Vozes**: a mesma técnica do forró, em `gerar_canto.py`. O coro são quatro vozes, três de homem e uma de mulher, com até 35 milésimos de segundo de atraso entre elas.
 
-Para mudar um verso, edite `textos/capoeira.json` e rode `python ferramentas/gerar_roda.py angola`, ou `sao_bento`. Leva cerca de um minuto.
+Para mudar um verso, edite `textos/capoeira.json` e rode `python ferramentas/gerar_roda.py angola`, `sao_bento`, `cabaca`, `jangada`, `poeira` ou `samba`. Cada uma leva cerca de um minuto.
 
 ## 2. O risco de morrer
 

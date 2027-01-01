@@ -104,6 +104,10 @@ const TIPOS := {
 
 # Em moedas. Os cinco remédios do começo têm o preço em regras/partida.gd.
 const CUSTOS := {"ferro": 2, "vermifugo": 2, "feijao": 1, "cuidado": 1, "caldo": 1, "limpar_ferida": 1}
+# O que só se faz com a maleta: os vidros, o metal e a linha. O resto sai das mãos, da cozinha ou da conversa.
+const REMEDIOS_DA_MALETA: Array[String] = ["quinino", "xarope", "ferro", "vermifugo", "cuidado", "limpar_ferida", "tirar_espinho", "sangria"]
+const EXAMES_DA_MALETA: Array[String] = ["pulmao", "mancha", "reflexo", "ovos", "pupila"]
+const PASSOS_DA_MALETA: Array[String] = ["costurar", "pinca", "gole"]
 # Remédios que nunca servem, e o que fazem à honra na hora.
 const CRUEIS := {"asilo": -8, "sangria": -3}
 const PASSOS_POSSIVEIS := 4  # o que dá tempo de fazer antes que o sangue decida sozinho

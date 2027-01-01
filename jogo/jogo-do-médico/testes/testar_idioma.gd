@@ -69,7 +69,7 @@ func testar_frases() -> void:
 	conferir("o que ninguém traduziu fica em português", diz("Isto ninguém traduziu ainda.") == "Isto ninguém traduziu ainda.")
 	lingua.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES)
 	lingua.memoria.clear()
-	conferir("no celular, a dica em inglês fala do dedo", diz("E   Falar com Dona Zefa") == "Talk to Dona Zefa" and "tap Sleep" in diz("Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir. Sua casa é a azul, no fim da rua, perto da capela."))
+	conferir("no celular, a dica em inglês fala do dedo", diz("E   Falar com Dona Zefa") == "Talk to Dona Zefa" and "tap Sleep" in diz("Por hoje acabou. Siga as letras no mapa, ou aperte N para dormir e virar o dia. Sua casa é a azul, perto da capela."))
 
 
 func listar_o_que_falta() -> void:
