@@ -18,7 +18,7 @@ botão de controle. Agora dá para jogar só com ele, no computador também.
 | View | Create | Mapa | Tab |
 | Menu | Options | Menu | M |
 
-Na tela aparecem os nomes do Xbox. Os símbolos do PlayStation ficam para quando houver acesso ao kit da Sony.
+Com um controle da Sony, a tela mostra os símbolos dele. Com qualquer outro, os nomes do Xbox.
 
 ## Como funciona
 
@@ -53,8 +53,47 @@ opções ou das habilidades para o menu, e do menu para o jogo.
 O teste joga só com o controle, do menu inicial até dormir, e procura textos que ainda citem teclas.
 Ele simula os botões. Falta experimentar com um controle de verdade na mão.
 
+## Escrever sem teclado
+
+`controle/teclado.gd` é um teclado desenhado na tela. Ele abre com o A em cima de qualquer lugar de escrever
+(o nome de uma receita, o seu nome em "Jogar junto"), e nenhuma dessas telas precisou saber que ele existe.
+
+- **Ouve antes de todos.** O Godot entrega cada botão primeiro a quem entrou por último na árvore. O teclado entra
+  na hora de abrir, pega o evento e chama `set_input_as_handled`: o resto do jogo não vê nada.
+- **Repetir.** Segurar o direcional ou o X espera 0,4 segundo e depois repete a cada 0,09 (umas 11 vezes por
+  segundo), como um teclado de verdade.
+- **Da fileira de dez teclas para a de quatro.** A conta usa o meio da tecla como fração da fileira:
+  (coluna + 0,5) / 10. A coluna 7 dá 0,75, e 0,75 × 4 = 3: cai na quarta tecla, a que está embaixo dela.
+
+## Os símbolos do PlayStation
+
+`Input.get_joy_info` dá o número do fabricante, e o da Sony é 0x054C. Se ele não vier, vale o nome do aparelho.
+Os textos continuam escritos uma vez só: `no_aparelho` troca A por ✕, LB por L1, e assim por diante.
+
+As fontes do jogo não têm ✕ ○ □ △. `ferramentas/gerar_simbolos.py` desenha os quatro numa fonte de 1 KB, que entra
+como reserva das outras: quando falta uma letra, o Godot procura nela.
+
+## Quando o controle desliga
+
+Se acaba a pilha do controle que está na mão, o jogo guarda o lugar: abre o menu, para e avisa.
+
+## Os outros modos gráficos
+
+O jogo usa o Compatibility (OpenGL). Os consoles não têm OpenGL, e a versão do Godot para eles pode exigir outro modo.
+Em 1º de janeiro de 2027, `jogar_controle.gd` passou nos três, com imagens, num computador sem placa de vídeo:
+
+| Modo | Falhas | Brilho médio da rua de manhã (0 a 255) |
+| --- | --- | --- |
+| Compatibility | 0 | 137 |
+| Mobile | 0 | 113 |
+| Forward+ | 0 | 115 |
+
+A rua fica cerca de 17% mais escura nos outros dois. Se for preciso trocar, o acerto é na força do sol e da luz
+ambiente, em `vila/ceu.gd`. Não foram vistos a noite, a chuva, o incêndio nem a velocidade numa placa de verdade.
+
+    godot --path . --rendering-method mobile --fixed-fps 60 --script res://testes/jogar_controle.gd -- pasta
+
 ## O que ainda falta para um console
 
-- Dar nome a uma receita usa o teclado. Com o controle dá para aceitar o nome sugerido, mas não para escrever outro.
-- Guardar a partida pelo sistema do console, trocar de usuário e pausar quando o controle desliga dependem dos
-  kits oficiais, que são fechados.
+- A ferramenta que exporta o Godot para Xbox e PlayStation, prevista para 2027, e o cadastro como empresa.
+- Guardar a partida pelo sistema do console e trocar de usuário, que dependem dos kits oficiais, que são fechados.

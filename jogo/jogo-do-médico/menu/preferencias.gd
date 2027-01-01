@@ -115,9 +115,9 @@ func falar_em(lingua: String) -> void:
 	if lingua != "pt":
 		traducao = Idioma.criar(lingua)
 		if comando != "teclas":
-			traducao.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES if comando == "dedo" else Controle.TROCAS_EM_INGLES)
+			traducao.comandos = NoToque.new(NoToque.TROCAS_EM_INGLES if comando == "dedo" else Controle.trocas(true))
 	elif comando != "teclas":
-		traducao = NoToque.new(NoToque.TROCAS if comando == "dedo" else Controle.TROCAS)
+		traducao = NoToque.new(NoToque.TROCAS if comando == "dedo" else Controle.trocas(false))
 	if traducao:
 		TranslationServer.add_translation(traducao)
 	TranslationServer.set_locale(lingua)

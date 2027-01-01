@@ -58,6 +58,8 @@ func dar_nome() -> void:
 		{"texto": frases.voltar, "acao": criar}]
 	vila.painel.mostrar(frases.titulo, frases.texto.format({"ingredientes": lista(escolhidos)}), opcoes)
 	vila.painel.pedir_nome(textos.sugestoes[sugestao % textos.sugestoes.size()], Receitas.TAMANHO_DO_NOME, guardar)
+	if Controle.ligado:
+		vila.painel.ajudar(Controle.no_aparelho(tr("Para escrever outro nome, suba até ele e aperte A.")))
 
 
 func guardar() -> void:

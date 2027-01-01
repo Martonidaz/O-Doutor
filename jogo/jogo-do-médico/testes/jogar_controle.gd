@@ -111,6 +111,9 @@ func jogar() -> void:
 	await testar_inicio()
 	await testar_rua()
 	await testar_menu()
+	await testar_teclado()
+	await testar_desligar()
+	await testar_playstation()
 	await testar_escolha()
 	await testar_consulta()
 	partida.atendidos_hoje = partida.PACIENTES_POR_DIA
@@ -228,6 +231,97 @@ func testar_menu() -> void:
 	await foto("menu")
 	await apertar(JOY_BUTTON_B)
 	conferir("B fecha o menu", not menu.visible and not paused)
+
+
+# Dá nome a uma receita só com o controle, e depois desiste de uma mudança.
+func testar_teclado() -> void:
+	var painel: Control = vila.painel
+	var nada: Array[Dictionary] = [{"texto": "Guardar", "acao": func() -> void: pass}]
+	painel.mostrar("Receita", "", nada)
+	painel.pedir_nome("Zé", 12, func() -> void: pass)
+	var campo: LineEdit = painel.get_node("%Nome")
+	var avisos := []
+	campo.text_changed.connect(func(t: String) -> void: avisos.append(t))
+	await quadros(3)
+	conferir("o direcional sobe até o nome", await ir_ate(campo))
+	await apertar(JOY_BUTTON_A)
+	conferir("A abre o teclado na tela", is_instance_valid(controle.teclado))
+	await segurar(JOY_BUTTON_X, true)
+	await quadros(60)
+	await segurar(JOY_BUTTON_X, false)
+	conferir("segurar X apaga tudo", campo.text == "")
+	await apertar(JOY_BUTTON_A)
+	await apertar(JOY_BUTTON_DPAD_RIGHT)
+	await apertar(JOY_BUTTON_A)
+	conferir("a primeira letra sai grande, e a segunda, pequena (%s)" % campo.text, campo.text == "Qw")
+	await empurrar(JOY_AXIS_LEFT_Y, 1.0)
+	await empurrar(JOY_AXIS_LEFT_Y, 0.0)
+	await apertar(JOY_BUTTON_A)
+	conferir("a alavanca também anda, uma tecla por vez (%s)" % campo.text, campo.text == "Qws")
+	await apertar(JOY_BUTTON_Y)
+	await apertar(JOY_BUTTON_A)
+	conferir("Y troca para maiúsculas (%s)" % campo.text, campo.text == "QwsS")
+	await foto("teclado")
+	for i in 3:
+		await apertar(JOY_BUTTON_DPAD_DOWN)
+	await apertar(JOY_BUTTON_DPAD_DOWN)
+	await apertar(JOY_BUTTON_DPAD_UP)
+	await apertar(JOY_BUTTON_DPAD_RIGHT)
+	conferir("a última fileira também se alcança", controle.teclado.onde.y == 5)
+	for i in 20:
+		controle.teclado.escrever("a")
+	conferir("o nome não passa do limite", campo.text.length() == 12)
+	conferir("quem usa o campo é avisado a cada letra", avisos.size() > 10 and avisos.back() == campo.text)
+	var pronto: String = campo.text
+	await apertar(JOY_BUTTON_START)
+	conferir("Menu fecha o teclado, guarda e não abre o menu", not is_instance_valid(controle.teclado) and campo.text == pronto and not paused)
+	await apertar(JOY_BUTTON_A)
+	await apertar(JOY_BUTTON_X)
+	await apertar(JOY_BUTTON_B)
+	conferir("B desiste, e a tela de baixo continua aberta", campo.text == pronto and painel.visible and not is_instance_valid(controle.teclado))
+	painel.hide()
+	await quadros(3)
+
+
+func testar_desligar() -> void:
+	var menu: Control = vila.get_node("Interface/Menu")
+	Input.joy_connection_changed.emit(7, false)
+	conferir("outro controle desligar não faz nada", not paused)
+	Input.joy_connection_changed.emit(0, false)
+	await quadros(3)
+	conferir("o controle da mão desligar para o jogo e avisa", paused and menu.visible and is_instance_valid(controle.aviso))
+	await foto("desligou")
+	Input.joy_connection_changed.emit(0, true)
+	await quadros(3)
+	conferir("ligar de novo tira o aviso e deixa o jogo parado", paused and not is_instance_valid(controle.aviso))
+	await apertar(JOY_BUTTON_B)
+	conferir("e B volta ao jogo", not paused)
+
+
+func testar_playstation() -> void:
+	conferir("reconhece o controle da Sony pelo nome", controle.e_da_sony("PS5 Controller", {}) and controle.e_da_sony("DualSense Wireless Controller", {}))
+	conferir("ou pelo fabricante", controle.e_da_sony("Wireless Controller", {"vendor_id": 0x054C}))
+	conferir("e não confunde com o do Xbox", not controle.e_da_sony("Xbox Series Controller", {"vendor_id": 0x045E}))
+	var preferencias: Node = root.get_node("Preferencias")
+	controle.da_sony = true
+	preferencias.usar("controle", true)
+	conferir("com ele, a dica mostra o xis", controle.tr("E   Apear") == "✕   Apear")
+	var legenda: String = controle.tr(vila.controles.text)
+	conferir("e a legenda, todos os outros", "L1: correr" in legenda and "□: bater" in legenda and "○: esquivar" in legenda and "△: arma" in legenda and "Create: mapa" in legenda and "Options: menu" in legenda)
+	conferir("as fontes do jogo sabem desenhar os quatro", controle.NO_PLAYSTATION.values().slice(0, 4).all(func(s: String) -> bool:
+		return [ThemeDB.fallback_font, load("res://varal/alfa_slab_one.woff2")].all(func(f: Font) -> bool: return f.fallbacks.back().has_char(s.unicode_at(0)))))
+	await quadros(3)
+	await foto("playstation")
+	await apertar(JOY_BUTTON_START)
+	var menu: Control = vila.get_node("Interface/Menu")
+	menu.get_node("%Centro").hide()
+	menu.get_node("%Opcoes").pagina = "Controles"
+	menu.get_node("%Opcoes").abrir()
+	await foto("playstation-opcoes")
+	menu.alternar()
+	controle.da_sony = false
+	preferencias.usar("controle", true)
+	conferir("de volta ao do Xbox, a dica diz A", controle.tr("E   Apear") == "A   Apear")
 
 
 # A escolha com o jogo andando: o direcional marca, A confirma.
