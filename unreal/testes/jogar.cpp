@@ -1,11 +1,13 @@
 // Joga pela mesma porta que o Unreal usa (Motor/Jogo.h), sem o Unreal: anda até as pessoas, aperta botões, dorme,
 // guarda e abre de novo. Quem compila e roda é unreal/testes/conferir.sh. Precisa de unreal/exportar.sh antes.
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
 #include <random>
 
 #include "Motor/Jogo.h"
+#include "Motor/Mundo.h"
 
 using doutor::Jogo;
 
@@ -94,6 +96,50 @@ int main(int, char** v) {
 		conferir(p.quadril > 0.7 && p.quadril < 0.83, "a altura do quadril");
 	}
 	conferir(maior > 0.3 && menor < -0.3, "a perna vai e volta");
+
+	// O mundo em 3D: nenhum triângulo de costas, tudo perto da vila, e cada junta volta ao lugar com os próprios giros.
+	doutor::Mundo vila;
+	conferir(doutor::ler_mundo(dados, vila), "ler mundo.json e mundo.bin");
+	size_t triangulos = 0, desenhados = 0, pecas = 0;
+	for (const doutor::Forma& f : vila.formas) {
+		for (const doutor::Superficie& s : f.partes) {
+			triangulos += s.cantos.size() / 3;
+			conferir(s.tinta >= 0 && s.tinta < static_cast<int>(vila.tintas.size()), "tinta que não existe");
+			for (size_t i = 0; i < s.cantos.size(); i += 3) {
+				const float *a = &s.pontos[s.cantos[i] * 3], *b = &s.pontos[s.cantos[i + 1] * 3], *c = &s.pontos[s.cantos[i + 2] * 3], *n = &s.normais[s.cantos[i] * 3];
+				const double u[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]}, w[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+				const double frente = n[0] * (u[1] * w[2] - u[2] * w[1]) + n[1] * (u[2] * w[0] - u[0] * w[2]) + n[2] * (u[0] * w[1] - u[1] * w[0]);
+				conferir(frente >= 0, "triângulo de costas");
+			}
+		}
+	}
+	for (const doutor::Copias& g : vila.copias) {
+		pecas += g.onde.size();
+		for (const doutor::Superficie& s : vila.formas[static_cast<size_t>(g.forma)].partes) {
+			desenhados += s.cantos.size() / 3 * g.onde.size();
+		}
+		for (const doutor::Eixos& e : g.onde) {
+			conferir(std::isfinite(e.lugar[0]) && std::abs(e.lugar[1]) < 1e5 && std::abs(e.lugar[2]) < 1e5, "peça longe demais");
+			// O Unreal guarda lugar, giro e tamanho: uma peça entortada, com os eixos fora do esquadro, sairia errada.
+			const auto torto = [](const double* p, const double* q) {
+				const double tamanhos = std::hypot(p[0], p[1], p[2]) * std::hypot(q[0], q[1], q[2]);
+				return tamanhos > 0 && std::abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) / tamanhos > 0.02;
+			};
+			conferir(!torto(e.x, e.y) && !torto(e.y, e.z) && !torto(e.x, e.z), "peça entortada");
+		}
+	}
+	for (const auto& [nome, corpo] : vila.pessoas) {
+		for (const doutor::Junta& j : corpo.juntas) {
+			const auto giros = doutor::giros_de(j.base);
+			const doutor::Medidas volta = doutor::com_giros(j.base, giros[0], giros[1], giros[2]);
+			for (size_t i = 0; i < 12; ++i) {
+				conferir(std::abs(volta[i] - j.base[i]) < 0.002, "giro da junta " + j.nome + " de " + nome);
+			}
+		}
+	}
+	const doutor::Eixos frente = doutor::para_o_unreal({1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -5});
+	conferir(frente.lugar[0] == 500 && frente.lugar[1] == 200 && frente.lugar[2] == 300 && frente.x[0] == 1 && frente.y[1] == 1 && frente.z[2] == 1, "metros do Godot em centímetros do Unreal");
+	std::printf("   %zu peças em %zu grupos, %zu mil triângulos diferentes, %zu mil ao todo, %zu pessoas\n", pecas, vila.copias.size(), triangulos / 1000, desenhados / 1000, vila.pessoas.size());
 
 	std::printf("   %s: %d botões, %d ações na rua, %d falas com gravação, %d falhas\n", antes.c_str(), apertados, dicas, falas, erros);
 	return erros ? 1 : 0;
