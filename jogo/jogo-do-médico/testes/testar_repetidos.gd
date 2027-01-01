@@ -8,7 +8,7 @@ const NoToque = preload("res://toque/traducao.gd")
 
 # O que existe em regras/partida.gd e, de propósito, não vai para o arquivo da partida.
 # Criou uma variável nova lá? Ponha em GUARDADOS ou aqui. Esquecer é perder o que o jogador fez.
-const NAO_GUARDA: Array[String] = ["arquivo", "falas_da_noite", "folego", "embriaguez", "prontos", "morto"]
+const NAO_GUARDA: Array[String] = ["arquivo", "falas_da_noite", "folego", "embriaguez", "prontos", "morto", "acordar_em"]
 # Os que não guardam por terem um papel: os dados de sorteio e as chaves que só os testes desligam.
 const FINAIS_QUE_NAO_GUARDAM: Array[String] = ["_ligada", "_ligadas", "_ligado", "_ligados"]
 # Uma tecla que aparece no texto. Quem joga no celular ou com controle não pode ler nenhuma destas.
