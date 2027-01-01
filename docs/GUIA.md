@@ -131,6 +131,8 @@ godot --headless --path . --fixed-fps 60 --script res://testes/jogar.gd
 
 O teste passou quando a saída diz `Falhas: 0` e não mostra nenhum `SCRIPT ERROR`. O `--fixed-fps 60` faz cada quadro valer o mesmo tempo, para o resultado não depender da velocidade do computador. Cada parte do jogo tem o seu arquivo em `testes/`, como `jogar_capoeira.gd` e `jogar_incendio.gd`.
 
+Para rodar todos de uma vez, use `ferramentas/rodar_testes.sh`. O GitHub faz o mesmo em cada pull request que mexe no jogo. O que fazer para um erro não voltar está em [Testes contra erros repetidos](testes-contra-erros-repetidos.md).
+
 ## Documentação linha a linha
 
 A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemática feita do zero. Boas portas de entrada:
