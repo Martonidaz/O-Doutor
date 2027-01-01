@@ -5,9 +5,12 @@ extends Node3D
 const Movimento = preload("res://regras/movimento.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Bichos = preload("res://regras/bichos.gd")
+const Feras = preload("res://regras/feras.gd")
 
 signal mordeu(quem: Node3D)
 signal avisou(quem: Node3D)  # chegou perto de um bicho perigoso
+signal maltratado(quem: Node3D)  # levou um golpe do médico, e tem dono
+signal caiu(quem: Node3D)  # um bicho do mato perdeu a briga
 
 # Velocidades em metros por segundo. "medo" é a distância que faz fugir.
 const JEITOS := {
@@ -27,10 +30,14 @@ const JEITOS := {
 	"cobra": {"andar": 0.4, "correr": 2.6, "medo": 0.0, "passeio": 1.5, "pausa": 12.0},
 	"raposa": {"andar": 1.4, "correr": 6.5, "medo": 7.0, "passeio": 6.0, "pausa": 4.0},
 	"tatu": {"andar": 0.6, "correr": 4.0, "medo": 4.0, "passeio": 3.0, "pausa": 4.0},
+	"pintada": {"andar": 1.2, "correr": 5.8, "medo": 0.0, "passeio": 6.0, "pausa": 8.0},
+	"jacare": {"andar": 0.5, "correr": 4.0, "medo": 0.0, "passeio": 1.5, "pausa": 14.0},
+	"teiu": {"andar": 0.9, "correr": 5.0, "medo": 0.0, "passeio": 3.0, "pausa": 5.0},
 	"veado": {"andar": 1.2, "correr": 8.5, "medo": 10.0, "passeio": 6.0, "pausa": 5.0},
 }
 const PASSOS := {"calango": 26.0, "cachorro": 8.0, "gato": 13.0, "galinha": 16.0, "jumento": 3.5, "cabra": 9.0, "caititu": 12.0, "asa_branca": 18.0, "urubu": 0.0,
-	"bode": 6.5, "ovelha": 8.0, "porco": 11.0, "onca": 5.0, "cobra": 9.0, "raposa": 10.0, "tatu": 16.0, "veado": 4.5}
+	"bode": 6.5, "ovelha": 8.0, "porco": 11.0, "onca": 5.0, "cobra": 9.0, "raposa": 10.0, "tatu": 16.0, "veado": 4.5,
+	"pintada": 4.6, "jacare": 7.0, "teiu": 12.0}
 const ALTO := 5.0  # metros que a asa-branca sobe quando foge
 const PERTO_DO_DONO := 1.7
 const NADAR := 1.4  # o médico nada a 1,7: o cachorro fica um pouco para trás
@@ -39,9 +46,12 @@ const MOLHA := 0.1  # com mais água que isto, ninguém se abaixa para fazer car
 const BOCA := 1.1  # metros: a distância da mordida
 const PACIENCIA := 15.0  # segundos até ele voltar a pensar em atacar
 const PERSEGUE := 5.0  # segundos correndo atrás
+const DESISTE := 18.0  # metros: de mais longe a fera larga a briga
+const CANSA := 45.0  # e com tantos segundos também
+const ALEM := 7.0  # metros que ela sai do seu canto quando está brigando
 const SUSTO := 4.0  # o gato só foge de quem chega mais rápido que isto
 
-@export_enum("calango", "cachorro", "gato", "galinha", "jumento", "cabra", "caititu", "asa_branca", "urubu", "bode", "ovelha", "porco", "onca", "cobra", "raposa", "tatu", "veado") var tipo := "calango"
+@export_enum("calango", "cachorro", "gato", "galinha", "jumento", "cabra", "caititu", "asa_branca", "urubu", "bode", "ovelha", "porco", "onca", "cobra", "raposa", "tatu", "veado", "pintada", "jacare", "teiu") var tipo := "calango"
 @export var cor := Color("7a6a45")
 
 var centro := Vector3.ZERO  # o meio da cidade onde ele mora
@@ -65,6 +75,16 @@ var sacudindo := 0.0  # segundos que faltam para acabar de se sacudir
 var calma := 0.0  # segundos até poder atacar de novo
 var vigia := false  # o médico está dentro da distância dele
 var aneis: Array[Node3D] = []  # os pedaços da cobra
+# A briga de um bicho do mato: ronda, arma o bote, pula e recua. As medidas estão em regras/feras.gd.
+var vida := 1
+var brigando := false
+var passo := ""  # "ronda", "arma", "bote" ou "recua"
+var conta := 0.0  # segundos que faltam para o passo seguinte
+var briga_ha := 0.0
+var volta := 1.0  # para que lado ela gira
+var empurrao := Vector3.ZERO
+var de_passagem := false  # veio de fora, e vai embora quando a briga acaba
+
 var voo := 0.0  # de 0 (no chão) a 1 (lá em cima)
 
 
@@ -97,8 +117,16 @@ func _ready() -> void:
 			montar_quadrupede(0.74, 0.13, 0.85, 0.17)
 		"tatu":
 			montar_quadrupede(0.14, 0.08, 0.34, 0.09)
+		"pintada":
+			montar_quadrupede(0.54, 0.24, 1.32, 0.32)
 		"cobra":
 			montar_cobra()
+		"teiu":
+			montar_calango()
+			corpo.scale = Vector3.ONE * 3.6
+			corpo.position.y = 0.15
+		"jacare":
+			montar_jacare()
 		"galinha":
 			montar_ave(0.17, 0.09, Color("c03a2a"))
 		"asa_branca":
@@ -107,6 +135,9 @@ func _ready() -> void:
 		"urubu":
 			montar_ave(0.0, 0.13, Color("4a3a3a"))
 	altura = corpo.position.y
+	if Feras.LISTA.has(tipo):
+		vida = Feras.LISTA[tipo].vida
+		set_meta("vida_cheia", vida)
 
 
 func manso() -> bool:
@@ -149,7 +180,7 @@ func na_rua(ponto: Vector3) -> Vector3:
 	if tipo == "cachorro" and amigo():
 		return ponto
 	if cercado > 0.0:
-		return centro + (ponto - centro).limit_length(cercado)
+		return centro + (ponto - centro).limit_length(cercado + (ALEM if brigando else 0.0))
 	return centro + Movimento.dentro_da_rua(ponto - centro)
 
 
@@ -166,7 +197,12 @@ func _process(delta: float) -> void:
 	contente -= delta
 	if tipo == "cachorro" and medico:
 		molhar(delta)
-	decidir()
+	if estado == "caido":
+		return
+	if brigando:
+		brigar(delta)
+	else:
+		decidir()
 	mover(delta)
 	animar(delta)
 
@@ -229,9 +265,12 @@ func vigiar(longe: float) -> bool:
 		return estado == "atacando"
 	var perto: bool = longe < Bichos.GUARDA[tipo]
 	if perto and not vigia and pode_atacar():
-		if tipo in ["onca", "cobra"]:
+		if tipo in ["onca", "cobra", "pintada", "jacare"]:
 			avisou.emit(self)
 		if Bichos.avanca(Partida, String(name), tipo):
+			if Feras.LISTA.has(tipo):
+				encarar()
+				return true
 			estado = "atacando"
 			falta = PERSEGUE
 	# A folga de um metro impede que ele sorteie de novo a cada passo em cima da linha.
@@ -243,9 +282,147 @@ func vigiar(longe: float) -> bool:
 func pode_atacar() -> bool:
 	if not Partida.valentoes_ligados or calma > 0.0 or amigo() or not medico.ativo:
 		return false
-	if medico.cavalo and tipo != "onca" or medico.nadando:
+	if medico.cavalo and not tipo in ["onca", "pintada"] or medico.nadando:
 		return false
 	return Bichos.amizade(Partida, String(name)) < Bichos.AMIGO
+
+
+# --- A briga dos bichos do mato ----------------------------------------------
+
+# Dá para acertar este bicho agora? Quem voa está alto demais.
+func apanha() -> bool:
+	return visible and tipo != "urubu" and voo < 0.3 and not estado in ["caido", "carinho"]
+
+
+func ate_o_medico() -> Vector3:
+	var ate := medico.global_position - global_position
+	ate.y = 0
+	return ate
+
+
+# Os mesmos argumentos de vila/gente.gd. Devolve se o golpe pegou.
+func apanhar(com: Vector3, dano := 1, _fura := false, _de: Node3D = null) -> bool:
+	if not apanha() or medico == null:
+		return false
+	empurrao = com * 0.8
+	if Bichos.manso(tipo):
+		maltratado.emit(self)  # o susto, a queixa e a fuga são de vila/perigo.gd
+		return true
+	Som.tocar("golpe", self)
+	if not Feras.LISTA.has(tipo):
+		fugir(4.0)
+		return true
+	vida -= dano
+	if vida <= 0:
+		cair()
+	elif vida <= Feras.LISTA[tipo].larga:
+		largar(6.0)
+	else:
+		if not brigando:
+			encarar()
+		recuar(0.8)
+	return true
+
+
+func encarar() -> void:
+	brigando = true
+	briga_ha = 0.0
+	volta = [-1.0, 1.0].pick_random()
+	rondar()
+
+
+func rondar() -> void:
+	var espera: Vector2 = Feras.LISTA[tipo].espera
+	estado = "atacando"
+	passo = "ronda"
+	conta = randf_range(espera.x, espera.y)
+
+
+func recuar(segundos: float) -> void:
+	estado = "fugindo"
+	passo = "recua"
+	conta = segundos
+
+
+# A guarda em cima da hora deixa a fera zonza, como deixa gente.
+func ficar_tonto(segundos: float) -> void:
+	if brigando:
+		recuar(segundos + 0.6)
+
+
+# Desiste e corre. A paciência dela volta depois, a coragem é que demora.
+func largar(segundos: float) -> void:
+	brigando = false
+	passo = ""
+	fugir(segundos)
+	calma = PACIENCIA * 3.0
+
+
+func cair() -> void:
+	brigando = false
+	estado = "caido"
+	passo = ""
+	velocidade = 0.0
+	corpo.rotation = Vector3(0, 0, 1.45)
+	corpo.position.y = altura * 0.35
+	caiu.emit(self)
+
+
+func levantar() -> void:
+	vida = Feras.LISTA[tipo].vida
+	corpo.rotation = Vector3.ZERO
+	corpo.position.y = altura
+	largar(6.0)
+
+
+# Um passo de cada vez, sempre na mesma ordem. É a ordem que deixa o jogador aprender a hora de se defender.
+func brigar(delta: float) -> void:
+	var ficha: Dictionary = Feras.LISTA[tipo]
+	var ate := ate_o_medico()
+	conta -= delta
+	briga_ha += delta
+	if ate.length() > DESISTE or briga_ha > CANSA or medico.nadando and tipo != "jacare":
+		largar(3.0)
+		return
+	match passo:
+		"ronda":
+			# Um ponto do círculo em volta do médico, sempre um pouco adiante de onde ela já está.
+			var raio := -ate.normalized().rotated(Vector3.UP, volta * 0.6) * float(ficha.ronda)
+			destino = na_rua(medico.global_position + raio)
+			if conta <= 0.0 and medico.ativo and ate.length() < float(ficha.ronda) + 1.2:
+				passo = "arma"
+				conta = ficha.arma
+				avisou.emit(self)
+		"arma":
+			destino = global_position
+			if conta <= 0.0:
+				passo = "bote"
+				conta = 0.5
+				# Mira onde o médico está agora. Quem sai do lugar na hora certa vê a onça passar.
+				destino = na_rua(medico.global_position + ate.normalized() * 1.2)
+		"bote":
+			if ate.length() < BOCA:
+				mordeu.emit(self)
+				if passo == "bote":  # aparado, ele já saiu tonto por ficar_tonto()
+					recuar(1.0)
+			elif conta <= 0.0:
+				recuar(1.2)  # errou: é a hora de bater
+		"recua":
+			destino = na_rua(global_position - ate.normalized() * 3.0)
+			if conta <= 0.0:
+				rondar()
+
+
+func rapidez_da_fera() -> float:
+	var ficha: Dictionary = Feras.LISTA[tipo]
+	match passo:
+		"arma":
+			return 0.0
+		"bote":
+			return ficha.bote
+		"recua":
+			return JEITOS[tipo].correr * 0.5
+	return JEITOS[tipo].correr if ate_o_medico().length() > float(ficha.ronda) + 1.5 else JEITOS[tipo].correr * 0.4
 
 
 func fugir(segundos: float) -> void:
@@ -266,18 +443,24 @@ func mover(delta: float) -> void:
 		quer = jeito.correr
 	elif estado == "andando" or estado == "seguindo":
 		quer = jeito.andar if caminho.length() < 2.5 else jeito.andar * 2.0
+	if brigando:
+		quer = rapidez_da_fera()
+	if empurrao.length() > 0.05:
+		global_position = na_rua(global_position + empurrao * delta)
+		empurrao = empurrao.move_toward(Vector3.ZERO, 14.0 * delta)
 	if nadando():
 		quer = minf(quer, NADAR)
 	if caminho.length() < 0.1:
 		quer = 0.0
 		if estado == "andando":
 			falta = 0.0
-	velocidade = move_toward(velocidade, quer, 14.0 * delta)
+	velocidade = move_toward(velocidade, quer, (60.0 if passo == "bote" else 14.0) * delta)
 	if velocidade > 0.01 and caminho.length() > 0.02:
 		# minf: nunca passa do ponto.
 		global_position += caminho.normalized() * minf(velocidade * delta, caminho.length())
 		global_position = na_rua(global_position)
-		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(caminho), Movimento.suavizar(10.0, delta))
+		var rumo := ate_o_medico() if brigando and passo != "bote" else caminho  # rondando, ela não tira o olho
+		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(rumo), Movimento.suavizar(10.0, delta))
 	elif estado == "carinho":
 		rotation.y = lerp_angle(rotation.y, Movimento.giro_para(medico.global_position - global_position),
 			Movimento.suavizar(6.0, delta))
@@ -299,15 +482,22 @@ func animar(delta: float) -> void:
 	for i in patas.size():
 		# Patas em diagonal andam juntas: 0 com 3, 1 com 2.
 		var lado := 1.0 if i in [0, 3] else -1.0
-		if tipo == "calango":
+		if tipo in ["calango", "teiu"]:
 			patas[i].rotation.y = sin(fase) * 0.6 * lado * passada
 		else:
 			patas[i].rotation.x = sin(fase) * 0.6 * lado * passada
+	if Feras.LISTA.has(tipo):
+		# Abaixada, ela vai pular. No pulo, estica.
+		var baixo := {"arma": 0.62, "bote": 1.12}.get(passo, 1.0) as float
+		corpo.position.y = lerpf(corpo.position.y, altura * baixo, minf(delta * 14.0, 1.0))
+		corpo.rotation.x = lerpf(corpo.rotation.x, {"arma": 0.12, "bote": -0.22}.get(passo, 0.0), minf(delta * 14.0, 1.0))
 	if tipo == "cobra":
 		# Cada anel repete o que o da frente fez um pouco antes: é isso que faz a onda correr pelo corpo.
 		for i in aneis.size():
 			aneis[i].position.x = 0.09 * sin(fase + tempo * 0.8 - i * 0.75)
 		cabeca.position.y = lerpf(cabeca.position.y, 0.3 if vigia else 0.05, minf(delta * 6.0, 1.0))
+	elif tipo in ["teiu", "jacare"]:
+		rabo.rotation.y = sin(fase * 0.5 + tempo) * (0.15 + 0.4 * passada)
 	elif tipo == "calango":
 		rabo.rotation.y = sin(fase * 0.5) * 0.5 * passada
 		# Parado, o calango balança a cabeça para cima e para baixo.
@@ -411,7 +601,7 @@ func montar_calango() -> void:
 
 
 func montar_quadrupede(altura: float, grossura: float, comprimento: float, craneo: float) -> void:
-	var gato := tipo in ["gato", "onca", "raposa"]  # orelha em pé, focinho curto e rabo comprido
+	var gato := tipo in ["gato", "onca", "pintada", "raposa"]  # orelha em pé, focinho curto e rabo comprido
 	corpo.position.y = altura
 	peca(capsula(grossura, comprimento), cor, Vector3.ZERO, Vector3(90, 0, 0))
 	cabeca.position = Vector3(0, grossura * 1.3, comprimento * 0.55)
@@ -450,7 +640,7 @@ func montar_quadrupede(altura: float, grossura: float, comprimento: float, crane
 		peca(capsula(grossura * 1.04, grossura * 2.3), Color("cfc6b0"), Vector3(0, 0.02, comprimento * 0.3), Vector3(35, 0, 0))
 	var tamanho := comprimento * (0.85 if gato else 0.5)
 	var inclinado := Vector3(-20 if gato else -45, 0, 0)
-	if tipo in ["onca", "raposa", "tatu", "porco"]:
+	if tipo in ["onca", "pintada", "raposa", "tatu", "porco"]:
 		# Rabo caído. O da raposa é uma escova, com a ponta escura.
 		var cheio := 0.55 if tipo == "raposa" else 0.3
 		peca(capsula(grossura * cheio, tamanho), cor, Vector3(0, -tamanho * 0.28, -tamanho * 0.36), Vector3(52, 0, 0), rabo)
@@ -472,6 +662,16 @@ func detalhes(grossura: float, comprimento: float, craneo: float) -> void:
 		for lado: float in [1.0, -1.0]:
 			peca(cone(craneo * 0.2, craneo * (1.0 if tipo == "tatu" else 0.75)), cor.darkened(0.2), Vector3(craneo * 0.5 * lado, craneo * 0.45, -craneo * 0.1), Vector3(0, 0, -55 * lado), cabeca)
 	match tipo:
+		"pintada":
+			peca(bola(craneo * 0.32), Color("f4ead2"), Vector3(0, -craneo * 0.25, craneo * 0.62), Vector3.ZERO, cabeca)
+			peca(bola(grossura * 1.12), cor, Vector3(0, 0.03, comprimento * 0.28))
+			peca(capsula(grossura * 0.86, comprimento * 0.8), cor.lightened(0.45), Vector3(0, -grossura * 0.24, 0), Vector3(90, 0, 0))
+			# As pintas dão a volta no lombo: um ângulo por coluna, e as fileiras desencontradas.
+			for i in 6:
+				for j in 5:
+					var giro := (j - 2) * 0.55 + (0.27 if i % 2 else 0.0)
+					var raio := grossura * (1.0 if i > 3 else 0.88)
+					peca(bola(0.035), Color("2a1c12"), Vector3(sin(giro) * raio, cos(giro) * raio, comprimento * (i * 0.15 - 0.4)))
 		"onca":  # focinho branco, ombro alto e barriga clara
 			peca(bola(craneo * 0.3), Color("efe2cc"), Vector3(0, -craneo * 0.25, craneo * 0.62), Vector3.ZERO, cabeca)
 			peca(bola(grossura * 1.12), cor.darkened(0.06), Vector3(0, 0.03, comprimento * 0.28))
@@ -495,6 +695,38 @@ func detalhes(grossura: float, comprimento: float, craneo: float) -> void:
 			for lado: float in [1.0, -1.0]:
 				peca(cone(0.018, 0.2), Color("5a4636"), Vector3(0.05 * lado, 0.17, -0.02), Vector3(-15, 0, -10 * lado), cabeca)
 			rabo.scale = Vector3.ONE * 0.3
+
+
+# Baixo, comprido e cascudo: o corpo achatado, a boca de tábua e a serra do lombo ao rabo.
+func montar_jacare() -> void:
+	corpo.position.y = 0.2
+	peca(capsula(0.19, 1.15), cor, Vector3.ZERO, Vector3(90, 0, 0))
+	peca(capsula(0.16, 1.0), Color("cbbd86"), Vector3(0, -0.06, 0), Vector3(90, 0, 0))
+	cabeca.position = Vector3(0, 0.02, 0.62)
+	corpo.add_child(cabeca)
+	peca(bola(0.15), cor, Vector3.ZERO, Vector3.ZERO, cabeca)
+	for y: float in [0.03, -0.045]:  # as duas metades da boca
+		var tabua := BoxMesh.new()
+		tabua.size = Vector3(0.17, 0.06, 0.42)
+		peca(tabua, cor.darkened(0.1) if y > 0 else Color("cbbd86"), Vector3(0, y, 0.27), Vector3.ZERO, cabeca)
+	for lado: float in [1.0, -1.0]:
+		peca(bola(0.045), cor.lightened(0.1), Vector3(0.075 * lado, 0.13, 0.05), Vector3.ZERO, cabeca)
+		peca(bola(0.02), Color("d8b030"), Vector3(0.085 * lado, 0.14, 0.085), Vector3.ZERO, cabeca)
+		for i in 5:
+			peca(cone(0.012, 0.04), Color("efe8d8"), Vector3(0.082 * lado, -0.005, 0.14 + 0.07 * i), Vector3(180, 0, 0), cabeca)
+	rabo.position = Vector3(0, 0, -0.6)
+	corpo.add_child(rabo)
+	peca(cone(0.16, 1.1), cor.darkened(0.1), Vector3(0, 0, -0.5), Vector3(-90, 0, 0), rabo)
+	for i in 12:
+		var no_rabo := i > 6
+		peca(cone(0.04, 0.09), cor.darkened(0.35), Vector3(0, 0.19 - (0.022 * (i - 6) if no_rabo else 0.0), (-0.12 * (i - 6) if no_rabo else 0.42 - 0.15 * i)), Vector3.ZERO, rabo if no_rabo else corpo)
+	for z: float in [0.38, -0.4]:
+		for lado: float in [1.0, -1.0]:
+			var pata := Node3D.new()
+			pata.position = Vector3(0.17 * lado, -0.02, z)
+			corpo.add_child(pata)
+			patas.append(pata)
+			peca(capsula(0.05, 0.24), cor.darkened(0.08), Vector3(0.05 * lado, -0.08, 0), Vector3(0, 0, 35 * lado), pata)
 
 
 # Catorze anéis em fila, uma cabeça de seta e o chocalho na ponta.

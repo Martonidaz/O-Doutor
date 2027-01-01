@@ -37,6 +37,7 @@ const Missoes = preload("res://regras/missoes.gd")
 const Contador = preload("res://regras/contador.gd")
 const Caminhos = preload("res://regras/caminhos.gd")
 const Namoro = preload("res://regras/namoro.gd")
+const Crimes = preload("res://regras/crimes.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -162,6 +163,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"contos",
 	"politica",
 	"caminho", "coracao",
+	"acusacoes",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
@@ -191,6 +193,7 @@ var conversas: Dictionary  # quantas conversas já teve com cada morador
 var amigos: Array[String]  # os bichos que já ganharam carinho
 var vida: int  # de 0 a 100
 var suspeita: int  # de 0 a 100: quanto a polícia desconfia
+var acusacoes: Dictionary  # do que a polícia o acusa, e quanto pesa: regras/crimes.gd
 var inimigos: Array[String]  # pacientes enganados que mandaram alguém atrás do doutor
 var fieis: Array[String]  # pacientes que viraram devotos
 var avisos: Array[String]  # chaves dos avisos da manhã, em textos/vila.json
@@ -336,6 +339,7 @@ func comecar() -> void:
 	cidades_vistas = 1
 	vida = 100
 	suspeita = 0
+	acusacoes = {}
 	inimigos = []
 	fieis = []
 	avisos = []
@@ -745,7 +749,7 @@ func dormir(na_cama := true) -> void:
 			# Metade: quem subiu mais cai de mais alto.
 			fama = floori(fama * 2 / 3.0) if "terra" in itens else floori(fama / 2.0)
 		if caso.desfecho == Receitas.VENENO:
-			levantar_suspeita(SUSPEITA_DO_VENENO)
+			levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo")
 		reagir(caso)
 	avisos = recados.duplicate()
 	recados.clear()
@@ -754,6 +758,7 @@ func dormir(na_cama := true) -> void:
 	jurar_de_morte()
 	contar_as_cobrancas()
 	suspeita = maxi(0, suspeita - (20 if "assobio" in itens else 10) - Politica.muda("esquece", 0, self))
+	caducar()
 	vida = 100 if "concha" in itens else mini(100, vida + (25 if fraco() else 50) + (25 if "rede" in itens else 0))
 	passar_a_noite()
 	Posse.passar_a_noite(self)
@@ -796,7 +801,7 @@ func reagir(caso: Dictionary) -> void:
 	var jeito: String = PERIGOSOS.get(caso.paciente, "")
 	caso["reacao"] = ""
 	if not vivo(caso.paciente):
-		levantar_suspeita(45 if caso.descoberto else 0)
+		levantar_suspeita(45 if caso.descoberto else 0, "charlatanismo")
 		return
 	if caso.desfecho == Receitas.VENENO and jeito == "vinganca" and not caso.paciente in inimigos:
 		inimigos.append(caso.paciente)
@@ -804,7 +809,7 @@ func reagir(caso: Dictionary) -> void:
 		marcas.append("veneno:" + caso.paciente)
 		caso.reacao = "vinganca"
 	if caso.descoberto:
-		levantar_suspeita(45 if jeito == "policia" else 20)
+		levantar_suspeita(45 if jeito == "policia" else 20, "charlatanismo")
 		if jeito == "policia":
 			caso.reacao = "denuncia"
 		elif jeito == "vinganca" and not caso.paciente in inimigos:
@@ -830,12 +835,59 @@ func levar_golpe(dano: int) -> void:
 
 # --- Polícia, vingança e devoção ---------------------------------------------
 
-func levantar_suspeita(quanto: int) -> void:
+# "crime" é um de Crimes.TODOS: é o que o soldado vai dizer quando chegar.
+func levantar_suspeita(quanto: int, crime := "queixa") -> void:
+	caducar()
 	if quanto > 0 and "botao" in itens:
 		quanto = roundi(quanto * 0.75)
 	if quanto > 0 and "bengala_do_finado" in itens:
 		quanto = roundi(quanto * 0.8)  # ninguém gosta de desconfiar de quem anda com um morto
+	if quanto > 0:
+		acusacoes[crime] = acusacoes.get(crime, 0) + quanto
 	suspeita = clampi(suspeita + quanto, 0, 100)
+	caducar()
+
+
+# Quando a polícia esquece o médico, esquece também o motivo.
+func caducar() -> void:
+	if suspeita == 0:
+		acusacoes = {}
+
+
+# O médico cometeu um dos crimes de regras/crimes.gd. "quem" é o id do prejudicado, se ele tem um.
+func cometer(crime: String, quem := "", visto := true) -> void:
+	anotar("bateu" if crime == "briga" else "cometeu_" + crime, quem)
+	var custo := Crimes.custo(crime, visto)
+	aplicar({"dinheiro": 0, "honra": custo.honra, "fama": custo.fama})
+	levantar_suspeita(custo.suspeita, crime)
+
+
+func subornos_recentes() -> int:
+	return aconteceu("subornou", "", Crimes.LEMBRA)
+
+
+func preco_do_suborno() -> int:
+	return Crimes.preco_do_suborno(procurado(), subornos_recentes())
+
+
+func chance_de_suborno() -> int:
+	return Crimes.chance_de_suborno(procurado(), subornos_recentes(), nivel("carisma"))
+
+
+# Devolve "aceitou", "recusou" ou "" quando falta dinheiro. Quem recusa não fica com as moedas, e conta ao cabo.
+func subornar() -> String:
+	var preco := preco_do_suborno()
+	if dinheiro < preco:
+		return ""
+	if dado.randf() * 100 >= chance_de_suborno():
+		cometer("suborno")
+		return "recusou"
+	dinheiro -= preco
+	anotar("subornou")
+	aplicar({"dinheiro": 0, "honra": Crimes.LISTA.suborno.honra, "fama": 0})
+	suspeita = 0
+	caducar()
+	return "aceitou"
 
 
 # De 0 a 3 estrelas.
@@ -844,9 +896,7 @@ func procurado() -> int:
 
 
 func agredir() -> void:
-	anotar("bateu")
-	aplicar({"dinheiro": 0, "honra": -5, "fama": -3})
-	levantar_suspeita(30)
+	cometer("briga")
 
 
 func convencer() -> bool:
@@ -924,7 +974,7 @@ func acabar_briga(como: String, comecou := false, ele_tinha_arma := false) -> Di
 		brigas["comecou"] = brigas.get("comecou", 0) + 1
 	var efeito := Briga.fim(como, comecou, arma, ele_tinha_arma)
 	aplicar(efeito)
-	levantar_suspeita(efeito.suspeita)
+	levantar_suspeita(efeito.suspeita, "briga")
 	praticar("vigor", PONTOS_POR_USO)
 	return efeito
 
@@ -935,7 +985,7 @@ func resolver_encontro(resultado: Dictionary, quem: String) -> void:
 		"honra": int(resultado.get("honra", 0)),
 		"fama": int(resultado.get("fama", 0)),
 	})
-	levantar_suspeita(int(resultado.get("suspeita", 0)))
+	levantar_suspeita(int(resultado.get("suspeita", 0)), resultado.get("crime", "queixa"))
 	if resultado.get("perdoa", false):
 		perdoar(quem)
 	if resultado.get("larga", false):
@@ -947,6 +997,7 @@ func foi_preso() -> void:
 	dinheiro = floori(dinheiro / 2.0)
 	aplicar({"dinheiro": 0, "honra": 0, "fama": -10})
 	suspeita = 0
+	acusacoes = {}
 	dormir(false)
 
 
@@ -1206,7 +1257,7 @@ func evoluir(caso: Dictionary) -> void:
 			caso.evoluiu = "" if caso.desfecho in ["certo", "serviu"] else "levado"
 		else:
 			if caso.desfecho == Receitas.VENENO:
-				levantar_suspeita(SUSPEITA_DO_VENENO)
+				levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo")
 			caso.desfecho = "morreu"
 			if gente:
 				enterrar(caso)
@@ -1639,7 +1690,7 @@ func pode_viver(resposta: Dictionary) -> bool:
 # Tudo o que uma escolha dentro de uma casa pode mudar.
 func conviver(quem: String, efeito: Dictionary) -> void:
 	aplicar({"dinheiro": int(efeito.get("dinheiro", 0)), "honra": int(efeito.get("honra", 0)), "fama": int(efeito.get("fama", 0))})
-	levantar_suspeita(int(efeito.get("suspeita", 0)))
+	levantar_suspeita(int(efeito.get("suspeita", 0)), efeito.get("crime", "queixa"))
 	aproximar(quem, int(efeito.get("intimidade", 0)))
 	if int(efeito.get("intimidade", 0)) > 0:
 		praticar("carisma", 1)
@@ -1818,7 +1869,7 @@ func visto_de_pijama() -> bool:
 	feito_hoje.append("pijama")
 	var custo: Dictionary = Estado.VEXAME if vezes == 0 else Estado.VEXAME_DE_NOVO
 	aplicar({"dinheiro": 0, "honra": 0, "fama": custo.fama})
-	levantar_suspeita(custo.suspeita)
+	levantar_suspeita(custo.suspeita, "pijama")
 	return true
 
 
@@ -1876,7 +1927,7 @@ func vender_veneno() -> void:
 	mala.venenos -= 1
 	dinheiro += VENENO_DE_RATO
 	if corpo.randf() < 0.25:
-		levantar_suspeita(SUSPEITA_DO_VENENO)
+		levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo")
 		recados.append("veneno_rato")
 
 

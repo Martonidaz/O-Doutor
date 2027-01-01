@@ -7,6 +7,7 @@ const Materiais = preload("res://vila/materiais.gd")
 const Historia = preload("res://regras/historia.gd")
 const OLARIA := Vector3(-14, 0, 31)
 const CORDEL := Vector3(4.3, 0, -3.2)
+const Quebravel = preload("res://vila/quebravel.gd")
 const BOTECO := Vector3(-4.3, 0, 4.2)
 const DOSE := 0.3  # quanto cada copo sobe a embriaguez, que vai de 0 a 1
 const PASSA := 25.0  # segundos até o efeito de uma dose sumir
@@ -54,19 +55,12 @@ func boneco(lugar: Vector3, quem: String, assunto: String) -> Node3D:
 
 
 func boteco() -> void:
-	var madeira := Materiais.madeira(Color("6d4a2e"))
-	var mapa := vila.get_node("Mapa")
-	mapa.bloco(Vector3(1.0, 0.06, 0.7), BOTECO + Vector3(0, 0.75, 0), madeira, false, self)
-	mapa.bloco(Vector3(0.1, 0.72, 0.1), BOTECO + Vector3(0, 0.37, 0), madeira, false, self)
-	for x: float in [-0.25, 0.0, 0.2]:
-		var copo := MeshInstance3D.new()
-		copo.mesh = CylinderMesh.new()
-		copo.mesh.top_radius = 0.035
-		copo.mesh.bottom_radius = 0.028
-		copo.mesh.height = 0.09
-		copo.material_override = Materiais.cal(Color("d8e4e4"))
-		copo.position = BOTECO + Vector3(x, 0.83, 0.1)
-		add_child(copo)
+	var mesa := Quebravel.new()  # nas brigas de bar, é a primeira que vai
+	mesa.tipo = "mesa"
+	mesa.dono = "Ze"
+	mesa.position = BOTECO
+	add_child(mesa)
+	mesa.collision_layer = 0  # entre ela e Seu Juca mal passa um braço: com corpo, quem vem de trás ficaria preso
 	ze = boneco(BOTECO + Vector3(-0.2, 0, -0.75), "Zé Meia-Garrafa", "")
 	ze.curvatura = 0.12
 

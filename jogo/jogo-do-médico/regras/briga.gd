@@ -88,8 +88,22 @@ static func fim(como: String, comecou := false, arma := "", ele_tinha_arma := fa
 	return soma
 
 
-# De quantos em quantos dias aparece alguém procurando briga. O primeiro vem sempre, a partir do terceiro dia.
+# De quantos em quantos dias aparece alguém procurando briga. O primeiro vem sempre, a partir do segundo dia.
 static func vem_alguem(dia: int, ja_brigou: bool, honra: int, sorte: float) -> bool:
-	if dia < 3:
+	if dia < 2:
 		return false
-	return not ja_brigou or sorte < (0.5 if honra <= -20 else 0.3)
+	return not ja_brigou or sorte < (0.65 if honra <= -20 else 0.45)
+
+
+# As frases foram escritas para "ele". Quando quem briga é ela, troca só as palavras inteiras.
+const DELA := {"ele": "ela", "Ele": "Ela", "dele": "dela", "nele": "nela", "parado": "parada", "atacado": "atacada"}
+
+
+static func no_feminino(texto: String) -> String:
+	var procura := RegEx.create_from_string("\\p{L}+")
+	var pronto := ""
+	var ate := 0
+	for palavra in procura.search_all(texto):
+		pronto += texto.substr(ate, palavra.get_start() - ate) + DELA.get(palavra.get_string(), palavra.get_string())
+		ate = palavra.get_end()
+	return pronto + texto.substr(ate)

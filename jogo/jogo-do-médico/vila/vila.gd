@@ -292,6 +292,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
 	lista.append_array(caminhos.alvos())
+	lista.append_array(perigo.alvos_do_bolso())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -309,6 +310,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(cultura.alvos())
 	lista.append_array(perigo.roda.alvos())
 	lista.append_array(perigo.sina.alvos())
+	lista.append_array(perigo.rixa.alvos())
 	lista.append_array(folclore.alvos())
 	lista.append_array(assombros.alvos())
 	lista.append_array(missoes.alvos())
@@ -870,6 +872,8 @@ func propor(quem: String) -> void:
 		{"texto": trato.aceitar, "acao": aceitar.bind(quem)},
 		{"texto": prosa.textos.outra_coisa, "acao": prosa.solta.bind(quem, textos.prosa[quem][0])},
 		{"texto": trato.recusar, "acao": fechar_painel, "sai": true}]
+	for a_mais: Dictionary in perigo.rixa.opcao(interlocutor):
+		opcoes.insert(opcoes.size() - 1, a_mais)
 	painel.mostrar(textos.nomes[quem], fala + "\n\n" + trato.pedido, opcoes)
 	dizer(quem, fala)
 
@@ -1010,6 +1014,7 @@ func abrir_loja() -> void:
 		opcoes.append({"texto": moradas.textos.opcoes.assunto, "acao": conversar.bind("Nicolau")})
 	elif prosa.tem_caminho("Nicolau"):
 		opcoes.append({"texto": prosa.textos.conversar.format({"nome": "Nicolau"}), "acao": prosa.solta.bind("Nicolau", textos.prosa.get("Nicolau", moradas.fichas.Nicolau.cafe).pick_random())})
+	opcoes.append_array(perigo.rixa.opcao(moradas.dono if moradas.dentro else $Moradores/Nicolau))
 	opcoes.append({"texto": frases.fechar, "acao": fechar_painel, "sai": true})
 	painel.mostrar(frases.titulo, frases.texto.format({"dinheiro": Partida.dinheiro}), opcoes)
 

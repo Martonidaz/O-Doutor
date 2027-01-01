@@ -12,6 +12,8 @@ const TIPOS := {
 }
 const CACOS := 7
 
+const AGUENTA := {"pote": 1, "caixote": 3, "barril": 4}  # quanto golpe cada um leva antes de se desmanchar
+
 signal acertou(quem: Node)
 
 @export_enum("pote", "caixote", "barril", "pedra", "lamparina") var tipo := "pote"
@@ -20,6 +22,8 @@ var rapidez_antes := 0.0  # a velocidade no quadro anterior, antes da batida
 var arremessado := false
 var molhado := false
 var pele := MeshInstance3D.new()
+var vida := 1
+var raio := 0.0
 
 
 func _ready() -> void:
@@ -48,11 +52,19 @@ func _ready() -> void:
 			ferro.material_override = Materiais.madeira(Color("38322e"))
 			add_child(ferro)
 	body_entered.connect(bater)
+	raio = ficha.raio
+	if AGUENTA.has(tipo):
+		vida = AGUENTA[tipo]
+		add_to_group("quebravel")
 
 
 func pintar() -> void:
 	var cor: Color = TIPOS[tipo].cor.darkened(0.4 if molhado else 0.0)
-	pele.material_override = Materiais.madeira(cor) if tipo in ["caixote", "barril"] else Materiais.cal(cor)
+	pele.material_override = pintura(cor)
+
+
+func pintura(cor: Color = TIPOS[tipo].cor) -> Material:
+	return Materiais.madeira(cor) if tipo in ["caixote", "barril"] else Materiais.cal(cor)
 
 
 # Molhado, fica escuro e não pega fogo.
@@ -108,6 +120,19 @@ func _physics_process(_delta: float) -> void:
 	rapidez_antes = linear_velocity.length()
 
 
+# Um golpe empurra e gasta. Pedra e lamparina não estão no grupo "quebravel": numa se machuca a mão, na outra, a casa.
+func apanhar(empurrao: Vector3, dano := 1, _fura := false, _de: Node3D = null) -> bool:
+	if freeze or not is_in_group("quebravel") or is_queued_for_deletion():
+		return false
+	vida -= dano
+	apply_central_impulse((empurrao + Vector3.UP) * mass * 0.5)
+	if vida <= 0:
+		quebrar.call_deferred()
+	else:
+		Som.tocar("madeira", self)
+	return true
+
+
 func bater(outro: Node) -> void:
 	if arremessado and outro.has_method("apanhar"):
 		acertou.emit(outro)
@@ -138,7 +163,7 @@ func quebrar(em_que: Node = null) -> void:
 		pedaco.size = Vector3(randf_range(0.06, 0.16), randf_range(0.06, 0.14), 0.025)
 		var pele := MeshInstance3D.new()
 		pele.mesh = pedaco
-		pele.material_override = Materiais.cal(TIPOS[tipo].cor)
+		pele.material_override = pintura()
 		caco.add_child(pele)
 		var colisao := CollisionShape3D.new()
 		var caixa := BoxShape3D.new()
@@ -154,5 +179,5 @@ func quebrar(em_que: Node = null) -> void:
 	get_tree().call_group("borboleta", "quebrou", cacos, global_position)
 	if tipo == "lamparina":
 		get_tree().call_group("borboleta", "derramou", global_position, em_que if is_instance_valid(em_que) else null)
-	Som.tocar("quebra", rua if rua is Node3D and rua.is_inside_tree() else null)
+	Som.tocar("madeira" if tipo in ["caixote", "barril"] else "quebra", rua if rua is Node3D and rua.is_inside_tree() else null)
 	queue_free()
