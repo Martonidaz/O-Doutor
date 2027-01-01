@@ -75,6 +75,7 @@ var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
+var dupla := preload("res://vila/dupla.gd").new()  # os dois protagonistas, e a troca de um para o outro
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
 var caminhos := preload("res://vila/caminhos.gd").new()  # bandido, santo, coronel e o resto, e com quem o doutor se casa
 @onready var legenda: Label = %Legenda
@@ -208,6 +209,9 @@ func _ready() -> void:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
 		insistente.global_position = chegada + Vector3(1.6, 0, 10.2)
+	dupla.name = "Dupla"
+	add_child(dupla)
+	dupla.comecar(self)
 	asseio.comecar(self)  # por último: tudo o que nasce perto do médico nasce na rua
 	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -293,6 +297,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(politica.alvos())
 	lista.append_array(caminhos.alvos())
 	lista.append_array(perigo.alvos_do_bolso())
+	lista.append_array(dupla.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd

@@ -19,6 +19,7 @@ const BOTOES := {
 	"esquivar": {"acao": "esquivar", "raio": 40.0, "canto": Vector2(-368, -170)},
 	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
+	"trocar": {"acao": "trocar", "raio": 40.0, "canto": Vector2(-80, 290)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
 	"mapa": {"acao": "mapa", "raio": 65.0, "canto": Vector2(96, 190)},  # o próprio mapinha: tocar nele abre o grande
 }
@@ -56,7 +57,7 @@ func _notification(aviso: int) -> void:
 			apertar("menu")
 		elif na_abertura():
 			apertar("ui_cancel")
-		elif ["%Opcoes", "%Partidas", "%Junto"].any(aparece):  # as páginas do menu inicial
+		elif ["%Opcoes", "%Partidas", "%Junto", "%Quem"].any(aparece):  # as páginas do menu inicial
 			apertar("ui_cancel")
 		else:
 			get_tree().quit()
@@ -124,6 +125,8 @@ func botoes_visiveis() -> Array:
 		lista.append("usar")
 	if not Partida.tem_paciente():
 		lista.append("dormir")
+	if da_cena("Dupla") and da_cena("Dupla").pode():
+		lista.append("trocar")
 	return lista
 
 
@@ -356,6 +359,8 @@ func desenhar_menu(meio: Vector2, braco: float) -> void:
 func palavra(botao: String) -> String:
 	if botao == "usar" and andando():
 		return primeira_palavra(tr(da_cena("%Dica").text))
+	if botao == "trocar":
+		return Partida.Dupla.nome_do_outro(Partida.dupla)  # o nome de quem está esperando
 	if botao == "bater" and da_cena(".").get("na_mao") != null:
 		return "Lançar"
 	if botao == "bater" and Partida.arma:

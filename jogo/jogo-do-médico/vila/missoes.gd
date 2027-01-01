@@ -272,6 +272,11 @@ func boneco_novo(cena: Dictionary, quem: String, lugar: Vector3, ficha: Dictiona
 	return novo
 
 
+# Alguém anda com o médico, ou é seguido por ele: não é hora de trocar de personagem.
+func leva_alguem() -> bool:
+	return get_children().any(func(quem: Node) -> bool: return quem is Companheiro and not quem.acabou)
+
+
 func por_andarilho(cena: Dictionary, quem: String, lugar: Vector3) -> CharacterBody3D:
 	var novo := Companheiro.new()
 	novo.medico = vila.jogador

@@ -7,6 +7,8 @@ const ABERTURA := "res://abertura/abertura.tscn"
 const LETRA_DO_TITULO := 108
 const LARGURA_DO_TITULO := 640.0
 
+var lugar_novo := 1  # onde a partida nova vai ser guardada
+
 @onready var opcoes: PanelContainer = %Opcoes
 @onready var partidas: PanelContainer = %Partidas
 
@@ -21,7 +23,11 @@ func _ready() -> void:
 	%Continuar.pressed.connect(abrir_partidas.bind(false))
 	%Novo.pressed.connect(novo_jogo)
 	partidas.continuou.connect(continuar)
-	partidas.comecou.connect(comecar)
+	partidas.comecou.connect(perguntar_quem)
+	%Quem.escolheu.connect(comecar)
+	%Quem.fechou.connect(func() -> void:
+		%Coluna.show()
+		%Novo.grab_focus())
 	partidas.fechou.connect(func() -> void:
 		%Coluna.show()
 		%Continuar.visible = Partida.tem_guardada()  # a última pode ter sido apagada ali
@@ -63,7 +69,7 @@ func caber_o_titulo() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if not evento.is_action_pressed("ui_cancel"):
 		return
-	for painel: PanelContainer in [opcoes, partidas, %Junto]:
+	for painel: PanelContainer in [opcoes, partidas, %Junto, %Quem]:
 		if painel.visible:
 			painel.fechar()
 			get_viewport().set_input_as_handled()
@@ -122,15 +128,22 @@ func continuar(lugar: int) -> void:
 		get_tree().change_scene_to_file(VILA)
 
 
-# Sem nenhuma partida guardada, não há o que escolher: a história começa logo.
+# Sem nenhuma partida guardada, não há lugar para escolher: falta só dizer quem é.
 func novo_jogo() -> void:
 	if Partida.tem_guardada():
 		abrir_partidas(true)
 	else:
-		comecar(1)
+		perguntar_quem(1)
 
 
-func comecar(lugar: int) -> void:
-	Partida.escolher(lugar)
-	Partida.comecar()
+func perguntar_quem(lugar: int) -> void:
+	lugar_novo = lugar
+	%Coluna.hide()
+	partidas.hide()
+	%Quem.abrir()
+
+
+func comecar(quem: int, nomes: Array) -> void:
+	Partida.escolher(lugar_novo)
+	Partida.comecar(quem, nomes)
 	get_tree().change_scene_to_file(ABERTURA)

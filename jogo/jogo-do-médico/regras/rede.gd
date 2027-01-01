@@ -98,7 +98,7 @@ static func conferir_roupa(vinda: Variant) -> Dictionary:
 		var peca := palavra(vinda, parte)
 		if GuardaRoupa.PECAS[parte].has(peca) or [parte, peca] in [["roupa", "pijama"], ["chapeu", "touca"]]:
 			roupa[parte] = peca
-	for sinal: String in ["barba_por_fazer", "cabelo_grande"]:
+	for sinal: String in ["barba_por_fazer", "cabelo_grande", "ela"]:
 		roupa[sinal] = vinda.get(sinal) is bool and vinda[sinal]
 	return roupa
 

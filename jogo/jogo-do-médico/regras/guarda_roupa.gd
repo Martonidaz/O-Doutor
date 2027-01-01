@@ -3,6 +3,7 @@ extends RefCounted
 # Roupa do baú não muda conta nenhuma do jogo. Só o pijama muda, e ele não mora no baú: veja regras/estado.gd. Os nomes e os textos estão em textos/guarda_roupa.json.
 
 const Estado = preload("res://regras/estado.gd")
+const Dupla = preload("res://regras/dupla.gd")
 
 # Com estas o jogo começa: a aparência que Bento tem na abertura.
 const NO_COMECO := {"roupa": "anselmo", "chapeu": "preto", "barba": "limpo", "pescoco": "sem_pescoco", "lembranca": "sem_lembranca", "cabelo": "curto"}
@@ -20,6 +21,7 @@ const PECAS := {
 		"colete": {"item": "colete"},
 		"poncho": {"item": "poncho"},
 		"fraque": {"item": "fraque"},
+		"vestido": {},
 	},
 	"chapeu": {
 		"preto": {},
@@ -62,8 +64,15 @@ const PECAS := {
 		"cheio": {"dia": 5},
 		"trancas": {"dia": 8},
 		"grisalho": {"ano": 1885},
+		"rabo": {},
+		"coque": {},
+		"comprido": {},
 	},
 }
+
+# O vestido é dela, e a barba é dele. O resto do baú serve para os dois.
+const SO_DELA: Array[String] = ["vestido"]
+const SO_DELE: Array[String] = ["barba"]
 
 # Nestas cenas alguém fala do paletó do doutor Anselmo. Bento vai com ele, seja qual for a roupa do dia.
 const CENAS_DO_PALETO: Array[String] = ["pipa", "retirantes", "damiao", "capela", "porta"]
@@ -77,9 +86,19 @@ static func ganhou(regra: Dictionary, partida: Object) -> bool:
 	return not regra.has("marcas") or regra.marcas.any(func(marca: String) -> bool: return marca in partida.marcas)
 
 
+# Os lugares do corpo que quem está jogando pode mudar.
+static func lugares(partida: Object) -> Array:
+	return PECAS.keys().filter(func(lugar: String) -> bool: return not (partida.e_ela() and lugar in SO_DELE))
+
+
+# Tudo o que existe para aquele lugar do corpo, já ganho ou não.
+static func pecas_de(lugar: String, partida: Object) -> Array:
+	return PECAS[lugar].keys().filter(func(peca: String) -> bool: return partida.e_ela() or not peca in SO_DELA)
+
+
 # O que já dá para vestir naquele lugar do corpo.
 static func no_bau(lugar: String, partida: Object) -> Array:
-	return PECAS[lugar].keys().filter(func(peca: String) -> bool: return ganhou(PECAS[lugar][peca], partida))
+	return pecas_de(lugar, partida).filter(func(peca: String) -> bool: return ganhou(PECAS[lugar][peca], partida))
 
 
 static func usar(lugar: String, peca: String, partida: Object) -> void:
@@ -92,7 +111,7 @@ static func usar(lugar: String, peca: String, partida: Object) -> void:
 # As peças que chegaram desde a última vez. Cada uma é anunciada uma vez só.
 static func novas(partida: Object) -> Array:
 	var chegaram := []
-	for lugar: String in PECAS:
+	for lugar: String in lugares(partida):
 		for peca: String in no_bau(lugar, partida):
 			if PECAS[lugar][peca] and not peca in partida.pecas_vistas:
 				partida.pecas_vistas.append(peca)
@@ -102,11 +121,26 @@ static func novas(partida: Object) -> Array:
 
 # O que se vê no corpo agora. O pijama tapa a roupa escolhida, que continua guardada para depois.
 static func no_corpo(partida: Object) -> Dictionary:
-	var corpo: Dictionary = partida.aparencia.duplicate()
-	if partida.de_pijama:
+	return vestido(Dupla.corpo_de_agora(partida), partida.e_ela(), partida.meu_nome())
+
+
+# O mesmo, para quem ficou esperando.
+static func no_corpo_do_outro(partida: Object) -> Dictionary:
+	return vestido(partida.dupla.outro, not partida.e_ela(), Dupla.nome_de(1 - partida.dupla.agora, partida.dupla))
+
+
+# A roupa escolhida, sem o pijama: é com ela que se entra numa cena da história.
+static func de_rua(partida: Object) -> Dictionary:
+	return partida.aparencia.merged({"ela": partida.e_ela(), "letra": partida.meu_nome().left(1).to_upper()})
+
+
+# "letra" é a que Cravina borda no lenço.
+static func vestido(de_quem: Dictionary, ela: bool, nome: String) -> Dictionary:
+	var corpo: Dictionary = de_quem.aparencia.merged({"ela": ela, "letra": nome.left(1).to_upper()})
+	if de_quem.de_pijama:
 		corpo.merge({"roupa": "pijama", "chapeu": "touca", "pescoco": "sem_pescoco", "lembranca": "sem_lembranca"}, true)
-	corpo.barba_por_fazer = Estado.passou(partida.asseio, "barba")
-	corpo.cabelo_grande = Estado.passou(partida.asseio, "cabelo")
+	corpo.barba_por_fazer = Estado.passou(de_quem.asseio, "barba")
+	corpo.cabelo_grande = Estado.passou(de_quem.asseio, "cabelo")
 	return corpo
 
 
