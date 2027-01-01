@@ -324,8 +324,12 @@ func calar(quem: Node3D) -> void:
 
 
 func soltar_camera() -> void:
-	for quem: Node3D in gesticulando.keys():
-		calar(quem)
+	for quem: Variant in gesticulando.keys():
+		if is_instance_valid(quem):
+			calar(quem)
+		else:  # quem falava já foi embora da rua
+			gesticulando[quem].kill()
+			gesticulando.erase(quem)
 	camera.v_offset = 0.0
 	jogador.get_node("BracoDaCamera/Camera").make_current()
 

@@ -324,8 +324,8 @@ func testar_relogio() -> void:
 	conferir("há um acaso marcado para hoje", acasos.espera > 0 and acasos.espera <= 120.0)
 	acasos.espera = 0.05
 	conferir("e ele acontece", await esperar(func() -> bool: return partida.feito_hoje.count("acaso") == 1))
-	for i in 5:
+	for i in 7:
 		acasos.acontecer("briga")
-	conferir("no máximo três por dia", partida.feito_hoje.count("acaso") == 3 and acasos.espera == INF)
+	conferir("no máximo cinco por dia", partida.feito_hoje.count("acaso") == 5 and acasos.espera == INF)
 	partida.valentoes_ligados = false
 	partida.acasos_ligados = false

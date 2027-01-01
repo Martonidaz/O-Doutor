@@ -7,6 +7,7 @@ const Cidades = preload("res://regras/cidades.gd")
 const Lugares = preload("res://regras/lugares.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
+const Letreiro = preload("res://vila/letreiro.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const ACORDA := 70.0  # metros: mais longe que isto, a pessoa nem respira
 const PERTO := 12.0  # metros: até onde o animal pode ficar de quem espera a carga
@@ -58,7 +59,7 @@ func atualizar() -> void:
 			vila.get_node("Mapa").so_de_perto(antes)
 			gente[m.id] = antes
 		if antes:
-			sinal(antes, not m.get("fe", false) and not etapa(m).is_empty())
+			sinal(antes, antes.get_meta("quem"), not m.get("fe", false) and not etapa(m).is_empty())
 
 
 func pessoa(ficha: Dictionary) -> Node3D:
@@ -75,19 +76,12 @@ func pedra() -> Node3D:
 	return marco
 
 
-# O mesmo "!" das cenas da história, em azul, para não confundir os dois.
-func sinal(dono: Node3D, sim: bool) -> void:
+# A mesma letra das cenas da história, em azul, para não confundir os dois.
+func sinal(dono: Node3D, quem: String, sim: bool) -> void:
 	if dono.has_node("Sinal"):
 		dono.get_node("Sinal").visible = sim
 	elif sim:
-		var novo := Label3D.new()
-		novo.name = "Sinal"
-		novo.text = "!"
-		novo.font_size = 160
-		novo.outline_size = 30
-		novo.modulate = Color("8fe0ff")
-		novo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		novo.pixel_size = 0.005
+		var novo := Letreiro.criar(quem, Letreiro.JORNADA, true)
 		novo.position.y = 2.7 / dono.scale.y
 		dono.add_child(novo)
 

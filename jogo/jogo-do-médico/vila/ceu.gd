@@ -107,6 +107,14 @@ func marcar(nova_hora: float, novo_tempo: String, de_uma_vez := false) -> void:
 	pintar()
 
 
+# O relógio anda devagar: um pulinho de cada vez, com uma pintura só. Pintar a cada quadro pesaria no celular.
+func acompanhar(nova_hora: float) -> void:
+	hora_certa = nova_hora
+	if absf(hora - nova_hora) < 0.1:  # um salto maior, como o de uma consulta, _process faz aos poucos
+		hora = nova_hora
+		pintar()
+
+
 func som_do_lugar() -> void:
 	if tempo == "chuva":
 		Som.fundo("ambiente_chuva")

@@ -114,12 +114,14 @@ func testar_inicio() -> void:
 	await testar_opcoes(inicio)
 	await testar_partidas(inicio)
 	inicio.get_node("%Novo").pressed.emit()
+	conferir("Novo jogo pergunta quem chega à vila", inicio.get_node("%Quem").visible)
+	inicio.get_node("%Quem").comecar.pressed.emit()
 	await scene_changed
 	conferir("Novo jogo começa pela abertura", current_scene.name == "Abertura")
 	await quadros(60)
 	conferir("a abertura mostra a primeira frase", "1878" in current_scene.get_node("%Fala").text)
 	# scene_changed só vale para a próxima troca, então espera pelo nome.
-	for i in 11:
+	for i in 12:
 		if current_scene.pessoas.size() == 5:  # a chegada: aqui a cena corre no tempo dela
 			break
 		current_scene.avancou.emit()

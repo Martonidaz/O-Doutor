@@ -195,9 +195,9 @@ static func em_cena(p: Object, id: String) -> bool:
 		or p.povo.noivos.any(func(par: Dictionary) -> bool: return par.quem == id or par.com == id)
 
 
-# Quem namora ou casou com o doutor: as contas são de regras/namoro.gd.
+# Quem namora ou casou com um dos dois irmãos: as contas são de regras/namoro.gd.
 static func e_do_doutor(p: Object, id: String) -> bool:
-	return "coracao" in p and p.get("coracao").com == id
+	return "coracao" in p and p.get("coracao").com == id or "dupla" in p and p.get("dupla").outro.coracao.com == id
 
 
 # O que a pessoa responde quando perguntam o que dói: o que ela vive agora vale mais que a dor antiga.

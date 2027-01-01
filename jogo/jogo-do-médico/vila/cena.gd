@@ -10,6 +10,7 @@ const Cenario = preload("res://vila/cenario.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Figurino = preload("res://vila/figurino.gd")
+const Letreiro = preload("res://vila/letreiro.gd")
 const Luta = preload("res://vila/luta.gd")
 const LUGARES := {
 	"praca": Vector3(0, 0, 6),
@@ -153,7 +154,7 @@ func montar() -> void:
 		atores[ficha.id] = ator
 		fichas[ficha.id] = ficha
 	if cena.quando == "rua":
-		palco.add_child(sinal())
+		palco.add_child(sinal(quem_abre(cena)))
 
 
 # O corpo vem da ficha da pessoa. Da cena vem só a roupa daquele dia.
@@ -164,20 +165,25 @@ func vestido(ficha: Dictionary, onde: String, numero: int) -> Node3D:
 	for campo: String in ficha.get("veste", {}):
 		if campo not in ["cor_pele", "usa_veu"]:
 			roupa[campo] = ficha.veste[campo]
-	Aparencia.vestir(ator, Aparencia.na_cena(onde, ficha.nome), roupa, numero)
+	var nome: String = Aparencia.na_cena(onde, ficha.nome)
+	if nome.begins_with("Bento,") and Partida.e_ela():
+		nome = nome.replace("Bento", "Teresa")  # a criança do sonho é quem está jogando
+	Aparencia.vestir(ator, nome, roupa, numero)
 	return ator
 
 
-# O ponto de exclamação de quem tem algo a dizer.
-func sinal() -> Label3D:
-	var novo := Label3D.new()
-	novo.name = "Sinal"
-	novo.text = "!"
-	novo.font_size = 160
-	novo.outline_size = 30
-	novo.modulate = Color("ffd76a")
-	novo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	novo.pixel_size = 0.006
+# Quem chama para a cena da história: o primeiro a aparecer no elenco de hoje.
+func quem_abre(qual: Dictionary) -> String:
+	return Historia.filtrar(qual.elenco, lembrancas()).front().nome
+
+
+func letra() -> String:
+	return Letreiro.inicial(quem_abre(cena))
+
+
+# A inicial de quem tem algo a dizer, em dourado: é a história principal.
+func sinal(quem: String) -> Node3D:
+	var novo := Letreiro.criar(quem, Letreiro.HISTORIA, true)
 	novo.position.y = 3.0
 	return novo
 
@@ -263,7 +269,7 @@ func convidar() -> void:
 		return
 	convite = Node3D.new()
 	add_child(convite)
-	convite.add_child(sinal())
+	convite.add_child(sinal(quem_abre(conversa)))
 	var quem: Dictionary = Historia.filtrar(conversa.elenco, lembrancas()).front()
 	if quem.has("como"):  # quem mora na vila chama de onde já está
 		quem_chama = quem.como
@@ -323,7 +329,7 @@ func tocar() -> void:
 	jogador.velocity = Vector3.ZERO
 	jogador.collision_mask = 1  # em cena, o roteiro diz onde cada um fica, e ninguém empurra ninguém
 	var lugar := lugar_do_medico()
-	Figurino.arrumar(jogador.boneco, GuardaRoupa.para_a_cena(Partida.aparencia, cena.id))
+	Figurino.arrumar(jogador.boneco, GuardaRoupa.para_a_cena(GuardaRoupa.de_rua(Partida), cena.id))
 	jogador.global_position = palco.global_transform * lugar
 	jogador.boneco.rotation.y = atan2(-lugar.x, -lugar.z) + palco.rotation.y
 	jogador.boneco.visible = not cena.get("sem_medico", false)

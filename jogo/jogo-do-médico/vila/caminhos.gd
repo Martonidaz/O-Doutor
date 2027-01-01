@@ -248,7 +248,7 @@ func ler_a_placa() -> void:
 		opcoes.append(opcao((t.atual if Partida.caminho.qual == id else t.linha).format(ficha), ler_a_tabua.bind(id)))
 	opcoes.append(opcao(t.coracao, abrir_coracao))
 	opcoes.append(sair(t.sair))
-	var hoje: String = t.hoje.format({"nome": textos.caminhos[Partida.caminho.qual].nome.to_lower(), "degrau": nome_do_degrau()})
+	var hoje: String = t.hoje.format({"nome": tr(textos.caminhos[Partida.caminho.qual].nome).to_lower(), "degrau": nome_do_degrau()})
 	vila.painel.mostrar(t.titulo, t.texto.format({"hoje": hoje}), opcoes)
 
 
@@ -300,7 +300,7 @@ func em_palavras(efeito: Dictionary) -> String:
 
 
 func nome_do_degrau(id := "") -> String:
-	return textos.caminhos[id if id else Partida.caminho.qual].degraus[Regras.degrau(Partida, id)]
+	return tr(textos.caminhos[id if id else Partida.caminho.qual].degraus[Regras.degrau(Partida, id)])  # no idioma e no gênero de quem joga
 
 
 func situacao(id := "") -> String:
@@ -312,7 +312,7 @@ func situacao(id := "") -> String:
 	texto = texto.left(1).to_upper() + texto.substr(1) + ". "
 	if falta == 0:
 		return texto + t.fim
-	return texto + (t.falta_um if falta == 1 else t.falta).format({"n": falta, "degrau": textos.caminhos[id if id else Partida.caminho.qual].degraus[onde + 1]})
+	return texto + (t.falta_um if falta == 1 else t.falta).format({"n": falta, "degrau": tr(textos.caminhos[id if id else Partida.caminho.qual].degraus[onde + 1])})
 
 
 func opcao_de_voltar() -> Dictionary:
@@ -400,7 +400,7 @@ func opcao_do_trabalho(id: String, qual: String) -> Dictionary:
 	var texto: String = textos.caminhos[id].trabalhos[qual].texto
 	var pede: int = ficha.get("degrau", 0)
 	if Regras.degrau(Partida) < pede:
-		return opcao(t.so_no.format({"texto": texto, "degrau": textos.caminhos[id].degraus[pede]}), vila.fechar_painel, false)
+		return opcao(t.so_no.format({"texto": texto, "degrau": tr(textos.caminhos[id].degraus[pede])}), vila.fechar_painel, false)
 	var conta: Array[String] = []
 	if ficha.get("custo", 0) > 0:
 		conta.append(t.custa.format({"n": ficha.custo}))
@@ -521,7 +521,7 @@ func opcao_de_candidato() -> Array[Dictionary]:
 	if Partida.caminho.qual == "coronel" and politica.em_campanha(Partida) and Partida.politica.apoio == "":
 		var texto: String = textos.eleicao.lancar.format({"n": politica.REGISTRO_DO_DOUTOR})
 		if Regras.degrau(Partida) < politica.DEGRAU_DO_CANDIDATO:
-			texto = textos.painel.so_no.format({"texto": textos.eleicao.lancar.get_slice("     ", 0), "degrau": textos.caminhos.coronel.degraus[politica.DEGRAU_DO_CANDIDATO]})
+			texto = textos.painel.so_no.format({"texto": textos.eleicao.lancar.get_slice("     ", 0), "degrau": tr(textos.caminhos.coronel.degraus[politica.DEGRAU_DO_CANDIDATO])})
 		lista.append(opcao(texto, candidatar, politica.pode_se_candidatar(Partida)))
 	return lista
 

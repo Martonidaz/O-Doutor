@@ -15,6 +15,7 @@ var antes: PackedFloat32Array
 var depois: PackedFloat32Array
 var atual: PackedFloat32Array
 var tempo := 0.0
+var parado: Node3D  # o boneco que ele deixou no lugar
 
 
 func _ready() -> void:
@@ -29,10 +30,28 @@ func _ready() -> void:
 func conhecer(ficha: Dictionary) -> void:
 	if ficha.get("papel") is String and PAPEIS.has(ficha.papel) and era != ficha.papel:
 		era = ficha.papel
+		if era == "morador" and ficha.get("quem") is String:
+			levantar_do_lugar(ficha.quem)
 		vestir(ficha.roupa)
 	if ficha.get("arma") is String and DANO_DA_ARMA.has(ficha.arma) and ficha.arma != arma:
 		empunhar(ficha.arma)
 	estado = "caido" if ficha.get("caido") == true else "passear"
+
+
+# Um morador entrou numa briga lá. Aqui, o boneco parado dele sai do lugar enquanto isso.
+func levantar_do_lugar(id: String) -> void:
+	var vila: Node3D = medico.get_parent()
+	quem = id
+	parado = vila.perigo.rixa.valentes.get(id, vila.moradas.na_rua(id) if vila.moradas.fichas.has(id) else null)
+	if is_instance_valid(parado) and parado.visible:
+		parado.hide()
+	else:
+		parado = null
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(parado):
+		parado.show()
 
 
 func receber(foto: PackedFloat32Array) -> void:

@@ -12,8 +12,20 @@
   "encontros": {
     "soldado": {
       "nome": "Soldado",
-      "fala": "Doutor, há queixa contra o senhor. Dizem que o seu remédio é cachaça. O senhor vem comigo.",
-      "fala_pijama": "Doutor, isso são trajes? Há família na rua. Do jeito que o senhor está, o seu lugar é na delegacia.",
+      "fala": "Doutor, há queixa contra o senhor no quartel. Cada um conta de um jeito, e nenhum jeito é bom. O senhor vem comigo.",
+      "acusa": {
+        "queixa": "Doutor, há queixa contra o senhor no quartel. Cada um conta de um jeito, e nenhum jeito é bom. O senhor vem comigo.",
+        "charlatanismo": "Doutor, há queixa contra o senhor. Dizem que o seu remédio é cachaça. O senhor vem comigo.",
+        "roubo": "Doutor, sumiu coisa alheia, e a última mão que viram perto era a sua. O senhor vem comigo.",
+        "briga": "Doutor, tem gente com o olho roxo dizendo o seu nome. O senhor cura de um lado e bate do outro? Vem comigo.",
+        "destruicao": "Doutor, quebraram o que era dos outros, e a rua inteira apontou para o senhor. O conserto tem dono, e a culpa também. Vamos.",
+        "maus_tratos": "Doutor, o senhor bateu num bicho que não fez nada. Aqui bicho tem dono, e dono tem boca. O senhor vem comigo.",
+        "suborno": "Doutor, dizem que o senhor anda comprando farda. A minha não está à venda. Pelo menos não com gente olhando.",
+        "invasao": "Doutor, porta dos outros não se abre com o ombro. O dono da casa está no quartel, muito nervoso. Vamos lá.",
+        "imposto": "Doutor, o coletor mandou lembranças e uma conta. Conta que não se paga vira conversa comigo.",
+        "capoeira": "Doutor, dar rasteira na rua agora é crime, está na lei. Eu não li a lei, mas o cabo leu. O senhor vem comigo.",
+        "pijama": "Doutor, isso são trajes? Há família na rua. Do jeito que o senhor está, o seu lugar é na delegacia."
+      },
       "respostas": [
         {
           "texto": "Entregar-se",
@@ -22,13 +34,14 @@
           "depois": "preso"
         },
         {
-          "texto": "Pôr 15 moedas na mão dele",
-          "custo": 15,
-          "dinheiro": -15,
-          "honra": -6,
-          "suspeita": -60,
+          "texto": "Pôr {custo} moedas na mão dele",
+          "subornar": true,
           "fim": "Ele conta as moedas sem baixar os olhos. \"Deve ter sido engano.\"",
-          "depois": "some"
+          "depois": "some",
+          "falha": {
+            "fim": "\"O senhor guarde isso. Agora são duas acusações.\" E ele leva o apito à boca.",
+            "depois": "foge"
+          }
         },
         {
           "texto": "Explicar que foi um mal-entendido",
@@ -324,5 +337,45 @@
       "fala": "\"Isto aqui eu não vendo, doutor. Eu guardo para os amigos. Por um preço.\"",
       "opcao": "Ver as armas que ele esconde debaixo da banca"
     }
+  },
+  "crimes": {
+    "nomes": {
+      "charlatanismo": "remédio falso",
+      "roubo": "roubo",
+      "briga": "briga",
+      "destruicao": "destruição",
+      "maus_tratos": "maus-tratos a animal",
+      "suborno": "suborno",
+      "invasao": "invasão de casa",
+      "imposto": "imposto atrasado",
+      "capoeira": "capoeira",
+      "pijama": "andar de pijama",
+      "queixa": "queixa"
+    },
+    "procurado": "Procurado por {crimes}",
+    "e": " e ",
+    "papel": "No papel dele também está escrito: {crimes}.",
+    "preso": "Acusação: {crimes}.",
+    "aceita": "     (ele aceita: {chance}%)",
+    "viu_o_suborno": "Alguém na rua viu as moedas mudarem de mão. Isso também dá queixa.",
+    "bateu": {
+      "cachorro": "O cachorro ganiu e correu. Ele não vai esquecer.",
+      "gato": "O gato sumiu num pulo. A vila inteira gosta mais dele do que do senhor.",
+      "galinha": "A galinha fez mais barulho do que o golpe. O dono ouviu.",
+      "outros": "O bicho não fez nada para merecer. O senhor também sabe disso.",
+      "seu": "{nome} recua e abaixa as orelhas. Era o senhor quem trazia o milho."
+    },
+    "bateu_visto": "Alguém viu. Bater em bicho manso dá queixa, e tira honra e fama.",
+    "bateu_so": "Ninguém viu, mas a honra viu.",
+    "quebrou": "Isso tinha dono, e viram quem quebrou.",
+    "quebrou_so": "Isso tinha dono. Ninguém viu, mas ele vai dar pela falta.",
+    "revistar": "E   Roubar quem está caído",
+    "revistou": "Você tira {n} do bolso de quem nem pode reclamar.",
+    "revistou_so": "Ninguém viu quem foi.",
+    "revistou_visto": "E viram.",
+    "gaveta": "E   Roubar o que há na gaveta",
+    "gavetou": "Na gaveta havia {n}. Agora não há.",
+    "furtar": "Levar sem pedir     (é roubo)",
+    "furtou": "Você leva {nome} sem dizer nada. {dono} vai dar pela falta, e até a noite o bicho é seu."
   }
 }

@@ -99,7 +99,7 @@ static func amanhecer(partida: Object) -> void:
 		elif dias >= NA_PORTA and not conta.na_porta:
 			conta.na_porta = true
 			partida.aplicar({"dinheiro": 0, "honra": -4, "fama": -4})
-			partida.levantar_suspeita(15)
+			partida.levantar_suspeita(15, "imposto")
 			recado("na_porta", {"valor": hoje(conta, partida.dia), "dias": PENHORA - dias}, partida)
 		elif dias > 0:
 			recado("atrasada", {"valor": hoje(conta, partida.dia), "dias": dias}, partida)
@@ -130,7 +130,7 @@ static func conferir_livros(partida: Object) -> void:
 	var castigo := escondido * CASTIGO
 	# Vira uma conta nova, para pagar em dois dias: ninguém fica com dinheiro negativo.
 	partida.fisco.contas.append({"valor": castigo, "renda": 0, "dono": false, "chegou": partida.dia, "vence": partida.dia + 2, "na_porta": false, "pediu": true})
-	partida.levantar_suspeita(20)
+	partida.levantar_suspeita(20, "imposto")
 	partida.aplicar({"dinheiro": 0, "honra": -3, "fama": -2})
 	recado("malha", {"valor": castigo}, partida)
 
@@ -152,7 +152,7 @@ static func penhorar(conta: Dictionary, partida: Object) -> void:
 		levados.append(bem.id)
 	partida.fisco.contas.erase(conta)
 	if falta > 0:
-		partida.levantar_suspeita(40)
+		partida.levantar_suspeita(40, "imposto")
 	recado("penhora_e_policia" if falta > 0 else "penhora", {"valor": moedas, "levados": levados}, partida)
 
 

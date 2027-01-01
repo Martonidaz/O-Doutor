@@ -211,11 +211,15 @@ func proximo_rival(alguem: CharacterBody3D) -> void:
 
 # Zé vive sentado na mesa. Para brigar, ele se levanta, e isso já é uma prova de amizade.
 func levantar_ze() -> void:
+	defender(por_ze_de_pe())
+
+
+func por_ze_de_pe() -> CharacterBody3D:
 	var ze: Node3D = vila.cultura.ze
 	var de_pe := chegar_bebado("Ze", ze.global_position, {})
 	Aparencia.copiar(ze, de_pe.boneco)
 	ze.hide()
-	defender(de_pe)
+	return de_pe
 
 
 # Acabou para ele: abaixa os braços e volta a beber.
@@ -398,10 +402,11 @@ func acontecer(qual := "") -> void:
 	if Partida.feito_hoje.count("acaso") >= Regras.POR_DIA:
 		espera = INF
 		return
+	var fora: bool = vila.perigo.feras.no_mato()
 	if qual == "":
 		var mal_queridos: int = Partida.inimigos.size() + Partida.desafetos().size()
 		qual = Regras.sortear(Regras.pesos(Partida.dia, Tempo.de_noite(vila.ceu.hora_certa), Partida.dinheiro, Partida.honra, mal_queridos,
-			Partida.Politica.muda("ladrao", 1, Partida), Partida.Politica.muda("assalto", 1, Partida)), randf())
+			Partida.Politica.muda("ladrao", 1, Partida), Partida.Politica.muda("assalto", 1, Partida), fora), randf())
 	if qual == "":
 		return
 	Partida.feito_hoje.append("acaso")
@@ -414,6 +419,10 @@ func acontecer(qual := "") -> void:
 			emboscar()
 		"briga":
 			briga_na_rua()
+		"encontrao":
+			vila.perigo.rixa.esbarrar()
+		"fera":
+			vila.perigo.feras.aparecer()
 
 
 func roubar() -> CharacterBody3D:

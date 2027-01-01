@@ -13,7 +13,7 @@ const SUMIU := 1.5  # segundos sem notícia até o vulto ir embora
 const TROCA := 4.0  # metros: quanto outro doutor precisa estar mais perto para o inimigo ir atrás dele
 const PROCURA := 45.0
 const PASSAM: Array[String] = ["capanga", "valentao"]  # estes vão atrás do doutor mais perto
-const MARCAS: Array[String] = ["nome", "fala", "mata", "exige"]  # o que se guarda num inimigo, além do corpo
+const MARCAS: Array[String] = ["nome", "fala", "mata", "exige", "ficha"]  # o que se guarda num inimigo, além do corpo
 
 var rede: Node
 var desde := 0.0
@@ -85,7 +85,7 @@ func contar(aqui: Node3D) -> void:
 			alguem.set_meta("numero", proximo)
 			proximo += 1
 		var numero: int = alguem.get_meta("numero")
-		var ficha := {"papel": alguem.papel, "roupa": alguem.get_meta("roupa", {}), "arma": alguem.arma, "caido": alguem.estado == "caido"}
+		var ficha := {"papel": alguem.papel, "quem": alguem.quem, "roupa": alguem.get_meta("roupa", {}), "arma": alguem.arma, "caido": alguem.estado == "caido"}
 		if fichas.get(numero) != ficha:
 			fichas[numero] = ficha
 			novas[numero] = ficha
