@@ -66,7 +66,7 @@ func mostrar(nome: String) -> void:
 					Som.mudar_volume(canal, v)
 					if canal == "Efeitos":
 						Som.tocar("vidro"))
-			if not OS.has_feature("mobile"):
+			if not OS.has_feature("mobile") and not OS.has_feature("web"):
 				botao(conteudo, "Abrir a pasta das minhas músicas", Som.abrir_minhas_musicas).tooltip_text = \
 					"Os arquivos .mp3 e .ogg desta pasta entram no sorteio do forró."
 		"Tela":

@@ -39,7 +39,8 @@ func _ready() -> void:
 		%Coluna.show()
 		%AbrirJunto.grab_focus())
 	%Sair.pressed.connect(get_tree().quit)
-	%Sair.visible = OS.get_name() != "iOS"  # no iPhone, quem fecha o jogo é o próprio aparelho
+	%Sair.visible = OS.get_name() not in ["iOS", "Web"]  # no iPhone e no navegador, o jogo não se fecha sozinho
+	%AbrirJunto.visible = OS.get_name() != "Web"  # o navegador não abre a ligação direta entre aparelhos
 	%Barbante.draw.connect(desenhar_barbante)
 	%Atualizar.pressed.connect(tocar_em_atualizar)
 	Atualizador.mudou.connect(mostrar_atualizacao)
