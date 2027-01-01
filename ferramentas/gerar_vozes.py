@@ -283,6 +283,9 @@ def falas_do_jogo():
             # Quem grita que o doutor chegou é Inácia.
             todas["Narrador", texto] = contado(texto, "Inácia")
 
+    for texto in ler("guia")["passeio"]:
+        por("Narrador", texto, em_cena)
+
     historia = ler("historia")
 
     def passos(no, elenco):

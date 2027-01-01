@@ -1,0 +1,30 @@
+{
+  "botao": "Como avançar",
+  "titulo": "Como avançar na história",
+  "agora": "Agora: ",
+  "rever": "Ver a casa e o consultório",
+  "voltar": "Voltar",
+  "passos": {
+    "historia": "{nome} está na rua, com uma cena da história principal. Siga a letra {letra} dourada no mapa.",
+    "paciente": "{nome} espera no alpendre do consultório. Siga a letra {letra} verde no mapa.",
+    "convite": "{nome} quer conversar com você. Siga a letra {letra} dourada no mapa.",
+    "missao": "Você tem uma missão começada. Siga a letra de disco cheio no mapa.",
+    "dormir": "Os doentes de hoje acabaram. Durma, e o dia seguinte traz as notícias e a história."
+  },
+  "partes": [
+    {"titulo": "1. Atenda os seus pacientes", "texto": "Toda manhã, gente doente espera no alpendre do consultório. Chegue perto, pergunte, examine e escolha. O que você decidiu vira notícia dias depois, e muda o dinheiro, a honra e a fama."},
+    {"titulo": "2. Siga as letras", "texto": "Quem tem uma missão traz a primeira letra do nome em cima da cabeça, e a mesma letra aparece no mapa. Letra dourada é a história principal. Verde é paciente. As outras cores são as missões da vila. Disco cheio espera por você; disco vazado é história que ninguém começou."},
+    {"titulo": "3. Durma para virar o dia", "texto": "A história anda de um dia para o outro. Depois do último paciente, durma na cama de casa, ou aperte N em qualquer lugar. Algumas cenas acontecem de noite, na hora de dormir."},
+    {"titulo": "4. O relógio não espera", "texto": "Um minuto seu é uma hora na vila. Às seis da tarde o consultório fecha, e quem ficou sem consulta volta amanhã, falando mal. Se você não dormir, o sol nasce às cinco e meia e o dia vira do mesmo jeito, mas o corpo não descansa."},
+    {"titulo": "5. A sua casa", "texto": "É a azul, no fim da rua, perto da capela. Lá ficam a bancada, onde você prepara remédios e tônicos, a cama, a tina de banho e o baú das roupas."}
+  ],
+  "passeio": [
+    "Este é o seu consultório. Toda manhã, alguém espera por você no alpendre.",
+    "Pergunte, examine e escolha: tratar, admitir que não sabe ou vender um tônico. A notícia do que você fez chega dias depois.",
+    "A casa azul, no fim da rua, perto da capela, é a sua.",
+    "Na bancada, as ervas viram remédio. Ou viram tônico, que não cura nada e vende bem.",
+    "Na cama acaba o dia. É de um dia para o outro que a história anda. Mas o relógio não espera: durma ou não durma, o sol nasce.",
+    "Quem precisa de você traz no alto a primeira letra do nome. Siga as letras, na rua e no mapa."
+  ],
+  "adiantar": "E ou clique: avançar     Esc: pular"
+}

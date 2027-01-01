@@ -5,6 +5,7 @@ extends RefCounted
 # Quem escolhe um caminho troca parte dos doentes do dia por trabalho: cada trabalho gasta a vez de um doente.
 # Cada trabalho que dá certo é um "feito", e os feitos fazem subir de degrau.
 
+const Tempo = preload("res://regras/tempo.gd")
 const DOUTOR := "doutor"
 const DEGRAUS: Array[int] = [3, 8, 16]  # quantos feitos pede cada degrau
 const POR_NIVEL := 7  # o que cada nível da habilidade soma à chance
@@ -201,6 +202,7 @@ static func gastar_a_vez(p: Object) -> void:
 		p.atendidos_hoje += 1  # o doente continua o primeiro da fila, para a próxima vez
 	else:
 		p.feito_hoje.append("caminho:serao")
+	p.relogio += Tempo.CONSULTA
 	p.gastar_corpo(p.POR_DOENTE)
 
 

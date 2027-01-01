@@ -89,7 +89,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 # Ninguém troca no meio de uma briga, de uma conversa, de uma visita ou com alguém para levar.
 func pode() -> bool:
 	var medico: CharacterBody3D = vila.jogador
-	return not trocando and medico.ativo and not vila.conversando and not vila.ocupado and vila.na_mao == null \
+	return not trocando and not vila.relogio.virando and medico.ativo and not vila.conversando and not vila.ocupado and vila.na_mao == null \
 		and medico.cavalo == null and not medico.nadando and medico.guarda_ha < 0 and medico.destino == Vector3.INF \
 		and not vila.moradas.dentro and not vila.tiroteio.ligado and not vila.perigo.encerrado \
 		and vila.perigo.briga.adversario() == null and not vila.perigo.roda.ligada and not vila.perigo.perseguido() \

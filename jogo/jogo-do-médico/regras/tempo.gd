@@ -44,6 +44,16 @@ static func ceu(hora: float) -> Dictionary:
 	return agora
 
 
+# O relógio da vila anda sozinho: um minuto de verdade é uma hora na vila.
+# As horas depois da meia-noite contam 24, 25, 26... até amanhecer, porque ainda são a noite do mesmo dia.
+const HORAS_POR_SEGUNDO := 1.0 / 60.0
+const COMECO := 7.5
+const ANOITECE := 18.2  # quem ainda esperava o doutor vai para casa
+const TARDE_DEMAIS := 26.0  # duas da madrugada: o jogo avisa que o dia está para virar
+const AMANHECE := 29.5  # cinco e meia: quem não dormiu vê o outro dia começar
+const CONSULTA := 1.0  # o menos que uma consulta gasta do dia, em horas
+
+
 # Cada doente leva um pedaço do dia. O último sai no fim da tarde.
 static func hora_do_dia(atendidos: int, total: int) -> float:
 	return lerpf(7.5, 17.4, clampf(float(atendidos) / total, 0.0, 1.0))

@@ -144,6 +144,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | A rede entre aparelhos | [Passo 23: jogar junto](passo-23-jogar-junto.md) |
 | As eleições | [Eleições, coronéis e o complô](passo-25-eleicoes-e-coroneis.md) |
 | Crimes, acusações e suborno | [Passo 27: crimes e suborno](passo-27-crimes-e-suborno.md) |
+| O relógio, as letras e o que fazer agora | [Passo 27: o relógio e as letras](passo-27-o-relogio-e-as-letras.md) |
 | Virar cangaceiro, coronel ou santo, namorar e casar | [Passo 27: os caminhos de vida](passo-27-os-caminhos-de-vida.md) |
 | Brigas, bichos do mato e coisas que quebram | [Passo 28: brigar com todos](passo-28-brigar-com-todos-feras-e-coisas-que-quebram.md) |
 | Bento e Teresa, e como trocar entre eles | [Passo 28: dois protagonistas](passo-28-dois-protagonistas.md) |
