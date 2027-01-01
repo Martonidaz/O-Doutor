@@ -162,19 +162,24 @@ func recolher() -> void:
 	var todos := COM_A_ROTINA_DO_PAI.keys() + fichas.keys().filter(func(id: String) -> bool: return na_rua(id) != null)
 	for id: String in todos:
 		var boneco := na_rua(id)
-		var foi: bool = em_casa(id) if fichas.has(id) else filha_em_casa()
+		var foi: bool = em_casa(id) if fichas.has(id) else filha_em_casa()  # ou com o pai
 		if not Partida.vivo(id):
 			boneco.hide()
 		elif foi:
 			boneco.hide()
 			boneco.set_meta("recolhido", true)
-		elif boneco.has_meta("recolhido"):
+		elif boneco.has_meta("recolhido") and not (vila.cena.espera_na_rua() and vila.cena.atores.has(id)):  # na cena já há outro boneco dele
 			boneco.show()
 			boneco.remove_meta("recolhido")
 
 
+# No primeiro dia, e sempre que Seu Tonho é o doente, Inácia está com ele no alpendre (o boneco "Filha").
+func com_o_pai() -> bool:
+	return Partida.dia == 1 or Partida.tem_paciente() and Partida.fila[0] == posicao_na_fila(COM_A_ROTINA_DO_PAI.Inacia)
+
+
 func filha_em_casa() -> bool:
-	return quando() in ["noite", "madrugada"] and not vila.forro.ligado and not em_cena("Inacia")
+	return com_o_pai() or quando() in ["noite", "madrugada"] and not vila.forro.ligado and not em_cena("Inacia")
 
 
 func boneco_de(id: String) -> Node3D:
