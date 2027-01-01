@@ -91,6 +91,9 @@ Nos arquivos comuns entrou o mínimo: uma linha em `vila/vila.gd`, um botão em 
 Quem procura manda, a cada segundo, uma pergunta para `255.255.255.255`, que quer dizer "todos nesta rede".
 Quem tem a vila aberta responde com o nome. Um número sorteado na abertura evita que a mesma vila apareça duas vezes na lista.
 
+O iPhone não ouve esse tipo de pergunta, então uma em cada quatro vai também a cada endereço da rede, um por um.
+A conta está em [O jogo no iPhone](iphone.md).
+
 ### Não confiar no que chega
 
 Outro programa poderia mandar qualquer coisa para a porta do jogo. Tudo passa por `regras/rede.gd` antes de ser usado:

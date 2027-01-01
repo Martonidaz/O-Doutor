@@ -3,6 +3,8 @@
 O mesmo projeto roda no computador e no Android. O Godot leva o motor dele para cada sistema, e as cenas,
 regras e textos são os mesmos. Só duas coisas mudam: **como o jogador comanda** e **como o jogo é empacotado**.
 
+Para o iPhone, veja [O jogo no iPhone](iphone.md).
+
 ## Como jogar por toque
 
 | Dedo | O que faz | No teclado |

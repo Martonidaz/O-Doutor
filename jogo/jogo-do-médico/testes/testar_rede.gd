@@ -61,6 +61,10 @@ func testar_busca() -> void:
 		conferir("não é anúncio: " + estranho.left(30), Regras.ler_anuncio(estranho.to_utf8_buffer()).is_empty())
 	conferir("só os endereços de casa, o Wi-Fi primeiro", ",".join(Regras.de_casa(["127.0.0.1", "10.0.0.5", "fe80::1", "8.8.8.8", "172.40.0.1", "172.20.0.1", "192.168.0.7"])) == "192.168.0.7,10.0.0.5,172.20.0.1")
 	conferir("pergunta à rede toda", "192.168.0.255" in Regras.onde_perguntar(["192.168.0.7"]))
+	var portas := Regras.porta_em_porta(["127.0.0.1", "10.0.0.5", "192.168.0.7"])
+	conferir("de porta em porta, só na rede do Wi-Fi e sem o próprio aparelho", portas.size() == 253
+		and portas[0] == "192.168.0.1" and portas[-1] == "192.168.0.254" and not "192.168.0.7" in portas)
+	conferir("sem rede, não há porta em que bater", Regras.porta_em_porta(["127.0.0.1"]).is_empty())
 
 
 func testar_endereco() -> void:
