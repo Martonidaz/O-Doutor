@@ -13,7 +13,7 @@ struct REGRAS_API Descoberta {
 	static Var VISTA;
 
 	static void preparar();
-	static Var novo();
+	static Var novo_();
 	static Int posicao(Int coluna, Int linha);
 	static Var meio(Int coluna, Int linha);
 	static Bol ver(Var grade, Var ponto, Var raio = VISTA);

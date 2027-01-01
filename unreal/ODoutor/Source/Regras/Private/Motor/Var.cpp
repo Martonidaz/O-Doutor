@@ -789,6 +789,9 @@ void Var::clear() const {
 }
 
 Var Var::duplicate(const Var& fundo) const {
+	if (tipo_ == Tipo::OBJETO) {
+		return objeto()->chama("duplicate", {});
+	}
 	const bool tudo = static_cast<bool>(fundo);
 	auto copiar = [tudo](const Var& v) { return tudo && (v.tipo() == Tipo::LISTA || v.tipo() == Tipo::DICIONARIO) ? v.duplicate(true) : v; };
 	if (tipo_ == Tipo::BYTES) {
@@ -1215,6 +1218,22 @@ Var Var::replace(const Var& de, const Var& para) const {
 Var Var::to_upper() const { return caixa(s(), true); }
 Var Var::to_lower() const { return caixa(s(), false); }
 
+Var Var::find_custom(const Var& serve) const {
+	for (size_t i = 0; i < itens().size(); ++i) {
+		if (serve.call(itens()[i])) {
+			return static_cast<int64_t>(i);
+		}
+	}
+	return -1;
+}
+Var Var::capitalize() const {
+	Var palavras = to_lower().replace("_", " ").strip_edges().split(" ", false);
+	for (int64_t i = 0; i < palavras.size().i(); ++i) {
+		const Var p = palavras.at(i);
+		palavras.por(i, p.left(1).to_upper() + p.substr(1));
+	}
+	return Var(" ").join(palavras);
+}
 Var Var::strip_edges() const {
 	size_t de = 0, ate = s().size();
 	while (de < ate && static_cast<unsigned char>(s()[de]) <= 32) {
@@ -1433,6 +1452,12 @@ Var Var::chamar(const Args& a) const {
 		return Var();
 	}
 	return (*static_cast<Funcao*>(ref_.get()))(a);
+}
+
+Var Var::unbind(const Var& quantos) const {
+	return de_funcao([f = *this, n = static_cast<size_t>(quantos.i())](const Args& a) {
+		return f.chamar(Args(a.begin(), a.end() - static_cast<std::ptrdiff_t>(std::min(n, a.size()))));
+	});
 }
 
 Var Var::chama(const std::string& nome, const Args& a) const {

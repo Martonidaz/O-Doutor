@@ -64,7 +64,7 @@ void Namoro::preparar() {
 }
 
 // este pode dar errado: a chance é a de convencer
-Var Namoro::novo() {
+Var Namoro::novo_() {
 	return Var::dicio({{"quer", ""_t}, {"com", ""_t}, {"fase", ""_t}, {"amor", 0}, {"dia", 0}, {"gesto", 0}, {"foram", Var::lista({})}});
 }
 
@@ -247,7 +247,7 @@ void Namoro::amanhecer(Var p) {
 }
 
 static const Classe::Registro registro_Namoro("namoro", {
-	{"novo", [](const Args& a) -> Var { return Var(Namoro::novo()); }},
+	{"novo", [](const Args& a) -> Var { return Var(Namoro::novo_()); }},
 	{"decidir", [](const Args& a) -> Var { return Var(Namoro::decidir(a[0], a[1])); }},
 	{"e_o_par", [](const Args& a) -> Var { return Var(Namoro::e_o_par(a[0], a[1])); }},
 	{"casado", [](const Args& a) -> Var { return Var(Namoro::casado(a[0])); }},

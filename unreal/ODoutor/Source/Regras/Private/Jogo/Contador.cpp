@@ -35,7 +35,7 @@ void Contador::preparar() {
 }
 
 // desmascaradas: daqui em diante, ele para de vez, se nada mudar
-Var Contador::novo() {
+Var Contador::novo_() {
 	return Var::dicio({{"acreditou", 0}, {"aumentou", 0}, {"desmascarou", 0}, {"volta", 0}});
 }
 
@@ -80,7 +80,7 @@ Var Contador::marcas(Var contos) {
 }
 
 static const Classe::Registro registro_Contador("contador", {
-	{"novo", [](const Args& a) -> Var { return Var(Contador::novo()); }},
+	{"novo", [](const Args& a) -> Var { return Var(Contador::novo_()); }},
 	{"silencio", [](const Args& a) -> Var { return Var(Contador::silencio(a[0])); }},
 	{"anotar", [](const Args& a) -> Var { return (Contador::anotar(a[0], a[1], a[2]), Var()); }},
 	{"calado", [](const Args& a) -> Var { return Var(Contador::calado(a[0], a[1])); }},

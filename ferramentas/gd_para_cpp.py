@@ -28,11 +28,19 @@ FORA = {"idioma", "rede"}
 FUNCOES_FORA = {("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar")}
 # De fora da pasta regras/, mas também só de contas: o sorteio de como cada um se parece e o diário das consultas.
 DE_OUTRAS_PASTAS = ["vila/aparencia.gd", "registro/diario.gd"]
+# As telas e as conversas, que no Godot são cenas. Em C++ elas andam sobre Motor/Tela.h, e o Unreal só as desenha.
+# O nome novo é preciso quando já há um arquivo de regras com o mesmo.
+TELAS = {"telas/consulta.gd": "consulta", "vila/prosa.gd": "conversa", "vila/caderno.gd": "caderno"}
+ALDEIA = Path(__file__).resolve().parent.parent / "unreal/aldeia"  # o que existe só na versão do Unreal
+# Os que o Godot cria sozinho ao abrir o jogo, e que se chamam pelo nome em qualquer arquivo.
+DO_JOGO = {"Partida", "Som", "Preferencias", "Toque", "root"}
+NUMEROS_DO_GODOT = {"ERR_FILE_NOT_FOUND": 7, "CONNECT_ONE_SHOT": 4, "SIZE_EXPAND_FILL": 3, "AUTOWRAP_WORD_SMART": 3}
+SO_APARENCIA = {"custom_minimum_size", "unique_name_in_owner", "autowrap_mode", "size_flags_horizontal"}
 
 PALAVRAS_DO_CPP = set("""alignas alignof and asm auto bool break case catch char class const continue default delete do double
 else enum explicit export extern false float for friend goto if inline int long mutable namespace new not operator or private
 protected public register return short signed sizeof static struct switch template this throw true try typedef typename union
-unsigned using virtual void volatile while xor check verify TEXT""".split())
+unsigned using virtual void volatile while xor check verify TEXT novo""".split())
 
 
 class Erro(Exception):
@@ -269,6 +277,13 @@ class Leitor:
             return ("dicionario", pares)
         if t == "func":
             return self.lambda_(palavra)
+        if t in ("%", "$"):  # um nó da cena: %Titulo ou $Margem/Coluna
+            nome = self.tirar().texto
+            while t == "$" and self.aceitar("/"):
+                nome += "/" + self.tirar().texto
+            return ("metodo", ("nome", "self"), "get_node", [("texto", f'"{nome}"')])
+        if t == "await":  # aqui nada demora: quem espera é o motor
+            return self.ponto()
         if palavra.tipo == "nome":
             if self.e("("):
                 self.tirar()
@@ -417,20 +432,48 @@ class Leitor:
         return nome, tipo, valor
 
 
+def nome_da_classe(caminho):
+    """O nome, aqui, da classe de um arquivo: res://vila/prosa.gd é "conversa"."""
+    limpo_ = caminho.removeprefix("res://").replace(".tscn", ".gd")
+    return TELAS.get(limpo_, Path(caminho).stem)
+
+
+def com_recortes(fonte):
+    """Troca cada linha "# recorta vila/vila.gd: contar faixa" pelas funções com esses nomes, copiadas do jogo."""
+    for pedido in re.findall(r"^# recorta (\S+): (.+)$", fonte, re.M):
+        linhas = (REGRAS.parent / pedido[0]).read_text(encoding="utf-8").split("\n")
+        for nome in pedido[1].split():
+            inicio = next((i for i, l in enumerate(linhas) if re.match(rf"(static )?func {nome}\(", l)), None)
+            if inicio is None:
+                raise Erro(f"{pedido[0]} não tem mais a função {nome}")
+            fim = inicio + 1
+            while fim < len(linhas) and (linhas[fim] == "" or linhas[fim].startswith("\t")):
+                fim += 1
+            while inicio and linhas[inicio - 1].startswith("# ") and not linhas[inicio - 1].startswith("# ---"):
+                inicio -= 1
+            fonte += "\n\n" + "\n".join(linhas[inicio:fim]).rstrip() + "\n"
+    return fonte
+
+
 class Classe:
-    def __init__(self, caminho):
-        self.arquivo = caminho.stem
+    def __init__(self, caminho, arquivo=None):
+        self.arquivo = arquivo or caminho.stem
         self.origem = f"{caminho.parent.name}/{caminho.name}"
-        self.nome = "".join(parte.capitalize() for parte in caminho.stem.split("_"))
+        fonte = caminho.read_text(encoding="utf-8")
+        self.e_no = arquivo is not None or caminho.parent == ALDEIA
+        if caminho.parent == ALDEIA:
+            fonte = com_recortes(fonte)
+        self.nome = "".join(parte.capitalize() for parte in self.arquivo.split("_"))
         self.apelidos = {}  # "Casos" -> "casos": de onde vem cada preload
         self.consts, self.estaticas, self.campos, self.funcoes, self.sinais = [], [], [], [], []
         self.setters = {}
-        palavras, self.comentarios = ler(caminho.read_text(encoding="utf-8"))
+        self.prontos = []  # os "@onready": ganham valor quando a tela entra em cena
+        palavras, self.comentarios = ler(fonte)
         self.entender(Leitor(palavras))
         self.estatica = {f["nome"]: f["estatica"] for f in self.funcoes}
         self.nomes_de_campos = {c[0] for c in self.campos}
         self.nomes_de_consts = {c[0] for c in self.consts + self.estaticas}
-        self.instancia = bool(self.campos)
+        self.instancia = bool(self.campos) or self.e_no
 
     def entender(self, l):
         while l.ver() is not FIM:
@@ -440,6 +483,9 @@ class Classe:
             if t in ("extends", "class_name"):
                 l.tirar(), l.tirar()
                 continue
+            pronto = bool(l.aceitar("@"))
+            if pronto:
+                l.exigir("onready")
             estatica = bool(l.aceitar("static"))
             t = l.ver().texto
             if t == "signal":
@@ -451,7 +497,7 @@ class Classe:
                 l.tirar()
                 nome, tipo, valor = l.declarar()
                 if valor[0] == "chamada" and valor[1] == "preload":
-                    self.apelidos[nome] = Path(valor[2][0][1].strip('"')).stem
+                    self.apelidos[nome] = nome_da_classe(valor[2][0][1].strip('"'))
                 else:
                     self.consts.append((nome, tipo, valor, linha))
             elif t == "var":
@@ -465,6 +511,9 @@ class Classe:
                     parametro = l.tirar().texto
                     l.exigir(")")
                     self.setters[nome] = (parametro, l.corpo(1))
+                if pronto:
+                    self.prontos.append(("muda", linha, "=", ("nome", nome), valor))
+                    valor = None
                 (self.estaticas if estatica else self.campos).append((nome, tipo, valor, linha))
             elif t == "func":
                 l.tirar()
@@ -473,6 +522,8 @@ class Classe:
                 parametros = l.parametros()
                 volta = l.tipo() if l.aceitar("->") else None
                 corpo = l.corpo(0)
+                if nome == "_ready":
+                    corpo = self.prontos + corpo
                 if (self.arquivo, nome) not in FUNCOES_FORA:
                     self.funcoes.append({"nome": nome, "parametros": parametros, "volta": volta, "corpo": corpo,
                         "linha": linha, "estatica": estatica})
@@ -488,11 +539,14 @@ DE_TODO_VALOR = set("""get append has size filter is_empty erase keys duplicate 
 distance_to length length_squared find slice count sort_custom append_array reduce get_slice split merged assign push_front pop_back
 get_or_add clear resize replace remove_at pop_front normalized map is_zero_approx has_method has_all is_equal_approx bind dot lerp has_point get_base_dir back
 trim_prefix to_utf8_buffer to_upper to_lower strip_edges rotated sort path_join max min left right is_valid_int to_int get_slice_count
-front trim_suffix repeat md5_text hex_encode lightened darkened to_html pick_random find_key clamp call contains reverse insert shuffle unicode_at rfind hash join substr capitalize is_valid_float to_float""".split())
+front trim_suffix repeat md5_text hex_encode lightened darkened to_html pick_random find_key clamp call contains reverse insert shuffle unicode_at rfind hash join substr capitalize is_valid_float to_float
+is_valid unbind capitalize find_custom""".split())
 DO_MOTOR = {"FileAccess", "DirAccess", "JSON", "Time", "ResourceLoader", "ProjectSettings", "Crypto"}
 FUNCOES_DO_MOTOR = set("""absf absi abs atan2 ceili cos clampf clampi error_string exp floori fposmod hash lerpf log maxf maxi max min
-minf mini posmod pow push_error push_warning rand_from_seed randi randf range roundi signi sign sin smoothstep snappedf sqrt str typeof
-fmod floor ceil round deg_to_rad rad_to_deg floorf ceilf roundf is_equal_approx is_zero_approx print printerr""".split())
+minf mini posmod pow push_error push_warning rand_from_seed randi randf seed range roundi signi sign sin smoothstep snappedf sqrt str typeof
+fmod floor ceil round is_instance_valid deg_to_rad rad_to_deg floorf ceilf roundf is_equal_approx is_zero_approx print printerr""".split())
+DO_NO = set("""add_child get_child get_children get_child_count get_node get_node_or_null remove_child queue_free show hide grab_focus
+visible anchor_left set_meta get_meta name""".split())
 FORCA = {"||": 1, "&&": 2, "|": 3, "^": 4, "&": 5, "==": 6, "!=": 6, "<": 7, ">": 7, "<=": 7, ">=": 7, "<<": 8, ">>": 8,
     "+": 9, "-": 9, "*": 10, "/": 10, "%": 10}
 AVISO = "// Escrito por ferramentas/gd_para_cpp.py a partir de %s. Não edite aqui: mude lá e rode o programa de novo.\n"
@@ -656,7 +710,16 @@ class Escritor:
             return limpo(nome)
         if nome in self.c.estatica:
             return self.funcao_solta(self.c, nome)
+        if nome in DO_JOGO:
+            return f'do_jogo("{nome}")'
+        if nome in NUMEROS_DO_GODOT:
+            return str(NUMEROS_DO_GODOT[nome])
+        if self.c.e_no and nome in DO_NO:
+            return f'le("{nome}")'
         raise Erro(f"{self.c.arquivo}: não conheço o nome {nome}")
+
+    def sinais(self):
+        return [s[0] for s in self.c.sinais]
 
     def funcao_solta(self, classe, nome):
         """Uma função usada como valor, sem os parênteses: lista.filter(serve)."""
@@ -665,6 +728,8 @@ class Escritor:
         args = ", ".join(f"a{i}" for i in range(n))
         quem = f"{classe.nome}::" if classe is not self.c else ""
         pega = "[this]" if not f["estatica"] and classe.instancia else "[]"
+        if any(p[2] is not None for p in f["parametros"]):
+            return f"Var::de_funcao({pega}(const Args& a) -> Var {{ return {self.entrada(f, quem)}; }})"
         faz = f"{quem}{limpo(nome)}({args});"
         return f"funcao({pega}({', '.join(f'Var a{i}' for i in range(n))}) {'{ ' if f['volta'] == 'void' else '-> Var { return '}{faz} }})"
 
@@ -680,6 +745,10 @@ class Escritor:
                 return f"{base[1]}::{nome}_"
             if base[1] == "self":
                 return limpo(nome)
+            if base[1] == "TextServer":
+                return str(NUMEROS_DO_GODOT[nome])
+            if base[1] in self.sinais() and nome == "emit":
+                return f"{base[1]}.valor().at(\"emit\")"
         return f'{self.x(base, 20)}.at("{nome}")'
 
     def argumentos(self, lista):
@@ -687,6 +756,8 @@ class Escritor:
 
     def chamada(self, nome, args):
         if nome in ("preload", "load"):
+            if args[0][0] == "texto":
+                return f'Classe::de("{nome_da_classe(args[0][1].strip(chr(34)))}")'
             return f"Classe::de({self.argumentos(args)})"
         if nome == "new":
             return f"novo<{self.c.nome}>({self.argumentos(args)})"
@@ -706,6 +777,8 @@ class Escritor:
             return f"{limpo(nome)}({self.argumentos(args)})"
         if nome in FUNCOES_DO_MOTOR:
             return f"{nome}_({self.argumentos(args)})"
+        if self.c.e_no and nome in DO_NO:
+            return f'chama("{nome}", {{{self.argumentos(args)}}})'
         raise Erro(f"{self.c.arquivo}: não conheço a função {nome}")
 
     def metodo(self, no):
@@ -724,7 +797,9 @@ class Escritor:
                 raise Erro(f"{self.c.arquivo}: não há ProjectSettings.{nome} fora do Godot")
             if base[1] in DO_MOTOR:
                 return f"{base[1]}::{limpo(nome)}({self.argumentos(args)})"
-            if base[1] in [s[0] for s in self.c.sinais] and not self.local(base[1]):
+            if base[1] in ("Node3D", "Callable") and nome == "new":
+                return "novo<No>()"
+            if base[1] in self.sinais() and not self.local(base[1]) and nome == "emit":
                 return f"{base[1]}.emit({{{self.argumentos(args)}}})"
             if base[1] == "self":
                 return self.chamada(nome, args)
@@ -732,9 +807,19 @@ class Escritor:
             return f"{self.x(base, 20)}.{limpo(nome)}({self.argumentos(args)})"
         return f'{self.x(base, 20)}.chama("{nome}", {{{self.argumentos(args)}}})'
 
+    def padrao_de_dentro(self, padrao, lista):
+        """"id := dentro": o padrão usa um campo ou outro parâmetro. O C++ não aceita, e ele vai para a primeira linha."""
+        nomes = self.c.nomes_de_campos | {p[0] for p in lista}
+        def usa(no):
+            return isinstance(no, (tuple, list)) and (len(no) == 2 and no[0] == "nome" and no[1] in nomes or any(usa(n) for n in no))
+        return usa(padrao)
+
     def parametros(self, lista, padroes=True):
         partes = []
         for nome, tipo, padrao in lista:
+            if self.padrao_de_dentro(padrao, lista):
+                partes.append(f"Var {self.nome_local(nome)}" + (" = Var()" if padroes else ""))
+                continue
             if tipo == "infere":
                 tipo = {"numero": "float" if "." in str(padrao[1]) else "int", "texto": "String"}.get(padrao[0], tipo)
                 if padrao[0] == "nome" and padrao[1] in ("true", "false"):
@@ -816,7 +901,7 @@ class Escritor:
         elif tipo == "var":
             _, _, nome, tipo_, valor = no
             if valor and valor[0] == "chamada" and valor[1] == "preload":
-                self.c.apelidos[nome] = Path(valor[2][0][1].strip('"')).stem
+                self.c.apelidos[nome] = nome_da_classe(valor[2][0][1].strip('"'))
                 return
             texto = self.x(valor) if valor is not None else None  # antes de o nome existir
             self.locais[-1].add(nome)
@@ -865,11 +950,15 @@ class Escritor:
         v = self.x(valor)
         if alvo[0] == "nome":
             nome = alvo[1]
-            if not self.local(nome) and nome in self.c.setters and self.no_setter != nome:
+            if self.c.e_no and nome in DO_NO and not self.local(nome):
+                self.por(f'por("{nome}", {v});', linha)
+            elif not self.local(nome) and nome in self.c.setters and self.no_setter != nome:
                 v = v if sinal == "=" else f"{nome} {sinal[0]} {self.x(valor, 11)}"
                 self.por(f"por_{nome}({v});", linha)
             else:
                 self.por(f"{self.nome(nome)} {sinal} {v};", linha)
+        elif alvo[0] == "campo" and (alvo[2] in SO_APARENCIA or alvo[1][0] == "campo" and alvo[1][2] in SO_APARENCIA):
+            return  # o tamanho e a forma dos botões são do motor
         elif alvo[0] == "campo":
             base = alvo[1]
             outra = self.classe_de(base)
@@ -924,6 +1013,11 @@ class Escritor:
             cabeca = self.parametros(f["parametros"], False)
             self.por(f"{self.volta(f)} {c.nome}::{limpo(f['nome'])}({cabeca}) {{")
             self.recuo = 1
+            for nome, _, padrao in f["parametros"]:
+                if self.padrao_de_dentro(padrao, f["parametros"]):
+                    self.por(f"if ({self.nome_local(nome)}.nulo()) {{")
+                    self.linhas.append(f"\t\t{self.nome_local(nome)} = {self.x(padrao)};")
+                    self.por("}")
             self.frases(f["corpo"])
             self.recuo = 0
             self.por("}")
@@ -932,7 +1026,7 @@ class Escritor:
         for nome, (parametro, frases) in c.setters.items():
             self.linhas, self.recuo, self.estatica, self.no_setter = [], 0, False, nome
             self.locais = [{parametro}]
-            self.por(f"void {c.nome}::por_{nome}(Int {parametro}) {{")
+            self.por(f"void {c.nome}::por_{nome}(Int {self.nome_local(parametro)}) {{")
             self.recuo = 1
             self.frases(frases)
             self.recuo = 0
@@ -947,6 +1041,8 @@ class Escritor:
             f"void {c.nome}::preparar() {{", "\tstatic bool pronto = false;", "\tif (pronto) {", "\t\treturn;", "\t}", "\tpronto = true;"]
         cpp += [f"\t{self.todas[u].nome}::preparar();" for u in sorted(do_inicio - {c.arquivo})]
         cpp += inicio + ["}"] + funcoes + [""] + self.tabelas() + ["", "}  // namespace doutor", ""]
+        if not c.e_no and any("do_jogo(" in parte for parte in cpp):
+            cpp.insert(1, '#include "Motor/Tela.h"')
         return self.cabecalho(), "\n".join(cpp)
 
     def tipo_do_membro(self, tipo, valor):
@@ -970,8 +1066,8 @@ class Escritor:
 
     def cabecalho(self):
         c = self.c
-        h = [AVISO % c.origem + "#pragma once", "", '#include "Motor/Var.h"', "", "namespace doutor {", ""]
-        h += [f"struct REGRAS_API {c.nome}" + (" : Objeto {" if c.instancia else " {")]
+        h = [AVISO % c.origem + "#pragma once", "", f'#include "Motor/{"Tela" if c.e_no else "Var"}.h"', "", "namespace doutor {", ""]
+        h += [f"struct REGRAS_API {c.nome}" + (f" : {'No' if c.e_no else 'Objeto'} {{" if c.instancia else " {")]
         for nome, _ in c.sinais:
             h.append(f"\tSinal {nome};")
         for nome, tipo, valor, _ in c.consts + c.estaticas:
@@ -994,29 +1090,31 @@ class Escritor:
             estatica = "static " if f["estatica"] or not c.instancia else ""
             self.estatica = bool(estatica)
             h.append(f"\t{estatica}{self.volta(f)} {limpo(f['nome'])}({self.parametros(f['parametros'])});")
-        for u in sorted(u for u in self.usadas if f"{self.todas[u].nome}::" in "\n".join(h)):
+        for u in sorted(u for u in self.usadas if re.search(rf"\b{self.todas[u].nome}(::|>)", "\n".join(h))):
             h.insert(4, f'#include "Jogo/{self.todas[u].nome}.h"')
         return "\n".join(h + ["};", "", "}  // namespace doutor", ""])
+
+    def entrada(self, f, quem):
+        """A chamada de uma função com os valores que vieram em "a". Os que faltam ficam com o padrão dela."""
+        n = len(f["parametros"])
+        minimo = sum(1 for p in f["parametros"] if p[2] is None)
+        chamadas = []
+        for k in range(minimo, n + 1):
+            args = ", ".join(f"a[{i}]" for i in range(k))
+            texto = f"{quem}{limpo(f['nome'])}({args})"
+            chamadas.append(f"({texto}, Var())" if self.volta(f) == "void" else f"Var({texto})")
+        texto = chamadas[-1]
+        for k in range(len(chamadas) - 2, -1, -1):
+            texto = f"a.size() <= {minimo + k} ? {chamadas[k]} : {texto}"
+        return texto
 
     def tabelas(self):
         """O que deixa chamar e ler pelo nome: p.chama("vivo", ...) e p.at("dia")."""
         c = self.c
         linhas = []
-        def entrada(f, quem):
-            n = len(f["parametros"])
-            minimo = sum(1 for p in f["parametros"] if p[2] is None)
-            chamadas = []
-            for k in range(minimo, n + 1):
-                args = ", ".join(f"a[{i}]" for i in range(k))
-                texto = f"{quem}{limpo(f['nome'])}({args})"
-                chamadas.append(f"({texto}, Var())" if self.volta(f) == "void" else f"Var({texto})")
-            texto = chamadas[-1]
-            for k in range(len(chamadas) - 2, -1, -1):
-                texto = f"a.size() <= {minimo + k} ? {chamadas[k]} : {texto}"
-            return texto
         estaticas = [f for f in c.funcoes if f["estatica"] or not c.instancia]
         linhas += [f"static const Classe::Registro registro_{c.nome}(\"{c.arquivo}\", {{"]
-        linhas += [f'\t{{"{f["nome"]}", [](const Args& a) -> Var {{ return {entrada(f, c.nome + "::")}; }}}},' for f in estaticas]
+        linhas += [f'\t{{"{f["nome"]}", [](const Args& a) -> Var {{ return {self.entrada(f, c.nome + "::")}; }}}},' for f in estaticas]
         iniciar = next((f for f in c.funcoes if f["nome"] == "_init"), None)
         if c.instancia and not (iniciar and iniciar["parametros"]):
             linhas.append(f'\t{{"new", [](const Args&) -> Var {{ return novo<{c.nome}>(); }}}},')
@@ -1043,12 +1141,15 @@ class Escritor:
                 linhas.append(f'\t\t{{"{nome}", {{[](const {c.nome}&) -> Var {{ return Classe::de("{arquivo}"); }}, nullptr}}}},')
         linhas += ["\t};", "\treturn tabela;", "}"]
         linhas += ["", f"static const Metodos<{c.nome}>& metodos_{c.nome}() {{", f"\tstatic const Metodos<{c.nome}> tabela = {{"]
-        linhas += [f'\t\t{{"{f["nome"]}", []({c.nome}& e, const Args& a) -> Var {{ return {entrada(f, "e.")}; }}}},' for f in c.funcoes]
+        linhas += [f'\t\t{{"{f["nome"]}", []({c.nome}& e, const Args& a) -> Var {{ return {self.entrada(f, "e.")}; }}}},' for f in c.funcoes]
         linhas += ["\t};", "\treturn tabela;", "}", ""]
-        linhas += [f"Var {c.nome}::le(const Var& nome) const {{ return ler_campo(campos_{c.nome}(), *this, nome); }}",
-            f"void {c.nome}::por(const Var& nome, const Var& valor) {{ por_campo(campos_{c.nome}(), *this, nome, valor); }}",
-            f"Var {c.nome}::chama(const std::string& nome, const Args& a) {{ return chamar_metodo(metodos_{c.nome}(), *this, nome, a); }}",
-            f"bool {c.nome}::tem(const std::string& nome) const {{ return campos_{c.nome}().count(nome) > 0; }}",
+        # Nas telas, o que não é da própria classe é do nó: text, show(), get_node()...
+        do_no = (lambda faz: f"if (!campos_{c.nome}().count(nome.s())) {{ {faz} }} ") if c.e_no else lambda faz: ""
+        linhas += [f"Var {c.nome}::le(const Var& nome) const {{ {do_no('if (!tem_metodo(nome.s())) { return No::le(nome); }')}return ler_campo(campos_{c.nome}(), *this, nome); }}",
+            f"void {c.nome}::por(const Var& nome, const Var& valor) {{ {do_no('return No::por(nome, valor);')}por_campo(campos_{c.nome}(), *this, nome, valor); }}",
+            f"Var {c.nome}::chama(const std::string& nome, const Args& a) {{ " + (f"if (!tem_metodo(nome)) {{ return No::chama(nome, a); }} " if c.e_no else "")
+                + f"return chamar_metodo(metodos_{c.nome}(), *this, nome, a); }}",
+            f"bool {c.nome}::tem(const std::string& nome) const {{ return campos_{c.nome}().count(nome) > 0{' || No::tem(nome)' if c.e_no else ''}; }}",
             f"bool {c.nome}::tem_metodo(const std::string& nome) const {{ return metodos_{c.nome}().count(nome) > 0; }}"]
         return linhas
 
@@ -1093,10 +1194,13 @@ def devolve(corpo):
 
 
 def traduzir(arquivos):
+    """Cada item é um arquivo, ou um arquivo e o nome que ele tem aqui."""
     todas = {}
     for caminho in arquivos:
+        caminho, nome = caminho if isinstance(caminho, tuple) else (caminho, None)
         try:
-            todas[caminho.stem] = Classe(caminho)
+            classe = Classe(caminho, nome)
+            todas[classe.arquivo] = classe
         except Erro as erro:
             sys.exit(f"{caminho.name}: {erro}")
     achar_quem_mexe(todas)
@@ -1143,7 +1247,14 @@ def traduzir_testes(pasta, arquivos, todas):
 
 
 def main():
-    todas = traduzir(sorted(a for a in REGRAS.glob("*.gd") if a.stem not in FORA) + [REGRAS.parent / a for a in DE_OUTRAS_PASTAS])
+    if "--recortes" in sys.argv:  # para o Godot rodar os arquivos de unreal/aldeia, que precisam das funções copiadas
+        pasta = Path(sys.argv[sys.argv.index("--recortes") + 1])
+        pasta.mkdir(parents=True, exist_ok=True)
+        for caminho in ALDEIA.glob("*.gd"):
+            (pasta / caminho.name).write_text(com_recortes(caminho.read_text(encoding="utf-8")), encoding="utf-8")
+        return
+    todas = traduzir(sorted(a for a in REGRAS.glob("*.gd") if a.stem not in FORA) + [REGRAS.parent / a for a in DE_OUTRAS_PASTAS]
+        + [(REGRAS.parent / a, nome) for a, nome in TELAS.items()] + sorted(ALDEIA.glob("*.gd")))
     saidas = {}
     for classe in todas.values():
         h, cpp = escrever(classe, todas)

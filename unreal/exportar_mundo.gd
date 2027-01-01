@@ -40,25 +40,32 @@ func exportar() -> void:
 		await process_frame
 	var mundo := {
 		"pecas": [], "multidoes": [], "corpos": [], "luzes": [], "letreiros": [],
-		"materiais": materiais, "malhas": malhas, "pessoas": {}, "lugares": {},
+		"materiais": materiais, "malhas": malhas, "pessoas": {},
 	}
+	vila.casa.show()  # o interior da casa do Bento some para quem está na rua
 	for filho in vila.get_children():
 		if filho is Node3D and not String(filho.name) in NAO_E_CENARIO:
 			cenario(filho, mundo)
-	lugares(vila, mundo.lugares)
+	var onde := {}
+	lugares(vila, onde)
 	await pessoas(vila, mundo.pessoas)
 	await gravar_texturas()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PASTA))
 	var bin := FileAccess.open(PASTA + "mundo.bin", FileAccess.WRITE)
 	bin.store_buffer(numeros.data_array)
 	bin.close()
-	var json := FileAccess.open(PASTA + "mundo.json", FileAccess.WRITE)
-	json.store_string(JSON.stringify(mundo, "", false))
-	json.close()
+	gravar("mundo.json", mundo)
+	gravar("lugares.json", onde)
 	print("%d peças, %d multidões, %d formas, %d materiais, %d corpos, %d luzes, %d letreiros, %d pessoas, %d mil triângulos diferentes, %.1f MB" % [
 		mundo.pecas.size(), mundo.multidoes.size(), malhas.size(), materiais.size(), mundo.corpos.size(), mundo.luzes.size(),
 		mundo.letreiros.size(), mundo.pessoas.size(), triangulos / 1000, numeros.get_size() / 1048576.0])
 	quit()
+
+
+func gravar(nome: String, tudo: Dictionary) -> void:
+	var json := FileAccess.open(PASTA + nome, FileAccess.WRITE)
+	json.store_string(JSON.stringify(tudo, "", false))
+	json.close()
 
 
 func cenario(raiz: Node, mundo: Dictionary) -> void:
@@ -173,6 +180,8 @@ func material(qual: Material) -> int:
 			ficha.metal = snappedf(qual.metallic, 0.01)
 		if qual.vertex_color_use_as_albedo:
 			ficha.pintada = 1  # a cor está em cada ponto da forma
+			if not qual.vertex_color_is_srgb:
+				push_warning("tinta com a cor em outra conta: %s" % qual)
 		if qual.emission_enabled:
 			ficha.brilho = cor(qual.emission)
 			ficha.forca = qual.emission_energy_multiplier
@@ -279,6 +288,11 @@ func lugares(vila: Node3D, onde: Dictionary) -> void:
 	onde.moradores = {}
 	for morador: Node3D in vila.get_node("Moradores").get_children():
 		onde.moradores[String(morador.name)] = medidas(morador.global_transform)
+	# As casas vão na ordem do jogo: o número de cada uma é a posição nesta lista.
+	onde.casas = vila.get_node("Casas").get_children().map(func(casa: Node3D) -> Array: return medidas(casa.get_node("Frente").global_transform))
+	for par: Array in [["entrada", "Entrada"], ["saida", "Saida"], ["bancada", "Bancada"], ["cama", "CamaLugar"]]:
+		onde[par[0]] = medidas(vila.casa.get_node(par[1]).global_transform)
+	onde.na_rua = medidas(Transform3D(Basis.IDENTITY, Vector3(3.6, 0, -16.5)))  # onde se sai da casa do Bento
 	onde.ervas = vila.get_node("Ervas").get_children().map(func(erva: Node3D) -> Array: return medidas(erva.global_transform))
 
 

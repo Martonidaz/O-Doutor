@@ -23,7 +23,7 @@ struct REGRAS_API Namoro {
 	static Var GESTOS;
 
 	static void preparar();
-	static Var novo();
+	static Var novo_();
 	static Bol decidir(Var p, Bol quer);
 	static Bol e_o_par(Var p, Tex id);
 	static Bol casado(Var p);

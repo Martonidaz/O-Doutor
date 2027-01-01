@@ -463,7 +463,7 @@ void Partida::comecar() {
 	ultima_cena = 0;
 	consultas = Var::dicio({{"tratar", 0}, {"admitir", 0}, {"tonico", 0}});
 	intimidade = Var::dicio({});
-	contos = Contador::novo();
+	contos = Contador::novo_();
 	vividas = Var::lista({});
 	favor = ""_t;
 	favores = Var::lista({});
@@ -478,7 +478,7 @@ void Partida::comecar() {
 	tratados = 0;
 	folego = 1.0;
 	jogos = Var::dicio({});
-	mapa_visto = Descoberta::novo();
+	mapa_visto = Descoberta::novo_();
 	jornada = Var::dicio({});
 	levando = Var::dicio({});
 	posses = Var::lista({"alazao"_t});
@@ -531,8 +531,8 @@ void Partida::comecar() {
 	incendios = Var::dicio({});
 	povo = Vida::nova(eu());
 	politica = Politica::nova();
-	caminho = Caminhos::novo();
-	coracao = Namoro::novo();
+	caminho = Caminhos::novo_();
+	coracao = Namoro::novo_();
 }
 
 // --- Efeito borboleta: para o resto do jogo usar -----------------------------
@@ -609,8 +609,8 @@ void Partida::guardar() {
 	}
 	DirAccess::make_dir_recursive_absolute(arquivo.get_base_dir());
 	// Escreve num arquivo novo e só depois troca. Se a energia ou a bateria acabar no meio, o antigo está inteiro.
-	Fixo novo = arquivo + ".novo"_t;
-	Fixo saida = FileAccess::open(novo, FileAccess::WRITE_);
+	Fixo novo_ = arquivo + ".novo"_t;
+	Fixo saida = FileAccess::open(novo_, FileAccess::WRITE_);
 	if (saida == Var()) {
 		push_warning_("A partida não foi guardada: "_t + error_string_(FileAccess::get_open_error()));
 		return;
@@ -619,7 +619,7 @@ void Partida::guardar() {
 	Fixo erro = saida.chama("get_error", {});
 	saida.chama("close", {});
 	if (erro == 0) {
-		erro = DirAccess::rename_absolute(novo, arquivo);
+		erro = DirAccess::rename_absolute(novo_, arquivo);
 	}
 	if (erro != 0) {
 		push_warning_("A partida não foi guardada: "_t + error_string_(erro));
@@ -653,8 +653,8 @@ Bol Partida::carregar() {
 	if (!tudo.has("fisco"_t)) {
 		fisco = Impostos::nova();
 	}
-	if (EmOrdem{[&](const Var& o1, const Var& o2) { return o1 != o2; }, mapa_visto.size(), Descoberta::novo().size()}.valor() || !tudo.has("mapa_visto"_t)) {
-		mapa_visto = Descoberta::novo();
+	if (EmOrdem{[&](const Var& o1, const Var& o2) { return o1 != o2; }, mapa_visto.size(), Descoberta::novo_().size()}.valor() || !tudo.has("mapa_visto"_t)) {
+		mapa_visto = Descoberta::novo_();
 		for (Var i : cada(cidades_abertas)) {  // quem já andou por lá não esquece
 			Descoberta::ver(mapa_visto, Cidades::LISTA.at(i).at("centro"), 34.0);
 		}
@@ -1209,31 +1209,31 @@ Var Partida::atendimento() {
 }
 
 Var Partida::sortear_atendimento() {
-	Fixo novo = Var::dicio({{"tipo", "doente"_t}, {"doenca", ""_t}, {"fase", 1}, {"riscadas", Var::lista({})}, {"volta", false}});
+	Fixo novo_ = Var::dicio({{"tipo", "doente"_t}, {"doenca", ""_t}, {"fase", 1}, {"riscadas", Var::lista({})}, {"volta", false}});
 	if (!casos_ligados) {
-		return novo;
+		return novo_;
 	}
 	for (Var retorno : cada(retornos)) {
 		if (retorno.at("ficha") == fila.at(0)) {
-			novo.merge(retorno, true);
-			novo["volta"] = true;
-			return novo;
+			novo_.merge(retorno, true);
+			novo_["volta"] = true;
+			return novo_;
 		}
 	}
 	if (dia == 1) {
-		return novo;
+		return novo_;
 	}
-	novo["tipo"] = EmOrdem{[&](const Var& o1, const Var& o2) { return Casos::sortear_por_peso(o1, o2); }, Casos::pesos_dos_tipos(dia, ultimo_tipo), clinica.chama("randf", {})}.valor();
-	ultimo_tipo = novo.at("tipo");
-	if (novo.at("tipo") == "ferida"_t) {
-		novo["doenca"] = EmOrdem{[&](const Var& o1, const Var& o2) { return Casos::sortear_por_peso(o1, o2); }, Casos::pesos_das_feridas(nivel("medicina"_t)), clinica.chama("randf", {})}.valor();
-		novo["fase"] = Casos::ficha_da(novo.at("doenca")).get("fase"_t, 1);
-	} else if (novo.at("tipo") == "bicho"_t) {
-		novo["bicho"] = Casos::BICHOS.at(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 % o2; }, clinica.chama("randi", {}), Casos::BICHOS.size()}.valor());
-	} else if (novo.at("tipo") == "pedido"_t) {
-		novo["pedido"] = clinica.chama("randi", {});
+	novo_["tipo"] = EmOrdem{[&](const Var& o1, const Var& o2) { return Casos::sortear_por_peso(o1, o2); }, Casos::pesos_dos_tipos(dia, ultimo_tipo), clinica.chama("randf", {})}.valor();
+	ultimo_tipo = novo_.at("tipo");
+	if (novo_.at("tipo") == "ferida"_t) {
+		novo_["doenca"] = EmOrdem{[&](const Var& o1, const Var& o2) { return Casos::sortear_por_peso(o1, o2); }, Casos::pesos_das_feridas(nivel("medicina"_t)), clinica.chama("randf", {})}.valor();
+		novo_["fase"] = Casos::ficha_da(novo_.at("doenca")).get("fase"_t, 1);
+	} else if (novo_.at("tipo") == "bicho"_t) {
+		novo_["bicho"] = Casos::BICHOS.at(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 % o2; }, clinica.chama("randi", {}), Casos::BICHOS.size()}.valor());
+	} else if (novo_.at("tipo") == "pedido"_t) {
+		novo_["pedido"] = clinica.chama("randi", {});
 	}
-	return novo;
+	return novo_;
 }
 
 // A pessoa quer pagar menos? Sorteia uma vez, na primeira pergunta, e guarda.
@@ -2181,9 +2181,9 @@ Flu Partida::risco_de_descoberta(Int oratoria) {
 	return RISCO_BASE - RISCO_POR_NIVEL * (oratoria - 1);
 }
 
-void Partida::por_dinheiro(Int novo) {
-	fisco["renda"] += maxi_(0, novo - dinheiro);
-	dinheiro = novo;
+void Partida::por_dinheiro(Int novo_) {
+	fisco["renda"] += maxi_(0, novo_ - dinheiro);
+	dinheiro = novo_;
 }
 
 static const Classe::Registro registro_Partida("partida", {

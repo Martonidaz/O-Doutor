@@ -218,7 +218,7 @@ void Caminhos::preparar() {
 }
 
 // abaixo disto, ninguém obedece
-Var Caminhos::novo() {
+Var Caminhos::novo_() {
 	return Var::dicio({{"qual", DOUTOR}, {"desde", 1}, {"feitos", Var::dicio({})}, {"tinha", 0}});
 }
 
@@ -408,7 +408,7 @@ void Caminhos::amanhecer(Var p) {
 }
 
 static const Classe::Registro registro_Caminhos("caminhos", {
-	{"novo", [](const Args& a) -> Var { return Var(Caminhos::novo()); }},
+	{"novo", [](const Args& a) -> Var { return Var(Caminhos::novo_()); }},
 	{"feitos", [](const Args& a) -> Var { return Var(Caminhos::feitos(a[0], a[1])); }},
 	{"degrau", [](const Args& a) -> Var { return a.size() <= 1 ? Var(Caminhos::degrau(a[0])) : Var(Caminhos::degrau(a[0], a[1])); }},
 	{"falta", [](const Args& a) -> Var { return a.size() <= 1 ? Var(Caminhos::falta(a[0])) : Var(Caminhos::falta(a[0], a[1])); }},

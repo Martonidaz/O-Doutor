@@ -16,7 +16,7 @@ struct REGRAS_API Caminhos {
 	static Var FAMA_DO_CORONEL;
 
 	static void preparar();
-	static Var novo();
+	static Var novo_();
 	static Int feitos(Var p, Tex qual);
 	static Int degrau(Var p, Tex qual = ""_t);
 	static Int falta(Var p, Tex qual = ""_t);

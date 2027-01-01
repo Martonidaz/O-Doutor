@@ -1,6 +1,7 @@
 // Objetos, sorteios e as classes procuradas pelo nome.
 #include "Motor/Var.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstring>
 
@@ -29,13 +30,41 @@ Var Objeto::eu() {
 	return Var(std::shared_ptr<Objeto>(this, [](Objeto*) {}));
 }
 
+// Vai sobre uma cópia da lista: quem ouve pode desligar a si mesmo, ou apagar o botão que avisou.
+void Sinal::emit(const Args& a) {
+	const std::vector<Ligacao> agora = quem_ouve;
+	quem_ouve.erase(std::remove_if(quem_ouve.begin(), quem_ouve.end(), [](const Ligacao& l) { return l.uma_vez; }), quem_ouve.end());
+	for (const Ligacao& l : agora) {
+		l.funcao.chamar(a);
+	}
+}
+
 struct LigarSinal : Objeto {
 	Sinal* sinal;
 	explicit LigarSinal(Sinal* s) : sinal(s) {}
+	Var le(const Var& nome) const override {  // botao.pressed.connect(terminou.emit)
+		return Var::de_funcao([s = sinal, qual = nome.s()](const Args& a) { return LigarSinal(s).chama(qual, a); });
+	}
 	Var chama(const std::string& nome, const Args& a) override {
 		if (nome == "connect") {
-			sinal->connect([f = a[0]](const Args& b) { return f.chamar(b); });
+			sinal->quem_ouve.push_back({a[0], a.size() > 1 && a[1].i() == 4});  // 4 é CONNECT_ONE_SHOT
 			return Var();
+		}
+		if (nome == "emit") {
+			sinal->emit(a);
+			return Var();
+		}
+		if (nome == "disconnect") {
+			auto& l = sinal->quem_ouve;
+			l.erase(std::remove_if(l.begin(), l.end(), [&a](const Sinal::Ligacao& x) { return x.funcao == a[0]; }), l.end());
+			return Var();
+		}
+		if (nome == "get_connections") {
+			Var lista = Var::lista({});
+			for (const Sinal::Ligacao& l : sinal->quem_ouve) {
+				lista.append(Var::dicio({{"callable", l.funcao}}));
+			}
+			return lista;
 		}
 		return Objeto::chama(nome, a);
 	}
@@ -208,7 +237,7 @@ Var Classe::de(const Var& caminho) {
 }
 
 Var Classe::chama(const std::string& nome, const Args& a) {
-	auto achado = tabela.find(nome);
+	auto achado = tabela.find(nome == "instantiate" ? "new" : nome);  // uma cena do Godot também vira uma classe
 	return achado == tabela.end() ? Objeto::chama(nome, a) : achado->second(a);
 }
 

@@ -31,7 +31,7 @@ void Descoberta::preparar() {
 }
 
 // metros: até onde ele enxerga bem o bastante para desenhar
-Var Descoberta::novo() {
+Var Descoberta::novo_() {
 	Fixo grade = Var::bytes();
 	grade.resize(COLUNAS * LINHAS);  // resize enche de zeros
 	return grade;
@@ -79,7 +79,7 @@ Int Descoberta::por_cento(Var grade) {
 }
 
 static const Classe::Registro registro_Descoberta("descoberta", {
-	{"novo", [](const Args& a) -> Var { return Var(Descoberta::novo()); }},
+	{"novo", [](const Args& a) -> Var { return Var(Descoberta::novo_()); }},
 	{"posicao", [](const Args& a) -> Var { return Var(Descoberta::posicao(a[0], a[1])); }},
 	{"meio", [](const Args& a) -> Var { return Var(Descoberta::meio(a[0], a[1])); }},
 	{"ver", [](const Args& a) -> Var { return a.size() <= 2 ? Var(Descoberta::ver(a[0], a[1])) : Var(Descoberta::ver(a[0], a[1], a[2])); }},

@@ -120,6 +120,7 @@ public:
 	Var slice(const Var& de, const Var& ate = int64_t(INT32_MAX)) const;
 	Var find(const Var& coisa, const Var& de = 0) const;
 	Var rfind(const Var& coisa) const;
+	Var find_custom(const Var& serve) const;
 	Var count(const Var& coisa) const;
 	void reverse() const;
 	void sort() const;
@@ -142,6 +143,7 @@ public:
 	Var replace(const Var& de, const Var& para) const;
 	Var to_upper() const;
 	Var to_lower() const;
+	Var capitalize() const;  // "cabra da peste" vira "Cabra Da Peste"
 	Var strip_edges() const;
 	Var left(const Var& n) const;
 	Var right(const Var& n) const;
@@ -187,6 +189,8 @@ public:
 			return f.chamar(tudo);
 		});
 	}
+	Var unbind(const Var& quantos) const;  // a mesma função, sem receber os últimos valores
+	Var is_valid() const { return tipo_ == Tipo::FUNCAO; }
 	Var chama(const std::string& nome, const Args& a) const;  // um método do objeto, pelo nome
 	// Os objetos de sorteio: dado.randf()
 	Var randf() const { return chama("randf", {}); }
@@ -418,9 +422,10 @@ REGRAS_API void comecar_regras();
 
 // Um aviso para quem estiver ouvindo.
 struct REGRAS_API Sinal {
-	std::vector<Funcao> quem_ouve;
-	void connect(Funcao f) { quem_ouve.push_back(std::move(f)); }
-	void emit(const Args& a) const { for (const Funcao& f : quem_ouve) { f(a); } }
+	struct Ligacao { Var funcao; bool uma_vez; };
+	std::vector<Ligacao> quem_ouve;
+	void connect(Funcao f) { quem_ouve.push_back({Var::de_funcao(std::move(f)), false}); }
+	void emit(const Args& a);
 	Var valor();  // para ligar pelo nome: partida.at("desistiu").chama("connect", {funcao})
 };
 
@@ -529,6 +534,8 @@ REGRAS_API Var typeof_(const Var& a);
 REGRAS_API Var copia_de(const Var& a);
 REGRAS_API Dado& dado_geral();  // o de randi() e randf() soltos
 inline Var randi_() { return dado_geral().randi(); }
+// seed(n) do GDScript: repete a sorte geral do motor
+inline void seed_(const Var& n) { dado_geral().semear(static_cast<uint64_t>(n.i())); }
 inline Var randf_() { return dado_geral().randf(); }
 REGRAS_API Var rand_from_seed_(const Var& semente);
 REGRAS_API Var error_string_(const Var& codigo);

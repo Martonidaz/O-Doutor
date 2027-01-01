@@ -101,16 +101,16 @@ Var Habilidades::jeitos_para(Int prescrever) {
 
 // O que chega dias depois de um tratamento, conforme o jeito de receitar e o nível de quem receitou.
 Var Habilidades::efeito_da_receita(Var efeito, Tex desfecho, Tex jeito, Int prescrever) {
-	Fixo novo = efeito.duplicate();
+	Fixo novo_ = efeito.duplicate();
 	if (desfecho == "certo"_t) {
-		novo["dinheiro"] = roundi_((Var(novo.at("dinheiro") + prescrever) - 1) * JEITOS.at(jeito).at("vezes"));
+		novo_["dinheiro"] = roundi_((Var(novo_.at("dinheiro") + prescrever) - 1) * JEITOS.at(jeito).at("vezes"));
 	} else if (desfecho == "errado"_t) {
 		// Quem foi avisado do risco cobra menos. Quem pagou caro cobra o dobro.
 		Fixo peso = (jeito == "caro"_t ? Var(2.0) : Var((jeito == "explicar"_t || prescrever >= 4 ? Var(0.5) : Var(1.0))));
-		novo["honra"] = roundi_(novo.at("honra") * peso);
-		novo["fama"] = roundi_(novo.at("fama") * peso);
+		novo_["honra"] = roundi_(novo_.at("honra") * peso);
+		novo_["fama"] = roundi_(novo_.at("fama") * peso);
 	}
-	return novo;
+	return novo_;
 }
 
 // --- Corpo -------------------------------------------------------------------
