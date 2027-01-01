@@ -2,17 +2,17 @@ extends RefCounted
 # O que a rua apronta sem avisar: roubo, assalto, emboscada, briga dos outros e bêbados que tomam partido.
 # Só números e listas, para dar para testar sem abrir o jogo.
 
-const POR_DIA := 3  # acasos, no máximo
-const PRIMEIRO := Vector2(50.0, 120.0)  # segundos de rua até o primeiro do dia
-const SEGUINTES := Vector2(80.0, 170.0)
+const POR_DIA := 5  # acasos, no máximo
+const PRIMEIRO := Vector2(35.0, 80.0)  # segundos de rua até o primeiro do dia
+const SEGUINTES := Vector2(60.0, 120.0)
 const PENDE_DE_VERDADE := 15  # daqui para cima o bêbado defende; do mesmo tanto para baixo, ataca
 
 
 # "ladrao" e "assalto" multiplicam: quem governa a Câmara decide quem a polícia vê.
 # Quanto pesa cada acaso agora. Zero é "não acontece". A chance de cada um é o seu peso dividido pela soma.
-static func pesos(dia: int, noite: bool, dinheiro: int, honra: int, mal_queridos: int, ladrao := 1, assalto := 1) -> Dictionary:
+static func pesos(dia: int, noite: bool, dinheiro: int, honra: int, mal_queridos: int, ladrao := 1, assalto := 1, no_mato := false) -> Dictionary:
 	if dia < 2:
-		return {}  # no primeiro dia a vila ainda está sendo educada
+		return {"encontrao": 2, "fera": 3 if no_mato else 0}  # no primeiro dia a vila ainda está sendo educada
 	return {
 		# Quem mostra dinheiro chama ladrão: um ponto a cada 25 moedas, até quatro.
 		"roubo": 0 if dinheiro < 5 else ladrao * (3 + mini(floori(dinheiro / 25.0), 4)),
@@ -20,6 +20,9 @@ static func pesos(dia: int, noite: bool, dinheiro: int, honra: int, mal_queridos
 		# Emboscada não é azar: é a conta do que o doutor fez.
 		"emboscada": 0 if dia < 4 or (mal_queridos == 0 and honra > -20) else 2 + mini(mal_queridos, 3) + (2 if honra <= -40 else 0),
 		"briga": 3,
+		# Quem não é querido leva mais esbarrão: um ponto a cada 20 de honra negativa.
+		"encontrao": 0 if no_mato else 4 + mini(maxi(0, floori(-honra / 20.0)), 3),
+		"fera": 7 if no_mato else 3 if noite else 0,
 	}
 
 

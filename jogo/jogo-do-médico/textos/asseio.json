@@ -2,7 +2,6 @@
   "tina": "E   Usar a tina e o espelho",
   "vestir": "E   Tirar o pijama e se vestir",
   "titulo": "A tina e o espelho",
-  "texto": "{banho}\n{barba}\n{cabelo}",
   "ha": {
     "banho": ["Você tomou banho hoje.", "O último banho foi ontem.", "O último banho foi há {dias} dias."],
     "barba": ["A barba foi feita hoje.", "A barba foi feita ontem.", "A barba foi feita há {dias} dias."],

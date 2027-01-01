@@ -41,7 +41,7 @@ done
 # Cada um tem a sua pasta de partidas guardadas, para não mexer na do jogador nem na do vizinho.
 um() {
 	local nome=$1 saida="$saidas/$1.txt" antes=$SECONDS codigo=0 ritmo="--fixed-fps 60"
-	[ "$nome" != jogar_junto ] || ritmo=  # a rede corre no relógio de verdade
+	[[ "$nome" != *junt[ao] ]] || ritmo=  # a rede corre no relógio de verdade
 	XDG_DATA_HOME="$saidas/$nome" timeout "${LIMITE:-900}" "$GODOT" --headless --path . $ritmo --script "res://testes/$nome.gd" > "$saida" 2>&1 || codigo=$?
 	if [ $codigo -eq 0 ] && grep -q '^Falhas: 0' "$saida" && ! grep -qE 'SCRIPT ERROR|Parse Error' "$saida"; then
 		echo "ok      $nome ($((SECONDS - antes)) s)"
@@ -51,9 +51,10 @@ um() {
 	fi
 }
 export -f um
-# jogar_junto mede a rede no relógio de verdade: vai sozinho, no fim, para os vizinhos não o atrasarem.
-printf '%s\n' "${minhas[@]}" | grep -vx jogar_junto | xargs -r -P "$JUNTOS" -I{} bash -c 'um {}'
-[[ " ${minhas[*]} " != *" jogar_junto "* ]] || um jogar_junto
+# Estes medem a rede no relógio de verdade: vão no fim, um de cada vez, para os vizinhos não os atrasarem.
+SOZINHOS='jogar_junto|jogar_vila_junta'
+printf '%s\n' "${minhas[@]}" | grep -vxE "$SOZINHOS" | xargs -r -P "$JUNTOS" -I{} bash -c 'um {}'
+for nome in $(printf '%s\n' "${minhas[@]}" | grep -xE "$SOZINHOS"); do um "$nome"; done
 
 falharam=("$saidas"/*.falhou)
 if [ ! -e "${falharam[0]}" ]; then

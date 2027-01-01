@@ -323,6 +323,10 @@ def estrada():
     for quando, forca in [(0, 1), (0.45, 0.6), (0.75, 0.8), (1.2, 1), (1.5, 0.5), (1.8, 0.8), (2.1, 0.6)]:
         somar(batida, couro, quando, forca)
     guardar("atabaque", batida, 0.7)
+    # O grunhido serve ao caititu, ao teiú e ao jacaré: curto, grave e mais áspero que o rosnado.
+    n = int(0.6 * TAXA)
+    grunhido = garganta(np.linspace(120, 70, n), [(420, 200, 1), (900, 300, 0.6), (2200, 700, 0.3)], 0.6, 1.1)
+    guardar("grunhido", grunhido * (0.6 + 0.4 * onda(34, 0.6)), 0.6)
 
 
 def campo():

@@ -2,6 +2,11 @@
  "abrir": "E   Abrir o baú de roupas",
  "titulo": "O baú",
  "texto": "Um espelho rachado na tampa. De um lado da rachadura está o doutor. Do outro, você.",
+ "na_rua": {
+  "tirou": "Você tira o chapéu. O sol repara na hora.",
+  "colocou": "O chapéu volta para a cabeça, e a sombra volta com ele.",
+  "agora_nao": "Agora não dá para mexer no chapéu."
+ },
  "fechar": "Fechar o baú",
  "voltar": "Voltar ao baú",
  "em_uso": "em uso",
@@ -20,6 +25,7 @@
   "colete": {"nome": "Colete listrado", "historia": "As listras emagrecem. A seca também."},
   "poncho": {"nome": "Poncho de lã", "historia": "De dia, um forno. De noite, o único amigo."},
   "fraque": {"nome": "Fraque de baile", "historia": "Tem duas caudas. Nenhuma ajuda a correr."},
+  "vestido": {"nome": "Vestido vinho", "historia": "Tem dois bolsos fundos, que a costureira fez sem perguntar para quê."},
   "preto": {"nome": "Chapéu do doutor Anselmo", "historia": "Por dentro da fita ainda há duas letras: A. V."},
   "sem_chapeu": {"nome": "Sem chapéu", "historia": "O sol daqui não respeita diploma."},
   "coco": {"nome": "Chapéu do delegado", "historia": "O Barão devolveu quase inteiro. O delegado não quis de volta."},
@@ -51,9 +57,13 @@
   "raspado": {"nome": "Raspado", "historia": "Menos piolho, mais sol."},
   "cheio": {"nome": "Cheio e solto", "historia": "Cresceu sozinho e não pediu licença."},
   "trancas": {"nome": "Tranças rentes", "historia": "Dona Mocinha trançou contando histórias. Doeu só nas partes tristes."},
-  "grisalho": {"nome": "Grisalho", "historia": "Sete anos de sertão, um fio para cada noite sem dormir."}
+  "grisalho": {"nome": "Grisalho", "historia": "Sete anos de sertão, um fio para cada noite sem dormir."},
+  "rabo": {"nome": "Rabo de cavalo", "historia": "O Alazão olha com inveja."},
+  "coque": {"nome": "Coque com palito", "historia": "O palito é de osso e já serviu de sonda. Foi lavado."},
+  "comprido": {"nome": "Comprido e solto", "historia": "Vento a favor, é bonito. Vento contra, não se vê a estrada."}
  },
  "comentarios": {
+  "vestido": {"Zefa": "Que vestido, doutora! Nem parece que foi feito para correr atrás de doente.", "Honorio": "Assim, sim, parece uma dama. Pena a maleta."},
   "camisa": {"Inacia": "Assim o senhor parece gente, doutor. Cadê o resto do senhor?", "Honorio": "Doutor sem paletó? Pensei que fosse o ajudante."},
   "linho": {"Juca": "Eita, que paletó! Quem morreu? Ou quem casou?", "Salustiano": "Agora sim, colega! Metade da cura é a roupa. A outra metade é receber antes."},
   "guarda_po": {"Zefa": "Esse pano eu fervi com raiva, meu fi. É por isso que ficou limpo.", "Celeste": "Vestido assim, o senhor não parece um doutor. Parece alguém que cuida."},

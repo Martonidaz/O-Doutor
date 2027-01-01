@@ -44,6 +44,7 @@ static func tem(nome: String) -> bool:
 # "por_cima" é a roupa que a cena pede, e vale mais que a da ficha. "semente" separa dois soldados iguais.
 static func vestir(boneco: Node3D, nome: String, por_cima := {}, semente := 0) -> void:
 	var do_paciente := nome.trim_prefix("parente de ")
+	boneco.set_meta("pessoa", chave(nome).get_slice(",", 0))  # "Inácia, moça" é Inácia
 	if tem(nome):
 		por(boneco, envelhecer(ler().pessoas[chave(nome)], mudancas.get(chave(nome), {})), por_cima)
 	elif nome != do_paciente and ler().parentes.has(do_paciente):
@@ -112,9 +113,10 @@ static func por(boneco: Node3D, ficha: Dictionary, por_cima := {}) -> void:
 
 # A mesma pessoa em outro boneco: quem mora na rua e também aparece dentro de casa.
 static func copiar(de_quem: Node3D, para: Node3D) -> void:
-	for campo: String in CORES + ["usa_chapeu", "usa_saia"]:
+	for campo: String in CORES + ["usa_chapeu", "usa_saia", "usa_veu", "cangaco"]:
 		para.set(campo, de_quem.get(campo))
 	para.feicoes = de_quem.feicoes
+	para.set_meta("pessoa", de_quem.get_meta("pessoa", ""))
 
 
 # --- Quem não tem nome -------------------------------------------------------

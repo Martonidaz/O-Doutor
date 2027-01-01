@@ -1,0 +1,72 @@
+{
+  "dica": "E   Dar uma moeda a quem toca",
+  "sem_moeda": "Você procura uma moeda no bolso e só acha o bolso.",
+  "obrigado": "A moeda some num bolso. Quem canta agradece sem parar de cantar.",
+  "musicas": [
+    {"arquivo": "canto_viola", "titulo": "O rio que eu conheci", "instrumento": "viola", "quem": "homem", "horas": ["manha", "tarde", "noite"],
+      "bpm": 88, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pm_santa": 0.6, "am_onyx": 0.4}, "oitava": -1}, "letra": [
+      "O rio que eu conheci passava na minha porta",
+      "Hoje passa na lembrança, que é onde a água não corta",
+      "Plantei milho, deu poeira, plantei feijão, deu saudade",
+      "Plantei o pé na estrada e colhi foi a cidade",
+      "Ai, rio, quando voltar, não precisa dar recado",
+      "Bata na porta de noite, que eu durmo sempre acordado"
+    ]},
+    {"arquivo": "canto_rabeca", "titulo": "Romance da moça e do espelho", "instrumento": "rabeca", "quem": "homem", "horas": ["tarde", "noite"],
+      "bpm": 76, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pm_santa": 1.0}, "oitava": -1}, "letra": [
+      "A moça olhou no espelho e não gostou do que viu",
+      "Mandou quebrar o espelho, e cada caco sorriu",
+      "Eram cem moças no chão, todas com o mesmo nome",
+      "Noventa pediam ouro, e dez choravam de fome",
+      "Ela juntou caco a caco, com a mão toda cortada",
+      "E a moça que ela colou não era moça, era estrada"
+    ]},
+    {"arquivo": "canto_sanfona", "titulo": "Carta sem selo", "instrumento": "sanfona", "quem": "homem", "horas": ["manha", "tarde", "noite"],
+      "bpm": 96, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pm_alex": 0.6, "am_michael": 0.4}, "oitava": -1}, "letra": [
+      "Escrevi uma cartinha, não tinha selo nem nada",
+      "Mandei pelo passarinho, que errou de namorada",
+      "A outra leu e gostou, botou vestido de chita",
+      "Casei com a moça errada, que era a certa e a mais bonita",
+      "Passarinho, passarinho, você não sabe voar",
+      "Mas quem acerta no erro não carece de acertar"
+    ]},
+    {"arquivo": "canto_pifano", "titulo": "Calango no muro", "instrumento": "pifano", "quem": "qualquer", "horas": ["manha", "tarde"],
+      "bpm": 108, "batidas_por_verso": 8, "entrada": 0, "letra": []},
+    {"arquivo": "canto_pandeiro", "titulo": "Coco da peneira", "instrumento": "pandeiro", "quem": "mulher", "horas": ["manha", "tarde", "noite"],
+      "bpm": 104, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pf_dora": 1.0}, "oitava": -0.5}, "letra": [
+      "Peneirei o meu feijão, caiu pedra e caiu flor",
+      "Peneira, menina, peneira!",
+      "Peneirei sete vizinhos pra escolher um só amor",
+      "Peneira, menina, peneira!",
+      "O rico ficou por cima, o bonito se quebrou",
+      "Peneira, menina, peneira!",
+      "No fundo ficou o moço que me ajudou e calou",
+      "Peneira, menina, peneira!"
+    ]},
+    {"arquivo": "canto_berimbau", "titulo": "Vento no arame", "instrumento": "berimbau", "quem": "homem", "horas": ["manha", "tarde"],
+      "bpm": 92, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"am_adam": 0.5, "pm_alex": 0.5}, "oitava": -1}, "letra": [
+      "O vento bateu no arame e o arame respondeu",
+      "Quem me ensinou a cair foi quem nunca me bateu",
+      "Camará, a roda é grande, cabe quem quiser chegar",
+      "Cabe o velho, cabe o moço, cabe quem não sabe entrar",
+      "Eu não ando procurando barulho nem confusão",
+      "Mas se a confusão me acha, ela me encontra no chão"
+    ]},
+    {"arquivo": "canto_lavar", "titulo": "Água que leva", "instrumento": "", "quem": "mulher", "horas": ["manha", "tarde"], "na_lida": ["lavar", "amassar", "costurar", "varrer"],
+      "bpm": 76, "batidas_por_verso": 8, "entrada": 4, "canta": {"mistura": {"pf_dora": 0.6, "af_heart": 0.4}, "oitava": -0.5}, "letra": [
+      "Água que leva a poeira, leva a tristeza também",
+      "Leva o nome que eu não digo, traz o nome do meu bem",
+      "Lavei a roupa do rico, lavei a roupa do irmão",
+      "No varal ninguém conhece quem é dono do algodão",
+      "Água que leva a poeira, quando é que você vem?"
+    ]},
+    {"arquivo": "canto_enxada", "titulo": "Enxada e sombra", "instrumento": "", "quem": "homem", "horas": ["manha", "tarde"], "na_lida": ["cavar", "puxar", "ceifar", "martelar"],
+      "bpm": 80, "batidas_por_verso": 8, "entrada": 4, "canta": {"mistura": {"am_onyx": 0.5, "pm_alex": 0.5}, "oitava": -1}, "letra": [
+      "Bate a enxada no chão duro, que o chão tem de amolecer",
+      "Se não der milho este ano, dá calo pra se viver",
+      "O sol é patrão de todos e não dá folga a ninguém",
+      "Mas a sombra da aroeira não cobra nada a quem vem",
+      "Bate a enxada, companheiro, que a noite chega também"
+    ]}
+  ]
+}

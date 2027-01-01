@@ -1,0 +1,47 @@
+# Confere se as regras em C++, da versão do Unreal, dão o mesmo que as do Godot. Não usa o Unreal. Veja unreal/LEIA.md.
+# Só roda quando a pasta unreal muda: assim um pull request do jogo no Godot não fica vermelho por causa do C++.
+name: Regras em C++
+
+on:
+  pull_request:
+    paths: ["unreal/**", "ferramentas/gd_para_cpp.py", ".github/workflows/unreal.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unreal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regras:
+    name: Regras em C++ (${{ matrix.compilador }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        compilador: [clang++, g++]
+    env:
+      GODOT_VERSAO: 4.8-stable
+      GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar o Godot
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSAO/Godot_v${GODOT_VERSAO}_linux.x86_64.zip"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c
+          mkdir "$RUNNER_TEMP/bin"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v${GODOT_VERSAO}_linux.x86_64" "$RUNNER_TEMP/bin/godot"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Abrir o projeto uma vez
+        run: godot --headless --path jogo/*/ --import > /dev/null
+
+      - name: Comparar os dois motores
+        env:
+          CXX: ${{ matrix.compilador }}
+        run: unreal/testes/conferir.sh

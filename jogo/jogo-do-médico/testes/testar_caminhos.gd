@@ -7,6 +7,8 @@ const Namoro = preload("res://regras/namoro.gd")
 const Vida = preload("res://regras/vida.gd")
 const Politica = preload("res://regras/politica.gd")
 const RegrasPartida = preload("res://regras/partida.gd")
+const Dupla = preload("res://regras/dupla.gd")
+const Crimes = preload("res://regras/crimes.gd")
 const QUEM := "Rita"
 
 var falhas := 0
@@ -22,6 +24,8 @@ func _init() -> void:
 	testar_querer()
 	testar_namoro()
 	testar_casamento()
+	testar_irmaos()
+	testar_acusacoes()
 	testar_fim()
 	testar_candidato()
 	testar_guardar()
@@ -106,7 +110,9 @@ func testar_dia_de_trabalho() -> void:
 	p.dinheiro = 100
 	var vagas: int = p.vagas
 	var doente: int = p.fila[0]
+	var hora: float = p.relogio
 	Caminhos.trabalhar(p, "sal")
+	conferir("um trabalho leva uma hora, como uma consulta", p.relogio - hora, 1.0)
 	conferir("um trabalho gasta a vez de um doente, e ele continua na fila", [p.atendidos_hoje, p.fila[0]], [1, doente])
 	for i in vagas - 1:
 		Caminhos.trabalhar(p, "sal")
@@ -288,6 +294,49 @@ func testar_casamento() -> void:
 	conferir("são dois trabalhando e um cuidando do outro", [p.dinheiro, p.vida], [Namoro.DOTE, 50 + Namoro.CUIDADO])
 	conferir("quem casou com o doutor não casa com mais ninguém", Vida.em_cena(p, QUEM), true)
 	p.free()
+
+
+# Cada irmão tem o seu amor: quem casou foi Bento, e Teresa continua solteira.
+func testar_irmaos() -> void:
+	var p := nova()
+	noivar(p)
+	var marcado: int = p.coracao.dia
+	p.trocar_de_protagonista()
+	conferir("Teresa não herda o noivado do irmão", [p.coracao.com, p.dupla.outro.coracao.com], ["", QUEM])
+	Namoro.decidir(p, true)
+	conferir("nem pode namorar a noiva dele", Namoro.pode_cortejar(p, QUEM), false)
+	conferir("que também não noiva com mais ninguém", Vida.em_cena(p, QUEM), true)
+	for _noite in 5:
+		p.dia += 1
+		Dupla.descansar(p.dupla)
+	p.trocar_de_protagonista()
+	conferir("o casamento esperou por ele", [p.coracao.dia, Namoro.e_o_dia(p)], [marcado + 5, false])
+	p.dia = p.coracao.dia
+	Namoro.casar(p)
+	p.trocar_de_protagonista()
+	p.coracao.merge({"quer": "sim", "com": "Juca", "fase": "casado", "amor": 50}, true)
+	Namoro.terminar(p, "terminou")
+	conferir("se um se separa, o outro continua casado", ["bento_casou" in p.marcas, p.dupla.outro.coracao.fase], [true, "casado"])
+	p.guardar()
+	var lida := nova()
+	lida.carregar()
+	conferir("a partida guarda os dois amores", [lida.coracao.com, lida.dupla.outro.coracao.com], ["", QUEM])
+	p.free()
+	lida.free()
+
+
+# O soldado diz de que acusa quem trabalha fora da lei.
+func testar_acusacoes() -> void:
+	for qual: String in Caminhos.LISTA:
+		for id: String in Caminhos.LISTA[qual].trabalhos:
+			var ficha: Dictionary = Caminhos.LISTA[qual].trabalhos[id]
+			if ficha.sim.get("suspeita", 0) <= 0:
+				continue
+			var p := nova(qual)
+			conferir("%s, %s: o crime é um dos que a polícia conhece" % [qual, id], Caminhos.crime(p, id) in Crimes.TODOS, true)
+			Caminhos.sofrer(p, ficha.sim, 1, Caminhos.crime(p, id))
+			conferir("%s, %s: e vai para a ficha" % [qual, id], p.acusacoes.keys(), [Caminhos.crime(p, id)])
+			p.free()
 
 
 func testar_fim() -> void:

@@ -13,6 +13,9 @@ Os detalhes que não cabem no [README](../README.md): controles, matemática, da
 | Bater ou lançar | F | X | Botão **Soco** ou **Lançar** |
 | Defender | C | LT | Botão na tela, durante a briga |
 | Esquivar | Espaço | B | Botão na tela, durante a briga |
+| Trocar de protagonista | T | RB | Botão com o nome do irmão |
+| Soltar ou pegar a maleta | G | Apertar a alavanca direita | Botão **Maleta** |
+| Tirar ou pôr o chapéu | H | Segurar a alavanca direita | Botão **Chapéu** |
 | Dormir | N | Direcional para baixo | Botão **Dormir** |
 | Mapa | Tab | View | Tocar no mapa pequeno |
 | Menu | M | Menu | Botão de três riscos |
@@ -109,11 +112,12 @@ Dentro do projeto do Godot:
 | `menu/`, `abertura/`, `varal/` | Os menus, a cena de abertura e o painel de folhetos no alto da tela |
 | `toque/`, `controle/` | Os comandos do celular e do controle de videogame |
 | `rede/` | O modo de jogar junto |
+| `servidor/`, na raiz | O servidor que liga quem joga pela internet |
 | `registro/` | A gravação de cada decisão |
 | `som/` | As falas gravadas, as músicas e os efeitos |
 | `testes/` | Os testes que jogam sozinhos |
 
-Em números, na versão 0.23: cerca de 40 mil linhas de GDScript no jogo, 14 mil nos testes e 7.610 falas gravadas.
+Em números, na versão 0.24: cerca de 45 mil linhas de GDScript no jogo, 16 mil nos testes e 12,5 mil falas gravadas.
 
 As músicas, os efeitos e as gravuras saem de contas feitas pelos programas em `ferramentas/`. As falas são sintéticas.
 
@@ -146,8 +150,15 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | As músicas feitas por cálculo | [Passo 13: a trilha](passo-13-a-trilha.md) |
 | Como uma escolha volta dias depois | [Passo 22: o efeito borboleta](passo-22-o-efeito-borboleta.md) |
 | A rede entre aparelhos | [Passo 23: jogar junto](passo-23-jogar-junto.md) |
+| A vila em comum e o jogo pela internet | [Passo 29: a mesma vila](passo-29-a-mesma-vila.md) |
 | As eleições | [Eleições, coronéis e o complô](passo-25-eleicoes-e-coroneis.md) |
+| Crimes, acusações e suborno | [Passo 27: crimes e suborno](passo-27-crimes-e-suborno.md) |
+| O relógio, as letras e o que fazer agora | [Passo 27: o relógio e as letras](passo-27-o-relogio-e-as-letras.md) |
+| Virar cangaceiro, coronel ou santo, namorar e casar | [Passo 27: os caminhos de vida](passo-27-os-caminhos-de-vida.md) |
+| Brigas, bichos do mato e coisas que quebram | [Passo 28: brigar com todos](passo-28-brigar-com-todos-feras-e-coisas-que-quebram.md) |
+| Bento e Teresa, e como trocar entre eles | [Passo 28: dois protagonistas](passo-28-dois-protagonistas.md) |
 | O desempenho no celular | [O jogo liso no celular](desempenho.md) |
+| O jogo no navegador e no Xbox | [O jogo no navegador](navegador.md) |
 
 ## Como foi feito
 

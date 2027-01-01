@@ -7,6 +7,8 @@ const Cidades = preload("res://regras/cidades.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
+const Crimes = preload("res://regras/crimes.gd")
+const Bichos = preload("res://regras/bichos.gd")
 const PASSANTES := {0: 9, 1: 5, 2: 5, 3: 5, 4: 9}
 # O número do primeiro vizinho de cada cidade. Os das duas últimas começam em 40, porque
 # entre 19 e 39 o sorteio repete o tom de pele de gente que já mora nas outras.
@@ -22,8 +24,11 @@ var frases_da_rua: Array = []
 var briga := preload("res://vila/briga.gd").new()
 var acasos := preload("res://vila/acasos.gd").new()
 var roda := preload("res://vila/roda.gd").new()
+var rixa := preload("res://vila/rixa.gd").new()
+var feras := preload("res://vila/feras.gd").new()
 var sina := preload("res://vila/sina.gd").new()
 var escolha := preload("res://vila/escolha.gd").new()
+var acusacoes := Label.new()  # debaixo das estrelas, o motivo
 var encerrado := false  # preso ou caído: nada mais acontece hoje
 
 @onready var estrelas: Label = %Estrelas
@@ -39,15 +44,23 @@ func comecar(dona: Node3D) -> void:
 	vila.get_node("Interface").add_child(escolha)
 	vila.get_node("Interface").move_child(escolha, 1)  # atrás dos painéis e do menu
 	briga.comecar(vila, textos)
+	escrever_acusacoes()
 	add_child(acasos)
 	acasos.comecar(vila, briga)
 	add_child(roda)
 	roda.comecar(vila)
+	add_child(rixa)
+	rixa.comecar(vila, briga)
+	add_child(feras)
+	feras.comecar(vila, briga)
 	add_child(sina)
 	sina.comecar(vila, briga)
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), []) + vila.borboleta.boatos()
+	if Partida.e_visita():  # quem passa na rua e quem quer vingança vêm do aparelho do dono: rede/vultos.gd
+		policiar()
+		return
 	for i in Cidades.LISTA.size():
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
@@ -132,7 +145,8 @@ func perseguido() -> bool:
 func adormecer() -> void:
 	for alguem: Node3D in rua.get_children():
 		if alguem.papel == "passante":
-			var longe: bool = alguem.global_position.distance_to(vila.jogador.global_position) > DORME
+			var longe: bool = alguem.global_position.distance_to(vila.jogador.global_position) > DORME \
+				and not Rede.vultos.alguem_perto(alguem.global_position)
 			alguem.process_mode = PROCESS_MODE_DISABLED if longe else PROCESS_MODE_INHERIT
 
 
@@ -144,6 +158,10 @@ func _process(_delta: float) -> void:
 	var nivel: int = Partida.procurado()
 	estrelas.visible = nivel > 0
 	estrelas.text = "★".repeat(nivel) + "☆".repeat(3 - nivel)
+	var crimes := Crimes.nomes(Partida.acusacoes)
+	acusacoes.visible = nivel > 0 and not crimes.is_empty()
+	if acusacoes.visible:
+		acusacoes.text = textos.crimes.procurado.format({"crimes": enumerar(crimes.slice(0, 2))})
 	if vila.cena.tocando or vila.tiroteio.ligado:
 		return
 	Som.musica(Trilha.do_momento({
@@ -151,10 +169,103 @@ func _process(_delta: float) -> void:
 		"perseguido": perseguido(),
 		"em_casa": vila.jogador.global_position.x > 60,
 		"forro": vila.forro.ligado,
-		"roda": roda.perto,
+		"roda": roda.perto or vila.cantoria.perto,
 		"noite": Tempo.de_noite(vila.ceu.hora_certa),
 		"tempo": vila.ceu.tempo,
 		"cidade": Partida.cidade}))
+
+
+# --- Crimes ------------------------------------------------------------------
+
+func escrever_acusacoes() -> void:
+	acusacoes.add_theme_font_size_override("font_size", 17)
+	acusacoes.add_theme_color_override("font_color", Color("ffd666"))
+	acusacoes.add_theme_color_override("font_outline_color", Color("1a120d"))
+	acusacoes.add_theme_constant_override("outline_size", 6)
+	acusacoes.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	acusacoes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	acusacoes.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	acusacoes.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # a frase cresce para a esquerda, e não para fora da tela
+	acusacoes.offset_right = -20.0
+	acusacoes.offset_top = 58.0
+	acusacoes.hide()
+	estrelas.add_sibling(acusacoes)
+
+
+# "roubo", "roubo e briga", "roubo, briga e suborno".
+func enumerar(crimes: Array) -> String:
+	var nomes: Array = crimes.map(func(crime: String) -> String: return tr(textos.crimes.nomes[crime]))
+	if nomes.size() < 2:
+		return "".join(nomes)
+	return ", ".join(nomes.slice(0, -1)) + tr(textos.crimes.e) + nomes[-1]
+
+
+# Alguém acordado e de pé a menos de "longe" metros deste ponto. Quem apanhou não conta: ele já é a vítima.
+func ha_testemunha(onde: Vector3, longe := Crimes.TESTEMUNHA, menos: Node = null) -> bool:
+	for alguem: Node3D in rua.get_children() + vila.get_node("Moradores").get_children():
+		if alguem == menos or alguem.is_queued_for_deletion() or not alguem.is_visible_in_tree():
+			continue
+		if alguem.get("estado") != "caido" and alguem.global_position.distance_to(onde) < longe:
+			return true
+	return false
+
+
+# O médico bateu num bicho. O do mato se defende sozinho; o manso tem dono, e a vila cobra por ele.
+func maltratou(bicho: Node3D) -> void:
+	if not Bichos.manso(bicho.tipo):
+		return
+	var montaria: bool = "id" in bicho  # os de montar são vila/cavalo.gd e têm id próprio
+	var nome: String = bicho.id if montaria else String(bicho.name)
+	var visto := ha_testemunha(bicho.global_position)
+	Bichos.maltratar(Partida, nome, visto)
+	Som.tocar("golpe", bicho)
+	Som.tocar(vila.montarias.VOZES.get(bicho.tipo, "cavalo"), bicho, 1.3)
+	var frases: Dictionary = textos.crimes
+	var conta: String = frases.bateu.get(bicho.tipo, frases.bateu.outros)
+	if montaria and nome in Partida.posses:
+		conta = frases.bateu.seu.format(vila.montarias.Posse.LISTA[nome])
+	vila.noticias.text = conta + " " + (frases.bateu_visto if visto else frases.bateu_so)
+	if Bichos.avanca(Partida, nome, bicho.tipo):
+		sofrer(int(Bichos.jeito(nome, bicho.tipo).dano))  # o susto dele também tem dente e casco
+	if bicho.has_method("fugir"):
+		bicho.medico = vila.jogador
+		bicho.fugir(3.0)
+	policiar()
+
+
+# Quebrou uma coisa com dono. "dono" é o id de quem mora aqui, ou "" quando é da rua.
+func destruiu(dono := "", _custo := 0) -> void:
+	var visto := ha_testemunha(vila.jogador.global_position)
+	Partida.cometer("destruicao", dono, visto)
+	if dono != "":
+		Partida.aproximar(dono, -12)
+	vila.noticias.text = textos.crimes.quebrou if visto else textos.crimes.quebrou_so
+	policiar()
+
+
+# Quem está no chão não segura o bolso. É roubo, e do pior tipo.
+func alvos_do_bolso() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	for alguem in do_papel("passante"):
+		if alguem.estado == "caido" and not alguem.has_meta("revistado"):
+			lista.append({"no": alguem, "dica": textos.crimes.revistar, "alcance": 1.8, "acao": revistar.bind(alguem)})
+	return lista
+
+
+func revistar(alguem: CharacterBody3D) -> void:
+	alguem.set_meta("revistado", true)
+	alguem.falta = maxf(alguem.falta, 3.0)  # ele não se levanta com a mão do outro no bolso
+	await vila.agir(func() -> void:
+		await vila.gestos.abaixar(1.0, 0.3)
+		await vila.gestos.esperar(0.5)
+		await vila.gestos.abaixar(0.0, 0.3))
+	var quanto := Partida.dado.randi_range(Crimes.RENDE_DO_BOLSO.x, Crimes.RENDE_DO_BOLSO.y)
+	Partida.dinheiro += quanto
+	Som.tocar("moeda")
+	var visto := ha_testemunha(vila.jogador.global_position, Crimes.TESTEMUNHA, alguem)
+	Partida.cometer("roubo", "", visto)
+	vila.noticias.text = textos.crimes.revistou.format({"n": vila.comercio.em_moedas(quanto)}) + " " + (textos.crimes.revistou_visto if visto else textos.crimes.revistou_so)
+	policiar()
 
 
 # --- Golpes ------------------------------------------------------------------
@@ -191,6 +302,9 @@ func cair_ou_levantar(quem: Node = null) -> void:
 		alguem.segurar(4.0)
 		if alguem.papel in alguem.LUTADORES:
 			alguem.ficar_tonto(4.0)  # até o capanga para, com medo
+	for bicho in vila.get_node("Bichos").get_children():
+		if bicho.brigando:
+			bicho.largar(4.0)
 
 
 # O médico acertou alguém, com a mão ou com um objeto.
@@ -202,8 +316,10 @@ func atingir(quem: Node) -> void:
 			quem.caiu.connect(vai_revidar.bind(quem), CONNECT_ONE_SHOT)
 	elif quem.papel == "bebado":
 		acasos.apanhou(quem)
+	elif quem.papel == "morador":
+		rixa.apanhou(quem)
 	elif quem.papel == "soldado":
-		Partida.levantar_suspeita(20)
+		Partida.levantar_suspeita(20, "briga")
 	for outro in rua.get_children():
 		if outro != quem and outro.global_position.distance_to(quem.global_position) < 10.0:
 			outro.assustar()
@@ -240,6 +356,9 @@ func encerrar(como: String) -> void:
 	if textos.has(como):
 		aviso.text = textos[como].titulo
 		%Explicacao.text = textos[como].texto
+		var crimes := Crimes.nomes(Partida.acusacoes)
+		if como == "preso" and not crimes.is_empty():
+			%Explicacao.text += "\n" + textos.crimes.preso.format({"crimes": enumerar(crimes)})
 	%Encerramento.show()
 	%Encerramento.modulate.a = 0.0
 	var entra := create_tween()
@@ -275,9 +394,24 @@ func dica(alguem: Node) -> String:
 		return ""  # já há uma pergunta na tela, ou a briga é dos outros
 	if alguem.brigando:
 		return vila.textos.abordar.na_briga
+	if alguem.papel == "morador":
+		return vila.textos.abordar.valentao if alguem.cobrando else ""
 	if alguem.papel == "bebado":
 		return acasos.textos.abordar_bebado.format({"nome": alguem.get_meta("nome")})
 	return vila.textos.abordar[alguem.papel]
+
+
+# O soldado acusa do que pesa mais. De pijama, sem outro crime, é do pijama que ele fala.
+func fala_do_soldado() -> String:
+	var acusa: Dictionary = textos.encontros.soldado.acusa
+	var crime := Crimes.principal(Partida.acusacoes)
+	return acusa.pijama if Partida.de_pijama and crime == "queixa" else acusa[crime]
+
+
+# O resto da lista, que ele mostra e não lê.
+func resto_da_lista() -> String:
+	var crimes := Crimes.nomes(Partida.acusacoes).slice(1)
+	return "" if crimes.is_empty() else "\n\n" + textos.crimes.papel.format({"crimes": enumerar(crimes)})
 
 
 func abordar(alguem: Node) -> void:
@@ -298,12 +432,15 @@ func abordar(alguem: Node) -> void:
 	var cena: Dictionary = textos.encontros[alguem.papel]
 	var ficha: Dictionary = vila.ficha_de(alguem.quem)
 	var nome: String = ficha.get("nome", alguem.quem if alguem.quem != "" else cena.nome)
-	var fala: String = (cena.fala_pijama if Partida.de_pijama and cena.has("fala_pijama") else cena.fala).format({"nome": nome})
+	var soldado: bool = alguem.papel == "soldado"
+	var fala: String = fala_do_soldado() if soldado else cena.fala.format({"nome": nome})
 	Som.falar(alguem.papel, fala)
 	var opcoes: Array[Dictionary] = []
 	for resposta: Dictionary in cena.respostas:
-		var custo: int = resposta.get("custo", 0)
-		var texto: String = resposta.texto
+		var custo: int = Partida.preco_do_suborno() if resposta.has("subornar") else resposta.get("custo", 0)
+		var texto: String = resposta.texto.format({"custo": custo})
+		if resposta.has("subornar"):
+			texto += textos.crimes.aceita.format({"chance": Partida.chance_de_suborno()})
 		if resposta.get("convencer", false):
 			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
 		var ja_pediu: bool = pedido(alguem, resposta) in Partida.feito_hoje
@@ -311,7 +448,7 @@ func abordar(alguem: Node) -> void:
 			texto += "     (só amanhã)"
 		opcoes.append({"texto": texto, "ativa": Partida.dinheiro >= custo and not ja_pediu,
 			"acao": responder.bind(alguem, resposta, nome, volta)})
-	vila.painel.mostrar(nome, fala, opcoes)
+	vila.painel.mostrar(nome, fala + (resto_da_lista() if soldado else ""), opcoes)
 
 
 # O nome do que só se pede uma vez por dia a cada devoto.
@@ -321,6 +458,13 @@ func pedido(alguem: Node, resposta: Dictionary) -> String:
 
 func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) -> void:
 	var deu_certo: bool = not resposta.get("convencer", false) or Partida.convencer()
+	if resposta.has("subornar"):
+		deu_certo = Partida.subornar() == "aceitou"
+		if deu_certo:
+			Som.tocar("moeda")
+			if ha_testemunha(vila.jogador.global_position, Crimes.PISTA, alguem):
+				Partida.cometer("suborno")
+				vila.noticias.text = textos.crimes.viu_o_suborno
 	var resultado: Dictionary = resposta if deu_certo else resposta.falha
 	if resposta.get("uma_vez", false):
 		Partida.feito_hoje.append(pedido(alguem, resposta))

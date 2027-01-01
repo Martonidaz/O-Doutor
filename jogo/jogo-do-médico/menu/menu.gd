@@ -44,6 +44,15 @@ func _ready() -> void:
 	%Teia.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirTeia.grab_focus())
+	%AbrirGuia.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Guia.abrir())
+	%Guia.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirGuia.grab_focus())
+	%Guia.rever.connect(func() -> void:
+		alternar()
+		get_tree().current_scene.passeio.tocar())
 	%Opcoes.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirOpcoes.grab_focus())
@@ -75,7 +84,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventJoypadButton and not visible and not evento.is_action_pressed("menu"):
 		return
 	if evento.is_action_pressed("ui_cancel"):  # das opções e das habilidades, volta um passo só
-		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Junto, %Caminho]:
+		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Guia, %Junto, %Caminho]:
 			if visible and pagina.visible:
 				pagina.fechar()
 				get_viewport().set_input_as_handled()
@@ -94,6 +103,7 @@ func alternar() -> void:
 		%Opcoes.hide()
 		%Arvore.hide()
 		%Teia.hide()
+		%Guia.hide()
 		%Junto.hide()
 		%Caminho.hide()
 		%Centro.show()

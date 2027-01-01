@@ -6,11 +6,14 @@ extends RefCounted
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
-const VERSAO := 1  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
+const VERSAO := 2  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
+# O servidor das salas, para jogar de casas diferentes: pasta servidor/. Vazio, a opção da internet não aparece.
+const SERVIDOR := ""
 const PORTA := 24878  # a porta do jogo
 const PORTA_DA_BUSCA := 24879  # a porta em que a vila aberta responde a quem procura
 const GENTE := 4  # quantos cabem numa vila, contando quem a abriu
 const POR_SEGUNDO := 20.0  # quantas fotos do corpo saem por segundo
+const POR_SEGUNDO_LONGE := 15.0  # e pela internet
 const PERGUNTA := "o-doutor: tem vila aberta?"
 const NOME_COMUM := "Doutor"
 const LETRAS_DO_NOME := 16
@@ -82,6 +85,7 @@ static func conferir_ficha(vinda: Dictionary) -> Dictionary:
 		"montaria": montaria if montaria in MONTARIAS else "cavalo",
 		"pelo": palavra(vinda, "pelo") if Color.html_is_valid(palavra(vinda, "pelo")) else "6b4226",
 		"onde": palavra(vinda, "onde").left(40),
+		"usa": palavra(vinda, "usa").left(60),
 	}
 
 
@@ -98,7 +102,7 @@ static func conferir_roupa(vinda: Variant) -> Dictionary:
 		var peca := palavra(vinda, parte)
 		if GuardaRoupa.PECAS[parte].has(peca) or [parte, peca] in [["roupa", "pijama"], ["chapeu", "touca"]]:
 			roupa[parte] = peca
-	for sinal: String in ["barba_por_fazer", "cabelo_grande"]:
+	for sinal: String in ["barba_por_fazer", "cabelo_grande", "ela"]:
 		roupa[sinal] = vinda.get(sinal) is bool and vinda[sinal]
 	return roupa
 

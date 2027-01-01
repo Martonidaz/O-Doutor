@@ -125,7 +125,7 @@ func testar_roda() -> void:
 	partida.marcas.clear()
 	await abrir_vila()
 	conferir("o berimbau é notícia", roda.textos.chamado in vila.noticias.text)
-	conferir("há roda de dia, com a música de olhar", roda.mestre.visible and roda.som.playing and roda.musica == roda.textos.musicas.olhar)
+	conferir("há roda de dia, com a música de olhar", roda.mestre.visible and roda.som.playing and roda.musica == roda.textos.musicas.olhar[0])
 	await entrar_na_roda()
 	conferir("a dica diz o nome do mestre", "Aniceto" in vila.alvo_perto().get("dica", ""))
 	await foto("1-roda")

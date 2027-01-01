@@ -5,6 +5,7 @@ extends RefCounted
 # Quem escolhe um caminho troca parte dos doentes do dia por trabalho: cada trabalho gasta a vez de um doente.
 # Cada trabalho que dá certo é um "feito", e os feitos fazem subir de degrau.
 
+const Tempo = preload("res://regras/tempo.gd")
 const DOUTOR := "doutor"
 const DEGRAUS: Array[int] = [3, 8, 16]  # quantos feitos pede cada degrau
 const POR_NIVEL := 7  # o que cada nível da habilidade soma à chance
@@ -48,26 +49,29 @@ const LISTA := {
 		},
 	},
 	"cangaceiro": {
+		"crime": "roubo",
 		"opina": [0, -1, 0],
 		"exige": {"vitorias": 1},
 		"noite": {"dinheiro": 3, "suspeita": 4},
 		"trabalhos": {
 			"tropa": {"chance": 55, "usa": "intimidacao", "sim": {"dinheiro": 22, "honra": -4, "suspeita": 15}, "nao": {"vida": -20, "suspeita": 20}},
 			"farinha": {"chance": 85, "usa": "carisma", "custo": 12, "sim": {"honra": 7, "fama": 5}, "nao": {"honra": 2}},
-			"volante": {"degrau": 1, "luta": "frio", "sim": {"dinheiro": 25, "fama": 6, "suspeita": 10}, "nao": {"fama": -3}},
+			"volante": {"degrau": 1, "luta": "frio", "crime": "briga", "sim": {"dinheiro": 25, "fama": 6, "suspeita": 10}, "nao": {"fama": -3}},
 		},
 	},
 	"bandido": {
+		"crime": "roubo",
 		"opina": [-0.5, -0.5, 0],
 		"exige": {"honra_ate": 0},
 		"noite": {"dinheiro": 2, "suspeita": 3},
 		"trabalhos": {
 			"bolso": {"chance": 55, "usa": "oratoria", "sim": {"dinheiro": 9, "honra": -3, "suspeita": 6}, "nao": {"honra": -3, "suspeita": 18}},
 			"arrombar": {"degrau": 1, "chance": 45, "usa": "vigor", "sim": {"dinheiro": 38, "honra": -7, "suspeita": 18}, "nao": {"honra": -5, "vida": -10, "suspeita": 30}},
-			"cobrador": {"degrau": 1, "luta": "bravo", "sim": {"dinheiro": 20, "honra": -3, "suspeita": 5}, "nao": {"dinheiro": -5}},
+			"cobrador": {"degrau": 1, "luta": "bravo", "crime": "briga", "sim": {"dinheiro": 20, "honra": -3, "suspeita": 5}, "nao": {"dinheiro": -5}},
 		},
 	},
 	"veneneiro": {
+		"crime": "charlatanismo",
 		"opina": [-1, 0, -0.5],
 		"exige": {"alquimia": 2},
 		"noite": {"venenos": 1, "suspeita": 2},
@@ -198,6 +202,7 @@ static func gastar_a_vez(p: Object) -> void:
 		p.atendidos_hoje += 1  # o doente continua o primeiro da fila, para a próxima vez
 	else:
 		p.feito_hoje.append("caminho:serao")
+	p.relogio += Tempo.CONSULTA
 	p.gastar_corpo(p.POR_DOENTE)
 
 
@@ -216,10 +221,15 @@ static func trabalhar(p: Object, id: String) -> Dictionary:
 	return acabar(p, id, deu)
 
 
+# De que o soldado acusa: o crime do trabalho ou, sem ele, o do caminho. São os de regras/crimes.gd.
+static func crime(p: Object, id: String) -> String:
+	return trabalho(p, id).get("crime", LISTA[p.caminho.qual].get("crime", "queixa"))
+
+
 # As lutas passam direto por aqui: quem decide é a briga, e não o dado.
 static func acabar(p: Object, id: String, deu: bool) -> Dictionary:
 	var efeito: Dictionary = trabalho(p, id)["sim" if deu else "nao"]
-	sofrer(p, efeito)
+	sofrer(p, efeito, 1, crime(p, id))
 	var subiu := 0
 	if deu:
 		p.caminho.feitos[p.caminho.qual] = feitos(p, p.caminho.qual) + 1
@@ -227,10 +237,10 @@ static func acabar(p: Object, id: String, deu: bool) -> Dictionary:
 	return {"deu": deu, "efeito": efeito, "subiu": subiu}
 
 
-static func sofrer(p: Object, efeito: Dictionary, vezes := 1) -> void:
+static func sofrer(p: Object, efeito: Dictionary, vezes := 1, de_que := "queixa") -> void:
 	var moedas: int = maxi(efeito.get("dinheiro", 0) * vezes, -p.dinheiro)
 	p.aplicar({"dinheiro": moedas, "honra": efeito.get("honra", 0) * vezes, "fama": efeito.get("fama", 0) * vezes})
-	p.levantar_suspeita(efeito.get("suspeita", 0) * vezes)
+	p.levantar_suspeita(efeito.get("suspeita", 0) * vezes, de_que)
 	p.mala.venenos += efeito.get("venenos", 0)  # uma leva por noite, seja qual for o degrau
 	if efeito.has("vida"):
 		p.vida = clampi(p.vida + efeito.vida, mini(p.vida, 10), 100)  # um trabalho machuca, mas não derruba
@@ -254,7 +264,7 @@ static func amanhecer(p: Object) -> void:
 	var qual: String = p.caminho.qual
 	var onde := degrau(p)
 	if onde > 0:
-		sofrer(p, LISTA[qual].noite, onde)
+		sofrer(p, LISTA[qual].noite, onde, LISTA[qual].get("crime", "queixa"))
 	if qual == "santo" and p.honra < HONRA_DO_SANTO or qual == "coronel" and p.fama < FAMA_DO_CORONEL:
 		comecar_em(p, DOUTOR)
 		p.avisos.append("caiu_" + qual)

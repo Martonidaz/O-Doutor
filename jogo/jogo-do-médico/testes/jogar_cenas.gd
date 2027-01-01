@@ -200,13 +200,12 @@ func parado() -> void:
 	Input.action_release("frente")
 	# Ele sorteia entre pensar e só se mexer. Com menos espera entre um sorteio e outro, a sede chega sempre.
 	conferir("parado de novo, ele pensa na sede", await esperar(func() -> bool:
+		if "sede" in ocio.falando or "água" in ocio.falando:
+			return true
+		# Uma voz gravada toca no relógio de verdade, e o teste corre mais depressa: a fala de um vizinho cobriria a espera toda.
+		root.get_node("Som").calar()
 		ocio.proximo = minf(ocio.proximo, ocio.parado + 3.0)
-		# Aqui o jogo corre muito mais depressa que o relógio, e o som não: uma fala de 4 segundos duraria minutos, e Bento não pensa enquanto alguém fala.
-		var som := root.get_node("Som")
-		som.boca.stop()
-		if is_instance_valid(som.boca_da_rua):
-			som.boca_da_rua.stop()
-		return "sede" in ocio.falando or "água" in ocio.falando, 12000))
+		return false, 12000))
 	conferir("e a frase aparece", vila.legenda.text == ocio.falando)
 	vila.abrir_painel()
 	for i in 3:

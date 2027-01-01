@@ -6,6 +6,7 @@ const Descoberta = preload("res://regras/descoberta.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Lugares = preload("res://regras/lugares.gd")
 const Calendario = preload("res://regras/calendario.gd")
+const Letreiro = preload("res://vila/letreiro.gd")
 const Minimapa = preload("res://vila/minimapa.gd")
 const FONTE = preload("res://varal/alfa_slab_one.woff2")
 const TINTA := Color("1d1512")
@@ -198,12 +199,16 @@ func desenhar_os_lugares() -> void:
 		var alguem: Node3D = vila.jornada.gente[id]
 		# Missão começada aparece até no escuro: alguém explicou o caminho.
 		if not m.get("fe", false) and (visto(alguem.global_position) or Partida.jornada.get(id, 0) > 0):
-			icone("missao", alguem.global_position, 28.0)
+			Letreiro.desenhar(self, Letreiro.inicial(alguem.get_meta("quem")), no_papel(alguem.global_position), 13.0, Letreiro.JORNADA, Partida.jornada.get(id, 0) > 0)
 	for marca: Dictionary in vila.missoes.no_mapa():
 		if visto(marca.lugar) or marca.prende:
-			icone("missao", marca.lugar)
+			Letreiro.desenhar(self, marca.letra, no_papel(marca.lugar), 12.0, marca.cor, marca.prende)
 	if vila.cena.espera_na_rua():
-		icone("historia", vila.cena.palco.global_position, 28.0)
+		Letreiro.desenhar(self, vila.cena.letra(), no_papel(vila.cena.palco.global_position), 14.0, Letreiro.HISTORIA, true)
+	elif vila.cena.convite:
+		Letreiro.desenhar(self, vila.cena.convite.get_node("Sinal").get_meta("letra"), no_papel(vila.cena.convite.global_position), 14.0, Letreiro.HISTORIA, true)
+	if Partida.tem_paciente():
+		Letreiro.desenhar(self, Letreiro.inicial(vila.ficha.nome), no_papel(vila.tonho.global_position), 13.0, Letreiro.DOENTE, true)
 	eu()
 
 

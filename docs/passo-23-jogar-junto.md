@@ -5,7 +5,7 @@ Até quatro aparelhos, celular ou computador, se encontram na mesma vila.
 ## Como jogar
 
 1. Ponha os dois aparelhos no **mesmo Wi-Fi**, com a **mesma versão** do jogo.
-2. No primeiro: **Jogar junto**, no menu inicial ou no menu da tecla M. Escreva seu nome e escolha **Abrir a minha vila**.
+2. No primeiro: **Jogar junto**, no menu inicial ou no menu da tecla M. Escreva seu nome e escolha **Abrir a vila neste Wi-Fi**.
 3. No segundo: **Jogar junto**. O nome do primeiro aparece na lista. Escolha **Entrar na vila de ...**.
 4. Quem fez isso no menu inicial volta e escolhe **Continuar** ou **Novo jogo**.
 
@@ -14,15 +14,8 @@ No Windows, na primeira vez, o firewall pergunta se o jogo pode usar a rede. Per
 
 Perto do outro doutor, **E** abre as frases prontas. **Ir até ...**, no painel, leva você para o lado dele.
 
-## O que é dividido e o que não é
-
-| Vocês dividem | Cada um tem o seu |
-|---|---|
-| O corpo: andar, correr, nadar, brigar, dançar, montar | Os doentes, o dinheiro, a fama e a história |
-| O nome, a roupa e as frases | A hora do dia e quem passa na rua |
-
-Por isso, se um bate num valentão, o outro vê os golpes, mas não o valentão. Dividir também os moradores exige que um
-aparelho mande no mundo e os outros obedeçam. É um passo bem maior, porque hoje toda a vila lê uma partida só.
+Este passo explica como um corpo aparece no outro aparelho. Os doentes, os moradores, os inimigos e o dinheiro em comum estão no
+[passo 29](passo-29-a-mesma-vila.md).
 
 ## A ideia central: fotos do corpo
 
@@ -105,12 +98,7 @@ Outro programa poderia mandar qualquer coisa para a porta do jogo. Tudo passa po
 
 ## Pela internet
 
-O mesmo código funciona, mas o roteador de casa barra quem vem de fora. Há dois jeitos hoje, sem servidor nosso:
-
-1. **Uma rede particular**, com um programa que faz os dois aparelhos parecerem estar na mesma casa. Usa-se o endereço que ele mostra.
-2. **Liberar a porta** 24878, UDP, no roteador de quem abre a vila. O outro escreve o endereço público dele.
-
-Para funcionar com um código de sala, sem configurar nada, é preciso um servidor no meio, que custa dinheiro por mês.
+Com um código de sala: [passo 29](passo-29-a-mesma-vila.md).
 
 ## Permissões do Android
 

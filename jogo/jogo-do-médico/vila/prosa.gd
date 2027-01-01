@@ -6,6 +6,7 @@ extends Node
 const Prosa = preload("res://regras/prosa.gd")
 const Historia = preload("res://regras/historia.gd")
 
+const CABEM := 9  # opções: com mais que isto o painel do celular fica apertado
 const NA_LISTA := 6  # nomes por linha no menu
 
 var vila: Node3D
@@ -134,6 +135,9 @@ func mostrar(id: String, fala: String, opcoes: Array[Dictionary], calou: Callabl
 	var segundos: float = Som.falar(voz(id), fala)
 	if boneco(id):
 		vila.gestos.falar(boneco(id))
+	if opcoes.size() < CABEM:  # a de ir embora continua sendo a última
+		for a_mais: Dictionary in vila.perigo.rixa.opcao(figurante if is_instance_valid(figurante) else boneco(id)):
+			opcoes.insert(opcoes.size() - 1, a_mais)
 	vila.painel.mostrar(nome(id), fala + ("\n\n" + como_vai(id) if e_morador(id) else ""), opcoes)
 	vila.painel.ajudar(textos.ajuda.format({"n": opcoes.size()}))
 	vila.painel.esperar(segundos + Prosa.paciencia(fala, Partida.afinidade(id)), calou)

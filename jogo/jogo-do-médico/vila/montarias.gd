@@ -16,6 +16,10 @@ const PASTO_DA_MULA := Vector3(-16, 0, 70)
 const PERTO := 5.0  # metros entre o animal e o que ele vai levar
 const MAR_DE_DENTRO := 613.0
 const MAR_DE_FORA := 636.0
+const Vista = preload("res://regras/vista.gd")
+const ENTRE_GOLPES := 0.5  # segundos: um clique repetido não vale por dois golpes
+const GOLPE_NA_MONTARIA := 2.2  # o cavalo é comprido
+const GOLPE_NA_GENTE := 2.0
 const SUSTO := 8.0  # metros: até onde o fogo da mula espanta a rua
 
 var vila: Node3D
@@ -27,6 +31,7 @@ var volume: Node3D  # quem ou o que espera para subir
 var cavalgado := 0.0  # metros desde o último ponto de montaria
 var antes := Vector3.INF
 var espera := 0.0
+var descanso := 0.0  # segundos até o próximo golpe num bicho contar
 
 
 func comecar(dona: Node3D) -> void:
@@ -214,6 +219,7 @@ func falar_do_dono(animal: Node3D) -> void:
 		opcoes.append({"texto": donos.dono.missao, "acao": usar.bind(animal, donos.dono.deu_a_missao, 0)})
 	opcoes.append({"texto": donos.dono.pedir.format({"chance": Partida.chance_de_convencer()}), "ativa": not pediu, "acao": pedir.bind(animal)})
 	opcoes.append({"texto": donos.dono.alugar.format(ficha), "ativa": Partida.dinheiro >= ficha.aluguel, "acao": usar.bind(animal, donos.dono.alugou, ficha.aluguel)})
+	opcoes.append({"texto": vila.perigo.textos.crimes.furtar, "acao": furtar.bind(animal)})
 	opcoes.append({"texto": donos.dono.deixar, "acao": vila.fechar_painel})
 	var texto: String = donos.dono.texto.format(ficha)
 	if ficha.preco > 0:
@@ -235,6 +241,14 @@ func usar(animal: Node3D, frase: String, moedas: int) -> void:
 
 func pedir(animal: Node3D) -> void:
 	encerrar(animal, donos.dono.deixou if Posse.pedir(animal.id, Partida) else donos.dono.negou)
+
+
+# Sem licença do dono. De noite o animal volta para casa sozinho, mas a queixa fica.
+func furtar(animal: Node3D) -> void:
+	Partida.emprestados.append(animal.id)
+	Partida.cometer("roubo", "", vila.perigo.ha_testemunha(animal.global_position))
+	vila.perigo.policiar()
+	encerrar(animal, vila.perigo.textos.crimes.furtou)
 
 
 func encerrar(animal: Node3D, frase: String) -> void:
@@ -283,25 +297,52 @@ func afagar(bicho: Node3D) -> void:
 	bicho.fugir(1.5)
 
 
-const VOZES := {"cachorro": "latido", "gato": "miado", "bode": "bode", "onca": "onca", "cobra": "chocalho"}
+const VOZES := {"cachorro": "latido", "gato": "miado", "bode": "bode", "onca": "onca", "pintada": "onca", "cobra": "chocalho",
+	"caititu": "grunhido", "jacare": "grunhido", "teiu": "grunhido"}
 
 
 func morder(bicho: Node3D) -> void:
 	Som.tocar(VOZES.get(bicho.tipo, "cavalo"), bicho)
 	vila.noticias.text = donos.bicho.mordeu[bicho.tipo]
-	vila.perigo.sofrer(int(Bichos.jeito(String(bicho.name), bicho.tipo).dano))
+	vila.perigo.sofrer(int(Bichos.jeito(String(bicho.name), bicho.tipo).dano), bicho if bicho.brigando else null)
 
 
 func avisar(bicho: Node3D) -> void:
 	Som.tocar(VOZES[bicho.tipo], bicho)
-	vila.noticias.text = donos.bicho.aviso[bicho.tipo]
+	if not bicho.brigando:  # durante a briga, o som já diz que lá vem o bote
+		vila.noticias.text = donos.bicho.aviso[bicho.tipo]
 
 
 # Um golpe no ar, perto deles, já faz correr quem estava atacando.
 func espantar() -> void:
 	for bicho: Node3D in vila.get_node("Bichos").get_children():
-		if bicho.estado == "atacando" and vila.distancia(bicho) < 3.2:
+		if bicho.estado == "atacando" and vila.distancia(bicho) < 3.2 and not bicho.brigando:
 			bicho.fugir(3.0)
+			return  # quem se defende de uma mordida não está maltratando ninguém
+	bater_em_manso()
+
+
+# O golpe pegou um animal de montar? Os bichos soltos levam o golpe por vila/briga.gd. Só quando não há gente na frente: aí o soco é da pessoa.
+func bater_em_manso() -> void:
+	var jogador: CharacterBody3D = vila.jogador
+	if vila.conversando or vila.na_mao or jogador.nadando or Partida.arma == "garrucha" or descanso > 0:
+		return
+	var frente: Vector3 = jogador.boneco.global_basis.z.normalized()
+	if vila.perigo.briga.alvo_do_golpe(frente, GOLPE_NA_GENTE):
+		return
+	var melhor: Node3D = null
+	var menor := INF
+	for bicho: Node3D in animais:
+		if bicho is Carro or bicho.get("flutua") or bicho == mula or not Bichos.manso(bicho.tipo) or not bicho.is_visible_in_tree():
+			continue
+		var ate := bicho.global_position - jogador.global_position
+		ate.y = 0
+		if ate.length() < menor and Vista.no_cone(ate, frente, GOLPE_NA_MONTARIA, 60.0):
+			menor = ate.length()
+			melhor = bicho
+	if melhor:
+		descanso = ENTRE_GOLPES
+		vila.perigo.maltratou(melhor)
 
 
 # --- Cuidar ------------------------------------------------------------------
@@ -397,6 +438,7 @@ func chegar_a_mula() -> void:
 func _process(delta: float) -> void:
 	if vila == null:
 		return
+	descanso -= delta
 	if mula == null and noite_da_mula() and not vila.conversando:
 		chegar_a_mula()
 	var montado: Node3D = vila.jogador.cavalo

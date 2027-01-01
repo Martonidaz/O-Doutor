@@ -1,0 +1,12 @@
+{
+ "_leia": "A maleta do doutor, no chão ou na mão. O que só se faz com ela está em regras/casos.gd.",
+ "pegar": "E   Pegar a maleta",
+ "soltou": "A maleta ficou no chão. Sem ela, a consulta é só de olho, mão e conversa.",
+ "pegou": "A maleta voltou para a sua mão.",
+ "longe": "A maleta não está com você. Ficou a uns {passos} passos daqui.",
+ "agora_nao": "Aqui não dá para mexer na maleta.",
+ "consulta": "A família olha para a sua mão vazia. \"Cadê a maleta, doutor?\" Hoje você tem os olhos, as mãos e o que houver na cozinha.",
+ "ficou": "{texto}     (ficou na maleta)",
+ "tonico": "Vender o tônico     (ficou na maleta)",
+ "buscar": "Ir buscar a maleta"
+}

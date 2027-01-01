@@ -130,6 +130,50 @@ def falas_da_briga(por, briga):
                 por(voz, texto, em_cena)
 
 
+def no_feminino(texto):
+    """A mesma troca de regras/briga.gd."""
+    dela = {"ele": "ela", "Ele": "Ela", "dele": "dela", "nele": "nela", "parado": "parada", "atacado": "atacada"}
+    return re.sub(r"[^\W\d_]+", lambda achada: dela.get(achada[0], achada[0]), texto)
+
+
+def conta_do_texto(texto):
+    """String.hash() do Godot: é ela que sorteia as frases de quem não tem ficha em textos/rixas.json."""
+    conta = 5381
+    for letra in texto:
+        conta = (conta * 33 + ord(letra)) % 2**32
+    return conta
+
+
+def falas_das_rixas(por, rixas, nomes):
+    """Os moradores que brigam na rua, os valentes de cada cidade e quem puxa briga por um encontrão."""
+    vestidos = ler("aparencias")["pessoas"]
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    gente = {id: ficha.get("nome") or nomes.get(id) or pacientes[id] for id, ficha in ler("moradas")["moradores"].items()}
+    gente |= {id: ficha["nome"] for id, ficha in ler("vida")["vindos"].items()} | nomes
+    gente |= {nome: nome for nome in ("Seu Libório", "Gonçalo", "um feirante", "o guarda")}
+    for id, nome in gente.items():
+        ficha = rixas["gente"].get(id)
+        if ficha is None:
+            veste = vestidos.get(nome.split(",")[0], {})
+            dela = veste.get("usa_saia") and "batina" not in veste.get("pecas", [])
+            frases = rixas["todos"]["mulher" if dela else "homem"]
+            ficha = {qual: lista[conta_do_texto(id) % len(lista)] for qual, lista in frases.items()}
+        for qual in ("bate", "aceita", "cai", "vem"):
+            por(nome, ficha[qual], em_cena)
+        if "acode" in ficha:
+            por({"bravo": "passante homem 2", "medroso": "passante homem 3", "frio": "capanga"}[ficha["acode"]["humor"]], ficha["acode"]["fala"], em_cena)
+    for sexo, frases in rixas["todos"].items():
+        for numero in (1, 2, 3):
+            for texto in sum(frases.values(), []) + rixas["encontrao"][sexo]:
+                por(f"passante {sexo} {numero}", texto, em_cena)
+    for ficha in rixas["valentes"]["lista"]:
+        for qual in ("chama", "ola", "aceita", "cai", "depois"):
+            por(ficha["voz"], ficha[qual], em_cena)
+    # O que uma mulher responde no meio da briga: vila/briga.gd usa uma voz só para isso.
+    for fim in fins(ler("perigo")["briga"]["respostas"]):
+        por("passante mulher 1", no_feminino(fim), contado)
+
+
 def falas_dos_acasos(por, acasos):
     """Os bêbados do boteco, o ladrão, o assaltante e quem arma a emboscada."""
     for ficha in acasos["bebados"].values():
@@ -239,6 +283,9 @@ def falas_do_jogo():
             # Quem grita que o doutor chegou é Inácia.
             todas["Narrador", texto] = contado(texto, "Inácia")
 
+    for texto in ler("guia")["passeio"]:
+        por("Narrador", texto, em_cena)
+
     historia = ler("historia")
 
     def passos(no, elenco):
@@ -296,6 +343,8 @@ def falas_do_jogo():
         voz = voz_de(achado["nome"] if "veste" in achado else "Dona Zefa")
         for resposta in achado["respostas"]:
             todas["Narrador", resposta["fim"]] = contado(resposta["fim"], voz)
+    # Sem a maleta, quem pergunta é alguém da família.
+    todas["Narrador", ler("maleta")["consulta"]] = contado(ler("maleta")["consulta"], "uma moça")
     for quem, trato in vila["tratos"].items():
         for texto in [*trato["falas"].values(), trato["selado"]]:
             por(vila["nomes"][quem], texto, em_cena)
@@ -387,13 +436,14 @@ def falas_do_jogo():
     for papel, encontro in ler("perigo")["encontros"].items():
         for paciente in pacientes:
             por(papel, encontro["fala"].replace("{nome}", paciente["nome"]), em_cena)
-        if "fala_pijama" in encontro:
-            por(papel, encontro["fala_pijama"], em_cena)
+        for texto in encontro.get("acusa", {}).values():  # o soldado tem uma fala para cada crime
+            por(papel, texto, em_cena)
         for resposta in encontro["respostas"]:
             for fim in (resposta, resposta.get("falha", {})):
                 por(papel, fim.get("fim", ""), contado)
     falas_da_briga(por, ler("perigo")["briga"])
     falas_dos_acasos(por, ler("acasos"))
+    falas_das_rixas(por, ler("rixas"), vila["nomes"])
     falas_da_capoeira(por, ler("capoeira"))
     falas_da_sina(por, ler("sina"))
 
@@ -422,6 +472,48 @@ def falas_do_jogo():
                 nome = paciente["nome"]
                 por(nome if dono == "{nome}" else "parente de " + nome, texto, em_cena)
     return todas
+
+
+def repartir(texto, partes, novo):
+    """As mesmas vozes de antes, na mesma ordem, para a frase reescrita."""
+    for corte in (r"\([^)]*\)|[^(]+", r'"[^"]*"|[^"]+'):
+        if [p.strip("()") for p in re.findall(corte, texto)] == [p.strip("()") for _voz, p in partes]:
+            pedacos_novos = re.findall(corte, novo)
+            if len(pedacos_novos) == len(partes):
+                return [(voz, p.strip("()")) for (voz, _), p in zip(partes, pedacos_novos)]
+    # A frase mudou de forma: entre aspas fica a pessoa, e o resto é de quem conta.
+    pessoa = next((voz for voz, _ in partes if voz != "Narrador"), "Narrador")
+    return contado(novo, pessoa)
+
+
+def falas_dos_dois(todas):
+    """O que muda quando joga Teresa, ou quando o nome é inventado. A mesma conta de Som.gravacao_de."""
+    dupla = ler("dupla")
+    dela = json.loads((JOGO / "idiomas" / "ela" / "falas.json").read_text("utf-8"))
+    novas = {}
+    for (quem, texto), partes in todas.items():
+        sem_nome = dupla["sem_nome"].get(texto)
+        if sem_nome:
+            novas[quem, sem_nome] = repartir(texto, partes, sem_nome)
+        for dito in filter(None, (texto, sem_nome)):
+            certo = dela.get(dito, dito).replace("Bento", "Teresa")
+            vozes = [("Teresa" if voz == "Bento" or quem == "Bento" else voz, p) for voz, p in repartir(texto, partes, certo)]
+            chave = ("Teresa" if quem == "Bento" else quem, certo)
+            if chave not in todas:
+                novas[chave] = vozes
+            elif any(voz == "Bento" for voz, _ in partes):  # as palavras são as mesmas, mas quem responde é ela
+                novas[quem + " e Teresa", certo] = vozes
+    # A abertura é a história dela, então ela mesma conta. Só o grito da vila é de Inácia.
+    abertura = ler("abertura")
+    for texto in [t for cena in ("estrada", "fogueira", "cova", "vila") for t in abertura[cena]] + [dupla["abertura_dela"]]:
+        for dito in filter(None, (texto, dupla["sem_nome"].get(texto))):
+            certo = dela.get(dito, dito).replace("Bento", "Teresa")
+            novas["Teresa", certo] = [("Teresa" if voz == "Narrador" else voz, p) for voz, p in contado(certo, "Inácia")]
+    novas["Narrador", dupla["abertura_dele"]] = [("Narrador", dupla["abertura_dele"])]
+    for quem, prosa in (("Irmã", "prosa_dela"), ("Irmão", "prosa_dele")):
+        for texto in dupla[prosa]:
+            novas[quem, texto] = em_cena(texto, voz_de(quem))
+    return novas
 
 
 def falas_do_contador(por, joao):
@@ -807,6 +899,7 @@ def gravar(tarefa):
 def main():
     pedido = sys.argv[1:]
     todas = falas_do_jogo()
+    todas.update(falas_dos_dois(todas))
     sem_voz = sorted({quem for (quem, _), partes in todas.items() if any(voz is None for voz, _ in partes)})
     if sem_voz:
         sys.exit("Escolha uma voz em ferramentas/vozes.json para: " + ", ".join(sem_voz))

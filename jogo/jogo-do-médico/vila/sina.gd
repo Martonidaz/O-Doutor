@@ -207,10 +207,10 @@ func epitafio() -> String:
 # O último dia guardado, com a jura ainda de pé: dá para fazer diferente.
 func voltar() -> void:
 	if not Partida.tem_guardada() or not Partida.carregar():
-		Partida.comecar()
+		Partida.comecar(Partida.dupla.agora, Partida.dupla.nomes)
 	get_tree().reload_current_scene()
 
 
 func outra_vida() -> void:
-	Partida.comecar()
+	Partida.comecar(Partida.dupla.agora, Partida.dupla.nomes)
 	get_tree().change_scene_to_file("res://abertura/abertura.tscn")

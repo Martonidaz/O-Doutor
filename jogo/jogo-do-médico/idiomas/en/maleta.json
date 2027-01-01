@@ -1,0 +1,20 @@
+{
+	"E   Pegar a maleta": "E   Pick up the bag",
+	"A maleta ficou no chão. Sem ela, a consulta é só de olho, mão e conversa.": "You put the bag down. Without it, a visit is just eyes, hands and talk.",
+	"A maleta voltou para a sua mão.": "The bag is back in your hand.",
+	"A maleta não está com você. Ficou a uns {passos} passos daqui.": "You don't have the bag. It is about {passos} steps away.",
+	"Aqui não dá para mexer na maleta.": "You can't put the bag down or pick it up here.",
+	"A família olha para a sua mão vazia. \"Cadê a maleta, doutor?\" Hoje você tem os olhos, as mãos e o que houver na cozinha.": "The family looks at your empty hand. \"Where is your bag, doctor?\" Today you have your eyes, your hands and whatever is in the kitchen.",
+	"{texto}     (ficou na maleta)": "{texto}     (left in the bag)",
+	"Vender o tônico     (ficou na maleta)": "Sell the tonic     (left in the bag)",
+	"Ir buscar a maleta": "Go and get the bag",
+	"Alguém achou a sua maleta na rua e deixou na sua porta. Não falta nada, nem a poeira.": "Someone found your bag in the street and left it at your door. Nothing is missing, not even the dust.",
+	"Maleta": "Bag",
+	"Trocar de personagem, maleta ou chapéu": "Switch character, bag or hat",
+	"Girar a câmera. Apertar: maleta. Segurar: chapéu": "Turn the camera. Press: bag. Hold: hat",
+	"Você tira o chapéu. O sol repara na hora.": "You take off your hat. The sun notices at once.",
+	"O chapéu volta para a cabeça, e a sombra volta com ele.": "The hat goes back on your head, and the shade comes with it.",
+	"Agora não dá para mexer no chapéu.": "You can't do that with the hat right now.",
+	"Chapéu": "Hat",
+	"T, G ou H": "T, G or H"
+}

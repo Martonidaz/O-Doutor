@@ -1,6 +1,6 @@
 # Atualizar sem reinstalar, linha a linha
 
-O `.apk` tem uns 260 MB, quase tudo voz. De uma versão para outra muda pouco. Então o jogo instalado baixa só
+O `.apk` tem uns 400 MB, quase tudo voz. De uma versão para outra muda pouco. Então o jogo instalado baixa só
 **o que mudou**, guarda num pacote e o põe por cima do que já tem.
 
 ## O que o jogador vê

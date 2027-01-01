@@ -146,6 +146,31 @@ func jogar() -> void:
 	await quadros(40)
 	conferir("o botão de bater bate uma vez", golpes.size() == 1)
 
+	await quadros(40)
+	for novo: String in ["trocar", "maleta", "chapeu"]:
+		conferir("o botão %s não fica em cima de outro" % novo, toque.botoes_visiveis().all(func(nome: String) -> bool:
+			return nome == novo or toque.lugar_do_botao(nome).distance_to(toque.lugar_do_botao(novo)) > toque.BOTOES[nome].raio + toque.BOTOES[novo].raio))
+	var missao: Label = vila.missoes.placar
+	missao.text = "Chamar Dona Zefa para o parto na roça antes que anoiteça, e voltar com a água do poço velho.\n120 m"
+	await quadros(3)
+	var escrito := Rect2(missao.global_position, Vector2(missao.size.x, missao.get_line_count() * missao.get_line_height()))
+	for novo: String in ["trocar", "maleta", "chapeu"]:
+		var onde: Vector2 = toque.lugar_do_botao(novo)
+		conferir("o botão %s não tapa o texto da missão" % novo, onde.distance_to(onde.clamp(escrito.position, escrito.end)) > toque.BOTOES[novo].raio)
+	await foto("maleta")
+	await botao("maleta")
+	await quadros(60)
+	conferir("o botão da maleta a põe no chão", not partida.com_maleta())
+	await botao("maleta")
+	await quadros(80)
+	conferir("e a pega de volta", partida.com_maleta())
+	await botao("chapeu")
+	await quadros(60)
+	conferir("o botão do chapéu o tira", not jogador.boneco.usa_chapeu)
+	await botao("chapeu")
+	await quadros(60)
+	conferir("e o põe de volta", jogador.boneco.usa_chapeu)
+
 	await botao("menu")
 	conferir("o botão de menu abre o menu", vila.get_node("Interface/Menu").visible and paused)
 	var continuar: Button = vila.get_node("Interface/Menu").get_node("%Continuar")

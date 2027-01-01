@@ -65,18 +65,21 @@ func atualizar() -> void:
 
 
 func pagina_sozinho() -> void:
-	escrever(conteudo, textos.explica, 18)
+	var tem_internet: bool = Rede.servidor != ""
+	escrever(conteudo, textos.explica + ("" if tem_internet else " " + textos.mesmo_wifi), 18)
 	var linha := linha_nova()
 	escrever(linha, textos.seu_nome, 20).autowrap_mode = TextServer.AUTOWRAP_OFF
 	var nome := campo(linha, "" if Rede.nome == Rede.Regras.NOME_COMUM else Rede.nome, Rede.Regras.NOME_COMUM)
 	nome.max_length = Rede.Regras.LETRAS_DO_NOME
 	nome.text_changed.connect(Rede.mudar_nome)
 	botao(conteudo, textos.abrir, Rede.abrir).grab_focus()
+	if tem_internet:
+		botao(conteudo, textos.abrir_na_internet, Rede.abrir_na_internet)
 	escrever(conteudo, textos.abertas, 22)
 	lista = VBoxContainer.new()
 	conteudo.add_child(lista)
 	linha = linha_nova()
-	var endereco := campo(linha, Rede.ultimo_endereco, textos.endereco)
+	var endereco := campo(linha, Rede.ultimo_endereco, textos.endereco_ou_codigo if tem_internet else textos.endereco)
 	endereco.text_submitted.connect(Rede.entrar)
 	botao(linha, textos.entrar, func() -> void: Rede.entrar(endereco.text))
 	Rede.procurar()
@@ -99,8 +102,12 @@ func listar() -> void:
 
 func pagina_junto() -> void:
 	var dono: bool = Rede.estado == Rede.DONO
-	escrever(conteudo, textos.dono if dono else textos.visita, 18)
-	if dono:
+	var codigo: String = Rede.codigo_da_sala()
+	escrever(conteudo, textos.visita if not dono else textos.dono if codigo == "" else textos.dono_na_internet, 18)
+	if dono and codigo != "":
+		escrever(conteudo, codigo.left(3) + " " + codigo.right(3), 40).auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		botao(conteudo, textos.copiar, func() -> void: DisplayServer.clipboard_set(codigo))
+	elif dono:
 		var meus: Array[String] = Rede.Regras.de_casa(IP.get_local_addresses())
 		escrever(conteudo, textos.sem_endereco if meus.is_empty() else "   ou   ".join(meus.slice(0, 2)), 26)
 	if Rede.outros.is_empty():

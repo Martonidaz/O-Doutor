@@ -25,7 +25,7 @@ const TROCAS := {
 	"\\nF3 esconde$": "",
 	"^Tab, Esc ou clique": "B",
 	"^E ou toque: contar": "A: contar",
-	"^W A S D: andar.*$": "Alavancas: andar e câmera     LB: correr     A: agir     X: bater     LT: defender     B: esquivar     Y: arma     View: mapa     Menu: menu",
+	"^W A S D: andar.*$": "Alavancas: andar e câmera     LB: correr     A: agir     X: bater     LT: defender     B: esquivar     Y: arma     RB: trocar     RS: maleta     View: mapa     Menu: menu",
 }
 # As mesmas, para quando o jogo está em inglês. As frases são as de idiomas/en.
 const TROCAS_EM_INGLES := {
@@ -43,15 +43,15 @@ const TROCAS_EM_INGLES := {
 	"^1 to \\d+: answer     Esc": "A: answer     B",
 	"\\nF3 hides$": "",
 	"^Tab, Esc or click": "B",
-	"^W A S D: walk.*$": "Sticks: walk and camera     LB: run     A: act     X: hit     LT: block     B: dodge     Y: weapon     View: map     Menu: menu",
+	"^W A S D: walk.*$": "Sticks: walk and camera     LB: run     A: act     X: hit     LT: block     B: dodge     Y: weapon     RB: switch     RS: bag     View: map     Menu: menu",
 }
 # O que a página de comandos das opções mostra.
-const BOTOES := [["Alavanca esquerda", "Andar"], ["Alavanca direita", "Girar a câmera"], ["LB", "Correr"], ["A", "Falar, usar, confirmar"],
-	["X", "Bater ou arremessar"], ["LT", "Defender"], ["B", "Esquivar, ou voltar"], ["Y", "Trocar de arma"],
+const BOTOES := [["Alavanca esquerda", "Andar"], ["Alavanca direita", "Girar a câmera. Apertar: maleta. Segurar: chapéu"], ["LB", "Correr"], ["A", "Falar, usar, confirmar"],
+	["X", "Bater ou arremessar"], ["LT", "Defender"], ["B", "Esquivar, ou voltar"], ["Y", "Trocar de arma"], ["RB", "Trocar de personagem"],
 	["Direcional para baixo", "Dormir"], ["Os outros lados dele", "Golpes de capoeira"], ["View", "Abrir o mapa"], ["Menu", "Abrir o menu"]]
 
 # O mesmo botão, no controle do PlayStation. Os textos são escritos com os nomes do Xbox e trocados na hora.
-const NO_PLAYSTATION := {"A": "✕", "B": "○", "X": "□", "Y": "△", "LB": "L1", "LT": "L2", "View": "Create", "Menu": "Options"}
+const NO_PLAYSTATION := {"A": "✕", "B": "○", "X": "□", "Y": "△", "LB": "L1", "LT": "L2", "RB": "R1", "RS": "R3", "View": "Create", "Menu": "Options"}
 const SONY := 0x054C  # o número da Sony na lista mundial de fabricantes de aparelhos USB
 const NOMES_DA_SONY: Array[String] = ["playstation", "dualsense", "dualshock", "sony", "ps3", "ps4", "ps5"]
 const AVISO := "O controle desligou. Ligue de novo, ou continue com o teclado, o mouse ou o toque."
@@ -63,7 +63,7 @@ var da_sony := false
 var aparelho := -1  # o número do controle que está na mão
 var teclado: CanvasLayer  # o teclado na tela, enquanto está aberto
 var aviso: CanvasLayer  # "o controle desligou"
-var botao_do_xbox := RegEx.create_from_string("\\b(LB|LT|View|Menu|A|B|X|Y)\\b")
+var botao_do_xbox := RegEx.create_from_string("\\b(LB|LT|RB|RS|View|Menu|A|B|X|Y)\\b")
 
 
 func _ready() -> void:

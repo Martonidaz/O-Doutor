@@ -162,7 +162,7 @@
 	"Os três lugares estão ocupados. Apague uma partida para começar outra.": "All three slots are taken. Delete a saved game to start another.",
 	"%d.  Lugar vazio\nComeçar uma partida nova": "%d.  Empty slot\nStart a new game",
 	"%d.  Esta partida não abre mais": "%d.  This saved game no longer opens",
-	"%d.  Dia %d da história\n%s, %d moedas": "%d.  Day %d of the story\n%s, %d coins",
+	"%d.  %s, dia %d da história\n%s, %d moedas": "%d.  %s, day %d of the story\n%s, %d coins",
 	"Apagar": "Delete",
 	"Apagar mesmo?": "Really delete?",
 	"Leve": "Light",
