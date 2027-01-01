@@ -21,6 +21,8 @@ run/max_fps.mobile=60
 
 [autoload]
 
+; O primeiro da lista: ele põe a atualização por cima do jogo antes de os outros carregarem.
+Atualizador="*res://atualizacao/atualizador.gd"
 Partida="*res://regras/partida.gd"
 Som="*res://som/som.gd"
 Preferencias="*res://menu/preferencias.gd"

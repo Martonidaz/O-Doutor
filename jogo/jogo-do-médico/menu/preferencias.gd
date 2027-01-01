@@ -33,6 +33,7 @@ var valores := {
 	"varal": 1.0, "textos": "na_hora", "conversas": "viva", "letras": 1.0,
 	"camera": 1.0, "inverter": false,
 	"cenas": "sozinhas",
+	"atualizar": true,
 	"idioma": "pt", "legendas": "sempre", "fundo": "nenhum",
 	"brilho": 1.0, "contraste": 1.0, "daltonico": "nao",
 }
