@@ -147,6 +147,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | Como uma escolha volta dias depois | [Passo 22: o efeito borboleta](passo-22-o-efeito-borboleta.md) |
 | A rede entre aparelhos | [Passo 23: jogar junto](passo-23-jogar-junto.md) |
 | As eleições | [Eleições, coronéis e o complô](passo-25-eleicoes-e-coroneis.md) |
+| O relógio, as letras e o que fazer agora | [Passo 27: o relógio e as letras](passo-27-o-relogio-e-as-letras.md) |
 | O desempenho no celular | [O jogo liso no celular](desempenho.md) |
 
 ## Como foi feito

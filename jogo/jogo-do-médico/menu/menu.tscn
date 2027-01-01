@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
 [ext_resource type="Script" path="res://menu/opcoes.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://menu/habilidades.gd" id="5"]
 [ext_resource type="Script" path="res://menu/teia.gd" id="6"]
 [ext_resource type="Script" path="res://rede/painel.gd" id="junto"]
+[ext_resource type="Script" path="res://menu/guia.gd" id="guia"]
 [ext_resource type="Script" path="res://menu/caminho.gd" id="caminho"]
 
 [node name="Menu" type="Control"]
@@ -154,6 +155,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Continuar"
 
+[node name="AbrirGuia" type="Button" parent="Centro/Papel/Coluna/Botoes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Como avançar"
+
 [node name="AbrirJunto" type="Button" parent="Centro/Papel/Coluna/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -222,6 +229,12 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("6")
+
+[node name="Guia" type="PanelContainer" parent="CentroDaTeia"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("guia")
 
 [node name="Caminho" type="PanelContainer" parent="CentroDasOpcoes"]
 unique_name_in_owner = true
