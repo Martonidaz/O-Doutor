@@ -131,7 +131,7 @@ func testar_regras() -> void:
 
 func testar_textos() -> void:
 	partida.comecar()
-	conferir("com Bento, em português, o texto é o de sempre", (preferencias.traducao == null or preferencias.traducao.comandos != null) and root.tr("Eu me chamo Bento.") == "Eu me chamo Bento.")
+	conferir("com Bento, em português, o texto é o de sempre", (preferencias.traducao == null or OS.has_feature("mobile")) and root.tr("Eu me chamo Bento.") == "Eu me chamo Bento.")
 	partida.comecar(Dupla.ELA, ["Bento", "Teresa"])
 	conferir("o nome dela entra no lugar do dele", root.tr("Bento") == "Teresa")
 	conferir("o irmão continua Bento", root.tr("E   Falar com {nome}".format({"nome": Dupla.nome_do_outro(partida.dupla)})).ends_with("Falar com Bento"))  # no celular, o "E" sai
