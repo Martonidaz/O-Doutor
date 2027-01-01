@@ -1,0 +1,32 @@
+name: Dados
+
+# Monta as camadas bronze, prata e ouro e roda os testes do dbt.
+# Roda em todo pull request, sem filtro de pasta: uma verificação exigida
+# pelo Terraform que não roda deixaria o pull request preso.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["dados/**", "transformacao/**", "requirements.txt"]
+
+permissions:
+  contents: read
+
+jobs:
+  dbt:
+    name: dbt build # o nome exigido em infra/protecao.tf
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            dados
+            transformacao
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: dbt build
+        working-directory: transformacao

@@ -24,6 +24,7 @@ const TROCAS := {
 	"^1 a \\d+: responder     Esc": "A: responder     B",
 	"\\nF3 esconde$": "",
 	"^Tab, Esc ou clique": "B",
+	"^E ou toque: contar": "A: contar",
 	"^W A S D: andar.*$": "Alavancas: andar e câmera     LB: correr     A: agir     X: bater     LT: defender     B: esquivar     Y: arma     RB: trocar     View: mapa     Menu: menu",
 }
 # As mesmas, para quando o jogo está em inglês. As frases são as de idiomas/en.

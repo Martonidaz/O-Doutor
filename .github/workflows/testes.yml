@@ -1,0 +1,45 @@
+# Roda todos os testes do jogo em cada pull request. docs/testes-contra-erros-repetidos.md explica cada parte.
+# O GitHub testa o pull request já junto com a main: assim aparece o erro que só existe na soma dos dois.
+name: Testes
+
+on:
+  pull_request:
+    paths: ["jogo/**", "ferramentas/rodar_testes.sh", ".github/workflows/testes.yml"]
+  push:
+    branches: [main]
+    paths: ["jogo/**", "ferramentas/rodar_testes.sh", ".github/workflows/testes.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jogo:
+    name: Jogo, parte ${{ matrix.parte }} de 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    env:
+      GODOT_VERSAO: 4.8-stable
+      GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar o Godot
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSAO/Godot_v${GODOT_VERSAO}_linux.x86_64.zip"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/godot.zip" | sha512sum -c
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v${GODOT_VERSAO}_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Rodar os testes
+        env:
+          PARTE: ${{ matrix.parte }}/3
+        run: ferramentas/rodar_testes.sh
