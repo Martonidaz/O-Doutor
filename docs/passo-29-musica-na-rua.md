@@ -140,3 +140,5 @@ Para mudar um verso, edite `textos/cantorias.json` e rode `python ferramentas/ge
 godot --headless --path . --fixed-fps 60 --script res://testes/jogar_cantoria.gd
 godot --headless --path . --fixed-fps 60 --script res://testes/ouvir.gd
 ```
+
+**Dá para entender a letra?** Um programa que transforma fala em texto ouviu os primeiros versos de cada música, com os instrumentos junto. A semelhança com a letra ficou em 97% na sanfona, perto de 90% na viola, no berimbau, no pandeiro e na enxada, e perto de 70% na rabeca e na lavadeira. Na roda, o solista se entende melhor que o coro. Por isso a letra aparece na tela.

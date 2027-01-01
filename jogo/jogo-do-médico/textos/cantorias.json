@@ -13,7 +13,7 @@
       "Bata na porta de noite, que eu durmo sempre acordado"
     ]},
     {"arquivo": "canto_rabeca", "titulo": "Romance da moça e do espelho", "instrumento": "rabeca", "quem": "homem", "horas": ["tarde", "noite"],
-      "bpm": 84, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pm_santa": 1.0}, "oitava": -1}, "letra": [
+      "bpm": 76, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pm_santa": 1.0}, "oitava": -1}, "letra": [
       "A moça olhou no espelho e não gostou do que viu",
       "Mandou quebrar o espelho, e cada caco sorriu",
       "Eram cem moças no chão, todas com o mesmo nome",
@@ -33,7 +33,7 @@
     {"arquivo": "canto_pifano", "titulo": "Calango no muro", "instrumento": "pifano", "quem": "qualquer", "horas": ["manha", "tarde"],
       "bpm": 108, "batidas_por_verso": 8, "entrada": 0, "letra": []},
     {"arquivo": "canto_pandeiro", "titulo": "Coco da peneira", "instrumento": "pandeiro", "quem": "mulher", "horas": ["manha", "tarde", "noite"],
-      "bpm": 104, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pf_dora": 1.0}, "oitava": 0}, "letra": [
+      "bpm": 104, "batidas_por_verso": 8, "entrada": 8, "canta": {"mistura": {"pf_dora": 1.0}, "oitava": -0.5}, "letra": [
       "Peneirei o meu feijão, caiu pedra e caiu flor",
       "Peneira, menina, peneira!",
       "Peneirei sete vizinhos pra escolher um só amor",
@@ -53,7 +53,7 @@
       "Mas se a confusão me acha, ela me encontra no chão"
     ]},
     {"arquivo": "canto_lavar", "titulo": "Água que leva", "instrumento": "", "quem": "mulher", "horas": ["manha", "tarde"], "na_lida": ["lavar", "amassar", "costurar", "varrer"],
-      "bpm": 76, "batidas_por_verso": 8, "entrada": 4, "canta": {"mistura": {"pf_dora": 0.6, "af_heart": 0.4}, "oitava": 0}, "letra": [
+      "bpm": 76, "batidas_por_verso": 8, "entrada": 4, "canta": {"mistura": {"pf_dora": 0.6, "af_heart": 0.4}, "oitava": -0.5}, "letra": [
       "Água que leva a poeira, leva a tristeza também",
       "Leva o nome que eu não digo, traz o nome do meu bem",
       "Lavei a roupa do rico, lavei a roupa do irmão",
