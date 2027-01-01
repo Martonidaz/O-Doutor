@@ -13,6 +13,7 @@ const Trilha = preload("res://regras/trilha.gd")
 const VOLUME := 4.0  # decibéis a mais que a trilha
 const CALA := 11.0  # metros: daqui para dentro a trilha da vila se cala. O médico chega à vila a 13
 const VOLTA := 13.0  # e daqui para fora ela volta. A folga evita um liga e desliga na beirada
+const PAUSA := 2.5  # segundos entre uma música e outra: dá tempo de virar o berimbau
 const LE := 9.0  # e daqui para dentro a letra aparece
 const PERTO := 2.7  # metros: daqui para dentro o pé dele alcança, e o do médico também
 const SAIU := 6.5
@@ -24,6 +25,9 @@ var textos: Dictionary
 var mestre: Node3D
 var tocador: Node3D
 var musica: Dictionary  # a ficha da que está tocando, em textos/capoeira.json
+var modo := ""  # "olhar" ou "jogar"
+var no_ar := false  # a roda está tocando, mesmo na pausa entre duas músicas
+var silencio := 0.0  # segundos até a próxima música
 var letra := ""  # o verso que esta roda pôs na tela
 var perto := false  # o médico está onde se ouve a roda
 var palmas: Array[Node3D] = []
@@ -55,6 +59,7 @@ func comecar(dona: Node3D) -> void:
 	som.max_distance = 26.0
 	som.position = LUGAR + Vector3(0.2, 1.2, -2.6)
 	add_child(som)
+	som.finished.connect(func() -> void: silencio = PAUSA)
 	mudar("olhar")
 	abrir_ou_fechar()
 	if som.playing and Partida.capoeira == 0 and Partida.dia > 1 and not "roda" in Partida.marcas:
@@ -121,20 +126,29 @@ func abrir_ou_fechar() -> void:
 		if quem.position.distance_to(LUGAR) < 3.5:
 			quem.visible = aberta
 			quem.corpo.collision_layer = 4 if aberta else 0
-	if aberta and not som.playing:
+	if aberta and not no_ar:
+		no_ar = true
 		som.play()
 	elif not aberta:
+		no_ar = false
 		som.stop()
+		silencio = 0.0
 
 
 # --- A música ----------------------------------------------------------------
 
-# "olhar" é a lenta, do toque de Angola. "jogar" é a de São Bento Grande, quando o médico entra na roda.
+# "olhar" são as lentas, para quem assiste. "jogar" são as rápidas, quando o médico entra na roda.
+# Cada lista começa pela primeira. Depois vem o sorteio, que nunca repete a que acabou de tocar.
 func mudar(qual: String) -> void:
-	musica = textos.musicas[qual]
-	var tocava := som.playing
-	som.stream = Som.carregar(musica.arquivo, true)
-	if tocava:
+	modo = qual
+	tocar(textos.musicas[qual][0])
+
+
+func tocar(ficha: Dictionary) -> void:
+	silencio = 0.0
+	musica = ficha
+	som.stream = Som.carregar(musica.arquivo)
+	if no_ar:
 		som.play()
 
 
@@ -197,7 +211,11 @@ func _process(delta: float) -> void:
 	if olha <= 0:
 		olha = 1.0
 		abrir_ou_fechar()
-	perto = som.playing and not som.stream_paused and distancia() < (VOLTA if perto else CALA)
+	if silencio > 0 and not som.stream_paused:
+		silencio -= delta
+		if silencio <= 0:
+			tocar(Trilha.sortear(textos.musicas[modo], musica))
+	perto = no_ar and not som.stream_paused and distancia() < (VOLTA if perto else CALA)
 	# Numa perseguição, a roda para de tocar até ela acabar.
 	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)
 	if not mestre.visible or distancia() > 35.0:

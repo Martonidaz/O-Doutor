@@ -151,7 +151,7 @@ func contra_o_medico() -> bool:
 func _physics_process(delta: float) -> void:
 	falta -= delta
 	var rapidez := 0.0
-	if estado in ["caido", "conversa", "rendido"]:
+	if estado in ["caido", "conversa", "rendido", "tocando"]:  # "tocando" é de vila/cantoria.gd
 		if estado == "caido" and falta <= 0:
 			levantar()
 	elif medico:

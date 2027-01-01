@@ -91,9 +91,14 @@ func jogar() -> void:
 	for verso: int in [1, roda.musica.coro[0]]:
 		roda.som.seek((roda.musica.entrada + (verso + 0.4) * roda.musica.batidas_por_verso) * 60.0 / roda.musica.bpm)
 		conferir("o verso %d aparece na hora em que é cantado" % verso, await esperar(func() -> bool: return vila.legenda.text == "♪ " + roda.musica.letra[verso]))
-	for ficha: Dictionary in roda.textos.musicas.values():
-		var dura: float = (ficha.entrada + ficha.letra.size() * ficha.batidas_por_verso) * 60.0 / ficha.bpm
-		conferir("%s dura o que a letra pede" % ficha.titulo, absf(som.carregar(ficha.arquivo, true).get_length() - dura) < 0.1)
+	for ficha: Dictionary in roda.textos.musicas.olhar + roda.textos.musicas.jogar + vila.cantoria.textos.musicas:
+		var letra: float = (ficha.entrada + ficha.letra.size() * ficha.batidas_por_verso) * 60.0 / ficha.bpm
+		var sobra: float = som.carregar(ficha.arquivo).get_length() - letra
+		conferir("%s dura a letra e mais um respiro" % ficha.titulo, sobra > 1.0 and (sobra < 2.5 or ficha.letra.is_empty()))
+	var tocou: String = roda.musica.arquivo
+	roda.som.seek(roda.som.stream.get_length() - 0.2)
+	conferir("no fim da música a roda respira, e a trilha continua calada", await esperar(func() -> bool: return roda.silencio > 0) and roda.perto and soando().is_empty())
+	conferir("depois vem outra música da roda", await esperar(func() -> bool: return roda.som.playing and roda.musica.arquivo != tocou) and roda.musica in roda.textos.musicas.olhar)
 	roda.ligada = true
 	roda.mudar("jogar")
 	await quadros(10)
