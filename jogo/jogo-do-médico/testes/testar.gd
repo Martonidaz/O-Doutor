@@ -41,6 +41,7 @@ const Segredo = preload("res://regras/segredo.gd")
 const Vida = preload("res://regras/vida.gd")
 const Contador = preload("res://regras/contador.gd")
 const Politica = preload("res://regras/politica.gd")
+const Caminhos = preload("res://regras/caminhos.gd")
 const PASTA_TESTE := "user://teste_diario"
 
 var falhas := 0
@@ -1169,6 +1170,7 @@ func testar_finais() -> void:
 			var ramos := {"ditas": [], "pedidas": [], "nascem": [], "fundo": 0}
 			percorrer(quem, fala.respostas, ramos)
 			nascem.append_array(ramos.nascem)
+	nascem.append_array(["viveu_so", "bento_casou"] + Caminhos.LISTA.keys().map(func(qual: String) -> String: return "caminho_" + qual))  # de regras/caminhos.gd e namoro.gd
 	nascem.append_array(Contador.marcas({"aumentou": Contador.APRENDE_COM, "desistiu": true}))
 	var pedidas: Array = historia.epilogos.keys()
 	for vem: Dictionary in ler_json("borboleta").ondas:
@@ -2661,7 +2663,7 @@ func testar_campanha() -> void:
 func testar_governos() -> void:
 	var partida := nova_partida()
 	conferir("sem governo nada muda", [partida.preco_para(20), partida.doentes_por_dia(), Politica.imposto(10, partida)], [20, 2, 10])
-	var esperado := {"Honorio": [22, 2, 10], "Teodorico": [20, 3, 10], "Hermengarda": [20, 3, 10], "Florencio": [23, 2, 15], "Barao": [18, 2, 0]}
+	var esperado := {"Honorio": [22, 2, 10], "Teodorico": [20, 3, 10], "Hermengarda": [20, 3, 10], "Florencio": [23, 2, 15], "Barao": [18, 2, 0], "Bento": [20, 3, 5]}
 	for quem: String in Politica.GOVERNOS:
 		Politica.empossar(quem, partida)
 		conferir("preço, doentes e imposto com " + quem, [partida.preco_para(20), partida.doentes_por_dia(), Politica.imposto(10, partida)], esperado[quem])
@@ -2678,7 +2680,7 @@ func testar_governos() -> void:
 	const Acasos = preload("res://regras/acasos.gd")
 	conferir("com guarda não há ladrão, com Teodorico há mais assalto",
 		[Acasos.pesos(5, true, 50, 0, 0, 0, 1).roubo, Acasos.pesos(5, true, 50, 0, 0, 1, 2).assalto], [0, 12])
-	conferir("todo governo tem presente", Politica.PRESENTES.keys(), Politica.GOVERNOS.keys())
+	conferir("todo governo tem presente, menos o do próprio doutor", Politica.PRESENTES.keys(), Politica.GOVERNOS.keys().filter(func(quem: String) -> bool: return quem != Politica.BENTO))
 
 
 func testar_complo() -> void:
@@ -2730,7 +2732,7 @@ func testar_complo() -> void:
 
 func testar_textos_da_politica() -> void:
 	var textos := ler_json("politica")
-	var ids: Array = Politica.CORONEIS + [Politica.BODE]
+	var ids: Array = Politica.CORONEIS + [Politica.BODE, Politica.BENTO]
 	conferir("cada candidato tem ficha, governo e vida nova", [textos.candidatos.has_all(ids), textos.governos.has_all(ids), textos.vidas.has_all(ids)], [true, true, true])
 	conferir("cada turma tem nome", textos.blocos.keys(), Politica.BLOCOS.keys())
 	conferir("cada dono de turma tem o que dizer", Politica.JURADOS.all(func(id: String) -> bool:

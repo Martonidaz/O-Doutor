@@ -335,6 +335,7 @@ def falas_do_jogo():
     falas_do_campo(por)
     falas_do_contador(por, vila["nomes"]["Joao"])
     falas_da_politica(todas, por, vila["nomes"])
+    falas_dos_caminhos(por, vila["nomes"])
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
@@ -473,6 +474,36 @@ def falas_da_politica(todas, por, nomes):
                 for dita in {frase, de_noite(frase)}:
                     for voz in passantes if quem == "passantes" else [nomes[quem]]:
                         por(voz, dita, em_cena)
+
+
+def falas_dos_caminhos(por, nomes):
+    """Os mestres da encruzilhada, os trabalhos e o namoro, em vila/caminhos.gd."""
+    tudo, casas = ler("caminhos"), ler("moradas")["moradores"]
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    por("Narrador", tudo["placa"]["voltou"], em_cena)
+    for id, vida in tudo["caminhos"].items():
+        if id == "doutor":  # a história principal não tem mestre
+            continue
+        abre = [vida["abre"]] + ([tudo["painel"]["alianca_sim"]] if id == "comerciante" else [])
+        for texto in [vida["entrou"], *abre, *(f"{a} {b}" for a in abre for b in (vida["convite"], vida["falta"]))]:
+            por(vida["mestre"], texto, em_cena)
+        for trabalho in vida["trabalhos"].values():
+            for fim in ("sim", "nao"):
+                por("Narrador", trabalho[fim], em_cena)
+    amor = tudo["namoro"]
+    for chave in ("zefa_fala", "zefa_sim", "zefa_nao"):
+        por(nomes["Zefa"], amor[chave], em_cena)
+    # Quem pode casar com o doutor: os da vila que casam, e quem chega de fora.
+    vida = ler("vida")
+    noivos = {id: nomes.get(id) or casas.get(id, {}).get("nome") or pacientes[id]
+              for id, ficha in vida["gente"].items() if ficha.get("casa_se")}
+    noivos |= {id: ficha["nome"] for id, ficha in vida["vindos"].items() if ficha["vida"].get("casa_se")}
+    for quem in noivos.values():
+        for texto in [*(amor[chave] for chave in ("a_dois_fala", "aceitou", "nao_gostou", "aprova", "desaprova", "pedido_nao",
+                                                  "terminar_fala", "terminou")),
+                      amor["pedido_sim"].replace("{n}", "3"), *amor["gostou"].values(), *amor["em_casa"]]:
+            por(quem, texto, em_cena)
+        por("Padre Elias", amor["padre"].replace("{nome}", quem.split(",")[0]), em_cena)
 
 
 def falas_do_comercio(por):

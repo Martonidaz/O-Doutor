@@ -301,6 +301,7 @@ func camara() -> void:
 			embaixo = t["campanha_um" if Regras.dias_ate(Partida) == 1 else "campanha"].format({"dias": em_dias(Regras.dias_ate(Partida)), "votos": Regras.total_de_votos(Partida),
 				"apoio": t.com_apoio.format({"nome": nome(politica.apoio)}) if politica.apoio else t.sem_apoio})
 			var falou := "discurso" in Partida.feito_hoje
+			opcoes.append_array(vila.caminhos.opcao_de_candidato())
 			opcoes.append({"texto": t.lista, "acao": abrir_lista})
 			opcoes.append({"texto": t.discursou_hoje if falou else t.discursar, "acao": abrir_palanque, "ativa": not falou})
 		"votacao":
@@ -433,7 +434,9 @@ func mostrar_o_resultado(conta: Dictionary) -> void:
 		falas.append([titulo, t.anulada, "Narrador"])
 	if conta.empate:
 		falas.append([titulo, t.empate, "Narrador"])
-	if quem != Regras.BODE:
+	if quem == Regras.BENTO:
+		falas.append([titulo, vila.caminhos.textos.eleicao.venceu, "Bento"])
+	elif quem != Regras.BODE:
 		falas.append([voz(quem), textos.coronel.gente[quem].venceu, voz(quem)])
 	falas.append([titulo, textos.governos[quem].conta, "Narrador"])
 	em_fila(falas, func() -> void:

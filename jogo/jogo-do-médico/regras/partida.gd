@@ -35,6 +35,8 @@ const Sentimentos = preload("res://regras/sentimentos.gd")
 const Vida = preload("res://regras/vida.gd")
 const Missoes = preload("res://regras/missoes.gd")
 const Contador = preload("res://regras/contador.gd")
+const Caminhos = preload("res://regras/caminhos.gd")
+const Namoro = preload("res://regras/namoro.gd")
 
 # Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 signal afinidade_mudou(quem: String, antes: String, agora: String)
@@ -159,6 +161,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"povo",
 	"contos",
 	"politica",
+	"caminho", "coracao",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
@@ -279,6 +282,9 @@ var acasos_ligados := true  # os testes desligam: nada vem do nada, e a sorte da
 var povo: Dictionary  # a vida dos moradores, como em regras/vida.gd: idade, peso, família, laços e quem já se foi
 var destino := RandomNumberGenerator.new()  # o dado da vida dos moradores, separado para não mudar os outros sorteios
 var vida_ligada := true  # o tempo passa para os moradores e eles saem à rua. Os testes desligam
+var caminho: Dictionary  # a vida que o jogador escolheu e os feitos em cada uma: regras/caminhos.gd
+var coracao: Dictionary  # se quer casar, com quem está e em que pé: regras/namoro.gd
+var rumo := RandomNumberGenerator.new()  # o dado dos trabalhos e do pedido, separado para não mudar os outros sorteios
 var politica: Dictionary  # o governo, a campanha e o complô: regras/politica.gd
 var urna := RandomNumberGenerator.new()  # o dado dos votos, separado pelo mesmo motivo dos outros
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
@@ -291,6 +297,7 @@ func _init() -> void:
 	sina.seed = 1878
 	destino.seed = 1878
 	urna.seed = 1878
+	rumo.seed = 1878
 	comecar()
 
 
@@ -302,6 +309,7 @@ func _ready() -> void:
 		sina.randomize()
 		destino.randomize()
 		urna.randomize()
+		rumo.randomize()
 
 
 func comecar() -> void:
@@ -408,6 +416,8 @@ func comecar() -> void:
 	incendios = {}
 	povo = Vida.nova(self)
 	politica = Politica.nova()
+	caminho = Caminhos.novo()
+	coracao = Namoro.novo()
 
 
 # --- Efeito borboleta: para o resto do jogo usar -----------------------------
@@ -767,6 +777,8 @@ func dormir(na_cama := true) -> void:
 	prontos = Oficio.amanhecer(self)
 	if vida_ligada:
 		Vida.amanhecer(self)
+	Caminhos.amanhecer(self)
+	Namoro.amanhecer(self)  # depois da vida: quem partiu esta noite já partiu
 	acaso.seed = hash([semente, dia])
 	Borboleta.passar_a_noite(self, de_ontem)
 	Fogo.esquecer_os_velhos(self)

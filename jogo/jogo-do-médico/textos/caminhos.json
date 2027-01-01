@@ -1,0 +1,377 @@
+{
+ "placa": {
+  "letreiro": "ENCRUZILHADA",
+  "dica": "E   Ler a placa da encruzilhada",
+  "titulo": "A encruzilhada",
+  "texto": "Uma placa com sete tábuas, uma para cada vida. Alguém escreveu embaixo, a carvão: \"Todas chegam. O que muda é quem vai à sua festa.\"\n\n{hoje}",
+  "hoje": "Hoje você é: {nome}, {degrau}.",
+  "linha": "{nome}     ({onde})",
+  "atual": "{nome}     (a sua vida de agora)",
+  "voltar": "Voltar",
+  "sair": "Seguir andando",
+  "marcar": "Marcar no mapa",
+  "marcou": "{mestre} está no mapa, com a placa azul na borda.",
+  "ser_doutor": "Voltar para a medicina",
+  "voltou": "Você limpou o estetoscópio na manga. Ele não reclamou da sua ausência. É a melhor qualidade dele.",
+  "coracao": "O coração",
+  "noticia": "Na rua de baixo apareceu uma placa com sete tábuas, uma para cada vida. Leia quando quiser mudar a sua."
+ },
+ "painel": {
+  "situacao": "{degrau}. {feitos}",
+  "um_feito": "1 feito",
+  "feitos": "{n} feitos",
+  "falta": "Faltam {n} para ser {degrau}.",
+  "falta_um": "Falta 1 para ser {degrau}.",
+  "fim": "Não há degrau acima deste.",
+  "pede": "Para entrar: {lista}.",
+  "pede_nada": "Para entrar, basta querer.",
+  "ainda": "Ainda falta: {lista}.",
+  "noite": "Cada noite, por degrau: {efeito}.",
+  "ofereco": "O que se faz nesta vida: {lista}.",
+  "entrar": "Entrar nesta vida",
+  "entrar_troca": "Entrar nesta vida     (sair da outra custa {n} de fama)",
+  "so_amanha": "(Você já mudou de vida hoje. Uma por dia.)",
+  "agora_nao": "Agora não",
+  "conta": "{texto}     ({conta})",
+  "custa": "custa {n}",
+  "custa_veneno": "gasta 1 veneno",
+  "media": "em média {n}",
+  "luta": "briga de verdade",
+  "so_no": "{texto}     (só para {degrau})",
+  "sem_tempo": "Por hoje chega. Até o serão já foi.",
+  "serao": "Já não há doente esperando. Ainda cabe um trabalho, no serão.",
+  "vez": "Cada trabalho gasta a vez de um doente. Hoje ainda há {n}.",
+  "vez_um": "Cada trabalho gasta a vez de um doente. Hoje ainda há 1.",
+  "fechar": "Fechar o consultório por hoje",
+  "fechou": "Você pendurou na porta: \"O doutor saiu.\" É a primeira receita sua que todo mundo entendeu.",
+  "largar": "Largar esta vida e voltar à medicina     (custa {n} de fama)",
+  "outro": "Voltar ao assunto",
+  "seguir": "Seguir",
+  "sair": "Ir embora",
+  "subiu": "Novo degrau: {degrau}.",
+  "alianca": "Comprar uma aliança de ouro     ({n} moedas)",
+  "alianca_sim": "Ouro de lei! Foi de uma viúva, que foi de um viúvo. Está acostumada a dar certo por um tempo.",
+  "luta_ja": "(Já há alguém querendo briga com você.)",
+  "na_rua": "(Essa se resolve na rua.)"
+ },
+ "exige": {
+  "dinheiro": "{n} moedas",
+  "fama": "fama {n}",
+  "honra": "honra {n}",
+  "honra_ate": "honra {n} ou menos",
+  "vitorias": "{n} briga vencida",
+  "alquimia": "alquimia no nível {n}"
+ },
+ "efeitos": {
+  "dinheiro": "{n} moedas",
+  "honra": "{n} de honra",
+  "fama": "{n} de fama",
+  "suspeita": "{n} de suspeita",
+  "vida": "{n} de vida",
+  "venenos": "{n} veneno na mala"
+ },
+ "caminhos": {
+  "doutor": {
+   "nome": "Doutor",
+   "onde": "o consultório",
+   "resumo": "A história principal. Cada doente curado conta como um feito, desde o primeiro dia. Quem escolhe outra vida continua podendo atender.",
+   "degraus": ["curioso de jaleco", "doutor de verdade, dizem", "doutor respeitado", "o doutor do sertão"],
+   "subiu": [
+    "Três curas suas já andam pela vila contando o caso. A vila começou a chamar você de doutor sem rir.",
+    "Oito curados. Hoje de manhã uma mãe corrigiu o filho: \"Não é o homem do tônico. É o doutor.\"",
+    "Dezesseis pessoas estão vivas e poderiam não estar. Ninguém pediu o seu diploma. É tarde para isso."
+   ]
+  },
+  "comerciante": {
+   "nome": "Comerciante",
+   "mestre": "Gaudêncio",
+   "onde": "Gaudêncio, perto da feira",
+   "resumo": "Comprar onde sobra e vender onde falta. Dá dinheiro limpo, quase sempre, e cada noite rende um pouco mais.",
+   "abre": "Doutor! O senhor vende garrafa que não cura e eu vendo sal que salga. Somos colegas, mas eu durmo melhor.",
+   "convite": "O negócio é este: eu entro com o caminho, o senhor entra com o capital. Se der lucro, somos sócios. Se der prejuízo, o senhor teve uma experiência.",
+   "falta": "Sem capital, doutor, o senhor não é sócio. É freguês.",
+   "entrou": "Aperte aqui. Pronto. A partir de hoje o senhor não gasta: investe. É a mesma coisa, mas a cara é outra.",
+   "degraus": ["ajudante de balcão", "mascate", "negociante", "dono do comércio"],
+   "subiu": [
+    "\"Mascate! Já pode errar o troco a seu favor e chamar de costume.\"",
+    "\"Negociante, doutor. Agora quando o senhor perde dinheiro, sai no jornal como coragem.\"",
+    "\"O comércio desta terra é seu. Eu trabalho para o senhor. Já trabalhava, mas agora eu admito.\""
+   ],
+   "trabalhos": {
+    "sal": {
+     "texto": "Levar sal e rapadura à serra",
+     "sim": "A serra estava sem sal havia um mês. Compraram tudo, e uma velha comprou o saco vazio, por via das dúvidas.",
+     "nao": "Choveu no sal. O senhor vendeu a rapadura e deu de beber à estrada."
+    },
+    "couro": {
+     "texto": "Comprar couro no arraial e vender na feira",
+     "sim": "Couro bom, preço bom. O comprador reclamou até o fim, que é como se diz obrigado neste ofício.",
+     "nao": "O couro estava furado de carrapato. Vendeu como peneira."
+    },
+    "algodao": {
+     "texto": "Arrematar um carregamento de algodão para o porto",
+     "sim": "Em Liverpool alguém vai vestir uma camisa que passou pela sua mão. Pagaram em dia. Eram ingleses, ficaram com vergonha.",
+     "nao": "O preço caiu enquanto o carro de boi andava. O boi não teve culpa, mas também não teve pressa."
+    }
+   }
+  },
+  "coronel": {
+   "nome": "Coronel",
+   "mestre": "Major Cipriano",
+   "onde": "Major Cipriano, perto da Câmara",
+   "resumo": "Terra, obra e voto. Rende bem e a polícia esquece depressa, mas a honra vai embora aos poucos. A partir do segundo degrau, você pode se candidatar na Câmara.",
+   "abre": "Sente-se, doutor. A cadeira é minha, a sombra é minha, e a vontade de sentar, daqui a pouco, também.",
+   "convite": "Coronel não se nasce, doutor. Compra-se a patente, planta-se o medo e colhe-se o respeito. Eu ensino o plantio.",
+   "falta": "O povo ainda não tira o chapéu para o senhor. Sem chapéu na mão dos outros, coronel é só um homem de bota.",
+   "entrou": "Coronel Doutor. Soa bem. Ponha a mão no bolso do colete e não diga nada por três dias. É metade do ofício.",
+   "caiu": "Você deu uma ordem na rua e ninguém se mexeu. A sua fama caiu demais: a vila já não tem um coronel em você. Voltou a ser só o doutor.",
+   "degraus": ["fazendeiro sem fazenda", "capitão de terras", "coronel", "o dono do mapa"],
+   "subiu": [
+    "\"Já pedem a sua bênção na rua. Dê. Não custa nada, e eles acham que custou.\"",
+    "\"Coronel, sim, senhor! Agora vá à Câmara no tempo da eleição e diga o seu nome em voz alta.\"",
+    "\"O agrimensor veio perguntar onde acaba a sua terra. Eu disse que ele é que tinha de parar.\""
+   ],
+   "trabalhos": {
+    "foro": {
+     "texto": "Cobrar o foro dos roceiros",
+     "sim": "Pagaram. Um pagou em milho, outro em galinha e o terceiro em silêncio. O silêncio foi o mais pesado.",
+     "nao": "Os roceiros abriram a panela para o senhor ver. Dentro havia água, e a água estava rala."
+    },
+    "obra": {
+     "texto": "Mandar consertar a ponte e pôr o seu nome nela",
+     "sim": "A ponte tem três tábuas novas e uma placa maior do que a ponte. O povo passa e lê. Alguns até sabem ler.",
+     "nao": "A ponte caiu na inauguração. A placa boiou, e foi longe com o seu nome."
+    },
+    "cerca": {
+     "texto": "Andar com a cerca durante a noite",
+     "sim": "A cerca andou duzentos braços. De manhã o vizinho achou que tinha encolhido.",
+     "nao": "O vizinho estava acordado, com um lampião e um padre. Cerca que anda, doutor, também sabe voltar."
+    }
+   }
+  },
+  "santo": {
+   "nome": "Santo",
+   "mestre": "Beata Umbelina",
+   "onde": "Beata Umbelina, ao lado da capela",
+   "resumo": "Rezar, repartir e aguentar a fama de milagreiro. Quase não dá dinheiro. A honra e a fama crescem toda noite. Se a honra ficar abaixo de zero, o povo apaga a vela.",
+   "abre": "Eu sonhei com o senhor, doutor. Estava descalço e não reclamava. Acordei assustada.",
+   "convite": "O povo já reza por tanta coisa que não anda. Venha andar no meio deles. Santo é quem fica quando todo mundo tem motivo para ir embora.",
+   "falta": "Deus perdoa, doutor. O povo é que anota. Faça mais algum bem, e volte.",
+   "entrou": "Tire o anel, se tiver. Se não tiver, tire a vontade de ter. A primeira fila já está formada, e o senhor ainda nem fez nada.",
+   "caiu": "De manhã não havia vela na sua porta. A sua honra ficou abaixo de zero, e o povo não reza por quem não acredita. Voltou a ser só o doutor.",
+   "degraus": ["penitente", "homem de Deus", "beato", "o santo do sertão"],
+   "subiu": [
+    "\"Já deixaram uma flor na sua porta. E uma conta de vela. Santo novo tem despesa.\"",
+    "\"Beato! Uma mulher cortou um pedaço da sua camisa enquanto o senhor dormia. É carinho.\"",
+    "\"Fizeram uma imagem sua, em barro. Não parece com o senhor. Está com cara de quem sabe.\""
+   ],
+   "trabalhos": {
+    "rezar": {
+     "texto": "Puxar a novena na capela",
+     "sim": "Rezaram até a vela acabar. Uma velha disse que sentiu um vento. A janela estava aberta, mas o vento era outro.",
+     "nao": "O senhor esqueceu a terceira parte da ladainha e repetiu a primeira. Responderam do mesmo jeito. Fé é paciência."
+    },
+    "repartir": {
+     "texto": "Repartir farinha com os retirantes",
+     "sim": "Deu para todos, porque três disseram que já tinham comido. Os três não tinham.",
+     "nao": "A farinha acabou antes da fila. O senhor deu o saco, e agradeceram o saco."
+    },
+    "milagre": {
+     "texto": "Pôr a mão em quem pede um milagre",
+     "sim": "A menina andou. O senhor sabe que era cãibra. O povo sabe que era o senhor.",
+     "nao": "O homem continuou cego e o senhor continuou com a mão na testa dele, sem saber a hora de tirar."
+    }
+   }
+  },
+  "cangaceiro": {
+   "nome": "Cangaceiro",
+   "mestre": "Zé Mandacaru",
+   "onde": "Zé Mandacaru, na clareira do mato",
+   "resumo": "Tomar de quem tem muito, repartir com quem não tem e enfrentar a volante. A polícia não esquece: a suspeita sobe toda noite.",
+   "abre": "Mão onde eu veja, doutor. A outra também. Agora aperte a minha, que eu gostei do seu jeito de não correr.",
+   "convite": "Aqui não tem patrão, não tem salário e não tem velhice. O resto a gente divide.",
+   "falta": "O senhor nunca ganhou uma briga, doutor. Vá ganhar uma. O sertão não aceita recomendação.",
+   "entrou": "Tome um chapéu. Se perguntarem, o senhor achou. Se perguntarem duas vezes, o senhor não achou ninguém.",
+   "degraus": ["coiteiro", "cabra do bando", "cangaceiro", "o rei do mato"],
+   "subiu": [
+    "\"Já é cabra do bando! O seu lugar na fogueira é o de trás, que é para ouvir o mato.\"",
+    "\"Cangaceiro inteiro. Fizeram um verso do senhor em Serra Dourada. Rima com ladrão, mas é elogio.\"",
+    "\"O rei do mato! O governo ofereceu dinheiro pela sua cabeça. Pouco. Eu achei uma falta de respeito.\""
+   ],
+   "trabalhos": {
+    "tropa": {
+     "texto": "Parar a tropa de um coronel na estrada",
+     "sim": "Ninguém deu um tiro. O tropeiro entregou o cofre e pediu recibo. O senhor deu.",
+     "nao": "A tropa vinha com escolta. O senhor saiu de lá com um chumbo de raspão e nenhum cofre."
+    },
+    "farinha": {
+     "texto": "Levar farinha a quem não tem",
+     "sim": "Deixou os sacos na porta e saiu sem bater. De longe ouviu a mulher gritar o nome de Deus. Quase respondeu.",
+     "nao": "Metade da farinha molhou no riacho. A outra metade virou festa, porque fome não faz conta."
+    },
+    "volante": {
+     "texto": "Enfrentar a volante na rua",
+     "vem": "A volante mandou um homem procurar você. Ele já está na rua.",
+     "sim": "O homem da volante voltou sem o quepe e sem a história. O bando fez uma, por ele.",
+     "nao": "A volante voltou contando vantagem. Desta vez, com razão."
+    }
+   }
+  },
+  "bandido": {
+   "nome": "Bandido",
+   "mestre": "Sem-Sombra",
+   "onde": "Sem-Sombra, atrás das casas, ao norte",
+   "resumo": "Bolso, cofre e cobrador. Dinheiro rápido, honra no chão e a polícia no seu encalço toda noite.",
+   "abre": "Não diga o meu nome, doutor. Não é perigo, é que eu não lembro qual eu dei ao senhor.",
+   "convite": "Roubar é trabalho como outro: tem hora, tem risco e não tem quem assine a carteira. O senhor já engana de dia. Venha fazer hora extra.",
+   "falta": "O senhor ainda é bom demais, doutor. Tem gente na vila que confia no senhor. Isso atrapalha.",
+   "entrou": "Regra número um: nunca de quem tem menos que você. Não é bondade. É que não rende.",
+   "degraus": ["mão boba", "gatuno", "ladrão de nome", "a sombra da vila"],
+   "subiu": [
+    "\"Gatuno! O senhor passou por mim e eu conferi o bolso. É o maior elogio que eu sei fazer.\"",
+    "\"Já assustam criança com o senhor. Eu levei vinte anos para isso.\"",
+    "\"A sombra da vila é o senhor. Eu vou me aposentar. Só não digo onde guardei, que o senhor acha.\""
+   ],
+   "trabalhos": {
+    "bolso": {
+     "texto": "Passar pela feira de mão leve",
+     "sim": "Nove moedas e um botão. O botão o senhor devolveu, no bolso errado.",
+     "nao": "A mão dele já estava no bolso quando a sua chegou. Os dois ficaram sem jeito, e ele gritou primeiro."
+    },
+    "arrombar": {
+     "texto": "Abrir o cofre de um armazém",
+     "sim": "O cofre era alemão, a fechadura francesa e a chave estava debaixo do tapete.",
+     "nao": "Havia um cachorro. Os livros de arrombamento nunca falam do cachorro."
+    },
+    "cobrador": {
+     "texto": "Receber o cobrador, em vez de pagar",
+     "vem": "O cobrador vem buscar uma dívida antiga. Ele já está na rua.",
+     "sim": "O cobrador deixou a pasta, o chapéu e a dívida. O senhor ficou com a pasta.",
+     "nao": "O cobrador cobrou. Com juros."
+    }
+   }
+  },
+  "veneneiro": {
+   "nome": "Vendedor de veneno",
+   "mestre": "Dona Cicuta",
+   "onde": "Dona Cicuta, na beira do mato, a oeste",
+   "resumo": "Vidro pequeno, preço grande e nenhuma pergunta. Toda noite Dona Cicuta deixa um veneno na sua mala. O que fazem com ele volta para a sua porta.",
+   "abre": "Entre, doutor. Não encoste em nada. Nisso também não. Principalmente nisso.",
+   "convite": "O senhor cura e cobra pouco. Eu faço o contrário e cobro bem. A erva é a mesma, doutor. O que muda é a mão e a quantidade.",
+   "falta": "O senhor ainda confunde dose com susto. Aprenda mais alquimia, e volte com todos os dedos.",
+   "entrou": "Regra da casa: não se pergunta para quê. Se perguntar, a culpa é sua. Se não perguntar, também é, mas o senhor dorme.",
+   "degraus": ["lavador de vidro", "boticário do escuro", "mestre dos venenos", "o frasco sem rótulo"],
+   "subiu": [
+    "\"Já sabe misturar sem espirrar. Muita gente boa parou nessa parte.\"",
+    "\"Mestre! Na capital falam de um vidrinho sem nome. Eu disse que não conheço. Fiquei orgulhosa.\"",
+    "\"Agora quando alguém morre de repente, pensam no senhor. Mesmo quando foi do coração. É a glória, e pesa.\""
+   ],
+   "trabalhos": {
+    "agua": {
+     "texto": "Vender água de cheiro como veneno a um marido zangado",
+     "sim": "Ele pagou, pôs no café da mulher e esperou. Ela achou o café perfumado. Estão se entendendo.",
+     "nao": "Ele provou antes, para conferir. Voltou perfumado e com um pau na mão."
+    },
+    "ratos": {
+     "texto": "Vender veneno para os ratos do armazém",
+     "sim": "Os ratos morreram. É a única vez que este ofício acaba como estava escrito.",
+     "nao": "O gato comeu o rato. O menino gostava do gato. A mãe do menino gosta de falar."
+    },
+    "fregues": {
+     "texto": "Atender o freguês que vem de noite",
+     "sim": "Ele pagou o dobro e não quis troco. Não disse para quem era. O senhor reparou que ele chorava, e também não disse nada.",
+     "nao": "O vidro foi achado. Na vila já perguntam quem vende vidro daquele tamanho."
+    }
+   }
+  }
+ },
+ "eleicao": {
+  "lancar": "Pôr o seu próprio nome na lista     ({n} moedas)",
+  "lancou": "O escrivão escreveu o seu nome, soprou a tinta e perguntou a profissão. Você disse: coronel. Ele escreveu: doutor, por hábito. Os outros quatro já sabem, e nenhum mandou flores.",
+  "venceu": "Povo de Olho d'Água! Eu vim para esta terra com uma mala de garrafas. Hoje vocês me deram uma cadeira. Prometo não vender a cadeira."
+ },
+ "namoro": {
+  "pergunta": "Quer que o amor entre nesta história?",
+  "estado": {
+   "": "Você ainda não disse se quer namorar.",
+   "sim": "Você quer namorar. Faça amizade com quem é livre e puxe conversa: a opção aparece para quem já é amigo.",
+   "nao": "Você não quer namorar, e ninguém toca no assunto."
+  },
+  "com": {
+   "namoro": "Você namora {nome}. Amor: {n} de 100.",
+   "noivado": "Você e {nome} vão casar no dia {dia} da história, na capela. Amor: {n} de 100.",
+   "casado": "Você se casou com {nome}. Amor: {n} de 100."
+  },
+  "sim": "Quero namorar, e quem sabe casar",
+  "nao": "Não quero. A história segue sem isso",
+  "disse_sim": "O coração está aberto. Quem já é seu amigo, e é livre, pode ouvir um convite.",
+  "disse_nao": "Está dito. Ninguém vai tocar no assunto, e você pode mudar de ideia quando quiser.",
+  "nao_pode": "(Primeiro é preciso terminar com {nome}.)",
+  "zefa": "Dar conversa sobre casamento",
+  "zefa_fala": "E esse coração, meu fi? Tá alugado, tá vago ou tá em obra? Diga pra velha, que eu espalho só o que for preciso.",
+  "zefa_sim": "Pois então se avexe. Amizade primeiro, passeio depois, e aliança no fim. Quem começa pela aliança acaba sem o dedo.",
+  "zefa_nao": "Tá certo. Rede de um só balança do mesmo jeito. Não deixo ninguém lhe perturbar.",
+  "convidar": "Convidar para namorar",
+  "a_dois": "Falar de nós dois",
+  "a_dois_fala": "Pois fale. Hoje eu estou de ouvido bom.",
+  "outra_coisa": "Falar de outra coisa",
+  "aceitou": "Oxente. Eu pensei que o senhor só olhava pra língua dos outros. Aceito, sim. Devagar.",
+  "gestos": {
+   "passeio": "Passear de mãos dadas até a capela",
+   "presente": "Dar um corte de chita",
+   "verso": "Dizer um verso de cor"
+  },
+  "gostou": {
+   "passeio": "Andamos pouco e demoramos muito. É assim que eu gosto.",
+   "presente": "É bonito demais pra usar. Vou usar amanhã.",
+   "verso": "Isso é seu mesmo ou é de livro? Não diga. Diga outro."
+  },
+  "nao_gostou": "Rimou \"amor\" com \"doutor\". Eu vou fingir que o vento levou.",
+  "aprova": "E a vida que o senhor escolheu me dá gosto.",
+  "desaprova": "Só não me peça pra achar bonita essa vida que o senhor arrumou.",
+  "valor": "{texto}     ({conta})",
+  "mais_amor": "+{n} de amor",
+  "medidor": "Amor: {n} de 100.",
+  "pedir": "Pedir em casamento     ({n}%)",
+  "sem_alianca": "Pedir em casamento     (falta a aliança: Gaudêncio vende)",
+  "pouco_amor": "Pedir em casamento     (só com {n} de amor)",
+  "pedido_sim": "Sim. Sim, criatura de Deus, levante, que o chão está quente. Daqui a {n} dias, na capela, e venha de sapato.",
+  "pedido_nao": "Hoje não. Não é nunca. É hoje. Guarde a aliança e guarde a cara também.",
+  "terminar": "Terminar",
+  "terminar_certo": "Terminar mesmo com {nome}",
+  "terminar_nao": "Pensar melhor",
+  "terminar_fala": "O senhor está com cara de receita ruim. Diga logo.",
+  "terminou": "Está bem. Prefiro ouvir da sua boca do que da boca da feira.",
+  "dia_da_capela": "(O casamento é hoje, na capela.)",
+  "capela": "E   Subir ao altar com {nome}",
+  "altar_titulo": "O casamento",
+  "altar": "A capela cheirava a vela e a sabão. Padre Elias abriu o livro, fechou o livro e disse que aquela parte ele sabia de cor.",
+  "padre": "{nome} já disse sim, e disse alto. Falta o senhor. Pense bem, que eu não faço devolução.",
+  "aceito": "Dizer: \"Aceito\"",
+  "esperar": "Sair um instante para respirar",
+  "casou": "Padre Elias declarou o que a vila inteira já sabia. Alguém chorou, alguém jogou arroz, e uma galinha ficou com o arroz.",
+  "cartao": "CASADOS",
+  "cartao_embaixo": "{nome} agora mora com você. Cada noite em casa cura mais, e são dois a trabalhar.",
+  "casa_dica": "E   Conversar com {nome}",
+  "em_casa": [
+   "Chegou! Limpe o pé. O resto do senhor eu perdoo.",
+   "Guardei café. Guardei também o que a vizinha disse. O café está mais quente.",
+   "Hoje eu dormi do seu lado da cama. Agora entendo por que o senhor acorda cedo."
+  ]
+ },
+ "avisos": {
+  "morreu": "{nome} não está mais aqui. A sua casa ficou com um prato a mais.",
+  "altar": "{nome} esperou na capela até a vela acabar. Você não foi. A vila inteira sabe a hora em que a vela acabou.",
+  "cansou": "{nome} deixou um bilhete: \"Cansei de namorar uma porta.\" A letra era bonita.",
+  "hoje": "Hoje é o seu casamento! {nome} espera na capela. Não deixe para amanhã.",
+  "falta": "O casamento com {nome} será no dia {dia} da história.",
+  "adiou": "Há outro casamento na capela hoje. O seu, com {nome}, ficou para amanhã."
+ },
+ "menu": {
+  "botao": "A sua vida",
+  "titulo": "A sua vida",
+  "mestre": "Trabalho: {onde}.",
+  "placa": "Para mudar de vida, leia a placa da encruzilhada, na rua de baixo.",
+  "voltar": "Voltar"
+ }
+}

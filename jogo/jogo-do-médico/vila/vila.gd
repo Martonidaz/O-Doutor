@@ -76,6 +76,7 @@ var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
+var caminhos := preload("res://vila/caminhos.gd").new()  # bandido, santo, coronel e o resto, e com quem o doutor se casa
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -173,6 +174,7 @@ func _ready() -> void:
 	noticias.text += borboleta.noticia()
 	noticias.text += propriedade.noticia()
 	noticias.text += politica.noticia()
+	noticias.text += caminhos.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	campo.comecar(self)
@@ -199,6 +201,9 @@ func _ready() -> void:
 	add_child(ocio)
 	ocio.comecar(self)
 	missoes.comecar(self)
+	caminhos.name = "Caminhos"
+	add_child(caminhos)
+	caminhos.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -225,7 +230,8 @@ func aviso(chave: String) -> String:
 		var quem := chave.get_slice(":", 1)
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
 		return textos.mentira_apareceu.format({"nome": prosa.apelido(quem) if conhecido else "Alguém"})
-	return textos.avisos.get(chave, chave)
+	var do_caminho: String = caminhos.aviso(chave)
+	return do_caminho if do_caminho else textos.avisos.get(chave, chave)
 
 
 func receber_paciente() -> void:
@@ -285,6 +291,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(trem.alvos())
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
+	lista.append_array(caminhos.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -537,6 +544,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	if ritos.vila:
 		ritos.reunir()
 	vida.povoar()
+	caminhos.arrumar()
 	moradas.recolher()
 	joao.arrumar()
 	comercio.recolher()
