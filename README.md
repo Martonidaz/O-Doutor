@@ -18,7 +18,7 @@ Sertão, 1878, no meio de uma grande seca. Bento carregava a mala de um médico 
 | **O forró** tem letra na tela, fogueira e par para dançar. | **O incêndio** pode ter gente dentro, e o ar acaba. |
 
 - **Medicina e mentira.** Em cada consulta você trata, admite que não sabe ou vende um tônico que não cura nada. Cada caminho mexe com o dinheiro, a fama e a honra.
-- **Dois protagonistas.** Bento e a irmã, Teresa. Você escolhe com quem começa, dá nome aos dois e troca quando quiser.
+- **Dois protagonistas.** Bento e a irmã, Teresa. Você escolhe com quem começa, dá nome aos dois e troca quando quiser. Sem a maleta na mão, a consulta fica mais limitada.
 - **Caminhos de vida.** Doutor, comerciante, coronel, cangaceiro, bandido, santo ou vendedor de veneno. Também dá para namorar e casar, se você quiser.
 - **Crime e briga.** A polícia diz de que acusa você, e um soldado pode aceitar suborno ou não. Dá para brigar com os moradores, enfrentar bichos do mato e quebrar coisas.
 - **Um relógio que anda.** Um minuto seu é uma hora na vila, e o dia vira mesmo para quem não dorme.

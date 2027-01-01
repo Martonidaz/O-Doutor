@@ -6,7 +6,7 @@ signal fechou
 const PAGINAS: Array[String] = ["Som", "Tela", "Visão", "Idioma", "Textos", "Controles", "Sobre"]
 const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
 const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E, ou 1 a 9", "Falar e usar, ou responder"],
-	["F ou clique", "Bater ou arremessar"], ["T", "Trocar de personagem"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu, ou encerrar a conversa"]]
+	["F ou clique", "Bater ou arremessar"], ["T, G ou H", "Trocar de personagem, maleta ou chapéu"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu, ou encerrar a conversa"]]
 const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado direito da tela", "Girar a câmera"], ["Botões", "O que está escrito neles"]]
 # A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
 const SOBRE: Array[String] = [

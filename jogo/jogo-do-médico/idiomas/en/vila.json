@@ -3,7 +3,7 @@
 	"Por hoje acabou. Siga as letras no mapa, ou aperte N para dormir e virar o dia. Sua casa é a azul, perto da capela.": "That is all for today. Follow the letters on the map, or press N to sleep and end the day. Your house is the blue one, near the chapel.",
 	"Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.": "Day {dia}. Nobody is waiting on the porch. Press N to let the day go by.",
 	"E   Falar com {nome}": "E   Talk to {nome}",
-	"W A S D: andar   Shift: correr   Mouse, Q e R: câmera   E: agir   F: bater ou lançar   C: defender   Espaço: esquivar   X: arma   T: trocar   Tab: mapa   M: menu": "W A S D: walk   Shift: run   Mouse, Q and R: camera   E: act   F: hit or throw   C: block   Space: dodge   X: weapon   T: switch   Tab: map   M: menu",
+	"W A S D: andar   Shift: correr   Mouse: câmera   E: agir   F: bater   C: defender   Espaço: esquivar   X: arma   T: trocar   G: maleta   H: chapéu   Tab: mapa   M: menu": "W A S D: walk   Shift: run   Mouse: camera   E: act   F: hit   C: block   Space: dodge   X: weapon   T: switch   G: bag   H: hat   Tab: map   M: menu",
 	"Bom dia, doutor! Se achegue, que a casa é sua e o café é novo!": "Good morning, doctor! Come on in, the house is yours and the coffee is fresh!",
 	"Dia, doutor. Calor da bexiga, né não?": "Morning, doctor. Devil of a heat, ain't it?",
 	"(Seu Juca vira o rosto.)": "(Seu Juca looks away.)",

@@ -108,6 +108,16 @@ static func usar(lugar: String, peca: String, partida: Object) -> void:
 	partida.feito_hoje.append("vestiu_" + peca)  # a vila só estranha no dia em que é novidade
 
 
+# Tira o chapéu e lembra qual era, ou põe de volta o último. Não é roupa nova: a vila não comenta.
+static func mudar_chapeu(partida: Object) -> void:
+	if partida.aparencia.chapeu != "sem_chapeu":
+		partida.chapeu_tirado = partida.aparencia.chapeu
+		partida.aparencia.chapeu = "sem_chapeu"
+	else:
+		# O que foi trocado na feira não volta: fica o preto, que todo baú tem.
+		partida.aparencia.chapeu = partida.chapeu_tirado if partida.chapeu_tirado in no_bau("chapeu", partida) else NO_COMECO.chapeu
+
+
 # As peças que chegaram desde a última vez. Cada uma é anunciada uma vez só.
 static func novas(partida: Object) -> Array:
 	var chegaram := []

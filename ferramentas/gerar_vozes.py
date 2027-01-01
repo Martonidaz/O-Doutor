@@ -343,6 +343,8 @@ def falas_do_jogo():
         voz = voz_de(achado["nome"] if "veste" in achado else "Dona Zefa")
         for resposta in achado["respostas"]:
             todas["Narrador", resposta["fim"]] = contado(resposta["fim"], voz)
+    # Sem a maleta, quem pergunta é alguém da família.
+    todas["Narrador", ler("maleta")["consulta"]] = contado(ler("maleta")["consulta"], "uma moça")
     for quem, trato in vila["tratos"].items():
         for texto in [*trato["falas"].values(), trato["selado"]]:
             por(vila["nomes"][quem], texto, em_cena)

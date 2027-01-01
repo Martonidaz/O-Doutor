@@ -149,7 +149,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"cidades_abertas", "cidades_vistas",
 	"vida", "suspeita", "inimigos", "fieis", "avisos", "promessa", "vendas_hoje", "vendas_ontem", "atendidos_ontem", "cidade",
 	"ano", "data", "marcas", "recados", "ultima_cena", "consultas",
-	"aparencia", "pecas_vistas",
+	"aparencia", "chapeu_tirado", "pecas_vistas",
 	"protegidos",
 	"mentiras", "pedidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
@@ -170,6 +170,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"acusacoes",
 	"dupla",
 	"relogio",
+	"maleta",
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
@@ -255,7 +256,9 @@ var cidades_vistas: int  # quantas já foram anunciadas nas notícias
 var cidade := 0  # onde o médico está agora
 var feito_hoje: Array[String]  # quem já conversou e o que só se faz uma vez por dia
 var dupla: Dictionary = Dupla.nova()  # quem está jogando, os nomes e o corpo de quem ficou: regras/dupla.gd
+var maleta: Dictionary  # vazio: está na mão. Senão, onde ela ficou no chão: {"lugar": Vector3, "giro": float}
 var aparencia: Dictionary  # o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
+var chapeu_tirado: String  # o que volta para a cabeça quando quem joga põe o chapéu
 var casa: Dictionary  # os móveis, as tintas e a escritura, como em regras/casa.gd
 var despensa: Dictionary  # insumos e produtos de regras/oficio.gd, e quantos há de cada
 var campo: Dictionary  # a roça, a pesca, a caça e o gado: cada um com a sua parte, como em campo_novo()
@@ -331,6 +334,7 @@ func _ready() -> void:
 # "quem" é Dupla.ELE ou Dupla.ELA: com quem o jogador começa.
 func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	dupla = Dupla.nova(quem, nomes)
+	maleta = {}
 	morto = false
 	dia = 1
 	relogio = Tempo.COMECO
@@ -403,6 +407,7 @@ func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	cidade = 0
 	feito_hoje = []
 	aparencia = Dupla.corpo_novo(quem, true).aparencia
+	chapeu_tirado = "preto"
 	pecas_vistas = []
 	casa = Casa.nova()
 	despensa = {}
@@ -695,18 +700,29 @@ func custo_do_remedio(remedio: String) -> int:
 # Gasta uma dose caseira, se houver. Senão, o remédio é comprado.
 func usar_remedio(remedio: String) -> int:
 	var custo := custo_do_remedio(remedio)
-	if custo > 0 and mala.doses > 0:
+	if custo > 0 and doses_a_mao() > 0:
 		mala.doses -= 1
 		return 0
 	return custo
 
 
 func pode_usar(remedio: String) -> bool:
-	return mala.doses > 0 or dinheiro >= custo_do_remedio(remedio)
+	if not com_maleta() and remedio in Casos.REMEDIOS_DA_MALETA:
+		return false
+	return doses_a_mao() > 0 or dinheiro >= custo_do_remedio(remedio)
+
+
+# A maleta é uma só, dos dois irmãos. Sem ela, o que é de vidro e de metal fica longe.
+func com_maleta() -> bool:
+	return maleta.is_empty()
+
+
+func doses_a_mao() -> int:
+	return mala.doses if com_maleta() else 0
 
 
 func tem_tonico() -> bool:
-	return mala.garrafas + mala.especiais > 0
+	return com_maleta() and mala.garrafas + mala.especiais > 0
 
 
 func preco_do_tonico() -> int:
@@ -793,6 +809,10 @@ func dormir(na_cama := true) -> void:
 		reagir(caso)
 	avisos = recados.duplicate()
 	recados.clear()
+	if not com_maleta():
+		if maleta.lugar.x < 60:  # em casa, ela só espera ao lado da cama
+			avisos.append("maleta_voltou")
+		maleta = {}
 	cobrar_promessa()
 	cobrar_mentiras()
 	jurar_de_morte()
@@ -1223,6 +1243,7 @@ func perguntas_para(tipo: String) -> int:
 	return mini(quantas, tabela.perguntas.size())
 
 
+# O que o doutor sabe examinar. Sem a maleta, parte disso ele só pode dizer que faria.
 func exames_para(tipo: String) -> Array[String]:
 	if tipo == "doente":
 		return exames_disponiveis()
@@ -1980,7 +2001,7 @@ func descansar(delta: float) -> void:
 
 # Nicolau compra para os ratos. O que o freguês dele faz com o vidro, ninguém garante.
 func vender_veneno() -> void:
-	if mala.venenos <= 0:
+	if mala.venenos <= 0 or not com_maleta():
 		return
 	mala.venenos -= 1
 	dinheiro += VENENO_DE_RATO

@@ -24,6 +24,7 @@ var caminho_do_diario := Diario.caminho_padrao()
 var dado := RandomNumberGenerator.new()
 var textos: Dictionary
 var asseio: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/asseio.json"))
+var maleta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/maleta.json"))
 var casos: Dictionary  # os textos dos outros tipos de atendimento
 var vez: Dictionary  # o que Partida.atendimento() sorteou para esta pessoa
 var tipo := "doente"
@@ -82,7 +83,9 @@ func comecar() -> void:
 	ficha.bicho = casos.bichos.get(vez.get("bicho", ""), "")
 	lugar.text = textos.lugar.format({"dia": Partida.dia}) + texto_do_prontuario()
 	var tabela: Dictionary = Casos.TIPOS[tipo]
-	if tipo == "pedido":
+	if vez.has("paciente"):
+		paciente = vez.paciente  # o doutor só foi buscar a maleta: a doença é a mesma
+	elif tipo == "pedido":
 		paciente = {"doenca": "", "sinais": {}}
 	elif vez.doenca != "":
 		paciente = {"doenca": vez.doenca, "sinais": Doencas.sinais_de(vez.doenca, dado, tabela.sinais)}
@@ -103,9 +106,11 @@ func comecar() -> void:
 	ver_de_longe()
 	%Tonico.text = textos.opcoes.tonico % Partida.preco_do_tonico() if Partida.tem_tonico() else textos.opcoes.sem_tonico
 	%Tonico.disabled = not Partida.tem_tonico()
-	if Partida.receitas_prontas():
+	if receitas():
 		%Tonico.text = textos.opcoes.tonico_qual
 		%Tonico.disabled = false
+	if not Partida.com_maleta():
+		%Tonico.text = maleta.tonico
 	resultado.hide()
 	aviso.hide()
 	recomecar.hide()
@@ -133,6 +138,9 @@ func narrar_chegada() -> void:
 		ouvir.append(abre)
 	if ouvir.is_empty() or ouvir[-1] != frases[-1]:
 		ouvir.append_array(Som.pedacos(frases[-1], ficha.nome))
+	if not Partida.com_maleta():
+		frases.append(maleta.consulta)
+		ouvir.append(maleta.consulta)
 	historia.text = "\n\n".join(frases.map(func(frase: String) -> String: return frase.format(ficha)))
 	Som.falar_em_fila("Narrador", ouvir)
 
@@ -149,6 +157,28 @@ func texto_do_prontuario() -> String:
 		var fim: String = "tonico_doente" if ultimo.acao == "tonico" and ultimo.desfecho == "doente" else ultimo.desfecho
 		texto += t.linha.format({"dia": ultimo.dia, "doenca": Casos.nome_de(ultimo.doenca), "fim": t.fins[fim]})
 	return texto
+
+
+# --- Sem a maleta ------------------------------------------------------------
+
+# As garrafas do caderno do jogador também viajam na maleta.
+func receitas() -> Array[Dictionary]:
+	return Partida.receitas_prontas() if Partida.com_maleta() else [] as Array[Dictionary]
+
+
+# O que precisa da maleta continua à vista, apagado, para o jogador saber o que está perdendo.
+func prender(novo: Button, precisa: bool) -> void:
+	if precisa and not Partida.com_maleta():
+		novo.text = maleta.ficou.format({"texto": tr(novo.text)})
+		novo.disabled = true
+
+
+# Antes da primeira pergunta ainda dá tempo de ir buscar. Depois, a família não espera.
+func botao_de_buscar(onde: Container) -> void:
+	if na_vila and not Partida.com_maleta() and perguntas_feitas == 0 and not examinou and passos.is_empty():
+		botao(onde, maleta.buscar, func() -> void:
+			vez.paciente = paciente
+			terminou.emit())
 
 
 func mostrar_opcoes() -> void:
@@ -172,7 +202,8 @@ func mostrar_opcoes() -> void:
 				botao(perguntas, textos.sinais[sinal].pergunta, descobrir.bind(sinal))
 	for exame in Partida.exames_para(tipo):
 		if not respostas.has(exame):
-			botao(perguntas, textos.sinais[exame].pergunta, descobrir.bind(exame))
+			prender(botao(perguntas, textos.sinais[exame].pergunta, descobrir.bind(exame)), exame in Casos.EXAMES_DA_MALETA)
+	botao_de_buscar(perguntas)
 	%Tratar.grab_focus()
 
 
@@ -211,11 +242,14 @@ func mostrar_remedios() -> void:
 		var preco := "sem custo"
 		if custo > 0:
 			preco = "1 moeda" if custo == 1 else "%d moedas" % custo
-		if custo > 0 and Partida.mala.doses > 0:
+		if custo > 0 and Partida.doses_a_mao() > 0:
 			preco = "usa uma dose caseira"
 		var novo := botao(remedios, "%s     (%s)" % [textos.remedios[remedio].nome, preco], escolher.bind("tratar", remedio))
 		novo.disabled = not Partida.pode_usar(remedio)
-	if Partida.receitas_prontas() and tipo != "bicho":
+		if remedio in Casos.REMEDIOS_DA_MALETA and not Partida.com_maleta():
+			novo.text = textos.remedios[remedio].nome
+			prender(novo, true)
+	if receitas() and tipo != "bicho":
 		botao(remedios, textos.opcoes.receitas, mostrar_receitas.bind("tratar"))
 	botao_do_jeito()
 	abrir_remedios()
@@ -223,7 +257,7 @@ func mostrar_remedios() -> void:
 
 # Sem receita própria com garrafa cheia, vende o tônico de sempre. Com ela, pergunta qual.
 func vender() -> void:
-	if Partida.receitas_prontas():
+	if receitas():
 		mostrar_receitas("tonico")
 	else:
 		escolher("tonico")
@@ -237,7 +271,7 @@ func mostrar_receitas(acao: String) -> void:
 	if acao == "tonico" and Partida.tem_tonico():
 		botao(remedios, textos.opcoes.tonico_de_sempre.format({"preco": Partida.preco_do_tonico()}), escolher.bind("tonico"))
 	var frase: String = textos.opcoes.dar_receita if acao == "tratar" else textos.opcoes.vender_receita
-	for receita in Partida.receitas_prontas():
+	for receita in receitas():
 		botao(remedios, frase.format({"garrafas": receita.garrafas, "preco": Partida.preco_da_receita(receita)})
 			.replace("{nome}", receita.nome), escolher.bind(acao, "", receita))
 	if acao == "tratar":
@@ -287,7 +321,10 @@ func mostrar_ferida() -> void:
 	if faltam > 0:
 		for passo: String in Casos.ficha_da(paciente.doenca).passos:
 			if not passo in passos:
-				botao(perguntas, t.passos[passo].nome, cuidar.bind(passo)).disabled = passo == "gole" and not Partida.tem_tonico()
+				var novo := botao(perguntas, t.passos[passo].nome, cuidar.bind(passo))
+				novo.disabled = passo == "gole" and not Partida.tem_tonico()
+				prender(novo, passo in Casos.PASSOS_DA_MALETA)
+	botao_de_buscar(perguntas)
 	%Tratar.text = t.terminar.format({"chance": chance})
 	%Tratar.grab_focus()
 
@@ -328,7 +365,10 @@ func mostrar_pedido() -> void:
 	var este := pedido()
 	for resposta: Dictionary in este.respostas:
 		var texto: String = resposta.texto + (Partida.chance_escrita(resposta) if resposta.has("falha") else "")
-		botao(remedios, texto, responder.bind(este.id, resposta)).disabled = not pode(resposta)
+		var novo := botao(remedios, texto, responder.bind(este.id, resposta))
+		novo.disabled = not pode(resposta)
+		prender(novo, resposta.has("veneno") or resposta.has("dose") or int(resposta.get("garrafas", 0)) < 0)
+	botao_de_buscar(remedios)
 	remedios.show()
 	for opcao: Button in remedios.get_children():
 		if not opcao.disabled:
@@ -337,7 +377,7 @@ func mostrar_pedido() -> void:
 
 
 func pode(resposta: Dictionary) -> bool:
-	return Partida.pode_viver(resposta) and (not resposta.has("veneno") or Partida.mala.venenos > 0) and (not resposta.has("dose") or Partida.mala.doses > 0)
+	return Partida.pode_viver(resposta) and (not resposta.has("veneno") or Partida.mala.venenos > 0) and (not resposta.has("dose") or Partida.doses_a_mao() > 0)
 
 
 func responder(qual: String, resposta: Dictionary) -> void:
