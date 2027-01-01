@@ -436,6 +436,8 @@ func golpear() -> void:
 		return
 	vez = 0 if desde > Regras.ESPERA or arma else vez
 	var golpe: Dictionary = Regras.ARMAS[arma].merged({"gesto": Luta.DA_ARMA[arma], "empurra": 4.0}) if arma else Regras.SEQUENCIA[vez]
+	if golpe.gesto == "maletada" and not Partida.com_maleta():
+		golpe = golpe.merged({"gesto": "soco"}, true)  # a mala ficou no chão
 	vez = (vez + 1) % Regras.SEQUENCIA.size()
 	var alcance: float = golpe.get("alcance", Regras.ALCANCE_DA_MAO)
 	var descansado := Partida.gastar_folego(golpe.folego)

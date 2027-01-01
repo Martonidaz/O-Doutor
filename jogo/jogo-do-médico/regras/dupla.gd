@@ -9,7 +9,7 @@ const NOMES: Array[String] = ["Bento", "Teresa"]  # estes dois têm voz gravada
 const LETRAS_DO_NOME := 16
 # O que cada um leva no próprio corpo. São nomes de variáveis da Partida.
 const DO_CORPO: Array[String] = ["vida", "fome", "sede", "folego", "embriaguez", "ressaca", "doente", "cama",
-	"asseio", "de_pijama", "aparencia", "arma"]
+	"asseio", "de_pijama", "aparencia", "chapeu_tirado", "arma"]
 # Uma letra que não se vê. Dentro de um nome, ela diz: este é o outro, não troque pelo nome de quem joga.
 const MARCA := "\u200b"
 const DESCANSO := 60  # quanto de vida volta por noite para quem ficou em casa
@@ -27,7 +27,7 @@ static func corpo_novo(quem: int, de_paleto: bool) -> Dictionary:
 	if de_paleto:
 		roupa.merge({"roupa": "anselmo", "chapeu": "preto"}, true)
 	return {"vida": 100, "fome": 20, "sede": 20, "folego": 1.0, "embriaguez": 0.0, "ressaca": false, "doente": "", "cama": 0,
-		"asseio": asseio_novo(quem), "de_pijama": false, "aparencia": roupa, "arma": ""}
+		"asseio": asseio_novo(quem), "de_pijama": false, "aparencia": roupa, "chapeu_tirado": "preto", "arma": ""}
 
 
 # Ela não faz a barba: o cuidado nem existe na lista dela.

@@ -60,6 +60,8 @@ Copie o arquivo `.apk` para o aparelho, abra e permita a instalação quando o A
 | Defender | C | LT | Botão na tela, durante a briga |
 | Esquivar | Espaço | B | Botão na tela, durante a briga |
 | Trocar de protagonista | T | RB | Botão com o nome do irmão |
+| Soltar ou pegar a maleta | G | Apertar a alavanca direita | Botão **Maleta** |
+| Tirar ou pôr o chapéu | H | Segurar a alavanca direita | Botão **Chapéu** |
 | Dormir | N | Direcional para baixo | Botão **Dormir** |
 | Mapa | Tab | View | Tocar no mapa pequeno |
 | Menu | M | Menu | Botão de três riscos |

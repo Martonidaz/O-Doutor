@@ -369,5 +369,5 @@ func misturar(garrafa: Node3D, erva: Node3D, com_erva: bool) -> void:
 	await braco(boneco, "E", "estender", 0.4)
 	garrafa.hide()
 	await braco(boneco, "E", "solto", 0.3)
-	boneco.tem_maleta = true
+	boneco.tem_maleta = Partida.com_maleta()
 	boneco.posando = false

@@ -75,6 +75,8 @@ var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
+var maleta := preload("res://vila/maleta.gd").new()  # soltar e pegar a maleta do doutor
+var chapeu := preload("res://vila/chapeu.gd").new()  # tirar e pôr o chapéu
 var dupla := preload("res://vila/dupla.gd").new()  # os dois protagonistas, e a troca de um para o outro
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
 @onready var legenda: Label = %Legenda
@@ -207,6 +209,12 @@ func _ready() -> void:
 	dupla.name = "Dupla"
 	add_child(dupla)
 	dupla.comecar(self)
+	maleta.name = "MaletaNoChao"
+	add_child(maleta)
+	maleta.comecar(self)
+	chapeu.name = "ChapeuNaMao"
+	add_child(chapeu)
+	chapeu.comecar(self)
 	asseio.comecar(self)  # por último: tudo o que nasce perto do médico nasce na rua
 	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -290,6 +298,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
 	lista.append_array(dupla.alvos())
+	lista.append_array(maleta.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -938,7 +947,7 @@ func abrir_venenos() -> void:
 	var frases: Dictionary = textos.painel_bancada
 	painel.mostrar(frases.titulo_veneno, frases.texto_veneno.format(Partida.mala).format({"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()}), [
 		{"texto": frases.veneno, "ativa": Partida.pode_preparar("veneno"), "acao": preparar.bind("veneno")},
-		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.mala.venenos > 0, "acao": func() -> void:
+		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.com_maleta() and Partida.mala.venenos > 0, "acao": func() -> void:
 			Partida.vender_veneno()
 			Som.tocar("moeda")
 			abrir_venenos()},
@@ -1023,6 +1032,7 @@ func abrir_consulta() -> void:
 	conversando = true
 	jogador.ativo = false
 	await escurecer(1.0)
+	maleta.trazer_para(tonho)
 	# Com a tela preta, põe cada um no seu lugar e troca de câmera.
 	jogador.global_position = lugar_do_medico.global_position
 	jogador.velocity = Vector3.ZERO

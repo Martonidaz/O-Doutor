@@ -19,7 +19,9 @@ const BOTOES := {
 	"esquivar": {"acao": "esquivar", "raio": 40.0, "canto": Vector2(-368, -170)},
 	"menu": {"acao": "menu", "raio": 40.0, "canto": Vector2(-80, 70)},
 	"dormir": {"acao": "novo_dia", "raio": 40.0, "canto": Vector2(-80, 180)},
-	"trocar": {"acao": "trocar", "raio": 40.0, "canto": Vector2(-80, 290)},
+	"trocar": {"acao": "trocar", "raio": 40.0, "canto": Vector2(-172, 240)},
+	"maleta": {"acao": "maleta", "raio": 36.0, "canto": Vector2(-262, 240)},
+	"chapeu": {"acao": "chapeu", "raio": 36.0, "canto": Vector2(-172, 332)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
 	"mapa": {"acao": "mapa", "raio": 65.0, "canto": Vector2(96, 190)},  # o próprio mapinha: tocar nele abre o grande
 }
@@ -121,6 +123,10 @@ func botoes_visiveis() -> Array:
 		lista.append("dormir")
 	if da_cena("Dupla") and da_cena("Dupla").pode():
 		lista.append("trocar")
+	if da_cena("MaletaNoChao") and da_cena("MaletaNoChao").serve():
+		lista.append("maleta")
+	if da_cena("ChapeuNaMao") and not na_briga() and da_cena("ChapeuNaMao").pode():
+		lista.append("chapeu")
 	return lista
 
 
@@ -334,7 +340,7 @@ func palavra(botao: String) -> String:
 		return "Lançar"
 	if botao == "bater" and Partida.arma:
 		return "Atirar" if Partida.arma == "garrucha" else "Bater"
-	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "esquivar": "Esquiva", "arma": "Arma", "dormir": "Dormir", "pular": "Pular"}[botao]
+	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "esquivar": "Esquiva", "arma": "Arma", "dormir": "Dormir", "maleta": "Maleta", "chapeu": "Chapéu", "pular": "Pular"}[botao]
 
 
 # As dicas são escritas para o teclado: "E   Montar no cavalo".
