@@ -136,9 +136,10 @@ var lidas := {}
 func falado(lingua: String) -> Translation:
 	if lingua == "pt":
 		return null
-	if not lidas.has(lingua):
-		lidas[lingua] = Idioma.criar(lingua)
-	return lidas[lingua]
+	var por_cima := lingua + "_ela" if Partida.e_ela() else ""
+	if not lidas.has(lingua + por_cima):
+		lidas[lingua + por_cima] = Idioma.criar(lingua, por_cima)
+	return lidas[lingua + por_cima]
 
 
 # O que trocar nos textos que falam de teclas, para quem joga com o dedo ou com o controle.

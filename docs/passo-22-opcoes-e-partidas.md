@@ -87,6 +87,8 @@ As traduções ficam em `idiomas/en/`, em arquivos com a frase em português e a
 
 Texto sem tradução não quebra nada: aparece em português.
 
+Se a frase muda em inglês quando quem joga é mulher (`my son` vira `my daughter`), a outra versão vai em `idiomas/en_ela/trocas.json`. Ela passa por cima da primeira.
+
 ### Como ele acha a frase
 
 O jogo cola textos uns nos outros: a data, o nome de quem fala, um recado, outro recado, a chance entre parênteses.

@@ -27,12 +27,16 @@ var lacuna := RegEx.create_from_string("\\{\\w+\\}|%\\+?0?\\d*[ds]|%%")
 var fim_de_frase := RegEx.create_from_string("(?<=[.!?)\"])\\s+")
 
 
-static func criar(lingua: String) -> Translation:
+# As pastas seguintes passam por cima das primeiras: "en_ela" só tem as frases que mudam quando quem joga é mulher.
+static func criar(lingua: String, por_cima := "") -> Translation:
 	var novo := new()
 	novo.locale = lingua
-	for arquivo in DirAccess.get_files_at(PASTA + lingua):
-		if arquivo.ends_with(".json"):
-			novo.juntar(JSON.parse_string(FileAccess.get_file_as_string(PASTA + lingua + "/" + arquivo)))
+	var todas := {}
+	for pasta: String in [lingua, por_cima]:
+		for arquivo in DirAccess.get_files_at(PASTA + pasta) if pasta else PackedStringArray():
+			if arquivo.ends_with(".json"):
+				todas.merge(JSON.parse_string(FileAccess.get_file_as_string(PASTA + pasta + "/" + arquivo)), true)
+	novo.juntar(todas)
 	# O molde com mais letras fixas é o mais certeiro: ele é tentado primeiro.
 	novo.moldes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.fixas > b.fixas)
 	for i in novo.moldes.size():
@@ -46,7 +50,7 @@ func juntar(novas: Dictionary) -> void:
 		# De noite, regras/tempo.gd troca o "Bom dia" da fala. A tradução troca junto.
 		var de_noite := Tempo.saudar(original, 0.0)
 		if de_noite != original and not novas.has(de_noite):
-			var dito: String = novas[original]
+			var dito := Tempo.saudar(novas[original], 0.0)  # idiomas/ela também é em português
 			for de_dia: String in DE_NOITE:
 				dito = dito.replace(de_dia, DE_NOITE[de_dia])
 			guardar(de_noite, dito)

@@ -16,6 +16,7 @@ func _init() -> void:
 	lingua = Idioma.criar("en")
 	testar_lacunas()
 	testar_frases()
+	testar_quem_e_mulher()
 	listar_o_que_falta()
 	print("Falhas: %d" % falhas)
 	quit(1 if falhas > 0 else 0)
@@ -72,6 +73,18 @@ func testar_frases() -> void:
 	conferir("no celular, a dica em inglês fala do dedo", diz("E   Falar com Dona Zefa") == "Talk to Dona Zefa" and "tap Sleep" in diz("Por hoje acabou. Siga as letras no mapa, ou aperte N para dormir e virar o dia. Sua casa é a azul, perto da capela."))
 
 
+# Cada troca precisa ser de uma frase que existe, com as mesmas lacunas.
+func testar_quem_e_mulher() -> void:
+	var trocas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://idiomas/en_ela/trocas.json"))
+	var soltas := trocas.keys().filter(func(frase: String) -> bool:
+		return not lingua.frases.has(frase) or lacunas(frase) != lacunas(trocas[frase]))
+	conferir("as trocas para mulher são de frases traduzidas: %s" % [soltas], soltas.is_empty())
+	var dela := Idioma.criar("en", "en_ela")
+	conferir("para mulher, \"meu filho\" vira \"my daughter\"", "My daughter" in dela.traduzir("Meu filho! A sua penitência hoje sou eu."))
+	conferir("e para homem continua \"my son\"", "My son" in diz("Meu filho! A sua penitência hoje sou eu."))
+	conferir("em português, de noite a doutora ouve boa noite", Idioma.criar("ela").traduzir("Boa noite, doutor. Com todo o respeito, e de longe.") == "Boa noite, doutora. Com todo o respeito, e de longe.")
+
+
 func listar_o_que_falta() -> void:
 	var pedidos := OS.get_cmdline_user_args()
 	for arquivo in DirAccess.get_files_at(TEXTOS):
@@ -93,8 +106,9 @@ func juntar(coisa: Variant, faltam: Array[String]) -> void:
 		for parte: Variant in coisa:
 			juntar(parte, faltam)
 	elif coisa is Dictionary:
-		for parte: Variant in coisa.values():
-			juntar(parte, faltam)
+		for chave: Variant in coisa:
+			if str(chave) not in ["_leia", "sem_nome"]:  # uma nota para quem programa, e o que só se ouve
+				juntar(coisa[chave], faltam)
 
 
 func nome_proprio(texto: String) -> bool:

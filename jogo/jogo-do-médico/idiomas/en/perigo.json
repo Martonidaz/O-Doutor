@@ -170,5 +170,6 @@
 	"imposto atrasado": "unpaid taxes",
 	"capoeira": "capoeira",
 	"andar de pijama": "walking around in pajamas",
-	"queixa": "complaint"
+	"queixa": "complaint",
+	"     (ele aceita: {chance}%)": "     (he accepts: {chance}%)"
 }

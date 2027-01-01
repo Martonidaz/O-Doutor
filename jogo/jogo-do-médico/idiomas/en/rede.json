@@ -57,5 +57,6 @@
 	"Não há vila aberta com este código. Confira as letras, ou peça um código novo.": "There is no open village with this code. Check the letters, or ask for a new code.",
 	"Esta vila já está cheia.": "This village is already full.",
 	"A internet caiu. Você voltou para a sua vila.": "The internet connection dropped. You are back in your own village.",
-	"\"Jogar junto\" no mesmo Wi-Fi liga os aparelhos direto. Pela internet, seu nome no jogo, a roupa, os gestos, as frases e a vila passam por um servidor na Cloudflare, que vê o endereço de internet e não guarda nada.": "\"Play together\" on the same Wi-Fi connects the devices directly. Over the internet, your in-game name, clothes, gestures, phrases and the village go through a Cloudflare server, which sees your internet address and stores nothing."
+	"\"Jogar junto\" no mesmo Wi-Fi liga os aparelhos direto. Pela internet, seu nome no jogo, a roupa, os gestos, as frases e a vila passam por um servidor na Cloudflare, que vê o endereço de internet e não guarda nada.": "\"Play together\" on the same Wi-Fi connects the devices directly. Over the internet, your in-game name, clothes, gestures, phrases and the village go through a Cloudflare server, which sees your internet address and stores nothing.",
+	"Os aparelhos precisam estar no mesmo Wi-Fi.": "The devices must be on the same Wi-Fi."
 }
