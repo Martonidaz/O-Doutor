@@ -182,5 +182,21 @@
 	"Vá, doutor. Outra hora a gente termina.": "Go on, doctor. We'll finish some other time.",
 	"É pouco, doutor, mas é seu até chover.": "It's not much, doctor, but it's yours until it rains.",
 	"Pedir que jurem que você estava aqui": "Ask them to swear that you were here",
-	"O senhor passou a noite nesta cadeira, doutor. Eu até vi o senhor roncar.": "You spent the night in this chair, doctor. I even saw you snore."
+	"O senhor passou a noite nesta cadeira, doutor. Eu até vi o senhor roncar.": "You spent the night in this chair, doctor. I even saw you snore.",
+	"amanhã": "tomorrow",
+	"{nome} não quer ver você.": "{nome} does not want to see you.",
+	"{nome} não quer ver você e admira você.": "{nome} does not want to see you and admires you.",
+	"{nome} não quer ver você e tem ódio de você.": "{nome} does not want to see you and hates you.",
+	"{nome} mal conhece você.": "{nome} barely knows you.",
+	"{nome} mal conhece você e admira você.": "{nome} barely knows you and admires you.",
+	"{nome} mal conhece você e tem ódio de você.": "{nome} barely knows you and hates you.",
+	"{nome} conhece você.": "{nome} knows you.",
+	"{nome} conhece você e admira você.": "{nome} knows you and admires you.",
+	"{nome} conhece você e tem ódio de você.": "{nome} knows you and hates you.",
+	"{nome} tem amizade por você.": "{nome} is a friend of yours.",
+	"{nome} tem amizade por você e admira você.": "{nome} is a friend of yours and admires you.",
+	"{nome} tem amizade por você e tem ódio de você.": "{nome} is a friend of yours and hates you.",
+	"{nome} trata você como gente da casa.": "{nome} treats you like family.",
+	"{nome} trata você como gente da casa e admira você.": "{nome} treats you like family and admires you.",
+	"{nome} trata você como gente da casa e tem ódio de você.": "{nome} treats you like family and hates you."
 }

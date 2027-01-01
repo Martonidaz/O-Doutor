@@ -131,7 +131,7 @@
 	"fome": "hunger",
 	"sede": "thirst",
 	"embriaga": "gets you drunk",
-	"aguardente": "spirit",
+	"aguardente": "cane spirit",
 	"açúcar": "sugar",
 	"fruta": "fruit",
 	"sebo": "tallow",
@@ -158,5 +158,6 @@
 	"Algodão em caroço": "Raw cotton",
 	"Peixe fresco": "Fresh fish",
 	"Carne de caça": "Game meat",
-	"Leite de vaca": "Cow's milk"
+	"Leite de vaca": "Cow's milk",
+	"{rende}, pronto em {dias} dias": "{rende}, ready in {dias} days"
 }

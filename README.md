@@ -56,7 +56,7 @@ O [guia](docs/GUIA.md) reúne os detalhes e indica por onde começar a ler o có
 
 - O jogo está em desenvolvimento. A versão atual é a 0.23.
 - No celular, foi testado até agora em um único aparelho, e ainda não há medida de quadros por segundo.
-- A tradução para o inglês está incompleta. O que falta aparece em português.
+- No modo inglês, os textos estão traduzidos, mas as vozes continuam em português. A tradução ainda não foi revisada por um falante nativo.
 - O modo de jogar junto só funciona dentro da mesma rede Wi-Fi.
 
 ## Créditos e licença

@@ -34,6 +34,11 @@ const TROCAS_EM_INGLES := {
 	"^F or click: hit": "X: hit",
 	"Hold C or the right mouse button: block": "Hold LT: block",
 	"\\nSpace: dodge": "\nB: dodge",
+	"out of the way: Space": "out of the way: B",
+	"on the ground: Space key": "on the ground: B",
+	"key 1, or tap its name on the screen": "D-pad left",
+	"key 2, or tap its name on the screen": "D-pad up",
+	"key 3, or tap its name on the screen": "D-pad right",
 	"Press N": "Press down on the D-pad",
 	"press N": "press down on the D-pad",
 	"Press E": "Press A",
@@ -43,6 +48,7 @@ const TROCAS_EM_INGLES := {
 	"^1 to \\d+: answer     Esc": "A: answer     B",
 	"\\nF3 hides$": "",
 	"^Tab, Esc or click": "B",
+	"^E or tap: count": "A: count",
 	"^W A S D: walk.*$": "Sticks: walk and camera     LB: run     A: act     X: hit     LT: block     B: dodge     Y: weapon     View: map     Menu: menu",
 }
 # O que a página de comandos das opções mostra.

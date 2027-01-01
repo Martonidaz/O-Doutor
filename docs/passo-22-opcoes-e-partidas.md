@@ -89,19 +89,49 @@ Texto sem tradução não quebra nada: aparece em português.
 
 ### Como ele acha a frase
 
+O jogo cola textos uns nos outros: a data, o nome de quem fala, um recado, outro recado, a chance entre parênteses.
+Por isso `procurar(texto)` tenta vários caminhos, nesta ordem:
+
 | Tentativa | Exemplo |
 |---|---|
 | A frase inteira | `Novo jogo` → `New game` |
 | Um molde com lacunas | `Falar com Dona Zefa` cabe em `Falar com {nome}` |
+| Tirar as aspas ou os parênteses de fora | `(Esse sol não ilumina. Ele cobra.)` |
 | Linha por linha, e depois frase por frase | Dois avisos colados num texto só |
-| A lista separada por vírgulas | `2 ervas, peneira, relho` |
+| Separar quem fala do que foi dito | `Mestre Aniceto: Isso! De novo!` |
+| Um molde que aceita várias frases na lacuna | `{nome}: {recado}` |
+| Separar o aviso do fim | `Pedir para entrar     (convencer: 40%)` |
+| Separar os itens de uma lista | `2 ervas, peneira, relho` |
+| Dois nomes juntos | `Filó e Seu Chico` → `Filó and Seu Chico` |
 
-Cada resposta fica guardada na memória, para a mesma frase não ser procurada duas vezes.
+### Como ele escolhe entre dois caminhos
+
+Cada caminho devolve uma tradução e um número: `faltas`, que conta os pedaços que continuaram em português.
+
+1. Se um caminho tem 0 faltas, ele ganha na hora, e os outros nem são tentados.
+2. Se todos têm faltas, ganha o que tem menos. É a busca de um mínimo: guarda o melhor até agora e troca quando aparece um menor.
+
+Exemplo: `Milho: faltam 4 dias com água. Está com sede.`
+
+- Separando pelo `:`, sobra `faltam 4 dias com água`, que sozinho ninguém traduziu. Dá 1 falta.
+- Separando pelas frases, a primeira cabe num molde e a segunda é conhecida. Dá 0 faltas, e é este que aparece.
+
+### Por que não fica lento
+
+São centenas de moldes, e testar todos a cada texto custaria caro. Três ideias resolvem:
+
+| Ideia | O que faz |
+|---|---|
+| `por_palavra` | É um índice, como o do fim de um livro. Cada molde é guardado pela sua palavra mais comprida, e só é testado se o texto tem essa palavra |
+| `tem_os_fixos` | Antes da busca com lacunas, confere se as partes fixas estão no texto, na ordem certa. Isso é bem mais barato |
+| `ditas` e `memoria` | Guardam as respostas, para a mesma frase não ser procurada duas vezes |
+
+Medido em 14.220 textos que apareceram nos testes, sem nada na memória: 0,1 milissegundo por texto, em média, num computador.
 
 ## O que falta
 
-A história, as conversas, as lendas, as missões e as moradas ainda aparecem em português no modo inglês.
-As vozes são em português nos dois idiomas.
+As vozes são em português nos dois idiomas, e as legendas mostram o inglês.
+A tradução foi feita por IA e ainda não foi revisada por quem tem o inglês como língua materna.
 
 ## Para experimentar
 

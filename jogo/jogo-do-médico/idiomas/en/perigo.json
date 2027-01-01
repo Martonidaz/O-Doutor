@@ -124,5 +124,7 @@
 	"Você tem {dinheiro} moedas e {chumbo} tiros.": "You have {dinheiro} coins and {chumbo} shots.",
 	"Debaixo da banca": "Under the counter",
 	"\"Isto aqui eu não vendo, doutor. Eu guardo para os amigos. Por um preço.\"": "\"This one I don't sell, doctor. I keep it for friends. For a price.\"",
-	"Ver as armas que ele esconde debaixo da banca": "See the weapons he hides under the counter"
+	"Ver as armas que ele esconde debaixo da banca": "See the weapons he hides under the counter",
+	"Segure C ou o botão direito: defender. Levantar a guarda em cima da hora devolve o golpe.": "Hold C or the right mouse button: block. Raising your guard at the last moment returns the blow.",
+	"F ou clique: bater.": "F or click: hit."
 }
