@@ -24,7 +24,8 @@ const TROCAS := {
 	"^1 a \\d+: responder     Esc": "A: responder     B",
 	"\\nF3 esconde$": "",
 	"^Tab, Esc ou clique": "B",
-	"^W A S D: andar.*$": "Alavancas: andar e câmera     LB: correr     A: agir     X: bater     LT: defender     B: esquivar     Y: arma     RB: trocar     View: mapa     Menu: menu",
+	"^E ou toque: contar": "A: contar",
+	"^W A S D: andar.*$": "Alavancas: andar e câmera     LB: correr     A: agir     X: bater     LT: defender     B: esquivar     Y: arma     RB: trocar     RS: maleta     View: mapa     Menu: menu",
 }
 # As mesmas, para quando o jogo está em inglês. As frases são as de idiomas/en.
 const TROCAS_EM_INGLES := {
@@ -42,10 +43,10 @@ const TROCAS_EM_INGLES := {
 	"^1 to \\d+: answer     Esc": "A: answer     B",
 	"\\nF3 hides$": "",
 	"^Tab, Esc or click": "B",
-	"^W A S D: walk.*$": "Sticks: walk and camera     LB: run     A: act     X: hit     LT: block     B: dodge     Y: weapon     RB: switch     View: map     Menu: menu",
+	"^W A S D: walk.*$": "Sticks: walk and camera     LB: run     A: act     X: hit     LT: block     B: dodge     Y: weapon     RB: switch     RS: bag     View: map     Menu: menu",
 }
 # O que a página de comandos das opções mostra.
-const BOTOES := [["Alavanca esquerda", "Andar"], ["Alavanca direita", "Girar a câmera"], ["LB", "Correr"], ["A", "Falar, usar, confirmar"],
+const BOTOES := [["Alavanca esquerda", "Andar"], ["Alavanca direita", "Girar a câmera. Apertar: maleta. Segurar: chapéu"], ["LB", "Correr"], ["A", "Falar, usar, confirmar"],
 	["X", "Bater ou arremessar"], ["LT", "Defender"], ["B", "Esquivar, ou voltar"], ["Y", "Trocar de arma"], ["RB", "Trocar de personagem"],
 	["Direcional para baixo", "Dormir"], ["Os outros lados dele", "Golpes de capoeira"], ["View", "Abrir o mapa"], ["Menu", "Abrir o menu"]]
 

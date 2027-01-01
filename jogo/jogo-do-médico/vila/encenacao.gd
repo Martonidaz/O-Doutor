@@ -41,11 +41,16 @@ func _ready() -> void:
 	%Pular.text = textos.pular
 
 
+# Os testes leem este arquivo antes de a Partida existir, então ela é procurada só na hora.
+func com_maleta() -> bool:
+	return get_node("/root/Partida").com_maleta()
+
+
 # Toca a cena da ação inteira. Quem chama usa await para esperar o fim.
 func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dictionary) -> void:
 	largar_gesto()
 	medico = elenco[0]
-	medico.tem_maleta = not acao in ["operar", "bicho"]
+	medico.tem_maleta = com_maleta() and not acao in ["operar", "bicho"]
 	paciente = elenco[1]
 	parente = elenco[2]
 	ficha_da_cena = ficha
@@ -86,7 +91,7 @@ func encenar(acao: String, elenco: Array[Node3D], camera: Camera3D, ficha: Dicti
 	for objeto: Node3D in [quinino, tonico, moeda]:
 		objeto.reparent(self, false)
 		objeto.hide()
-	medico.tem_maleta = true
+	medico.tem_maleta = com_maleta()
 	medico.agachado = 0.0
 	medico.curvatura = 0.0
 	for boneco in elenco:
@@ -215,7 +220,7 @@ func largar_gesto() -> void:
 	medico.get_node("%Pescoco").rotation = Vector3.ZERO
 	for lado: String in ["E", "D"]:
 		por_braco(medico, lado, "solto")
-	medico.tem_maleta = true
+	medico.tem_maleta = com_maleta()
 	medico.posando = false
 
 

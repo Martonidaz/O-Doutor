@@ -131,10 +131,10 @@ func testar_regras() -> void:
 
 func testar_textos() -> void:
 	partida.comecar()
-	conferir("com Bento, em português, o texto é o de sempre", preferencias.traducao == null and root.tr("Eu me chamo Bento.") == "Eu me chamo Bento.")
+	conferir("com Bento, em português, o texto é o de sempre", (preferencias.traducao == null or preferencias.traducao.comandos != null) and root.tr("Eu me chamo Bento.") == "Eu me chamo Bento.")
 	partida.comecar(Dupla.ELA, ["Bento", "Teresa"])
 	conferir("o nome dela entra no lugar do dele", root.tr("Bento") == "Teresa")
-	conferir("o irmão continua Bento", root.tr("E   Falar com {nome}".format({"nome": Dupla.nome_do_outro(partida.dupla)})) == "E   Falar com Bento")
+	conferir("o irmão continua Bento", root.tr("E   Falar com {nome}".format({"nome": Dupla.nome_do_outro(partida.dupla)})).ends_with("Falar com Bento"))  # no celular, o "E" sai
 	conferir("\"Vestido, você volta a ser o doutor.\"", root.tr("Vestido, você volta a ser o doutor.") == "Vestida, você volta a ser a doutora.")
 	conferir("frase com lacuna também", root.tr("Para a vila, você é um doutor respeitado.") == "Para a vila, você é uma doutora respeitada.")
 	conferir("o doutor Anselmo continua doutor", "doutor Anselmo" in root.tr("Eu me chamo Bento. Carregava a mala do doutor Anselmo Vidal, médico da capital."))

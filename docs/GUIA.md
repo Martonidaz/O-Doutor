@@ -14,6 +14,8 @@ Os detalhes que não cabem no [README](../README.md): controles, matemática, da
 | Defender | C | LT | Botão na tela, durante a briga |
 | Esquivar | Espaço | B | Botão na tela, durante a briga |
 | Trocar de protagonista | T | RB | Botão com o nome do irmão |
+| Soltar ou pegar a maleta | G | Apertar a alavanca direita | Botão **Maleta** |
+| Tirar ou pôr o chapéu | H | Segurar a alavanca direita | Botão **Chapéu** |
 | Dormir | N | Direcional para baixo | Botão **Dormir** |
 | Mapa | Tab | View | Tocar no mapa pequeno |
 | Menu | M | Menu | Botão de três riscos |
@@ -85,12 +87,15 @@ dbt show --select gold_resumo_acoes
 
 O `dbt build` deve terminar com `PASS=6`: três modelos e três testes. No `.apk`, sem o repositório por perto, as decisões ficam só no aparelho do jogador.
 
+O mesmo `dbt build` roda em todo pull request. As regras da `main` ficam em Terraform, na pasta `infra/`: [veja linha a linha](terraform.md).
+
 ## Como o código é organizado
 
 ```
 dados/          as decisões das consultas, em JSONL
 docs/           um texto linha a linha para cada parte do jogo
 ferramentas/    programas em Python que geram vozes, músicas, sons e gravuras
+infra/          as configurações do repositório, em Terraform
 jogo/           o projeto do Godot
 transformacao/  o projeto dbt
 ```
@@ -111,7 +116,7 @@ Dentro do projeto do Godot:
 | `som/` | As falas gravadas, as músicas e os efeitos |
 | `testes/` | Os testes que jogam sozinhos |
 
-Em números, na versão 0.23: cerca de 40 mil linhas de GDScript no jogo, 14 mil nos testes e 7.610 falas gravadas.
+Em números, na versão 0.24: cerca de 45 mil linhas de GDScript no jogo, 16 mil nos testes e 12,5 mil falas gravadas.
 
 As músicas, os efeitos e as gravuras saem de contas feitas pelos programas em `ferramentas/`. As falas são sintéticas.
 
@@ -128,6 +133,8 @@ godot --headless --path . --fixed-fps 60 --script res://testes/jogar.gd
 ```
 
 O teste passou quando a saída diz `Falhas: 0` e não mostra nenhum `SCRIPT ERROR`. O `--fixed-fps 60` faz cada quadro valer o mesmo tempo, para o resultado não depender da velocidade do computador. Cada parte do jogo tem o seu arquivo em `testes/`, como `jogar_capoeira.gd` e `jogar_incendio.gd`.
+
+Para rodar todos de uma vez, use `ferramentas/rodar_testes.sh`. O GitHub faz o mesmo em cada pull request que mexe no jogo. O que fazer para um erro não voltar está em [Testes contra erros repetidos](testes-contra-erros-repetidos.md).
 
 ## Documentação linha a linha
 

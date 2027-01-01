@@ -77,6 +77,8 @@ var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
+var maleta := preload("res://vila/maleta.gd").new()  # soltar e pegar a maleta do doutor
+var chapeu := preload("res://vila/chapeu.gd").new()  # tirar e pôr o chapéu
 var dupla := preload("res://vila/dupla.gd").new()  # os dois protagonistas, e a troca de um para o outro
 var relogio := preload("res://vila/relogio.gd").new()  # faz a hora andar e o dia virar
 var passeio := preload("res://vila/passeio.gd").new()  # mostra a casa e o consultório
@@ -145,8 +147,6 @@ func _ready() -> void:
 		var humor := faixa(Partida.honra, -15, 15) if pela_honra else faixa(Partida.fama, 40, 60)
 		Aparencia.vestir(morador, "Inácia, moça" if morador.name == "Inacia" and Partida.ano >= 1885 else String(morador.name), politica.veste_de(morador.name))
 		morador.preparar(textos.nomes[morador.name], textos.moradores[morador.name], humor, jogador)
-	# No primeiro dia, Inácia está com o pai no consultório.
-	$Moradores/Inacia.visible = Partida.dia > 1
 	noticias.text = "\n".join(Partida.noticias.map(contar))
 	if Partida.cidades_abertas > Partida.cidades_vistas:
 		Partida.cidades_vistas = Partida.cidades_abertas
@@ -217,6 +217,12 @@ func _ready() -> void:
 	dupla.name = "Dupla"
 	add_child(dupla)
 	dupla.comecar(self)
+	maleta.name = "MaletaNoChao"
+	add_child(maleta)
+	maleta.comecar(self)
+	chapeu.name = "ChapeuNaMao"
+	add_child(chapeu)
+	chapeu.comecar(self)
 	asseio.comecar(self)  # por último: tudo o que nasce perto do médico nasce na rua
 	if Partida.acordar_em != Vector3.INF:  # não dormiu: o dia nasceu com ele onde estava
 		jogador.global_position = Partida.acordar_em
@@ -276,7 +282,25 @@ func aviso(chave: String) -> String:
 	return do_caminho if do_caminho else textos.avisos.get(chave, chave)
 
 
+# Quem está na cena que espera na rua não pode estar também no alpendre, nem o parente que o acompanha:
+# a vez passa para o próximo da fila, e ele vem depois.
+func passar_a_vez() -> void:
+	if not cena.espera_na_rua():
+		return
+	var na_cena: Array = cena.atores.values().map(func(ator: Node3D) -> String: return ator.get_meta("pessoa", ""))
+	var fora_da_cena := func(qual: int) -> bool:
+		var nome: String = textos_da_consulta.pacientes[qual].nome
+		return not Aparencia.chave(nome) in na_cena and not Aparencia.chave("parente de " + nome) in na_cena
+	var i: int = Partida.fila.find_custom(fora_da_cena)
+	if i < 0:  # a fila estava no fim: começa outra volta
+		Partida.fila.append_array(Partida.embaralhar(Partida.fichas_da_vila()).filter(func(qual: int) -> bool: return not qual in Partida.fila))
+		i = Partida.fila.find_custom(fora_da_cena)
+	if i > 0:
+		Partida.fila.push_front(Partida.fila.pop_at(i))
+
+
 func receber_paciente() -> void:
+	passar_a_vez()
 	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	Aparencia.vestir(tonho, ficha.nome)
 	if letra_do_doente:
@@ -342,6 +366,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(caminhos.alvos())
 	lista.append_array(perigo.alvos_do_bolso())
 	lista.append_array(dupla.alvos())
+	lista.append_array(maleta.alvos())
 	for alguem in $Gente.get_children():
 		if not alguem.papel in ["passante", "visita"] and alguem.estado != "caido":
 			if alguem.papel != "brigao" and alguem.estado != "rendido" and perigo.dica(alguem):  # dentro de casa quem responde é moradas.gd
@@ -1003,7 +1028,7 @@ func abrir_venenos() -> void:
 	var frases: Dictionary = textos.painel_bancada
 	painel.mostrar(frases.titulo_veneno, frases.texto_veneno.format(Partida.mala).format({"dinheiro": Partida.dinheiro, "rende": Partida.rendimento()}), [
 		{"texto": frases.veneno, "ativa": Partida.pode_preparar("veneno"), "acao": preparar.bind("veneno")},
-		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.mala.venenos > 0, "acao": func() -> void:
+		{"texto": frases.vender_veneno.format({"preco": Partida.VENENO_DE_RATO}), "ativa": Partida.com_maleta() and Partida.mala.venenos > 0, "acao": func() -> void:
 			Partida.vender_veneno()
 			Som.tocar("moeda")
 			abrir_venenos()},
@@ -1089,6 +1114,7 @@ func abrir_consulta() -> void:
 	conversando = true
 	jogador.ativo = false
 	await escurecer(1.0)
+	maleta.trazer_para(tonho)
 	# Com a tela preta, põe cada um no seu lugar e troca de câmera.
 	jogador.global_position = lugar_do_medico.global_position
 	jogador.velocity = Vector3.ZERO

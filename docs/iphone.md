@@ -55,7 +55,7 @@ A máquina `macos-26` do GitHub já cumpre isso.
 | `platform="iOS"` | Escolhe os modelos do Godot para iPhone e iPad. |
 | `application/app_store_team_id="0000000000"` | O número da sua conta de desenvolvedor. O Godot não exporta com ele vazio, então este é de mentira até haver uma conta. |
 | `application/bundle_identifier="com.martonidaz.odoutor"` | O nome único do jogo na Apple. Depois do primeiro envio, não muda mais. |
-| `application/short_version` e `version` | `0.23` é a versão que se vê. `23` é a contagem, que sobe a cada envio, como o `version/code` do Android. |
+| `application/short_version` e `version` | `0.24` é a versão que se vê. `24` é a contagem, que sobe a cada envio, como o `version/code` do Android. |
 | `application/targeted_device_family=2` | Serve no iPhone e no iPad. |
 | `application/export_project_only=true` | O Godot para no projeto do Xcode. Quem monta é a etapa seguinte. |
 | `application/additional_plist_content` | O motivo que o iPhone mostra ao perguntar se o jogo pode usar o Wi-Fi da casa. |

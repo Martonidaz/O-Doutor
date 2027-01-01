@@ -8,6 +8,8 @@ Antes, a história era sempre de Bento. Agora há dois irmãos, ele e ela. O jog
 |---|---|
 | Escolher | **Novo jogo** pergunta "Quem chega à vila?": homem ou mulher, e o nome de cada um |
 | Trocar | **T** no teclado, **RB** no controle, ou o botão com o nome do irmão na tela do celular |
+| Maleta | **G** solta e pega. Sem ela, a consulta fica limitada |
+| Chapéu | **H** tira e põe |
 | Conversar | Chegue perto do irmão e aperte **E** |
 | O que é dos dois | Moedas, fama, honra, habilidades, bolsa, casa, missões e história |
 | O que é de cada um | Vida, fome, sede, doença, banho, roupa, cabelo e a arma na mão |
@@ -171,6 +173,88 @@ Texto que vem de fora merece desconfiança. `limpar_nome` tira quebras de linha 
 
 O arquivo da partida também vem de fora. `Dupla.conferir` começa com uma dupla nova em folha e só aceita da partida guardada os campos do tipo certo. Arquivo antigo, ou com um pedaço estragado, não derruba o jogo.
 
+## 7. A maleta fora da mão
+
+**G** solta a maleta no chão e pega de volta. No controle, é apertar a alavanca direita. No celular, é o botão **Maleta**. A maleta é uma só: Bento pode soltar e Teresa pegar.
+
+Tudo cabe em um dicionário da partida:
+
+```gdscript
+var maleta: Dictionary  # vazio: está na mão. Senão, {"lugar": Vector3, "giro": float}
+
+func com_maleta() -> bool:
+	return maleta.is_empty()
+```
+
+Poderiam ser duas variáveis, `na_mao` e `lugar`. Aí existiria um estado sem sentido: `na_mao` verdadeiro com um lugar no chão. Com uma só, o erro não tem como ser escrito. A regra geral é **não guardar duas vezes a mesma informação**.
+
+### O que a consulta perde
+
+| Parte | Fica de fora | Continua valendo |
+|---|---|---|
+| Exames | pulmão, lupa, martelo, microscópio, pupilas | perguntas, baço, testa, olhar |
+| Remédios | quinino, xarope, ferro, purga, curativos, sangria | soro, limão, comida, repouso, conversa |
+| Feridas | costurar, procurar a bala, gole do tônico | apertar, lavar, tala, repouso |
+| Vendas | tônico, receitas próprias, doses, veneno | o que não sai da maleta |
+
+As listas estão em `regras/casos.gd`. Os botões perdidos aparecem apagados, com "(ficou na maleta)", para o jogador saber o que deixou para trás.
+
+### Quanto isso custa, em números
+
+Num corte de facão, a chance de salvar começa em 30%. Apertar soma 15, lavar soma 20 e costurar soma 15:
+
+```
+com a maleta:  30 + 15 + 20 + 15 = 80%
+sem a maleta:  30 + 15 + 20      = 65%
+```
+
+Num tiro, a base é −20, e a pinça, que ficou na maleta, vale 25. É onde ela mais faz falta:
+
+```
+com a maleta:  −20 + 15 + 25 + 15 + 5 = 40%
+sem a maleta:  −20 + 15 + 15          = 10%
+```
+
+Cada nível de examinar ainda soma 10 pontos nos dois casos.
+
+Na consulta comum, a perda é de informação. O estetoscópio é o exame que mais separa a pneumonia do resto. Sem ele, a conta de Bayes do [passo 1](passo-1-consulta.md) continua certa, só que com um sinal a menos.
+
+### Ir buscar
+
+Antes da primeira pergunta, há o botão "Ir buscar a maleta". Ele guarda o paciente que já foi sorteado:
+
+```gdscript
+vez.paciente = paciente
+```
+
+Sem essa linha, cada volta sortearia outra doença, e bastaria entrar e sair até aparecer uma fácil. Maleta a menos de 4 metros do doente conta como estar com você.
+
+Quem dorme com ela na rua recebe de volta de manhã, na porta. Perder a maleta para sempre estragaria a partida.
+
+### Onde ela pousa
+
+```gdscript
+var ali: Vector3 = aqui + AO_LADO.rotated(Vector3.UP, medico.boneco.global_rotation.y)
+```
+
+- `AO_LADO` é `(-0.5, 0, 0.3)`: meio metro à direita e 30 centímetros à frente, **do ponto de vista do boneco**.
+- `rotated` gira essa seta pelo mesmo ângulo do boneco. É o que transforma "à minha direita" em um lugar da vila.
+- Uma linha invisível confere se há parede no caminho, e outra, para baixo, acha a altura do chão.
+
+## 8. O chapéu
+
+**H** tira o chapéu e põe de volta. No controle, é **segurar** a alavanca direita por 0,4 segundo. No celular, é o botão **Chapéu**.
+
+```gdscript
+if partida.aparencia.chapeu != "sem_chapeu":
+	partida.chapeu_tirado = partida.aparencia.chapeu
+	partida.aparencia.chapeu = "sem_chapeu"
+```
+
+A ordem das duas linhas importa: primeiro lembrar qual era, depois tirar. `chapeu_tirado` está em `DO_CORPO`, então cada irmão lembra do seu.
+
+Como o mesmo botão faz duas coisas, o jogo conta o tempo. Apertou, o relógio começa em zero. Passou de 0,4 segundo, é o chapéu. Soltou antes, é a maleta. Por isso a maleta só responde quando o botão **sobe**: na hora em que ele desce, ainda não dá para saber qual das duas você quer.
+
 ## Onde está cada coisa
 
 | Arquivo | O que faz |
@@ -179,6 +263,8 @@ O arquivo da partida também vem de fora. `Dupla.conferir` começa com uma dupla
 | `regras/tratamento.gd` | Acerta a frase na hora de mostrar |
 | `menu/quem.gd` | A tela da escolha |
 | `vila/dupla.gd` | O irmão na rua, a conversa e o voo da câmera |
+| `vila/maleta.gd` | Soltar, pegar e achar o chão |
+| `vila/chapeu.gd` | Tirar e pôr o chapéu, e o botão de duas funções |
 | `vila/figurino.gd` | O corpo dela, o vestido e os penteados |
 | `textos/dupla.json` | As falas dos irmãos e as frases sem o nome |
 | `ferramentas/gerar_feminino.py` | Escreve a tabela do feminino |
@@ -203,6 +289,7 @@ O primeiro atualiza o feminino, o segundo mostra como ficou, e o terceiro grava 
 
 ```
 godot --headless --fixed-fps 60 --path . -s testes/jogar_dupla.gd
+godot --headless --fixed-fps 60 --path . -s testes/jogar_maleta.gd
 ```
 
 ## Para treinar
@@ -210,4 +297,5 @@ godot --headless --fixed-fps 60 --path . -s testes/jogar_dupla.gd
 1. Se cada irmão tivesse a própria fama, o que mudaria em `DO_CORPO`? E o que ficaria estranho na história?
 2. Em que ponto está a câmera na metade da descida? Use `1 − (1 − 0,5)³`.
 3. Quantos pontos `lugar_livre` testa no pior caso? Some `1 + 6 + 12 + 18 + 24`.
-4. Escreva em `dupla.json` uma frase nova para Teresa, grave a voz e ache o arquivo pelo `md5`.
+4. Numa queimadura, quanto vale a maleta? Veja os passos em `regras/casos.gd`.
+5. Escreva em `dupla.json` uma frase nova para Teresa, grave a voz e ache o arquivo pelo `md5`.

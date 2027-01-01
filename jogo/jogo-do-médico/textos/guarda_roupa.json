@@ -2,6 +2,11 @@
  "abrir": "E   Abrir o baú de roupas",
  "titulo": "O baú",
  "texto": "Um espelho rachado na tampa. De um lado da rachadura está o doutor. Do outro, você.",
+ "na_rua": {
+  "tirou": "Você tira o chapéu. O sol repara na hora.",
+  "colocou": "O chapéu volta para a cabeça, e a sombra volta com ele.",
+  "agora_nao": "Agora não dá para mexer no chapéu."
+ },
  "fechar": "Fechar o baú",
  "voltar": "Voltar ao baú",
  "em_uso": "em uso",

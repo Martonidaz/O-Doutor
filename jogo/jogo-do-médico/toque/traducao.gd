@@ -20,6 +20,7 @@ const TROCAS := {
 	"^E ou Enter: pular$": " ",
 	"\\nF3 esconde$": "",
 	"^Tab, Esc ou clique": "Toque na tela",
+	"^E ou toque: contar": "Toque na tela para contar",
 	"voz do computador": "voz do celular",
 }
 

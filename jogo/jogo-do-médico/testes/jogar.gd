@@ -307,6 +307,7 @@ func testar_casa() -> void:
 
 
 func testar_visita() -> void:
+	vila.missoes.hide()  # a fila é sorteada, e às vezes quem se visita também tem uma missão na porta
 	var visita: Dictionary = vila.visitas[0]
 	var porta: Node3D = visita.porta
 	# Um passo para dentro da rua, onde o médico alcança a pé.

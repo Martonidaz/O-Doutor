@@ -307,7 +307,7 @@ func ouvir_o_vaqueiro() -> void:
 					terminar(frases.nao)})
 		"vaca":
 			opcoes.append({"texto": frases.erva.format({"n": Gado.chance_do_trato(Partida.nivel("animais"))}), "ativa": Gado.pode_tratar(Partida), "acao": tratar.bind("erva")})
-			opcoes.append({"texto": frases.tonico, "ativa": Partida.mala.garrafas > 0, "acao": tratar.bind("tonico")})
+			opcoes.append({"texto": frases.tonico, "ativa": Partida.com_maleta() and Partida.mala.garrafas > 0, "acao": tratar.bind("tonico")})
 			opcoes.append({"texto": frases.nao_sei, "acao": tratar.bind("nao_sei")})
 	opcoes.append({"texto": textos.sair, "acao": vila.fechar_painel, "sai": true})
 	vila.painel.mostrar(textos.titulo, fala, opcoes)
