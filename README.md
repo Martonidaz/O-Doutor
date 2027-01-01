@@ -54,6 +54,8 @@ Copie o arquivo `.apk` para o aparelho, abra e permita a instalação quando o A
 - **Testes que jogam sozinhos.** Eles andam, atendem, compram e conversam, sem abrir janela.
   [Veja como rodar](docs/GUIA.md#testes).
 
+Há também uma versão para o motor Unreal em construção, em [unreal/](unreal/LEIA.md). Ela ainda não foi compilada com o motor.
+
 O [guia](docs/GUIA.md) reúne os detalhes e indica por onde começar a ler o código.
 
 ## Limites conhecidos

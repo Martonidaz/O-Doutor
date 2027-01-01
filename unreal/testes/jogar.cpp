@@ -1,0 +1,146 @@
+// Joga pela mesma porta que o Unreal usa (Motor/Jogo.h), sem o Unreal: anda até as pessoas, aperta botões, dorme,
+// guarda e abre de novo. Quem compila e roda é unreal/testes/conferir.sh. Precisa de unreal/exportar.sh antes.
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <iterator>
+#include <random>
+
+#include "Motor/Jogo.h"
+#include "Motor/Mundo.h"
+
+using doutor::Jogo;
+
+static int erros = 0, falas = 0;
+
+static void conferir(bool certo, const std::string& oque) {
+	if (!certo) {
+		std::printf("FALHOU: %s\n", oque.c_str());
+		++erros;
+	}
+}
+
+int main(int, char** v) {
+	const std::string dados = v[1], jogador = v[2];
+	Jogo::ligar_avisos([](const std::string& t) { conferir(false, t); });
+	Jogo::ligar_som(
+		[](const std::vector<std::string>& arquivos) {
+			for (const std::string& a : arquivos) {
+				falas += std::ifstream(a).good();
+			}
+			return 2.0;
+		},
+		[]() {}, [](const std::string& a) { conferir(std::ifstream(a).good(), "som que não existe: " + a); });
+	conferir(Jogo::comecar(dados, jogador, true), "abrir o jogo");
+
+	std::ifstream arquivo(dados + "/mundo.json");
+	const std::string mundo((std::istreambuf_iterator<char>(arquivo)), std::istreambuf_iterator<char>());
+	conferir(!mundo.empty(), "mundo.json");
+
+	std::mt19937 dado(7);
+	int apertados = 0, dicas = 0;
+	uint64_t dia = Jogo::dia();
+	double x = 0, y = 0, z = 0, giro = 0;
+	conferir(Jogo::tirar_destino(x, y, z, giro), "o doutor nasce em algum lugar");
+	conferir(!Jogo::tirar_destino(x, y, z, giro), "o lugar de nascer vale uma vez só");
+	for (int passo = 0; passo < 3000; ++passo) {
+		if (!Jogo::quadro().aberto) {
+			for (const doutor::Gente& g : Jogo::na_rua()) {
+				if (Jogo::dia() != dia || passo == 0) {
+					conferir(mundo.find("\"" + g.nome + "\":{") != std::string::npos, "sem corpo em mundo.json: " + g.nome);
+				}
+				if (dado() % 8 == 0) {  // vai até alguém
+					x = g.onde[9];
+					z = g.onde[11];
+				}
+			}
+			if (dado() % 3 == 0) {  // ou anda sem rumo
+				x = static_cast<int>(dado() % 30) - 15.0;
+				z = static_cast<int>(dado() % 60) - 30.0;
+			}
+			if (dado() % 12 == 0) {  // ou vai para a cama
+				x = 82.2;
+				z = -2.2;
+			}
+			dia = Jogo::dia();
+		}
+		Jogo::passar(0.1, x, z);
+		const doutor::Quadro q = Jogo::quadro();
+		if (q.aberto) {
+			conferir(!q.botoes.empty() && !q.titulo.empty(), "painel sem título ou sem botão: " + q.titulo + q.texto);
+			Jogo::apertar(static_cast<int>(dado() % q.botoes.size()));
+			++apertados;
+		} else if (!q.dica.empty()) {
+			++dicas;
+			Jogo::agir();
+		}
+		Jogo::tirar_destino(x, y, z, giro);
+	}
+	const std::string antes = Jogo::quadro().contas;
+	Jogo::guardar();
+	conferir(Jogo::comecar(dados, jogador, false), "abrir a partida guardada");
+	conferir(Jogo::quadro().contas == antes, "a partida guardada volta igual: " + antes + " e " + Jogo::quadro().contas);
+	const doutor::Ceu ceu = Jogo::ceu();
+	conferir(ceu.hora >= 0 && ceu.hora < 30 && ceu.longe > 10, "a hora do céu");
+
+	const doutor::Gravacao g = doutor::ler_ogg(dados + "/som/arquivos/moeda.ogg");
+	conferir(g.canais > 0 && g.ondas.size() > 1000, "ler um .ogg");
+
+	// Andando a 1,4 m/s, a passada vai e volta, e o pé não sobe mais do que uma perna alcança.
+	doutor::Andar andar("vaqueiro", 1.0, false, 0.0);
+	double maior = 0, menor = 0;
+	for (int i = 0; i < 200; ++i) {
+		const doutor::Pose p = andar.passar(0.016, 1.4);
+		maior = p.perna_e_x > maior ? p.perna_e_x : maior;
+		menor = p.perna_e_x < menor ? p.perna_e_x : menor;
+		conferir(p.quadril > 0.7 && p.quadril < 0.83, "a altura do quadril");
+	}
+	conferir(maior > 0.3 && menor < -0.3, "a perna vai e volta");
+
+	// O mundo em 3D: nenhum triângulo de costas, tudo perto da vila, e cada junta volta ao lugar com os próprios giros.
+	doutor::Mundo vila;
+	conferir(doutor::ler_mundo(dados, vila), "ler mundo.json e mundo.bin");
+	size_t triangulos = 0, desenhados = 0, pecas = 0;
+	for (const doutor::Forma& f : vila.formas) {
+		for (const doutor::Superficie& s : f.partes) {
+			triangulos += s.cantos.size() / 3;
+			conferir(s.tinta >= 0 && s.tinta < static_cast<int>(vila.tintas.size()), "tinta que não existe");
+			for (size_t i = 0; i < s.cantos.size(); i += 3) {
+				const float *a = &s.pontos[s.cantos[i] * 3], *b = &s.pontos[s.cantos[i + 1] * 3], *c = &s.pontos[s.cantos[i + 2] * 3], *n = &s.normais[s.cantos[i] * 3];
+				const double u[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]}, w[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+				const double frente = n[0] * (u[1] * w[2] - u[2] * w[1]) + n[1] * (u[2] * w[0] - u[0] * w[2]) + n[2] * (u[0] * w[1] - u[1] * w[0]);
+				conferir(frente >= 0, "triângulo de costas");
+			}
+		}
+	}
+	for (const doutor::Copias& g : vila.copias) {
+		pecas += g.onde.size();
+		for (const doutor::Superficie& s : vila.formas[static_cast<size_t>(g.forma)].partes) {
+			desenhados += s.cantos.size() / 3 * g.onde.size();
+		}
+		for (const doutor::Eixos& e : g.onde) {
+			conferir(std::isfinite(e.lugar[0]) && std::abs(e.lugar[1]) < 1e5 && std::abs(e.lugar[2]) < 1e5, "peça longe demais");
+			// O Unreal guarda lugar, giro e tamanho: uma peça entortada, com os eixos fora do esquadro, sairia errada.
+			const auto torto = [](const double* p, const double* q) {
+				const double tamanhos = std::hypot(p[0], p[1], p[2]) * std::hypot(q[0], q[1], q[2]);
+				return tamanhos > 0 && std::abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) / tamanhos > 0.02;
+			};
+			conferir(!torto(e.x, e.y) && !torto(e.y, e.z) && !torto(e.x, e.z), "peça entortada");
+		}
+	}
+	for (const auto& [nome, corpo] : vila.pessoas) {
+		for (const doutor::Junta& j : corpo.juntas) {
+			const auto giros = doutor::giros_de(j.base);
+			const doutor::Medidas volta = doutor::com_giros(j.base, giros[0], giros[1], giros[2]);
+			for (size_t i = 0; i < 12; ++i) {
+				conferir(std::abs(volta[i] - j.base[i]) < 0.002, "giro da junta " + j.nome + " de " + nome);
+			}
+		}
+	}
+	const doutor::Eixos frente = doutor::para_o_unreal({1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3, -5});
+	conferir(frente.lugar[0] == 500 && frente.lugar[1] == 200 && frente.lugar[2] == 300 && frente.x[0] == 1 && frente.y[1] == 1 && frente.z[2] == 1, "metros do Godot em centímetros do Unreal");
+	std::printf("   %zu peças em %zu grupos, %zu mil triângulos diferentes, %zu mil ao todo, %zu pessoas\n", pecas, vila.copias.size(), triangulos / 1000, desenhados / 1000, vila.pessoas.size());
+
+	std::printf("   %s: %d botões, %d ações na rua, %d falas com gravação, %d falhas\n", antes.c_str(), apertados, dicas, falas, erros);
+	return erros ? 1 : 0;
+}

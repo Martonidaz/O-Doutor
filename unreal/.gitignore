@@ -1,0 +1,10 @@
+# Feito por unreal/exportar.sh e pelo próprio Unreal
+/ODoutor/Content/Dados/
+/ODoutor/Binaries/
+/ODoutor/Build/
+/ODoutor/DerivedDataCache/
+/ODoutor/Intermediate/
+/ODoutor/Saved/
+/ODoutor/.vs/
+*.sln
+*.slnx
