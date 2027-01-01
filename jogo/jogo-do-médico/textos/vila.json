@@ -1,6 +1,6 @@
 {
   "objetivo": "{cidade}. {nome} espera no alpendre do consultório.",
-  "depois": "Por hoje acabou. Visite, converse, colha ervas ou aperte N para dormir. Sua casa é a azul, no fim da rua, perto da capela.",
+  "depois": "Por hoje acabou. Siga as letras no mapa, ou aperte N para dormir e virar o dia. Sua casa é a azul, perto da capela.",
   "sem_paciente": "Dia {dia}. Ninguém espera no alpendre. Aperte N para passar o dia.",
   "falar": "E   Falar com {nome}",
   "controles": "W A S D: andar   Shift: correr   Mouse, Q e R: câmera   E: agir   F: bater ou lançar   C: defender   Espaço: esquivar   X: arma   T: trocar   Tab: mapa   M: menu",
@@ -97,7 +97,7 @@
   "sair": "E   Sair para a rua",
   "bancada": "E   Usar a bancada",
   "deitar": "E   Dormir até amanhã",
-  "ainda_nao": "Ainda há gente esperando no consultório.",
+  "ainda_nao": "Ainda há gente esperando no consultório. Atenda, ou espere anoitecer: quem ficar sem consulta volta amanhã.",
   "mentira_apareceu": "{nome} descobriu que você mentiu. Ninguém gritou. Foi pior.",
   "painel_conversa": {
     "sair": "Ir embora sem responder",
@@ -198,7 +198,13 @@
     "vinganca": "{nome} jurou acertar as contas com você.",
     "devocao": "{nome} acendeu uma vela com o seu nome e agora anda atrás de você."
   },
+  "relogio": {
+    "foi_embora": "Anoiteceu. {nome} cansou de esperar no alpendre e volta amanhã.",
+    "foram_embora": "Anoiteceu. {nome} e mais gente cansaram de esperar no alpendre. Voltam amanhã.",
+    "tarde_demais": "Já passa das duas da madrugada. Durma, ou o sol vai nascer com você acordado."
+  },
   "avisos": {
+    "noite_em_claro": "O sol nasceu e você não dormiu. O dia virou assim mesmo, mas o corpo não descansou.",
     "fome_no_curral": "Um animal seu amanheceu com fome. Chegue pela frente dele e aperte E para cuidar.",
     "bicho_fugiu": "Um animal seu cansou de esperar comida e voltou para o dono antigo.",
     "amigo_se_foi": "Um bicho que seguia o senhor não apareceu hoje. Fazia dias que ele não comia.",

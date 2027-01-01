@@ -467,6 +467,7 @@ func entrar(id: String, como: String) -> void:
 	dentro = id
 	bem_vindo = como == "convidado"
 	if not Partida.tem_paciente():
+		Partida.relogio += Convivio.HORA_POR_VISITA
 		Partida.feito_hoje.append("serao")  # de noite, cada visita gasta um pedaço da hora
 	montar_sala(como)
 	await vila.levar_para(sala.entrada.global_position, 0.0, comecar_visita.bind(como))

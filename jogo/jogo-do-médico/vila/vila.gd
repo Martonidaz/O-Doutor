@@ -17,6 +17,8 @@ const Plantas = preload("res://vila/plantas.gd")
 const Fogueira = preload("res://vila/fogueira.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
+const Letreiro = preload("res://vila/letreiro.gd")
+const Guia = preload("res://regras/guia.gd")
 const Bau = preload("res://vila/bau.gd")
 const ALCANCE := 2.6  # metros: a que distância dá para conversar
 const LONGE_DEMAIS := 7.0  # metros: quem se afasta mais que isto encerrou a conversa
@@ -76,6 +78,8 @@ var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
 var dupla := preload("res://vila/dupla.gd").new()  # os dois protagonistas, e a troca de um para o outro
+var relogio := preload("res://vila/relogio.gd").new()  # faz a hora andar e o dia virar
+var passeio := preload("res://vila/passeio.gd").new()  # mostra a casa e o consultório
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
 var caminhos := preload("res://vila/caminhos.gd").new()  # bandido, santo, coronel e o resto, e com quem o doutor se casa
 @onready var legenda: Label = %Legenda
@@ -87,6 +91,7 @@ var interlocutor: Node3D  # com quem o médico está conversando
 var frase_atual := 0  # muda a cada frase solta, para a anterior saber que acabou
 var proseando: Node3D  # quem está falando com o médico no meio da rua
 var bau := Bau.new()  # as roupas do Bento
+var letra_do_doente: Node3D  # a inicial de quem espera no alpendre
 var na_rua: Vector3  # onde o dia começa na cidade de hoje
 
 
@@ -213,8 +218,41 @@ func _ready() -> void:
 	add_child(dupla)
 	dupla.comecar(self)
 	asseio.comecar(self)  # por último: tudo o que nasce perto do médico nasce na rua
+	if Partida.acordar_em != Vector3.INF:  # não dormiu: o dia nasceu com ele onde estava
+		jogador.global_position = Partida.acordar_em
+		Partida.acordar_em = Vector3.INF
+	relogio.name = "Relogio"
+	add_child(relogio)
+	relogio.comecar(self)
+	passeio.name = "Passeio"
+	add_child(passeio)
+	passeio.comecar(self)
 	Som.tocar("sino", null, 1.0, -14.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if Partida.passeio_ligado and not passeio.MARCA in Partida.marcas and pode_passear():
+		passeio.tocar()
+
+
+# --- Como avançar ------------------------------------------------------------
+
+# A frase do menu que diz o que fazer agora.
+func proximo_passo() -> String:
+	var frases: Dictionary = passeio.textos.passos
+	var qual := Guia.passo(cena.espera_na_rua(), Partida.tem_paciente(), cena.convite != null, not missoes.diario().is_empty())
+	var nome := ""
+	match qual:
+		"historia":
+			nome = cena.quem_abre(cena.cena)
+		"paciente":
+			nome = ficha.nome
+		"convite":
+			nome = cena.quem_abre(cena.conversa)
+	return frases[qual].format({"nome": nome, "letra": Letreiro.inicial(nome)})
+
+
+# O passeio usa a câmera das conversas: não cabe no meio de uma briga, de uma fuga ou na casa dos outros.
+func pode_passear() -> bool:
+	return not conversando and jogador.cavalo == null and relogio.livre()
 
 
 # Conta quando alguém passa a ver o médico de outro jeito. De noite ninguém lê: a vila recomeça.
@@ -241,6 +279,12 @@ func aviso(chave: String) -> String:
 func receber_paciente() -> void:
 	ficha = textos_da_consulta.pacientes[Partida.fila[0]]
 	Aparencia.vestir(tonho, ficha.nome)
+	if letra_do_doente:
+		letra_do_doente.queue_free()
+	letra_do_doente = Letreiro.criar(ficha.nome, Letreiro.DOENTE, true)
+	letra_do_doente.name = "LetraDoDoente"
+	pacientes.add_child(letra_do_doente)
+	letra_do_doente.position = tonho.position + Vector3.UP * 2.25
 	Aparencia.vestir($Pacientes/Filha, "parente de " + ficha.nome, roupa_de(ficha.veste_parente))
 	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 	var vez: Dictionary = Partida.atendimento()
@@ -536,7 +580,7 @@ func chamar_para_dancar(par: Node3D) -> void:
 		jogador.collision_mask = 5
 
 
-# A hora anda conforme os doentes são atendidos. Quando acaba o último, começa a noite.
+# Arruma a vila para a hora de agora. Quando acaba o último doente, começa a noite.
 func andar_o_dia(de_uma_vez := false) -> void:
 	ceu.marcar(hora_de_agora(), tempo_de_hoje(), de_uma_vez)
 	# Na seca a asa-branca vai embora. O povo sabe que choveu longe quando ela volta.
@@ -559,11 +603,11 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	borboleta.recolher()
 
 
-# De dia o relógio anda com os doentes. De noite, com as casas visitadas.
+# O relógio anda sozinho (vila/relogio.gd). Um doente atendido ou uma casa visitada o adianta, e nunca o atrasa.
 func hora_de_agora() -> float:
 	if Partida.tem_paciente():
-		return Tempo.hora_do_dia(Partida.atendidos_hoje, Partida.vagas)
-	return Convivio.hora_do_serao(Partida.feito_hoje.count("serao"))
+		return maxf(Partida.relogio, Tempo.hora_do_dia(Partida.atendidos_hoje, Partida.vagas))
+	return maxf(Partida.relogio, Convivio.hora_do_serao(Partida.feito_hoje.count("serao")))
 
 
 func tempo_de_hoje() -> String:
@@ -686,14 +730,16 @@ func mudar_de_cidade(nova: int, anunciar := true) -> void:
 func _process(_delta: float) -> void:
 	# O interior da casa só existe para quem está dentro: da rua, seria uma caixa atrás da cerca.
 	var entre_paredes := jogador.global_position.x > 60
-	casa.visible = entre_paredes and not moradas.dentro
+	casa.visible = (entre_paredes or passeio.mostra_a_casa()) and not moradas.dentro
 	# A placa da casa aparece até por trás das paredes, para servir de rumo. Numa cena, atrapalharia.
-	$PortaDoBento.visible = not entre_paredes and not conversando
+	$PortaDoBento.visible = not entre_paredes and not conversando or passeio.mostra_a_placa()
 	# A casa do Bento fica fora do mapa, longe para o lado. Lá dentro a cidade não muda.
 	if not conversando and jogador.global_position.x < 60:
 		var aqui := Cidades.onde_estou(jogador.global_position.z)
 		if aqui != Partida.cidade:
 			mudar_de_cidade(aqui)
+	if letra_do_doente:
+		letra_do_doente.visible = not conversando or passeio.mostra_a_letra()  # na consulta, taparia a cena
 	var alvo := {} if conversando else alvo_perto()
 	dica.visible = not alvo.is_empty() and not perigo.escolha.visible  # uma pergunta de cada vez
 	if alvo:
@@ -735,6 +781,11 @@ func dormir() -> void:
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao
 		return
+	await passar_a_noite(Partida.dormir)
+
+
+# As cenas da noite vêm primeiro, e depois o dia vira: "virar" é dormir ou ver o sol nascer acordado.
+func passar_a_noite(virar: Callable) -> void:
 	if jogador.cavalo:
 		jogador.apear()
 	while cena.espera_a_noite():  # uma cena pode emendar na outra
@@ -742,7 +793,7 @@ func dormir() -> void:
 		if perigo.encerrado:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
 	borboleta.fim_do_dia()
-	Partida.dormir()
+	virar.call()
 	Partida.guardar()
 	get_tree().reload_current_scene()
 

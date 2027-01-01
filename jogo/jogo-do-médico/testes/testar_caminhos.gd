@@ -110,7 +110,9 @@ func testar_dia_de_trabalho() -> void:
 	p.dinheiro = 100
 	var vagas: int = p.vagas
 	var doente: int = p.fila[0]
+	var hora: float = p.relogio
 	Caminhos.trabalhar(p, "sal")
+	conferir("um trabalho leva uma hora, como uma consulta", p.relogio - hora, 1.0)
 	conferir("um trabalho gasta a vez de um doente, e ele continua na fila", [p.atendidos_hoje, p.fila[0]], [1, doente])
 	for i in vagas - 1:
 		Caminhos.trabalhar(p, "sal")
