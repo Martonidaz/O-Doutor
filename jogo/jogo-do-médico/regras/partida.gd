@@ -1221,7 +1221,9 @@ func sortear_atendimento() -> Dictionary:
 	var novo := {"tipo": "doente", "doenca": "", "fase": 1, "riscadas": [], "volta": false}
 	if not casos_ligados:
 		return novo
-	if Rede.junto():  # cada aparelho sorteia sozinho, e precisa dar o mesmo doente
+	# Cada aparelho sorteia sozinho, e precisa dar o mesmo doente. O nome Rede não pode aparecer aqui: alguns
+	# testes leem este arquivo antes de ela existir, e fora da árvore não há rede.
+	if is_inside_tree() and get_node("/root/Rede").junto():
 		clinica.seed = hash([semente, dia, atendidos_hoje])
 	for retorno in retornos:
 		if retorno.ficha == fila[0]:

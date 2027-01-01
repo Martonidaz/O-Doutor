@@ -11,7 +11,7 @@ const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado
 # A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
 const SOBRE: Array[String] = [
 	"Privacidade: este jogo não coleta nenhum dado seu. Não tem anúncios, compras nem cadastro.",
-	"No mesmo Wi-Fi, \"Jogar junto\" liga os aparelhos direto, e nada passa por nós. Pela internet, o nome que você escolheu, a roupa, os movimentos, as frases prontas e a vila passam por um servidor na Cloudflare, que só repassa e não guarda nada. Ele vê o endereço de internet do aparelho, como qualquer site.",
+	"\"Jogar junto\" no mesmo Wi-Fi liga os aparelhos direto. Pela internet, seu nome no jogo, a roupa, os gestos, as frases e a vila passam por um servidor na Cloudflare, que vê o endereço de internet e não guarda nada.",
 	"A partida, as opções e o caderno de decisões ficam só neste aparelho. Desinstalar o jogo apaga tudo.",
 	"Esta é uma obra de ficção, passada no sertão de 1878. Os remédios, as doses e as plantas do jogo não servem para a vida real. Se você está doente, procure um profissional de saúde.",
 	"Vozes criadas com o Kokoro, de licença Apache 2.0. Letra dos cartazes: Alfa Slab One, de licença OFL. Feito com o Godot."]

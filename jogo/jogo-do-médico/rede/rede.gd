@@ -465,5 +465,8 @@ func impedimento(quem: int) -> String:
 func ir_ate(quem: int) -> void:
 	if impedimento(quem) == "":
 		var corpo: Node3D = corpos[quem]
-		# Para ao lado dele, e não em cima.
-		vila().levar_para(corpo.global_position + corpo.boneco.global_basis.x.normalized() * 1.2, vila().jogador.braco.rotation.y)
+		# Para ao lado dele, e não em cima. Ele pode andar enquanto a tela escurece: a conta é refeita na chegada.
+		var ao_lado := func() -> Vector3: return corpo.global_position + corpo.boneco.global_basis.x.normalized() * 1.2
+		vila().levar_para(ao_lado.call(), vila().jogador.braco.rotation.y, func() -> void:
+			if is_instance_valid(corpo) and corpo.is_inside_tree():
+				vila().jogador.global_position = ao_lado.call())
