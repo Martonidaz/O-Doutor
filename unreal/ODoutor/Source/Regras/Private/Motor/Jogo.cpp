@@ -331,6 +331,45 @@ std::vector<Gente> Jogo::na_rua() {
 	return todos;
 }
 
+static Medidas em_pe(const Var& onde, double rumo) {
+	const double s = std::sin(rumo), c = std::cos(rumo);
+	return {c, 0, -s, 0, 1, 0, s, 0, c, onde.eixo(0), onde.eixo(1), onde.eixo(2)};
+}
+
+std::vector<Bicho> Jogo::bichos() {
+	std::vector<Bicho> todos;
+	if (aldeia.nulo()) {
+		return todos;
+	}
+	for (const Var& b : cada(aldeia.at("rua").chama("mais_perto", {aldeia.at("doutor")}))) {
+		Bicho novo{b.at("nome").s(), em_pe(b.at("onde"), b.at("rumo").f()), {}, false};
+		const Var pose = b.chama("pose", {});
+		for (const Var& junta : cada(pose.keys())) {
+			const Var g = pose.at(junta);
+			novo.giros.push_back({junta.s(), g.at(0).f(), g.at(1).f(), g.at(2).f(), g.size().i() > 3 ? g.at(3).f() : 0.0});
+		}
+		novo.abertas = static_cast<bool>(b.chama("de_asa_aberta", {}));
+		todos.push_back(std::move(novo));
+	}
+	return todos;
+}
+
+std::vector<Andante> Jogo::andantes() {
+	std::vector<Andante> todos;
+	if (!aldeia.nulo()) {
+		for (const Var& a : cada(aldeia.at("rua").chama("na_rua", {aldeia.chama("hora_de_agora", {})}))) {
+			todos.push_back({a.at("nome").s(), em_pe(a.at("onde"), a.at("rumo").f()), a.at("velocidade").length().f()});
+		}
+	}
+	return todos;
+}
+
+void Jogo::esbarrou(const std::string& nome, double x, double z, double nx, double nz) {
+	if (!aldeia.nulo()) {
+		aldeia.at("rua").chama("ficou_em", {nome, Var::vector3(x, 0, z), Var::vector3(nx, 0, nz)});
+	}
+}
+
 std::string Jogo::falando_com() {
 	if (!consulta.nulo()) {
 		return consulta.at("ficha").at("nome").s();

@@ -166,6 +166,8 @@ public:
 	Var cross(const Var& b) const;
 	Var orthogonal() const;
 	Var cubic_interpolate(const Var& ate, const Var& antes, const Var& depois, const Var& t) const;
+	Var move_toward(const Var& ate, const Var& passo) const;
+	Var limit_length(const Var& maximo) const;
 	Var normalized() const;
 	Var rotated(const Var& eixo_ou_angulo, const Var& angulo = Var()) const;
 	Var lerp(const Var& ate, const Var& t) const;
@@ -531,6 +533,11 @@ N cubica(N de, N ate, N antes, N depois, N t) {
 inline Var cubic_interpolate_(const Var& de, const Var& ate, const Var& antes, const Var& depois, const Var& t) {
 	return cubica(de.f(), ate.f(), antes.f(), depois.f(), t.f());
 }
+inline Var move_toward_(const Var& de, const Var& ate, const Var& passo) {
+	const double falta = ate.f() - de.f();
+	return std::fabs(falta) <= passo.f() ? ate.f() : de.f() + (falta > 0 ? passo.f() : -passo.f());
+}
+REGRAS_API Var lerp_angle_(const Var& de, const Var& ate, const Var& t);
 inline Var lerpf_(const Var& a, const Var& b, const Var& t) { return a.f() + (b.f() - a.f()) * t.f(); }
 inline Var is_equal_approx_(const Var& a, const Var& b) {
 	const double folga = 0.00001 * std::fabs(a.f());

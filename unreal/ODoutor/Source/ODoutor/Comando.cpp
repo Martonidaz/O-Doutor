@@ -135,6 +135,8 @@ void AComando::PlayerTick(float Segundos)
 	// Daqui para as regras, centímetros do Unreal voltam a ser metros do Godot.
 	doutor::Jogo::passar(Segundos, Aqui.Y / 100.0, -Aqui.X / 100.0);
 
+	Vila->MoverARua();
+
 	double X, Y, Z, Giro;
 	if (doutor::Jogo::tirar_destino(X, Y, Z, Giro))
 	{

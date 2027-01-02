@@ -1,5 +1,6 @@
 #include "Vila.h"
 
+#include "Bicho.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -136,6 +137,83 @@ void AVila::Tick(float Segundos)
 		for (UTextRenderComponent* Placa : QueViram)
 		{
 			Placa->SetWorldRotation(FRotator(0, (Camera->GetCameraLocation() - Placa->GetComponentLocation()).Rotation().Yaw, 0));
+		}
+	}
+}
+
+// Os bichos e quem passa. As regras dizem onde cada um quer estar, e aqui se vê se há parede no caminho.
+void AVila::MoverARua()
+{
+	for (const doutor::Bicho& B : doutor::Jogo::bichos())
+	{
+		const FString Nome = Texto(B.nome);
+		if (!Bichos.Contains(Nome))
+		{
+			const auto Corpo = Formas->Mundo.bichos.find(B.nome);
+			if (Corpo == Formas->Mundo.bichos.end())
+			{
+				continue;
+			}
+			ABicho* Novo = GetWorld()->SpawnActor<ABicho>();
+			Novo->Vestir(Formas, Corpo->second);
+			Bichos.Add(Nome, Novo);
+		}
+		Bichos[Nome]->Visto = GFrameCounter;
+		Bichos[Nome]->SetActorHiddenInGame(false);
+		Bichos[Nome]->Mostrar(B);
+	}
+	for (const TPair<FString, TObjectPtr<ABicho>>& B : Bichos)
+	{
+		if (B.Value->Visto != GFrameCounter)
+		{
+			B.Value->SetActorHiddenInGame(true);
+		}
+	}
+	TSet<FString> NaRua;
+	for (const doutor::Andante& A : doutor::Jogo::andantes())
+	{
+		const FString Nome = Texto(A.nome);
+		const auto Corpo = Formas->Mundo.pessoas.find(A.nome);
+		if (Corpo == Formas->Mundo.pessoas.end())
+		{
+			continue;
+		}
+		NaRua.Add(Nome);
+		FTransform Onde = UFormas::Lugar(doutor::para_o_unreal(A.onde));
+		if (!Andantes.Contains(Nome))
+		{
+			APessoa* Nova = GetWorld()->SpawnActor<APessoa>();
+			Nova->Vestir(Formas, Corpo->second, false);
+			Nova->SetActorTransform(Onde);
+			Nova->bAtenta = true;  // para onde olha quem anda são as regras que dizem
+			Andantes.Add(Nome, Nova);
+		}
+		APessoa* Alguem = Andantes[Nome];
+		Alguem->SetActorHiddenInGame(false);
+		Alguem->SetActorEnableCollision(true);
+		Alguem->MetrosPorSegundo = A.anda;
+		const FVector De = Alguem->GetActorLocation();
+		FVector Ate = Onde.GetLocation();
+		const FVector Meio(0, 0, 90);
+		FCollisionQueryParams Menos(NAME_None, false, Alguem);
+		FHitResult Parede;
+		if (!De.Equals(Ate, 0.01) && GetWorld()->SweepSingleByChannel(Parede, De + Meio, Ate + Meio, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(28.f, 80.f), Menos))
+		{
+			const FVector Para = FVector(Parede.ImpactNormal.X, Parede.ImpactNormal.Y, 0).GetSafeNormal();
+			// Encostou: fica um dedo antes da parede, e as regras escolhem por que lado dar a volta.
+			Ate = De + (Ate - De) * FMath::Max(0.f, Parede.Time - 0.05f) + Para * 0.5;
+			doutor::Jogo::esbarrou(A.nome, Ate.Y / 100.0, -Ate.X / 100.0, Para.Y, -Para.X);
+		}
+		Onde.SetLocation(Ate);
+		Onde.SetScale3D(FVector::OneVector);
+		Alguem->SetActorTransform(Onde);
+	}
+	for (const TPair<FString, TObjectPtr<APessoa>>& A : Andantes)
+	{
+		if (!NaRua.Contains(A.Key))
+		{
+			A.Value->SetActorHiddenInGame(true);
+			A.Value->SetActorEnableCollision(false);
 		}
 	}
 }

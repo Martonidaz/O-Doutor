@@ -447,16 +447,20 @@ def nome_da_classe(caminho):
 
 
 def com_recortes(fonte):
-    """Troca cada linha "# recorta vila/vila.gd: contar faixa" pelas funções com esses nomes, copiadas do jogo."""
+    """Troca cada linha "# recorta vila/vila.gd: contar faixa" pelas funções e tabelas com esses nomes, copiadas do jogo."""
     for pedido in re.findall(r"^# recorta (\S+): (.+)$", fonte, re.M):
         linhas = (REGRAS.parent / pedido[0]).read_text(encoding="utf-8").split("\n")
         for nome in pedido[1].split():
-            inicio = next((i for i, l in enumerate(linhas) if re.match(rf"(static )?func {nome}\(", l)), None)
+            inicio = next((i for i, l in enumerate(linhas) if re.match(rf"((static )?func {nome}\(|const {nome}\b)", l)), None)
             if inicio is None:
-                raise Erro(f"{pedido[0]} não tem mais a função {nome}")
+                raise Erro(f"{pedido[0]} não tem mais {nome}")
             fim = inicio + 1
-            while fim < len(linhas) and (linhas[fim] == "" or linhas[fim].startswith("\t")):
-                fim += 1
+            if linhas[inicio].startswith("const"):  # uma tabela vai até fechar a última chave
+                while linhas[inicio:fim] and sum(l.count("{") + l.count("[") - l.count("}") - l.count("]") for l in linhas[inicio:fim]) > 0:
+                    fim += 1
+            else:
+                while fim < len(linhas) and (linhas[fim] == "" or linhas[fim].startswith("\t")):
+                    fim += 1
             while inicio and linhas[inicio - 1].startswith("# ") and not linhas[inicio - 1].startswith("# ---"):
                 inicio -= 1
             fonte += "\n\n" + "\n".join(linhas[inicio:fim]).rstrip() + "\n"
@@ -560,12 +564,12 @@ distance_to length length_squared find slice count sort_custom append_array redu
 get_or_add clear resize replace remove_at pop_front normalized map is_zero_approx has_method has_all is_equal_approx bind dot lerp has_point get_base_dir back
 trim_prefix to_utf8_buffer to_upper to_lower strip_edges rotated sort path_join max min left right is_valid_int to_int get_slice_count
 front trim_suffix repeat md5_text hex_encode lightened darkened to_html pick_random find_key clamp call contains reverse insert shuffle unicode_at rfind hash join substr capitalize is_valid_float to_float
-is_valid unbind capitalize find_custom cross cubic_interpolate orthogonal get_luminance""".split())
+is_valid unbind capitalize find_custom cross cubic_interpolate orthogonal get_luminance move_toward limit_length""".split())
 DO_MOTOR = {"FileAccess", "DirAccess", "JSON", "Time", "ResourceLoader", "ProjectSettings", "Crypto", "Basis", "Color", "Vector2"}
 FUNCOES_DO_MOTOR = set("""absf absi abs atan2 ceili cos clampf clampi error_string exp floori fposmod hash lerpf log maxf maxi max min
 minf mini posmod pow push_error push_warning rand_from_seed randi randf seed range roundi signi sign sin smoothstep snappedf sqrt str typeof
 fmod floor ceil round is_instance_valid deg_to_rad rad_to_deg floorf ceilf roundf is_equal_approx is_zero_approx print printerr
-acos signf cubic_interpolate""".split())
+acos signf cubic_interpolate move_toward lerp_angle""".split())
 DO_NO = set("""add_child get_child get_children get_child_count get_node get_node_or_null remove_child queue_free show hide grab_focus
 visible anchor_left set_meta get_meta name""".split())
 FORCA = {"||": 1, "&&": 2, "|": 3, "^": 4, "&": 5, "==": 6, "!=": 6, "<": 7, ">": 7, "<=": 7, ">=": 7, "<<": 8, ">>": 8,

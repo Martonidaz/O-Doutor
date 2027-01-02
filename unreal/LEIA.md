@@ -12,6 +12,7 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 | Casas, igreja, poço e árvores refeitos só para o Unreal (`unreal/arte/`), e corpos e rostos com mais detalhe | Prontos e fotografados |
 | Cada pessoa com andar, repouso e cacoete próprios | Prontos no C++ e testados; dentro do Unreal, só foram vistos parados e em fotos |
 | A cara e a voz do doente | Prontas nos dois motores ([passo 33](../docs/passo-33-gente-sem-copia.md)). O corpo é refeito na hora, com a conta do Godot. Foi fotografado na consulta; na rua, só foi conferido pelos testes, e a voz ninguém ouviu |
+| Bichos e gente que anda | Dez espécies esculpidas só para o Unreal (`arte/bichos.gd`): vira-lata, gato, galinha, calango, cabra, bode, jumento, caititu, asa-branca e urubu. Nove pessoas passeiam de dia e três de noite. Dá para fazer carinho; quem não quer só se afasta, porque a mordida vem com as lutas |
 | As vozes dentro do Unreal | Tocam sem erro, mas ninguém as ouviu ainda: a máquina do teste não tem som |
 | Velocidade | Não medida: a máquina do teste não tem placa de vídeo |
 | Brigas, cavalo, folclore, política, namoro e o resto da lista no fim | Ainda não vieram |
@@ -19,6 +20,8 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 ![A rua de manhã, no Unreal](../docs/imagens/unreal/manha.jpg)
 
 ![A vila em quatro horas do dia, com nuvens, sol e estrelas](../docs/imagens/unreal/ceu.jpg)
+
+![Cabras na rua de trás, gato e cachorro na principal, a asa-branca no açude e o jumento na feira](../docs/imagens/unreal/bichos.jpg)
 
 ![Uma serra de granito depois da cerca](../docs/imagens/unreal/serra.jpg)
 
@@ -84,7 +87,7 @@ unreal/testes/conferir.sh              # compara os dois motores
 
 Isto vale quando muda algo em `regras/`, `telas/consulta.gd`, `telas/painel.gd`, `vila/prosa.gd`, `vila/caderno.gd`, `vila/vila.gd`, `vila/moradas.gd`, `vila/malha.gd`, `vila/corpo.gd`, `vila/rosto.gd` ou `vila/jeitos.gd`.
 
-## Quatro trechos, linha a linha
+## Cinco trechos, linha a linha
 
 ### 1. De um ponto do Godot para um do Unreal (`Motor/Mundo.cpp`)
 
@@ -151,6 +154,22 @@ if Partida.relogio >= Tempo.AMANHECE:
 - `minf` fica com o menor dos dois números. `AMANHECE` é 29,5: depois da meia-noite a conta segue (24, 25...), porque ainda é a noite do mesmo dia, e 29,5 é cinco e meia da manhã. O relógio nunca passa disso.
 - Ao chegar lá, o dia vira, mesmo com o doutor acordado no meio da rua.
 
+### 5. Esculpir um bicho (`arte/bichos.gd`)
+
+O corpo da cabra é um tubo que engorda e afina. Dão-se nove seções, do rabo ao peito, e uma curva liga umas às outras. Cada anel do tubo sai daqui:
+
+```gdscript
+for j in lados + 1:
+	var a := TAU * j / lados
+	anel.append(meios[i] + lado * sin(a) * raios[i].x + cima * cos(a) * raios[i].y)
+```
+
+- Linha 1: dá a volta no tubo em `lados` passos. O `+ 1` repete o primeiro ponto no fim, para o anel fechar.
+- Linha 2: `TAU` é uma volta inteira em radianos, perto de 6,283. Com 24 lados, o passo 6 é um quarto de volta.
+- Linha 3: `meios[i]` é o meio do tubo ali. `sin` e `cos` dizem quanto andar para o lado e para cima: no passo 0, sin = 0 e cos = 1, só para cima; no passo 6, sin = 1 e cos = 0, só para o lado. Como os dois raios são diferentes, o anel é uma **elipse**, e não um círculo. Uma cabra é mais alta do que larga, e por isso o raio de cima é maior.
+
+A pata gira com `sin(fase) * 0.6`. `fase` cresce com os metros andados, e não com o tempo: bicho parado não mexe a pata, e bicho correndo mexe mais depressa. As patas em diagonal giram juntas e as outras duas com o sinal trocado, como num trote.
+
 ## Como se confere que é o mesmo jogo
 
 `unreal/testes/conferir.sh` leva uns três minutos e não precisa do Unreal:
@@ -169,7 +188,7 @@ O que isto **não** confere é a imagem, o som e o teclado dentro do Unreal. A i
 Cada etapa acaba com o jogo abrindo e jogável.
 
 1. **Compilar e abrir.** Feito, menos ouvir as vozes e medir quadros por segundo, que pedem um computador com som e placa de vídeo.
-2. **A rua viva.** Gente que anda, bichos, carroça, chuva e seca, música, objetos que se empurram.
+2. **A rua viva.** Gente que anda e bichos já estão. Faltam carroça, chuva e seca, música, objetos que se empurram.
 3. **Por dentro das casas.** Consultório, casa do doutor e as 66 portas em 3D. Hoje a visita acontece só no painel.
 4. **As histórias.** Brigas, folclore, política, caminhos de vida, namoro e a propriedade.
 5. **Mais longe.** Cavalo, sertão, as outras cidades, mapa e mapa pequeno no canto.

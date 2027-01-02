@@ -59,6 +59,7 @@ struct Mundo {
 	std::vector<Letreiro> letreiros;
 	std::vector<Tinta> tintas;
 	std::map<std::string, Manequim> pessoas;
+	std::map<std::string, std::vector<Junta>> bichos;
 };
 
 REGRAS_API bool ler_mundo(const std::string& pasta, Mundo& mundo);

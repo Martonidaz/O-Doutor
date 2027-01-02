@@ -15,6 +15,8 @@ const Calado = preload("calado.gd")
 const Boneco = preload("boneco.gd")
 const Portas = preload("portas.gd")
 const Joao = preload("joao.gd")
+const Rua = preload("rua.gd")
+const Bichos = preload("res://regras/bichos.gd")
 const Lida = preload("lida.gd")
 const Prosa = preload("res://vila/prosa.gd")
 const Caderno = preload("res://vila/caderno.gd")
@@ -49,6 +51,8 @@ var moradas := Portas.new()
 var prosa := Prosa.new()
 var caderno := Caderno.new()
 var joao := Joao.new()
+var rua := Rua.new()  # os bichos e quem passa
+var donos: Dictionary  # o que se lê quando um bicho aceita ou recusa: textos/animais.json
 var vida := Lida.new()
 var sentimentos := {"textos": {}}
 var asseio := {"textos": {}}
@@ -71,6 +75,8 @@ func comecar(onde: Dictionary, tela: Node) -> void:
 	textos_dos_casos = ler("atendimentos")
 	conversas = ler("conversas")
 	perigos = ler("perigo")
+	donos = ler("animais")
+	rua.comecar(lugares)
 	sentimentos.textos = ler("sentimentos")
 	asseio.textos = ler("asseio")
 	noticias.set_meta("texto", "")
@@ -116,6 +122,7 @@ func amanhecer() -> void:
 
 # Como em vila/relogio.gd, sem a tela que pisca: um minuto de verdade é uma hora na vila. Numa conversa, a hora espera.
 func passar(segundos: float) -> void:
+	rua.passar(segundos, doutor, hora_de_agora())  # a vida da rua não espera a conversa acabar
 	if conversando or not Partida.relogio_ligado:
 		return
 	Partida.relogio = minf(hora_de_agora() + segundos * Tempo.HORAS_POR_SEGUNDO, Tempo.AMANHECE)
@@ -128,6 +135,7 @@ func passar(segundos: float) -> void:
 	elif not avisou and Partida.relogio >= Tempo.TARDE_DEMAIS:
 		avisou = true
 		avisar(textos.relogio.tarde_demais)
+	comentar(segundos)
 
 
 func arrumar_a_rua() -> void:
@@ -199,6 +207,9 @@ func alvos() -> Array[Dictionary]:
 	for i: int in lugares.ervas.size():
 		if not "Erva%d" % (i + 1) in Partida.feito_hoje:
 			lista.append({"onde": ponto(lugares.ervas[i]), "dica": textos.colher, "acao": colher.bind("Erva%d" % (i + 1))})
+	for bicho in rua.mais_perto(doutor):
+		if Bichos.manso(bicho.tipo) and textos.afagar.has(bicho.tipo):
+			lista.append({"onde": bicho.onde, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
 	lista.append({"onde": ponto(lugares.porta_do_bento), "dica": textos.entrar, "acao": entrar})
 	lista.append({"onde": ponto(lugares.saida), "dica": textos.sair, "acao": sair})
 	lista.append({"onde": ponto(lugares.bancada), "dica": textos.bancada, "acao": abrir_bancada})
@@ -315,6 +326,33 @@ func visitar(visita: Dictionary) -> void:
 	avisar(textos.visita.format(visita.ficha) if Partida.vivo(visita.ficha.id) else textos_dos_casos.luto.visita.format(visita.ficha))
 	if visita.caso.desfecho == "milagre":
 		explicar_milagre(visita.ficha)
+
+
+# Como em vila/montarias.gd. A mordida vem com a etapa das lutas: por enquanto, quem não quer carinho só se afasta.
+func afagar(bicho: RefCounted) -> void:
+	if Bichos.fazer_carinho(Partida, bicho.nome, bicho.tipo) == "aceitou":
+		bicho.receber_carinho()
+		avisar(textos.afagou[bicho.tipo])
+		return
+	Partida.feito_hoje.append("recusou:" + bicho.nome)
+	bicho.fugir(1.5, doutor - bicho.onde, 5.0)
+	avisar(donos.bicho.recusou[bicho.tipo])
+
+
+# Quem passa comenta a fama do doutor, o tempo ou a roupa dele, como em vila/gente.gd.
+func comentar(segundos: float) -> void:
+	if legenda.get_meta("texto") != "":
+		return
+	var alguem := rua.quem_comenta(segundos, doutor, hora_de_agora())
+	if alguem == null:
+		return
+	var assunto: String = Partida.Estado.comentario(Partida.estados())
+	var frases: Array = textos.passantes[faixa(Partida.fama, 40, 60)] + textos.passantes.get(Tempo.tempo_do_dia(Partida.dia, Partida.ano), [])
+	if assunto != "":
+		frases = textos.passantes[assunto]
+	var frase: String = Tempo.saudar(frases[rua.dado.randi() % frases.size()], hora_de_agora())
+	legendar(null, alguem.voz, frase)
+	legenda.set_meta("texto", "\"%s\"" % frase)
 
 
 func colher(erva: String) -> void:

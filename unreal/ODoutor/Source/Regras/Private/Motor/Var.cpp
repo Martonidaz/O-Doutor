@@ -1392,6 +1392,22 @@ Var Var::cubic_interpolate(const Var& ate, const Var& antes, const Var& depois, 
 	return r;
 }
 
+Var Var::move_toward(const Var& ate, const Var& passo) const {
+	const Var falta = ate - *this;
+	const float longe = falta.length().f(), anda = passo.f();
+	return longe <= anda || longe < 0.00001f ? ate : *this + falta / Var(longe) * Var(anda);
+}
+Var Var::limit_length(const Var& maximo) const {
+	const float n = length().f();
+	return n > 0 && static_cast<float>(maximo.f()) < n ? *this / Var(n) * maximo : *this;
+}
+// Pelo caminho mais curto: de 350 a 10 graus são 20 graus, e não 340.
+Var lerp_angle_(const Var& de, const Var& ate, const Var& t) {
+	constexpr double VOLTA = 6.283185307179586;
+	const double falta = std::fmod(ate.f() - de.f(), VOLTA);
+	return de.f() + (std::fmod(2.0 * falta, VOLTA) - falta) * t.f();
+}
+
 Var Var::normalized() const {
 	const float n = std::sqrt(produto(*this, *this));
 	return n == 0.0f ? *this : *this / Var(n);

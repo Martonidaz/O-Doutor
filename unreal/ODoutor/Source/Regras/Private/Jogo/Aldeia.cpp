@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de aldeia/aldeia.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Aldeia.h"
 
+#include "Jogo/Bichos.h"
 #include "Jogo/Boneco.h"
 #include "Jogo/Casos.h"
 #include "Jogo/Cidades.h"
@@ -45,6 +46,8 @@ void Aldeia::preparar() {
 // --- O que o motor conta
 // onde fica cada coisa, de Dados/mundo.json
 // onde ele está agora
+// os bichos e quem passa
+// o que se lê quando um bicho aceita ou recusa: textos/animais.json
 // O que ainda não veio para esta versão responde "nada" a tudo.
 void Aldeia::comecar(Var onde, Var tela) {
 	lugares = onde;
@@ -54,6 +57,8 @@ void Aldeia::comecar(Var onde, Var tela) {
 	textos_dos_casos = ler("atendimentos"_t);
 	conversas = ler("conversas"_t);
 	perigos = ler("perigo"_t);
+	donos = ler("animais"_t);
+	rua.chama("comecar", {lugares});
 	sentimentos["textos"] = ler("sentimentos"_t);
 	asseio["textos"] = ler("asseio"_t);
 	noticias.chama("set_meta", {"texto"_t, ""_t});
@@ -101,6 +106,7 @@ void Aldeia::amanhecer() {
 // --- O relógio ---------------------------------------------------------------
 // Como em vila/relogio.gd, sem a tela que pisca: um minuto de verdade é uma hora na vila. Numa conversa, a hora espera.
 void Aldeia::passar(Flu segundos) {
+	rua.chama("passar", {segundos, doutor, hora_de_agora()});  // a vida da rua não espera a conversa acabar
 	if (conversando || !do_jogo("Partida").at("relogio_ligado")) {
 		return;
 	}
@@ -115,6 +121,7 @@ void Aldeia::passar(Flu segundos) {
 		avisou = true;
 		avisar(textos.at("relogio").at("tarde_demais"));
 	}
+	comentar(segundos);
 }
 
 void Aldeia::arrumar_a_rua() {
@@ -192,6 +199,11 @@ Var Aldeia::alvos() {
 	for (Int i : cada(lugares.at("ervas").size())) {
 		if (!do_jogo("Partida").at("feito_hoje").contem("Erva%d"_t % (i + 1))) {
 			lista.append(Var::dicio({{"onde", ponto(lugares.at("ervas").at(i))}, {"dica", textos.at("colher")}, {"acao", funcao([this](Var a0) { colher(a0); }).bind("Erva%d"_t % (i + 1))}}));
+		}
+	}
+	for (Var bicho : cada(rua.chama("mais_perto", {doutor}))) {
+		if (Bichos::manso(bicho.at("tipo")) && textos.at("afagar").has(bicho.at("tipo"))) {
+			lista.append(Var::dicio({{"onde", bicho.at("onde")}, {"dica", textos.at("afagar").at(bicho.at("tipo"))}, {"acao", funcao([this](Var a0) { afagar(a0); }).bind(bicho)}, {"cede", 1.2}}));
 		}
 	}
 	lista.append(Var::dicio({{"onde", ponto(lugares.at("porta_do_bento"))}, {"dica", textos.at("entrar")}, {"acao", funcao([this]() { entrar(); })}}));
@@ -325,6 +337,37 @@ void Aldeia::visitar(Var visita) {
 	if (visita.at("caso").at("desfecho") == "milagre"_t) {
 		explicar_milagre(visita.at("ficha"));
 	}
+}
+
+// Como em vila/montarias.gd. A mordida vem com a etapa das lutas: por enquanto, quem não quer carinho só se afasta.
+void Aldeia::afagar(Var bicho) {
+	if (Bichos::fazer_carinho(do_jogo("Partida"), bicho.at("nome"), bicho.at("tipo")) == "aceitou"_t) {
+		bicho.chama("receber_carinho", {});
+		avisar(textos.at("afagou").at(bicho.at("tipo")));
+		return;
+	}
+	do_jogo("Partida").at("feito_hoje").append("recusou:"_t + bicho.at("nome"));
+	bicho.chama("fugir", {1.5, doutor - bicho.at("onde"), 5.0});
+	avisar(donos.at("bicho").at("recusou").at(bicho.at("tipo")));
+}
+
+// Quem passa comenta a fama do doutor, o tempo ou a roupa dele, como em vila/gente.gd.
+void Aldeia::comentar(Flu segundos) {
+	if (legenda.chama("get_meta", {"texto"_t}) != ""_t) {
+		return;
+	}
+	Fixo alguem = rua.chama("quem_comenta", {segundos, doutor, hora_de_agora()});
+	if (alguem == Var()) {
+		return;
+	}
+	Tex assunto = do_jogo("Partida").at("Estado").chama("comentario", {do_jogo("Partida").chama("estados", {})});
+	Var frases = EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, textos.at("passantes").at(faixa(do_jogo("Partida").at("fama"), 40, 60)), textos.at("passantes").get(Tempo::tempo_do_dia(do_jogo("Partida").at("dia"), do_jogo("Partida").at("ano")), Var::lista({}))}.valor();
+	if (assunto != ""_t) {
+		frases = textos.at("passantes").at(assunto);
+	}
+	Tex frase = EmOrdem{[&](const Var& o1, const Var& o2) { return Tempo::saudar(o1, o2); }, frases.at(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 % o2; }, rua.at("dado").chama("randi", {}), frases.size()}.valor()), hora_de_agora()}.valor();
+	legendar(Var(), alguem.at("voz"), frase);
+	legenda.chama("set_meta", {"texto"_t, "\"%s\""_t % frase});
 }
 
 void Aldeia::colher(Tex erva) {
@@ -633,6 +676,8 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"prosa", campo<&Aldeia::prosa>()},
 		{"caderno", campo<&Aldeia::caderno>()},
 		{"joao", campo<&Aldeia::joao>()},
+		{"rua", campo<&Aldeia::rua>()},
+		{"donos", campo<&Aldeia::donos>()},
 		{"vida", campo<&Aldeia::vida>()},
 		{"sentimentos", campo<&Aldeia::sentimentos>()},
 		{"asseio", campo<&Aldeia::asseio>()},
@@ -658,6 +703,8 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"Boneco", {[](const Aldeia&) -> Var { return Classe::de("boneco"); }, nullptr}},
 		{"Portas", {[](const Aldeia&) -> Var { return Classe::de("portas"); }, nullptr}},
 		{"Joao", {[](const Aldeia&) -> Var { return Classe::de("joao"); }, nullptr}},
+		{"Rua", {[](const Aldeia&) -> Var { return Classe::de("rua"); }, nullptr}},
+		{"Bichos", {[](const Aldeia&) -> Var { return Classe::de("bichos"); }, nullptr}},
 		{"Lida", {[](const Aldeia&) -> Var { return Classe::de("lida"); }, nullptr}},
 		{"Prosa", {[](const Aldeia&) -> Var { return Classe::de("conversa"); }, nullptr}},
 		{"Caderno", {[](const Aldeia&) -> Var { return Classe::de("caderno"); }, nullptr}},
@@ -692,6 +739,8 @@ static const Metodos<Aldeia>& metodos_Aldeia() {
 		{"fechar_painel", [](Aldeia& e, const Args& a) -> Var { return a.size() <= 0 ? (e.fechar_painel(), Var()) : (e.fechar_painel(a[0]), Var()); }},
 		{"bater", [](Aldeia& e, const Args& a) -> Var { return (e.bater(a[0]), Var()); }},
 		{"visitar", [](Aldeia& e, const Args& a) -> Var { return (e.visitar(a[0]), Var()); }},
+		{"afagar", [](Aldeia& e, const Args& a) -> Var { return (e.afagar(a[0]), Var()); }},
+		{"comentar", [](Aldeia& e, const Args& a) -> Var { return (e.comentar(a[0]), Var()); }},
 		{"colher", [](Aldeia& e, const Args& a) -> Var { return (e.colher(a[0]), Var()); }},
 		{"entrar", [](Aldeia& e, const Args& a) -> Var { return (e.entrar(), Var()); }},
 		{"sair", [](Aldeia& e, const Args& a) -> Var { return (e.sair(), Var()); }},

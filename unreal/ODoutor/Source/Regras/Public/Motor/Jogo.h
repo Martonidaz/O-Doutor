@@ -34,6 +34,13 @@ struct NaTela {
 // "dias" conta os dias desde o começo, com a fração da hora: move as nuvens e muda a lua.
 struct Ceu { double hora, altura_do_sol, forca, longe; Cor alto, horizonte, luz, ambiente, nevoa; double nuvens, escuro, dias; };
 
+// Um bicho perto do doutor: onde está (metros do Godot) e quanto gira cada junta. O quarto número, se não for zero, é
+// quantos metros a junta sobe. "abertas" diz se ele está de asa aberta.
+struct Giro { std::string junta; double x, y, z, sobe; };
+struct Bicho { std::string nome; Medidas onde; std::vector<Giro> giros; bool abertas; };
+// Quem passa na rua. "anda" são metros por segundo.
+struct Andante { std::string nome; Medidas onde; double anda; };
+
 class REGRAS_API Jogo {
 public:
 	// pasta_do_jogo tem "textos", "som" e "lugares.json". Devolve falso se falta algum arquivo.
@@ -57,6 +64,9 @@ public:
 	static void mostrar_doenca(const std::string& doenca);  // idem: quem espera no alpendre passa a mostrar esta doença
 	static uint64_t dia();  // muda quando a noite passa ou um doente vai embora: hora de rever quem está na rua
 	static std::vector<Gente> na_rua();
+	static std::vector<Bicho> bichos();
+	static std::vector<Andante> andantes();
+	static void esbarrou(const std::string& nome, double x, double z, double nx, double nz);  // o motor viu a parede: onde o andante ficou, e para onde ela aponta
 	static Manequim corpo_de_hoje(const std::string& nome, const Manequim& sao);  // o mesmo corpo, com a doença que a pessoa tem agora
 	static std::string falando_com();  // o nome em mundo.json, ou ""
 	static bool em_consulta(Medidas& camera, Medidas& medico);  // de onde se vê a consulta, e onde o doutor fica

@@ -193,6 +193,15 @@ static Forma entortar(Forma f, const Eixos& e) {
 	return f;
 }
 
+static std::vector<Junta> juntas(const Var& lista) {
+	std::vector<Junta> todas;
+	for (const Var& j : cada(lista)) {
+		todas.push_back({j.at("nome").s(), static_cast<int>(j.at("pai").i()), static_cast<int>(j.get("m", -1).i()),
+			static_cast<int>(j.get("c", -1).i()), medidas(j.at("t"))});
+	}
+	return todas;
+}
+
 bool ler_mundo(const std::string& pasta, Mundo& m) {
 	std::string dados, texto;
 	if (!Pastas::ler_arquivo(pasta + "/mundo.json", texto) || !Pastas::ler_arquivo(pasta + "/mundo.bin", dados)) {
@@ -292,11 +301,11 @@ bool ler_mundo(const std::string& pasta, Mundo& m) {
 			for (size_t i = 0; i < g.size(); ++i) g[i] = pose.at(static_cast<int64_t>(i)).f();
 			c.poses.push_back(g);
 		}
-		for (const Var& j : cada(f.at("juntas"))) {
-			c.juntas.push_back({j.at("nome").s(), static_cast<int>(j.at("pai").i()), static_cast<int>(j.get("m", -1).i()),
-				static_cast<int>(j.get("c", -1).i()), medidas(j.at("t"))});
-		}
+		c.juntas = juntas(f.at("juntas"));
 		m.pessoas[nome.s()] = std::move(c);
+	}
+	for (const Var& nome : cada(tudo.at("bichos").keys())) {
+		m.bichos[nome.s()] = juntas(tudo.at("bichos").at(nome));
 	}
 	return erros() == 0;
 }

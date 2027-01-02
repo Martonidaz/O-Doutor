@@ -11,6 +11,10 @@ const Serras = preload("res://vila/serras.gd")
 const Corpo = preload("res://vila/corpo.gd")
 const Jeitos = preload("res://vila/jeitos.gd")
 const Tracos = preload("res://vila/tracos.gd")
+const PASSANTES := 9  # quem anda na rua, sorteado como no Godot. O nome do corpo é "passante 0", "passante 1"...
+# As cabras e os bodes soltos na rua são só desta versão: no sertão elas andavam pela vila, e quem se cercava era a roça.
+const CRIACAO: Array = [["cabra", "8a6a4a", Vector3(19.5, 0, 5.0), 2.4], ["cabra", "3a322c", Vector3(19.5, 0, 5.0), 2.4],
+	["bode", "6a4a34", Vector3(-19.5, 0, -10.0), 2.4], ["cabra", "b09a7c", Vector3(-19.5, 0, -10.0), 2.4]]
 const PASTA := "res://../../unreal/ODoutor/Content/Dados/"
 const BYTES_POR_PONTO := 36  # posição (3 x 4), normal (3 x 4), cor (4 x 1) e lugar na textura (2 x 4)
 # O que anda ou muda durante o jogo sai à parte, e não como cenário.
@@ -69,6 +73,7 @@ func exportar() -> void:
 			cenario(filho, mundo)
 	var onde := {}
 	lugares(vila, onde)
+	mundo.bichos = bichos(vila, onde, load(arte + "bichos.gd"))
 	await pessoas(vila, mundo.pessoas)
 	await gravar_texturas()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PASTA))
@@ -277,6 +282,14 @@ func pessoas(vila: Node3D, lista: Dictionary) -> void:
 		await process_frame
 		lista[nome] = gente(boneco)
 		boneco.free()
+	for i in PASSANTES:
+		var boneco: Node3D = Pessoa.instantiate()
+		vila.add_child(boneco)
+		Aparencia.por(boneco, Aparencia.sortear(i, 1))
+		await process_frame
+		await process_frame
+		lista["passante %d" % i] = gente(boneco)
+		boneco.free()
 	# O doutor desta versão também é gente: no Godot ele é o boneco simples, que o guarda-roupa veste.
 	var doutor: Node3D = Pessoa.instantiate()
 	vila.add_child(doutor)
@@ -347,6 +360,31 @@ func arvore(boneco: Node3D) -> Dictionary:
 			junta.c = cobertura(no)
 		juntas.append(junta)
 	return {"juntas": juntas, "tamanho": [boneco.scale.x, boneco.scale.y, boneco.scale.z]}
+
+
+# Cada bicho da rua: quem é e por onde anda vai para lugares.json, e o corpo, para mundo.json.
+func bichos(vila: Node3D, onde: Dictionary, arte: GDScript) -> Dictionary:
+	var corpos := {}
+	onde.bichos = []
+	var lista: Array = vila.get_node("Bichos").get_children().map(func(b: Node3D) -> Array:
+		return [String(b.name), b.tipo, b.cor, b.centro, b.cercado, b.global_position])
+	for i in CRIACAO.size():
+		var c: Array = CRIACAO[i]
+		lista.append(["criacao_%d" % i, c[0], Color(c[1]), c[2], c[3], c[2] + Vector3(1.0 * (i % 2), 0, 1.0 - i % 3)])
+	for b: Array in lista:
+		var corpo: Node3D = arte.fazer(b[1], b[2])
+		vila.add_child(corpo)
+		if corpo.get_child_count() == 0:
+			corpo.free()  # as feras vêm com a etapa das lutas
+			continue
+		corpos[b[0]] = arvore(corpo).juntas
+		onde.bichos.append({"nome": b[0], "tipo": b[1], "centro": [b[3].x, b[3].y, b[3].z], "cercado": b[4], "onde": [b[5].x, 0.0, b[5].z]})
+		corpo.free()
+	# Os pontos por onde se passeia, e quem passeia.
+	onde.caminhos = vila.perigo.caminhos(0).map(func(p: Vector3) -> Array: return [p.x, p.y, p.z])
+	onde.passantes = range(PASSANTES).map(func(i: int) -> Dictionary:
+		return {"nome": "passante %d" % i, "voz": "passante %s %d" % ["mulher" if Aparencia.sortear(i, 1).get("usa_saia", false) else "homem", i % 3 + 1]})
+	return corpos
 
 
 func lugares(vila: Node3D, onde: Dictionary) -> void:

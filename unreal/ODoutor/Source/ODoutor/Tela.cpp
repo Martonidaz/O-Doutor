@@ -53,7 +53,7 @@ void STelaDoJogo::Construct(const FArguments& Argumentos)
 			SNew(SBox).WidthOverride(900)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center) [ SAssignNew(Legenda, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Italic", 17)).AutoWrapText(true).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center) [ SAssignNew(Legenda, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Italic", 17)).WrapTextAt(900.f).Justification(ETextJustify::Center).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 14) [ SAssignNew(Dica, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(OURO).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
 			]
 		]

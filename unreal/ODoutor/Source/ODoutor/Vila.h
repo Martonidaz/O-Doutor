@@ -5,6 +5,7 @@
 
 #include "Vila.generated.h"
 
+class ABicho;
 class APessoa;
 class UDirectionalLightComponent;
 class UFormas;
@@ -26,6 +27,7 @@ public:
 	void Montar(UFormas* Dono);
 	void Povoar();  // põe na rua quem está nela agora, e tira quem saiu
 	void AcertarOCeu();
+	void MoverARua();  // a cada quadro
 	APessoa* Quem(const FString& Nome) const;
 
 	UPROPERTY()
@@ -50,4 +52,8 @@ private:
 	TArray<TObjectPtr<UTextRenderComponent>> QueViram;  // as placas que olham sempre para a câmera
 	UPROPERTY()
 	TMap<FString, TObjectPtr<APessoa>> Gente;
+	UPROPERTY()
+	TMap<FString, TObjectPtr<APessoa>> Andantes;
+	UPROPERTY()
+	TMap<FString, TObjectPtr<ABicho>> Bichos;
 };

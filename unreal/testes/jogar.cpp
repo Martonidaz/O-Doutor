@@ -1,9 +1,11 @@
 // Joga pela mesma porta que o Unreal usa (Motor/Jogo.h), sem o Unreal: anda até as pessoas, aperta botões, dorme,
 // guarda e abre de novo. Quem compila e roda é unreal/testes/conferir.sh. Precisa de unreal/exportar.sh antes.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <random>
 
 #include "Motor/Jogo.h"
@@ -119,6 +121,48 @@ int main(int, char** v) {
 		conferir(p.quadril > 0.7 && p.quadril < 0.83, "a altura do quadril");
 	}
 	conferir(maior > 0.3 && menor < -0.3, "a perna vai e volta");
+	// A rua sem ninguém mandando: em dois minutos de manhã, bicho e gente saem do lugar, e toda junta que gira existe no corpo.
+	Jogo::acertar_hora(9.0);
+	std::map<std::string, double> andou;
+	std::map<std::string, doutor::Medidas> estava;
+	size_t sem_junta = 0, perto = 0, passam = 0;
+	for (int i = 0; i < 3600; ++i) {
+		Jogo::passar(1.0 / 30.0, 3, 5);
+		auto somar = [&](const std::string& nome, const doutor::Medidas& onde) {
+			if (estava.count(nome)) {
+				andou[nome] += std::hypot(onde[9] - estava[nome][9], onde[11] - estava[nome][11]);
+			}
+			estava[nome] = onde;
+		};
+		const auto bichos = Jogo::bichos();
+		for (const doutor::Bicho& b : bichos) {
+			somar(b.nome, b.onde);
+			const auto corpo = vila.bichos.find(b.nome);
+			for (const doutor::Giro& g : b.giros) {
+				sem_junta += corpo == vila.bichos.end() || std::none_of(corpo->second.begin(), corpo->second.end(), [&g](const doutor::Junta& j) { return j.nome == g.junta; });
+			}
+		}
+		const auto andantes = Jogo::andantes();
+		for (const doutor::Andante& a : andantes) {
+			somar(a.nome, a.onde);
+			conferir(i > 0 || vila.pessoas.count(a.nome), "andante sem corpo: " + a.nome);
+		}
+		perto = bichos.size();
+		passam = andantes.size();
+	}
+	size_t parados = 0;
+	for (const auto& [nome, metros] : andou) {
+		parados += metros < 1.0;
+		conferir(metros < 1300, nome + " correu demais");
+	}
+	conferir(perto > 10 && passam == 9, "há bichos e nove andantes na rua");
+	conferir(sem_junta == 0, std::to_string(sem_junta) + " giros para juntas que o corpo não tem");
+	conferir(parados == 0, std::to_string(parados) + " não saíram do lugar em dois minutos");
+	Jogo::acertar_hora(23.0);
+	Jogo::passar(0.1, 3, 5);
+	conferir(Jogo::andantes().size() == 3, "de noite quase todos estão em casa");
+	std::printf("   %zu bichos e %zu pessoas andando na rua\n", perto, passam);
+
 	// Quem adoece é esculpido de novo: as mesmas juntas, outras formas, e as mãos fazem o que a doença manda.
 	doutor::Manequim doente;
 	std::string quem;

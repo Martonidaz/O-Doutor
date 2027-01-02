@@ -3,6 +3,7 @@
 
 #include "Motor/Tela.h"
 
+#include "Jogo/Rua.h"
 #include "Jogo/Portas.h"
 #include "Jogo/Lida.h"
 #include "Jogo/Joao.h"
@@ -38,6 +39,8 @@ struct REGRAS_API Aldeia : No {
 	Fixo prosa = novo<Conversa>();
 	Fixo caderno = novo<Caderno>();
 	Fixo joao = novo<Joao>();
+	Fixo rua = novo<Rua>();
+	Var donos = Var::dicio({});
 	Fixo vida = novo<Lida>();
 	Fixo sentimentos = Var::dicio({{"textos", Var::dicio({})}});
 	Fixo asseio = Var::dicio({{"textos", Var::dicio({})}});
@@ -83,6 +86,8 @@ struct REGRAS_API Aldeia : No {
 	void fechar_painel(Bol cala = true);
 	void bater(Tex id);
 	void visitar(Var visita);
+	void afagar(Var bicho);
+	void comentar(Flu segundos);
 	void colher(Tex erva);
 	void entrar();
 	void sair();
