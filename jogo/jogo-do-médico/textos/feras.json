@@ -19,7 +19,7 @@
     "raposa": "A raposa",
     "tatu": "O tatu"
   },
-  "porte": {"mirrado": " Este é pequeno e magro.", "comum": "", "grande": " É dos grandes."},
+  "porte": {"mirrado": " É um bicho pequeno e magro.", "comum": "", "grande": " É um bicho dos grandes."},
  "do_porte": {"mirrado": ", de porte pequeno", "comum": "", "grande": ", de porte grande"},
  "conversa": {
   "dica": "E   Lidar com o bicho sem bater",
