@@ -19,6 +19,8 @@ Liga os aparelhos de quem joga junto em casas diferentes. Ele só repassa recado
 
 Enquanto `SERVIDOR` está vazio, o jogo não mostra a opção da internet.
 
+O endereço fica público, no repositório e dentro do jogo. A Cloudflare costuma criar `SUA-CONTA` a partir do e-mail: troque antes em **Workers & Pages**, **Your subdomain**. Depois da troca, o endereço novo leva alguns minutos para funcionar. Trocar com o jogo já publicado desliga a internet nas versões antigas.
+
 Quem prefere o terminal: `npm install`, `npx wrangler login` e `npm run deploy`, nesta pasta.
 
 ## Os arquivos
