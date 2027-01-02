@@ -51,7 +51,8 @@ void Prosa::preparar() {
 // de afinidade, quando a mentira aparece dias depois
 // De 5 a 95: nada é certo, e nada é impossível. "fala" é a chance de convencer, que vem da oratória e da fama.
 // "medo" é a de intimidar. Quem gosta de você escuta mais, e um amigo não tem medo de você.
-Int Prosa::chance(Tex jeito, Int fala, Int medo, Int afinidade) {
+// "resiste" é o quanto esta pessoa é difícil para este jeito: vem de regras/dificuldade.gd.
+Int Prosa::chance(Tex jeito, Int fala, Int medo, Int afinidade, Int resiste) {
 	Fixo conta = 100;
 	if (const Var caso_ = jeito; true) {
 		if (caso_ == "convencer"_t) {
@@ -64,7 +65,7 @@ Int Prosa::chance(Tex jeito, Int fala, Int medo, Int afinidade) {
 			return 100;  // ignorar não depende de sorte
 		}
 	}
-	return clampi_(conta, 5, 95);
+	return clampi_(conta - resiste, 5, 95);
 }
 
 // Quantos segundos a pessoa espera a sua resposta, depois de acabar de falar. Um amigo espera mais.
@@ -73,7 +74,7 @@ Flu Prosa::paciencia(Tex texto, Int afinidade) {
 }
 
 static const Classe::Registro registro_Prosa("prosa", {
-	{"chance", [](const Args& a) -> Var { return Var(Prosa::chance(a[0], a[1], a[2], a[3])); }},
+	{"chance", [](const Args& a) -> Var { return a.size() <= 4 ? Var(Prosa::chance(a[0], a[1], a[2], a[3])) : Var(Prosa::chance(a[0], a[1], a[2], a[3], a[4])); }},
 	{"paciencia", [](const Args& a) -> Var { return Var(Prosa::paciencia(a[0], a[1])); }},
 }, &Prosa::preparar);
 

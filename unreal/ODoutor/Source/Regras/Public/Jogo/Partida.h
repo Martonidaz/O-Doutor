@@ -6,6 +6,7 @@
 #include "Jogo/Tempo.h"
 #include "Jogo/Impostos.h"
 #include "Jogo/Dupla.h"
+#include "Jogo/Dificuldade.h"
 namespace doutor {
 
 struct REGRAS_API Partida : Objeto {
@@ -239,13 +240,13 @@ struct REGRAS_API Partida : Objeto {
 	Tex subornar();
 	Int procurado();
 	void agredir();
-	Bol convencer();
+	Bol convencer(Tex quem = ""_t);
 	Var armas();
 	void trocar_de_arma();
 	Bol comprar_arma(Tex id);
 	void ganhar_arma(Tex id);
-	Int chance_na_briga(Tex jeito, Tex humor, Bol machucado = false);
-	Bol falar_na_briga(Tex jeito, Tex humor, Bol machucado = false);
+	Int chance_na_briga(Tex jeito, Tex humor, Bol machucado = false, Var ficha = Dificuldade::NEUTRA);
+	Bol falar_na_briga(Tex jeito, Tex humor, Bol machucado = false, Var ficha = Dificuldade::NEUTRA);
 	Bol gastar_folego(Flu quanto);
 	Var acabar_briga(Tex como, Bol comecou = false, Bol ele_tinha_arma = false);
 	void resolver_encontro(Var resultado, Tex quem);
@@ -322,10 +323,10 @@ struct REGRAS_API Partida : Objeto {
 	void cobrar_mentiras();
 	Bol pode_viver(Var resposta);
 	void conviver(Tex quem, Var efeito);
-	Int chance_de_convencer();
-	Tex chance_escrita(Var resposta);
-	Int chance_de_intimidar();
-	Bol intimidar();
+	Int chance_de_convencer(Tex quem = ""_t);
+	Tex chance_escrita(Var resposta, Tex quem = ""_t);
+	Int chance_de_intimidar(Tex quem = ""_t);
+	Bol intimidar(Tex quem = ""_t);
 	Int chance_de_carinho(Int amizade, Int arisco);
 	Int chance_de_ataque(Int amizade, Int bravo);
 	Bol aceita_sela(Int exige);

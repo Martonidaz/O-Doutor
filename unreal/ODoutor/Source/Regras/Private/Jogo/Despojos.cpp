@@ -15,6 +15,8 @@ Var Despojos::DEIXA;
 // A caça miúda, de regras/caca.gd.
 // Quantos golpes de dano 1 aguenta quem não briga. A garrucha tira 4: um tiro certo derruba qualquer um destes.
 Var Despojos::FOLEGO;
+// O bicho grande deixa mais, e o mirrado deixa menos. Cada número soma ao de DEIXA. O couro é um só: bicho nenhum tem dois.
+Var Despojos::PORTE;
 // Cangati e jundiá são de couro liso. Agulha e cavala têm escama miúda demais para servir.
 Var Despojos::COM_ESCAMA;
 
@@ -40,12 +42,47 @@ void Despojos::preparar() {
 		{"cutia", Var::dicio({{"caca", 2}, {"couro_miudo", 1}, {"sebo", 1}})}
 	});
 	FOLEGO = Var::dicio({{"veado", 4}, {"raposa", 2}, {"tatu", 2}});
+	PORTE = Var::dicio({
+		{"grande", Var::dicio({
+			{"cobra", Var::dicio({{"sebo", 1}})},
+			{"teiu", Var::dicio({{"sebo", 1}, {"caca", 1}})},
+			{"caititu", Var::dicio({{"caca", 2}})},
+			{"jacare", Var::dicio({{"caca", 2}, {"sebo", 1}})},
+			{"onca", Var::dicio({{"dente", 1}, {"sebo", 1}})},
+			{"pintada", Var::dicio({{"dente", 2}, {"sebo", 1}})},
+			{"veado", Var::dicio({{"caca", 2}})},
+			{"raposa", Var::dicio({{"sebo", 1}})},
+			{"tatu", Var::dicio({{"caca", 1}})}
+		})},
+		{"mirrado", Var::dicio({
+			{"teiu", Var::dicio({{"sebo", -1}})},
+			{"caititu", Var::dicio({{"caca", -1}})},
+			{"jacare", Var::dicio({{"caca", -1}})},
+			{"onca", Var::dicio({{"dente", -1}})},
+			{"veado", Var::dicio({{"caca", -1}})},
+			{"tatu", Var::dicio({{"caca", -1}})}
+		})}
+	});
 	COM_ESCAMA = Var::lista({"piaba"_t, "piau"_t, "traira"_t, "curimata"_t, "cioba"_t, "garoupa"_t});
 }
 
-void Despojos::levar(Tex bicho, Var partida) {
-	for (Tex coisa : cada(DEIXA.at(bicho))) {
-		partida.at("Oficio").chama("por", {coisa, DEIXA.at(bicho).at(coisa), partida});
+// O que sai deste bicho, já com o porte. O que dá zero não entra na lista.
+Var Despojos::de(Tex bicho, Tex porte) {
+	Var muda = PORTE.get(porte, Var::dicio({})).get(bicho, Var::dicio({}));
+	Fixo lista = Var::dicio({});
+	for (Tex coisa : cada(DEIXA.at(bicho).keys() + muda.keys())) {
+		Int quantos = Int(DEIXA.at(bicho).get(coisa, 0)) + Int(muda.get(coisa, 0));
+		if (quantos > 0) {
+			lista[coisa] = quantos;
+		}
+	}
+	return lista;
+}
+
+void Despojos::levar(Tex bicho, Var partida, Tex porte) {
+	Fixo lista = de(bicho, porte);
+	for (Tex coisa : cada(lista)) {
+		partida.at("Oficio").chama("por", {coisa, lista.at(coisa), partida});
 	}
 }
 
@@ -55,7 +92,8 @@ Int Despojos::escamas(Tex peixe, Int postas) {
 }
 
 static const Classe::Registro registro_Despojos("despojos", {
-	{"levar", [](const Args& a) -> Var { return (Despojos::levar(a[0], a[1]), Var()); }},
+	{"de", [](const Args& a) -> Var { return a.size() <= 1 ? Var(Despojos::de(a[0])) : Var(Despojos::de(a[0], a[1])); }},
+	{"levar", [](const Args& a) -> Var { return a.size() <= 2 ? (Despojos::levar(a[0], a[1]), Var()) : (Despojos::levar(a[0], a[1], a[2]), Var()); }},
 	{"escamas", [](const Args& a) -> Var { return Var(Despojos::escamas(a[0], a[1])); }},
 }, &Despojos::preparar);
 

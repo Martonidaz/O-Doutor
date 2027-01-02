@@ -354,7 +354,7 @@ Bol Politica::pedir(Tex bloco, Tex como, Var partida) {
 	partida.at("feito_hoje").append("voto:"_t + bloco);
 	if (const Var caso_ = como; true) {
 		if (caso_ == "convencer"_t) {
-			if (!partida.chama("convencer", {})) {
+			if (!partida.chama("convencer", {bloco})) {
 				return false;
 			}
 			EmOrdem{[&](const Var& o2, const Var& o3) { return mudar(bloco, o2, o3, partida); }, politica.at("apoio"), 0.7 * palavra(partida)}.valor();
@@ -369,7 +369,7 @@ Bol Politica::pedir(Tex bloco, Tex como, Var partida) {
 			}
 		} else if (caso_ == "medo"_t) {
 			partida.chama("aproximar", {bloco, -8});
-			if (!partida.chama("intimidar", {})) {
+			if (!partida.chama("intimidar", {bloco})) {
 				return false;
 			}
 			mudar(bloco, politica.at("apoio"), 13, partida);

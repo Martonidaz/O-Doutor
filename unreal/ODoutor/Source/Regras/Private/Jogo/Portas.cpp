@@ -371,7 +371,7 @@ void Portas::perguntar(Tex id, Tex fala, Var respostas, Var depois, Bol de_todos
 		if (resposta.has("jeito"_t)) {
 			texto = vila.at("prosa").chama("escrever_chance", {id, texto, resposta.at("jeito")});
 		} else if (resposta.get("convencer"_t, false)) {
-			texto += "     (convencer: %d%%)"_t % do_jogo("Partida").chama("chance_de_convencer", {});
+			texto += "     (convencer: %d%%)"_t % do_jogo("Partida").chama("chance_de_convencer", {id});
 		}
 		opcoes.append(opcao(texto, Var::de_funcao([this](const Args& a) -> Var { return a.size() <= 3 ? (resolver(a[0], a[1], a[2]), Var()) : (resolver(a[0], a[1], a[2], a[3]), Var()); }).bind(id, resposta, depois, de_todos), do_jogo("Partida").chama("pode_viver", {resposta})));
 	}
@@ -387,7 +387,7 @@ void Portas::resolver(Tex id, Var resposta, Var depois, Bol de_todos) {
 		if (!do_jogo("Partida").chama("tentar_jeito", {resposta.at("jeito"), id})) {
 			valeu = resposta.at("falha");
 		}
-	} else if (resposta.get("convencer"_t, false) && !do_jogo("Partida").chama("convencer", {})) {
+	} else if (resposta.get("convencer"_t, false) && !do_jogo("Partida").chama("convencer", {id})) {
 		valeu = resposta.at("falha");
 	}
 	mudar(id, valeu);
@@ -437,12 +437,12 @@ void Portas::receber(Tex id) {
 		if (caso_ == "convida"_t) {
 			opcoes.append(opcao(textos.at("opcoes").at("entrar"), funcao([this](Var a0, Var a1) { entrar(a0, a1); }).bind(id, "convidado"_t)));
 		} else if (caso_ == "porta"_t) {
-			opcoes.append(EmOrdem{[&](const Var& o1, const Var& o2) { return opcao(o1, o2); }, "%s     (convencer: %d%%)"_t % Var::lista({textos.at("opcoes").at("pedir"), do_jogo("Partida").chama("chance_de_convencer", {})}), funcao([this](Var a0) { pedir_para_entrar(a0); }).bind(id)}.valor());
+			opcoes.append(EmOrdem{[&](const Var& o1, const Var& o2) { return opcao(o1, o2); }, "%s     (convencer: %d%%)"_t % Var::lista({textos.at("opcoes").at("pedir"), do_jogo("Partida").chama("chance_de_convencer", {id})}), funcao([this](Var a0) { pedir_para_entrar(a0); }).bind(id)}.valor());
 			opcoes.append(engrossar(id));
 		} else if (caso_ == "frio"_t) {
 			opcoes.append(engrossar(id));
 			if (de_madrugada) {
-				opcoes.append(EmOrdem{[&](const Var& o1, const Var& o2) { return opcao(o1, o2); }, "%s     (convencer: %d%%)"_t % Var::lista({textos.at("opcoes").at("errou"), do_jogo("Partida").chama("chance_de_convencer", {})}), funcao([this](Var a0) { errar_de_casa(a0); }).bind(id)}.valor());
+				opcoes.append(EmOrdem{[&](const Var& o1, const Var& o2) { return opcao(o1, o2); }, "%s     (convencer: %d%%)"_t % Var::lista({textos.at("opcoes").at("errou"), do_jogo("Partida").chama("chance_de_convencer", {id})}), funcao([this](Var a0) { errar_de_casa(a0); }).bind(id)}.valor());
 			} else {
 				opcoes.append(opcao(textos.at("opcoes").at("desculpa"), funcao([=, this]() {
 					uma_vez_por_dia("saude:"_t, id, Var::dicio({{"intimidade", 3}}));
@@ -480,7 +480,7 @@ void Portas::dizer_na_porta(Tex id, Tex texto, Var quem) {
 
 void Portas::pedir_para_entrar(Tex id) {
 	// Uma tentativa por dia: insistir até dar certo não é conversa, é sorteio.
-	if (do_jogo("Partida").at("feito_hoje").contem("pediu:"_t + id) || !do_jogo("Partida").chama("convencer", {})) {
+	if (do_jogo("Partida").at("feito_hoje").contem("pediu:"_t + id) || !do_jogo("Partida").chama("convencer", {id})) {
 		if (!do_jogo("Partida").at("feito_hoje").contem("pediu:"_t + id)) {
 			do_jogo("Partida").at("feito_hoje").append("pediu:"_t + id);
 		}
@@ -496,7 +496,7 @@ void Portas::pedir_para_entrar(Tex id) {
 Var Portas::engrossar(Tex id) {
 	return EmOrdem{[&](const Var& o1, const Var& o3) { return opcao(o1, funcao([=, this]() {
 		do_jogo("Partida").at("feito_hoje").append("pediu:"_t + id);
-		Bol recuou = do_jogo("Partida").chama("intimidar", {});
+		Bol recuou = do_jogo("Partida").chama("intimidar", {id});
 		mudar(id, Var::dicio({{"intimidade", -12}}));
 		if (!recuou) {
 			dizer_na_porta(id, textos.at("engrossou").at("nao"));
@@ -505,11 +505,11 @@ Var Portas::engrossar(Tex id) {
 		do_jogo("Som").chama("falar", {"Narrador"_t, textos.at("engrossou").at("sim")});
 		Var opcoes = Var::lista({opcao(textos.at("opcoes").at("entrar"), funcao([this](Var a0, Var a1) { entrar(a0, a1); }).bind(id, "convidado"_t))});
 		vila.at("painel").chama("mostrar", {fichas.at(id).at("nome"), textos.at("engrossou").at("sim"), opcoes});
-	}), o3); }, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, textos.at("opcoes").at("engrossar"), do_jogo("Partida").chama("chance_escrita", {Var::dicio({{"intimidar", true}})})}.valor(), !do_jogo("Partida").at("feito_hoje").contem("pediu:"_t + id)}.valor();
+	}), o3); }, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, textos.at("opcoes").at("engrossar"), do_jogo("Partida").chama("chance_escrita", {Var::dicio({{"intimidar", true}}), id})}.valor(), !do_jogo("Partida").at("feito_hoje").contem("pediu:"_t + id)}.valor();
 }
 
 void Portas::errar_de_casa(Tex id) {
-	Bol colou = do_jogo("Partida").chama("convencer", {});
+	Bol colou = do_jogo("Partida").chama("convencer", {id});
 	uma_vez_por_dia("errou:"_t, id, Var::dicio({{"intimidade", (colou ? Var(4) : Var(-4))}}));
 	dizer_na_porta(id, (colou ? Var(textos.at("errou").at("sim")) : Var(textos.at("errou").at("nao"))));
 }

@@ -176,7 +176,7 @@ Bol Posse::pedir(Tex id, Var partida) {
 		return false;
 	}
 	partida.at("feito_hoje").append("pediu:"_t + id);
-	if (partida.chama("convencer", {})) {
+	if (partida.chama("convencer", {LISTA.at(id).at("dono")})) {
 		partida.at("emprestados").append(id);
 		return true;
 	}

@@ -27,6 +27,8 @@ Antes, um bicho vencido virava moeda na hora. Agora ele deixa **coisas**: couro,
 | Preá, mocó e cutia | 1 couro miúdo e a carne de antes |
 | Piaba, piau, traíra, curimatã, cioba e garoupa | 1 escama por posta |
 
+Estes números são do bicho de porte comum. O grande deixa mais, e o mirrado, menos: veja o [passo 32](passo-32-cada-um-com-a-sua-dificuldade.md).
+
 Cangati e jundiá não têm escama: são peixes de couro. Agulha e cavala têm escama miúda demais.
 
 No código, isso é uma tabela. A chave é o bicho, e o valor diz quantas unidades saem de cada coisa:

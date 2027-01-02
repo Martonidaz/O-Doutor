@@ -14,6 +14,7 @@
 #include "Jogo/Convivio.h"
 #include "Jogo/Crimes.h"
 #include "Jogo/Descoberta.h"
+#include "Jogo/Dificuldade.h"
 #include "Jogo/Doencas.h"
 #include "Jogo/Dupla.h"
 #include "Jogo/Estado.h"
@@ -1148,8 +1149,8 @@ void Partida::agredir() {
 	cometer("briga"_t);
 }
 
-Bol Partida::convencer() {
-	Fixo chance = chance_de_convencer();  // a que o botão mostrou, antes de a prática mudar o nível
+Bol Partida::convencer(Tex quem) {
+	Fixo chance = chance_de_convencer(quem);  // a que o botão mostrou, antes de a prática mudar o nível
 	praticar("oratoria"_t, PONTOS_POR_USO);
 	return (dado.chama("randf", {}) * 100) < chance;
 }
@@ -1187,7 +1188,8 @@ void Partida::ganhar_arma(Tex id) {
 	arma = id;
 }
 
-Int Partida::chance_na_briga(Tex jeito, Tex humor, Bol machucado) {
+// "ficha" é a dificuldade de quem está na frente, de regras/dificuldade.gd.
+Int Partida::chance_na_briga(Tex jeito, Tex humor, Bol machucado, Var ficha) {
 	Fixo base = chance_de_convencer();
 	Fixo medo = 0;
 	if (const Var caso_ = jeito; true) {
@@ -1198,12 +1200,12 @@ Int Partida::chance_na_briga(Tex jeito, Tex humor, Bol machucado) {
 			base = 60;
 		}
 	}
-	return Briga::chance(jeito, humor, base, medo, brigas.get("venceu"_t, 0), machucado);
+	return Briga::chance(jeito, humor, base, medo, brigas.get("venceu"_t, 0), machucado, Dificuldade::resiste(ficha, jeito));
 }
 
 // Tenta falar no meio da briga. Quem tenta aprende, mesmo quando não dá certo.
-Bol Partida::falar_na_briga(Tex jeito, Tex humor, Bol machucado) {
-	Fixo chance = chance_na_briga(jeito, humor, machucado);  // antes de a prática mudar o nível
+Bol Partida::falar_na_briga(Tex jeito, Tex humor, Bol machucado, Var ficha) {
+	Fixo chance = chance_na_briga(jeito, humor, machucado, ficha);  // antes de a prática mudar o nível
 	if (Var::lista({"intimidar"_t, "persuadir"_t}).contem(jeito)) {
 		praticar((jeito == "intimidar"_t ? Var("intimidacao"_t) : Var("oratoria"_t)), PONTOS_POR_USO);
 	}
@@ -1424,7 +1426,7 @@ Var Partida::pechinchar(Tex paciente, Tex como) {
 		return Var::dicio({{"paga", 0.0}, {"fim", "ervas"_t}});
 	}
 	if (como == "firme"_t) {
-		if (convencer()) {
+		if (convencer(paciente)) {
 			return Var::dicio({{"paga", 1.0}, {"fim", "firme"_t}});
 		}
 		aproximar(paciente, -5);
@@ -1743,7 +1745,7 @@ Var Partida::responder(Tex quem, Var resposta) {
 			efeito = resposta.at("falha");
 		}
 	} else if (resposta.has("falha"_t)) {
-		if (!(resposta.get("intimidar"_t, false) ? Var(intimidar()) : Var(convencer()))) {
+		if (!(resposta.get("intimidar"_t, false) ? Var(intimidar(quem)) : Var(convencer(quem)))) {
 			efeito = resposta.at("falha");
 		}
 	}
@@ -1943,7 +1945,7 @@ void Partida::fazer_as_pazes(Tex quem) {
 // --- Os jeitos de falar: convencer, mentir, intimidar e ignorar ---------------
 // Quanto vai escrito no botão. Muda com a oratória, a fama e o que a pessoa sente por você.
 Int Partida::chance_do_jeito(Tex jeito, Tex quem) {
-	return EmOrdem{[&](const Var& o2, const Var& o3, const Var& o4) { return Prosa::chance(jeito, o2, o3, o4); }, chance_de_convencer(), chance_de_intimidar(), afinidade(quem)}.valor();
+	return EmOrdem{[&](const Var& o2, const Var& o3, const Var& o4, const Var& o5) { return Prosa::chance(jeito, o2, o3, o4, o5); }, chance_de_convencer(), chance_de_intimidar(), afinidade(quem), Dificuldade::resiste(Dificuldade::de(quem), jeito)}.valor();
 }
 
 // Sorteia, ensina e muda a afinidade. Uma mentira que cola fica guardada e pode aparecer depois.
@@ -2052,7 +2054,8 @@ void Partida::conviver(Tex quem, Var efeito) {
 	}
 }
 
-Int Partida::chance_de_convencer() {
+// Com "quem", entra na conta o quanto esta pessoa é difícil de convencer. Sem, é a conversa com todo mundo.
+Int Partida::chance_de_convencer(Tex quem) {
 	Fixo chance = EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, 35 + 10 * (nivel("oratoria"_t) - 1), 3 * (nivel("carisma"_t) - 1)}.valor(), roundi_(0.2 * fama)}.valor(), Reputacao::palavra(honra)}.valor();
 	chance += Estado::soma(estados(), "palavra"_t);
 	if (itens.contem("caco"_t)) {
@@ -2061,24 +2064,28 @@ Int Partida::chance_de_convencer() {
 	if (itens.contem("relogio"_t)) {
 		chance += 5;  // homem que sabe as horas parece que sabe o resto
 	}
-	return maxi_(5, (itens.contem("paleto"_t) ? Var(chance + 10) : Var(chance)));
+	if (itens.contem("paleto"_t)) {
+		chance += 10;
+	}
+	return maxi_(5, chance - Dificuldade::resiste(Dificuldade::de(quem), "convencer"_t));
 }
 
 // O que vai escrito no botão de uma resposta que pode falhar: "(convencer: 45%)" ou "(intimidar: 25%)".
-Tex Partida::chance_escrita(Var resposta) {
+Tex Partida::chance_escrita(Var resposta, Tex quem) {
 	if (resposta.get("intimidar"_t, false)) {
-		return "     (intimidar: %d%%)"_t % chance_de_intimidar();
+		return "     (intimidar: %d%%)"_t % chance_de_intimidar(quem);
 	}
-	return "     (convencer: %d%%)"_t % chance_de_convencer();
+	return "     (convencer: %d%%)"_t % chance_de_convencer(quem);
 }
 
-Int Partida::chance_de_intimidar() {
-	return mini_(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return Habilidades::chance_de_intimidar(o1, o2, o3); }, nivel("intimidacao"_t), nivel("vigor"_t), honra}.valor(), (itens.contem("patente"_t) ? Var(10) : Var(0))}.valor(), 95);
+Int Partida::chance_de_intimidar(Tex quem) {
+	Fixo chance = mini_(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return Habilidades::chance_de_intimidar(o1, o2, o3); }, nivel("intimidacao"_t), nivel("vigor"_t), honra}.valor(), (itens.contem("patente"_t) ? Var(10) : Var(0))}.valor(), 95);
+	return clampi_(chance - Dificuldade::resiste(Dificuldade::de(quem), "intimidar"_t), 5, 95);
 }
 
 // Meter medo custa honra mesmo quando funciona. Quando não funciona, a pessoa vai contar.
-Bol Partida::intimidar() {
-	Fixo chance = chance_de_intimidar();
+Bol Partida::intimidar(Tex quem) {
+	Fixo chance = chance_de_intimidar(quem);
 	praticar("intimidacao"_t, PONTOS_POR_USO);
 	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", -3}, {"fama", 0}}));
 	if ((dado.chama("randf", {}) * 100) < chance) {
@@ -2554,6 +2561,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"Tempo", {[](const Partida&) -> Var { return Classe::de("tempo"); }, nullptr}},
 		{"Historia", {[](const Partida&) -> Var { return Classe::de("historia"); }, nullptr}},
 		{"Briga", {[](const Partida&) -> Var { return Classe::de("briga"); }, nullptr}},
+		{"Dificuldade", {[](const Partida&) -> Var { return Classe::de("dificuldade"); }, nullptr}},
 		{"Estado", {[](const Partida&) -> Var { return Classe::de("estado"); }, nullptr}},
 		{"Capoeira", {[](const Partida&) -> Var { return Classe::de("capoeira"); }, nullptr}},
 		{"Sina", {[](const Partida&) -> Var { return Classe::de("sina"); }, nullptr}},
@@ -2634,13 +2642,13 @@ static const Metodos<Partida>& metodos_Partida() {
 		{"subornar", [](Partida& e, const Args& a) -> Var { return Var(e.subornar()); }},
 		{"procurado", [](Partida& e, const Args& a) -> Var { return Var(e.procurado()); }},
 		{"agredir", [](Partida& e, const Args& a) -> Var { return (e.agredir(), Var()); }},
-		{"convencer", [](Partida& e, const Args& a) -> Var { return Var(e.convencer()); }},
+		{"convencer", [](Partida& e, const Args& a) -> Var { return a.size() <= 0 ? Var(e.convencer()) : Var(e.convencer(a[0])); }},
 		{"armas", [](Partida& e, const Args& a) -> Var { return Var(e.armas()); }},
 		{"trocar_de_arma", [](Partida& e, const Args& a) -> Var { return (e.trocar_de_arma(), Var()); }},
 		{"comprar_arma", [](Partida& e, const Args& a) -> Var { return Var(e.comprar_arma(a[0])); }},
 		{"ganhar_arma", [](Partida& e, const Args& a) -> Var { return (e.ganhar_arma(a[0]), Var()); }},
-		{"chance_na_briga", [](Partida& e, const Args& a) -> Var { return a.size() <= 2 ? Var(e.chance_na_briga(a[0], a[1])) : Var(e.chance_na_briga(a[0], a[1], a[2])); }},
-		{"falar_na_briga", [](Partida& e, const Args& a) -> Var { return a.size() <= 2 ? Var(e.falar_na_briga(a[0], a[1])) : Var(e.falar_na_briga(a[0], a[1], a[2])); }},
+		{"chance_na_briga", [](Partida& e, const Args& a) -> Var { return a.size() <= 2 ? Var(e.chance_na_briga(a[0], a[1])) : a.size() <= 3 ? Var(e.chance_na_briga(a[0], a[1], a[2])) : Var(e.chance_na_briga(a[0], a[1], a[2], a[3])); }},
+		{"falar_na_briga", [](Partida& e, const Args& a) -> Var { return a.size() <= 2 ? Var(e.falar_na_briga(a[0], a[1])) : a.size() <= 3 ? Var(e.falar_na_briga(a[0], a[1], a[2])) : Var(e.falar_na_briga(a[0], a[1], a[2], a[3])); }},
 		{"gastar_folego", [](Partida& e, const Args& a) -> Var { return Var(e.gastar_folego(a[0])); }},
 		{"acabar_briga", [](Partida& e, const Args& a) -> Var { return a.size() <= 1 ? Var(e.acabar_briga(a[0])) : a.size() <= 2 ? Var(e.acabar_briga(a[0], a[1])) : Var(e.acabar_briga(a[0], a[1], a[2])); }},
 		{"resolver_encontro", [](Partida& e, const Args& a) -> Var { return (e.resolver_encontro(a[0], a[1]), Var()); }},
@@ -2717,10 +2725,10 @@ static const Metodos<Partida>& metodos_Partida() {
 		{"cobrar_mentiras", [](Partida& e, const Args& a) -> Var { return (e.cobrar_mentiras(), Var()); }},
 		{"pode_viver", [](Partida& e, const Args& a) -> Var { return Var(e.pode_viver(a[0])); }},
 		{"conviver", [](Partida& e, const Args& a) -> Var { return (e.conviver(a[0], a[1]), Var()); }},
-		{"chance_de_convencer", [](Partida& e, const Args& a) -> Var { return Var(e.chance_de_convencer()); }},
-		{"chance_escrita", [](Partida& e, const Args& a) -> Var { return Var(e.chance_escrita(a[0])); }},
-		{"chance_de_intimidar", [](Partida& e, const Args& a) -> Var { return Var(e.chance_de_intimidar()); }},
-		{"intimidar", [](Partida& e, const Args& a) -> Var { return Var(e.intimidar()); }},
+		{"chance_de_convencer", [](Partida& e, const Args& a) -> Var { return a.size() <= 0 ? Var(e.chance_de_convencer()) : Var(e.chance_de_convencer(a[0])); }},
+		{"chance_escrita", [](Partida& e, const Args& a) -> Var { return a.size() <= 1 ? Var(e.chance_escrita(a[0])) : Var(e.chance_escrita(a[0], a[1])); }},
+		{"chance_de_intimidar", [](Partida& e, const Args& a) -> Var { return a.size() <= 0 ? Var(e.chance_de_intimidar()) : Var(e.chance_de_intimidar(a[0])); }},
+		{"intimidar", [](Partida& e, const Args& a) -> Var { return a.size() <= 0 ? Var(e.intimidar()) : Var(e.intimidar(a[0])); }},
 		{"chance_de_carinho", [](Partida& e, const Args& a) -> Var { return Var(e.chance_de_carinho(a[0], a[1])); }},
 		{"chance_de_ataque", [](Partida& e, const Args& a) -> Var { return Var(e.chance_de_ataque(a[0], a[1])); }},
 		{"aceita_sela", [](Partida& e, const Args& a) -> Var { return Var(e.aceita_sela(a[0])); }},

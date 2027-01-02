@@ -14,7 +14,7 @@ struct REGRAS_API Prosa {
 	static Var MENTIRA_DESCOBERTA;
 
 	static void preparar();
-	static Int chance(Tex jeito, Int fala, Int medo, Int afinidade);
+	static Int chance(Tex jeito, Int fala, Int medo, Int afinidade, Int resiste = 0);
 	static Flu paciencia(Tex texto, Int afinidade);
 };
 
