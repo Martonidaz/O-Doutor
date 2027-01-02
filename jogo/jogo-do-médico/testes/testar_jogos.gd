@@ -179,8 +179,9 @@ func testar_lojas() -> void:
 	Comercio.comprar("cuscuz", "bodega", partida)
 	conferir("o cuscuz devolve 12 de vida", partida.vida, 62)
 	partida.feito_hoje.append("pechincha_sim_bodega")
-	conferir("quem pechincha paga 20% a menos, e nunca zero", [Comercio.preco("carne_de_sol", "bodega", partida), Comercio.preco("cafe", "bodega", partida)], [4, 1])
-	conferir("a pechincha vale numa loja só", Comercio.preco("carne_de_sol", "armazem", partida), 5)
+	var carne: int = Comercio.cheio("carne_de_sol", partida)
+	conferir("quem pechincha paga 20% a menos, e nunca zero", [Comercio.preco("carne_de_sol", "bodega", partida), Comercio.preco("cafe", "bodega", partida)], [floori(carne * 0.8), 1])
+	conferir("a pechincha vale numa loja só", Comercio.preco("carne_de_sol", "armazem", partida), carne)
 	partida.mala.ervas = 1
 	conferir("vender a erva rende 2", [Comercio.vender_erva(partida), Comercio.vender_erva(partida), partida.mala.ervas], [true, false, 0])
 	partida.free()

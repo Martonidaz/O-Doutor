@@ -10,6 +10,7 @@ const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Casa = preload("res://regras/casa.gd")
 const Oficio = preload("res://regras/oficio.gd")
 const Impostos = preload("res://regras/impostos.gd")
+const Bolsa = preload("res://regras/bolsa.gd")
 const Roca = preload("res://regras/roca.gd")
 const Caca = preload("res://regras/caca.gd")
 const Gado = preload("res://regras/gado.gd")
@@ -161,7 +162,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"posses", "emprestados", "bichos",
 	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "incendios", "acaso_de_hoje", "acasos_vistos",
 	"missoes", "sabem", "boato", "rival",
-	"casa", "despensa", "descansando", "veiculos",
+	"casa", "despensa", "descansando", "veiculos", "cofre",
 	"prontuario", "retornos", "da_vez", "ultimo_tipo", "obitos", "pedidos_feitos",
 	"capoeira", "juras", "cobrancas",
 	"campo",
@@ -264,6 +265,7 @@ var chapeu_tirado: String  # o que volta para a cabeça quando quem joga põe o 
 var casa: Dictionary  # os móveis, as tintas e a escritura, como em regras/casa.gd
 var despensa: Dictionary  # insumos e produtos de regras/oficio.gd, e quantos há de cada
 var campo: Dictionary  # a roça, a pesca, a caça e o gado: cada um com a sua parte, como em campo_novo()
+var cofre: Dictionary  # a caderneta, a conta com o comissário e o que se comprou na praça: regras/bolsa.gd
 var descansando: Array[Dictionary]  # o que está curtindo no tacho
 var prontos: Array[String]  # o que ficou pronto nesta manhã. Não vai para o arquivo
 var veiculos: Array[String]
@@ -418,6 +420,7 @@ func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	chapeu_tirado = "preto"
 	pecas_vistas = []
 	casa = Casa.nova()
+	cofre = Bolsa.novo()
 	despensa = {}
 	descansando = []
 	campo = campo_novo()
@@ -860,6 +863,7 @@ func dormir(na_cama := true) -> void:
 	Borboleta.passar_a_noite(self, de_ontem)
 	Fogo.esquecer_os_velhos(self)
 	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
+	Bolsa.amanhecer(self)
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
 
 

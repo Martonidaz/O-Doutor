@@ -8,6 +8,7 @@ const Comercio = preload("res://regras/comercio.gd")
 const Casa = preload("res://regras/casa.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Impostos = preload("res://regras/impostos.gd")
+const Oficio = preload("res://regras/oficio.gd")
 
 var falhas := 0
 var partida: Node
@@ -236,8 +237,11 @@ func trocas() -> void:
 	await foto("escambo")
 	await apertar("Vender")
 	await foto("vender")
+	# O relógio vem de fora, e o preço dele segue o câmbio do dia.
+	var antes_dele: int = partida.dinheiro
+	var metade := floori(Comercio.cheio("relogio", partida) / 2.0)
 	await apertar("Relógio de bolso")
-	conferir("o relógio de 30 rendeu 15", partida.dinheiro == 75 and not "relogio" in partida.itens)
+	conferir("o relógio rendeu a metade do preço de hoje, %d" % metade, partida.dinheiro == antes_dele + metade and not "relogio" in partida.itens)
 	await apertar("Voltar")
 	await apertar("Trocar por mercadoria")
 	await foto("querer")
@@ -248,7 +252,7 @@ func trocas() -> void:
 	await foto("balcao")
 	conferir("duas ervas e uma dose valem 7", texto().contains("7 moedas"))
 	await apertar("Fechar a troca, com mais 11")
-	conferir("o almofariz mudou de mão", "almofariz" in partida.itens and partida.mala.ervas == 4 and partida.mala.doses == 2 and partida.dinheiro == 64)
+	conferir("o almofariz mudou de mão", "almofariz" in partida.itens and partida.mala.ervas == 4 and partida.mala.doses == 2 and partida.dinheiro == antes_dele + metade - 11)
 	await apertar("Ir embora")
 	await abrir("engenho")
 	await apertar("Aguardente")
@@ -278,8 +282,9 @@ func trocas() -> void:
 	await apertar("Vender o que você fez")
 	await foto("vender_produtos")
 	var antes: int = partida.dinheiro
+	var vale: int = Oficio.preco("licor", partida)  # segue o açúcar do dia
 	await apertar("Licor")
-	conferir("o licor rendeu 5", partida.dinheiro == antes + 5)
+	conferir("o licor rendeu o preço de hoje, %d" % vale, vale > 0 and partida.dinheiro == antes + vale)
 	await apertar("Voltar")
 	await apertar("Ir embora")
 

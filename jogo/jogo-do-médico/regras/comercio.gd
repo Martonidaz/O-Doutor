@@ -6,6 +6,7 @@ extends RefCounted
 # Para criar uma mercadoria: uma linha em ITENS, o nome no arquivo de textos e o id na lista da loja.
 
 const Cidades = preload("res://regras/cidades.gd")
+const Mercado = preload("res://regras/mercado.gd")
 
 # "onde" é o lugar no mapa e "giro" é para onde a porta olha, em quartos de volta:
 # 0 para o sul, 1 para o leste, 2 para o norte e -1 para o oeste.
@@ -40,6 +41,11 @@ const LOJAS := {
 		"mostra": ["cadeira", "caixa", "banco", "cabide"], "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6a7a4a"}},
 	"coletoria": {"cidade": 0, "onde": Vector3(-9, 0, 38.6), "giro": 1.0, "cor": "d8d4c4", "painel": "coletoria", "itens": [],
 		"mostra": ["papelada", "livro_caixa", "papelada", "carimbo"], "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "2c2f3a"}},
+	# Estas duas também têm painel próprio, em vila/bolsa.gd: a casa comissária e a praça do comércio da capital.
+	"comissaria": {"cidade": 0, "onde": Vector3(9, 0, 38.6), "giro": -1.0, "cor": "b8a07a", "painel": "bolsa", "itens": [],
+		"mostra": ["saca", "livro_caixa", "saca", "papelada"], "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "4a3a2a"}},
+	"praca": {"cidade": 4, "onde": Vector3(28, 0, 527), "giro": -1.0, "cor": "c4ccd0", "painel": "bolsa", "itens": [],
+		"mostra": ["papelada", "saca", "livro_caixa", "carimbo"], "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2430"}},
 	# A barraca de comidas da festa junina: quem a constrói é vila/festa.gd, e só nas noites de festa.
 	"festa": {"cidade": 0, "da_festa": true, "fixo": {"usa_saia": true, "idade": "velho"},
 		"itens": ["milho_assado", "canjica", "pamonha", "pe_de_moleque", "bolo_de_milho", "quentao"]},
@@ -138,9 +144,14 @@ static func pechincha(loja: String, partida: Object) -> String:
 	return ""
 
 
-# Primeiro o carisma, se o jogo já tem carisma, e depois a pechincha. Nada sai de graça.
+# O preço de etiqueta com o mercado do dia, sem desconto nenhum. É também o que vale na troca.
+static func cheio(item: String, partida: Object) -> int:
+	return maxi(1, roundi(Mercado.na_loja(item, ITENS[item].preco, partida)))
+
+
+# Primeiro o mercado do dia, depois o carisma, se o jogo já tem carisma, e depois a pechincha. Nada sai de graça.
 static func preco(item: String, loja: String, partida: Object) -> int:
-	return com_desconto(ITENS[item].preco, loja, partida)
+	return com_desconto(cheio(item, partida), loja, partida)
 
 
 static func com_desconto(moedas: int, loja: String, partida: Object) -> int:

@@ -606,6 +606,9 @@ def falas_do_comercio(por):
     for loja in ("marcenaria", "coletoria"):
         for texto in ler("propriedade")[loja]["falas"].values():
             por(ler("comercio")["lojas"][loja]["dono"], texto, em_cena)
+    for loja, falas in ler("mercado")["falas"].items():
+        for texto in falas.values():
+            por(ler("comercio")["lojas"][loja]["dono"], texto, em_cena)
     for mesa in ler("jogos")["mesas"].values():
         for texto in [*mesa["falas"], mesa["ganhou"], mesa["perdeu"], mesa["empatou"], *mesa["conversa"]]:
             por(mesa["rival"], texto, em_cena)

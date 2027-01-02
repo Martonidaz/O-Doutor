@@ -1,0 +1,95 @@
+{
+ "nomes": {
+  "cafe": "Café", "acucar": "Açúcar", "algodao": "Algodão", "borracha": "Borracha", "fumo": "Fumo", "couro": "Couro",
+  "apolice": "Apólice do Império", "ferrovia": "Estrada do Recife ao São Francisco",
+  "banco": "Banco do Brasil", "navegacao": "Companhia Pernambucana de Navegação"
+ },
+ "sobre": {
+  "cafe": "Mais da metade do que o Brasil vende ao mundo. Cresce no Rio e em São Paulo, e quem planta e colhe é, quase sempre, gente escravizada.",
+  "acucar": "O ouro velho do Norte. Sai dos engenhos moído por gente escravizada, e em cada porto encontra o açúcar de beterraba da Europa.",
+  "algodao": "Na guerra dos americanos valeu uma fortuna. A guerra acabou, a seca veio, e o sertão ainda planta, com família e com gente escravizada.",
+  "borracha": "O leite da seringueira, do Pará e do Amazonas. Muito retirante da seca embarca para lá.",
+  "fumo": "Quase todo sai da Bahia, em rolo e em folha.",
+  "couro": "Com a seca, o sertão vende a pele do gado que não conseguiu salvar.",
+  "apolice": "Você empresta ao governo, e ele paga 6% ao ano. Quase não sobe e quase não desce.",
+  "ferrovia": "A estrada de ferro que leva o açúcar até o porto. O governo garante 7% ao ano sobre o preço de lançamento.",
+  "banco": "Empresta ao comércio e à lavoura. Paga bem, e é o primeiro a cair quando a praça se assusta.",
+  "navegacao": "Os vapores que levam algodão e gente de porto em porto. Paga mais, e balança como o mar."
+ },
+ "generos": "Comprar e vender gêneros",
+ "titulos": "Apólices e ações",
+ "conta": "Conta com o comissário",
+ "novidades": "O que se diz na praça",
+ "comissaria_texto": "O comissário vende a safra dos outros, compra para você no porto e guarda dinheiro. Por compra e por venda, fica com {comissao}%.\n\nNo bolso: {bolso}\nGuardado e aplicado: {guardado}",
+ "praca_texto": "Aqui se negocia direto com os corretores, e a comissão é de só {comissao}%.\n\nNo bolso: {bolso}\nGuardado e aplicado: {guardado}",
+ "generos_texto": "Cada lote muda de preço todo dia. Gênero não rende juro: só se ganha comprando barato e vendendo caro.\nNo bolso: {bolso}",
+ "titulos_texto": "O juro corre todo dia e é pago a cada 7 noites, que aqui valem um semestre. O preço também muda.\nNo bolso: {bolso}",
+ "linha": "{nome}: {preco}, {rumo}{tem}",
+ "subiu": "subiu {n}% na semana",
+ "desceu": "desceu {n}% na semana",
+ "parado": "igual na semana",
+ "tenho": "     (você tem {n})",
+ "ficha": "{sobre}{juro}\n\nHoje: {hoje}\nMédia de 30 dias: {media}\nNos últimos oito dias: {semana}\n\n{posse}\nNo bolso: {bolso}",
+ "juro": "\nCada uma rende cerca de {juro} por semestre.",
+ "nada_seu": "Você não tem nenhum. O máximo é {limite}.",
+ "posse": "Você tem {n}, e pagou {custo}. Vendendo tudo hoje, recebe {venda}.",
+ "comprar": "Comprar {n}     ({valor})",
+ "vender": "Vender {n}     (recebe {valor})",
+ "vender_tudo": "Vender tudo, {n}     (recebe {valor})",
+ "conta_texto": "Aqui cabe quanto você quiser, e o juro é de 4% a cada 7 noites. Mas esta casa não tem a garantia do governo: numa crise da praça, ela pode fechar as portas, e metade se perde.\n\nNa conta: {conta}\nNo bolso: {bolso}",
+ "guardar": "Guardar {valor}",
+ "guardar_tudo": "Guardar tudo, {valor}",
+ "tirar": "Retirar {valor}",
+ "tirar_tudo": "Retirar tudo, {valor}",
+ "caixa": "Abrir a caderneta da Caixa Econômica",
+ "caixa_titulo": "Caixa Econômica",
+ "caixa_texto": "Com a garantia do Governo Imperial. Recebe até 50$000 por semana e paga 3% a cada 7 noites, que aqui valem um semestre. Acima de 4 contos, o que passar não rende.\nPara retirar mais de 100$000, avisa-se hoje e recebe-se amanhã.\nLadrão, briga e cadeia não alcançam o que está aqui.\n\nNa caderneta: {caixa}{aviso}\nAinda cabem nesta semana: {cabe}\nNo bolso: {bolso}",
+ "aviso": "\nChega amanhã: {valor}",
+ "sem_novidade": "Hoje ninguém na praça tem novidade. Os preços andam sozinhos, um pouco para cima, um pouco para baixo.",
+ "saiu_hoje": "{texto}\n\nA notícia é de hoje. O preço leva uns três dias para sentir tudo.",
+ "saiu_faz": "{texto}\n\nA notícia é de {n} dias atrás. Em duas semanas ninguém mais fala dela.",
+ "manha": "Notícia da praça: {texto}",
+ "noticias": {
+  "ferrugem_na_asia": "A ferrugem está matando os cafezais do Ceilão. Os compradores correm para o café do Brasil.",
+  "safra_de_cafe": "A safra de café no Rio e em São Paulo veio enorme. Sobra saca no cais.",
+  "beterraba": "A Europa colheu muita beterraba e encheu os portos de açúcar. O nosso ficou esperando comprador.",
+  "pedido_de_acucar": "Três navios ingleses pediram carga de açúcar no mesmo dia. Os armazéns estão vazios.",
+  "algodao_americano": "O algodão dos Estados Unidos chegou a Liverpool mais barato que o nosso.",
+  "fabricas_inglesas": "As fábricas de pano da Inglaterra estão comprando todo algodão que aparece.",
+  "borracha_procurada": "As fábricas querem borracha para mangueira, correia e capa de chuva. O Pará não dá conta.",
+  "fumo_molhado": "Choveu na secagem e o fumo da Bahia mofou. O que se salvou vale mais.",
+  "gado_morrendo": "O gado está morrendo de sede, e todo mundo vende couro ao mesmo tempo. A carne que presta encareceu.",
+  "navio_de_farinha": "Chegou ao porto um navio carregado de farinha, milho e feijão. A comida baixou.",
+  "atravessadores": "Os atravessadores compraram a farinha na estrada e trancaram no armazém. A comida subiu.",
+  "cambio_caiu": "O mil-réis perdeu valor contra a libra. O que se vende para fora rende mais, e o que vem de fora encareceu.",
+  "cambio_subiu": "O mil-réis ganhou valor contra a libra. O que vem de fora barateou, e quem exporta reclama.",
+  "crise_na_praca": "Uma casa bancária do Rio suspendeu os pagamentos. Todos querem tirar o dinheiro das casas comissárias antes do vizinho."
+ },
+ "recados": {
+  "aviso": "O dinheiro que você pediu à Caixa Econômica chegou: {valor}.",
+  "juro_caixa": "Fechou o semestre: a caderneta da Caixa rendeu {valor}.",
+  "juro_conta": "O comissário pôs {valor} de juro na sua conta.",
+  "juro_titulos": "Suas apólices e ações pagaram {valor}.",
+  "quebrou": "A crise chegou à casa comissária. Ela pagou metade do que devia a cada um, e você perdeu {valor}."
+ },
+ "loja": "\nNo mercado de hoje, {lista}.",
+ "caro": {"cafe": "o café está caro", "acucar": "o açúcar está caro", "algodao": "o algodão está caro", "couro": "o couro está caro", "mantimentos": "a comida está cara", "importados": "o que vem de fora está caro"},
+ "barato": {"cafe": "o café está barato", "acucar": "o açúcar está barato", "algodao": "o algodão está barato", "couro": "o couro está barato", "mantimentos": "a comida está barata", "importados": "o que vem de fora está barato"},
+ "falas": {
+  "comissaria": {
+   "comprou": "Mando o recado ao porto hoje mesmo. O recibo é este, e a letra feia é minha.",
+   "vendeu": "Vendido. Dinheiro na mão é o único gênero que não mofa.",
+   "guardou": "Anotado no livro, com a sua assinatura e a minha.",
+   "tirou": "Aqui está, contado duas vezes. Conte a terceira o senhor."
+  },
+  "praca": {
+   "comprou": "Fechado. Agora torça para todo mundo querer amanhã o que o senhor comprou hoje.",
+   "vendeu": "Fechado. Quem vende nunca sabe se foi cedo, e quem não vende sempre descobre que foi tarde."
+  },
+  "coletoria": {
+   "depositou": "Depositado, carimbado e garantido pelo Imperador. Ele não veio, mas mandou o carimbo.",
+   "retirou": "Retirado. A caderneta ficou mais magra, mas continua viva.",
+   "amanha": "Mais de cem mil-réis, só com aviso. Amanhã cedo o dinheiro está na sua mão."
+  }
+ }
+}

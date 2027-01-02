@@ -31,9 +31,9 @@ const NA_PRATELEIRA := {
 	"flor": ["bola", "e8e0f0", 0.14], "lenco_de_chita": ["rolo", "d0486a", 0.22], "poncho": ["caixa", "9a3a2a", 0.34],
 	"gibao_de_veado": ["caixa", "a8743f", 0.34], "chapeu_de_couro": ["cartola", "9a6a3a", 0.26], "dente_no_cordao": ["cone", "efe6cf", 0.12],
 	"monoculo": ["bola", "d8c070", 0.1], "fraque": ["caixa", "1c1b20", 0.34],
-	# Estas não se vendem: são só para se ver na marcenaria e na coletoria.
+	# Estas não se vendem: são só para se ver onde não há mercadoria.
 	"cadeira": ["caixa", "8a5a34", 0.4], "caixa": ["caixa", "a9764a", 0.3], "banco": ["caixa", "6b4326", 0.44], "cabide": ["cabo", "9a7248", 0.5],
-	"papelada": ["caixa", "efe6cf", 0.28], "livro_caixa": ["livro", "6a2a2a", 0.36], "carimbo": ["tubo", "5a3a24", 0.16],
+	"papelada": ["caixa", "efe6cf", 0.28], "livro_caixa": ["livro", "6a2a2a", 0.36], "carimbo": ["tubo", "5a3a24", 0.16], "saca": ["bola", "c8b088", 0.42],
 }
 
 var vila: Node3D
@@ -293,7 +293,7 @@ func mostrar(id: String, foco := 0) -> void:
 	opcoes.append_array(vila.borboleta.socorro.da_loja(id))
 	opcoes.append_array(pechincha_e_saida(id))
 	vila.painel.mostrar(textos.lojas[id].placa,
-		"\"%s\"\n%s" % [fala[id], textos.mala.format({"dinheiro": Partida.dinheiro})], opcoes, 1, foco)
+		"\"%s\"\n%s%s" % [fala[id], textos.mala.format({"dinheiro": Partida.dinheiro}), vila.propriedade.bolsa.na_loja(id)], opcoes, 1, foco)
 
 
 func pechincha_e_saida(id: String) -> Array[Dictionary]:

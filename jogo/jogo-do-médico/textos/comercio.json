@@ -102,6 +102,16 @@
    "levou": [], "sim": "Está bem. Mas o verniz fica por conta do sol.",
    "nao": "Madeira boa demora cem anos para crescer, doutor. Eu não consigo descontar isso."
   },
+  "comissaria": {
+   "placa": "Casa Comissária", "dono": "Seu Fortunato", "dica": "E   Tratar de dinheiro e de safra",
+   "falas": ["Entre, doutor. Aqui passa o açúcar, o algodão e a conversa. O que mais demora é a conversa.", "Preço é como menino, doutor: vira as costas um instante e ele já subiu em alguma coisa."],
+   "levou": [], "sim": "", "nao": ""
+  },
+  "praca": {
+   "placa": "Praça do Comércio", "dono": "Seu Evaristo", "dica": "E   Falar com o corretor",
+   "falas": ["Fale baixo, doutor. Aqui um espirro derruba o algodão.", "Todo mundo nesta sala sabe o preço de ontem. O de amanhã eu vendo mais caro."],
+   "levou": [], "sim": "", "nao": ""
+  },
   "coletoria": {
    "placa": "Coletoria do Império", "dono": "Seu Epaminondas",
    "dica": "E   Tratar de impostos e da escritura",

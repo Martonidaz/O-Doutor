@@ -1,6 +1,7 @@
 extends RefCounted
 # Vender o que é seu e trocar uma coisa por outra. Na troca a sua coisa vale mais do que na venda:
 # o lojista paga com mercadoria, que para ele custou menos. Na troca vale o preço cheio, sem pechincha.
+# Os dois lados seguem o mercado do dia: se só um seguisse, daria para comprar na baixa e revender na hora com lucro.
 
 const Comercio = preload("res://regras/comercio.gd")
 const Casa = preload("res://regras/casa.gd")
@@ -31,7 +32,7 @@ static func bens(partida: Object) -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
 	for item: String in partida.itens:
 		if se_vende(item):
-			lista.append({"tipo": "item", "id": item, "preco": Comercio.ITENS[item].preco})
+			lista.append({"tipo": "item", "id": item, "preco": Comercio.cheio(item, partida)})
 	for movel: String in Casa.MOVEIS:
 		if Casa.tem(movel, partida):
 			lista.append({"tipo": "movel", "id": movel, "preco": Casa.MOVEIS[movel].preco})
@@ -51,7 +52,7 @@ static func aceitos(loja: String, partida: Object) -> Array[Dictionary]:
 			lista.append({"tipo": "mala", "id": coisa, "preco": DA_MALA[coisa]})
 	for produto: String in Oficio.tudo():
 		if Oficio.quanto_tem(produto, partida) > 0:
-			lista.append({"tipo": "produto", "id": produto, "preco": Oficio.regra(produto).preco})
+			lista.append({"tipo": "produto", "id": produto, "preco": Oficio.cheio(produto, partida)})
 	for bem: Dictionary in bens(partida):
 		if bem.tipo == "item" or bem.tipo == "movel" and loja == "marcenaria" or bem.tipo in ["animal", "veiculo"] and loja == "selaria":
 			lista.append(bem)
@@ -96,14 +97,14 @@ static func soma(oferta: Array) -> int:
 
 
 # O que falta em moedas para fechar a troca. O que sobra não volta: por isso vale escolher bem o que oferecer.
-static func falta(item: String, oferta: Array) -> int:
-	return maxi(0, Comercio.ITENS[item].preco - soma(oferta))
+static func falta(item: String, oferta: Array, partida: Object) -> int:
+	return maxi(0, Comercio.cheio(item, partida) - soma(oferta))
 
 
 static func trocar(item: String, oferta: Array, partida: Object) -> bool:
-	if oferta.is_empty() or Comercio.situacao(item, partida) != "" or partida.dinheiro < falta(item, oferta):
+	if oferta.is_empty() or Comercio.situacao(item, partida) != "" or partida.dinheiro < falta(item, oferta, partida):
 		return false
-	partida.dinheiro -= falta(item, oferta)
+	partida.dinheiro -= falta(item, oferta, partida)
 	for bem: Dictionary in oferta:
 		tirar(bem, partida)
 	Comercio.entregar(item, partida)

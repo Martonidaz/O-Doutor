@@ -10,6 +10,7 @@ const Oficio = preload("res://regras/oficio.gd")
 const Veiculos = preload("res://regras/veiculos.gd")
 const Veiculo = preload("res://vila/veiculo.gd")
 const Reforma = preload("res://vila/reforma.gd")
+const Bolsa = preload("res://vila/bolsa.gd")
 const POR_PAGINA := 7
 const PARADAS: Array[Vector3] = [Vector3(3.9, 0, 39.0), Vector3(3.9, 0, 34.0), Vector3(3.9, 0, 29.0)]  # onde cada veículo amanhece: do lado de lá da rua fica a roda de capoeira
 
@@ -17,6 +18,7 @@ var vila: Node3D
 var textos: Dictionary
 var comercio: Node3D
 var reforma := Reforma.new()
+var bolsa := Bolsa.new()  # a Caixa Econômica, a casa comissária e a praça do comércio
 var estacionados := {}  # o veículo e o nó dele na rua
 
 
@@ -28,6 +30,8 @@ func comecar(dona: Node3D) -> void:
 		textos.produtos.merge(textos[lista])
 	add_child(reforma)
 	reforma.comecar(vila)
+	add_child(bolsa)
+	bolsa.comecar(vila)
 	for tipo: String in Partida.veiculos:
 		estacionar(tipo)
 
@@ -47,7 +51,7 @@ func noticia() -> String:
 		var levados: Array = dados.get("levados", [])
 		dados.bens = textos.recados.bens.format({"lista": lista_de(levados.map(nome_curto))}) if levados else ""
 		linhas += "\n" + textos.recados[recado.chave].format(dados)
-	return linhas
+	return linhas + bolsa.noticia()
 
 
 func lista_de(nomes: Array) -> String:
@@ -57,7 +61,9 @@ func lista_de(nomes: Array) -> String:
 # --- Marcenaria --------------------------------------------------------------
 
 func mostrar(id: String, foco := 0) -> void:
-	if id == "coletoria":
+	if Comercio.LOJAS[id].painel == "bolsa":
+		bolsa.balcao(id, foco)
+	elif id == "coletoria":
 		coletoria(foco)
 	else:
 		marcenaria(foco)
@@ -192,6 +198,7 @@ func coletoria(foco := 0) -> void:
 			if Casa.comprar_escritura(Partida):
 				Som.tocar("moeda")
 				responder("escritura")})
+	opcoes.append(bolsa.porta_da_caixa())
 	opcoes.append_array(comercio.pechincha_e_saida("coletoria"))
 	abrir("coletoria", texto, opcoes, foco)
 
@@ -306,7 +313,7 @@ func querer(loja: String) -> void:
 	var t: Dictionary = textos.escambo
 	var opcoes: Array[Dictionary] = []
 	for item: String in Comercio.a_venda(loja):
-		opcoes.append({"texto": t.querer_opcao.format({"nome": comercio.textos.itens[item], "preco": moedas(Comercio.ITENS[item].preco)}),
+		opcoes.append({"texto": t.querer_opcao.format({"nome": comercio.textos.itens[item], "preco": moedas(Comercio.cheio(item, Partida))}),
 			"ativa": Comercio.situacao(item, Partida) == "", "acao": oferecer.bind(loja, item, [], 0)})
 	opcoes.append({"texto": textos.voltar, "acao": escambo.bind(loja)})
 	vila.painel.mostrar(t.trocar, t.querer_texto, opcoes)
@@ -331,8 +338,8 @@ func oferecer(loja: String, item: String, oferta: Array, pagina: int, foco := 0)
 		opcoes.append({"texto": t.por.format({"nome": nome(bem), "valor": Escambo.na_troca(bem)}), "acao": func() -> void:
 			oferecer(loja, item, oferta + [bem], pagina)})
 	opcoes = paginar(opcoes, pagina, func(outra: int) -> void: oferecer(loja, item, oferta, outra))
-	var preco: int = Comercio.ITENS[item].preco
-	var falta := Escambo.falta(item, oferta)
+	var preco: int = Comercio.cheio(item, Partida)
+	var falta := Escambo.falta(item, oferta, Partida)
 	var passou := Escambo.soma(oferta) - preco
 	var conta: String = t.falta.format({"n": falta}) if falta > 0 else t.certo if passou == 0 else t.sobra.format({"n": passou})
 	opcoes.append({"texto": t.fechar_com.format({"n": falta}) if falta > 0 else t.fechar, "ativa": not oferta.is_empty() and Partida.dinheiro >= falta,

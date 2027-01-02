@@ -131,7 +131,7 @@ func lojas() -> void:
 		var loja: Node3D = vila.comercio.get_node(id)
 		partida.cidade = Comercio.LOJAS[id].cidade
 		await retrato("loja_" + id, loja.to_global(Vector3(2.6, 2.3, 7.5)), loja.to_global(Vector3(0, 1.5, 0)))
-		await chegar(dono, "impostos" if id == "coletoria" else "Comprar")
+		await chegar(dono, {"coletoria": "impostos", "comissaria": "safra", "praca": "corretor"}.get(id, "Comprar"))
 		conferir("%s abre o painel" % id, await esperar(func() -> bool: return vila.painel.visible))
 		await quadros(30)
 		await foto("painel_" + id)

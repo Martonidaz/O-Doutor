@@ -22,7 +22,7 @@ struct REGRAS_API Escambo {
 	static void tirar(Var bem, Var partida);
 	static void vender(Var bem, Var partida);
 	static Int soma(Var oferta);
-	static Int falta(Tex item, Var oferta);
+	static Int falta(Tex item, Var oferta, Var partida);
 	static Bol trocar(Tex item, Var oferta, Var partida);
 };
 

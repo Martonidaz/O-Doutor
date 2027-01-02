@@ -7,6 +7,7 @@ const Comercio = preload("res://regras/comercio.gd")
 const Escambo = preload("res://regras/escambo.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Impostos = preload("res://regras/impostos.gd")
+const Mercado = preload("res://regras/mercado.gd")
 const Oficio = preload("res://regras/oficio.gd")
 const Veiculos = preload("res://regras/veiculos.gd")
 const RegrasPartida = preload("res://regras/partida.gd")
@@ -40,6 +41,7 @@ func nova_partida(moedas := 200) -> Node:
 	var nova: Node = RegrasPartida.new()
 	nova.arquivo = "user://teste_posses/partida.save"
 	nova.dado.seed = 5
+	nova.semente = 1  # o mercado também: sem isto, a cartola e a rede valeriam outra coisa a cada vez
 	nova.dinheiro = moedas
 	nova.fisco.renda = 0
 	return nova
@@ -160,13 +162,17 @@ func testar_escambo() -> void:
 	partida.aparencia.chapeu = "cartola"
 	conferir("livro lido e coisa que não é de loja não se vendem", Escambo.bens(partida).map(func(bem: Dictionary) -> String: return bem.id), ["cartola", "relogio"])
 	var cartola: Dictionary = Escambo.bens(partida)[0]
-	conferir("vender dá metade, trocar dá 70%", [Escambo.na_venda(cartola), Escambo.na_troca(cartola)], [10, 14])
-	conferir("a rede vale 16: faltam 2", Escambo.falta("rede", [cartola]), 2)
+	# O mercado muda os preços de um dia para o outro, e por isso o esperado sai do preço de hoje.
+	var vale: int = Comercio.cheio("cartola", partida)
+	var faltam: int = Comercio.cheio("rede", partida) - floori(vale * 0.7)
+	conferir("vender dá metade, trocar dá 70%", [Escambo.na_venda(cartola), Escambo.na_troca(cartola)], [floori(vale * 0.5), floori(vale * 0.7)])
+	conferir("e a troca ainda pede um pouco em moeda", faltam > 0 and faltam <= 10, true)
+	conferir("falta a diferença entre a rede e os 70%% da cartola: %d" % faltam, Escambo.falta("rede", [cartola], partida), faltam)
 	conferir("a troca se fecha", Escambo.trocar("rede", [cartola], partida), true)
-	conferir("com a rede na mão, 2 moedas a menos e a cabeça descoberta da cartola", [partida.itens, partida.dinheiro, partida.aparencia.chapeu], [["guia_de_plantas", "relogio", "rede"], 8, "preto"])
+	conferir("com a rede na mão, a diferença paga e a cabeça descoberta da cartola", [partida.itens, partida.dinheiro, partida.aparencia.chapeu], [["guia_de_plantas", "relogio", "rede"], 10 - faltam, "preto"])
 	partida.dinheiro = 0
 	conferir("sem moeda para completar, não há troca", Escambo.trocar("sela", [Escambo.bens(partida)[1]], partida), false)
-	conferir("o que sobra não volta", [Escambo.falta("boina", [Escambo.bens(partida)[0]]), partida.dinheiro], [0, 0])
+	conferir("o que sobra não volta", [Escambo.falta("boina", [Escambo.bens(partida)[0]], partida), partida.dinheiro], [0, 0])
 	Casa.receber("piano", partida)
 	conferir("móvel só com o marceneiro", [Escambo.aceitos("bodega", partida).any(e_piano), Escambo.aceitos("marcenaria", partida).any(e_piano)], [false, true])
 	# Comprar pelo menor preço possível e vender na hora nunca pode dar lucro.
@@ -175,7 +181,7 @@ func testar_escambo() -> void:
 	partida.pontos.carisma = 100000
 	partida.feito_hoje.append("pechincha_sim_ourives")
 	var lucro: Array = Comercio.ITENS.keys().filter(func(item: String) -> bool:
-		return Escambo.se_vende(item) and Escambo.na_venda({"preco": Comercio.ITENS[item].preco}) > Comercio.preco(item, "ourives", partida))
+		return Escambo.se_vende(item) and Escambo.na_venda({"preco": Comercio.cheio(item, partida)}) > Comercio.preco(item, "ourives", partida))
 	conferir("ninguém enriquece comprando e vendendo a mesma coisa", lucro, [])
 	partida.feito_hoje.append("pechincha_sim_selaria")
 	conferir("nem com animal", Escambo.animais().a_venda(partida).filter(func(um: Dictionary) -> bool:
@@ -202,14 +208,15 @@ func testar_oficio() -> void:
 	partida.dormir()
 	conferir("com três, são três garrafas", [partida.prontos, Oficio.quanto_tem("licor", partida), partida.descansando.size()], [["licor"] as Array[String], 3, 0])
 	var ganhos: Array = []
+	var licor: float = Mercado.na_loja("licor", Oficio.regra("licor").preco, partida)
 	for i in 3:
 		var antes: int = partida.dinheiro
 		Oficio.vender("licor", partida)
 		ganhos.append(partida.dinheiro - antes)
-	conferir("cada uma vendida no dia vale 85% da anterior: 5, 4,25 e 3,61", ganhos, [5, 4, 4])
+	conferir("cada uma vendida no dia vale 85% da anterior", ganhos, [roundi(licor), roundi(licor * 0.85), roundi(licor * 0.85 * 0.85)])
 	partida.veiculos.append("carroca")
 	partida.dormir()
-	conferir("no outro dia o preço volta, e de carroça vale 25% a mais", Oficio.preco("licor", partida), 6)
+	conferir("no outro dia o preço volta, e de carroça vale 25% a mais", Oficio.preco("licor", partida), roundi(Mercado.na_loja("licor", Oficio.regra("licor").preco, partida) * 1.25))
 	partida.despensa = {"sabao": 2, "pomada": 1}
 	partida.vida = 40
 	conferir("a pomada cura 35", [Oficio.usar("pomada", partida), partida.vida], [true, 75])
