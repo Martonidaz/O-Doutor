@@ -7,7 +7,6 @@ const ARQUIVO_DE_OPCOES := "user://opcoes.cfg"
 const CANAIS: Array[String] = ["Musica", "Efeitos", "Voz"]
 const FALAS := "res://som/falas/%s.ogg"
 const SILABAS := 5
-const PASTA_DAS_MINHAS := "user://musicas"
 const Trilha = preload("res://regras/trilha.gd")
 const Dupla = preload("res://regras/dupla.gd")
 
@@ -29,6 +28,7 @@ var dita := ""  # a última fala com gravação. As legendas usam para saber o q
 var boca := AudioStreamPlayer.new()
 var boca_da_rua: AudioStreamPlayer3D  # a de quem fala sozinho na rua, uma pessoa por vez
 var ambiente := AudioStreamPlayer.new()
+var minhas := preload("res://som/minhas.gd").new()  # as músicas que o jogador trouxe
 var musicos: Array[AudioStreamPlayer] = [AudioStreamPlayer.new(), AudioStreamPlayer.new()]
 
 
@@ -48,6 +48,8 @@ func _ready() -> void:
 		musico.bus = "Trilha"
 		musico.finished.connect(acabou_a_musica.bind(musico))
 		add_child(musico)
+	minhas.name = "Minhas"
+	add_child(minhas)
 	descanso.one_shot = true
 	descanso.timeout.connect(trocar)
 	add_child(descanso)
@@ -145,21 +147,18 @@ func fundo(nome: String, volume := 0.0) -> void:
 # --- Forró -------------------------------------------------------------------
 
 # Os forrós do jogo foram compostos para ele. As letras ficam em textos/forro.json.
-# Quem quiser ouvir as próprias músicas põe arquivos .mp3 ou .ogg na pasta "musicas":
-# elas entram no sorteio, tocam só neste computador e nunca saem dele.
+# As músicas que o jogador trouxe entram no sorteio, tocam só neste aparelho e nunca saem dele: som/minhas.gd.
 # Devolve a ficha da música, com a gravação em "som". Quem toca é vila/forro.gd.
 func sortear_forro() -> Dictionary:
 	var lista: Array = JSON.parse_string(FileAccess.get_file_as_string("res://textos/forro.json"))
-	var minhas := DirAccess.get_files_at(PASTA_DAS_MINHAS) if DirAccess.dir_exists_absolute(PASTA_DAS_MINHAS) else PackedStringArray()
-	for nome in minhas:
-		if nome.get_extension().to_lower() in ["mp3", "ogg"]:
-			lista.append({"arquivo": PASTA_DAS_MINHAS.path_join(nome), "bpm": 100, "letra": []})
+	for nome in minhas.lista():
+		lista.append({"arquivo": minhas.PASTA.path_join(nome)})
 	var arquivo: String = Trilha.sortear(lista.map(func(ficha: Dictionary) -> String: return ficha.arquivo), ultimo_forro)
 	ultimo_forro = arquivo
 	var escolhida: Dictionary = lista.filter(func(ficha: Dictionary) -> bool: return ficha.arquivo == arquivo)[0]
 	if arquivo.begins_with("user://"):
-		escolhida.som = AudioStreamMP3.load_from_file(arquivo) if arquivo.to_lower().ends_with("mp3") else AudioStreamOggVorbis.load_from_file(arquivo)
-		if escolhida.som == null:  # arquivo estragado
+		escolhida = minhas.ficha(arquivo.get_file())
+		if escolhida.is_empty():  # arquivo estragado
 			escolhida = lista[0]
 	if not escolhida.has("som"):
 		escolhida.som = carregar(escolhida.arquivo)
@@ -167,8 +166,8 @@ func sortear_forro() -> Dictionary:
 
 
 func abrir_minhas_musicas() -> void:
-	DirAccess.make_dir_recursive_absolute(PASTA_DAS_MINHAS)
-	OS.shell_open(ProjectSettings.globalize_path(PASTA_DAS_MINHAS))
+	DirAccess.make_dir_recursive_absolute(minhas.PASTA)
+	OS.shell_open(ProjectSettings.globalize_path(minhas.PASTA))
 
 
 # --- Fala --------------------------------------------------------------------

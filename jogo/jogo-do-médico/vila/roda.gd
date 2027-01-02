@@ -147,14 +147,15 @@ func mudar(qual: String) -> void:
 func tocar(ficha: Dictionary) -> void:
 	silencio = 0.0
 	musica = ficha
-	som.stream = Som.carregar(musica.arquivo)
+	som.stream = musica.som if musica.has("som") else Som.carregar(musica.arquivo)  # "som" é a gravação que o jogador trouxe
 	if no_ar:
 		som.play()
 
 
 # Quem canta mexe a boca, as palmas batem na batida, e a letra aparece. Quem manda é a posição da gravação.
 func acompanhar() -> void:
-	var batida: float = som.get_playback_position() * musica.bpm / 60.0
+	var agora := som.get_playback_position()
+	var batida := Trilha.batida(musica, agora)
 	var no_compasso := fmod(batida, 4.0)
 	var aberta := absf(sin(PI * batida))  # zero na batida: as mãos se encontram
 	if musica.palmas == 3 and no_compasso > 2.5 and no_compasso < 3.5:
@@ -164,14 +165,14 @@ func acompanhar() -> void:
 			por_braco(quem, qual, Vector3(-58, 0, (4.0 + 22.0 * aberta) * (1.0 if qual == "E" else -1.0)), -56)
 		quem.position.y = 0.03 * aberta
 	por_braco(tocador, "D", Vector3(-46, 0, -6), -78 + 9.0 * aberta)  # a vareta
-	var verso := Trilha.verso(musica, som.get_playback_position())
-	var cantando := som.playing and verso >= 0
+	var verso := -1 if musica.letra.is_empty() else Trilha.verso(musica, agora)
+	var cantando := som.playing and Trilha.canta(musica, agora)
 	var coro: bool = cantando and float(verso) in musica.coro
-	var boca := 1.0 + 2.5 * absf(sin(TAU * batida))
+	var boca := 1.0 + 2.5 * Trilha.boca(musica, agora)
 	tocador.get_node("Tronco/Pescoco/Boca").scale.x = boca if cantando and not coro else 1.0
 	for quem in palmas:
 		quem.get_node("Tronco/Pescoco/Boca").scale.x = boca if coro else 1.0
-	legendar(verso if cantando else -1)
+	legendar(verso)
 
 
 func legendar(verso: int) -> void:
@@ -217,7 +218,7 @@ func _process(delta: float) -> void:
 			tocar(Trilha.sortear(textos.musicas[modo], musica))
 	perto = no_ar and not som.stream_paused and distancia() < (VOLTA if perto else CALA)
 	# Numa perseguição, a roda para de tocar até ela acabar.
-	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)
+	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME + musica.get("ganho", 0.0), delta * 60.0)
 	if not mestre.visible or distancia() > 35.0:
 		apagar_letra()
 		return  # de longe ninguém vê a palma

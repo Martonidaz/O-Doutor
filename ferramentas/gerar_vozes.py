@@ -196,6 +196,16 @@ def falas_da_capoeira(por, capoeira):
         por(capoeira["nome"], texto, em_cena)
 
 
+def falas_dos_pedidos(por, pedidos):
+    """A resposta a quem pede uma música: de quem passa e toca na rua, e de quem canta trabalhando (vila/pedidos.gd)."""
+    vozes = {voz for voz in FICHAS["vozes"] if voz.startswith("passante")} | set(ler("vila")["nomes"].values())
+    consulta = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    vozes |= {ficha.get("nome") or consulta.get(id, "") for id, ficha in ler("moradas")["moradores"].items()} - {""}
+    for voz in vozes:
+        for texto in sum((pedidos[lista] for lista in ("gosta", "tanto_faz", "cobra", "pagou", "recusa")), []):
+            por(voz, texto, em_cena)
+
+
 def falas_da_sina(por, sina):
     """O narrador conta a conversa com quem jurou, e o matador diz a que veio."""
     for texto in list(sina["falas"].values()) + list(sina["fins"].values()):
@@ -445,6 +455,7 @@ def falas_do_jogo():
     falas_dos_acasos(por, ler("acasos"))
     falas_das_rixas(por, ler("rixas"), vila["nomes"])
     falas_da_capoeira(por, ler("capoeira"))
+    falas_dos_pedidos(por, ler("pedidos"))
     falas_da_sina(por, ler("sina"))
 
     for paciente in pacientes:
