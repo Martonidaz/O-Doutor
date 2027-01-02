@@ -4,7 +4,6 @@ extends Node
 
 signal mudou(nome: String)
 
-const ARQUIVO := "user://preferencias.cfg"
 # As escolhas que têm uma lista pequena de valores, com o nome que aparece na tela.
 const LISTAS := {
 	"qualidade": {0.5: "Leve", 0.67: "Média", 1.0: "Alta"},
@@ -20,6 +19,7 @@ const LISTAS := {
 	"daltonico": {"nao": "Desligado", "protanopia": "Protanopia (vermelho)", "deuteranopia": "Deuteranopia (verde)", "tritanopia": "Tritanopia (azul)"},
 }
 
+const Segundo = preload("res://regras/segundo.gd")
 const Idioma = preload("res://regras/idioma.gd")
 const Tratamento = preload("res://regras/tratamento.gd")
 const NoToque = preload("res://toque/traducao.gd")
@@ -55,7 +55,7 @@ func _ready() -> void:
 	Partida.protagonista_mudou.connect(func() -> void: falar_em(valores.idioma))
 	add_child(filtro)
 	var arquivo := ConfigFile.new()
-	arquivo.load(ARQUIVO)  # se não existir, ficam os valores de cima
+	arquivo.load(Segundo.opcoes("preferencias.cfg"))  # se não existir, ficam os valores de cima
 	for nome: String in valores:
 		var lido: Variant = arquivo.get_value("preferencias", nome, valores[nome])
 		# Um arquivo antigo ou mexido à mão não pode deixar o jogo com um valor que não existe.
@@ -176,4 +176,4 @@ func guardar() -> void:
 	var arquivo := ConfigFile.new()
 	for nome: String in valores:
 		arquivo.set_value("preferencias", nome, valores[nome])
-	arquivo.save(ARQUIVO)
+	arquivo.save(Segundo.opcoes("preferencias.cfg"))

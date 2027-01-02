@@ -5,6 +5,7 @@ extends Node
 const Receitas = preload("res://regras/receitas.gd")
 const Doencas = preload("res://regras/doencas.gd")
 const Cidades = preload("res://regras/cidades.gd")
+const Segundo = preload("res://regras/segundo.gd")
 const Calendario = preload("res://regras/calendario.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Casa = preload("res://regras/casa.gd")
@@ -177,8 +178,9 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"fisco"]  # o fisco é o último: ler o dinheiro mexe na renda da semana
 
 const LUGARES_DE_GUARDAR := 3
+const LUGAR_DE_JUNTO := 4  # o doutor que só existe para jogar com os outros. Aparece com a vila aberta
 
-var arquivo := "user://partida.save"  # o da partida de agora, um dos três de arquivo_da()
+var arquivo := Segundo.pasta() + "partida.save"  # o da partida de agora, um dos que arquivo_da() dá
 var falas_da_noite: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/missoes.json")).noite
 var relogio := Tempo.COMECO  # a hora da vila, de 7,5 a 29,5. Quem faz andar é vila/relogio.gd
 var relogio_ligado := true  # os testes desligam para a hora só mudar com os doentes
@@ -499,11 +501,15 @@ static func campo_novo() -> Dictionary:
 
 # A primeira é o "partida.save" de quando só havia uma: quem já jogava encontra a sua no lugar 1.
 func arquivo_da(lugar: int) -> String:
-	return arquivo.get_base_dir().path_join("partida.save" if lugar == 1 else "partida-%d.save" % lugar)
+	return arquivo.get_base_dir().path_join("partida-junto.save" if lugar == LUGAR_DE_JUNTO else "partida.save" if lugar == 1 else "partida-%d.save" % lugar)
 
 
 func ocupados() -> Array:
-	return range(1, LUGARES_DE_GUARDAR + 1).filter(func(lugar: int) -> bool: return FileAccess.file_exists(arquivo_da(lugar)))
+	return range(1, LUGARES_DE_GUARDAR + 1).filter(func(lugar: int) -> bool: return esta_ocupado(lugar))
+
+
+func esta_ocupado(lugar: int) -> bool:
+	return FileAccess.file_exists(arquivo_da(lugar))
 
 
 func tem_guardada() -> bool:

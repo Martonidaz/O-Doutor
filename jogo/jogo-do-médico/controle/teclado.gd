@@ -81,6 +81,8 @@ func nova_tecla(fileira: Container, texto: String, acao: Callable) -> void:
 
 # Entrou por último na árvore, então ouve antes de todos. Nada do controle passa para o jogo.
 func _input(evento: InputEvent) -> void:
+	if not Controle.e_meu(evento):
+		return
 	if evento is InputEventJoypadMotion:
 		get_viewport().set_input_as_handled()
 		inclinar(evento)

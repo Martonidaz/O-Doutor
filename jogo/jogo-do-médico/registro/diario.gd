@@ -2,6 +2,7 @@ extends RefCounted
 # Grava cada decisão como uma linha JSON (formato JSONL), a camada bronze dos dados.
 
 # Para quem joga sem o repositório. "user://" é a pasta de dados que o Godot dá ao jogo.
+const Segundo = preload("res://regras/segundo.gd")
 const DIARIO_DO_JOGADOR := "user://consultas.jsonl"
 
 
@@ -57,4 +58,4 @@ static func caminho_a_partir_de(inicio: String) -> String:
 		if DirAccess.dir_exists_absolute(git) or FileAccess.file_exists(git):
 			return pasta.path_join("dados/bronze/consultas.jsonl")
 		pasta = pasta.get_base_dir()
-	return DIARIO_DO_JOGADOR
+	return Segundo.pasta() + DIARIO_DO_JOGADOR.get_file()

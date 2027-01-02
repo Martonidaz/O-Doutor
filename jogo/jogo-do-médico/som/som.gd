@@ -3,7 +3,7 @@ extends Node
 # Som.tocar("moeda") toca em qualquer lugar; Som.tocar("latido", cachorro) vem do cachorro.
 
 const PASTA := "res://som/arquivos/%s.ogg"
-const ARQUIVO_DE_OPCOES := "user://opcoes.cfg"
+const Segundo = preload("res://regras/segundo.gd")
 const CANAIS: Array[String] = ["Musica", "Efeitos", "Voz"]
 const FALAS := "res://som/falas/%s.ogg"
 const SILABAS := 5
@@ -313,10 +313,10 @@ func mudar_tela_cheia(valor: bool) -> void:
 
 func ler_opcoes() -> void:
 	var arquivo := ConfigFile.new()
-	arquivo.load(ARQUIVO_DE_OPCOES)  # se não existir, ficam os valores de cima
+	arquivo.load(Segundo.opcoes("opcoes.cfg"))  # se não existir, ficam os valores de cima
 	for canal in CANAIS:
 		mudar_volume(canal, arquivo.get_value("som", canal, volumes[canal]))
-	if arquivo.get_value("tela", "cheia", false):
+	if arquivo.get_value("tela", "cheia", false) and not Segundo.e_o_segundo():  # ele usa meia tela
 		mudar_tela_cheia(true)
 
 
@@ -325,4 +325,4 @@ func guardar_opcoes() -> void:
 	for canal in CANAIS:
 		arquivo.set_value("som", canal, volumes[canal])
 	arquivo.set_value("tela", "cheia", tela_cheia)
-	arquivo.save(ARQUIVO_DE_OPCOES)
+	arquivo.save(Segundo.opcoes("opcoes.cfg"))

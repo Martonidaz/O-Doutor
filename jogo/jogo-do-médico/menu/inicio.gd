@@ -19,7 +19,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Som.musica("menu")
 	Som.fundo("ambiente_dia", -10.0)
-	%Continuar.visible = Partida.tem_guardada()
+	acertar_o_continuar()
 	%Continuar.pressed.connect(abrir_partidas.bind(false))
 	%Novo.pressed.connect(novo_jogo)
 	partidas.continuou.connect(continuar)
@@ -30,7 +30,7 @@ func _ready() -> void:
 		%Novo.grab_focus())
 	partidas.fechou.connect(func() -> void:
 		%Coluna.show()
-		%Continuar.visible = Partida.tem_guardada()  # a última pode ter sido apagada ali
+		acertar_o_continuar()  # a última pode ter sido apagada ali
 		(%Continuar if %Continuar.visible else %Novo).grab_focus())
 	%AbrirOpcoes.pressed.connect(func() -> void:
 		%Coluna.hide()
@@ -43,7 +43,11 @@ func _ready() -> void:
 		%Junto.abrir())
 	%Junto.fechou.connect(func() -> void:
 		%Coluna.show()
+		acertar_o_continuar()
 		%AbrirJunto.grab_focus())
+	%Junto.vai_escolher.connect(func() -> void:
+		%Junto.hide()
+		abrir_partidas(false))
 	%Sair.pressed.connect(get_tree().quit)
 	%Sair.visible = OS.get_name() not in ["iOS", "Web"]  # no iPhone e no navegador, o jogo não se fecha sozinho
 	%AbrirJunto.visible = OS.get_name() != "Web"  # o navegador não abre a ligação direta entre aparelhos
@@ -54,6 +58,13 @@ func _ready() -> void:
 	if Preferencias.valores.atualizar:
 		Atualizador.procurar()
 	(%Continuar if %Continuar.visible else %Novo).grab_focus()
+	if Rede.ao_lado.entrar():  # o segundo jogador deste computador já abre na porta da sala
+		%Coluna.hide()
+		%Junto.abrir()
+
+
+func acertar_o_continuar() -> void:
+	%Continuar.visible = Partida.tem_guardada() or Rede.junto() and Partida.esta_ocupado(Partida.LUGAR_DE_JUNTO)
 
 
 func _notification(aviso: int) -> void:
@@ -131,7 +142,7 @@ func continuar(lugar: int) -> void:
 
 # Sem nenhuma partida guardada, não há lugar para escolher: falta só dizer quem é.
 func novo_jogo() -> void:
-	if Partida.tem_guardada():
+	if Partida.tem_guardada() or Rede.junto():
 		abrir_partidas(true)
 	else:
 		perguntar_quem(1)
