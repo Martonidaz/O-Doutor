@@ -441,5 +441,8 @@
 	"Versão {v}": "Version {v}",
 	"%s: %d de %d": "%s: %d of %d",
 	"%d garrafas": "%d bottles",
-	"%d garrafa": "%d bottle"
+	"%d garrafa": "%d bottle",
+	"gibão de veado": "deerskin jerkin",
+	"chapéu de couro de veado": "deerskin hat",
+	"dente de onça no cordão": "big-cat tooth on a cord"
 }

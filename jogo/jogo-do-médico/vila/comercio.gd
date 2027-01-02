@@ -29,6 +29,7 @@ const NA_PRATELEIRA := {
 	"aguardente": ["garrafa", "e8e4d0", 0.34], "acucar": ["cone", "a87a48", 0.28], "fruta": ["bola", "c8a838", 0.22], "sebo": ["tubo", "ece4cc", 0.2],
 	"colete": ["caixa", "4a5a7a", 0.28], "panama": ["cartola", "e8dcb8", 0.26], "boina": ["bola", "4a4a44", 0.24],
 	"flor": ["bola", "e8e0f0", 0.14], "lenco_de_chita": ["rolo", "d0486a", 0.22], "poncho": ["caixa", "9a3a2a", 0.34],
+	"gibao_de_veado": ["caixa", "a8743f", 0.34], "chapeu_de_couro": ["cartola", "9a6a3a", 0.26], "dente_no_cordao": ["cone", "efe6cf", 0.12],
 	"monoculo": ["bola", "d8c070", 0.1], "fraque": ["caixa", "1c1b20", 0.34],
 	# Estas não se vendem: são só para se ver na marcenaria e na coletoria.
 	"cadeira": ["caixa", "8a5a34", 0.4], "caixa": ["caixa", "a9764a", 0.3], "banco": ["caixa", "6b4326", 0.44], "cabide": ["cabo", "9a7248", 0.5],

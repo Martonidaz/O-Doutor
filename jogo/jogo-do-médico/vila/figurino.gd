@@ -10,6 +10,7 @@ const ROUPAS := {  # a cor de cima e a da calça
 	"linho": [Color("ddd0b2"), Color("c9ba98")],
 	"guarda_po": [Color("e8e2d4"), Color("4a4038")],
 	"gibao": [Color("8a5730"), Color("6b4326")],
+	"gibao_de_veado": [Color("a8743f"), Color("7a5230")],
 	"casaca": [Color("1c1b20"), Color("2a282c")],
 	"xadrez": [Color("b5382c"), Color("4f5f78")],
 	"colete": [Color("ece4d2"), Color("3f3a38")],
@@ -102,7 +103,7 @@ static func vestir_roupa(boneco: Node3D, qual: String) -> void:
 			for i in 4:
 				por(boneco, "%Tronco", bola(0.012), Materiais.madeira(Color("8a7a60")), Vector3(0, 0.46 - 0.13 * i, 0.148 + 0.007 * i))
 			por(boneco, "%Tronco", caixa(0.1, 0.09, 0.012), Materiais.pano(Color("d3cbb8")), Vector3(0.11, 0.38, 0.13), Vector3(-3, 38, 0))
-		"gibao":
+		"gibao", "gibao_de_veado":
 			var linha := Materiais.pano(Color("d9b98a"))
 			por(boneco, "%Tronco", tubo(0.213, 0.235, 0.14), pano, Vector3(0, -0.07, 0), Vector3.ZERO, Vector3(1.16, 1, 0.84))
 			por(boneco, "%Tronco", caixa(0.014, 0.5, 0.01), Materiais.pano(Color("4a2c18")), Vector3(0, 0.29, 0.154), Vector3(-3, 0, 0))
@@ -199,8 +200,8 @@ static func vestir_chapeu(boneco: Node3D, qual: String) -> void:
 			por(boneco, "%Chapeu", tubo(0.34, 0.4, 0.035), palha, Vector3(0, -0.005, 0))
 			por(boneco, "%Chapeu", tubo(0.13, 0.182, 0.16), palha, Vector3(0, 0.085, 0))
 			por(boneco, "%Chapeu", tubo(0.176, 0.188, 0.035), Materiais.pano(Color("8f3b2a")), Vector3(0, 0.03, 0))
-		"couro":
-			var couro := Materiais.pano(Color("7d4c28"))
+		"couro", "cascavel":
+			var couro := Materiais.pano(Color("7d4c28" if qual == "couro" else "9a6a3a"))
 			var linha := Materiais.pano(Color("d9b98a"))
 			por(boneco, "%Chapeu", tubo(0.27, 0.3, 0.03), couro, Vector3.ZERO)
 			por(boneco, "%Chapeu", cupula(0.186, 0.15), couro, Vector3.ZERO)
@@ -208,6 +209,11 @@ static func vestir_chapeu(boneco: Node3D, qual: String) -> void:
 			# O barbicacho: o cordão que passa debaixo do queixo.
 			for lado: float in [-1.0, 1.0]:
 				por(boneco, "%Pescoco", caixa(0.01, 0.29, 0.01), linha, Vector3(0.115 * lado, 0.13, 0.115), Vector3(0, 0, -19 * lado))
+			if qual == "cascavel":  # a fita é o couro da cobra, com os losangos dela
+				por(boneco, "%Chapeu", tubo(0.19, 0.193, 0.04), Materiais.pano(Color("7a6238")), Vector3(0, 0.035, 0))
+				for i in 12:
+					var giro := TAU * i / 12.0
+					por(boneco, "%Chapeu", caixa(0.026, 0.026, 0.008), Materiais.pano(Color("2e2618")), Vector3(sin(giro) * 0.192, 0.035, cos(giro) * 0.192), Vector3(0, rad_to_deg(giro), 45))
 
 
 static func cartola(boneco: Node3D) -> void:
@@ -269,6 +275,14 @@ static func vestir_pescoco(boneco: Node3D, qual: String, inicial: String) -> voi
 			cordao(boneco, Color("6d5a40"))
 			por(boneco, "%Tronco", bola(0.034), Materiais.pano(Color("b8a27a")), Vector3(0, 0.31, 0.172), Vector3.ZERO, Vector3(1, 1.2, 0.6))
 			por(boneco, "%Tronco", tubo(0.02, 0.012, 0.025), Materiais.pano(Color("b8a27a")), Vector3(0, 0.355, 0.168))
+		"dente":
+			cordao(boneco, Color("4a3220"))
+			var presa := CylinderMesh.new()  # a ponta para baixo
+			presa.top_radius = 0.014
+			presa.bottom_radius = 0.0
+			presa.height = 0.07
+			presa.radial_segments = 8
+			por(boneco, "%Tronco", presa, Materiais.pano(Color("efe6cf")), Vector3(0, 0.315, 0.17), Vector3(6, 0, 8))
 		"rosario":
 			cordao(boneco, Color("3a2016"), true)
 			for tamanho: Vector2 in [Vector2(0.012, 0.075), Vector2(0.045, 0.012)]:

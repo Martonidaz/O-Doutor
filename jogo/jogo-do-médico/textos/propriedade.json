@@ -108,29 +108,42 @@
  "subir": {"carroca": "E   Subir na carroça", "velocipede": "E   Subir no velocípede", "charrete": "E   Subir na charrete"},
  "oficio": {
   "abrir": "Fazer bebidas e produtos",
+  "abrir_couro": "Trabalhar couro, pele e escama",
   "usar": "Abrir a despensa",
   "titulo": "Tacho e alambique",
   "texto": "Na despensa: {insumos}.{descansando}\nO que falta se compra no engenho, no sul da vila. Erva se colhe no mato.",
+  "opcao_couro": "{nome}: {leva}     ({espera})",
+  "na_hora": "na hora",
+  "titulo_couro": "O banco de couro",
+  "texto_couro": "Na despensa: {insumos}.{descansando}\nCouro cru se curte na casca de angico. Por isso quase tudo aqui pede uns dias.",
+  "sem_couro": "Você não tem couro, pele nem escama.{descansando}\nCouro se tira de bicho do mato, e escama, de peixe.",
+  "ja_tem": "{nome}: você já tem, ou está curtindo",
   "opcao": "{nome}: {leva}     (rende {rende}{espera})",
   "espera_um": ", pronto amanhã",
   "espera": ", pronto em {dias} dias",
   "descansando": "\nDescansando: {lista}.",
   "tacho": "{nome}, até o dia {dia}",
   "despensa_titulo": "A despensa",
-  "despensa_texto": "O que você fez, colheu ou pescou e ainda não vendeu. Quem compra é o engenho e a feira.",
+  "despensa_texto": "O que você fez, colheu, pescou ou caçou e ainda não vendeu. Quem compra é o engenho e a feira. Couro, pele e escama também se vendem na selaria.",
   "despensa_vazia": "A despensa está vazia. Nem o rato veio olhar.",
   "consumir": "{nome}, você tem {n}     ({efeito})",
   "so_vender": "serve para vender",
-  "prontos": "Ficou pronto na sua despensa: {lista}.",
+  "vender_ou_usar": "serve para vender ou para o banco de couro",
+  "prontos": "Ficou pronto em casa: {lista}.",
   "vender": "Vender o que você fez",
+  "vender_couro": "Vender couro, pele e escama",
   "vender_texto": "A primeira vale mais. Cada uma igual, no mesmo dia, baixa 15% do preço da próxima.",
   "vender_opcao": "{nome}, você tem {n}     (recebe {valor})",
   "nada": "Você não tem nada para vender. A bancada fica na sua casa, e a roça, perto do açude.",
+  "nada_de_couro": "Você não tem couro, pele nem escama para vender. O seleiro compra o que vem do mato e da água, e o que você faz com isso.",
   "dar_sabao": "Dar um sabão às lavadeiras do poço",
   "sabao": "Você deu sabão às lavadeiras. Elas riram, cheiraram e guardaram na trouxa, que sabão de cheiro não se gasta à toa.",
   "efeitos": {"vida": "vida", "fome": "fome", "sede": "sede", "embriaguez": "embriaga"}
  },
- "insumos": {"aguardente": "aguardente", "acucar": "açúcar", "fruta": "fruta", "sebo": "sebo", "ervas": "erva"},
+ "insumos": {"aguardente": "aguardente", "acucar": "açúcar", "fruta": "fruta", "sebo": "sebo", "ervas": "erva", "caca": "carne de caça",
+  "escamas": "escama", "couro_miudo": "couro miúdo", "couro_de_teiu": "couro de teiú", "dente": "dente de onça", "couro_de_cobra": "couro de cascavel",
+  "casco_de_tatu": "casco de tatu", "pele_de_raposa": "pele de raposa", "couro_de_caititu": "couro de caititu", "couro_de_veado": "couro de veado",
+  "couro_de_jacare": "couro de jacaré", "pele_de_onca": "pele de onça-parda", "pele_de_pintada": "pele de onça-pintada", "correia": "correia", "cola": "cola de escama"},
  "produtos": {
   "refresco": "Refresco de umbu", "alua": "Aluá de abacaxi", "licor": "Licor de jenipapo", "vinho_de_caju": "Vinho de caju", "raizada": "Raizada na cachaça",
   "xarope": "Xarope de casca", "pomada": "Pomada de sebo e erva", "sabao": "Sabão de cheiro", "vela": "Vela de sebo"
@@ -138,5 +151,15 @@
  "colheitas": {
   "feijao": "Feijão-de-corda", "milho": "Milho verde", "mandioca": "Mandioca", "jerimum": "Jerimum", "gergelim": "Gergelim", "algodao": "Algodão em caroço",
   "peixe": "Peixe fresco", "caca": "Carne de caça", "leite": "Leite de vaca"
+ },
+ "despojos": {
+  "escamas": "Escama de peixe", "couro_miudo": "Couro miúdo, de preá, mocó ou cutia", "couro_de_teiu": "Couro de teiú", "dente": "Dente de onça",
+  "couro_de_cobra": "Couro de cascavel", "casco_de_tatu": "Casco de tatu", "pele_de_raposa": "Pele de raposa", "couro_de_caititu": "Couro de caititu",
+  "couro_de_veado": "Couro de veado", "couro_de_jacare": "Couro de jacaré", "pele_de_onca": "Pele de onça-parda", "pele_de_pintada": "Pele de onça-pintada"
+ },
+ "obras": {
+  "correia": "Correia de couro miúdo", "cola": "Cola de escama", "flor_de_escama": "Flor de escama", "bainha": "Bainha de teiú", "cinto": "Cinto de cascavel",
+  "cesta_de_tatu": "Cesta de casco de tatu", "gola": "Gola de raposa", "bolsa": "Bolsa de jacaré", "botas": "Botas de caititu", "alforje": "Alforje de veado",
+  "sela": "Sela de veado", "gibao_de_veado": "Gibão de couro de veado", "chapeu_de_couro": "Chapéu com fita de cascavel", "dente_no_cordao": "Dente de onça no cordão"
  }
 }

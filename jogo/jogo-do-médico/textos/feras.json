@@ -14,13 +14,16 @@
     "pintada": "A onça-pintada",
     "cobra": "A cascavel",
     "jacare": "O jacaré",
-    "teiu": "O teiú"
+    "teiu": "O teiú",
+    "veado": "O veado",
+    "raposa": "A raposa",
+    "tatu": "O tatu"
   },
   "caiu": "Está no chão, ainda respira, e olha para o senhor sem entender de medicina.",
   "cuidar": "Fazer um curativo e soltar",
-  "couro": "Levar o couro ({n} moedas)",
+  "couro": "Tirar o que serve: {lista}",
   "deixar": "Deixar quieto e ir embora",
   "cuidou": "O senhor limpa a ferida. O paciente vai embora sem pagar, como os outros.",
-  "levou": "O couro vale {n} moedas no curtume. O mato fica um pouco mais calado.",
+  "levou": "Foi para a sua despensa: {lista}. O mato fica um pouco mais calado.",
   "deixou": "Quando o senhor olha para trás, já não há nada ali."
 }

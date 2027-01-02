@@ -137,6 +137,7 @@
   "escapou": "Ele tomou linha demais e se soltou.",
   "largou": "Você recolheu a linha.",
   "pegou": "Você pegou {nome} de {peso}. Dá {n} de peixe.",
+  "escamas": " Você raspa e guarda as escamas: {n}.",
   "recorde": " É a maior que você já viu na sua linha!",
   "bota": "Veio pesado, sem briga: é uma bota. Do pé esquerdo. Você já não estranha.",
   "acabou": {
@@ -193,7 +194,7 @@
   "cria": "É {ela}, e tem leite. Em algum lugar aqui perto há filhotes esperando.",
   "levar": "Levar para a panela     ({n} de caça)",
   "soltar": "Abrir a mão",
-  "levou": "Hoje tem carne na sua mesa.",
+  "levou": "Hoje tem carne na sua mesa, e um couro miúdo na despensa.",
   "levou_cria": "Hoje tem carne na sua mesa. No mato, alguém vai esperar até de noite.",
   "soltou": "Ele some antes de a mão fechar. Você fica com o cheiro de mato, e com a fome.",
   "soltou_cria": "Ela corre três passos, para e olha para trás. Depois vai para onde precisa ir.",
