@@ -202,7 +202,9 @@ void Namoro::terminar(Var p, Tex como) {
 		return;
 	}
 	if (casado(p)) {
-		p.at("marcas").erase("bento_casou"_t);
+		if (p.at("dupla").at("outro").at("coracao").at("fase") != "casado"_t) {
+			p.at("marcas").erase("bento_casou"_t);  // o outro irmão ainda pode estar casado, e a marca é dos dois
+		}
 		if (p.at("povo").at("gente").has(com)) {
 			p.at("povo").at("gente").at(com)["estado"] = "solteiro"_t;
 		}

@@ -98,6 +98,11 @@ bool AComando::InputKey(const FInputKeyEventArgs& Tecla)
 			doutor::Jogo::agir();
 			return true;
 		}
+		if (!Q.aberto && Tecla.Key == EKeys::N)
+		{
+			doutor::Jogo::dormir();
+			return true;
+		}
 		if (Q.aberto && !Q.pede_nome)
 		{
 			for (int32 I = 0; I < 9; ++I)

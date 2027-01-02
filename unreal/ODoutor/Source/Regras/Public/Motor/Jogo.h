@@ -40,6 +40,7 @@ public:
 	static void passar(double segundos, double x, double z);  // a cada quadro, com o lugar do doutor
 	static double rapidez(double segundos, bool anda, bool quer_correr);  // em metros por segundo
 	static void agir();  // a tecla E
+	static void dormir();  // a tecla N: de qualquer lugar, se não há mais doente
 	static void apertar(int qual);  // um botão do painel, a partir de 0
 	static void desistir();  // Esc: aperta o botão de ir embora, se houver um
 	static void escrever(const std::string& nome);  // o que está no campo de texto
@@ -48,6 +49,7 @@ public:
 	static uint64_t versao();  // muda quando há algo novo na tela
 	static Quadro quadro();
 	static bool tirar_destino(double& x, double& y, double& z, double& giro);  // verdadeiro uma vez, quando o doutor deve mudar de lugar
+	static void acertar_hora(double hora);  // só para os roteiros de teste: esperar a noite levaria dez minutos
 	static uint64_t dia();  // muda quando a noite passa ou um doente vai embora: hora de rever quem está na rua
 	static std::vector<Gente> na_rua();
 	static std::string falando_com();  // o nome em mundo.json, ou ""

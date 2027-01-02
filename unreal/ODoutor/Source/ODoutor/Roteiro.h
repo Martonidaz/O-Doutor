@@ -5,7 +5,7 @@
 class ADoutor;
 
 // Joga sozinho, para testar e tirar imagens: ODoutor.uproject -game -roteiro=/caminho/roteiro.txt
-// Uma ordem por linha: "ir X Z GIRO" (metros e graus do Godot), "esperar S", "andar S", "agir", "apertar N", "foto NOME", "sair".
+// Uma ordem por linha: "ir X Z GIRO" (metros e graus do Godot), "esperar S", "andar S", "agir", "dormir", "apertar N", "hora H", "foto NOME", "sair".
 class FRoteiro
 {
 public:

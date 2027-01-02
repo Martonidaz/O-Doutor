@@ -19,6 +19,7 @@ struct REGRAS_API Briga {
 	static Var FOLEGO_POR_VIGOR;
 	static Var APARAR;
 	static Var NA_GUARDA;
+	static Var DELA;
 
 	static void preparar();
 	static Flu folego_total(Int vigor, Bol fraco = false);

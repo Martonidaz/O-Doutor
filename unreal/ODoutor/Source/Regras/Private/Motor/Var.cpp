@@ -1465,6 +1465,10 @@ Var Var::chama(const std::string& nome, const Args& a) const {
 		erro("sem objeto para chamar " + nome);
 		return Var();
 	}
+	if (nome == "set" && a.size() == 2) {  // partida.set("vida", 80): o campo é escolhido na hora
+		objeto()->por(a[0], a[1]);
+		return Var();
+	}
 	return objeto()->chama(nome, a);
 }
 
@@ -1633,6 +1637,7 @@ void print_(const Var& a, const Var& b, const Var& c, const Var& d, const Var& e
 }
 
 const Var Vector2::ZERO_ = Var::vector2(0, 0), Vector2::RIGHT_ = Var::vector2(1, 0);
-const Var Vector3::ZERO_ = Var::vector3(0, 0, 0), Vector3::UP_ = Var::vector3(0, 1, 0), Vector3::RIGHT_ = Var::vector3(1, 0, 0);
+const Var Vector3::ZERO_ = Var::vector3(0, 0, 0), Vector3::UP_ = Var::vector3(0, 1, 0), Vector3::RIGHT_ = Var::vector3(1, 0, 0),
+          Vector3::INF_ = Var::vector3(doutor::INF_, doutor::INF_, doutor::INF_);
 
 }  // namespace doutor

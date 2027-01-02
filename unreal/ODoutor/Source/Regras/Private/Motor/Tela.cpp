@@ -244,6 +244,8 @@ Var do_jogo(const std::string& nome) {
 			novo_["valores"] = Var::dicio({{"conversas", "viva"}});
 		} else if (nome == "Toque") {
 			novo_.chama("get_node", {"Controles"})["ligado"] = false;
+		} else if (nome == "Controle") {
+			novo_["ligado"] = false;
 		}
 	}
 	unicos()[nome] = novo_;

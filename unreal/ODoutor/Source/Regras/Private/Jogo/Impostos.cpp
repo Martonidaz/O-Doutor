@@ -140,7 +140,7 @@ void Impostos::amanhecer(Var partida) {
 		} else if (dias >= NA_PORTA && !conta.at("na_porta")) {
 			conta["na_porta"] = true;
 			partida.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", -4}, {"fama", -4}})});
-			partida.chama("levantar_suspeita", {15});
+			partida.chama("levantar_suspeita", {15, "imposto"_t});
 			recado("na_porta"_t, Var::dicio({{"valor", hoje(conta, partida.at("dia"))}, {"dias", PENHORA - dias}}), partida);
 		} else if (dias > 0) {
 			recado("atrasada"_t, Var::dicio({{"valor", hoje(conta, partida.at("dia"))}, {"dias", dias}}), partida);
@@ -176,7 +176,7 @@ void Impostos::conferir_livros(Var partida) {
 	Fixo castigo = escondido * CASTIGO;
 	// Vira uma conta nova, para pagar em dois dias: ninguém fica com dinheiro negativo.
 	partida.at("fisco").at("contas").append(Var::dicio({{"valor", castigo}, {"renda", 0}, {"dono", false}, {"chegou", partida.at("dia")}, {"vence", partida.at("dia") + 2}, {"na_porta", false}, {"pediu", true}}));
-	partida.chama("levantar_suspeita", {20});
+	partida.chama("levantar_suspeita", {20, "imposto"_t});
 	partida.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", -3}, {"fama", -2}})});
 	recado("malha"_t, Var::dicio({{"valor", castigo}}), partida);
 }
@@ -200,7 +200,7 @@ void Impostos::penhorar(Var conta, Var partida) {
 	}
 	partida.at("fisco").at("contas").erase(conta);
 	if (falta > 0) {
-		partida.chama("levantar_suspeita", {40});
+		partida.chama("levantar_suspeita", {40, "imposto"_t});
 	}
 	recado((falta > 0 ? Var("penhora_e_policia"_t) : Var("penhora"_t)), Var::dicio({{"valor", moedas}, {"levados", levados}}), partida);
 }

@@ -90,6 +90,7 @@ bool Jogo::comecar(const std::string& pasta_do_jogo, const std::string& pasta_do
 	do_jogo("root").chama("add_child", {aldeia});
 	aldeia.at("abriu_consulta").chama("connect", {funcao([]() { abrir_consulta(); })});
 	aldeia.at("amanheceu").chama("connect", {funcao([]() { ++dias; })});
+	aldeia.at("mudou_a_rua").chama("connect", {funcao([]() { ++dias; })});
 	aldeia.chama("comecar", {lugares, painel});
 	return erros() == 0;
 }
@@ -116,6 +117,7 @@ void Jogo::passar(double segundos, double x, double z) {
 	if (painel.at("visible")) {
 		painel.chama("passar", {segundos});
 	}
+	aldeia.chama("passar", {segundos});
 	// A legenda dura o tempo da fala.
 	const std::string legenda = aldeia.at("legenda").chama("get_meta", {"texto"}).s();
 	if (legenda != legenda_de_agora) {
@@ -144,6 +146,12 @@ double Jogo::rapidez(double segundos, bool anda, bool quer_correr) {
 	}
 	const Var itens = partida.at("itens");
 	return vai * (itens.contem("botas") ? 1.1 : 1.0) * (itens.contem("xale") ? 1.1 : 1.0);
+}
+
+void Jogo::dormir() {
+	if (!aldeia.nulo() && !aldeia.at("conversando")) {
+		aldeia.chama("dormir", {});
+	}
 }
 
 void Jogo::agir() {
@@ -216,6 +224,8 @@ void Jogo::confirmar() {
 
 uint64_t Jogo::versao() { return mudancas(); }
 uint64_t Jogo::dia() { return dias; }
+
+void Jogo::acertar_hora(double hora) { do_jogo("Partida")["relogio"] = hora; }
 
 Quadro Jogo::quadro() {
 	Quadro q;

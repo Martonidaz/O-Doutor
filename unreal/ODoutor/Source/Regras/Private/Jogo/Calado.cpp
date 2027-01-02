@@ -18,8 +18,14 @@ void Calado::preparar() {
 	pronto = true;
 }
 
+// o que vila/perigo.gd guarda dentro dele, e que também responde "nada"
 void Calado::comecar(Var dona) {
 	vila = dona;
+	rixa = eu();
+}
+
+Var Calado::opcao(Var _quem) {
+	return Var::lista({});
 }
 
 void Calado::aproximar(Var _quem) {
@@ -66,6 +72,7 @@ Calado::Calado() {
 static const Campos<Calado>& campos_Calado() {
 	static const Campos<Calado> tabela = {
 		{"vila", campo<&Calado::vila>()},
+		{"rixa", campo<&Calado::rixa>()},
 		{"Regras", {[](const Calado&) -> Var { return Classe::de("folclore"); }, nullptr}},
 	};
 	return tabela;
@@ -74,6 +81,7 @@ static const Campos<Calado>& campos_Calado() {
 static const Metodos<Calado>& metodos_Calado() {
 	static const Metodos<Calado> tabela = {
 		{"comecar", [](Calado& e, const Args& a) -> Var { return (e.comecar(a[0]), Var()); }},
+		{"opcao", [](Calado& e, const Args& a) -> Var { return Var(e.opcao(a[0])); }},
 		{"aproximar", [](Calado& e, const Args& a) -> Var { return (e.aproximar(a[0]), Var()); }},
 		{"falar", [](Calado& e, const Args& a) -> Var { return (e.falar(a[0]), Var()); }},
 		{"calar", [](Calado& e, const Args& a) -> Var { return (e.calar(a[0]), Var()); }},

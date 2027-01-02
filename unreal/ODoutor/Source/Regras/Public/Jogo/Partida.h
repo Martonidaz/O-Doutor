@@ -3,12 +3,16 @@
 
 #include "Motor/Var.h"
 
+#include "Jogo/Tempo.h"
 #include "Jogo/Impostos.h"
+#include "Jogo/Dupla.h"
 namespace doutor {
 
 struct REGRAS_API Partida : Objeto {
+	Sinal protagonista_mudou;
 	Sinal afinidade_mudou;
 	Sinal desistiu;
+	Sinal recomecou;
 	static Var DINHEIRO_INICIAL;
 	static Var FAMA_INICIAL;
 	static Var GARRAFAS_INICIAIS;
@@ -47,6 +51,10 @@ struct REGRAS_API Partida : Objeto {
 	static Var LUGARES_DE_GUARDAR;
 	Fixo arquivo = "user://partida.save"_t;
 	Var falas_da_noite = JSON::parse_string(FileAccess::get_file_as_string("res://textos/missoes.json"_t)).at("noite");
+	Fixo relogio = Tempo::COMECO;
+	Fixo relogio_ligado = true;
+	Fixo passeio_ligado = true;
+	Fixo acordar_em = Vector3::INF_;
 	Fixo dado = novo<Dado>();
 	Int dia;
 	Var fisco = Impostos::nova();
@@ -66,6 +74,7 @@ struct REGRAS_API Partida : Objeto {
 	Var amigos = Var::lista({});
 	Int vida;
 	Int suspeita;
+	Var acusacoes = Var::dicio({});
 	Var inimigos = Var::lista({});
 	Var fieis = Var::lista({});
 	Var avisos = Var::lista({});
@@ -116,7 +125,10 @@ struct REGRAS_API Partida : Objeto {
 	Int cidades_vistas;
 	Fixo cidade = 0;
 	Var feito_hoje = Var::lista({});
+	Var dupla = Dupla::nova();
+	Var maleta = Var::dicio({});
 	Var aparencia = Var::dicio({});
+	Tex chapeu_tirado;
 	Var casa = Var::dicio({});
 	Var despensa = Var::dicio({});
 	Var campo = Var::dicio({});
@@ -163,6 +175,8 @@ struct REGRAS_API Partida : Objeto {
 	Fixo urna = novo<Dado>();
 	Fixo visitas_ligadas = true;
 	Fixo valentoes_ligados = true;
+	Fixo da_casa = Var::dicio({});
+	Fixo vez_na_vila = 0;
 
 	Partida();
 	Var le(const Var& nome) const override;
@@ -174,7 +188,10 @@ struct REGRAS_API Partida : Objeto {
 
 	static void preparar();
 	void _init();
-	void comecar();
+	void comecar(Var quem = Dupla::ELE, Var nomes = Dupla::NOMES);
+	Bol e_ela();
+	Tex meu_nome();
+	void trocar_de_protagonista();
 	void anotar(Tex o_que, Tex quem = ""_t, Tex nome = ""_t);
 	Int aconteceu(Tex o_que, Tex quem = ""_t, Int dias = 9999);
 	static Var campo_novo();
@@ -193,6 +210,8 @@ struct REGRAS_API Partida : Objeto {
 	Int custo_do_remedio(Tex remedio);
 	Int usar_remedio(Tex remedio);
 	Bol pode_usar(Tex remedio);
+	Bol com_maleta();
+	Int doses_a_mao();
 	Bol tem_tonico();
 	Int preco_do_tonico();
 	Int vender_tonico();
@@ -203,11 +222,21 @@ struct REGRAS_API Partida : Objeto {
 	Bol tem_paciente();
 	Int pagamento(Int moedas, Int onde);
 	void dormir(Bol na_cama = true);
+	Bol e_visita();
+	void dormir_fora(Bol na_cama);
+	Int fechar_o_consultorio();
+	void virar_a_noite();
 	Var fichas_da_vila();
 	void reagir(Var caso);
 	Flu chance_de_levantar();
 	void levar_golpe(Int dano);
-	void levantar_suspeita(Int quanto);
+	void levantar_suspeita(Int quanto, Tex crime = "queixa"_t);
+	void caducar();
+	void cometer(Tex crime, Tex quem = ""_t, Bol visto = true);
+	Int subornos_recentes();
+	Int preco_do_suborno();
+	Int chance_de_suborno();
+	Tex subornar();
 	Int procurado();
 	void agredir();
 	Bol convencer();

@@ -32,9 +32,12 @@ void Aldeia::preparar() {
 // --- O que o motor lê a cada quadro
 // é a hora de mostrar a tela da consulta
 // a noite passou: o motor arruma a rua de novo
+// virou a tarde ou a noite: uns entraram em casa e outros saíram
 // com um painel aberto, o doutor não anda
 // o texto no alto da tela
 // a fala de quem está na rua
+// a parte do dia para a qual a rua foi arrumada
+// de que o sol está para nascer
 // [lugar, giro]: o motor põe o doutor ali e esvazia a lista
 // com quem o doutor está falando
 // --- O que o motor conta
@@ -48,6 +51,7 @@ void Aldeia::comecar(Var onde, Var tela) {
 	textos_da_consulta = ler("consulta"_t);
 	textos_dos_casos = ler("atendimentos"_t);
 	conversas = ler("conversas"_t);
+	perigos = ler("perigo"_t);
 	sentimentos["textos"] = ler("sentimentos"_t);
 	asseio["textos"] = ler("asseio"_t);
 	noticias.chama("set_meta", {"texto"_t, ""_t});
@@ -82,7 +86,56 @@ void Aldeia::amanhecer() {
 	avisar("\n"_t.join(do_jogo("Partida").at("noticias").map(funcao([this](Var a0) -> Var { return contar(a0); }))));
 	dizer_o_objetivo();
 	leva_para = Var::lista({ponto(lugares.at("doutor")), 0.0});
+	if (do_jogo("Partida").at("acordar_em") != Vector3::INF_) {  // não dormiu: o dia nasceu com ele onde estava
+		leva_para = Var::lista({do_jogo("Partida").at("acordar_em"), 0.0});
+		do_jogo("Partida")["acordar_em"] = Vector3::INF_;
+	}
+	periodo = moradas.chama("quando", {});
+	avisou = hora_de_agora() >= Tempo::TARDE_DEMAIS;
 	amanheceu.emit({});
+}
+
+// --- O relógio ---------------------------------------------------------------
+// Como em vila/relogio.gd, sem a tela que pisca: um minuto de verdade é uma hora na vila. Numa conversa, a hora espera.
+void Aldeia::passar(Flu segundos) {
+	if (conversando || !do_jogo("Partida").at("relogio_ligado")) {
+		return;
+	}
+	do_jogo("Partida")["relogio"] = minf_(hora_de_agora() + segundos * Tempo::HORAS_POR_SEGUNDO, Tempo::AMANHECE);
+	if (do_jogo("Partida").at("relogio") >= Tempo::AMANHECE) {
+		virar_a_noite();
+	} else if (do_jogo("Partida").chama("tem_paciente", {}) && do_jogo("Partida").at("relogio") >= Tempo::ANOITECE) {
+		anoitecer();
+	} else if (moradas.chama("quando", {}) != periodo) {
+		arrumar_a_rua();
+	} else if (!avisou && do_jogo("Partida").at("relogio") >= Tempo::TARDE_DEMAIS) {
+		avisou = true;
+		avisar(textos.at("relogio").at("tarde_demais"));
+	}
+}
+
+void Aldeia::arrumar_a_rua() {
+	periodo = moradas.chama("quando", {});
+	mudou_a_rua.emit({});
+}
+
+// Quem esperava no alpendre vai para casa e volta amanhã.
+void Aldeia::anoitecer() {
+	Tex quem = textos_da_consulta.at("pacientes").at(do_jogo("Partida").at("fila").at(0)).at("nome");
+	Int foram = do_jogo("Partida").chama("fechar_o_consultorio", {});
+	arrumar_a_rua();
+	dizer_o_objetivo();
+	avisar((foram == 1 ? Var(textos.at("relogio").at("foi_embora")) : Var(textos.at("relogio").at("foram_embora"))).format(Var::dicio({{"nome", quem}, {"quantos", foram}})));
+}
+
+// O sol nasceu com o doutor acordado. Em casa, o dia começa como sempre.
+void Aldeia::virar_a_noite() {
+	do_jogo("Partida").chama("virar_a_noite", {});
+	if (doutor.at("x") < 60) {
+		do_jogo("Partida")["acordar_em"] = doutor;
+	}
+	do_jogo("Partida").chama("guardar", {});
+	amanhecer();
 }
 
 void Aldeia::dizer_o_objetivo() {
@@ -386,6 +439,9 @@ void Aldeia::propor(Tex quem) {
 	Var trato = textos.at("tratos").at(quem);
 	Tex fala = argumento(quem);
 	Var opcoes = Var::lista({Var::dicio({{"texto", trato.at("aceitar")}, {"acao", funcao([this](Var a0) { aceitar(a0); }).bind(quem)}}), Var::dicio({{"texto", prosa.at("textos").at("outra_coisa")}, {"acao", prosa.at("solta").bind(quem, textos.at("prosa").at(quem).at(0))}}), Var::dicio({{"texto", trato.at("recusar")}, {"acao", Var::de_funcao([this](const Args& a) -> Var { return a.size() <= 0 ? (fechar_painel(), Var()) : (fechar_painel(a[0]), Var()); })}, {"sai", true}})});
+	for (Var a_mais : cada(perigo.at("rixa").chama("opcao", {interlocutor}))) {
+		opcoes.insert(opcoes.size() - 1, a_mais);
+	}
 	painel.chama("mostrar", {textos.at("nomes").at(quem), fala + "\n\n"_t + trato.at("pedido"), opcoes});
 	dizer(quem, fala);
 }
@@ -436,7 +492,7 @@ void Aldeia::abrir_bancada() {
 // Numa tela à parte: com ele, a bancada não caberia no celular.
 void Aldeia::abrir_venenos() {
 	Var frases = textos.at("painel_bancada");
-	EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return painel.chama("mostrar", {o1, o2, o3}); }, frases.at("titulo_veneno"), frases.at("texto_veneno").format(do_jogo("Partida").at("mala")).format(Var::dicio({{"dinheiro", do_jogo("Partida").at("dinheiro")}, {"rende", do_jogo("Partida").chama("rendimento", {})}})), Var::lista({Var::dicio({{"texto", frases.at("veneno")}, {"ativa", do_jogo("Partida").chama("pode_preparar", {"veneno"_t})}, {"acao", funcao([this](Var a0) { preparar(a0); }).bind("veneno"_t)}}), Var::dicio({{"texto", frases.at("vender_veneno").format(Var::dicio({{"preco", do_jogo("Partida").at("VENENO_DE_RATO")}}))}, {"ativa", do_jogo("Partida").at("mala").at("venenos") > 0}, {"acao", funcao([=, this]() {
+	EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return painel.chama("mostrar", {o1, o2, o3}); }, frases.at("titulo_veneno"), frases.at("texto_veneno").format(do_jogo("Partida").at("mala")).format(Var::dicio({{"dinheiro", do_jogo("Partida").at("dinheiro")}, {"rende", do_jogo("Partida").chama("rendimento", {})}})), Var::lista({Var::dicio({{"texto", frases.at("veneno")}, {"ativa", do_jogo("Partida").chama("pode_preparar", {"veneno"_t})}, {"acao", funcao([this](Var a0) { preparar(a0); }).bind("veneno"_t)}}), Var::dicio({{"texto", frases.at("vender_veneno").format(Var::dicio({{"preco", do_jogo("Partida").at("VENENO_DE_RATO")}}))}, {"ativa", do_jogo("Partida").chama("com_maleta", {}) && do_jogo("Partida").at("mala").at("venenos") > 0}, {"acao", funcao([=, this]() {
 		do_jogo("Partida").chama("vender_veneno", {});
 		do_jogo("Som").chama("tocar", {"moeda"_t});
 		abrir_venenos();
@@ -458,12 +514,12 @@ void Aldeia::explicar_milagre(Var quem) {
 	painel.chama("mostrar", {frases.at("titulo"), frases.at("texto").format(quem), opcoes});
 }
 
-// De dia o relógio anda com os doentes. De noite, com as casas visitadas.
+// O relógio anda sozinho (vila/relogio.gd). Um doente atendido ou uma casa visitada o adianta, e nunca o atrasa.
 Flu Aldeia::hora_de_agora() {
 	if (do_jogo("Partida").chama("tem_paciente", {})) {
-		return Tempo::hora_do_dia(do_jogo("Partida").at("atendidos_hoje"), do_jogo("Partida").at("vagas"));
+		return maxf_(do_jogo("Partida").at("relogio"), Tempo::hora_do_dia(do_jogo("Partida").at("atendidos_hoje"), do_jogo("Partida").at("vagas")));
 	}
-	return Convivio::hora_do_serao(do_jogo("Partida").at("feito_hoje").count("serao"_t));
+	return maxf_(do_jogo("Partida").at("relogio"), Convivio::hora_do_serao(do_jogo("Partida").at("feito_hoje").count("serao"_t)));
 }
 
 // A conversa acabou e você já pode andar. A última frase vem atrás, com voz e legenda.
@@ -497,6 +553,8 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"noticias", campo<&Aldeia::noticias>()},
 		{"legenda", campo<&Aldeia::legenda>()},
 		{"objetivo", campo<&Aldeia::objetivo>()},
+		{"periodo", campo<&Aldeia::periodo>()},
+		{"avisou", campo<&Aldeia::avisou>()},
 		{"leva_para", campo<&Aldeia::leva_para>()},
 		{"interlocutor", campo<&Aldeia::interlocutor>()},
 		{"lugares", campo<&Aldeia::lugares>()},
@@ -506,6 +564,7 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"textos_da_consulta", campo<&Aldeia::textos_da_consulta>()},
 		{"textos_dos_casos", campo<&Aldeia::textos_dos_casos>()},
 		{"conversas", campo<&Aldeia::conversas>()},
+		{"perigos", campo<&Aldeia::perigos>()},
 		{"visitas", campo<&Aldeia::visitas>()},
 		{"moradas", campo<&Aldeia::moradas>()},
 		{"prosa", campo<&Aldeia::prosa>()},
@@ -524,6 +583,7 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"borboleta", campo<&Aldeia::borboleta>()},
 		{"abriu_consulta", {[](const Aldeia& e) -> Var { return const_cast<Aldeia&>(e).abriu_consulta.valor(); }, nullptr}},
 		{"amanheceu", {[](const Aldeia& e) -> Var { return const_cast<Aldeia&>(e).amanheceu.valor(); }, nullptr}},
+		{"mudou_a_rua", {[](const Aldeia& e) -> Var { return const_cast<Aldeia&>(e).mudou_a_rua.valor(); }, nullptr}},
 		{"ALCANCE", {[](const Aldeia&) -> Var { return Aldeia::ALCANCE; }, nullptr}},
 		{"Casos", {[](const Aldeia&) -> Var { return Classe::de("casos"); }, nullptr}},
 		{"Cidades", {[](const Aldeia&) -> Var { return Classe::de("cidades"); }, nullptr}},
@@ -546,6 +606,10 @@ static const Metodos<Aldeia>& metodos_Aldeia() {
 		{"comecar", [](Aldeia& e, const Args& a) -> Var { return (e.comecar(a[0], a[1]), Var()); }},
 		{"ler", [](Aldeia& e, const Args& a) -> Var { return Var(e.ler(a[0])); }},
 		{"amanhecer", [](Aldeia& e, const Args& a) -> Var { return (e.amanhecer(), Var()); }},
+		{"passar", [](Aldeia& e, const Args& a) -> Var { return (e.passar(a[0]), Var()); }},
+		{"arrumar_a_rua", [](Aldeia& e, const Args& a) -> Var { return (e.arrumar_a_rua(), Var()); }},
+		{"anoitecer", [](Aldeia& e, const Args& a) -> Var { return (e.anoitecer(), Var()); }},
+		{"virar_a_noite", [](Aldeia& e, const Args& a) -> Var { return (e.virar_a_noite(), Var()); }},
 		{"dizer_o_objetivo", [](Aldeia& e, const Args& a) -> Var { return (e.dizer_o_objetivo(), Var()); }},
 		{"ponto", [](Aldeia& e, const Args& a) -> Var { return Var(e.ponto(a[0])); }},
 		{"avisar", [](Aldeia& e, const Args& a) -> Var { return (e.avisar(a[0]), Var()); }},

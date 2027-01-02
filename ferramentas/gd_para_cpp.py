@@ -22,10 +22,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 REGRAS = next(RAIZ.glob("jogo/*/regras"))
 SAIDA = RAIZ / "unreal/ODoutor/Source/Regras"
-# idioma usa expressões regulares do Godot, e rede fala com a rede do Godot. No Unreal, os dois são escritos à mão.
-FORA = {"idioma", "rede"}
+# idioma usa expressões regulares do Godot; rede e vila_junta falam com a rede do Godot; tratamento põe as falas no feminino.
+# No Unreal, a versão deles é escrita à mão ou ainda não veio.
+FORA = {"idioma", "rede", "tratamento", "vila_junta"}
 # Só existem para a árvore de cenas do Godot.
-FUNCOES_FORA = {("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar")}
+FUNCOES_FORA = {("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar"), ("briga", "no_feminino")}
 # De fora da pasta regras/, mas também só de contas: o sorteio de como cada um se parece e o diário das consultas.
 DE_OUTRAS_PASTAS = ["vila/aparencia.gd", "registro/diario.gd"]
 # As telas e as conversas, que no Godot são cenas. Em C++ elas andam sobre Motor/Tela.h, e o Unreal só as desenha.
@@ -33,7 +34,7 @@ DE_OUTRAS_PASTAS = ["vila/aparencia.gd", "registro/diario.gd"]
 TELAS = {"telas/consulta.gd": "consulta", "vila/prosa.gd": "conversa", "vila/caderno.gd": "caderno"}
 ALDEIA = Path(__file__).resolve().parent.parent / "unreal/aldeia"  # o que existe só na versão do Unreal
 # Os que o Godot cria sozinho ao abrir o jogo, e que se chamam pelo nome em qualquer arquivo.
-DO_JOGO = {"Partida", "Som", "Preferencias", "Toque", "root"}
+DO_JOGO = {"Partida", "Som", "Preferencias", "Toque", "Controle", "root"}
 NUMEROS_DO_GODOT = {"ERR_FILE_NOT_FOUND": 7, "CONNECT_ONE_SHOT": 4, "SIZE_EXPAND_FILL": 3, "AUTOWRAP_WORD_SMART": 3}
 SO_APARENCIA = {"custom_minimum_size", "unique_name_in_owner", "autowrap_mode", "size_flags_horizontal"}
 
@@ -773,6 +774,12 @@ class Escritor:
             return f"Var::{nome.lower()}({self.argumentos(args)})"
         if nome in ("get", "set", "has_method") and self.c.instancia and not self.estatica:
             return f"{ {'get': 'le', 'set': 'por', 'has_method': 'tem_metodo'}[nome] }({self.argumentos(args)})"
+        if nome == "is_inside_tree" and not self.c.e_no:
+            return "Var(false)"  # a rede do Godot não existe aqui, e é só ela que as regras procuram na árvore
+        if nome == "get_node" and not self.c.e_no:
+            return "Var()"  # só aparece depois de is_inside_tree(), que aqui é sempre falso
+        if nome == "tr":
+            return self.argumentos(args)  # o jogo no Unreal fala só português
         if nome in self.c.estatica:
             return f"{limpo(nome)}({self.argumentos(args)})"
         if nome in FUNCOES_DO_MOTOR:

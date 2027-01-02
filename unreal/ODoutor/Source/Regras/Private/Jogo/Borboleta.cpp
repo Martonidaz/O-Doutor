@@ -264,7 +264,7 @@ void Borboleta::ligar(Var p, Int de, Tex causa, Tex efeito) {
 
 void Borboleta::aplicar(Var p, Var efeito, Tex quem) {
 	p.chama("aplicar", {Var::dicio({{"dinheiro", maxi_(Int(efeito.get("dinheiro"_t, 0)), -p.at("dinheiro"))}, {"honra", Int(efeito.get("honra"_t, 0))}, {"fama", Int(efeito.get("fama"_t, 0))}})});
-	p.chama("levantar_suspeita", {Int(efeito.get("suspeita"_t, 0))});
+	p.chama("levantar_suspeita", {Int(efeito.get("suspeita"_t, 0)), efeito.get("crime"_t, "queixa"_t)});
 	if (efeito.has("vida"_t)) {
 		p["vida"] = clampi_(p.at("vida") + Int(efeito.at("vida")), mini_(p.at("vida"), 10), 100);
 	}
@@ -515,7 +515,7 @@ Tex Borboleta::resposta_da_casa(Var quem, Tex periodo, Flu sorte) {
 void Borboleta::pagar_pela_pedra(Var p, Tex id, Tex resposta, Bol quebrou_janela) {
 	Var custo = CUSTO_DA_PEDRA.at(resposta);
 	p.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", Int(custo.get("honra"_t, 0)) - Int(quebrou_janela)}, {"fama", Int(custo.get("fama"_t, 0))}})});
-	p.chama("levantar_suspeita", {Int(custo.get("suspeita"_t, 0))});
+	p.chama("levantar_suspeita", {Int(custo.get("suspeita"_t, 0)), "destruicao"_t});
 	if (custo.has("sente"_t)) {
 		p.chama("aproximar", {id, Int(custo.at("sente"))});
 	}

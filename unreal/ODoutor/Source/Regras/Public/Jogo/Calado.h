@@ -7,6 +7,7 @@ namespace doutor {
 
 struct REGRAS_API Calado : No {
 	Var vila;
+	Var rixa;
 
 	Calado();
 	Var le(const Var& nome) const override;
@@ -17,6 +18,7 @@ struct REGRAS_API Calado : No {
 
 	static void preparar();
 	void comecar(Var dona);
+	Var opcao(Var _quem);
 	void aproximar(Var _quem);
 	void falar(Var _quem);
 	void calar(Var _quem);

@@ -29,7 +29,7 @@ Tex Trilha::do_momento(Var agora) {
 		return "casa"_t;
 	}
 	if (agora.at("forro") || agora.at("roda")) {
-		return ""_t;  // quem toca são os músicos da praça, ou a roda de capoeira. A trilha não toca por cima deles
+		return ""_t;  // quem toca são os músicos da praça, a roda de capoeira ou alguém na rua. A trilha não toca por cima deles
 	}
 	if (agora.at("noite")) {
 		return "noite"_t;

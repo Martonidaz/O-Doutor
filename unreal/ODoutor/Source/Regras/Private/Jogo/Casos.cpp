@@ -16,6 +16,10 @@ Var Casos::TIPOS;
 // Na ferida não há o que adivinhar: ela está à vista. O que decide é o que se faz, e em que ordem.
 // Em moedas. Os cinco remédios do começo têm o preço em regras/partida.gd.
 Var Casos::CUSTOS;
+// O que só se faz com a maleta: os vidros, o metal e a linha. O resto sai das mãos, da cozinha ou da conversa.
+Var Casos::REMEDIOS_DA_MALETA;
+Var Casos::EXAMES_DA_MALETA;
+Var Casos::PASSOS_DA_MALETA;
 // Remédios que nunca servem, e o que fazem à honra na hora.
 Var Casos::CRUEIS;
 Var Casos::PASSOS_POSSIVEIS;
@@ -244,6 +248,9 @@ void Casos::preparar() {
 		{"caldo", 1},
 		{"limpar_ferida", 1}
 	});
+	REMEDIOS_DA_MALETA = Var::lista({"quinino"_t, "xarope"_t, "ferro"_t, "vermifugo"_t, "cuidado"_t, "limpar_ferida"_t, "tirar_espinho"_t, "sangria"_t});
+	EXAMES_DA_MALETA = Var::lista({"pulmao"_t, "mancha"_t, "reflexo"_t, "ovos"_t, "pupila"_t});
+	PASSOS_DA_MALETA = Var::lista({"costurar"_t, "pinca"_t, "gole"_t});
 	CRUEIS = Var::dicio({{"asilo", -8}, {"sangria", -3}});
 	PASSOS_POSSIVEIS = 4;
 	COSTURA_SUJA = -15;

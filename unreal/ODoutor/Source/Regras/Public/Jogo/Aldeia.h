@@ -14,11 +14,14 @@ namespace doutor {
 struct REGRAS_API Aldeia : No {
 	Sinal abriu_consulta;
 	Sinal amanheceu;
+	Sinal mudou_a_rua;
 	static Var ALCANCE;
 	Fixo conversando = false;
 	Fixo noticias = novo<No>();
 	Fixo legenda = novo<No>();
 	Fixo objetivo = ""_t;
+	Fixo periodo = ""_t;
+	Fixo avisou = false;
 	Var leva_para = Var::lista({});
 	Var interlocutor;
 	Var lugares = Var::dicio({});
@@ -28,6 +31,7 @@ struct REGRAS_API Aldeia : No {
 	Var textos_da_consulta = Var::dicio({});
 	Var textos_dos_casos = Var::dicio({});
 	Var conversas = Var::dicio({});
+	Var perigos = Var::dicio({});
 	Var visitas = Var::lista({});
 	Fixo moradas = novo<Portas>();
 	Fixo prosa = novo<Conversa>();
@@ -56,6 +60,10 @@ struct REGRAS_API Aldeia : No {
 	void comecar(Var onde, Var tela);
 	Var ler(Tex nome);
 	void amanhecer();
+	void passar(Flu segundos);
+	void arrumar_a_rua();
+	void anoitecer();
+	void virar_a_noite();
 	void dizer_o_objetivo();
 	Var ponto(Var medidas);
 	void avisar(Tex texto);

@@ -8,6 +8,12 @@ namespace doutor {
 struct REGRAS_API Tempo {
 	static Var HORAS;
 	static Var TEMPOS;
+	static Var HORAS_POR_SEGUNDO;
+	static Var COMECO;
+	static Var ANOITECE;
+	static Var TARDE_DEMAIS;
+	static Var AMANHECE;
+	static Var CONSULTA;
 
 	static void preparar();
 	static Var ceu(Flu hora);

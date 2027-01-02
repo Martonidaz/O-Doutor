@@ -10,6 +10,8 @@ namespace doutor {
 // Quem espera demais se cansa. Dá para encerrar no meio, e a última frase vem atrás de você pela rua.
 // As contas estão em regras/prosa.gd e regras/partida.gd. As frases, em textos/prosas.json.
 
+Var Conversa::CABEM;
+// opções: com mais que isto o painel do celular fica apertado
 Var Conversa::NA_LISTA;
 
 // Dá o valor de cada tabela. Uma tabela pode usar a de outro arquivo, então ele se prepara antes.
@@ -19,6 +21,7 @@ void Conversa::preparar() {
 		return;
 	}
 	pronto = true;
+	CABEM = 9;
 	NA_LISTA = 6;
 }
 
@@ -153,6 +156,11 @@ void Conversa::mostrar(Tex id, Tex fala, Var opcoes, Var calou) {
 	Flu segundos = do_jogo("Som").chama("falar", {voz(id), fala});
 	if (boneco(id)) {
 		vila.at("gestos").chama("falar", {boneco(id)});
+	}
+	if (opcoes.size() < CABEM) {  // a de ir embora continua sendo a última
+		for (Var a_mais : cada(vila.at("perigo").at("rixa").chama("opcao", {(is_instance_valid_(figurante) ? Var(figurante) : Var(boneco(id)))}))) {
+			opcoes.insert(opcoes.size() - 1, a_mais);
+		}
 	}
 	EmOrdem{[&](const Var& o1, const Var& o2) { return vila.at("painel").chama("mostrar", {o1, o2, opcoes}); }, nome(id), fala + (e_morador(id) ? Var("\n\n"_t + como_vai(id)) : Var(""_t))}.valor();
 	vila.at("painel").chama("ajudar", {textos.at("ajuda").format(Var::dicio({{"n", opcoes.size()}}))});
@@ -321,6 +329,7 @@ static const Campos<Conversa>& campos_Conversa() {
 		{"gente", campo<&Conversa::gente>()},
 		{"com", campo<&Conversa::com>()},
 		{"figurante", campo<&Conversa::figurante>()},
+		{"CABEM", {[](const Conversa&) -> Var { return Conversa::CABEM; }, nullptr}},
 		{"NA_LISTA", {[](const Conversa&) -> Var { return Conversa::NA_LISTA; }, nullptr}},
 		{"Prosa", {[](const Conversa&) -> Var { return Classe::de("prosa"); }, nullptr}},
 		{"Historia", {[](const Conversa&) -> Var { return Classe::de("historia"); }, nullptr}},

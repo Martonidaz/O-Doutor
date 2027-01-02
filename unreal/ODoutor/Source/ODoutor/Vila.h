@@ -9,8 +9,10 @@ class APessoa;
 class UDirectionalLightComponent;
 class UFormas;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UPostProcessComponent;
 class UTextRenderComponent;
+class UTextureCube;
 
 // A vila inteira: as casas, as plantas, as paredes invisíveis, os letreiros, o céu e quem está na rua hoje.
 UCLASS()
@@ -31,6 +33,12 @@ public:
 
 private:
 	void PorParedes();
+
+	// Vêm com o motor. Pedidas no construtor, entram no jogo empacotado; pelo nome, o empacotador não as veria.
+	UPROPERTY()
+	TObjectPtr<UTextureCube> LuzDeTodoLado;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> LetraSemLuz;
 
 	UPROPERTY()
 	TObjectPtr<UDirectionalLightComponent> Sol;

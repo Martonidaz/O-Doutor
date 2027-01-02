@@ -53,9 +53,17 @@ void FRoteiro::Passar(ADoutor* Doutor, float Segundos)
 	{
 		doutor::Jogo::agir();
 	}
+	else if (P[0] == TEXT("dormir"))
+	{
+		doutor::Jogo::dormir();
+	}
 	else if (P[0] == TEXT("apertar"))
 	{
 		doutor::Jogo::apertar(static_cast<int>(Numero(1)) - 1);  // os botões são contados de 1, como na tela
+	}
+	else if (P[0] == TEXT("hora"))
+	{
+		doutor::Jogo::acertar_hora(Numero(1));
 	}
 	else if (P[0] == TEXT("foto"))
 	{

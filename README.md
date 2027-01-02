@@ -58,7 +58,7 @@ Abra [martonidaz.github.io/O-Doutor](https://martonidaz.github.io/O-Doutor/), no
 - **Testes que jogam sozinhos.** Eles andam, atendem, compram e conversam, sem abrir janela.
   [Veja como rodar](docs/GUIA.md#testes).
 
-Há também uma versão para o motor Unreal em construção, em [unreal/](unreal/LEIA.md). Ela ainda não foi compilada com o motor.
+Há também uma versão para o motor Unreal em construção, em [unreal/](unreal/LEIA.md). Ela já abre e dá para jogar, mas ainda não tem tudo o que a do Godot tem.
 
 O [guia](docs/GUIA.md) reúne os detalhes e indica por onde começar a ler o código.
 

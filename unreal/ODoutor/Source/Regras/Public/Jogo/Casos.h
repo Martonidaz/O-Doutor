@@ -8,6 +8,9 @@ namespace doutor {
 struct REGRAS_API Casos {
 	static Var TIPOS;
 	static Var CUSTOS;
+	static Var REMEDIOS_DA_MALETA;
+	static Var EXAMES_DA_MALETA;
+	static Var PASSOS_DA_MALETA;
 	static Var CRUEIS;
 	static Var PASSOS_POSSIVEIS;
 	static Var COSTURA_SUJA;

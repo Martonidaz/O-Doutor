@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/caminhos.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Caminhos.h"
 
+#include "Jogo/Tempo.h"
 
 namespace doutor {
 
@@ -133,6 +134,7 @@ void Caminhos::preparar() {
 			})}
 		})},
 		{"cangaceiro", Var::dicio({
+			{"crime", "roubo"_t},
 			{"opina", Var::lista({0, -1, 0})},
 			{"exige", Var::dicio({{"vitorias", 1}})},
 			{"noite", Var::dicio({{"dinheiro", 3}, {"suspeita", 4}})},
@@ -153,12 +155,14 @@ void Caminhos::preparar() {
 				{"volante", Var::dicio({
 					{"degrau", 1},
 					{"luta", "frio"_t},
+					{"crime", "briga"_t},
 					{"sim", Var::dicio({{"dinheiro", 25}, {"fama", 6}, {"suspeita", 10}})},
 					{"nao", Var::dicio({{"fama", -3}})}
 				})}
 			})}
 		})},
 		{"bandido", Var::dicio({
+			{"crime", "roubo"_t},
 			{"opina", Var::lista({-0.5, -0.5, 0})},
 			{"exige", Var::dicio({{"honra_ate", 0}})},
 			{"noite", Var::dicio({{"dinheiro", 2}, {"suspeita", 3}})},
@@ -179,12 +183,14 @@ void Caminhos::preparar() {
 				{"cobrador", Var::dicio({
 					{"degrau", 1},
 					{"luta", "bravo"_t},
+					{"crime", "briga"_t},
 					{"sim", Var::dicio({{"dinheiro", 20}, {"honra", -3}, {"suspeita", 5}})},
 					{"nao", Var::dicio({{"dinheiro", -5}})}
 				})}
 			})}
 		})},
 		{"veneneiro", Var::dicio({
+			{"crime", "charlatanismo"_t},
 			{"opina", Var::lista({-1, 0, -0.5})},
 			{"exige", Var::dicio({{"alquimia", 2}})},
 			{"noite", Var::dicio({{"venenos", 1}, {"suspeita", 2}})},
@@ -337,6 +343,7 @@ void Caminhos::gastar_a_vez(Var p) {
 	} else {
 		p.at("feito_hoje").append("caminho:serao"_t);
 	}
+	p["relogio"] += Tempo::CONSULTA;
 	p.chama("gastar_corpo", {p.at("POR_DOENTE")});
 }
 
@@ -356,10 +363,15 @@ Var Caminhos::trabalhar(Var p, Tex id) {
 	return acabar(p, id, deu);
 }
 
+// De que o soldado acusa: o crime do trabalho ou, sem ele, o do caminho. São os de regras/crimes.gd.
+Tex Caminhos::crime(Var p, Tex id) {
+	return trabalho(p, id).get("crime"_t, LISTA.at(p.at("caminho").at("qual")).get("crime"_t, "queixa"_t));
+}
+
 // As lutas passam direto por aqui: quem decide é a briga, e não o dado.
 Var Caminhos::acabar(Var p, Tex id, Bol deu) {
 	Var efeito = trabalho(p, id).at((deu ? Var("sim"_t) : Var("nao"_t)));
-	sofrer(p, efeito);
+	sofrer(p, efeito, 1, crime(p, id));
 	Fixo subiu = 0;
 	if (deu) {
 		p.at("caminho").at("feitos")[p.at("caminho").at("qual")] = feitos(p, p.at("caminho").at("qual")) + 1;
@@ -368,10 +380,10 @@ Var Caminhos::acabar(Var p, Tex id, Bol deu) {
 	return Var::dicio({{"deu", deu}, {"efeito", efeito}, {"subiu", subiu}});
 }
 
-void Caminhos::sofrer(Var p, Var efeito, Int vezes) {
+void Caminhos::sofrer(Var p, Var efeito, Int vezes, Tex de_que) {
 	Int moedas = maxi_(efeito.get("dinheiro"_t, 0) * vezes, -p.at("dinheiro"));
 	p.chama("aplicar", {Var::dicio({{"dinheiro", moedas}, {"honra", efeito.get("honra"_t, 0) * vezes}, {"fama", efeito.get("fama"_t, 0) * vezes}})});
-	p.chama("levantar_suspeita", {efeito.get("suspeita"_t, 0) * vezes});
+	p.chama("levantar_suspeita", {efeito.get("suspeita"_t, 0) * vezes, de_que});
 	p.at("mala")["venenos"] += efeito.get("venenos"_t, 0);  // uma leva por noite, seja qual for o degrau
 	if (efeito.has("vida"_t)) {
 		p["vida"] = clampi_(p.at("vida") + efeito.at("vida"), mini_(p.at("vida"), 10), 100);  // um trabalho machuca, mas não derruba
@@ -397,7 +409,7 @@ void Caminhos::amanhecer(Var p) {
 	Tex qual = p.at("caminho").at("qual");
 	Fixo onde = degrau(p);
 	if (onde > 0) {
-		sofrer(p, LISTA.at(qual).at("noite"), onde);
+		sofrer(p, LISTA.at(qual).at("noite"), onde, LISTA.at(qual).get("crime"_t, "queixa"_t));
 	}
 	if ((qual == "santo"_t && p.at("honra") < HONRA_DO_SANTO) || (qual == "coronel"_t && p.at("fama") < FAMA_DO_CORONEL)) {
 		comecar_em(p, DOUTOR);
@@ -426,8 +438,9 @@ static const Classe::Registro registro_Caminhos("caminhos", {
 	{"gastar_a_vez", [](const Args& a) -> Var { return (Caminhos::gastar_a_vez(a[0]), Var()); }},
 	{"fechar_o_consultorio", [](const Args& a) -> Var { return (Caminhos::fechar_o_consultorio(a[0]), Var()); }},
 	{"trabalhar", [](const Args& a) -> Var { return Var(Caminhos::trabalhar(a[0], a[1])); }},
+	{"crime", [](const Args& a) -> Var { return Var(Caminhos::crime(a[0], a[1])); }},
 	{"acabar", [](const Args& a) -> Var { return Var(Caminhos::acabar(a[0], a[1], a[2])); }},
-	{"sofrer", [](const Args& a) -> Var { return a.size() <= 2 ? (Caminhos::sofrer(a[0], a[1]), Var()) : (Caminhos::sofrer(a[0], a[1], a[2]), Var()); }},
+	{"sofrer", [](const Args& a) -> Var { return a.size() <= 2 ? (Caminhos::sofrer(a[0], a[1]), Var()) : a.size() <= 3 ? (Caminhos::sofrer(a[0], a[1], a[2]), Var()) : (Caminhos::sofrer(a[0], a[1], a[2], a[3]), Var()); }},
 	{"subir", [](const Args& a) -> Var { return Var(Caminhos::subir(a[0])); }},
 	{"amanhecer", [](const Args& a) -> Var { return (Caminhos::amanhecer(a[0]), Var()); }},
 }, &Caminhos::preparar);

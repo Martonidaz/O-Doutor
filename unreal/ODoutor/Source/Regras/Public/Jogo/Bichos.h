@@ -15,6 +15,8 @@ struct REGRAS_API Bichos {
 	static Var FRACO;
 	static Var MAGOA;
 	static Var PRESSA_COM_FOME;
+	static Var MANSOS;
+	static Var APANHOU;
 	static Var NO_MAPA;
 
 	static void preparar();
@@ -24,6 +26,8 @@ struct REGRAS_API Bichos {
 	static Int fome(Var partida, Tex nome);
 	static void agradar(Var partida, Tex nome, Tex tipo, Tex como);
 	static Tex fazer_carinho(Var partida, Tex nome, Tex tipo);
+	static Bol manso(Tex tipo);
+	static void maltratar(Var partida, Tex nome, Bol visto);
 	static Bol avanca(Var partida, Tex nome, Tex tipo);
 	static Bol pode_dar_comida(Var partida, Tex nome, Tex tipo);
 	static Bol dar_comida(Var partida, Tex nome, Tex tipo);

@@ -6,6 +6,7 @@
 namespace doutor {
 
 struct REGRAS_API Conversa : No {
+	static Var CABEM;
 	static Var NA_LISTA;
 	Var vila;
 	Var textos = Var::dicio({});

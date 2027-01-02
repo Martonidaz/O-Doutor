@@ -18,6 +18,7 @@ struct REGRAS_API Consulta : No {
 	Fixo dado = novo<Dado>();
 	Var textos = Var::dicio({});
 	Var asseio = JSON::parse_string(FileAccess::get_file_as_string("res://textos/asseio.json"_t));
+	Var maleta = JSON::parse_string(FileAccess::get_file_as_string("res://textos/maleta.json"_t));
 	Var casos = Var::dicio({});
 	Var vez = Var::dicio({});
 	Fixo tipo = "doente"_t;
@@ -53,6 +54,9 @@ struct REGRAS_API Consulta : No {
 	void comecar();
 	void narrar_chegada();
 	Tex texto_do_prontuario();
+	Var receitas();
+	void prender(Var novo_, Bol precisa);
+	void botao_de_buscar(Var onde);
 	void mostrar_opcoes();
 	void ver_de_longe();
 	void descobrir(Tex sinal);

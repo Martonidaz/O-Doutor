@@ -6,6 +6,7 @@
 namespace doutor {
 
 struct REGRAS_API Portas : No {
+	static Var FLAGRANTE;
 	static Var CASA_DO_BENTO;
 	Var vila;
 	Var textos = Var::dicio({});
@@ -43,6 +44,7 @@ struct REGRAS_API Portas : No {
 	void viver(Var cena);
 	void depois_da_escolha(Var resultado);
 	void mexer();
+	void roubar_gaveta();
 	void flagrar();
 	void expulsar();
 	void tomar_cafe();

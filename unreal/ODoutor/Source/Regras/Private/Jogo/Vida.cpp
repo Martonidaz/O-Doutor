@@ -85,7 +85,7 @@ Var Vida::SO_SOLTEIROS;
 // O favor ainda vale? Precisa haver quem pede e quem recebe.
 // Os da história não morrem de velhos nem vão embora.
 // quem namora o doutor não noiva com outro, não parte e não morre de velho
-// Quem namora ou casou com o doutor: as contas são de regras/namoro.gd.
+// Quem namora ou casou com um dos dois irmãos: as contas são de regras/namoro.gd.
 // O que a pessoa responde quando perguntam o que dói: o que ela vive agora vale mais que a dor antiga.
 // Como o paciente chega ao consultório. Filó não pode querer casar no sábado depois de casada.
 // --- A conversa de dois moradores --------------------------------------------
@@ -308,7 +308,7 @@ Bol Vida::em_cena(Var p, Tex id) {
 }
 
 Bol Vida::e_do_doutor(Var p, Tex id) {
-	return p.contem("coracao"_t) && p.get("coracao"_t).at("com") == id;
+	return (p.contem("coracao"_t) && p.get("coracao"_t).at("com") == id) || (p.contem("dupla"_t) && p.get("dupla"_t).at("outro").at("coracao").at("com") == id);
 }
 
 Tex Vida::dor(Var p, Tex id) {

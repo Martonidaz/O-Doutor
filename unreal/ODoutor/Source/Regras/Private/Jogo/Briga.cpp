@@ -30,6 +30,14 @@ Var Briga::FOLEGO_POR_VIGOR;
 Var Briga::APARAR;
 // segundos: guarda levantada em cima da hora devolve o golpe
 Var Briga::NA_GUARDA;
+// a parte do golpe que passa pela guarda
+// Quanto dói no médico: inteiro, um quarto com a guarda levantada, nada se aparou em cima da hora.
+// Depois de apanhar bastante, até o bravo escuta.
+// "base" é a chance que a habilidade dá, de 0 a 100. "medo" é o da arma na mão. "vitorias" é a sua história na rua.
+// Soma o fim da briga com o preço de ter começado e o de ter usado arma contra quem não tinha.
+// De quantos em quantos dias aparece alguém procurando briga. O primeiro vem sempre, a partir do segundo dia.
+// As frases foram escritas para "ele". Quando quem briga é ela, troca só as palavras inteiras.
+Var Briga::DELA;
 
 // Dá o valor de cada tabela. Uma tabela pode usar a de outro arquivo, então ele se prepara antes.
 void Briga::preparar() {
@@ -139,14 +147,20 @@ void Briga::preparar() {
 	FOLEGO_POR_VIGOR = 15.0;
 	APARAR = 0.28;
 	NA_GUARDA = 0.25;
+	DELA = Var::dicio({
+		{"ele", "ela"_t},
+		{"Ele", "Ela"_t},
+		{"dele", "dela"_t},
+		{"nele", "nela"_t},
+		{"parado", "parada"_t},
+		{"atacado", "atacada"_t}
+	});
 }
 
-// a parte do golpe que passa pela guarda
 Flu Briga::folego_total(Int vigor, Bol fraco) {
 	return (FOLEGO + FOLEGO_POR_VIGOR * (vigor - 1)) * (fraco ? Var(0.6) : Var(1.0));
 }
 
-// Quanto dói no médico: inteiro, um quarto com a guarda levantada, nada se aparou em cima da hora.
 Int Briga::dano_que_passa(Int dano, Flu guarda_ha) {
 	if (guarda_ha < 0.0) {
 		return dano;
@@ -155,11 +169,9 @@ Int Briga::dano_que_passa(Int dano, Flu guarda_ha) {
 }
 
 Bol Briga::fechado(Tex humor, Tex jeito, Bol machucado) {
-	// Depois de apanhar bastante, até o bravo escuta.
 	return HUMORES.at(humor).at("fecha").contem(jeito) && !(machucado && humor == "bravo"_t);
 }
 
-// "base" é a chance que a habilidade dá, de 0 a 100. "medo" é o da arma na mão. "vitorias" é a sua história na rua.
 Int Briga::chance(Tex jeito, Tex humor, Int base, Int medo, Int vitorias, Bol machucado) {
 	Int soma = base + Int(HUMORES.at(humor).get(jeito, 0));
 	if (jeito == "intimidar"_t) {
@@ -171,7 +183,6 @@ Int Briga::chance(Tex jeito, Tex humor, Int base, Int medo, Int vitorias, Bol ma
 	return clampi_(soma, 5, 95);
 }
 
-// Soma o fim da briga com o preço de ter começado e o de ter usado arma contra quem não tinha.
 Var Briga::fim(Tex como, Bol comecou, Tex arma, Bol ele_tinha_arma) {
 	Var soma = Var::dicio({{"dinheiro", 0}, {"honra", FINS.at(como).at("honra")}, {"fama", FINS.at(como).at("fama")}, {"suspeita", 0}});
 	if (comecou) {
@@ -186,12 +197,11 @@ Var Briga::fim(Tex como, Bol comecou, Tex arma, Bol ele_tinha_arma) {
 	return soma;
 }
 
-// De quantos em quantos dias aparece alguém procurando briga. O primeiro vem sempre, a partir do terceiro dia.
 Bol Briga::vem_alguem(Int dia, Bol ja_brigou, Int honra, Flu sorte) {
-	if (dia < 3) {
+	if (dia < 2) {
 		return false;
 	}
-	return !ja_brigou || sorte < (honra <= -20 ? Var(0.5) : Var(0.3));
+	return !ja_brigou || sorte < (honra <= -20 ? Var(0.65) : Var(0.45));
 }
 
 static const Classe::Registro registro_Briga("briga", {

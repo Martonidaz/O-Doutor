@@ -22,10 +22,13 @@ const ALCANCE := 2.6  # metros: a que distância dá para conversar
 # --- O que o motor lê a cada quadro
 signal abriu_consulta  # é a hora de mostrar a tela da consulta
 signal amanheceu  # a noite passou: o motor arruma a rua de novo
+signal mudou_a_rua  # virou a tarde ou a noite: uns entraram em casa e outros saíram
 var conversando := false  # com um painel aberto, o doutor não anda
 var noticias := Node3D.new()  # o texto no alto da tela
 var legenda := Node3D.new()  # a fala de quem está na rua
 var objetivo := ""
+var periodo := ""  # a parte do dia para a qual a rua foi arrumada
+var avisou := false  # de que o sol está para nascer
 var leva_para: Array = []  # [lugar, giro]: o motor põe o doutor ali e esvazia a lista
 var interlocutor: Node3D  # com quem o doutor está falando
 
@@ -38,6 +41,7 @@ var textos: Dictionary
 var textos_da_consulta: Dictionary
 var textos_dos_casos: Dictionary
 var conversas: Dictionary
+var perigos: Dictionary
 var visitas: Array[Dictionary] = []
 var moradas := Portas.new()
 var prosa := Prosa.new()
@@ -64,6 +68,7 @@ func comecar(onde: Dictionary, tela: Node) -> void:
 	textos_da_consulta = ler("consulta")
 	textos_dos_casos = ler("atendimentos")
 	conversas = ler("conversas")
+	perigos = ler("perigo")
 	sentimentos.textos = ler("sentimentos")
 	asseio.textos = ler("asseio")
 	noticias.set_meta("texto", "")
@@ -96,7 +101,53 @@ func amanhecer() -> void:
 	avisar("\n".join(Partida.noticias.map(contar)))
 	dizer_o_objetivo()
 	leva_para = [ponto(lugares.doutor), 0.0]
+	if Partida.acordar_em != Vector3.INF:  # não dormiu: o dia nasceu com ele onde estava
+		leva_para = [Partida.acordar_em, 0.0]
+		Partida.acordar_em = Vector3.INF
+	periodo = moradas.quando()
+	avisou = hora_de_agora() >= Tempo.TARDE_DEMAIS
 	amanheceu.emit()
+
+
+# --- O relógio ---------------------------------------------------------------
+
+# Como em vila/relogio.gd, sem a tela que pisca: um minuto de verdade é uma hora na vila. Numa conversa, a hora espera.
+func passar(segundos: float) -> void:
+	if conversando or not Partida.relogio_ligado:
+		return
+	Partida.relogio = minf(hora_de_agora() + segundos * Tempo.HORAS_POR_SEGUNDO, Tempo.AMANHECE)
+	if Partida.relogio >= Tempo.AMANHECE:
+		virar_a_noite()
+	elif Partida.tem_paciente() and Partida.relogio >= Tempo.ANOITECE:
+		anoitecer()
+	elif moradas.quando() != periodo:
+		arrumar_a_rua()
+	elif not avisou and Partida.relogio >= Tempo.TARDE_DEMAIS:
+		avisou = true
+		avisar(textos.relogio.tarde_demais)
+
+
+func arrumar_a_rua() -> void:
+	periodo = moradas.quando()
+	mudou_a_rua.emit()
+
+
+# Quem esperava no alpendre vai para casa e volta amanhã.
+func anoitecer() -> void:
+	var quem: String = textos_da_consulta.pacientes[Partida.fila[0]].nome
+	var foram: int = Partida.fechar_o_consultorio()
+	arrumar_a_rua()
+	dizer_o_objetivo()
+	avisar((textos.relogio.foi_embora if foram == 1 else textos.relogio.foram_embora).format({"nome": quem, "quantos": foram}))
+
+
+# O sol nasceu com o doutor acordado. Em casa, o dia começa como sempre.
+func virar_a_noite() -> void:
+	Partida.virar_a_noite()
+	if doutor.x < 60:
+		Partida.acordar_em = doutor
+	Partida.guardar()
+	amanhecer()
 
 
 func dizer_o_objetivo() -> void:

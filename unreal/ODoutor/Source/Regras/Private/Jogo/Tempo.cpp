@@ -11,6 +11,18 @@ namespace doutor {
 Var Tempo::HORAS;
 // O que cada tempo faz com a cena. "verde" vai para as plantas.
 Var Tempo::TEMPOS;
+// Mistura as duas linhas da tabela em volta da hora pedida.
+// O relógio da vila anda sozinho: um minuto de verdade é uma hora na vila.
+// As horas depois da meia-noite contam 24, 25, 26... até amanhecer, porque ainda são a noite do mesmo dia.
+Var Tempo::HORAS_POR_SEGUNDO;
+Var Tempo::COMECO;
+Var Tempo::ANOITECE;
+// quem ainda esperava o doutor vai para casa
+Var Tempo::TARDE_DEMAIS;
+// duas da madrugada: o jogo avisa que o dia está para virar
+Var Tempo::AMANHECE;
+// cinco e meia: quem não dormiu vê o outro dia começar
+Var Tempo::CONSULTA;
 
 // Dá o valor de cada tabela. Uma tabela pode usar a de outro arquivo, então ele se prepara antes.
 void Tempo::preparar() {
@@ -110,9 +122,14 @@ void Tempo::preparar() {
 		{"lembranca", Var::dicio({{"verde", 0.3}, {"nevoa", "d9b98a"_t}, {"longe", 45.0}, {"tinge", "e8c48c"_t}, {"sol", 1.1}})},
 		{"sangue", Var::dicio({{"verde", 0.2}, {"nevoa", "5a1c1c"_t}, {"longe", 60.0}, {"tinge", "c04038"_t}, {"sol", 0.9}})}
 	});
+	HORAS_POR_SEGUNDO = Var(1.0) / 60.0;
+	COMECO = 7.5;
+	ANOITECE = 18.2;
+	TARDE_DEMAIS = 26.0;
+	AMANHECE = 29.5;
+	CONSULTA = 1.0;
 }
 
-// Mistura as duas linhas da tabela em volta da hora pedida.
 Var Tempo::ceu(Flu hora) {
 	hora = fposmod_(hora, 24.0);
 	Fixo i = 0;
@@ -133,6 +150,7 @@ Var Tempo::ceu(Flu hora) {
 	return agora;
 }
 
+// o menos que uma consulta gasta do dia, em horas
 // Cada doente leva um pedaço do dia. O último sai no fim da tarde.
 Flu Tempo::hora_do_dia(Int atendidos, Int total) {
 	return lerpf_(7.5, 17.4, clampf_(Flu(atendidos) / total, 0.0, 1.0));

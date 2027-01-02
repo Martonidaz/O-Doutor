@@ -88,7 +88,9 @@ void Consulta::comecar() {
 	ficha["bicho"] = casos.at("bichos").get(vez.get("bicho"_t, ""_t), ""_t);
 	lugar["text"] = EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, textos.at("lugar").format(Var::dicio({{"dia", do_jogo("Partida").at("dia")}})), texto_do_prontuario()}.valor();
 	Var tabela = Casos::TIPOS.at(tipo);
-	if (tipo == "pedido"_t) {
+	if (vez.has("sorteado"_t)) {
+		paciente = vez.at("sorteado");  // o doutor só foi buscar a maleta: a doença é a mesma
+	} else if (tipo == "pedido"_t) {
 		paciente = Var::dicio({{"doenca", ""_t}, {"sinais", Var::dicio({})}});
 	} else if (vez.at("doenca") != ""_t) {
 		paciente = Var::dicio({{"doenca", vez.at("doenca")}, {"sinais", Doencas::sinais_de(vez.at("doenca"), dado, tabela.at("sinais"))}});
@@ -110,9 +112,12 @@ void Consulta::comecar() {
 	ver_de_longe();
 	chama("get_node", {"Tonico"_t})["text"] = (do_jogo("Partida").chama("tem_tonico", {}) ? Var(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 % o2; }, textos.at("opcoes").at("tonico"), do_jogo("Partida").chama("preco_do_tonico", {})}.valor()) : Var(textos.at("opcoes").at("sem_tonico")));
 	chama("get_node", {"Tonico"_t})["disabled"] = !do_jogo("Partida").chama("tem_tonico", {});
-	if (do_jogo("Partida").chama("receitas_prontas", {})) {
+	if (receitas()) {
 		chama("get_node", {"Tonico"_t})["text"] = textos.at("opcoes").at("tonico_qual");
 		chama("get_node", {"Tonico"_t})["disabled"] = false;
+	}
+	if (!do_jogo("Partida").chama("com_maleta", {})) {
+		chama("get_node", {"Tonico"_t})["text"] = maleta.at("tonico");
 	}
 	resultado.chama("hide", {});
 	aviso.chama("hide", {});
@@ -145,6 +150,10 @@ void Consulta::narrar_chegada() {
 	if (ouvir.is_empty() || ouvir.at(-1) != frases.at(-1)) {
 		ouvir.append_array(do_jogo("Som").chama("pedacos", {frases.at(-1), ficha.at("nome")}));
 	}
+	if (!do_jogo("Partida").chama("com_maleta", {})) {
+		frases.append(maleta.at("consulta"));
+		ouvir.append(maleta.at("consulta"));
+	}
 	historia["text"] = "\n\n"_t.join(frases.map(funcao([=, this](Tex frase) -> Var { return frase.format(ficha); })));
 	do_jogo("Som").chama("falar_em_fila", {"Narrador"_t, ouvir});
 }
@@ -163,6 +172,30 @@ Tex Consulta::texto_do_prontuario() {
 		texto += t.at("linha").format(Var::dicio({{"dia", ultimo.at("dia")}, {"doenca", Casos::nome_de(ultimo.at("doenca"))}, {"fim", t.at("fins").at(fim)}}));
 	}
 	return texto;
+}
+
+// --- Sem a maleta ------------------------------------------------------------
+// As garrafas do caderno do jogador também viajam na maleta.
+Var Consulta::receitas() {
+	return (do_jogo("Partida").chama("com_maleta", {}) ? Var(do_jogo("Partida").chama("receitas_prontas", {})) : Var(Var::lista({})));
+}
+
+// O que precisa da maleta continua à vista, apagado, para o jogador saber o que está perdendo.
+void Consulta::prender(Var novo_, Bol precisa) {
+	if (precisa && !do_jogo("Partida").chama("com_maleta", {})) {
+		novo_["text"] = maleta.at("ficou").format(Var::dicio({{"texto", novo_.at("text")}}));
+		novo_["disabled"] = true;
+	}
+}
+
+// Antes da primeira pergunta ainda dá tempo de ir buscar. Depois, a família não espera.
+void Consulta::botao_de_buscar(Var onde) {
+	if (na_vila && !do_jogo("Partida").chama("com_maleta", {}) && perguntas_feitas == 0 && !examinou && passos.is_empty()) {
+		botao(onde, maleta.at("buscar"), funcao([=, this]() {
+			vez["sorteado"] = paciente;
+			terminou.emit({});
+		}));
+	}
 }
 
 void Consulta::mostrar_opcoes() {
@@ -191,9 +224,10 @@ void Consulta::mostrar_opcoes() {
 	}
 	for (Var exame : cada(do_jogo("Partida").chama("exames_para", {tipo}))) {
 		if (!respostas.has(exame)) {
-			botao(perguntas, textos.at("sinais").at(exame).at("pergunta"), funcao([this](Var a0) { descobrir(a0); }).bind(exame));
+			EmOrdem{[&](const Var& o1, const Var& o2) { return prender(o1, o2); }, botao(perguntas, textos.at("sinais").at(exame).at("pergunta"), funcao([this](Var a0) { descobrir(a0); }).bind(exame)), Casos::EXAMES_DA_MALETA.contem(exame)}.valor();
 		}
 	}
+	botao_de_buscar(perguntas);
 	chama("get_node", {"Tratar"_t}).chama("grab_focus", {});
 }
 
@@ -237,13 +271,17 @@ void Consulta::mostrar_remedios() {
 		if (custo > 0) {
 			preco = (custo == 1 ? Var("1 moeda"_t) : Var("%d moedas"_t % custo));
 		}
-		if (custo > 0 && do_jogo("Partida").at("mala").at("doses") > 0) {
+		if (custo > 0 && do_jogo("Partida").chama("doses_a_mao", {}) > 0) {
 			preco = "usa uma dose caseira"_t;
 		}
 		Fixo novo_ = botao(remedios, "%s     (%s)"_t % Var::lista({textos.at("remedios").at(remedio).at("nome"), preco}), Var::de_funcao([this](const Args& a) -> Var { return a.size() <= 1 ? (escolher(a[0]), Var()) : a.size() <= 2 ? (escolher(a[0], a[1]), Var()) : (escolher(a[0], a[1], a[2]), Var()); }).bind("tratar"_t, remedio));
 		novo_["disabled"] = !do_jogo("Partida").chama("pode_usar", {remedio});
+		if (Casos::REMEDIOS_DA_MALETA.contem(remedio) && !do_jogo("Partida").chama("com_maleta", {})) {
+			novo_["text"] = textos.at("remedios").at(remedio).at("nome");
+			prender(novo_, true);
+		}
 	}
-	if (do_jogo("Partida").chama("receitas_prontas", {}) && tipo != "bicho"_t) {
+	if (receitas() && tipo != "bicho"_t) {
 		botao(remedios, textos.at("opcoes").at("receitas"), funcao([this](Var a0) { mostrar_receitas(a0); }).bind("tratar"_t));
 	}
 	botao_do_jeito();
@@ -252,7 +290,7 @@ void Consulta::mostrar_remedios() {
 
 // Sem receita própria com garrafa cheia, vende o tônico de sempre. Com ela, pergunta qual.
 void Consulta::vender() {
-	if (do_jogo("Partida").chama("receitas_prontas", {})) {
+	if (receitas()) {
 		mostrar_receitas("tonico"_t);
 	} else {
 		escolher("tonico"_t);
@@ -268,7 +306,7 @@ void Consulta::mostrar_receitas(Tex acao) {
 		EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return botao(o1, o2, o3); }, remedios, textos.at("opcoes").at("tonico_de_sempre").format(Var::dicio({{"preco", do_jogo("Partida").chama("preco_do_tonico", {})}})), Var::de_funcao([this](const Args& a) -> Var { return a.size() <= 1 ? (escolher(a[0]), Var()) : a.size() <= 2 ? (escolher(a[0], a[1]), Var()) : (escolher(a[0], a[1], a[2]), Var()); }).bind("tonico"_t)}.valor();
 	}
 	Tex frase = (acao == "tratar"_t ? Var(textos.at("opcoes").at("dar_receita")) : Var(textos.at("opcoes").at("vender_receita")));
-	for (Var receita : cada(do_jogo("Partida").chama("receitas_prontas", {}))) {
+	for (Var receita : cada(receitas())) {
 		EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return botao(o1, o2, o3); }, remedios, frase.format(Var::dicio({{"garrafas", receita.at("garrafas")}, {"preco", do_jogo("Partida").chama("preco_da_receita", {receita})}})).replace("{nome}"_t, receita.at("nome")), Var::de_funcao([this](const Args& a) -> Var { return a.size() <= 1 ? (escolher(a[0]), Var()) : a.size() <= 2 ? (escolher(a[0], a[1]), Var()) : (escolher(a[0], a[1], a[2]), Var()); }).bind(acao, ""_t, receita)}.valor();
 	}
 	if (acao == "tratar"_t) {
@@ -322,10 +360,13 @@ void Consulta::mostrar_ferida() {
 	if (faltam > 0) {
 		for (Tex passo : cada(Casos::ficha_da(paciente.at("doenca")).at("passos"))) {
 			if (!passos.contem(passo)) {
-				botao(perguntas, t.at("passos").at(passo).at("nome"), funcao([this](Var a0) { cuidar(a0); }).bind(passo))["disabled"] = passo == "gole"_t && !do_jogo("Partida").chama("tem_tonico", {});
+				Fixo novo_ = botao(perguntas, t.at("passos").at(passo).at("nome"), funcao([this](Var a0) { cuidar(a0); }).bind(passo));
+				novo_["disabled"] = passo == "gole"_t && !do_jogo("Partida").chama("tem_tonico", {});
+				prender(novo_, Casos::PASSOS_DA_MALETA.contem(passo));
 			}
 		}
 	}
+	botao_de_buscar(perguntas);
 	chama("get_node", {"Tratar"_t})["text"] = t.at("terminar").format(Var::dicio({{"chance", chance}}));
 	chama("get_node", {"Tratar"_t}).chama("grab_focus", {});
 }
@@ -370,8 +411,11 @@ void Consulta::mostrar_pedido() {
 	Fixo este = pedido();
 	for (Var resposta : cada(este.at("respostas"))) {
 		Tex texto = EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, resposta.at("texto"), (resposta.has("falha"_t) ? Var(do_jogo("Partida").chama("chance_escrita", {resposta})) : Var(""_t))}.valor();
-		botao(remedios, texto, funcao([this](Var a0, Var a1) { responder(a0, a1); }).bind(este.at("id"), resposta))["disabled"] = !pode(resposta);
+		Fixo novo_ = botao(remedios, texto, funcao([this](Var a0, Var a1) { responder(a0, a1); }).bind(este.at("id"), resposta));
+		novo_["disabled"] = !pode(resposta);
+		prender(novo_, resposta.has("veneno"_t) || resposta.has("dose"_t) || Int(resposta.get("garrafas"_t, 0)) < 0);
 	}
+	botao_de_buscar(remedios);
 	remedios.chama("show", {});
 	for (Var opcao : cada(remedios.chama("get_children", {}))) {
 		if (!opcao.at("disabled")) {
@@ -382,7 +426,7 @@ void Consulta::mostrar_pedido() {
 }
 
 Bol Consulta::pode(Var resposta) {
-	return do_jogo("Partida").chama("pode_viver", {resposta}) && (!resposta.has("veneno"_t) || do_jogo("Partida").at("mala").at("venenos") > 0) && (!resposta.has("dose"_t) || do_jogo("Partida").at("mala").at("doses") > 0);
+	return do_jogo("Partida").chama("pode_viver", {resposta}) && (!resposta.has("veneno"_t) || do_jogo("Partida").at("mala").at("venenos") > 0) && (!resposta.has("dose"_t) || do_jogo("Partida").chama("doses_a_mao", {}) > 0);
 }
 
 void Consulta::responder(Tex qual, Var resposta) {
@@ -557,6 +601,7 @@ static const Campos<Consulta>& campos_Consulta() {
 		{"dado", campo<&Consulta::dado>()},
 		{"textos", campo<&Consulta::textos>()},
 		{"asseio", campo<&Consulta::asseio>()},
+		{"maleta", campo<&Consulta::maleta>()},
 		{"casos", campo<&Consulta::casos>()},
 		{"vez", campo<&Consulta::vez>()},
 		{"tipo", campo<&Consulta::tipo>()},
@@ -599,6 +644,9 @@ static const Metodos<Consulta>& metodos_Consulta() {
 		{"comecar", [](Consulta& e, const Args& a) -> Var { return (e.comecar(), Var()); }},
 		{"narrar_chegada", [](Consulta& e, const Args& a) -> Var { return (e.narrar_chegada(), Var()); }},
 		{"texto_do_prontuario", [](Consulta& e, const Args& a) -> Var { return Var(e.texto_do_prontuario()); }},
+		{"receitas", [](Consulta& e, const Args& a) -> Var { return Var(e.receitas()); }},
+		{"prender", [](Consulta& e, const Args& a) -> Var { return (e.prender(a[0], a[1]), Var()); }},
+		{"botao_de_buscar", [](Consulta& e, const Args& a) -> Var { return (e.botao_de_buscar(a[0]), Var()); }},
 		{"mostrar_opcoes", [](Consulta& e, const Args& a) -> Var { return (e.mostrar_opcoes(), Var()); }},
 		{"ver_de_longe", [](Consulta& e, const Args& a) -> Var { return (e.ver_de_longe(), Var()); }},
 		{"descobrir", [](Consulta& e, const Args& a) -> Var { return (e.descobrir(a[0]), Var()); }},

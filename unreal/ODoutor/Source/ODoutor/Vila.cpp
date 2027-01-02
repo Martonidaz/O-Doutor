@@ -17,6 +17,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ODoutor.h"
 #include "Pessoa.h"
+#include "UObject/ConstructorHelpers.h"
 
 // Medidos, e não calculados: a mesma vista foi fotografada nos dois motores, com o sol apagado e com a sombra apagada,
 // e estes são os números que deixam paredes e chão com a cor do Godot. Os dois motores contam a luz em unidades diferentes.
@@ -26,6 +27,10 @@ constexpr float SOMBRA_DO_GODOT = 1.03f;
 AVila::AVila()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	static ConstructorHelpers::FObjectFinder<UTextureCube> Cubo(TEXT("/Engine/EngineResources/GrayLightTextureCube.GrayLightTextureCube"));
+	LuzDeTodoLado = Cubo.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Letra(TEXT("/Engine/EngineMaterials/UnlitText.UnlitText"));
+	LetraSemLuz = Letra.Object;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
 	Sol = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sol"));
 	Sol->SetupAttachment(RootComponent);
@@ -52,7 +57,7 @@ void AVila::Montar(UFormas* Dono)
 		Demao = UMaterialInstanceDynamic::Create(Base, this);
 		Olho->Settings.AddBlendable(Demao, 1.f);
 	}
-	Olho->Settings.AmbientCubemap = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineResources/GrayLightTextureCube.GrayLightTextureCube"));
+	Olho->Settings.AmbientCubemap = LuzDeTodoLado;
 	const double Comeco = FPlatformTime::Seconds();
 	for (const doutor::Copias& G : Formas->Mundo.copias)
 	{
@@ -101,7 +106,7 @@ void AVila::Montar(UFormas* Dono)
 	{
 		UTextRenderComponent* Placa = NewObject<UTextRenderComponent>(this);
 		Placa->SetupAttachment(RootComponent);
-		Placa->SetTextMaterial(LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/UnlitText.UnlitText")));
+		Placa->SetTextMaterial(LetraSemLuz);
 		Placa->SetText(FText::FromString(Texto(L.texto)));
 		Placa->SetWorldSize(L.altura);
 		Placa->SetTextRenderColor(FLinearColor(L.cor.r, L.cor.g, L.cor.b).ToFColor(true));

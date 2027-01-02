@@ -38,10 +38,14 @@ void STelaDoJogo::Construct(const FArguments& Argumentos)
 		[
 			SNew(SBox).WidthOverride(620)
 			[
+				// O fundo escuro e transparente deixa ler as letras claras contra o céu claro.
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.02f, 0.012f, 0.006f, 0.55f)).Padding(14)
+				[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight() [ SAssignNew(Contas, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 18)).ColorAndOpacity(OURO) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6) [ SAssignNew(Objetivo, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 17)).ColorAndOpacity(TINTA_CLARA).AutoWrapText(true).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6) [ SAssignNew(Noticias, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 16)).ColorAndOpacity(TINTA_CLARA).AutoWrapText(true).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
+				]
 			]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0, 0, 0, 70)

@@ -39,6 +39,7 @@ func jogar(semente: int) -> void:
 	for dado: RandomNumberGenerator in [partida.dado, partida.corpo, partida.clinica, partida.sina, partida.destino, partida.urna, partida.rumo]:
 		dado.seed = semente
 	partida.comecar()
+	partida.relogio_ligado = true  # quem roda um roteiro começa com a hora parada
 	partida.semente = semente * 1000
 	partida.acaso.seed = semente * 1000
 	partida.povo = Vida.nova(partida)
@@ -86,7 +87,8 @@ func viver_o_dia() -> void:
 		print("> %d de %d: %s" % [qual, alvos.size(), alvo.dica])
 		alvo.acao.call()
 		usar_o_painel()
-		print("   %s | %s | %d" % [aldeia.noticias.get_meta("texto"), aldeia.legenda.get_meta("texto"), partida.dinheiro])
+		aldeia.passar(escolha.randf_range(0.0, 30.0))  # a hora anda, o sol se põe e o dia vira sozinho
+		print("   %.3f h, %s | %s | %s | %d" % [partida.relogio, aldeia.objetivo, aldeia.noticias.get_meta("texto"), aldeia.legenda.get_meta("texto"), partida.dinheiro])
 	print(hash(str([partida.intimidade, partida.marcas, partida.feito_hoje, partida.mala, partida.itens, partida.prontuario, partida.favor])))
 	aldeia.dormir()
 
