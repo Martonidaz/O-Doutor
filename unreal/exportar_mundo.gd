@@ -7,6 +7,7 @@ extends SceneTree
 const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Plantas = preload("res://vila/plantas.gd")
+const Serras = preload("res://vila/serras.gd")
 const Corpo = preload("res://vila/corpo.gd")
 const Jeitos = preload("res://vila/jeitos.gd")
 const Tracos = preload("res://vila/tracos.gd")
@@ -26,7 +27,7 @@ var triangulos := 0
 
 const CACOETE := 14  # quantas poses guardam os 2,6 segundos do cacoete
 # O doutor Bento: moreno, magro, trinta e poucos anos, paletó de viagem gasto e chapéu de feltro. Invenção desta versão.
-const DOUTOR := {"altura": 1.76, "porte": 0.94, "ombros": 1.02, "corpo": "dele", "cor_pele": "a9744f", "cabelo": "ondulado", "comprimento": 0.05,
+const DOUTOR := {"altura": 1.76, "porte": 0.94, "ombros": 1.02, "corpo": "dele", "cor_pele": "a9744f", "cabelo": "curto",
 	"cor_cabelo": "1b1411", "barba": "por_fazer", "olhos": "3a2618", "cor_roupa": "e6dcc6", "cor2": "4a4a52", "cor3": "5a2a22", "cor_calca": "3a3431",
 	"usa_chapeu": true, "chapeu": "feltro", "cor_chapeu": "2a2320", "pe": "bota", "cor_pe": "2a1f18", "pecas": ["camisa", "colete", "gravata", "corrente"],
 	"palpebra": 0.35, "cenho": 0.1, "andar": "firme"}
@@ -48,6 +49,7 @@ func exportar() -> void:
 	var arte: String = get_script().resource_path.get_base_dir() + "/arte/"
 	Plantas.detalhe = 2
 	Corpo.Rosto.detalhe = 2
+	Serras.detalhe = 3
 	Corpo.Malha.detalhe = 2
 	Corpo.proporcao = 0.8  # a cabeça do tamanho que tem numa pessoa de verdade
 	load(arte + "texturas.gd").preparar()

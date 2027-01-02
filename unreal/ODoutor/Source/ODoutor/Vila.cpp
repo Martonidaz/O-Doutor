@@ -233,8 +233,9 @@ void AVila::AcertarOCeu()
 	const doutor::Ceu C = doutor::Jogo::ceu();
 	// A conta é a de vila/ceu.gd: 9 graus por hora. O giro troca de sinal porque o Unreal conta para a direita.
 	Sol->SetWorldRotation(FRotator(-C.altura_do_sol, (C.hora - 6.0) * 9.0 - 130.0, 0));
-	Sol->SetLightColor(Linear(C.luz));
-	Sol->SetIntensity(C.forca * SOL_DO_GODOT);
+	// O olho se acostuma com a cor da luz: metade do amarelo da manhã some, e a cal volta a ser branca e a terra, marrom.
+	Sol->SetLightColor(FMath::Lerp(Linear(C.luz), FLinearColor::White, 0.45f));
+	Sol->SetIntensity(C.forca * SOL_DO_GODOT * 0.86);
 	// A sombra não é preta: recebe a luz espalhada pelo céu. No Godot, 40% dela é uma cor fixa e 60% é a cor do céu.
 	const FLinearColor Ceu = Linear(C.alto) * 0.75f + Linear(C.horizonte) * 0.25f;
 	FPostProcessSettings& Imagem = Olho->Settings;

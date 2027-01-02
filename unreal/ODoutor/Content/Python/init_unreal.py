@@ -65,7 +65,10 @@ if (Fundo > 1000000)
 }
 else
 {
-	luz = lerp(luz, Nevoa, smoothstep(2500, Longe, Fundo) * lerp(0.48, 0.22, smoothstep(Longe * 0.9, Longe * 1.15, Fundo)));
+	// A poeira perto do chão é parda. De longe o ar é azulado: é a luz do céu espalhada entre o olho e a serra.
+	float serra = smoothstep(Longe * 0.8, Longe * 1.15, Fundo);
+	float3 ar = lerp(Nevoa, dot(Nevoa, float3(0.3, 0.59, 0.11)) * float3(0.62, 0.78, 1.0), serra);
+	luz = lerp(luz, ar, smoothstep(2500, Longe, Fundo) * lerp(0.36, 0.16, serra));
 }
 // A curva "filmic" do Godot: abre as sombras e segura os claros.
 float3 x = max(luz, 0);

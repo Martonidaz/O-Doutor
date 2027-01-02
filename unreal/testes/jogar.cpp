@@ -101,20 +101,19 @@ int main(int, char** v) {
 	const doutor::Gravacao g = doutor::ler_ogg(dados + "/som/arquivos/moeda.ogg");
 	conferir(g.canais > 0 && g.ondas.size() > 1000, "ler um .ogg");
 
-	// Andando a 1,4 m/s, a passada vai e volta, e o pé não sobe mais do que uma perna alcança.
-	doutor::Andar andar("vaqueiro", 1.0, false, 0.0);
-	double maior = 0, menor = 0;
-	for (int i = 0; i < 200; ++i) {
-		const doutor::Pose p = andar.passar(0.016, 1.4);
-		maior = p.perna_e_x > maior ? p.perna_e_x : maior;
-		menor = p.perna_e_x < menor ? p.perna_e_x : menor;
-		conferir(p.quadril > 0.7 && p.quadril < 0.83, "a altura do quadril");
-	}
-	conferir(maior > 0.3 && menor < -0.3, "a perna vai e volta");
-
 	// O mundo em 3D: nenhum triângulo de costas, tudo perto da vila, e cada junta volta ao lugar com os próprios giros.
 	doutor::Mundo vila;
 	conferir(doutor::ler_mundo(dados, vila), "ler mundo.json e mundo.bin");
+	// Andando a 1,4 m/s, a passada vai e volta, e o pé não sobe mais do que uma perna alcança.
+	doutor::Andar andar(vila.pessoas.at("Seu Tonho"), 0.0);
+	double maior = 0, menor = 0;
+	for (int i = 0; i < 200; ++i) {
+		const doutor::Pose p = andar.passar(0.016, 1.4);
+		maior = p.perna_e[0] > maior ? p.perna_e[0] : maior;
+		menor = p.perna_e[0] < menor ? p.perna_e[0] : menor;
+		conferir(p.quadril > 0.7 && p.quadril < 0.83, "a altura do quadril");
+	}
+	conferir(maior > 0.3 && menor < -0.3, "a perna vai e volta");
 	size_t triangulos = 0, desenhados = 0, pecas = 0;
 	for (const doutor::Forma& f : vila.formas) {
 		for (const doutor::Superficie& s : f.partes) {

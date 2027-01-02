@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exporta a vila e as pessoas do Godot para unreal/ODoutor/Content/Dados. Leva uns 15 segundos.
+# Exporta a vila e as pessoas do Godot para unreal/ODoutor/Content/Dados. Leva perto de um minuto.
 # Precisa do godot no PATH e de uma janela: sem monitor, usa o xvfb-run.
 set -euo pipefail
 cd "$(dirname "$0")/../jogo"/*/

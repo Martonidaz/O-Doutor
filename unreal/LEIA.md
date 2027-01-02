@@ -1,6 +1,6 @@
 # O Doutor no Unreal
 
-Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, em `jogo/`, continua sendo a principal e não foi mudada.
+Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, em `jogo/`, continua sendo a principal. O que muda nas regras, nos rostos e nas serras vale para as duas; o que é só do Unreal está em `unreal/arte/`.
 
 ## Em que pé está
 
@@ -9,11 +9,16 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 | Regras do jogo, consultas, conversas, portas, loja e bancada em C++ | Prontas e comparadas com o Godot: os mesmos botões dão os mesmos textos |
 | A vila em 3D, as 109 pessoas, as falas gravadas | Exportadas do Godot e lidas pelo C++, com testes |
 | O projeto do Unreal: vila, pessoas, câmera, céu, painéis | Compila no Unreal 5.8.4 e abre. Andar, esbarrar nas casas, consultar, conversar, usar a bancada e ver o dia virar foram testados lá dentro, por roteiro |
+| Casas, igreja, poço e árvores refeitos só para o Unreal (`unreal/arte/`), e corpos e rostos com mais detalhe | Prontos e fotografados |
+| Cada pessoa com andar, repouso e cacoete próprios | Prontos no C++ e testados; em movimento, dentro do Unreal, ainda não foram vistos |
+| A cara e a voz do doente | Prontas no Godot ([passo 33](../docs/passo-33-gente-sem-copia.md)). No Unreal o doente ainda parece saudável |
 | As vozes dentro do Unreal | Tocam sem erro, mas ninguém as ouviu ainda: a máquina do teste não tem som |
 | Velocidade | Não medida: a máquina do teste não tem placa de vídeo |
 | Brigas, cavalo, folclore, política, namoro e o resto da lista no fim | Ainda não vieram |
 
 ![A rua de manhã, no Unreal](../docs/imagens/unreal/manha.jpg)
+
+![Uma serra de granito depois da cerca](../docs/imagens/unreal/serra.jpg)
 
 ![O pôr do sol, no Unreal](../docs/imagens/unreal/poente.jpg)
 
@@ -26,7 +31,7 @@ Você precisa do Unreal 5.8, do Visual Studio 2026 com a parte de jogos em C++, 
 1. Exporte a vila do Godot: `unreal/exportar.sh` (no Windows, pelo Git Bash). Ela vai para `unreal/ODoutor/Content/Dados`, que não fica no GitHub porque se refaz em segundos.
 2. Clique com o botão direito em `unreal/ODoutor/ODoutor.uproject` e escolha "Generate Visual Studio project files".
 3. Abra o `.uproject`. Na primeira vez ele pergunta se pode compilar: responda que sim.
-4. O editor roda sozinho `Content/Python/init_unreal.py`, que faz os materiais em `Content/Tintas`.
+4. O editor roda sozinho `Content/Python/init_unreal.py`, que faz os materiais em `Content/Tintas`. Se esse arquivo mudou desde a última vez, apague a pasta `Tintas` antes: ele só faz o que falta.
 5. Aperte Play. A vila nasce do C++, por isso o mapa aparece vazio antes disso.
 
 Teclas: W A S D anda, Shift corre, o mouse gira a câmera (Q e R também), E age, N dorme quando não há mais doente, 1 a 9 apertam os botões, e Esc ou Tab vai embora. Com `-novo` na linha de comando, a partida guardada é ignorada.

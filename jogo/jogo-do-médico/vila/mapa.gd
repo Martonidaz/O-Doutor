@@ -401,11 +401,25 @@ func pedra_branca(lugar: Vector3) -> void:
 		var rocha := MeshInstance3D.new()
 		rocha.mesh = forma
 		rocha.material_override = Materiais.cal(Color("ece8df"))
+		rocha.name = "RochaBranca%d" % int(item[1].y)
 		rocha.position = lugar + item[0]
 		rocha.scale = item[1]
+		if Serras.detalhe > 1:
+			rocha.mesh = pedregulho(item[1].y)
+			rocha.scale = Vector3.ONE
+			rocha.position.y = 0.0
 		rocha.rotation.y = item[1].x
 		add_child(rocha)
 		parede(item[1] * 0.75, rocha.position)
+
+
+# Um bloco de granito no lugar da bola: a mesma conta das serras, em tamanho de casa.
+func pedregulho(alto: float) -> ArrayMesh:
+	var ruido := FastNoiseLite.new()
+	ruido.seed = int(alto)
+	ruido.frequency = 0.07
+	ruido.fractal_octaves = 3
+	return serras.malha([Vector3.ZERO, Vector2(alto * 0.5, alto * 0.45), alto * 0.62, 3.4, 1.0], ruido)
 
 
 func mina(lugar: Vector3) -> void:

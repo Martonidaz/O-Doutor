@@ -30,6 +30,9 @@ const LISTA := [
 	[Vector3(180, 0, 405), Vector2(34, 58), 15.0, 1.2, 0.2],
 ]
 
+# 1 no Godot. O Unreal pede 3: nove vezes mais quadrinhos, com fendas, lascas e a marca da enxurrada.
+static var detalhe := 1
+
 var arbustos := Plantas.tinta(Color.WHITE)
 var pedra := Plantas.tinta(Color.WHITE)
 var mata := Plantas.tinta(Color.WHITE)  # a que fica logo depois da cerca
@@ -38,6 +41,9 @@ var mata := Plantas.tinta(Color.WHITE)  # a que fica logo depois da cerca
 func montar() -> void:
 	var moita := forma_da_moita()
 	arbustos.disable_fog = true
+	if detalhe > 1:
+		arbustos.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mata.cull_mode = BaseMaterial3D.CULL_DISABLED
 	pedra.disable_fog = true
 	orla(moita)
 	for i in LISTA.size():
@@ -68,23 +74,29 @@ func altura(ficha: Array, ruido: FastNoiseLite, x: float, z: float) -> float:
 	# 1 - longe^n: com n pequeno a encosta é mansa. Com n grande, o topo fica largo e a beira cai quase a prumo.
 	var perfil := 1.0 - pow(maxf(longe, 0.0), ficha[3])
 	var cristas := 1.0 - absf(ruido.get_noise_2d(x * 1.5 + 300, z * 1.5)) * 0.5  # vales e espinhaços
-	return ficha[2] * perfil * cristas
+	var alto: float = ficha[2] * perfil * cristas
+	if detalhe > 1:
+		# A pedra racha em blocos e a água abre sulcos. Perto do chão o sulco some: ali a terra já cobriu tudo.
+		var lasca := absf(ruido.get_noise_2d(x * 5.0 + 40, z * 5.0)) * 2.4 + absf(ruido.get_noise_2d(x * 13.0, z * 13.0 + 60)) * 1.1
+		alto -= lasca * smoothstep(0.0, 6.0, alto) * (0.4 + ficha[4]) * minf(1.0, ficha[2] / 20.0)
+	return maxf(alto, 0.0)
 
 
 func malha(ficha: Array, ruido: FastNoiseLite) -> ArrayMesh:
 	var meia: Vector2 = ficha[1] * 1.35
+	var lado := LADO * detalhe
 	var pontos := PackedVector3Array()
-	for j in LADO + 1:
-		for i in LADO + 1:
-			var x := lerpf(-meia.x, meia.x, float(i) / LADO)
-			var z := lerpf(-meia.y, meia.y, float(j) / LADO)
+	for j in lado + 1:
+		for i in lado + 1:
+			var x := lerpf(-meia.x, meia.x, float(i) / lado)
+			var z := lerpf(-meia.y, meia.y, float(j) / lado)
 			pontos.append(Vector3(x, altura(ficha, ruido, x, z) - 0.3, z))
 	var tecido := SurfaceTool.new()
 	tecido.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for j in LADO:
-		for i in LADO:
-			var a := j * (LADO + 1) + i
-			var quadro := [a, a + 1, a + LADO + 2, a + LADO + 1]
+	for j in lado:
+		for i in lado:
+			var a := j * (lado + 1) + i
+			var quadro := [a, a + 1, a + lado + 2, a + lado + 1]
 			if quadro.all(func(n: int) -> bool: return pontos[n].y < 0.0):
 				continue  # fora da serra, o chão já existe
 			for n: int in [quadro[0], quadro[1], quadro[2], quadro[0], quadro[2], quadro[3]]:
@@ -107,6 +119,10 @@ func inclinacao(ficha: Array, ruido: FastNoiseLite, ponto: Vector3) -> float:
 func cor(ficha: Array, ruido: FastNoiseLite, ponto: Vector3) -> Color:
 	var pedra := clampf(inclinacao(ficha, ruido, ponto) - 0.9 + ficha[4] + ruido.get_noise_2d(ponto.x * 5, ponto.z * 5) * 0.5, 0.0, 1.0)
 	var risco := clampf(ruido.get_noise_2d(ponto.x * 11 + 90, ponto.z * 11) * 2.2, 0.0, 0.75)
+	if detalhe > 1:
+		# A enxurrada escorre do topo para a beira: a mancha é fina de lado e comprida na descida.
+		var volta := atan2(ponto.z / ficha[1].y, ponto.x / ficha[1].x)
+		risco = clampf(ruido.get_noise_2d(volta * 260.0, ponto.y * 1.5) * 3.2 + 0.25, 0.0, 1.0)
 	var chao := TERRA.lerp(MATO, 0.5 + ruido.get_noise_2d(ponto.x * 4, ponto.z * 4 + 70))
 	return chao.lerp(ROCHA.lerp(ESCORRIDO, risco), pedra)
 
@@ -115,6 +131,12 @@ func cor(ficha: Array, ruido: FastNoiseLite, ponto: Vector3) -> Color:
 func forma_da_moita() -> ArrayMesh:
 	var tecido := SurfaceTool.new()
 	tecido.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if detalhe > 1:  # de perto, um arbusto é um punhado de folhas soltas em três tufos
+		var dado := RandomNumberGenerator.new()
+		dado.seed = 5
+		for tufo: Vector3 in [Vector3(0, 0.55, 0), Vector3(0.5, 0.3, 0.25), Vector3(-0.45, 0.35, -0.2)]:
+			Plantas.copa(tecido, dado, tufo, Vector3(0.6, 0.5, 0.6), 13, 0.34, Color("5f6045"))
+		return tecido.commit()
 	for i in 5:
 		var a := Vector3(cos(TAU * i / 5), 0.45, sin(TAU * i / 5))
 		var b := Vector3(cos(TAU * (i + 1) / 5), 0.45, sin(TAU * (i + 1) / 5))

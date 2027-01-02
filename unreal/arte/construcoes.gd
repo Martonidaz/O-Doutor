@@ -15,7 +15,33 @@ const BARRO := "a67f5e"
 static var moldes := {}
 
 
+# A terra do sertão pernambucano é rasa, pedregosa e puxa para o marrom avermelhado, e não para o amarelo de praia.
+# A rua é a mesma terra, só mais pisada: sem isto ela parece um tapete estendido no chão.
+static func pintar_a_terra(vila: Node3D) -> void:
+	for chave: String in Materiais.prontos:
+		if chave.begins_with("areia "):
+			var cor: Color = Materiais.prontos[chave].albedo_color
+			if Materiais.prontos[chave] == Materiais.areia():  # o chão de tudo: a chuva muda a cor dele, e por isso vale o material
+				cor = Color("7c5640")
+			elif cor.is_equal_approx(Color("b8966f")):
+				cor = Color("83604a")
+			elif cor.v > 0.75:  # a praia fica clara, e só perde o amarelo
+				cor = cor.lerp(Color("cfc4b0"), 0.6)
+			else:
+				cor = cor * Color(0.8, 0.74, 0.76)
+			Materiais.prontos[chave].albedo_color = cor
+	# A pedra das serras é granito cinza, escurecido de líquen e de chuva. Ao sol ela clareia sozinha.
+	var serras: Node3D = vila.get_node("Mapa").serras
+	serras.pedra.albedo_color = Color("7f8088")
+	for rocha: MeshInstance3D in vila.find_children("RochaBranca*", "MeshInstance3D", true, false):
+		rocha.material_override = serras.pedra.duplicate()
+		rocha.material_override.albedo_color = Color("c4c2c0")  # clara, mas ainda pedra
+	serras.arbustos.albedo_color = Color("9a9c8c")
+	serras.mata.albedo_color = Color("a9a894")
+
+
 static func vestir(vila: Node3D) -> void:
+	pintar_a_terra(vila)
 	var casas := vila.find_children("*", "StaticBody3D", true, false).filter(func(no: Node) -> bool: return no.has_node("%Telhado") and no.has_node("%Parede"))
 	for casa: Node3D in casas:
 		vestir_casa(casa, hash(casa.global_position.snapped(Vector3.ONE * 0.5)))

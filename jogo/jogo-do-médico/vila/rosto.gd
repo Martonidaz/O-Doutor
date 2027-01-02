@@ -194,8 +194,8 @@ static func manchar(f: Dictionary, marca: Array, c: Color, x: float, h: float, z
 # --- A forma -----------------------------------------------------------------
 
 static func esculpir(m: RefCounted, f: Dictionary) -> void:
-	var colunas := 26 if detalhe == 1 else 88
-	var linhas := 20 if detalhe == 1 else 72
+	var colunas := 26 if detalhe == 1 else 72
+	var linhas := 20 if detalhe == 1 else 54
 	var de := no_rosto(f, ALTURAS[0])
 	var ate := no_rosto(f, ALTURAS[-1])
 	var lugares := PackedVector3Array()
@@ -253,8 +253,8 @@ static func linha_do_cabelo(f: Dictionary, angulo: float, calvo: bool, linha := 
 
 # O cabelo nasce da própria cabeça: a mesma pele, um pouco mais grossa dali para trás.
 static func touca(m: RefCounted, f: Dictionary, tinta: Color, grosso: float, calvo := false, linha := LINHA, crespo := false) -> void:
-	var colunas := 26 if detalhe == 1 else 120
-	var linhas := 18 if detalhe == 1 else 60
+	var colunas := 26 if detalhe == 1 else 100
+	var linhas := 18 if detalhe == 1 else 44
 	var de := no_rosto(f, ALTURAS[0])
 	var de_pano := linha != LINHA
 	var ate := no_rosto(f, -0.02 if de_pano else 0.0)

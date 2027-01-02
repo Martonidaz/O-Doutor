@@ -1,0 +1,108 @@
+# Passo 33: gente sem cópia, doença que se vê e serras de pedra
+
+Três mudanças que valem no Godot e no Unreal:
+
+1. Ninguém é igual a ninguém: rosto, corpo, marcas, andar, repouso, cacoete e briga são de cada um.
+2. O doente muda de cara, de voz e de andar conforme a doença, antes, durante e depois da consulta.
+3. Os morros de areia saíram. No lugar entraram serras de granito, como as do sertão de Pernambuco.
+
+| Arquivo | O que faz |
+|---|---|
+| `textos/tracos.json` | o que já está decidido sobre cada pessoa com nome: cicatriz, repouso, cacoete, estilo de luta |
+| `vila/tracos.gd` | sorteia o que não está escrito, sempre igual para a mesma pessoa |
+| `vila/rosto.gd`, `vila/corpo.gd` | transformam os números em rosto e corpo |
+| `regras/quadro.gd` | o que cada uma das 27 doenças faz no corpo |
+| `regras/passada.gd` | a conta do andar |
+| `vila/luta.gd` | 11 estilos de briga, cada um com guarda e cinco golpes |
+| `vila/serras.gd` | as serras em volta da vila |
+| `testes/testar_gente.gd` | confere que não há duas pessoas nem duas doenças iguais |
+
+## 1. Como saber se duas pessoas são parecidas
+
+Cada pessoa vira uma lista de números entre −1 e 1: testa 0,4, queixo −0,7, altura 0,1 e assim por diante. Comparar duas pessoas é medir a distância entre duas listas. O teste faz isto em `testes/testar_gente.gd`:
+
+```gdscript
+var soma := 0.0
+for k in filas[i].size():
+	var d := filas[i][k] - filas[j][k]
+	soma += d * d
+if soma < menor:
+	menor = soma
+```
+
+- `soma` começa em zero: é onde a conta se acumula.
+- `for k in ...` passa por cada número da lista: primeiro a testa, depois as maçãs do rosto, até o fim.
+- `d` é a diferença entre as duas pessoas naquele traço. Testa 0,4 contra −0,1 dá 0,5.
+- `soma += d * d` eleva ao quadrado e acumula. O quadrado faz duas coisas: some com o sinal (−0,5 e 0,5 valem o mesmo) e dá mais peso às diferenças grandes.
+- `if soma < menor` guarda o par mais parecido encontrado até ali.
+
+No fim tira-se a raiz quadrada. É o **teorema de Pitágoras**: num mapa, andar 3 para o lado e 4 para cima deixa você a √(3² + 4²) = 5 do começo. Aqui o mapa tem 53 direções em vez de 2, e a conta é a mesma.
+
+**Por que o limite é 2,5?** Se dois números são sorteados por igual entre −1 e 1, a média do quadrado da diferença é 2/3. Com 53 traços, a distância esperada fica perto de √(53 × 2/3) ≈ 5,9. O par mais parecido entre as pessoas com nome está a 3,92, e com 400 passantes sorteados, a 3,67. O limite de 2,5 é escolha nossa: avisa se alguém, um dia, ficar parecido demais.
+
+## 2. Um sorteio que sempre dá o mesmo resultado
+
+```gdscript
+var dado := RandomNumberGenerator.new()
+dado.seed = hash("tracos %s" % semente)
+t[campo] = snappedf(dado.randf_range(-1.0, 1.0), 0.001)
+```
+
+- Linha 1: cria um dado só para esta pessoa.
+- Linha 2: `semente` é o nome dela. `hash` transforma o nome num número, e esse número decide toda a sequência do dado. Mesmo nome, mesma sequência, mesma cara, em qualquer computador.
+- Linha 3: tira um número entre −1 e 1 e arredonda para três casas.
+
+O que a história decidiu, como a cicatriz de um jagunço, está em `textos/tracos.json` e vale mais que o dado.
+
+## 3. Como a doença aparece
+
+![O mesmo homem, com resfriado, maleita, disenteria, pneumonia, gota, leptospirose, um corte no braço e são](imagens/doencas.jpg)
+
+Da esquerda para a direita, o mesmo homem com resfriado, maleita, disenteria, pneumonia, gota, leptospirose, um corte e são.
+
+Cada doença tem uma ficha em `regras/quadro.gd`. O resfriado, por exemplo, dá palidez 0,45, nariz vermelho 1, olheira 0,65, suor 0,6 e voz rouca. A disenteria afunda os olhos, seca o lábio e dobra o corpo para a frente. A gota incha e avermelha um pé e faz a pessoa mancar. A leptospirose, que no jogo se chama febre da enchente, amarela a pele e avermelha os olhos.
+
+```gdscript
+var forca := quanto * (0.7 + 0.15 * fase)
+quadro[campo] = float(base[campo]) * forca * vezes(quem, campo)
+```
+
+- `quanto` é o que resta da doença: 1 para quem está doente agora, 0 para quem sarou.
+- `fase` vai de 1 a 3. `0.7 + 0.15 * fase` dá 0,85 no começo, 1 no meio e 1,15 no fim: a doença avança.
+- `base[campo]` é o número da ficha, como a palidez 0,45.
+- `vezes(quem, campo)` é um número entre 0,75 e 1,25, sempre o mesmo para a mesma pessoa. Por isso dois resfriados não ficam iguais.
+
+Exemplo: palidez do resfriado na segunda fase, numa pessoa com `vezes` de 1,2: 0,45 × 1 × 1,2 = 0,54.
+
+Depois do remédio certo, `quanto` cai um pouco por dia: 1, 0,55, 0,3, 0,12 e some. Sem ele, sobe: 1, 1,1, 1,2, 1,3. Abaixo de 0,5 a pessoa deixa de andar curvada, e abaixo de 0,2 para de tossir.
+
+A cara é uma **pista**, e não a resposta. Palidez aparece em várias doenças: o exame continua decidindo.
+
+Doença nova precisa de uma ficha em `regras/quadro.gd`. O teste `testar_gente` falha se faltar, ou se duas fichas forem iguais.
+
+## 4. As serras
+
+O sertão de Pernambuco é quase plano, e dele sobem de repente morros de granito, os inselbergues. Não há duna. A altura de cada ponto sai desta conta, em `vila/serras.gd`:
+
+```gdscript
+var longe := Vector2(x / meia.x, z / meia.y).length() + ruido.get_noise_2d(x, z) * 0.5
+var perfil := 1.0 - pow(maxf(longe, 0.0), ficha[3])
+```
+
+- Linha 1: `x / meia.x` e `z / meia.y` medem a distância até o meio da serra em "larguras de serra": 0 no centro, 1 na beira. O ruído soma ou tira um pouco, porque nenhuma serra é redonda.
+- Linha 2: eleva essa distância a uma potência. Na metade do caminho (0,5), com potência 1,3 sobra 1 − 0,41 = 0,59 da altura: encosta mansa. Com potência 4 sobra 1 − 0,06 = 0,94: o topo fica largo e a beira cai quase a prumo, como um paredão.
+
+No Unreal, `Serras.detalhe = 3` faz nove vezes mais quadrinhos e acrescenta fendas e manchas de enxurrada. No Godot fica 1, para o celular aguentar.
+
+## De onde veio
+
+Lido:
+
+- Relevo do semiárido: [Revista do Regne, UFRN](https://periodicos.ufrn.br/revistadoregne/article/download/9556/6870/26018)
+- Plantas da caatinga: [Revista Brasileira de Botânica](https://scielo.br/j/rbb/a/JB9Prm8q64jmdGpqb73pCzf) e [Embrapa](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/154284/1/Artigo2Caatinga.pdf)
+- Casas do sertão: [Universidade do Minho](https://repositorium.sdum.uminho.pt/bitstream/1822/67493/1/3099-arquitetura%20vernacula%20-%20sertao.pdf)
+- A palma só se espalhou no começo do século 20, e por isso não aparece: [Dialnet](https://dialnet.unirioja.es/descarga/articulo/7422272.pdf)
+
+Visto só no resumo de uma busca, sem ler a página: os sinais da leptospirose ([Manual MSD](https://www.msdmanuals.com/professional/infectious-diseases/spirochetes/leptospirosis), [LITFL](https://litfl.com/weil-disease/)) e o uso do salgueiro em 1876 ([James Lind Library](https://www.jameslindlibrary.org/maclagan-t-1876/)).
+
+Não conferido em fonte: os outros sinais das doenças em `regras/quadro.gd` e a dose do cólquico vieram do que o Claude já sabia. O jogo não serve de conselho médico.
