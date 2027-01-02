@@ -263,7 +263,7 @@ Flu Fogo::distancia_da_parede(Var ponto, Var tamanho) {
 // Pôs fogo e foi visto: a suspeita, a raiva e, se alguém morreu, a jura.
 void Fogo::acusar(Var p, Tex lugar) {
 	Var ele = p.at("incendios").at(lugar);
-	p.chama("levantar_suspeita", {35});
+	p.chama("levantar_suspeita", {35, "destruicao"_t});
 	p.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", -10 - 15 * ele.at("mortos").size()}, {"fama", -5}})});
 	for (Tex id : cada(ele.at("gente"))) {
 		if (id.begins_with("loja:"_t) || ele.at("mortos").contem(id)) {
@@ -281,7 +281,7 @@ void Fogo::acusar(Var p, Tex lugar) {
 void Fogo::confessar(Var p, Tex id) {
 	p.at("incendios").at(de_quem(p, id).at("lugar"))["causa"] = "viram"_t;
 	p.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", 6}, {"fama", -4}})});
-	p.chama("levantar_suspeita", {15});
+	p.chama("levantar_suspeita", {15, "destruicao"_t});
 	if (!id.begins_with("loja:"_t)) {
 		p.chama("aproximar", {id, -35});
 	}

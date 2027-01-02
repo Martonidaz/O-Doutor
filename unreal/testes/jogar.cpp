@@ -76,6 +76,21 @@ int main(int, char** v) {
 		}
 		Jogo::tirar_destino(x, y, z, giro);
 	}
+	// A hora anda sozinha: o doente cansa de esperar, a noite passa e o dia vira com o doutor acordado na rua.
+	while (Jogo::quadro().aberto) {
+		Jogo::desistir();
+		if (Jogo::quadro().aberto) {
+			Jogo::apertar(static_cast<int>(dado() % Jogo::quadro().botoes.size()));
+		}
+	}
+	Jogo::acertar_hora(29.49);
+	dia = Jogo::dia();
+	Jogo::passar(0.1, 3, 5);
+	conferir(Jogo::ceu().hora > 29.49 && Jogo::ceu().hora < 29.5, "a hora anda um pouco a cada quadro");
+	Jogo::passar(1.0, 3, 5);
+	conferir(Jogo::dia() != dia && Jogo::ceu().hora < 8, "o sol nasce e o dia vira");
+	conferir(Jogo::tirar_destino(x, y, z, giro) && x == 3 && z == 5, "quem não dormiu continua onde estava");
+
 	const std::string antes = Jogo::quadro().contas;
 	Jogo::guardar();
 	conferir(Jogo::comecar(dados, jogador, false), "abrir a partida guardada");

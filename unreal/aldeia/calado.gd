@@ -5,10 +5,16 @@ extends Node3D
 const Regras = preload("res://regras/folclore.gd")
 
 var vila: Node3D
+var rixa: Node3D  # o que vila/perigo.gd guarda dentro dele, e que também responde "nada"
 
 
 func comecar(dona: Node3D) -> void:
 	vila = dona
+	rixa = self
+
+
+func opcao(_quem: Variant) -> Array[Dictionary]:
+	return []
 
 
 func aproximar(_quem: Node3D) -> void:

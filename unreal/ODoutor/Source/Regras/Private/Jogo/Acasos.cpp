@@ -21,24 +21,25 @@ void Acasos::preparar() {
 		return;
 	}
 	pronto = true;
-	POR_DIA = 3;
-	PRIMEIRO = Var::vector2(50.0, 120.0);
-	SEGUINTES = Var::vector2(80.0, 170.0);
+	POR_DIA = 5;
+	PRIMEIRO = Var::vector2(35.0, 80.0);
+	SEGUINTES = Var::vector2(60.0, 120.0);
 	PENDE_DE_VERDADE = 15;
 }
 
 // daqui para cima o bêbado defende; do mesmo tanto para baixo, ataca
 // "ladrao" e "assalto" multiplicam: quem governa a Câmara decide quem a polícia vê.
 // Quanto pesa cada acaso agora. Zero é "não acontece". A chance de cada um é o seu peso dividido pela soma.
-Var Acasos::pesos(Int dia, Bol noite, Int dinheiro, Int honra, Int mal_queridos, Int ladrao, Int assalto) {
+Var Acasos::pesos(Int dia, Bol noite, Int dinheiro, Int honra, Int mal_queridos, Int ladrao, Int assalto, Bol no_mato) {
 	if (dia < 2) {
-		return Var::dicio({});  // no primeiro dia a vila ainda está sendo educada
+		return Var::dicio({{"encontrao", 2}, {"fera", (no_mato ? Var(3) : Var(0))}});  // no primeiro dia a vila ainda está sendo educada
 	}
-	return Var::dicio({{"roubo", (dinheiro < 5 ? Var(0) : Var(ladrao * (3 + mini_(floori_(dinheiro / 25.0), 4))))}, {"assalto", (dinheiro < 8 || dia < 3 ? Var(0) : Var(assalto * (noite ? Var(6) : Var(2))))}, {"emboscada", (dia < 4 || (mal_queridos == 0 && honra > -20) ? Var(0) : Var(2 + mini_(mal_queridos, 3) + (honra <= -40 ? Var(2) : Var(0))))}, {"briga", 3}});
+	return Var::dicio({{"roubo", (dinheiro < 5 ? Var(0) : Var(ladrao * (3 + mini_(floori_(dinheiro / 25.0), 4))))}, {"assalto", (dinheiro < 8 || dia < 3 ? Var(0) : Var(assalto * (noite ? Var(6) : Var(2))))}, {"emboscada", (dia < 4 || (mal_queridos == 0 && honra > -20) ? Var(0) : Var(2 + mini_(mal_queridos, 3) + (honra <= -40 ? Var(2) : Var(0))))}, {"briga", 3}, {"encontrao", (no_mato ? Var(0) : Var(4 + mini_(maxi_(0, floori_(Var(-honra) / 20.0)), 3)))}, {"fera", (no_mato ? Var(7) : Var((noite ? Var(3) : Var(0))))}});
 }
 
 // Quem mostra dinheiro chama ladrão: um ponto a cada 25 moedas, até quatro.
 // Emboscada não é azar: é a conta do que o doutor fez.
+// Quem não é querido leva mais esbarrão: um ponto a cada 20 de honra negativa.
 // Uma roleta: cada peso é uma fatia, e "sorte", de 0 a 1, é onde a bolinha para.
 Tex Acasos::sortear(Var quanto, Flu sorte) {
 	Fixo soma = 0;
@@ -87,7 +88,7 @@ Int Acasos::chance_de_apartar(Int convence, Int afinidade_media) {
 }
 
 static const Classe::Registro registro_Acasos("acasos", {
-	{"pesos", [](const Args& a) -> Var { return a.size() <= 5 ? Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4])) : a.size() <= 6 ? Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4], a[5])) : Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4], a[5], a[6])); }},
+	{"pesos", [](const Args& a) -> Var { return a.size() <= 5 ? Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4])) : a.size() <= 6 ? Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4], a[5])) : a.size() <= 7 ? Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4], a[5], a[6])) : Var(Acasos::pesos(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])); }},
 	{"sortear", [](const Args& a) -> Var { return Var(Acasos::sortear(a[0], a[1])); }},
 	{"quanto_rouba", [](const Args& a) -> Var { return Var(Acasos::quanto_rouba(a[0], a[1])); }},
 	{"quanto_exige", [](const Args& a) -> Var { return Var(Acasos::quanto_exige(a[0])); }},

@@ -1,5 +1,7 @@
 #include "Comando.h"
 
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Doutor.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -48,6 +50,7 @@ void AComando::BeginPlay()
 	GetWorld()->GetGameViewport()->AddViewportWidgetContent(Tela.ToSharedRef());
 	DiaVisto = MAX_uint64;
 	bPronto = true;
+	Roteiro.Abrir();
 	SoltarOMouse(false);
 }
 
@@ -95,6 +98,11 @@ bool AComando::InputKey(const FInputKeyEventArgs& Tecla)
 			doutor::Jogo::agir();
 			return true;
 		}
+		if (!Q.aberto && Tecla.Key == EKeys::N)
+		{
+			doutor::Jogo::dormir();
+			return true;
+		}
 		if (Q.aberto && !Q.pede_nome)
 		{
 			for (int32 I = 0; I < 9; ++I)
@@ -136,13 +144,44 @@ void AComando::PlayerTick(float Segundos)
 	{
 		DiaVisto = doutor::Jogo::dia();
 		Vila->Povoar();
+		HoraVista = -1;
+	}
+	if (const double Hora = doutor::Jogo::ceu().hora; FMath::Abs(Hora - HoraVista) > 0.02)
+	{
+		HoraVista = Hora;
 		Vila->AcertarOCeu();
 	}
 
+	Roteiro.Passar(Doutor, Segundos);
+	Tela->Atualizar(Segundos);
 	const bool bAgora = doutor::Jogo::quadro().aberto;
 	if (bAgora != bAberto)
 	{
 		SoltarOMouse(bAgora);
+	}
+	Doutor->Afastar(bAberto);
+	doutor::Medidas Camera, Medico;
+	const bool bConsulta = doutor::Jogo::em_consulta(Camera, Medico);
+	if (bConsulta != (CameraDaConsulta != nullptr))
+	{
+		if (bConsulta)
+		{
+			const FTransform Pes = UFormas::Lugar(doutor::para_o_unreal(Medico));
+			Doutor->IrPara(Pes.GetLocation(), FMath::DegreesToRadians(180.0 - Pes.Rotator().Yaw));
+			CameraDaConsulta = GetWorld()->SpawnActor<ACameraActor>();
+			CameraDaConsulta->GetCameraComponent()->SetFieldOfView(97.f);
+			CameraDaConsulta->GetCameraComponent()->bConstrainAspectRatio = false;
+			FTransform Vista = UFormas::Lugar(doutor::para_o_unreal(Camera));
+			Vista.SetScale3D(FVector::OneVector);
+			CameraDaConsulta->SetActorTransform(Vista);
+			SetViewTargetWithBlend(CameraDaConsulta, 0.4f);
+		}
+		else
+		{
+			SetViewTargetWithBlend(Doutor, 0.4f);
+			CameraDaConsulta->SetLifeSpan(1.f);
+			CameraDaConsulta = nullptr;
+		}
 	}
 	const FString Nome = Texto(doutor::Jogo::falando_com());
 	if (Nome != Ouvinte)
@@ -169,6 +208,6 @@ void AComando::PlayerTick(float Segundos)
 	// O eixo do mouse já vem multiplicado por 0,07 em DefaultInput.ini. Dividir devolve os pontos.
 	Doutor->GirarCamera(-MouseX / 0.07 * MOUSE + Teclado * GIRO_TECLADO * Segundos, MouseY / 0.07 * MOUSE);
 	const auto Tecla = [this](const FKey& A, const FKey& B) { return IsInputKeyDown(A) || IsInputKeyDown(B) ? 1.0 : 0.0; };
-	const FVector2D Entrada(Tecla(EKeys::D, EKeys::Right) - Tecla(EKeys::A, EKeys::Left), Tecla(EKeys::W, EKeys::Up) - Tecla(EKeys::S, EKeys::Down));
+	const FVector2D Entrada(Tecla(EKeys::D, EKeys::Right) - Tecla(EKeys::A, EKeys::Left), (Roteiro.AndaParaFrente() ? 1.0 : Tecla(EKeys::W, EKeys::Up)) - Tecla(EKeys::S, EKeys::Down));
 	Doutor->Andar(Entrada, doutor::Jogo::rapidez(Segundos, !Entrada.IsNearlyZero(), IsInputKeyDown(EKeys::LeftShift)));
 }

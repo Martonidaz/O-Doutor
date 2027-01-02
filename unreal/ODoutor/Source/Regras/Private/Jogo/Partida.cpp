@@ -12,8 +12,10 @@
 #include "Jogo/Comercio.h"
 #include "Jogo/Contador.h"
 #include "Jogo/Convivio.h"
+#include "Jogo/Crimes.h"
 #include "Jogo/Descoberta.h"
 #include "Jogo/Doencas.h"
+#include "Jogo/Dupla.h"
 #include "Jogo/Estado.h"
 #include "Jogo/Fogo.h"
 #include "Jogo/Gado.h"
@@ -41,8 +43,10 @@ namespace doutor {
 // A memória do jogo: dinheiro, honra, fama, habilidades, a mala e o que ainda vai acontecer.
 // O Godot cria um só, com o nome Partida, e ele continua vivo quando a cena recomeça.
 
+// Trocou quem está na mão do jogador, ou começou outra partida: os textos e as vozes mudam junto.
 // Alguém passou a ver o médico de outro jeito: "antes" e "agora" são degraus de Convivio.DEGRAUS.
 // Quem tinha jurado o doutor de morte desistiu.
+// Outra partida tomou o lugar desta. Quem joga junto precisa saber.
 Var Partida::DINHEIRO_INICIAL;
 Var Partida::FAMA_INICIAL;
 // a vila já esperava um médico
@@ -258,6 +262,7 @@ void Partida::preparar() {
 		"ultima_cena"_t,
 		"consultas"_t,
 		"aparencia"_t,
+		"chapeu_tirado"_t,
 		"pecas_vistas"_t,
 		"protegidos"_t,
 		"mentiras"_t,
@@ -315,12 +320,20 @@ void Partida::preparar() {
 		"politica"_t,
 		"caminho"_t,
 		"coracao"_t,
+		"acusacoes"_t,
+		"dupla"_t,
+		"relogio"_t,
+		"maleta"_t,
 		"fisco"_t
 	});
 	LUGARES_DE_GUARDAR = 3;
 }
 
 // o da partida de agora, um dos três de arquivo_da()
+// a hora da vila, de 7,5 a 29,5. Quem faz andar é vila/relogio.gd
+// os testes desligam para a hora só mudar com os doentes
+// o passeio pela casa e pelo consultório, na primeira vez. Os testes desligam
+// quem viu o dia nascer na rua continua onde estava. Não vai para o arquivo
 // Toda moeda que entra conta como renda, venha de onde vier. É sobre ela que se paga imposto.
 // ervas, garrafas, especiais, doses e venenos
 // as inventadas pelo jogador, como em regras/receitas.gd
@@ -331,6 +344,7 @@ void Partida::preparar() {
 // os bichos que já ganharam carinho
 // de 0 a 100
 // de 0 a 100: quanto a polícia desconfia
+// do que a polícia o acusa, e quanto pesa: regras/crimes.gd
 // pacientes enganados que mandaram alguém atrás do doutor
 // pacientes que viraram devotos
 // chaves dos avisos da manhã, em textos/vila.json
@@ -372,7 +386,10 @@ void Partida::preparar() {
 // quantas já foram anunciadas nas notícias
 // onde o médico está agora
 // quem já conversou e o que só se faz uma vez por dia
+// quem está jogando, os nomes e o corpo de quem ficou: regras/dupla.gd
+// vazio: está na mão. Senão, onde ela ficou no chão: {"lugar": Vector3, "giro": float}
 // o que Bento veste: uma peça de regras/guarda_roupa.gd para cada lugar do corpo
+// o que volta para a cabeça quando quem joga põe o chapéu
 // os móveis, as tintas e a escritura, como em regras/casa.gd
 // insumos e produtos de regras/oficio.gd, e quantos há de cada
 // a roça, a pesca, a caça e o gado: cada um com a sua parte, como em campo_novo()
@@ -415,6 +432,8 @@ void Partida::preparar() {
 // o dado dos votos, separado pelo mesmo motivo dos outros
 // quem sente alguma coisa vem procurar o doutor. Os testes desligam
 // os testes desligam para ninguém aparecer no meio
+// Na vila de outro doutor (rede/junta.gd), as coisas da própria vila esperam aqui. Em casa, está vazio.
+// quantas vezes a vila do outro já foi montada nesta visita
 void Partida::_init() {
 	corpo["seed"] = 1878;
 	clinica["seed"] = 1878;
@@ -426,9 +445,16 @@ void Partida::_init() {
 }
 
 // No jogo, a saúde é sorte de verdade. Nos testes, a mesma partida adoece sempre no mesmo dia.
-void Partida::comecar() {
+// "quem" é Dupla.ELE ou Dupla.ELA: com quem o jogador começa.
+void Partida::comecar(Var quem, Var nomes) {
+	da_casa = Var::dicio({});
+	recomecou.emit({});
+	dupla = Dupla::nova(quem, nomes);
+	maleta = Var::dicio({});
 	morto = false;
 	dia = 1;
+	relogio = Tempo::COMECO;
+	acordar_em = Vector3::INF_;
 	por_dinheiro(DINHEIRO_INICIAL);
 	honra = 0;
 	fama = FAMA_INICIAL;
@@ -451,6 +477,7 @@ void Partida::comecar() {
 	cidades_vistas = 1;
 	vida = 100;
 	suspeita = 0;
+	acusacoes = Var::dicio({});
 	inimigos = Var::lista({});
 	fieis = Var::lista({});
 	avisos = Var::lista({});
@@ -488,7 +515,7 @@ void Partida::comecar() {
 	sabem = Var::dicio({});
 	boato = 0;
 	rival = -1;
-	asseio = Var::dicio({{"banho", 1}, {"barba", 1}, {"cabelo", 1}});
+	asseio = Dupla::asseio_novo(quem);
 	de_pijama = false;
 	ressaca = false;
 	vendas_hoje = 0;
@@ -496,7 +523,8 @@ void Partida::comecar() {
 	atendidos_ontem = 0;
 	cidade = 0;
 	feito_hoje = Var::lista({});
-	aparencia = GuardaRoupa::NO_COMECO.duplicate();
+	aparencia = Dupla::corpo_novo(quem, true).at("aparencia");
+	chapeu_tirado = "preto"_t;
 	pecas_vistas = Var::lista({});
 	casa = Casa::nova();
 	despensa = Var::dicio({});
@@ -533,6 +561,21 @@ void Partida::comecar() {
 	politica = Politica::nova();
 	caminho = Caminhos::novo_();
 	coracao = Namoro::novo_();
+	protagonista_mudou.emit({});
+}
+
+// --- Os dois protagonistas ---------------------------------------------------
+Bol Partida::e_ela() {
+	return dupla.at("agora") == Dupla::ELA;
+}
+
+Tex Partida::meu_nome() {
+	return dupla.at("nomes").at(dupla.at("agora"));
+}
+
+void Partida::trocar_de_protagonista() {
+	Dupla::trocar(eu());
+	protagonista_mudou.emit({});
 }
 
 // --- Efeito borboleta: para o resto do jogo usar -----------------------------
@@ -588,7 +631,8 @@ Var Partida::resumo(Int lugar) {
 		return Var::dicio({});
 	}
 	Var onde = Cidades::LISTA.at(clampi_(tudo.get("cidade"_t, 0), 0, Cidades::LISTA.size() - 1));
-	return Var::dicio({{"dia", tudo.get("dia"_t, 1)}, {"dinheiro", tudo.get("dinheiro"_t, 0)}, {"cidade", onde.at("nome")}});
+	Fixo dois = Dupla::conferir(tudo.get("dupla"_t, Var::dicio({})));
+	return Var::dicio({{"dia", tudo.get("dia"_t, 1)}, {"dinheiro", tudo.get("dinheiro"_t, 0)}, {"cidade", onde.at("nome")}, {"nome", Dupla::nome_de(dois.at("agora"), dois)}});
 }
 
 void Partida::apagar(Int lugar) {
@@ -605,7 +649,7 @@ void Partida::guardar() {
 	}
 	Fixo tudo = Var::dicio({});
 	for (Var nome : cada(GUARDADOS)) {
-		tudo[nome] = le(nome);
+		tudo[nome] = da_casa.get(nome, le(nome));  // em visita, a vila que vai para o arquivo é a própria
 	}
 	DirAccess::make_dir_recursive_absolute(arquivo.get_base_dir());
 	// Escreve num arquivo novo e só depois troca. Se a energia ou a bateria acabar no meio, o antigo está inteiro.
@@ -650,6 +694,11 @@ Bol Partida::carregar() {
 		}
 	}
 	aparencia = GuardaRoupa::NO_COMECO.merged(aparencia, true);  // as partidas antigas não tinham cabelo
+	dupla = Dupla::conferir(dupla);
+	if (e_ela()) {
+		asseio.erase("barba"_t);
+	}
+	protagonista_mudou.emit({});
 	if (!tudo.has("fisco"_t)) {
 		fisco = Impostos::nova();
 	}
@@ -736,6 +785,7 @@ Var Partida::atender(Tex paciente, Tex acao, Tex doenca, Tex remedio, Bol examin
 
 void Partida::andar_a_fila() {
 	atendidos_hoje += 1;
+	relogio += Tempo::CONSULTA;
 	fila.pop_front();
 	if (fila.is_empty()) {
 		fila = embaralhar(fichas_da_vila());
@@ -770,7 +820,7 @@ Int Partida::custo_do_remedio(Tex remedio) {
 // Gasta uma dose caseira, se houver. Senão, o remédio é comprado.
 Int Partida::usar_remedio(Tex remedio) {
 	Fixo custo = custo_do_remedio(remedio);
-	if (custo > 0 && mala.at("doses") > 0) {
+	if (custo > 0 && doses_a_mao() > 0) {
 		mala["doses"] -= 1;
 		return 0;
 	}
@@ -778,11 +828,23 @@ Int Partida::usar_remedio(Tex remedio) {
 }
 
 Bol Partida::pode_usar(Tex remedio) {
-	return mala.at("doses") > 0 || EmOrdem{[&](const Var& o1, const Var& o2) { return o1 >= o2; }, dinheiro, custo_do_remedio(remedio)}.valor();
+	if (!com_maleta() && Casos::REMEDIOS_DA_MALETA.contem(remedio)) {
+		return false;
+	}
+	return doses_a_mao() > 0 || EmOrdem{[&](const Var& o1, const Var& o2) { return o1 >= o2; }, dinheiro, custo_do_remedio(remedio)}.valor();
+}
+
+// A maleta é uma só, dos dois irmãos. Sem ela, o que é de vidro e de metal fica longe.
+Bol Partida::com_maleta() {
+	return maleta.is_empty();
+}
+
+Int Partida::doses_a_mao() {
+	return (com_maleta() ? Var(mala.at("doses")) : Var(0));
 }
 
 Bol Partida::tem_tonico() {
-	return Var(mala.at("garrafas") + mala.at("especiais")) > 0;
+	return com_maleta() && Var(mala.at("garrafas") + mala.at("especiais")) > 0;
 }
 
 Int Partida::preco_do_tonico() {
@@ -840,10 +902,15 @@ Int Partida::pagamento(Int moedas, Int onde) {
 // Passa a noite: o que venceu vira notícia, e o resto continua esperando.
 // Quem dorme na própria cama acorda de pijama. Na cadeia ou no chão, com a roupa de ontem.
 void Partida::dormir(Bol na_cama) {
+	if (e_visita()) {
+		dormir_fora(na_cama);
+		return;
+	}
 	de_pijama = na_cama && acorda_em_casa;
 	ressaca = embriaguez > 0.35;
 	Fixo de_ontem = noticias.duplicate();
 	embriaguez = 0.0;
+	relogio = Tempo::COMECO;
 	dia += 1;
 	data += 1;
 	ano = EmOrdem{[&](const Var& o1, const Var& o2) { return maxi_(o1, o2); }, ano, Calendario::partes(data).at("year")}.valor();
@@ -870,17 +937,24 @@ void Partida::dormir(Bol na_cama) {
 			fama = (itens.contem("terra"_t) ? Var(floori_(Var(fama * 2) / 3.0)) : Var(floori_(fama / 2.0)));
 		}
 		if (caso.at("desfecho") == Receitas::VENENO) {
-			levantar_suspeita(SUSPEITA_DO_VENENO);
+			levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo"_t);
 		}
 		reagir(caso);
 	}
 	avisos = recados.duplicate();
 	recados.clear();
+	if (!com_maleta()) {
+		if (maleta.at("lugar").at("x") < 60) {  // em casa, ela só espera ao lado da cama
+			avisos.append("maleta_voltou"_t);
+		}
+		maleta = Var::dicio({});
+	}
 	cobrar_promessa();
 	cobrar_mentiras();
 	jurar_de_morte();
 	contar_as_cobrancas();
 	suspeita = maxi_(0, suspeita - (itens.contem("assobio"_t) ? Var(20) : Var(10)) - Politica::muda("esquece"_t, 0, eu()));
+	caducar();
 	vida = (itens.contem("concha"_t) ? Var(100) : Var(mini_(100, vida + (fraco() ? Var(25) : Var(50)) + (itens.contem("rede"_t) ? Var(25) : Var(0)))));
 	passar_a_noite();
 	Posse::passar_a_noite(eu());
@@ -890,6 +964,7 @@ void Partida::dormir(Bol na_cama) {
 	// Quem tem consultório bonito, ou charrete, é assunto na feira.
 	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", 0}, {"fama", EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, Casa::fama_por_dia(eu()), (veiculos.contem("charrete"_t) ? Var(1) : Var(0))}.valor(), (itens.contem("jornal_emoldurado"_t) ? Var(1) : Var(0))}.valor()}}));
 	sujar((na_cama ? Var(1) : Var(1 + Estado::NOITE_NO_CHAO)));
+	Dupla::descansar(dupla);
 	// Cada devoto deixa uma moeda na porta e fala de você na feira.
 	aplicar(Var::dicio({{"dinheiro", fieis.size()}, {"honra", 0}, {"fama", fieis.size()}}));
 	if (ano >= 1885 && marcas.contem("terra_aceitou"_t)) {
@@ -916,6 +991,45 @@ void Partida::dormir(Bol na_cama) {
 	Impostos::amanhecer(eu());  // por último: o que entrou esta noite já é da conta
 }
 
+// Está na vila de outro doutor, com o corpo e a mala desta partida?
+Bol Partida::e_visita() {
+	return !da_casa.is_empty();
+}
+
+// A noite de quem está em visita: só o corpo passa por ela. O dia da vila quem vira é o dono.
+void Partida::dormir_fora(Bol na_cama) {
+	de_pijama = na_cama && acorda_em_casa;
+	ressaca = embriaguez > 0.35;
+	embriaguez = 0.0;
+	avisos.clear();
+	suspeita = maxi_(0, suspeita - (itens.contem("assobio"_t) ? Var(20) : Var(10)));
+	caducar();
+	vida = (itens.contem("concha"_t) ? Var(100) : Var(mini_(100, vida + (fraco() ? Var(25) : Var(50)) + (itens.contem("rede"_t) ? Var(25) : Var(0)))));
+	passar_a_noite();
+	Dupla::descansar(dupla);
+	if (na_cama) {
+		vida = mini_(100, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, vida, Casa::conforto(eu())}.valor());
+	}
+	sujar((na_cama ? Var(1) : Var(1 + Estado::NOITE_NO_CHAO)));
+}
+
+// Anoiteceu com gente no alpendre: ninguém atende no escuro. Quem esperou continua na frente da fila amanhã,
+// e cada um conta em casa que o doutor não apareceu. Devolve quantos foram embora.
+Int Partida::fechar_o_consultorio() {
+	Fixo esperavam = maxi_(0, vagas - atendidos_hoje);
+	vagas = atendidos_hoje;
+	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", 0}, {"fama", -esperavam}}));
+	return esperavam;
+}
+
+// O sol nasceu e o doutor não dormiu. O dia vira do mesmo jeito, só que o corpo não descansa.
+void Partida::virar_a_noite() {
+	Fixo antes = vida;
+	dormir(false);
+	vida = mini_(vida, antes);
+	avisos.append("noite_em_claro"_t);
+}
+
 // Quem morreu ou foi embora não volta ao consultório.
 Var Partida::fichas_da_vila() {
 	return Vida::fichas_da_vila(eu());
@@ -926,7 +1040,7 @@ void Partida::reagir(Var caso) {
 	Tex jeito = PERIGOSOS.get(caso.at("paciente"), ""_t);
 	caso["reacao"] = ""_t;
 	if (!vivo(caso.at("paciente"))) {
-		levantar_suspeita((caso.at("descoberto") ? Var(45) : Var(0)));
+		levantar_suspeita((caso.at("descoberto") ? Var(45) : Var(0)), "charlatanismo"_t);
 		return;
 	}
 	if (caso.at("desfecho") == Receitas::VENENO && jeito == "vinganca"_t && !inimigos.contem(caso.at("paciente"))) {
@@ -936,7 +1050,7 @@ void Partida::reagir(Var caso) {
 		caso["reacao"] = "vinganca"_t;
 	}
 	if (caso.at("descoberto")) {
-		levantar_suspeita((jeito == "policia"_t ? Var(45) : Var(20)));
+		levantar_suspeita((jeito == "policia"_t ? Var(45) : Var(20)), "charlatanismo"_t);
 		if (jeito == "policia"_t) {
 			caso["reacao"] = "denuncia"_t;
 		} else if (jeito == "vinganca"_t && !inimigos.contem(caso.at("paciente"))) {
@@ -964,14 +1078,65 @@ void Partida::levar_golpe(Int dano) {
 }
 
 // --- Polícia, vingança e devoção ---------------------------------------------
-void Partida::levantar_suspeita(Int quanto) {
+// "crime" é um de Crimes.TODOS: é o que o soldado vai dizer quando chegar.
+void Partida::levantar_suspeita(Int quanto, Tex crime) {
+	caducar();
 	if (quanto > 0 && itens.contem("botao"_t)) {
 		quanto = roundi_(quanto * 0.75);
 	}
 	if (quanto > 0 && itens.contem("bengala_do_finado"_t)) {
 		quanto = roundi_(quanto * 0.8);  // ninguém gosta de desconfiar de quem anda com um morto
 	}
+	if (quanto > 0) {
+		acusacoes[crime] = acusacoes.get(crime, 0) + quanto;
+	}
 	suspeita = clampi_(suspeita + quanto, 0, 100);
+	caducar();
+}
+
+// Quando a polícia esquece o médico, esquece também o motivo.
+void Partida::caducar() {
+	if (suspeita == 0) {
+		acusacoes = Var::dicio({});
+	}
+}
+
+// O médico cometeu um dos crimes de regras/crimes.gd. "quem" é o id do prejudicado, se ele tem um.
+void Partida::cometer(Tex crime, Tex quem, Bol visto) {
+	anotar((crime == "briga"_t ? Var("bateu"_t) : Var("cometeu_"_t + crime)), quem);
+	Fixo custo = Crimes::custo(crime, visto);
+	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", custo.at("honra")}, {"fama", custo.at("fama")}}));
+	levantar_suspeita(custo.at("suspeita"), crime);
+}
+
+Int Partida::subornos_recentes() {
+	return aconteceu("subornou"_t, ""_t, Crimes::LEMBRA);
+}
+
+Int Partida::preco_do_suborno() {
+	return Crimes::preco_do_suborno(procurado(), subornos_recentes());
+}
+
+Int Partida::chance_de_suborno() {
+	return EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return Crimes::chance_de_suborno(o1, o2, o3); }, procurado(), subornos_recentes(), nivel("carisma"_t)}.valor();
+}
+
+// Devolve "aceitou", "recusou" ou "" quando falta dinheiro. Quem recusa não fica com as moedas, e conta ao cabo.
+Tex Partida::subornar() {
+	Fixo preco = preco_do_suborno();
+	if (dinheiro < preco) {
+		return ""_t;
+	}
+	if (EmOrdem{[&](const Var& o1, const Var& o2) { return o1 >= o2; }, dado.chama("randf", {}) * 100, chance_de_suborno()}.valor()) {
+		cometer("suborno"_t);
+		return "recusou"_t;
+	}
+	por_dinheiro(dinheiro - preco);
+	anotar("subornou"_t);
+	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", Crimes::LISTA.at("suborno").at("honra")}, {"fama", 0}}));
+	suspeita = 0;
+	caducar();
+	return "aceitou"_t;
 }
 
 // De 0 a 3 estrelas.
@@ -980,9 +1145,7 @@ Int Partida::procurado() {
 }
 
 void Partida::agredir() {
-	anotar("bateu"_t);
-	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", -5}, {"fama", -3}}));
-	levantar_suspeita(30);
+	cometer("briga"_t);
 }
 
 Bol Partida::convencer() {
@@ -1068,14 +1231,14 @@ Var Partida::acabar_briga(Tex como, Bol comecou, Bol ele_tinha_arma) {
 	}
 	Fixo efeito = Briga::fim(como, comecou, arma, ele_tinha_arma);
 	aplicar(efeito);
-	levantar_suspeita(efeito.at("suspeita"));
+	levantar_suspeita(efeito.at("suspeita"), "briga"_t);
 	praticar("vigor"_t, PONTOS_POR_USO);
 	return efeito;
 }
 
 void Partida::resolver_encontro(Var resultado, Tex quem) {
 	aplicar(Var::dicio({{"dinheiro", Int(resultado.get("dinheiro"_t, 0))}, {"honra", Int(resultado.get("honra"_t, 0))}, {"fama", Int(resultado.get("fama"_t, 0))}}));
-	levantar_suspeita(Int(resultado.get("suspeita"_t, 0)));
+	levantar_suspeita(Int(resultado.get("suspeita"_t, 0)), resultado.get("crime"_t, "queixa"_t));
 	if (resultado.get("perdoa"_t, false)) {
 		perdoar(quem);
 	}
@@ -1089,6 +1252,7 @@ void Partida::foi_preso() {
 	por_dinheiro(floori_(dinheiro / 2.0));
 	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", 0}, {"fama", -10}}));
 	suspeita = 0;
+	acusacoes = Var::dicio({});
 	dormir(false);
 }
 
@@ -1213,6 +1377,11 @@ Var Partida::sortear_atendimento() {
 	if (!casos_ligados) {
 		return novo_;
 	}
+	// Cada aparelho sorteia sozinho, e precisa dar o mesmo doente. O nome Rede não pode aparecer aqui: alguns
+	// testes leem este arquivo antes de ela existir, e fora da árvore não há rede.
+	if (Var(false) && Var().chama("junto", {})) {
+		clinica["seed"] = hash_(Var::lista({semente, dia, atendidos_hoje}));
+	}
 	for (Var retorno : cada(retornos)) {
 		if (retorno.at("ficha") == fila.at(0)) {
 			novo_.merge(retorno, true);
@@ -1278,6 +1447,7 @@ Int Partida::perguntas_para(Tex tipo) {
 	return mini_(quantas, tabela.at("perguntas").size());
 }
 
+// O que o doutor sabe examinar. Sem a maleta, parte disso ele só pode dizer que faria.
 Var Partida::exames_para(Tex tipo) {
 	if (tipo == "doente"_t) {
 		return exames_disponiveis();
@@ -1380,7 +1550,7 @@ void Partida::evoluir(Var caso) {
 			caso["evoluiu"] = (Var::lista({"certo"_t, "serviu"_t}).contem(caso.at("desfecho")) ? Var(""_t) : Var("levado"_t));
 		} else {
 			if (caso.at("desfecho") == Receitas::VENENO) {
-				levantar_suspeita(SUSPEITA_DO_VENENO);
+				levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo"_t);
 			}
 			caso["desfecho"] = "morreu"_t;
 			if (gente) {
@@ -1859,7 +2029,7 @@ Bol Partida::pode_viver(Var resposta) {
 // Tudo o que uma escolha dentro de uma casa pode mudar.
 void Partida::conviver(Tex quem, Var efeito) {
 	aplicar(Var::dicio({{"dinheiro", Int(efeito.get("dinheiro"_t, 0))}, {"honra", Int(efeito.get("honra"_t, 0))}, {"fama", Int(efeito.get("fama"_t, 0))}}));
-	levantar_suspeita(Int(efeito.get("suspeita"_t, 0)));
+	levantar_suspeita(Int(efeito.get("suspeita"_t, 0)), efeito.get("crime"_t, "queixa"_t));
 	aproximar(quem, Int(efeito.get("intimidade"_t, 0)));
 	if (Int(efeito.get("intimidade"_t, 0)) > 0) {
 		praticar("carisma"_t, 1);
@@ -2060,7 +2230,7 @@ Bol Partida::visto_de_pijama() {
 	feito_hoje.append("pijama"_t);
 	Var custo = (vezes == 0 ? Var(Estado::VEXAME) : Var(Estado::VEXAME_DE_NOVO));
 	aplicar(Var::dicio({{"dinheiro", 0}, {"honra", 0}, {"fama", custo.at("fama")}}));
-	levantar_suspeita(custo.at("suspeita"));
+	levantar_suspeita(custo.at("suspeita"), "pijama"_t);
 	return true;
 }
 
@@ -2117,13 +2287,13 @@ void Partida::descansar(Flu delta) {
 // --- Veneno ------------------------------------------------------------------
 // Nicolau compra para os ratos. O que o freguês dele faz com o vidro, ninguém garante.
 void Partida::vender_veneno() {
-	if (mala.at("venenos") <= 0) {
+	if (mala.at("venenos") <= 0 || !com_maleta()) {
 		return;
 	}
 	mala["venenos"] -= 1;
 	por_dinheiro(dinheiro + VENENO_DE_RATO);
 	if (corpo.chama("randf", {}) < 0.25) {
-		levantar_suspeita(SUSPEITA_DO_VENENO);
+		levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo"_t);
 		recados.append("veneno_rato"_t);
 	}
 }
@@ -2203,6 +2373,10 @@ static const Campos<Partida>& campos_Partida() {
 	static const Campos<Partida> tabela = {
 		{"arquivo", campo<&Partida::arquivo>()},
 		{"falas_da_noite", campo<&Partida::falas_da_noite>()},
+		{"relogio", campo<&Partida::relogio>()},
+		{"relogio_ligado", campo<&Partida::relogio_ligado>()},
+		{"passeio_ligado", campo<&Partida::passeio_ligado>()},
+		{"acordar_em", campo<&Partida::acordar_em>()},
 		{"dado", campo<&Partida::dado>()},
 		{"dia", campo<&Partida::dia>()},
 		{"fisco", campo<&Partida::fisco>()},
@@ -2222,6 +2396,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"amigos", campo<&Partida::amigos>()},
 		{"vida", campo<&Partida::vida>()},
 		{"suspeita", campo<&Partida::suspeita>()},
+		{"acusacoes", campo<&Partida::acusacoes>()},
 		{"inimigos", campo<&Partida::inimigos>()},
 		{"fieis", campo<&Partida::fieis>()},
 		{"avisos", campo<&Partida::avisos>()},
@@ -2272,7 +2447,10 @@ static const Campos<Partida>& campos_Partida() {
 		{"cidades_vistas", campo<&Partida::cidades_vistas>()},
 		{"cidade", campo<&Partida::cidade>()},
 		{"feito_hoje", campo<&Partida::feito_hoje>()},
+		{"dupla", campo<&Partida::dupla>()},
+		{"maleta", campo<&Partida::maleta>()},
 		{"aparencia", campo<&Partida::aparencia>()},
+		{"chapeu_tirado", campo<&Partida::chapeu_tirado>()},
 		{"casa", campo<&Partida::casa>()},
 		{"despensa", campo<&Partida::despensa>()},
 		{"campo", campo<&Partida::campo>()},
@@ -2319,8 +2497,12 @@ static const Campos<Partida>& campos_Partida() {
 		{"urna", campo<&Partida::urna>()},
 		{"visitas_ligadas", campo<&Partida::visitas_ligadas>()},
 		{"valentoes_ligados", campo<&Partida::valentoes_ligados>()},
+		{"da_casa", campo<&Partida::da_casa>()},
+		{"vez_na_vila", campo<&Partida::vez_na_vila>()},
+		{"protagonista_mudou", {[](const Partida& e) -> Var { return const_cast<Partida&>(e).protagonista_mudou.valor(); }, nullptr}},
 		{"afinidade_mudou", {[](const Partida& e) -> Var { return const_cast<Partida&>(e).afinidade_mudou.valor(); }, nullptr}},
 		{"desistiu", {[](const Partida& e) -> Var { return const_cast<Partida&>(e).desistiu.valor(); }, nullptr}},
+		{"recomecou", {[](const Partida& e) -> Var { return const_cast<Partida&>(e).recomecou.valor(); }, nullptr}},
 		{"DINHEIRO_INICIAL", {[](const Partida&) -> Var { return Partida::DINHEIRO_INICIAL; }, nullptr}},
 		{"FAMA_INICIAL", {[](const Partida&) -> Var { return Partida::FAMA_INICIAL; }, nullptr}},
 		{"GARRAFAS_INICIAIS", {[](const Partida&) -> Var { return Partida::GARRAFAS_INICIAIS; }, nullptr}},
@@ -2392,6 +2574,8 @@ static const Campos<Partida>& campos_Partida() {
 		{"Contador", {[](const Partida&) -> Var { return Classe::de("contador"); }, nullptr}},
 		{"Caminhos", {[](const Partida&) -> Var { return Classe::de("caminhos"); }, nullptr}},
 		{"Namoro", {[](const Partida&) -> Var { return Classe::de("namoro"); }, nullptr}},
+		{"Crimes", {[](const Partida&) -> Var { return Classe::de("crimes"); }, nullptr}},
+		{"Dupla", {[](const Partida&) -> Var { return Classe::de("dupla"); }, nullptr}},
 	};
 	return tabela;
 }
@@ -2399,7 +2583,10 @@ static const Campos<Partida>& campos_Partida() {
 static const Metodos<Partida>& metodos_Partida() {
 	static const Metodos<Partida> tabela = {
 		{"_init", [](Partida& e, const Args& a) -> Var { return (e._init(), Var()); }},
-		{"comecar", [](Partida& e, const Args& a) -> Var { return (e.comecar(), Var()); }},
+		{"comecar", [](Partida& e, const Args& a) -> Var { return a.size() <= 0 ? (e.comecar(), Var()) : a.size() <= 1 ? (e.comecar(a[0]), Var()) : (e.comecar(a[0], a[1]), Var()); }},
+		{"e_ela", [](Partida& e, const Args& a) -> Var { return Var(e.e_ela()); }},
+		{"meu_nome", [](Partida& e, const Args& a) -> Var { return Var(e.meu_nome()); }},
+		{"trocar_de_protagonista", [](Partida& e, const Args& a) -> Var { return (e.trocar_de_protagonista(), Var()); }},
 		{"anotar", [](Partida& e, const Args& a) -> Var { return a.size() <= 1 ? (e.anotar(a[0]), Var()) : a.size() <= 2 ? (e.anotar(a[0], a[1]), Var()) : (e.anotar(a[0], a[1], a[2]), Var()); }},
 		{"aconteceu", [](Partida& e, const Args& a) -> Var { return a.size() <= 1 ? Var(e.aconteceu(a[0])) : a.size() <= 2 ? Var(e.aconteceu(a[0], a[1])) : Var(e.aconteceu(a[0], a[1], a[2])); }},
 		{"campo_novo", [](Partida& e, const Args& a) -> Var { return Var(e.campo_novo()); }},
@@ -2418,6 +2605,8 @@ static const Metodos<Partida>& metodos_Partida() {
 		{"custo_do_remedio", [](Partida& e, const Args& a) -> Var { return Var(e.custo_do_remedio(a[0])); }},
 		{"usar_remedio", [](Partida& e, const Args& a) -> Var { return Var(e.usar_remedio(a[0])); }},
 		{"pode_usar", [](Partida& e, const Args& a) -> Var { return Var(e.pode_usar(a[0])); }},
+		{"com_maleta", [](Partida& e, const Args& a) -> Var { return Var(e.com_maleta()); }},
+		{"doses_a_mao", [](Partida& e, const Args& a) -> Var { return Var(e.doses_a_mao()); }},
 		{"tem_tonico", [](Partida& e, const Args& a) -> Var { return Var(e.tem_tonico()); }},
 		{"preco_do_tonico", [](Partida& e, const Args& a) -> Var { return Var(e.preco_do_tonico()); }},
 		{"vender_tonico", [](Partida& e, const Args& a) -> Var { return Var(e.vender_tonico()); }},
@@ -2428,11 +2617,21 @@ static const Metodos<Partida>& metodos_Partida() {
 		{"tem_paciente", [](Partida& e, const Args& a) -> Var { return Var(e.tem_paciente()); }},
 		{"pagamento", [](Partida& e, const Args& a) -> Var { return Var(e.pagamento(a[0], a[1])); }},
 		{"dormir", [](Partida& e, const Args& a) -> Var { return a.size() <= 0 ? (e.dormir(), Var()) : (e.dormir(a[0]), Var()); }},
+		{"e_visita", [](Partida& e, const Args& a) -> Var { return Var(e.e_visita()); }},
+		{"dormir_fora", [](Partida& e, const Args& a) -> Var { return (e.dormir_fora(a[0]), Var()); }},
+		{"fechar_o_consultorio", [](Partida& e, const Args& a) -> Var { return Var(e.fechar_o_consultorio()); }},
+		{"virar_a_noite", [](Partida& e, const Args& a) -> Var { return (e.virar_a_noite(), Var()); }},
 		{"fichas_da_vila", [](Partida& e, const Args& a) -> Var { return Var(e.fichas_da_vila()); }},
 		{"reagir", [](Partida& e, const Args& a) -> Var { return (e.reagir(a[0]), Var()); }},
 		{"chance_de_levantar", [](Partida& e, const Args& a) -> Var { return Var(e.chance_de_levantar()); }},
 		{"levar_golpe", [](Partida& e, const Args& a) -> Var { return (e.levar_golpe(a[0]), Var()); }},
-		{"levantar_suspeita", [](Partida& e, const Args& a) -> Var { return (e.levantar_suspeita(a[0]), Var()); }},
+		{"levantar_suspeita", [](Partida& e, const Args& a) -> Var { return a.size() <= 1 ? (e.levantar_suspeita(a[0]), Var()) : (e.levantar_suspeita(a[0], a[1]), Var()); }},
+		{"caducar", [](Partida& e, const Args& a) -> Var { return (e.caducar(), Var()); }},
+		{"cometer", [](Partida& e, const Args& a) -> Var { return a.size() <= 1 ? (e.cometer(a[0]), Var()) : a.size() <= 2 ? (e.cometer(a[0], a[1]), Var()) : (e.cometer(a[0], a[1], a[2]), Var()); }},
+		{"subornos_recentes", [](Partida& e, const Args& a) -> Var { return Var(e.subornos_recentes()); }},
+		{"preco_do_suborno", [](Partida& e, const Args& a) -> Var { return Var(e.preco_do_suborno()); }},
+		{"chance_de_suborno", [](Partida& e, const Args& a) -> Var { return Var(e.chance_de_suborno()); }},
+		{"subornar", [](Partida& e, const Args& a) -> Var { return Var(e.subornar()); }},
 		{"procurado", [](Partida& e, const Args& a) -> Var { return Var(e.procurado()); }},
 		{"agredir", [](Partida& e, const Args& a) -> Var { return (e.agredir(), Var()); }},
 		{"convencer", [](Partida& e, const Args& a) -> Var { return Var(e.convencer()); }},

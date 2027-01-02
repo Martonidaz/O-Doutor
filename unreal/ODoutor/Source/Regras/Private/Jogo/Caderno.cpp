@@ -59,6 +59,9 @@ void Caderno::dar_nome() {
 	})}}), Var::dicio({{"texto", frases.at("voltar")}, {"acao", Var::de_funcao([this](const Args& a) -> Var { return a.size() <= 0 ? (criar(), Var()) : (criar(a[0]), Var()); })}})});
 	vila.at("painel").chama("mostrar", {frases.at("titulo"), frases.at("texto").format(Var::dicio({{"ingredientes", lista(escolhidos)}})), opcoes});
 	vila.at("painel").chama("pedir_nome", {textos.at("sugestoes").at(sugestao % textos.at("sugestoes").size()), Receitas::TAMANHO_DO_NOME, funcao([this]() { guardar(); })});
+	if (do_jogo("Controle").at("ligado")) {
+		vila.at("painel").chama("ajudar", {do_jogo("Controle").chama("no_aparelho", {"Para escrever outro nome, suba até ele e aperte A."_t})});
+	}
 }
 
 void Caderno::guardar() {

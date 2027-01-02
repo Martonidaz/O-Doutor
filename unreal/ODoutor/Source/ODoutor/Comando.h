@@ -3,9 +3,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
+#include "Roteiro.h"
 
 #include "Comando.generated.h"
 
+class ACameraActor;
 class ADoutor;
 class AVila;
 class STelaDoJogo;
@@ -27,11 +29,15 @@ private:
 	void SoltarOMouse(bool bSolta);
 
 	TSharedPtr<STelaDoJogo> Tela;
+	FRoteiro Roteiro;
 	bool bAberto = false;
 	bool bPronto = false;
 	uint64 DiaVisto = 0;
+	double HoraVista = -1;
 	UPROPERTY()
 	TObjectPtr<AVila> Vila;
+	UPROPERTY()
+	TObjectPtr<ACameraActor> CameraDaConsulta;
 	FString Ouvinte;  // quem estava prestando atenção no quadro anterior
 };
 

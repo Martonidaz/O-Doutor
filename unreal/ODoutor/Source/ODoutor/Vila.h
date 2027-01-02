@@ -7,11 +7,12 @@
 
 class APessoa;
 class UDirectionalLightComponent;
-class UExponentialHeightFogComponent;
 class UFormas;
-class USkyAtmosphereComponent;
-class USkyLightComponent;
+class UMaterialInstanceDynamic;
+class UMaterialInterface;
+class UPostProcessComponent;
 class UTextRenderComponent;
+class UTextureCube;
 
 // A vila inteira: as casas, as plantas, as paredes invisíveis, os letreiros, o céu e quem está na rua hoje.
 UCLASS()
@@ -33,14 +34,18 @@ public:
 private:
 	void PorParedes();
 
+	// Vêm com o motor. Pedidas no construtor, entram no jogo empacotado; pelo nome, o empacotador não as veria.
+	UPROPERTY()
+	TObjectPtr<UTextureCube> LuzDeTodoLado;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> LetraSemLuz;
+
 	UPROPERTY()
 	TObjectPtr<UDirectionalLightComponent> Sol;
 	UPROPERTY()
-	TObjectPtr<USkyAtmosphereComponent> Ar;
+	TObjectPtr<UPostProcessComponent> Olho;  // a claridade da sombra, e a última demão na imagem
 	UPROPERTY()
-	TObjectPtr<USkyLightComponent> Claridade;
-	UPROPERTY()
-	TObjectPtr<UExponentialHeightFogComponent> Nevoa;
+	TObjectPtr<UMaterialInstanceDynamic> Demao;  // pinta o céu e a névoa, com o material M_Olho
 	UPROPERTY()
 	TArray<TObjectPtr<UTextRenderComponent>> QueViram;  // as placas que olham sempre para a câmera
 	UPROPERTY()

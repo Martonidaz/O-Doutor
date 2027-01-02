@@ -7,6 +7,8 @@ extends Node3D
 
 const Convivio = preload("res://regras/convivio.gd")
 const Vida = preload("res://regras/vida.gd")
+const Crimes = preload("res://regras/crimes.gd")
+const FLAGRANTE := 0.45  # a chance de o dono voltar enquanto o médico mexe no que não é seu
 const CASA_DO_BENTO := 6
 
 var vila: Node3D
@@ -128,7 +130,7 @@ func despedir(_id: String) -> void:
 
 
 func forcar(id: String) -> void:
-	mudar(id, {"honra": -6, "fama": -2, "suspeita": 20, "intimidade": -20})
+	mudar(id, {"honra": -6, "fama": -2, "suspeita": 20, "crime": "invasao", "intimidade": -20})
 	vila.avisar(textos.forcou)
 	dentro = id
 	expulsar()
@@ -143,6 +145,7 @@ func entrar(id: String, como: String) -> void:
 	bem_vindo = como == "convidado"
 	objeto = tudo.objetos[absi(id.hash()) % tudo.objetos.size()] if como == "vazia" else {}
 	if not Partida.tem_paciente():
+		Partida.relogio += Convivio.HORA_POR_VISITA
 		Partida.feito_hoje.append("serao")
 	vila.avisar(textos.entrou[como])
 	var cenas := Convivio.cenas_para(tudo.cenas, dentro, como, quando(), Partida.marcas, Partida.vividas)
@@ -162,6 +165,8 @@ func voltar_a_sala() -> void:
 	if objeto:
 		if not "objeto:" + dentro in Partida.feito_hoje:
 			opcoes.append(opcao(sem_tecla(objeto.dica), mexer))
+		if Partida.aconteceu("cometeu_roubo", dentro, Crimes.DIAS_ENTRE_ROUBOS) == 0:
+			opcoes.append(opcao(sem_tecla(vila.perigos.crimes.gaveta), roubar_gaveta))
 	else:
 		opcoes.append(opcao(sem_tecla(textos.falar.format({"nome": aqui.apelido})), falar))
 		if bem_vindo and not "cafe:" + dentro in Partida.feito_hoje:
@@ -198,10 +203,25 @@ func mexer() -> void:
 	Partida.feito_hoje.append("objeto:" + dentro)
 	contar(objeto.fala, dentro)
 	perguntar(dentro, objeto.fala, objeto.respostas, func(_resultado: Dictionary) -> void:
-		if Partida.dado.randf() < 0.45:
+		if Partida.dado.randf() < FLAGRANTE:
 			flagrar()
 		else:
 			vila.fechar_painel(), true)
+
+
+# Ninguém em casa, e a gaveta não tem chave. Se o dono chega no meio, ele vê.
+func roubar_gaveta() -> void:
+	var quanto := Partida.dado.randi_range(Crimes.RENDE_DA_CASA.x, Crimes.RENDE_DA_CASA.y)
+	var visto: bool = Partida.dado.randf() < FLAGRANTE
+	Partida.dinheiro += quanto
+	Som.tocar("moeda")
+	Partida.cometer("roubo", dentro, visto)
+	Partida.aproximar(dentro, -25 if visto else -8)
+	vila.avisar(vila.perigos.crimes.gavetou.format({"n": "1 moeda" if quanto == 1 else "%d moedas" % quanto}))
+	if visto:
+		flagrar()
+	else:
+		voltar_a_sala()
 
 
 func flagrar() -> void:

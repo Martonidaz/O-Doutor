@@ -73,7 +73,7 @@ Var Estado::quais(Var partida) {
 }
 
 Bol Estado::passou(Var asseio, Tex cuidado) {
-	return asseio.at(cuidado) >= PRAZOS.at(cuidado);
+	return asseio.get(cuidado, 0) >= PRAZOS.at(cuidado);  // ela não tem "barba" na lista
 }
 
 // Pontos se somam.

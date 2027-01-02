@@ -7,11 +7,17 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 | Parte | Situação |
 |---|---|
 | Regras do jogo, consultas, conversas, portas, loja e bancada em C++ | Prontas e comparadas com o Godot: os mesmos botões dão os mesmos textos |
-| A vila em 3D, as 108 pessoas, as falas gravadas | Exportadas do Godot e lidas pelo C++, com testes |
-| O projeto do Unreal: vila, pessoas andando, câmera, vozes, painéis | **Escrito, mas nunca compilado nem aberto.** O Unreal pede uma conta da Epic, e sem ela não dá para baixá-lo |
+| A vila em 3D, as 109 pessoas, as falas gravadas | Exportadas do Godot e lidas pelo C++, com testes |
+| O projeto do Unreal: vila, pessoas, câmera, céu, painéis | Compila no Unreal 5.8.4 e abre. Andar, esbarrar nas casas, consultar, conversar, usar a bancada e ver o dia virar foram testados lá dentro, por roteiro |
+| As vozes dentro do Unreal | Tocam sem erro, mas ninguém as ouviu ainda: a máquina do teste não tem som |
+| Velocidade | Não medida: a máquina do teste não tem placa de vídeo |
 | Brigas, cavalo, folclore, política, namoro e o resto da lista no fim | Ainda não vieram |
 
-É de esperar que a primeira compilação dê erros: o código que fala com o Unreal foi escrito sem poder testar. As regras já compilam sozinhas, com dois compiladores.
+![A rua de manhã, no Unreal](../docs/imagens/unreal/manha.jpg)
+
+![O pôr do sol, no Unreal](../docs/imagens/unreal/poente.jpg)
+
+![Uma consulta, no Unreal](../docs/imagens/unreal/consulta.jpg)
 
 ## Como abrir
 
@@ -20,10 +26,32 @@ Você precisa do Unreal 5.8, do Visual Studio 2026 com a parte de jogos em C++, 
 1. Exporte a vila do Godot: `unreal/exportar.sh` (no Windows, pelo Git Bash). Ela vai para `unreal/ODoutor/Content/Dados`, que não fica no GitHub porque se refaz em segundos.
 2. Clique com o botão direito em `unreal/ODoutor/ODoutor.uproject` e escolha "Generate Visual Studio project files".
 3. Abra o `.uproject`. Na primeira vez ele pergunta se pode compilar: responda que sim.
-4. O editor roda sozinho `Content/Python/init_unreal.py`, que faz os quatro materiais em `Content/Tintas`.
+4. O editor roda sozinho `Content/Python/init_unreal.py`, que faz os materiais em `Content/Tintas`.
 5. Aperte Play. A vila nasce do C++, por isso o mapa aparece vazio antes disso.
 
-Teclas: W A S D anda, Shift corre, o mouse gira a câmera (Q e R também), E age, 1 a 9 apertam os botões, e Esc ou Tab vai embora. Com `-novo` na linha de comando, a partida guardada é ignorada.
+Teclas: W A S D anda, Shift corre, o mouse gira a câmera (Q e R também), E age, N dorme quando não há mais doente, 1 a 9 apertam os botões, e Esc ou Tab vai embora. Com `-novo` na linha de comando, a partida guardada é ignorada.
+
+### Gerar o jogo pronto
+
+No editor, menu Platforms, Windows, Package Project. O resultado roda em computador sem o Unreal. No Linux isto já foi feito e testado: a pasta tem 976 MB, e 366 MB são as falas, os textos e as formas da vila. Antes de passar o jogo pronto a outras pessoas, leia a parte das licenças, no fim.
+
+O que é carregado pelo nome, em C++, o empacotador não vê. Por isso as tintas estão em `DefaultGame.ini`, e o que vem do próprio motor é pedido no construtor de `AVila`. Sem isso, o jogo funciona no editor e sai com sombras pretas no pacote.
+
+### Jogar por roteiro
+
+Com `-roteiro=arquivo.txt`, o jogo segue ordens e tira fotos sozinho. Serve para conferir a imagem sem ninguém no teclado:
+
+```
+ir 3 6 -40        vai para x = 3 e z = 6, virado para -40 graus (medidas do Godot)
+esperar 2         espera 2 segundos
+foto manha        grava manha.png na pasta do roteiro
+hora 17.6         muda a hora da vila
+agir              a tecla E
+apertar 1         o primeiro botão do painel
+sair              fecha o jogo
+```
+
+Sem placa de vídeo, acrescente `-RenderOffscreen -AllowCPUDevices`: o processador desenha no lugar dela, devagar.
 
 ## Como as partes se ligam
 
@@ -46,7 +74,7 @@ unreal/testes/conferir.sh              # compara os dois motores
 
 Isto vale quando muda algo em `regras/`, `telas/consulta.gd`, `telas/painel.gd`, `vila/prosa.gd`, `vila/caderno.gd`, `vila/vila.gd` ou `vila/moradas.gd`.
 
-## Três trechos, linha a linha
+## Quatro trechos, linha a linha
 
 ### 1. De um ponto do Godot para um do Unreal (`Motor/Mundo.cpp`)
 
@@ -97,6 +125,22 @@ if (doutor::Jogo::tirar_destino(X, Y, Z, Giro))
 - Linha 3: pergunta se as regras querem o doutor noutro lugar, por exemplo ao entrar numa casa. Só responde "sim" uma vez.
 - Linha 5: se sim, muda o doutor de lugar, agora com a conta do trecho 1 no sentido normal.
 
+### 4. O relógio da vila (`aldeia/aldeia.gd`)
+
+Um minuto de verdade é uma hora na vila.
+
+```gdscript
+Partida.relogio = minf(hora_de_agora() + segundos * Tempo.HORAS_POR_SEGUNDO, Tempo.AMANHECE)
+if Partida.relogio >= Tempo.AMANHECE:
+	virar_a_noite()
+```
+
+- `segundos` é quanto tempo passou desde o quadro anterior: perto de 0,016 quando o jogo desenha 60 quadros por segundo.
+- `HORAS_POR_SEGUNDO` vale 1/60. Multiplicar segundos por horas-por-segundo dá horas: a unidade "segundo" se cancela, como numa fração. Em 60 segundos, 60 × 1/60 = 1 hora.
+- Somar à hora de agora faz o relógio andar. 60 quadros de 0,016 s ou 30 quadros de 0,033 s somam o mesmo segundo, e por isso a hora não depende da velocidade do computador.
+- `minf` fica com o menor dos dois números. `AMANHECE` é 29,5: depois da meia-noite a conta segue (24, 25...), porque ainda é a noite do mesmo dia, e 29,5 é cinco e meia da manhã. O relógio nunca passa disso.
+- Ao chegar lá, o dia vira, mesmo com o doutor acordado no meio da rua.
+
 ## Como se confere que é o mesmo jogo
 
 `unreal/testes/conferir.sh` leva um minuto e meio e não precisa do Unreal:
@@ -107,20 +151,20 @@ if (doutor::Jogo::tirar_destino(X, Y, Z, Giro))
 4. Joga a mesma partida nos dois motores, com os mesmos sorteios e os mesmos botões, e compara os textos letra por letra.
 5. Joga uns 60 dias ao acaso pela porta que o Unreal usa, e confere a vila em 3D: triângulos de costas, peças tortas, juntas fora do lugar.
 
-O que isto **não** confere é a imagem, o som e o teclado dentro do Unreal.
+O que isto **não** confere é a imagem, o som e o teclado dentro do Unreal. A imagem se confere com um roteiro. O brilho do sol e da sombra (`SOL_DO_GODOT` e `SOMBRA_DO_GODOT`, em `ODoutor/Vila.cpp`) foi acertado medindo a cor das mesmas paredes nos dois motores; elas ficam a uns 15% uma da outra.
 
 ## O plano até a versão completa
 
 Cada etapa acaba com o jogo abrindo e jogável.
 
-1. **Compilar e abrir.** Consertar o que a compilação acusar, comparar imagens com as do Godot e medir quadros por segundo. É a etapa que depende da conta da Epic.
-2. **A rua viva.** Gente que anda, bichos, carroça, chuva e seca, dia e noite passando, música, objetos que se empurram.
+1. **Compilar e abrir.** Feito, menos ouvir as vozes e medir quadros por segundo, que pedem um computador com som e placa de vídeo.
+2. **A rua viva.** Gente que anda, bichos, carroça, chuva e seca, música, objetos que se empurram.
 3. **Por dentro das casas.** Consultório, casa do doutor e as 66 portas em 3D. Hoje a visita acontece só no painel.
 4. **As histórias.** Brigas, folclore, política, caminhos de vida, namoro e a propriedade.
 5. **Mais longe.** Cavalo, sertão, as outras cidades, mapa e mapa pequeno no canto.
 6. **O acabamento.** Os dois irmãos, menu, controle, inglês, letras grandes, jogar junto e pela internet, instalador.
 
-Diferenças já conhecidas, para a etapa 1: o céu é o do Unreal, com a altura do sol e a força da luz do jogo, mas sem as mesmas cores; o relevo fino das texturas ficou de fora; e pilares redondos viraram cápsulas na hora de esbarrar.
+Diferenças já conhecidas na parte pronta: os dois irmãos existem nas regras, mas a troca (tecla T) e a escolha no começo ainda não; a maleta vai sempre com o doutor; o parente que acompanha o doente não aparece; não há mapa nem letras sobre as pessoas; as falas saem sempre no masculino; o relevo fino das texturas ficou de fora; e pilares redondos viraram cápsulas na hora de esbarrar.
 
 ## Licenças
 

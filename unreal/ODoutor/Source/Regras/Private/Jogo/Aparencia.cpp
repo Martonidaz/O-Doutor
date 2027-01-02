@@ -103,6 +103,7 @@ Bol Aparencia::tem(Tex nome) {
 
 // Veste o boneco conforme quem ele é: alguém com ficha, o parente de um paciente, ou um papel com uniforme.
 // "por_cima" é a roupa que a cena pede, e vale mais que a da ficha. "semente" separa dois soldados iguais.
+// "Inácia, moça" é Inácia
 // A ficha é a pessoa em 1878. Aqui entram os anos, o peso, a gravidez e o luto.
 Var Aparencia::envelhecer(Var ficha, Var mudou) {
 	if (mudou.is_empty()) {

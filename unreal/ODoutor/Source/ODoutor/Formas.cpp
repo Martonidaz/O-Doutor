@@ -41,7 +41,10 @@ UStaticMesh* UFormas::Forma(int32 Qual)
 	{
 		const doutor::Superficie& S = F.partes[P];
 		const FName Nome(TEXT("Parte"), P + 1);
-		Nova->GetStaticMaterials().Add(FStaticMaterial(Tinta(S.tinta), Nome, Nome));
+		FStaticMaterial& Cara = Nova->GetStaticMaterials().Emplace_GetRef(Tinta(S.tinta), Nome);
+#if WITH_EDITORONLY_DATA
+		Cara.ImportedMaterialSlotName = Nome;  // no editor, é por este nome que a forma acha a tinta
+#endif
 		const FPolygonGroupID Grupo = Descricao.CreatePolygonGroup();
 		Nomes[Grupo] = Nome;
 

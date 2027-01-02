@@ -3,42 +3,61 @@
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
-#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
-#include "Components/SkyAtmosphereComponent.h"
-#include "Components/SkyLightComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/CollisionProfile.h"
+#include "Engine/TextureCube.h"
 #include "Engine/World.h"
 #include "Formas.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "ODoutor.h"
 #include "Pessoa.h"
+#include "UObject/ConstructorHelpers.h"
+
+// Medidos, e não calculados: a mesma vista foi fotografada nos dois motores, com o sol apagado e com a sombra apagada,
+// e estes são os números que deixam paredes e chão com a cor do Godot. Os dois motores contam a luz em unidades diferentes.
+constexpr float SOL_DO_GODOT = 21.f;
+constexpr float SOMBRA_DO_GODOT = 1.03f;
 
 AVila::AVila()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	static ConstructorHelpers::FObjectFinder<UTextureCube> Cubo(TEXT("/Engine/EngineResources/GrayLightTextureCube.GrayLightTextureCube"));
+	LuzDeTodoLado = Cubo.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> Letra(TEXT("/Engine/EngineMaterials/UnlitText.UnlitText"));
+	LetraSemLuz = Letra.Object;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Raiz"));
 	Sol = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sol"));
 	Sol->SetupAttachment(RootComponent);
 	Sol->SetMobility(EComponentMobility::Movable);
-	Sol->bAtmosphereSunLight = true;
-	Ar = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Ar"));
-	Ar->SetupAttachment(RootComponent);
-	Claridade = CreateDefaultSubobject<USkyLightComponent>(TEXT("Claridade"));
-	Claridade->SetupAttachment(RootComponent);
-	Claridade->SetMobility(EComponentMobility::Movable);
-	Claridade->bRealTimeCapture = true;  // a cor da sombra vem do céu desta hora
-	Nevoa = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Nevoa"));
-	Nevoa->SetupAttachment(RootComponent);
+	Sol->DynamicShadowDistanceMovableLight = 4500.f;  // 45 metros, como no Godot
+	Sol->DynamicShadowCascades = 2;
+	Olho = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Olho"));
+	Olho->SetupAttachment(RootComponent);
+	Olho->bUnbound = true;  // vale no mundo inteiro
 }
 
 void AVila::Montar(UFormas* Dono)
 {
 	Formas = Dono;
+	// Quanta luz entra na câmera é fixo: o Unreal tentaria se adaptar, como a vista ao sair de um quarto escuro.
+	Olho->Settings.bOverride_AutoExposureMethod = true;
+	Olho->Settings.AutoExposureMethod = AEM_Manual;
+	Olho->Settings.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+	Olho->Settings.AutoExposureApplyPhysicalCameraExposure = false;
+	Olho->Settings.bOverride_AutoExposureBias = true;
+	Olho->Settings.AutoExposureBias = 0.f;
+	if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Tintas/M_Olho.M_Olho")))
+	{
+		Demao = UMaterialInstanceDynamic::Create(Base, this);
+		Olho->Settings.AddBlendable(Demao, 1.f);
+	}
+	Olho->Settings.AmbientCubemap = LuzDeTodoLado;
 	const double Comeco = FPlatformTime::Seconds();
 	for (const doutor::Copias& G : Formas->Mundo.copias)
 	{
@@ -78,7 +97,7 @@ void AVila::Montar(UFormas* Dono)
 		Luz->SetRelativeLocation(FVector(L.lugar[0], L.lugar[1], L.lugar[2]));
 		Luz->SetAttenuationRadius(L.alcance);
 		Luz->SetIntensityUnits(ELightUnits::Candelas);
-		Luz->SetIntensity(L.forca * UE_PI);  // no Godot, força 1 clareia uma parede branca por inteiro. No Unreal, isso pede pi
+		Luz->SetIntensity(L.forca * SOL_DO_GODOT);
 		Luz->SetLightColor(FLinearColor(L.cor.r, L.cor.g, L.cor.b));
 		Luz->SetCastShadows(false);
 		Luz->RegisterComponent();
@@ -87,6 +106,7 @@ void AVila::Montar(UFormas* Dono)
 	{
 		UTextRenderComponent* Placa = NewObject<UTextRenderComponent>(this);
 		Placa->SetupAttachment(RootComponent);
+		Placa->SetTextMaterial(LetraSemLuz);
 		Placa->SetText(FText::FromString(Texto(L.texto)));
 		Placa->SetWorldSize(L.altura);
 		Placa->SetTextRenderColor(FLinearColor(L.cor.r, L.cor.g, L.cor.b).ToFColor(true));
@@ -202,18 +222,31 @@ APessoa* AVila::Quem(const FString& Nome) const
 	return Achada ? Achada->Get() : nullptr;
 }
 
+// As cores do céu vêm como o olho as vê. A luz se soma noutra escala, a linear.
+static FLinearColor Linear(const doutor::Cor& C)
+{
+	return FLinearColor(FColor(FMath::RoundToInt(C.r * 255), FMath::RoundToInt(C.g * 255), FMath::RoundToInt(C.b * 255)));
+}
+
 void AVila::AcertarOCeu()
 {
 	const doutor::Ceu C = doutor::Jogo::ceu();
 	// A conta é a de vila/ceu.gd: 9 graus por hora. O giro troca de sinal porque o Unreal conta para a direita.
 	Sol->SetWorldRotation(FRotator(-C.altura_do_sol, (C.hora - 6.0) * 9.0 - 130.0, 0));
-	Sol->SetLightColor(FLinearColor(FMath::Pow(C.luz.r, 2.2), FMath::Pow(C.luz.g, 2.2), FMath::Pow(C.luz.b, 2.2)));
-	Sol->SetIntensity(C.forca * UE_PI);
-	Claridade->SetIntensity(0.6f + C.forca);
-	const FLinearColor Longe(FMath::Pow(C.nevoa.r, 2.2), FMath::Pow(C.nevoa.g, 2.2), FMath::Pow(C.nevoa.b, 2.2));
-	Nevoa->SetFogInscatteringColor(Longe * FMath::Clamp(C.forca * 2.0, 0.05, 1.0));
-	Nevoa->SetStartDistance(C.longe * 25.f);  // a um quarto do caminho
-	Nevoa->SetFogDensity(40.f / C.longe);
-	Nevoa->SetFogHeightFalloff(0.02f);
-	Nevoa->SetFogMaxOpacity(0.85f);
+	Sol->SetLightColor(Linear(C.luz));
+	Sol->SetIntensity(C.forca * SOL_DO_GODOT);
+	// A sombra não é preta: recebe a luz espalhada pelo céu. No Godot, 40% dela é uma cor fixa e 60% é a cor do céu.
+	const FLinearColor Ceu = Linear(C.alto) * 0.75f + Linear(C.horizonte) * 0.25f;
+	FPostProcessSettings& Imagem = Olho->Settings;
+	Imagem.bOverride_AmbientCubemapTint = true;
+	Imagem.AmbientCubemapTint = Linear(C.ambiente) * 0.4f + Ceu * 0.6f;
+	Imagem.bOverride_AmbientCubemapIntensity = true;
+	Imagem.AmbientCubemapIntensity = SOMBRA_DO_GODOT;
+	if (Demao)
+	{
+		Demao->SetVectorParameterValue(TEXT("Alto"), Linear(C.alto));
+		Demao->SetVectorParameterValue(TEXT("Horizonte"), Linear(C.horizonte));
+		Demao->SetVectorParameterValue(TEXT("Nevoa"), Linear(C.nevoa));
+		Demao->SetScalarParameterValue(TEXT("Longe"), C.longe * 100.f);
+	}
 }

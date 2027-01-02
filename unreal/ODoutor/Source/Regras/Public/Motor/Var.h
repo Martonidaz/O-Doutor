@@ -14,9 +14,7 @@
 #include <utility>
 #include <vector>
 
-#ifndef REGRAS_API
-#define REGRAS_API  // no Unreal, quem define é o próprio motor: marca o que outros módulos podem usar
-#endif
+#include "Motor/Api.h"
 
 namespace doutor {
 
@@ -546,7 +544,7 @@ REGRAS_API void print_(const Var& a, const Var& b = "", const Var& c = "", const
 // --- Os vetores prontos e o que fala com o computador --------------------------------
 
 struct REGRAS_API Vector2 { static const Var ZERO_, RIGHT_; };
-struct REGRAS_API Vector3 { static const Var ZERO_, UP_, RIGHT_; };
+struct REGRAS_API Vector3 { static const Var ZERO_, UP_, RIGHT_, INF_; };
 
 struct REGRAS_API FileAccess {
 	static const Var READ_, WRITE_, READ_WRITE_;

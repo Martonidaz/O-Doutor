@@ -2,6 +2,7 @@
 #include "Jogo/Portas.h"
 
 #include "Jogo/Convivio.h"
+#include "Jogo/Crimes.h"
 #include "Jogo/Vida.h"
 
 namespace doutor {
@@ -12,6 +13,8 @@ namespace doutor {
 // recorta vila/moradas.gd: acolhida receber como_vai dizer_na_porta pedir_para_entrar engrossar errar_de_casa falar responder mostrar
 // recorta vila/moradas.gd: favor_na_mao favor_daqui oferecer_ajuda pedir para_quem_recebe posicao_na_fila
 
+Var Portas::FLAGRANTE;
+// a chance de o dono voltar enquanto o médico mexe no que não é seu
 Var Portas::CASA_DO_BENTO;
 
 // Dá o valor de cada tabela. Uma tabela pode usar a de outro arquivo, então ele se prepara antes.
@@ -21,6 +24,7 @@ void Portas::preparar() {
 		return;
 	}
 	pronto = true;
+	FLAGRANTE = 0.45;
 	CASA_DO_BENTO = 6;
 }
 
@@ -142,7 +146,7 @@ void Portas::despedir(Tex _id) {
 }
 
 void Portas::forcar(Tex id) {
-	mudar(id, Var::dicio({{"honra", -6}, {"fama", -2}, {"suspeita", 20}, {"intimidade", -20}}));
+	mudar(id, Var::dicio({{"honra", -6}, {"fama", -2}, {"suspeita", 20}, {"crime", "invasao"_t}, {"intimidade", -20}}));
 	vila.chama("avisar", {textos.at("forcou")});
 	dentro = id;
 	expulsar();
@@ -156,6 +160,7 @@ void Portas::entrar(Tex id, Tex como) {
 	bem_vindo = como == "convidado"_t;
 	objeto = (como == "vazia"_t ? Var(tudo.at("objetos").at(absi_(id.hash()) % tudo.at("objetos").size())) : Var(Var::dicio({})));
 	if (!do_jogo("Partida").chama("tem_paciente", {})) {
+		do_jogo("Partida")["relogio"] += Convivio::HORA_POR_VISITA;
 		do_jogo("Partida").at("feito_hoje").append("serao"_t);
 	}
 	vila.chama("avisar", {textos.at("entrou").at(como)});
@@ -178,6 +183,9 @@ void Portas::voltar_a_sala() {
 	if (objeto) {
 		if (!do_jogo("Partida").at("feito_hoje").contem("objeto:"_t + dentro)) {
 			opcoes.append(opcao(sem_tecla(objeto.at("dica")), funcao([this]() { mexer(); })));
+		}
+		if (do_jogo("Partida").chama("aconteceu", {"cometeu_roubo"_t, dentro, Crimes::DIAS_ENTRE_ROUBOS}) == 0) {
+			opcoes.append(opcao(sem_tecla(vila.at("perigos").at("crimes").at("gaveta")), funcao([this]() { roubar_gaveta(); })));
 		}
 	} else {
 		opcoes.append(opcao(sem_tecla(textos.at("falar").format(Var::dicio({{"nome", aqui.at("apelido")}}))), funcao([this]() { falar(); })));
@@ -219,12 +227,28 @@ void Portas::mexer() {
 	do_jogo("Partida").at("feito_hoje").append("objeto:"_t + dentro);
 	contar(objeto.at("fala"), dentro);
 	perguntar(dentro, objeto.at("fala"), objeto.at("respostas"), funcao([=, this](Var _resultado) {
-		if (do_jogo("Partida").at("dado").chama("randf", {}) < 0.45) {
+		if (do_jogo("Partida").at("dado").chama("randf", {}) < FLAGRANTE) {
 			flagrar();
 		} else {
 			vila.chama("fechar_painel", {});
 		}
 	}), true);
+}
+
+// Ninguém em casa, e a gaveta não tem chave. Se o dono chega no meio, ele vê.
+void Portas::roubar_gaveta() {
+	Fixo quanto = do_jogo("Partida").at("dado").chama("randi_range", {Crimes::RENDE_DA_CASA.at("x"), Crimes::RENDE_DA_CASA.at("y")});
+	Bol visto = do_jogo("Partida").at("dado").chama("randf", {}) < FLAGRANTE;
+	do_jogo("Partida")["dinheiro"] += quanto;
+	do_jogo("Som").chama("tocar", {"moeda"_t});
+	do_jogo("Partida").chama("cometer", {"roubo"_t, dentro, visto});
+	do_jogo("Partida").chama("aproximar", {dentro, (visto ? Var(-25) : Var(-8))});
+	vila.chama("avisar", {vila.at("perigos").at("crimes").at("gavetou").format(Var::dicio({{"n", (quanto == 1 ? Var("1 moeda"_t) : Var("%d moedas"_t % quanto))}}))});
+	if (visto) {
+		flagrar();
+	} else {
+		voltar_a_sala();
+	}
 }
 
 void Portas::flagrar() {
@@ -511,6 +535,7 @@ void Portas::falar() {
 		vila.at("prosa").chama("solta", {id, fichas.at(id).at("cafe").pick_random()});
 	})));
 	opcoes.append(opcao(textos.at("opcoes").at("favor"), funcao([this]() { oferecer_ajuda(); })));
+	opcoes.append_array(vila.at("perigo").at("rixa").chama("opcao", {dono}));
 	opcoes.append(opcao(textos.at("opcoes").at("voltar"), vila.at("fechar_painel")).merged(Var::dicio({{"sai", true}})));
 	do_jogo("Som").chama("falar", {fichas.at(id).at("voz"), fala});
 	EmOrdem{[&](const Var& o1, const Var& o2) { return vila.at("painel").chama("mostrar", {o1, o2, opcoes}); }, fichas.at(id).at("nome"), fala + "\n\n"_t + como_vai(id)}.valor();
@@ -626,9 +651,11 @@ static const Campos<Portas>& campos_Portas() {
 		{"id_do_companheiro", campo<&Portas::id_do_companheiro>()},
 		{"bem_vindo", campo<&Portas::bem_vindo>()},
 		{"objeto", campo<&Portas::objeto>()},
+		{"FLAGRANTE", {[](const Portas&) -> Var { return Portas::FLAGRANTE; }, nullptr}},
 		{"CASA_DO_BENTO", {[](const Portas&) -> Var { return Portas::CASA_DO_BENTO; }, nullptr}},
 		{"Convivio", {[](const Portas&) -> Var { return Classe::de("convivio"); }, nullptr}},
 		{"Vida", {[](const Portas&) -> Var { return Classe::de("vida"); }, nullptr}},
+		{"Crimes", {[](const Portas&) -> Var { return Classe::de("crimes"); }, nullptr}},
 	};
 	return tabela;
 }
@@ -651,6 +678,7 @@ static const Metodos<Portas>& metodos_Portas() {
 		{"viver", [](Portas& e, const Args& a) -> Var { return (e.viver(a[0]), Var()); }},
 		{"depois_da_escolha", [](Portas& e, const Args& a) -> Var { return (e.depois_da_escolha(a[0]), Var()); }},
 		{"mexer", [](Portas& e, const Args& a) -> Var { return (e.mexer(), Var()); }},
+		{"roubar_gaveta", [](Portas& e, const Args& a) -> Var { return (e.roubar_gaveta(), Var()); }},
 		{"flagrar", [](Portas& e, const Args& a) -> Var { return (e.flagrar(), Var()); }},
 		{"expulsar", [](Portas& e, const Args& a) -> Var { return (e.expulsar(), Var()); }},
 		{"tomar_cafe", [](Portas& e, const Args& a) -> Var { return (e.tomar_cafe(), Var()); }},

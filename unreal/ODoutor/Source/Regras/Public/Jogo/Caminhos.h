@@ -34,8 +34,9 @@ struct REGRAS_API Caminhos {
 	static void gastar_a_vez(Var p);
 	static void fechar_o_consultorio(Var p);
 	static Var trabalhar(Var p, Tex id);
+	static Tex crime(Var p, Tex id);
 	static Var acabar(Var p, Tex id, Bol deu);
-	static void sofrer(Var p, Var efeito, Int vezes = 1);
+	static void sofrer(Var p, Var efeito, Int vezes = 1, Tex de_que = "queixa"_t);
 	static Int subir(Var p);
 	static void amanhecer(Var p);
 };

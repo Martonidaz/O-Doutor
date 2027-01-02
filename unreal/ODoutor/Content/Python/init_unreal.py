@@ -34,6 +34,27 @@ return Cor * pintura * desenho;
 """
 
 
+# A última demão, sobre a imagem pronta: o céu, a névoa e a passagem da luz para a tela. As contas são as do Godot.
+OLHO = """
+float3 luz = Cena.rgb;
+if (Fundo > 1000000)
+{
+	// Nada a menos de 10 km: é o céu. A altura do olhar vai de 0, no horizonte, a 1, em cima.
+	float altura = 1 - acos(clamp(-Olhar.z, -1, 1)) / 1.5707963;
+	luz = lerp(Horizonte, Alto, clamp(1 - pow(1 - saturate(altura), 6.67), 0, 1));
+}
+else
+{
+	luz = lerp(luz, Nevoa, smoothstep(2500, Longe, Fundo) * 0.6);
+}
+// A curva "filmic" do Godot: abre as sombras e segura os claros.
+float3 x = max(luz, 0);
+float3 curva = (x * (0.88 * x + 0.06) + 0.002) / (x * (0.88 * x + 0.6) + 0.06) - 0.0333333;
+x = saturate(curva / 0.5783983);
+return x < 0.0031308 ? x * 12.92 : 1.055 * pow(x, 1 / 2.4) - 0.055;
+"""
+
+
 def no(material, tipo, x, y):
     return EDITOR.create_material_expression(material, tipo, x, y)
 
@@ -50,6 +71,43 @@ def cor(material, nome, valor, y):
     novo.set_editor_property("parameter_name", nome)
     novo.set_editor_property("default_value", unreal.LinearColor(*valor))
     return novo
+
+
+# Um nó com código escrito à mão. Cada entrada é (nome no código, nó de onde vem, saída desse nó).
+def escrita(material, nome, codigo, entradas):
+    conta = no(material, unreal.MaterialExpressionCustom, -300, 0)
+    conta.set_editor_property("code", codigo)
+    conta.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    nomes = []
+    for entrada, _, _ in entradas:
+        novo = unreal.CustomInput()
+        novo.set_editor_property("input_name", entrada)
+        nomes.append(novo)
+    conta.set_editor_property("inputs", nomes)
+    for entrada, origem, saida in entradas:
+        if not EDITOR.connect_material_expressions(origem, saida, conta, entrada):
+            unreal.log_warning("O Doutor: não liguei %s em %s" % (entrada, nome))
+    return conta
+
+
+def fazer_o_olho():
+    material = unreal.AssetToolsHelpers.get_asset_tools().create_asset("M_Olho", PASTA, unreal.Material, unreal.MaterialFactoryNew())
+    material.set_editor_property("material_domain", unreal.MaterialDomain.MD_POST_PROCESS)
+    material.set_editor_property("blendable_location", unreal.BlendableLocation.BL_REPLACING_TONEMAPPER)
+    cena = no(material, unreal.MaterialExpressionSceneTexture, -700, -300)
+    cena.set_editor_property("scene_texture_id", unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0)
+    conta = escrita(material, "M_Olho", OLHO, [
+        ("Cena", cena, "Color"),
+        ("Fundo", no(material, unreal.MaterialExpressionSceneDepth, -700, -100), ""),
+        ("Olhar", no(material, unreal.MaterialExpressionCameraVectorWS, -700, 0), ""),
+        ("Alto", cor(material, "Alto", (0.1, 0.2, 0.4, 1), 100), ""),
+        ("Horizonte", cor(material, "Horizonte", (0.8, 0.7, 0.5, 1), 300), ""),
+        ("Nevoa", cor(material, "Nevoa", (0.8, 0.6, 0.3, 1), 500), ""),
+        ("Longe", numero(material, "Longe", 11000.0, 700), ""),
+    ])
+    EDITOR.connect_material_property(conta, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    EDITOR.recompile_material(material)
+    ARQUIVOS.save_loaded_asset(material)
 
 
 def fazer(nome, transparente=False, dois_lados=False, sem_luz=False):
@@ -75,18 +133,7 @@ def fazer(nome, transparente=False, dois_lados=False, sem_luz=False):
         ("N", no(material, unreal.MaterialExpressionVertexNormalWS, -700, 750), ""),
         ("Volta", no(material, unreal.MaterialExpressionTextureCoordinate, -700, 850), ""),
     ]
-    conta = no(material, unreal.MaterialExpressionCustom, -300, 0)
-    conta.set_editor_property("code", COR)
-    conta.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    nomes = []
-    for entrada, _, _ in entradas:
-        novo = unreal.CustomInput()
-        novo.set_editor_property("input_name", entrada)
-        nomes.append(novo)
-    conta.set_editor_property("inputs", nomes)
-    for entrada, origem, saida in entradas:
-        if not EDITOR.connect_material_expressions(origem, saida, conta, entrada):
-            unreal.log_warning("O Doutor: não liguei %s em %s" % (entrada, nome))
+    conta = escrita(material, nome, COR, entradas)
 
     brilho = cor(material, "Brilho", (0, 0, 0, 1), 950)
     if sem_luz:
@@ -115,6 +162,9 @@ def preparar():
         if not ARQUIVOS.does_asset_exist("%s/%s" % (PASTA, nome)):
             fazer(nome, **como)
             unreal.log("O Doutor: fiz o material %s" % nome)
+    if not ARQUIVOS.does_asset_exist(PASTA + "/M_Olho"):
+        fazer_o_olho()
 
 
-preparar()
+if unreal.is_editor():  # com "-game", o editor abre só o jogo, e não há quem guarde arquivos
+    preparar()

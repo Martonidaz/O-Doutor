@@ -25,6 +25,10 @@ Var Bichos::FRACO;
 Var Bichos::MAGOA;
 // a amizade que se perde em cada noite de barriga vazia
 Var Bichos::PRESSA_COM_FOME;
+// Os que têm dono ou vivem na rua com a gente. Bater num deles é crime; os outros são do mato.
+Var Bichos::MANSOS;
+Var Bichos::APANHOU;
+// a amizade que se perde com um golpe
 // Os bichos do mato e do terreiro: [tipo, cor, onde, até onde ele se afasta].
 Var Bichos::NO_MAPA;
 
@@ -113,7 +117,10 @@ void Bichos::preparar() {
 		})},
 		{"onca", Var::dicio({{"arisco", 100}, {"bravo", 85}, {"dano", 22}})},
 		{"cobra", Var::dicio({{"arisco", 100}, {"bravo", 90}, {"dano", 18}})},
-		{"caititu", Var::dicio({{"arisco", 100}, {"bravo", 35}, {"dano", 10}})}
+		{"caititu", Var::dicio({{"arisco", 100}, {"bravo", 55}, {"dano", 10}})},
+		{"pintada", Var::dicio({{"arisco", 100}, {"bravo", 95}, {"dano", 26}})},
+		{"jacare", Var::dicio({{"arisco", 100}, {"bravo", 80}, {"dano", 20}})},
+		{"teiu", Var::dicio({{"arisco", 100}, {"bravo", 40}, {"dano", 7}})}
 	});
 	GENIO = Var::dicio({
 		{"Baleia", Var::dicio({{"arisco", 0}, {"bravo", 0}})},
@@ -123,13 +130,24 @@ void Bichos::preparar() {
 		{"mansinha", Var::dicio({{"arisco", 0}, {"bravo", 0}})},
 		{"corisco", Var::dicio({{"arisco", 60}, {"bravo", 55}})}
 	});
-	GUARDA = Var::dicio({{"onca", 7.0}, {"cobra", 1.6}, {"cachorro", 3.0}, {"bode", 1.8}, {"caititu", 2.5}});
+	GUARDA = Var::dicio({
+		{"onca", 7.0},
+		{"cobra", 1.6},
+		{"cachorro", 3.0},
+		{"bode", 1.8},
+		{"caititu", 5.0},
+		{"pintada", 8.0},
+		{"jacare", 4.0},
+		{"teiu", 2.2}
+	});
 	AMIGO = 20;
 	FOME_INICIAL = 20;
 	COM_FOME = 50;
 	FRACO = 80;
 	MAGOA = 15;
 	PRESSA_COM_FOME = 0.7;
+	MANSOS = Var::lista({"cachorro"_t, "gato"_t, "galinha"_t, "jumento"_t, "cabra"_t, "bode"_t, "ovelha"_t, "porco"_t, "cavalo"_t, "boi"_t});
+	APANHOU = 40;
 	NO_MAPA = Var::lista({
 		Var::lista({"onca"_t, "b98a55"_t, Var::vector3(-46, 0, 327), 9.0}),
 		Var::lista({"onca"_t, "a87c4a"_t, Var::vector3(44, 0, 336), 9.0}),
@@ -146,6 +164,13 @@ void Bichos::preparar() {
 		Var::lista({"bode"_t, "5a4638"_t, Var::vector3(-17, 0, 118), 4.0}),
 		Var::lista({"ovelha"_t, "efe8d8"_t, Var::vector3(20, 0, 208), 3.0}),
 		Var::lista({"ovelha"_t, "e2d8c4"_t, Var::vector3(21, 0, 206), 3.0}),
+		Var::lista({"pintada"_t, "c8944a"_t, Var::vector3(-44, 0, 206), 8.0}),
+		Var::lista({"caititu"_t, "4a423a"_t, Var::vector3(30, 0, 88), 6.0}),
+		Var::lista({"caititu"_t, "5a5046"_t, Var::vector3(31, 0, 90), 6.0}),
+		Var::lista({"caititu"_t, "4a423a"_t, Var::vector3(-34, 0, 470), 6.0}),
+		Var::lista({"teiu"_t, "4a4a3c"_t, Var::vector3(-24, 0, 58), 4.0}),
+		Var::lista({"teiu"_t, "56503e"_t, Var::vector3(24, 0, 196), 4.0}),
+		Var::lista({"cobra"_t, "7a6238"_t, Var::vector3(24, 0, 60), 2.0}),
 		Var::lista({"porco"_t, "3c3430"_t, Var::vector3(-17, 0, 402), 3.0}),
 		Var::lista({"porco"_t, "c8a08c"_t, Var::vector3(-15, 0, 404), 3.0})
 	});
@@ -198,6 +223,18 @@ Tex Bichos::fazer_carinho(Var partida, Tex nome, Tex tipo) {
 		return "aceitou"_t;
 	}
 	return (avanca(partida, nome, tipo) ? Var("atacou"_t) : Var("recusou"_t));
+}
+
+Bol Bichos::manso(Tex tipo) {
+	return MANSOS.contem(tipo);
+}
+
+// O médico bateu nele. O bicho não entende por quê, e a vila também não.
+void Bichos::maltratar(Var partida, Tex nome, Bol visto) {
+	Fixo dele = ficha(partida, nome);
+	dele["amizade"] = maxi_(-100, mini_(dele.at("amizade"), 0) - APANHOU);
+	partida.at("amigos").erase(nome);
+	partida.chama("cometer", {"maus_tratos"_t, ""_t, visto});
 }
 
 Bol Bichos::avanca(Var partida, Tex nome, Tex tipo) {
@@ -260,6 +297,8 @@ static const Classe::Registro registro_Bichos("bichos", {
 	{"fome", [](const Args& a) -> Var { return Var(Bichos::fome(a[0], a[1])); }},
 	{"agradar", [](const Args& a) -> Var { return (Bichos::agradar(a[0], a[1], a[2], a[3]), Var()); }},
 	{"fazer_carinho", [](const Args& a) -> Var { return Var(Bichos::fazer_carinho(a[0], a[1], a[2])); }},
+	{"manso", [](const Args& a) -> Var { return Var(Bichos::manso(a[0])); }},
+	{"maltratar", [](const Args& a) -> Var { return (Bichos::maltratar(a[0], a[1], a[2]), Var()); }},
 	{"avanca", [](const Args& a) -> Var { return Var(Bichos::avanca(a[0], a[1], a[2])); }},
 	{"pode_dar_comida", [](const Args& a) -> Var { return Var(Bichos::pode_dar_comida(a[0], a[1], a[2])); }},
 	{"dar_comida", [](const Args& a) -> Var { return Var(Bichos::dar_comida(a[0], a[1], a[2])); }},

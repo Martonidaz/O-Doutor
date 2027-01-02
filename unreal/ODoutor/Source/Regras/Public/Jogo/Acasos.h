@@ -12,7 +12,7 @@ struct REGRAS_API Acasos {
 	static Var PENDE_DE_VERDADE;
 
 	static void preparar();
-	static Var pesos(Int dia, Bol noite, Int dinheiro, Int honra, Int mal_queridos, Int ladrao = 1, Int assalto = 1);
+	static Var pesos(Int dia, Bol noite, Int dinheiro, Int honra, Int mal_queridos, Int ladrao = 1, Int assalto = 1, Bol no_mato = false);
 	static Tex sortear(Var quanto, Flu sorte);
 	static Int quanto_rouba(Int dinheiro, Flu sorte);
 	static Int quanto_exige(Int dinheiro);

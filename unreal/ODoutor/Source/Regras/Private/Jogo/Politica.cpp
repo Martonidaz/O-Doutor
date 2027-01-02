@@ -363,7 +363,7 @@ Bol Politica::pedir(Tex bloco, Tex como, Var partida) {
 			partida["dinheiro"] -= preco_da_turma(bloco, partida);
 			mudar(bloco, politica.at("apoio"), 15, partida);
 			partida.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", -6}, {"fama", 0}})});
-			partida.chama("levantar_suspeita", {8});
+			partida.chama("levantar_suspeita", {8, "suborno"_t});
 			if ((partida.at("urna").chama("randf", {}) * 100) < RISCO_DA_COMPRA) {
 				partida.chama("aplicar", {Var::dicio({{"dinheiro", 0}, {"honra", 0}, {"fama", -5}})});
 			}
