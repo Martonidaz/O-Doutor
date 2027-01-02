@@ -143,5 +143,16 @@
 	"Você já mandou: {feito}\n\nAgora a letra {letra}. Como ela soa?": "You have already sent: {feito}\n\nNow the letter {letra}. What does it sound like?",
 	"Do outro lado, perguntam o que é isso. Era {certo}. Mande de novo.": "From the other end, they ask what that is. It was {certo}. Send it again.",
 	"BRASIL. Seis letras, e nenhum cavalo cansado. O imperador levou a vida inteira para visitar o país dele. Uma palavra faz o caminho num instante.": "BRASIL. Six letters, and not one tired horse. The emperor took a lifetime to visit his own country. A word makes the trip in an instant.",
-	"O despacho saiu. Amanhã, na capital, alguém vai ler o seu nome em voz alta, e com sorte vai ler certo.": "The dispatch has gone. Tomorrow, in the capital, somebody will read your name aloud, and with luck will read it right."
+	"O despacho saiu. Amanhã, na capital, alguém vai ler o seu nome em voz alta, e com sorte vai ler certo.": "The dispatch has gone. Tomorrow, in the capital, somebody will read your name aloud, and with luck will read it right.",
+	"Folhinha das festas": "Calendar of feasts",
+	"Presa na banca por um prego, a folhinha diz o que vem por aí:\n\n{festas}\n\nEm junho, a vila não precisa de folhinha: toda noite, do dia 12 ao 29, é de fogueira.": "Hanging from a nail on the newsstand, the calendar says what is coming:\n\n{festas}\n\nIn June the village needs no calendar: every night, from the 12th to the 29th, is a bonfire night.",
+	"começa o entrudo, que dura três dias": "entrudo begins, and lasts three days",
+	"Sexta-feira da Paixão": "Good Friday",
+	"Sábado de Aleluia, com Judas": "Holy Saturday, with a Judas",
+	"Finados": "All Souls' Day",
+	"véspera de Natal, com Missa do Galo": "Christmas Eve, with Midnight Mass",
+	"Natal, e o boi dança até o dia de Reis": "Christmas, and the ox dances until Epiphany",
+	"juramento da Constituição, festa nacional": "oath to the Constitution, national feast",
+	"Independência, festa nacional": "Independence, national feast",
+	"aniversário do imperador, festa nacional": "the emperor's birthday, national feast"
 }

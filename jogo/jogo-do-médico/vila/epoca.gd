@@ -4,6 +4,7 @@ extends Node3D
 
 const Regras = preload("res://regras/epoca.gd")
 const Comercio = preload("res://regras/comercio.gd")
+const Festejos = preload("res://regras/festejos.gd")
 const Calendario = preload("res://regras/calendario.gd")
 const Dinheiro = preload("res://regras/dinheiro.gd")
 const Materiais = preload("res://vila/materiais.gd")
@@ -194,6 +195,7 @@ func ler_jornais(de := 0) -> void:
 		opcoes.append(botao(t.recentes, ler_jornais.bind(de - POR_PAGINA)))
 	else:
 		opcoes.append(botao(t.classificados, anuncios))
+		opcoes.append(botao(t.folhinha, folhinha))
 		opcoes.append(botao(t.almanaque.format({"n": Regras.achados(Partida.marcas).size(), "total": Regras.ACHADOS.size()}), almanaque))
 	opcoes.append(botao(textos.fechar, vila.fechar_painel, true))
 	pagina(t.titulo, t.texto, opcoes)
@@ -214,6 +216,15 @@ func anuncios() -> void:
 		return tr(anuncio.texto) + (" " + tr(textos.de_livro) if anuncio.get("livro", false) else ""))
 	Som.tocar("folhas")
 	pagina(textos.jornal.classificados, "\n\n".join(linhas), [botao(textos.voltar, ler_jornais, true)])
+
+
+# As próximas festas, com o dia de cada uma.
+func folhinha() -> void:
+	var t: Dictionary = textos.folhinha
+	var linhas: Array = Festejos.proximas(Partida.data, 6).map(func(festa: Dictionary) -> String:
+		return tr(t.linha).format({"dia": Calendario.escrever(festa.data), "festa": tr(t.nomes[festa.id])}))
+	Som.tocar("folhas")
+	pagina(textos.jornal.folhinha, tr(t.texto).format({"festas": "\n".join(linhas)}), [botao(textos.voltar, ler_jornais, true)])
 
 
 # --- O almanaque -------------------------------------------------------------

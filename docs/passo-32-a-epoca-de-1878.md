@@ -153,3 +153,66 @@ São invenção do jogo: as datas em que os jornais chegam, a carta do padre Ibi
 | Jesuíno Brilhante | O Povo (Flávio Paiva) |
 
 Ficaram sem confirmação numa fonte, e por isso o jogo não dá o dia: a morte do padre Azevedo, a emboscada de Jesuíno Brilhante e a formatura das duas médicas. A caixa do correio diz que o olho-de-boi não tinha rosto porque acharam feio carimbar o imperador. É uma explicação muito repetida, e não achei documento da época que a prove.
+
+## 8. As festas do ano
+
+Nove festas entram pelo calendário, diante da capela de Olho d'Água. Você pode participar, só olhar ou passar direto: nenhuma trava a história.
+
+![O entrudo, o bumba meu boi, o Judas e a festa da Independência diante da capela](imagens/festas.jpg)
+
+| Festa | Quando | O que muda |
+|---|---|---|
+| Entrudo | os três dias antes da Quarta-feira de Cinzas | fama 3, honra 1, perde 3 de vida, e a polícia aparece uma vez em cada cinco |
+| Procissão da Paixão | sexta-feira santa | honra 3 |
+| Malhação do Judas | sábado de Aleluia, de manhã | fama 2, honra 1, com o mesmo risco de polícia |
+| Festa da Constituição | 25 de março | fama 2, honra 1 |
+| Festa da Independência | 7 de setembro | fama 2, honra 1 |
+| Noite de Finados | 2 de novembro | honra 3 |
+| Aniversário do imperador | 2 de dezembro | fama 2, honra 1 |
+| Missa do Galo | 24 de dezembro | honra 3, fama 2, vida 10 |
+| Bumba meu boi | de 25 de dezembro a 6 de janeiro | fama 4, honra 1, vida 15 e treino de carisma |
+
+No bumba meu boi há um personagem chamado Doutor, que atende o boi morto. Aqui, o doutor é você. As festas juninas continuam como eram. Na banca do jornal, a **folhinha** mostra as seis próximas festas.
+
+As regras das datas ficam em `regras/festejos.gd`, e o que se faz em cada festa, em `regras/ritos.gd`. Quem desenha é `vila/ritos.gd`, o mesmo arquivo das missas.
+
+### Como achar a Páscoa
+
+O entrudo, a Paixão e o Judas mudam de dia todo ano porque seguem a Páscoa: o primeiro domingo depois da lua cheia que vem a partir de 21 de março. A conta inteira usa só divisão de inteiros (`/`) e resto (`%`). Para 1879:
+
+```gdscript
+var lua := ano % 19            # 1879 % 19 = 17
+var seculo := ano / 100        # 18
+var resto := ano % 100         # 79
+var cheia := (19 * lua + seculo - seculo / 4 - (seculo - (seculo + 8) / 25 + 1) / 3 + 15) % 30
+var domingo := (32 + 2 * (seculo % 4) + 2 * (resto / 4) - cheia - resto % 4) % 7
+```
+
+- **`lua`**: a lua repete as datas a cada 19 anos. O resto da divisão por 19 diz em que ano desse ciclo estamos.
+- **`cheia`**: quantos dias depois de 21 de março vem a lua cheia. De um ano para o outro, ela anda 19 dias para a frente, e por isso `19 * lua`. O `% 30` dá a volta no mês da lua. Os termos com `seculo` corrigem os anos bissextos que o calendário pula. Em 1879: `323 + 18 - 4 - 6 + 15 = 346`, e `346 % 30 = 16`. A lua cheia cai em 6 de abril.
+- **`domingo`**: quantos dias faltam, depois do dia seguinte à lua, até o domingo. O `% 7` dá a volta na semana. Em 1879: `32 + 4 + 38 - 16 - 3 = 55`, e `55 % 7 = 6`.
+- Somando: 6 de abril, mais 1, mais 6, dá **13 de abril de 1879**. O entrudo começa 49 dias antes, em 23 de fevereiro.
+
+O teste `testar_festejos` compara a conta com a tabela do [Observatório Real da Bélgica](https://robinfo.oma.be/en/?p=329), de 1878 a 1889. Os doze anos batem.
+
+### Uma festa que vira o ano
+
+```gdscript
+if (qual >= de and qual <= ate) if de <= ate else (qual >= de or qual <= ate):
+```
+
+Mês e dia viram um número só: 25 de dezembro é 1225, e 6 de janeiro é 106. Numa festa comum, o dia precisa estar depois do começo **e** antes do fim. O boi começa em 1225 e acaba em 106. Nenhum número é maior que 1225 e menor que 106 ao mesmo tempo, então ali basta **um** dos dois.
+
+### De onde veio
+
+| Fato | Fonte |
+|---|---|
+| Entrudo com limas de cheiro, água e farinha, apesar das proibições | [Araújo, 2011, UERJ](https://www.e-publicacoes.uerj.br/tecap/article/download/10331/8118/35616) |
+| Entrudo proibido no Recife desde 1822 | [Araújo, 1997, USP](https://revistas.usp.br/eav/pt_BR/article/download/8980/10532/11632) |
+| Judas proibido pelas posturas do Recife de 1831 e 1849 | [Santos, 2010, UFCG](https://bdtd.ufcg.edu.br/bitstream/riufcg/34243/1/DOCUMENTOS%20DAS%20C%c3%82MARAS%20MUNICIPAIS%20DA%20PRIMEIRA%20METADE%20DO%20S%c3%89CULO%20XIX%20-%20EVENTO%20II%20COLOQUIO%20INT.%20DE%20HIST%c3%93RIA%20GT%2013%20%202010.pdf) |
+| Bumba meu boi como festa de Natal no Ceará e no Piauí, com o Doutor entre os personagens | [Mello Moraes Filho, Festas do Natal, 1895](https://digital.bbm.usp.br/bitstream/bbm/7469/1/45000024938_Output.o.pdf) |
+| O boi vai até 6 de janeiro | [UECE, 2017](https://uece.br/eventos/encontrointernacionalmahis/anais/trabalhos_completos/277-38380-12082017-122531.pdf) |
+| Três festas nacionais: 25 de março, 7 de setembro e aniversário do imperador | Decreto 501, de 19 de agosto de 1848, na página da Câmara dos Deputados |
+| Luminárias nas casas em noite de festa nacional | [Basile, 2006](https://www.redalyc.org/pdf/3844/384434818014.pdf), sobre a Corte |
+
+Não achei fonte do sertão de 1878 para três costumes: o sino calado e a cruz coberta na Paixão, as velas de Finados e o boneco de palha do Judas. São tradições católicas antigas, e o jogo as mostra assim. As luminárias têm fonte para a Corte, não para uma vila do sertão.

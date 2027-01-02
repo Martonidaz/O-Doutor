@@ -1,6 +1,9 @@
 {
  "_leia": "Lido por gerar_feminino.py. 'igual': trechos de frases que não são sobre a protagonista. 'ajustes': o que ainda falta trocar depois das regras, na ordem. 'a_mais': palavras soltas e frases com lacuna, que o programa não acha sozinho.",
  "igual": [
+  "Então chamam o doutor, que é sempre",
+  "Chamem outro doutor!",
+  "O doutor da brincadeira",
   "A vila de Olho d'Água esperava um doutor",
   "Na estrada, o doutor caiu de febre",
   "De manhã, enterrei o doutor",
@@ -47,6 +50,11 @@
   "Rimou \"amor\" com \"doutor\""
  ],
  "ajustes": {
+  "Doutora seco é desperdício": "Doutora seca é desperdício",
+  "a senhora é freguês": "a senhora é freguesa",
+  "Só você ficou parado": "Só você ficou parada",
+  "A senhora ficou pálido": "A senhora ficou pálida",
+  "se sente ridículo": "se sente ridícula",
   "não há outra doutora": "não há outro doutor",
   "Não há outra doutora": "Não há outro doutor",
   "A senhora é um santo. Um santo com mala, mas um santo.": "A senhora é uma santa. Uma santa com mala, mas uma santa.",

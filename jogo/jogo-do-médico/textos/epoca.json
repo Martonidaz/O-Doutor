@@ -24,6 +24,7 @@
   "velhos": "Folhas mais antigas",
   "recentes": "Folhas mais novas",
   "classificados": "Anúncios",
+  "folhinha": "Folhinha das festas",
   "almanaque": "Almanaque do meu tempo     ({n} de {total})"
  },
  "edicoes": [
@@ -87,6 +88,14 @@
   {"chega": "1881-11-20", "texto": "CASA VERDE, em Itaguaí. Recebe pessoas de juízo duvidoso. Direção do Dr. Simão Bacamarte. Há muitas vagas, e cada vez menos gente do lado de fora.", "livro": true}
  ],
  "de_livro": "(Este nome você já viu na capa de um livro.)",
+ "folhinha": {
+  "texto": "Presa na banca por um prego, a folhinha diz o que vem por aí:\n\n{festas}\n\nEm junho, a vila não precisa de folhinha: toda noite, do dia 12 ao 29, é de fogueira.",
+  "linha": "{dia}: {festa}",
+  "nomes": {
+   "entrudo": "começa o entrudo, que dura três dias", "paixao": "Sexta-feira da Paixão", "judas": "Sábado de Aleluia, com Judas",
+   "finados": "Finados", "galo": "véspera de Natal, com Missa do Galo", "boi": "Natal, e o boi dança até o dia de Reis",
+   "constituicao": "juramento da Constituição, festa nacional", "independencia": "Independência, festa nacional", "aniversario": "aniversário do imperador, festa nacional"}
+ },
  "almanaque": {
   "titulo": "Almanaque do meu tempo",
   "texto": "O que você já viu de perto, para contar um dia a quem não acreditar. Falta achar: {falta}.",
