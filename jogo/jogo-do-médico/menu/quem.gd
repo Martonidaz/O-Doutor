@@ -1,33 +1,39 @@
 extends PanelContainer
-# Antes de a história começar: homem ou mulher, e o nome de cada um. Os dois irmãos aparecem de corpo inteiro.
+# Antes de a história começar: seguir com Bento, com Teresa, ou criar um personagem (menu/criar.gd).
+# Os dois irmãos aparecem de corpo inteiro, cada um com a sua história.
 
-signal escolheu(quem: int, nomes: Array)
+# "ficha" é a de Criacao.comecar(): de onde a pessoa veio e, se foi criada, o corpo.
+signal escolheu(quem: int, nomes: Array, ficha: Dictionary)
+signal quis_criar
 signal fechou
 
 const Dupla = preload("res://regras/dupla.gd")
-const Pessoa = preload("res://vila/pessoa.tscn")
+const Palco = preload("res://menu/palco.gd")
 const Figurino = preload("res://vila/figurino.gd")
 const TINTA := Color("1d1512")
 const LARGURA := 600.0
+const ORIGENS: Array[String] = ["bento", "teresa"]
 const NA_FRENTE := 0.9  # metros: quem foi escolhido dá um passo
 
 var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/dupla.json")).tela
+var criacao: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/criacao.json"))
 var quem: int = Dupla.ELE
 var botoes: Array[Button] = []
 var campos: Array[LineEdit] = []
 var bonecos: Array[Node3D] = []
+var criar := Button.new()
 var comecar := Button.new()
-var palco: SubViewport
+var palco := Palco.new()
 
 
 func _ready() -> void:
 	theme = preload("res://menu/tema_cordel.tres")
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 10)
+	coluna.add_theme_constant_override("separation", 8)
 	coluna.custom_minimum_size.x = LARGURA
 	add_child(coluna)
 	escrever(coluna, textos.titulo, 28).add_theme_font_override("font", preload("res://varal/alfa_slab_one.woff2"))
-	escrever(coluna, textos.texto, 18)
+	escrever(coluna, textos.texto, 16)
 	coluna.add_child(montar_o_palco())
 	var lados := HBoxContainer.new()
 	lados.add_theme_constant_override("separation", 14)
@@ -38,25 +44,37 @@ func _ready() -> void:
 		lado.size_flags_horizontal = SIZE_EXPAND_FILL
 		lados.add_child(lado)
 		var botao := Button.new()
-		botao.text = [textos.ele, textos.ela][i]
+		botao.text = Dupla.proteger(Dupla.NOMES[i], Partida.meu_nome())
 		botao.toggle_mode = true
 		botao.button_group = grupo
 		botao.pressed.connect(escolher.bind(i))
 		lado.add_child(botao)
 		botoes.append(botao)
-		escrever(lado, [textos.nome_dele, textos.nome_dela][i], 16)
-		campos.append(campo(lado, i))
-	comecar.pressed.connect(func() -> void: escolheu.emit(quem, nomes()))
+		escrever(lado, criacao.origens[ORIGENS[i]].historia, 14)
+		var linha := HBoxContainer.new()
+		linha.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_END  # os dois nomes na mesma altura
+		lado.add_child(linha)
+		escrever(linha, [textos.nome_dele, textos.nome_dela][i], 16).autowrap_mode = TextServer.AUTOWRAP_OFF
+		campos.append(campo(linha, i, atualizar))
+		campos[i].size_flags_horizontal = SIZE_EXPAND_FILL
+	comecar.pressed.connect(func() -> void: escolheu.emit(quem, nomes(), {"origem": ORIGENS[quem]}))
 	coluna.add_child(comecar)
+	var embaixo := HBoxContainer.new()
+	embaixo.add_theme_constant_override("separation", 14)
+	coluna.add_child(embaixo)
 	var voltar := Button.new()
 	voltar.text = textos.voltar
 	voltar.pressed.connect(fechar)
-	coluna.add_child(voltar)
+	criar.text = criacao.tela.botao
+	criar.pressed.connect(func() -> void: quis_criar.emit())
+	for botao: Button in [voltar, criar]:
+		botao.size_flags_horizontal = SIZE_EXPAND_FILL
+		embaixo.add_child(botao)
 
 
 func abrir() -> void:
 	show()
-	palco.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	palco.ligar(true)
 	for i in 2:
 		campos[i].text = Dupla.NOMES[i]
 	escolher(quem)
@@ -65,7 +83,7 @@ func abrir() -> void:
 
 func fechar() -> void:
 	hide()
-	palco.render_target_update_mode = SubViewport.UPDATE_DISABLED  # escondido, não gasta a placa
+	palco.ligar(false)
 	fechou.emit()
 
 
@@ -96,41 +114,15 @@ func atualizar() -> void:
 # --- As peças da folha -------------------------------------------------------
 
 func montar_o_palco() -> SubViewportContainer:
-	var janela := SubViewportContainer.new()
-	janela.stretch = true
-	janela.custom_minimum_size.y = 230
-	janela.mouse_filter = MOUSE_FILTER_IGNORE
-	palco = SubViewport.new()
-	palco.own_world_3d = true
-	palco.transparent_bg = true
-	palco.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	janela.add_child(palco)
-	var mundo := WorldEnvironment.new()
-	mundo.environment = Environment.new()
-	mundo.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	mundo.environment.ambient_light_color = Color("fff0d8")
-	mundo.environment.ambient_light_energy = 0.55
-	palco.add_child(mundo)
-	var sol := DirectionalLight3D.new()
-	sol.rotation_degrees = Vector3(-35, 25, 0)
-	sol.light_energy = 0.9
-	palco.add_child(sol)
-	var camera := Camera3D.new()
-	camera.fov = 27.0
-	camera.position = Vector3(0, 1.15, 5.4)
-	camera.rotation_degrees.x = -2.5
-	palco.add_child(camera)
+	palco.custom_minimum_size.y = 185
+	palco.camera.position = Vector3(0, 1.15, 5.4)
+	palco.camera.rotation_degrees.x = -2.5
 	for i in 2:
-		var novo: Node3D = Pessoa.instantiate()
-		novo.cor_chapeu = Color("1d1a1a")
-		novo.cor_pele = Color("c08d66")
-		novo.position.x = [-0.95, 0.95][i]
-		palco.add_child(novo)
-		bonecos.append(novo)
-	return janela
+		bonecos.append(palco.por([-0.95, 0.95][i]))
+	return palco
 
 
-func escrever(pai: Node, texto: String, corpo: int) -> Label:
+static func escrever(pai: Node, texto: String, corpo: int) -> Label:
 	var novo := Label.new()
 	novo.text = texto
 	novo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -140,7 +132,7 @@ func escrever(pai: Node, texto: String, corpo: int) -> Label:
 
 
 # Papel claro com letra escura, como em "Jogar junto".
-func campo(pai: Node, qual: int) -> LineEdit:
+static func campo(pai: Node, qual: int, mudou: Callable) -> LineEdit:
 	var novo := LineEdit.new()
 	novo.max_length = Dupla.LETRAS_DO_NOME
 	novo.placeholder_text = Dupla.NOMES[qual]
@@ -159,6 +151,6 @@ func campo(pai: Node, qual: int) -> LineEdit:
 	for cor: String in ["font_color", "caret_color"]:
 		novo.add_theme_color_override(cor, TINTA)
 	novo.add_theme_color_override("font_placeholder_color", Color(TINTA, 0.55))
-	novo.text_changed.connect(func(_texto: String) -> void: atualizar())
+	novo.text_changed.connect(func(_texto: String) -> void: mudou.call())
 	pai.add_child(novo)
 	return novo

@@ -1,0 +1,202 @@
+{
+ "_leia": "Quem sente o quê por quem. 'quem' sente, 'por' é o alvo, e a fala é o que 'quem' conta quando você pergunta. Tipos: bajula, admira, ama, despeito e preconceito. As contas estão em regras/afetos.gd.",
+ "afetos": [
+  {
+   "quem": "Ambrosio",
+   "tipo": "bajula",
+   "por": "Honorio",
+   "fala": "O coronel? Um santo, doutor. Santo de fazenda, que é mais raro. Ontem ele espirrou e eu toquei o sino."
+  },
+  {
+   "quem": "Januario",
+   "tipo": "bajula",
+   "por": "Honorio",
+   "fala": "O patrão é um homem justo. Se o senhor ouvir eu dizer outra coisa, é que eu estou dormindo."
+  },
+  {
+   "quem": "Nicolau",
+   "tipo": "bajula",
+   "por": "Honorio",
+   "fala": "O coronel tem um gosto finíssimo. Tudo o que encalha na minha mala, ele elogia. Eu elogio de volta."
+  },
+  {
+   "quem": "Perpetua",
+   "tipo": "bajula",
+   "por": "Elias",
+   "fala": "O sermão do padre me fez chorar. Eu choro na segunda frase, para ele ver lá do altar."
+  },
+  {
+   "quem": "Osorio",
+   "tipo": "bajula",
+   "por": "Juca",
+   "fala": "Juca é meu irmão! Quase. Irmão não me fiava tanto."
+  },
+  {
+   "quem": "Zulmira",
+   "tipo": "bajula",
+   "por": "Belmira",
+   "fala": "O doce de Belmira é o melhor da província. Quem conta os segredos da rua toda tem que ouvir isso uma vez por dia."
+  },
+  {
+   "quem": "Chico",
+   "tipo": "admira",
+   "por": "Luzia",
+   "fala": "Dona Luzia me ensinou a escrever o meu nome. Eu não tinha sobrenome, e ela deixou o espaço."
+  },
+  {
+   "quem": "Socorro",
+   "tipo": "admira",
+   "por": "Rita",
+   "fala": "Queria ser braba que nem dona Rita. Eu ensaio com o pote."
+  },
+  {
+   "quem": "Tiao",
+   "tipo": "admira",
+   "por": "Bastiao",
+   "fala": "Seu Bastião acha água onde os outros acham desculpa. Quando eu crescer, quero cavar assim."
+  },
+  {
+   "quem": "Iria",
+   "tipo": "admira",
+   "por": "Zefa",
+   "fala": "Zefa foi quem ficou comigo na noite em que o menino se foi. Ela não disse nada. Foi a coisa mais certa que me disseram."
+  },
+  {
+   "quem": "Venancio",
+   "tipo": "admira",
+   "por": "Nazinha",
+   "fala": "Nazinha dançou ao som da rabeca do meu pai. Eu toco para ela ouvir, e ela corrige."
+  },
+  {
+   "quem": "Zefa",
+   "tipo": "admira",
+   "por": "Celeste",
+   "fala": "Essa freira, sim, arregaça a manga. Reza com uma mão e torce o pano com a outra."
+  },
+  {
+   "quem": "Juca",
+   "tipo": "ama",
+   "por": "Rita",
+   "fala": "Rita? Uma freguesa. Uma freguesa que eu sei de cor a hora em que passa, o vestido de cada dia e quando ela cantou pela última vez."
+  },
+  {
+   "quem": "Bastiao",
+   "tipo": "ama",
+   "por": "Rita",
+   "fala": "Cavei um poço mais perto da casa de dona Rita, para ela andar menos. Ela perguntou por que ali. Eu disse que era a pedra."
+  },
+  {
+   "quem": "Tiao",
+   "tipo": "ama",
+   "por": "Socorro",
+   "fala": "Socorro passa com três potes e não derrama uma gota. Eu, quando ela passa, derramo tudo."
+  },
+  {
+   "quem": "Chico",
+   "tipo": "ama",
+   "por": "Socorro",
+   "fala": "Vim andando da seca por quarenta dias, doutor. A primeira água que bebi aqui foi Socorro quem deu. Ainda sinto o gosto."
+  },
+  {
+   "quem": "Damasio",
+   "tipo": "ama",
+   "por": "Perpetua",
+   "fala": "Dona Perpétua fia e eu toco boi. Ela faz a linha, e eu perco. Queria perder mais perto dela."
+  },
+  {
+   "quem": "Perpetua",
+   "tipo": "ama",
+   "por": "Damasio",
+   "fala": "Seu Damásio fala alto, cheira a boi e não sabe entrar numa sala. Não sei por que reparei."
+  },
+  {
+   "quem": "Osorio",
+   "tipo": "ama",
+   "por": "Neves",
+   "fala": "Dona Neves ganhou de mim no dominó e não cobrou. Desde esse dia eu perco de propósito. Ela pensa que é azar."
+  },
+  {
+   "quem": "Bastiao",
+   "tipo": "despeito",
+   "por": "Juca",
+   "fala": "Juca atende dona Rita antes de mim, mesmo quando eu cheguei de madrugada. Eu reparo, doutor. Eu só não falo."
+  },
+  {
+   "quem": "Chico",
+   "tipo": "despeito",
+   "por": "Tiao",
+   "fala": "Tião é boa pessoa. Só queria que fosse boa pessoa mais longe do poço."
+  },
+  {
+   "quem": "Salustiano",
+   "tipo": "despeito",
+   "por": "Zefa",
+   "fala": "Aquela velha cura de graça. De graça! Isso é concorrência desleal."
+  },
+  {
+   "quem": "Quiteria",
+   "tipo": "despeito",
+   "por": "Zefa",
+   "fala": "Eu rezo, Zefa puxa, e o menino leva o nome da parteira. Da rezadeira ninguém lembra."
+  },
+  {
+   "quem": "Firmino",
+   "tipo": "preconceito",
+   "por": "Luzia",
+   "fala": "Professora casada, trabalhando fora? No meu tempo, mulher que ensinava ensinava os dela, dentro de casa."
+  },
+  {
+   "quem": "Perpetua",
+   "tipo": "preconceito",
+   "por": "Ifigenia",
+   "fala": "A comida de Ifigênia é boa, não nego. Mas ela canta numa língua que eu não sei, e eu não como sem saber a quem agradeceram."
+  },
+  {
+   "quem": "Ambrosio",
+   "tipo": "preconceito",
+   "por": "Jaco",
+   "fala": "Seu Jacó é educado, paga em dia e guarda o sábado. O sábado, doutor! E o domingo, fica para quem?"
+  },
+  {
+   "quem": "Belmira",
+   "tipo": "preconceito",
+   "por": "Zoraide",
+   "fala": "Desde que essa cigana chegou, eu conto as galinhas de noite. Nunca faltou nenhuma. Mas eu conto."
+  },
+  {
+   "quem": "Januario",
+   "tipo": "preconceito",
+   "por": "Bilal",
+   "fala": "Mestre Bilal reza cinco vezes por dia, virado para o lado errado. O patrão mandou eu ficar de olho. Até agora, só vi reza."
+  }
+ ],
+ "nao_conta": "De gostar, eu gosto de todo mundo, doutor. É mais barato.",
+ "prosa": {
+  "gosta": "Perguntar de quem {nome} gosta nesta vila",
+  "levar": "Oferecer-se para levar um recado a {outro}",
+  "levar_sim": "O senhor faria isso? Então diga. Não diga tudo. Diga que eu perguntei. Não, diga tudo.",
+  "levar_nao": "Não, doutor, deixe quieto. Se der errado, eu ainda preciso morar aqui.",
+  "levou": "Você levou o recado de {nome} a {outro}. Os dois andam se olhando mais.",
+  "nao_levou": "{nome} ficou sem jeito, e o recado não saiu do lugar.",
+  "discordar": "Discordar do que {nome} pensa de {outro}",
+  "discordar_sim": "Dito assim, parece que o errado sou eu. Não gosto disso. Mas vou pensar, que pensar não dói. Dói um pouco.",
+  "discordar_nao": "Cada um com o seu, doutor. O senhor é novo aqui.",
+  "mudou": "{nome} vai pensar duas vezes antes de falar de {outro}."
+ },
+ "avisos": {
+  "chegou": "{nome} deu para elogiar até a sua sombra. Enquanto a fama durar, vai continuar.",
+  "sumiram": "A fama caiu, e quem elogiava a sua sombra, como {nome}, agora não vê nem você."
+ },
+ "livro": {
+  "titulo": "Quem se dá com quem",
+  "bajula": "{nome} vive elogiando {outro}.",
+  "admira": "{nome} admira {outro}.",
+  "ama": "{nome} suspira por {outro}. Todos sabem, menos {outro}.",
+  "despeito": "{nome} não engole {outro}.",
+  "preconceito": "{nome} torce o nariz para {outro}, sem motivo que preste.",
+  "amigos": "{nome} e {outro} são unha e carne.",
+  "brigados": "{nome} e {outro} não se bicam.",
+  "casados": "{nome} e {outro} são casados.",
+  "puxa": "{nome} anda elogiando você. Muito."
+ }
+}

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://menu/inicio.gd" id="1"]
 [ext_resource type="Script" path="res://menu/capa.gd" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://menu/partidas.gd" id="7"]
 [ext_resource type="Script" path="res://rede/painel.gd" id="junto"]
 [ext_resource type="Script" path="res://menu/quem.gd" id="quem"]
+[ext_resource type="Script" path="res://menu/criar.gd" id="criar"]
 
 [sub_resource type="StyleBoxEmpty" id="vazio"]
 
@@ -200,3 +201,9 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("quem")
+
+[node name="Criar" type="PanelContainer" parent="CentroDasOpcoes"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("criar")

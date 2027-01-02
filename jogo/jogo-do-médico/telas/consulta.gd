@@ -7,6 +7,7 @@ const Habilidades = preload("res://regras/habilidades.gd")
 const Vida = preload("res://regras/vida.gd")
 const Reputacao = preload("res://regras/reputacao.gd")
 const Diario = preload("res://registro/diario.gd")
+const Desconfianca = preload("res://telas/desconfianca.gd")
 const ARQUIVO_DE_TEXTOS := "res://textos/consulta.json"
 const ARQUIVO_DOS_CASOS := "res://textos/atendimentos.json"
 # A cena de cada tipo de atendimento, quando não é a do remédio na mão.
@@ -115,12 +116,16 @@ func comecar() -> void:
 	resultado.hide()
 	aviso.hide()
 	recomecar.hide()
-	mostrar_opcoes()
+	if not Desconfianca.abrir(self):  # há quem não queira ser atendido por você, e diz antes de sentar
+		mostrar_opcoes()
 
 
 # O que se lê e o que se ouve quando a pessoa entra. O doente de todo dia tem a chegada dele, já gravada inteira.
-func narrar_chegada() -> void:
+# "antes" é o que acontece antes de a pessoa dizer o que tem: veja telas/desconfianca.gd.
+func narrar_chegada(antes := "") -> void:
 	var frases: Array[String] = []
+	if antes != "":
+		frases.append(antes)
 	if lembra != "" and not vez.volta:
 		frases.append(casos.lembra[lembra])
 	var ouvir: Array[String] = []

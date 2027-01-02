@@ -39,6 +39,9 @@ const Caminhos = preload("res://regras/caminhos.gd")
 const Namoro = preload("res://regras/namoro.gd")
 const Crimes = preload("res://regras/crimes.gd")
 const Dupla = preload("res://regras/dupla.gd")
+const Criacao = preload("res://regras/criacao.gd")
+const Preconceito = preload("res://regras/preconceito.gd")
+const Afetos = preload("res://regras/afetos.gd")
 
 # Trocou quem está na mão do jogador, ou começou outra partida: os textos e as vozes mudam junto.
 signal protagonista_mudou
@@ -169,6 +172,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"contos",
 	"politica",
 	"caminho", "coracao",
+	"relacoes",
 	"acusacoes",
 	"dupla",
 	"relogio",
@@ -304,6 +308,7 @@ var vida_ligada := true  # o tempo passa para os moradores e eles saem à rua. O
 var caminho: Dictionary  # a vida que o jogador escolheu e os feitos em cada uma: regras/caminhos.gd
 var coracao: Dictionary  # se quer casar, com quem está e em que pé: regras/namoro.gd
 var rumo := RandomNumberGenerator.new()  # o dado dos trabalhos e do pedido, separado para não mudar os outros sorteios
+var relacoes: Dictionary  # de onde a pessoa veio, quem tem preconceito contra ela e quem puxa o saco: veja relacoes_novas()
 var politica: Dictionary  # o governo, a campanha e o complô: regras/politica.gd
 var urna := RandomNumberGenerator.new()  # o dado dos votos, separado pelo mesmo motivo dos outros
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
@@ -338,7 +343,8 @@ func _ready() -> void:
 
 
 # "quem" é Dupla.ELE ou Dupla.ELA: com quem o jogador começa.
-func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
+# "criado" é o que menu/criar.gd decidiu, como em regras/criacao.gd. Vazio, é a partida de sempre.
+func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES, criado := {}) -> void:
 	da_casa = {}
 	recomecou.emit()
 	dupla = Dupla.nova(quem, nomes)
@@ -448,11 +454,21 @@ func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	acaso_de_hoje = {}
 	acasos_vistos = {}
 	incendios = {}
+	relacoes = relacoes_novas()  # antes do povo: os laços entre eles contam com os afetos
 	povo = Vida.nova(self)
 	politica = Politica.nova()
 	caminho = Caminhos.novo()
 	coracao = Namoro.novo()
+	Criacao.comecar(self, criado)
+	if criado:
+		Preconceito.simpatizar(self)
 	protagonista_mudou.emit()
+
+
+# "mudou" soma ao preconceito de cada um, "disse" e "sossego" guardam dias, e "deve" é quem tem desculpa a pedir.
+# "sabe" e "acabou" são afetos entre moradores: os que o doutor já ouviu e os que ele fez acabar.
+func relacoes_novas() -> Dictionary:
+	return {"origem": "", "mudou": {}, "disse": {}, "sossego": {}, "deve": [], "puxa": [], "sabe": [], "acabou": []}
 
 
 # --- Os dois protagonistas ---------------------------------------------------
@@ -573,11 +589,13 @@ func carregar() -> bool:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
 		if not tudo.has(nome):
 			continue
-		if nome in ["pontos", "mala", "asseio", "campo"]:
+		if nome in ["pontos", "mala", "asseio", "campo", "relacoes"]:
 			get(nome).merge(tudo[nome], true)  # o que ainda não existia fica como em comecar()
 		else:
 			set(nome, tudo[nome])
 	aparencia = GuardaRoupa.NO_COMECO.merged(aparencia, true)  # as partidas antigas não tinham cabelo
+	if aparencia.has("corpo"):
+		aparencia.corpo = Criacao.limpar(aparencia.corpo)
 	dupla = Dupla.conferir(dupla)
 	if e_ela():
 		asseio.erase("barba")
@@ -818,8 +836,11 @@ func dormir(na_cama := true) -> void:
 		if caso.desfecho == Receitas.VENENO:
 			levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo")
 		reagir(caso)
+		Preconceito.noticia(self, caso)
+	Preconceito.amanhecer(self)
 	avisos = recados.duplicate()
 	recados.clear()
+	Afetos.amanhecer(self)
 	if not com_maleta():
 		if maleta.lugar.x < 60:  # em casa, ela só espera ao lado da cama
 			avisos.append("maleta_voltou")
@@ -1402,6 +1423,7 @@ func esquecer(quem: String) -> void:
 	juras.erase(quem)
 	cobrancas.erase(quem)
 	fieis.erase(quem)
+	relacoes.puxa.erase(quem)
 	intimidade.erase(quem)
 	mentiras = mentiras.filter(func(mentira: Dictionary) -> bool: return mentira.quem != quem)
 	sabem.erase(quem)
@@ -1580,7 +1602,12 @@ func ouvir_conto(como: String) -> void:
 
 func aproximar(quem: String, quanto: int) -> void:
 	var antes := nivel_de_afinidade(quem)
-	intimidade[quem] = clampi(afinidade(quem) + Habilidades.simpatia(quanto, nivel("carisma")), -100, 100)
+	var mudou := Habilidades.simpatia(quanto, nivel("carisma"))
+	intimidade[quem] = clampi(afinidade(quem) + mudou, -100, 100)
+	var ouviram := Afetos.eco(self, quem, mudou)  # quem bajula, admira ou casou com essa pessoa soube
+	for outro: String in ouviram:
+		if ouviram[outro] != 0:
+			intimidade[outro] = clampi(afinidade(outro) + ouviram[outro], -100, 100)
 	var agora := nivel_de_afinidade(quem)
 	if agora != antes:
 		afinidade_mudou.emit(quem, antes, agora)
@@ -1628,9 +1655,10 @@ func desafetos() -> Array[String]:
 
 # --- Sentimentos: o que cada um sente pelo doutor e o que faz por isso --------
 
-# "gosta", "admira", "ignora", "inveja", "raiva", "odeia" ou "quer_matar".
+# "gosta", "admira", "ignora", "inveja", "raiva", "odeia" ou "quer_matar". E "bajula", de quem puxa o saco.
 func sentimento(quem: String) -> String:
-	return Sentimentos.sentimento(quem, afinidade(quem), honra, fama, dinheiro)
+	var sente: String = Sentimentos.sentimento(quem, afinidade(quem), honra, fama, dinheiro)
+	return "bajula" if quem in relacoes.puxa and sente in ["gosta", "admira", "ignora", "inveja"] else sente
 
 
 # Quem ainda pode vir hoje, do sentimento mais forte ao mais fraco. Quem quer matar não vem: manda alguém.
@@ -1639,7 +1667,7 @@ func quem_quer_vir() -> Array[String]:
 	if feito_hoje.filter(func(feito: String) -> bool: return feito.begins_with("veio:")).size() >= Sentimentos.VISITAS_POR_DIA:
 		return lista
 	# Um invejoso pode nunca ter falado com o doutor.
-	for quem: String in intimidade.keys() + Sentimentos.INVEJOSOS.filter(func(id: String) -> bool: return not intimidade.has(id)):
+	for quem: String in intimidade.keys() + (Sentimentos.INVEJOSOS + relacoes.puxa).filter(func(id: String) -> bool: return not intimidade.has(id)):
 		if vivo(quem) and not "veio:" + quem in feito_hoje and not quem in fieis and not quem in inimigos \
 				and not sentimento(quem) in ["ignora", "quer_matar"]:
 			lista.append(quem)
@@ -1726,7 +1754,7 @@ func fazer_as_pazes(quem: String) -> void:
 
 # Quanto vai escrito no botão. Muda com a oratória, a fama e o que a pessoa sente por você.
 func chance_do_jeito(jeito: String, quem: String) -> int:
-	return Prosa.chance(jeito, chance_de_convencer(), chance_de_intimidar(), afinidade(quem))
+	return Prosa.chance(jeito, chance_de_convencer(), chance_de_intimidar(), afinidade(quem), Preconceito.desconto(self, quem, jeito))
 
 
 # Sorteia, ensina e muda a afinidade. Uma mentira que cola fica guardada e pode aparecer depois.

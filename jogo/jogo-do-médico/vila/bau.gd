@@ -88,7 +88,7 @@ func usar(lugar: String, peca: String) -> void:
 func avisar_a_vila() -> void:
 	for morador in vila.get_node("Moradores").get_children():
 		morador.novidade = ""
-		for peca: String in Partida.aparencia.values():
+		for peca: String in GuardaRoupa.PECAS.keys().map(func(lugar: String) -> String: return Partida.aparencia[lugar]):
 			if "vestiu_" + peca in Partida.feito_hoje and textos.comentarios.get(peca, {}).has(morador.name):
 				morador.novidade = textos.comentarios[peca][morador.name]
 				morador.calado = 0.0

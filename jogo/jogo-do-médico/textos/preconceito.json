@@ -1,0 +1,254 @@
+{
+ "_leia": "O preconceito de alguns moradores, e as respostas do jogador. As contas estão em regras/preconceito.gd. Nenhuma fala usa xingamento: o que pesa é o costume. 'qualquer' serve para quem não tem frase sua.",
+ "como": {
+  "cor": {
+   "aberto": " e não aceita a sua cor",
+   "frio": " e ainda desconfia da sua cor"
+  },
+  "sexo": {
+   "aberto": " e não aceita mulher na medicina",
+   "frio": " e ainda estranha uma mulher de maleta"
+  },
+  "gordo": {
+   "aberto": " e faz piada do seu peso",
+   "frio": " e ainda repara no seu peso"
+  },
+  "magro": {
+   "aberto": " e faz piada da sua magreza",
+   "frio": " e ainda repara na sua magreza"
+  }
+ },
+ "consulta": {
+  "chega": {
+   "cor": {
+    "qualquer": [
+     "{nome} olha para você, olha para a porta e pergunta a que horas chega o doutor. Quando entende, não senta. \"Me disseram que era médico formado. Não me disseram da cor.\""
+    ],
+    "Belmira": [
+     "Dona Belmira puxa a neta para perto. \"Não é por mim, doutor, é pelo que vão dizer na feira. Não tem outro, mais claro, que possa me olhar?\""
+    ],
+    "Januario": [
+     "Seu Januário tira o chapéu por costume e põe de volta quando vê quem é. \"O patrão não vai gostar de saber que foi gente de cor que me pôs a mão.\" Ele fala do patrão. Olha para o chão."
+    ],
+    "Ambrosio": [
+     "Seu Ambrósio fica de pé, com o lenço na boca. \"Com todo o respeito, na igreja cada um tem o seu banco. Eu achava que no consultório também.\""
+    ]
+   },
+   "sexo": {
+    "qualquer": [
+     "{nome} procura alguém atrás de você. \"E o doutor?\" Você diz que é você. Vem uma risada curta. \"Mulher faz chá, dona. De médico eu preciso de um.\""
+    ],
+    "Firmino": [
+     "Mestre Firmino cruza os braços, que é o que ele sabe fazer com eles quando não há ferro. \"Eu já não confio em médico. Em médica, então, eu nem sei de que jeito desconfiar.\""
+    ],
+    "Osorio": [
+     "Seu Osório apoia o cotovelo na sua mesa. \"Aposto dez tostões que a senhora desmaia antes de mim.\" O sobrinho olha para o teto."
+    ],
+    "Damasio": [
+     "Seu Damásio já se tratou com pólvora, mas isto ele acha perigoso. \"Mulher pegar no meu pulso, só a finada.\" O filho pede desculpa com os olhos."
+    ]
+   },
+   "gordo": {
+    "qualquer": [
+     "{nome} mede você de cima a baixo. \"Se o remédio fosse bom, começava por quem receita.\" E fica esperando a risada."
+    ]
+   },
+   "magro": {
+    "qualquer": [
+     "{nome} mede você de cima a baixo. \"Qual dos dois é o doente? Pergunto porque, de costas, eu apostava em você.\""
+    ]
+   }
+  },
+  "respostas": {
+   "cor": {
+    "firme": "\"A febre não perguntou a sua cor. Eu também não. Sente-se.\"",
+    "ignorar": "Não responder e começar a consulta",
+    "respeito": "\"Aqui dentro eu sou o doutor. Quem não quiser dizer a palavra pode ficar com a doença.\"",
+    "recusar": "\"Então procure outro. A porta é a mesma por onde entrou.\""
+   },
+   "sexo": {
+    "firme": "\"Há brasileira estudando medicina em Nova York, neste momento. O senhor prefere esperar por ela?\"",
+    "ignorar": "Não responder e começar a consulta",
+    "respeito": "\"Quem manda nesta sala sou eu. Fale baixo ou saia.\"",
+    "recusar": "\"Então procure outro. A porta é a mesma por onde entrou.\""
+   },
+   "gordo": {
+    "firme": "\"Eu cuido de doença. De apetite, cada um cuida do seu. Sente-se.\"",
+    "ignorar": "Não responder e começar a consulta",
+    "respeito": "\"A piada acabou. Ou acaba, ou acaba a consulta.\"",
+    "recusar": "\"Então procure outro. A porta é a mesma por onde entrou.\""
+   },
+   "magro": {
+    "firme": "\"Eu cuido de doença. De apetite, cada um cuida do seu. Sente-se.\"",
+    "ignorar": "Não responder e começar a consulta",
+    "respeito": "\"A piada acabou. Ou acaba, ou acaba a consulta.\"",
+    "recusar": "\"Então procure outro. A porta é a mesma por onde entrou.\""
+   }
+  },
+  "fins": {
+   "firme": {
+    "sim": "{nome} abre a boca, não acha a resposta e acha a cadeira. Estende o braço. A consulta começa.",
+    "nao": "{nome} senta, porque a dor manda mais que a opinião. Mas vai responder pela metade: você perde uma pergunta."
+   },
+   "ignorar": {
+    "sim": "Você abre a maleta como se não tivesse ouvido. {nome} senta na beira da cadeira e vai responder pela metade: você perde uma pergunta."
+   },
+   "respeito": {
+    "sim": "{nome} engole em seco e senta. \"Sim, senhor.\" A palavra sai enferrujada, mas sai.",
+    "nao": "{nome} fica de pé mais um instante, só para mostrar que pode, e vai embora batendo a porta. A rua ouviu. Não há outro doutor num raio de vinte léguas."
+   },
+   "recusar": {
+    "sim": "{nome} sai de cabeça erguida e com a mesma dor. Não há outro doutor num raio de vinte léguas. Amanhã a cabeça vai estar mais baixa."
+   }
+  },
+  "volta": {
+   "cor": "{nome} está de volta. \"Ontem eu falei do que não entendo. Doença eu também não entendo, e por isso vim. Se o senhor ainda quiser.\" Fica de pé até você apontar a cadeira.",
+   "sexo": "{nome} está de volta, com o chapéu ou o lenço na mão. \"Passei a noite inteira procurando quem tratasse melhor. Não achei nem quem tratasse.\" É o mais perto de uma desculpa que a dor deixa.",
+   "gordo": "{nome} está de volta. \"A piada eu deixei em casa. A dor quis vir.\"",
+   "magro": "{nome} está de volta. \"A piada eu deixei em casa. A dor quis vir.\""
+  },
+  "caderno": "Antes da consulta     (esta pessoa não quer ser atendida por você)",
+  "sair": "Voltar para a vila"
+ },
+ "rua": {
+  "fala": {
+   "cor": {
+    "qualquer": [
+     "Doutor de cor. Esta vila já viu de tudo, mas guardou o melhor para o fim.",
+     "Essa maleta é sua mesmo? Pergunto por perguntar."
+    ],
+    "Honorio": [
+     "Na minha casa, gente da sua cor entra pelos fundos. O senhor pode entrar pelo lado, que eu sou um homem moderno.",
+     "Leu num livro? Veja só. Eu sempre disse que isso de ensinar a ler ia longe demais."
+    ],
+    "Perpetua": [
+     "Eu não tenho nada contra, doutor. Só acho que cada um devia ficar contente onde Deus pôs."
+    ],
+    "Ambrosio": [
+     "O banco do fundo também ouve a missa, doutor. É um banco muito bom."
+    ]
+   },
+   "sexo": {
+    "qualquer": [
+     "Doutora! E quem faz o almoço na sua casa, o doente?",
+     "Mulher com maleta ou está chegando ou está fugindo. A senhora é qual?"
+    ],
+    "Honorio": [
+     "Uma moça tão bem-apessoada, e gastando a vista com livro. Não apareceu marido?"
+    ],
+    "Salustiano": [
+     "Povo meu! Comigo a garrafada tem sustança de homem! Da mão de mulher, só canja!"
+    ],
+    "Osorio": [
+     "Doutora, eu estou com um aperto aqui no peito. Mas passa se a senhora sorrir."
+    ]
+   },
+   "gordo": {
+    "qualquer": [
+     "Abram alas, que o doutor vem vindo! Os dois lados da rua, por favor!"
+    ],
+    "Salustiano": [
+     "Eu vendo um emagrecedor, doutor. Para o senhor, só no barril."
+    ]
+   },
+   "magro": {
+    "qualquer": [
+     "Segurem o doutor, que o vento está levantando!"
+    ],
+    "Belmira": [
+     "Coitado, doutor, o senhor cabia dentro da minha panela. Deitado."
+    ]
+   }
+  },
+  "respostas": {
+   "firme": "Responder à altura",
+   "ignorar": "Seguir andando, sem responder",
+   "respeito": "Parar na frente e exigir respeito",
+   "defensor": "Deixar que {defensor} responda por você"
+  },
+  "segue": "E então? O que era que você queria?",
+  "continuar": "Seguir com a conversa",
+  "embora": "Ir embora",
+  "fins": {
+   "firme": {
+    "cor": {
+     "sim": "\"Cor eu tenho uma só, e dura a vida toda. A sua muda conforme a vergonha.\" A rua ri, e desta vez não é de você."
+    },
+    "sexo": {
+     "sim": "\"Quem fez o almoço fui eu, antes do primeiro doente. O senhor fez o quê hoje?\" A rua ri, e desta vez não é de você."
+    },
+    "gordo": {
+     "sim": "\"Ocupo muita rua, é verdade. Mas piada velha ocupa mais.\" A rua ri, e desta vez não é de você."
+    },
+    "magro": {
+     "sim": "\"Sou magro, mas a minha palavra pesa. A sua voou agora mesmo.\" A rua ri, e desta vez não é de você."
+    },
+    "nao": "A resposta boa só vem na esquina seguinte. Aqui, a voz falha, e alguém ri baixo."
+   },
+   "ignorar": {
+    "sim": "Você passa como quem tem doente esperando, e tem. A frase fica no meio da rua, sem dono."
+   },
+   "respeito": {
+    "sim": "Você chega perto e não levanta a voz. {nome} tira os olhos dos seus. Por uns tempos não vem mais piada.",
+    "nao": "{nome} ri mais alto e chama quem passa para ouvir. Ameaça que não assusta vira anedota."
+   },
+   "defensor": {
+    "Rita": "\"Eu lavo a roupa desta rua inteira\", diz Dona Rita. \"Quer que eu conte o que sai na água da sua?\" Não quer.",
+    "Bastiao": "Seu Bastião encosta a pá no chão. \"O doutor desceu no meu poço para tirar um homem. Você, eu nunca vi nem na beira.\"",
+    "Tiao": "\"Engraçado\", diz Tião. \"Eu só ouço essa conversa de quem nunca cortou uma cana.\"",
+    "Firmino": "Mestre Firmino nem levanta a voz. \"Repita, que a forja faz barulho.\" Ninguém repete.",
+    "Luzia": "\"Na minha escola\", diz Luzia, \"quem fala sem saber vai para o fim da fila. Pode ir.\"",
+    "Zefa": "\"Fui eu que tirei você da sua mãe\", diz Dona Zefa. \"Não me faça arrepender do serviço.\"",
+    "Celeste": "Irmã Celeste põe a mão no ombro de quem falou. \"Quem segurou a sua mão quando teve febre foi uma mulher. Eu estava lá. Era eu.\"",
+    "Socorro": "Socorro nem tira o pote da cabeça. \"Carregue água para três famílias e depois venha falar do que mulher não aguenta.\"",
+    "Juca": "\"Aqui na rua a piada é de graça\", diz Seu Juca. \"Na venda, para você, a cachaça subiu.\""
+   }
+  }
+ },
+ "desculpa": {
+  "fala": {
+   "cor": {
+    "qualquer": "Doutor, eu disse uma coisa que não se diz. O pior é que eu disse achando que era natural. Foi a sua mão que me curou, e eu olhei para a cor dela. Me perdoe.",
+    "Belmira": "Doutor, eu falei da sua cor por medo da feira. Hoje eu fui à feira, e quem teve vergonha fui eu. Trouxe um doce. Não paga, mas é o que eu sei fazer.",
+    "Januario": "Doutor, aquilo que eu falei não era meu. Era do patrão, e eu carreguei para ele, como carrego tudo. Vim devolver."
+   },
+   "sexo": {
+    "qualquer": "Doutora, eu disse que mulher não servia para isto. Não servia era eu, para julgar. Peço desculpa.",
+    "Firmino": "Doutora. Eu malho ferro há trinta anos e nunca vi mão firme como a sua. Falei besteira. Não sou de falar duas vezes, então escute bem esta.",
+    "Osorio": "Doutora, eu apostei contra a senhora e perdi. É a primeira dívida que eu faço questão de pagar. Me desculpe."
+   },
+   "gordo": {
+    "qualquer": "Doutor, a piada do outro dia era velha e era ruim. Só eu ri, e em casa nem eu. Me desculpe."
+   },
+   "magro": {
+    "qualquer": "Doutor, a piada do outro dia era velha e era ruim. Só eu ri, e em casa nem eu. Me desculpe."
+   }
+  },
+  "respostas": {
+   "aceitar": "Aceitar a desculpa",
+   "na_feira": "\"Aceito. Agora diga isso na feira, alto.\"",
+   "nao_aceitar": "\"Eu ouvi. Não quer dizer que passou.\""
+  },
+  "fins": {
+   "aceitar": {
+    "sim": "Obrigado, doutor. Eu dormi mal esses dias. Hoje acho que durmo."
+   },
+   "na_feira": {
+    "sim": "Na feira? Alto? Está certo. Foi alto que eu ofendi.",
+    "nao": "Na feira, não, doutor. Aqui eu tenho coragem. Lá tem gente."
+   },
+   "nao_aceitar": {
+    "sim": "Está no seu direito, doutor. Eu também demorei."
+   }
+  }
+ },
+ "avisos": {
+  "aprendeu": {
+   "cor": "{nome} contou na feira, alto, que o melhor doutor que já viu é o da vila. Alguém falou da sua cor, e foi {nome} quem mandou calar.",
+   "sexo": "{nome} contou na feira, alto, que o melhor médico que já viu usa saia. Ninguém riu.",
+   "gordo": "{nome} falou bem de você na feira, e a piada do peso morreu de velha.",
+   "magro": "{nome} falou bem de você na feira, e a piada da magreza morreu de velha."
+  },
+  "calou": "{nome} passou por você e não disse nada. Não pediu desculpa, nem vai pedir. Mas calou, e já é novidade."
+ }
+}

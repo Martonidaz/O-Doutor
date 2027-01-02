@@ -19,7 +19,7 @@ const DE_TODOS: Array[String] = ["dia", "data", "ano", "relogio", "semente",
 const DE_CADA_UM: Array[String] = ["vida", "fome", "sede", "doente", "cama", "asseio", "de_pijama", "ressaca", "aparencia", "chapeu_tirado", "pecas_vistas",
 	"pontos", "capoeira", "mala", "maleta", "itens", "receitas", "arma", "chumbo", "brigas", "jogos", "suspeita", "acusacoes",
 	"cidade", "mapa_visto", "jornada", "levando", "favor", "posses", "emprestados", "bichos", "amigos", "veiculos",
-	"avisos", "caminho", "coracao", "dupla"]
+	"avisos", "caminho", "coracao", "relacoes", "dupla"]
 # O tempo é um só, e quem o faz andar é o aparelho que abriu a vila.
 const SO_DO_DONO: Array[String] = ["dia", "data", "ano", "relogio", "semente"]
 const LIMITES := {"honra": [-100, 100], "fama": [0, 100], "dinheiro": [0, 1 << 30]}

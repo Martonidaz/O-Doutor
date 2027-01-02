@@ -25,6 +25,11 @@ func _ready() -> void:
 	partidas.continuou.connect(continuar)
 	partidas.comecou.connect(perguntar_quem)
 	%Quem.escolheu.connect(comecar)
+	%Quem.quis_criar.connect(func() -> void:
+		%Quem.hide()
+		%Criar.abrir(%Quem.quem, %Quem.nomes()))
+	%Criar.escolheu.connect(comecar)
+	%Criar.fechou.connect(func() -> void: %Quem.abrir())
 	%Quem.fechou.connect(func() -> void:
 		%Coluna.show()
 		%Novo.grab_focus())
@@ -70,7 +75,7 @@ func caber_o_titulo() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if not evento.is_action_pressed("ui_cancel"):
 		return
-	for painel: PanelContainer in [opcoes, partidas, %Junto, %Quem]:
+	for painel: PanelContainer in [opcoes, partidas, %Junto, %Quem, %Criar]:
 		if painel.visible:
 			painel.fechar()
 			get_viewport().set_input_as_handled()
@@ -144,7 +149,7 @@ func perguntar_quem(lugar: int) -> void:
 	%Quem.abrir()
 
 
-func comecar(quem: int, nomes: Array) -> void:
+func comecar(quem: int, nomes: Array, ficha := {}) -> void:
 	Partida.escolher(lugar_novo)
-	Partida.comecar(quem, nomes)
+	Partida.comecar(quem, nomes, ficha)
 	get_tree().change_scene_to_file(ABERTURA)

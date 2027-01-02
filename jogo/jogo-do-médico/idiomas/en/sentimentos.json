@@ -43,5 +43,12 @@
 	"Choveu, não choveu, é isso. Passar bem, doutor.": "It rained, it didn't rain, that's that. Good day to you, doctor.",
 	"{nome} passou por você sem contar nada, e a rua estranhou: -1 de fama.": "{nome} walked past you without telling a story, and the street found it odd: -1 fame.",
 	"Hoje eu contei uma história do senhor, doutor. E dessa vez não aumentei nada.": "Today I told a story about you, doctor. And this time I didn't stretch a thing.",
-	"{nome} contou a verdade sobre você: -4 de fama.": "{nome} told the truth about you: -4 fame."
+	"{nome} contou a verdade sobre você: -4 de fama.": "{nome} told the truth about you: -4 fame.",
+	" e vive elogiando você": " and is always praising you",
+	"Doutor, que remédio! Que mão! Que maleta! Onde o senhor comprou essa maleta tão inteligente?": "Doctor, what medicine! What hands! What a bag! Where did you buy such an intelligent bag?",
+	"{nome} elogiou até a sua maleta, e a rua ouviu: +1 de fama.": "{nome} praised even your bag, and the street heard: +1 fame.",
+	"Eu sempre disse que o senhor era o maior. Desde antes de o senhor chegar. Aceite um café, e lembre de mim.": "I always said you were the greatest. Since before you arrived. Have a coffee, and remember me.",
+	"{nome} lhe trouxe café e dois elogios. A sede passa um pouco.": "{nome} brought you coffee and two compliments. Your thirst eases a little.",
+	"Ontem falaram do senhor, e eu defendi antes de saber o que era. Era elogio. Discuti do mesmo jeito.": "They were talking about you yesterday, and I defended you before knowing what it was. It was praise. I argued anyway.",
+	"{nome} brigou por você sem precisar: +1 de fama.": "{nome} fought for you for no reason: +1 fame."
 }
