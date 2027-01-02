@@ -8,7 +8,7 @@ jogam **na mesma partida**, no mesmo Wi-Fi ou pela internet.
 **No mesmo Wi-Fi.** Um abre *Jogar junto* e toca em **Abrir a vila neste Wi-Fi**. Os outros escolhem o nome dele na lista.
 
 **De casas diferentes.** Um toca em **Abrir a vila pela internet** e manda o código, como `GTY T2L`, por mensagem. Os outros
-escrevem o código em *Jogar junto*. Esta opção só aparece depois que o servidor é publicado: veja [servidor/](../servidor/README.md).
+escrevem o código em *Jogar junto*. O servidor já está publicado: [servidor/](../servidor/README.md) conta como.
 
 ## O que é de todos e o que é de cada um
 
