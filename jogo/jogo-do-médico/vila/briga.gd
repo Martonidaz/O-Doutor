@@ -52,7 +52,7 @@ func comecar(dona: Node3D, dos_perigos: Dictionary) -> void:
 	vila = dona
 	textos = dos_perigos.briga
 	placar.briga = self
-	distancia_da_camera = vila.jogador.braco.spring_length
+	distancia_da_camera = vila.jogador.longe
 	vila.get_node("Interface").add_child(placar)
 	vila.get_node("Interface").move_child(placar, 0)
 	vila.jogador.levantou_a_guarda.connect(func() -> void: Partida.gastar_folego(GUARDA_CUSTA))
@@ -93,8 +93,9 @@ func _process(delta: float) -> void:
 	var de_perto: bool = outro != null or vila.perigo.roda.ligada
 	var braco: SpringArm3D = vila.jogador.braco
 	var camera: Camera3D = braco.get_node("Camera")
-	camera.h_offset = move_toward(camera.h_offset, folga_do_lado(camera) if de_perto else 0.0, delta * 2.5)
-	braco.spring_length = move_toward(braco.spring_length, RECUO if de_perto else distancia_da_camera, delta * 2.5)
+	if not vila.jogador.primeira:  # na primeira pessoa o médico não tapa ninguém
+		camera.h_offset = move_toward(camera.h_offset, folga_do_lado(camera) if de_perto else 0.0, delta * 2.5)
+		braco.spring_length = move_toward(braco.spring_length, RECUO if de_perto else distancia_da_camera, delta * 2.5)
 	if vila.conversando or vila.perigo.encerrado:
 		return
 	if is_instance_valid(quem) and quem.brigando and quem.estado != "caido" and not resolvendo \
@@ -124,7 +125,7 @@ func cuidar_da_postura(outro: Node3D) -> void:
 	if boneco.posando or vila.ocupado:
 		return
 	var quer := "alta" if jogador.guarda_ha >= 0 else "guarda" if outro or desde < 1.0 or resolvendo or vila.perigo.roda.ligada else ""
-	if quer == "alta" and outro:
+	if quer == "alta" and outro and not jogador.primeira:
 		olhar(outro)
 	if quer == "guarda" and Partida.capoeira > 0 and Partida.arma == "" and desde > 0.45 and not resolvendo:
 		gingar(boneco)
