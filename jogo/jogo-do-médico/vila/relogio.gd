@@ -27,10 +27,10 @@ func anda() -> bool:
 		and not vila.tiroteio.ligado and not vila.perigo.encerrado
 
 
-# O dia não vira no meio de uma briga, de uma fuga, de uma escolha, de um incêndio, de uma pescaria ou na casa dos outros.
+# O dia não vira no meio de uma briga, de uma fuga, de uma escolha, de um incêndio, de uma pescaria, de uma corrida, dentro da gruta ou na casa dos outros.
 func livre() -> bool:
 	return vila.jogador.ativo and not vila.ocupado and vila.perigo.escolha.opcoes.is_empty() and vila.caminhos.luta.is_empty() \
-		and vila.moradas.dentro == "" and vila.campo.pesca.estado == "" \
+		and vila.moradas.dentro == "" and vila.andancas.gruta == null and not vila.passatempos.corrida.correndo and vila.campo.pesca.estado == "" \
 		and not vila.perigo.perseguido() and vila.perigo.briga.adversario() == null and not vila.perigo.roda.ligada \
 		and vila.borboleta.socorro.queima <= 0 and vila.borboleta.socorro.dentro_de == null and vila.borboleta.socorro.correm.is_empty()
 

@@ -171,6 +171,8 @@ static func aplicar(partida: Object, resposta: Dictionary) -> void:
 		partida.praticar(resposta.pratica, partida.PONTOS_POR_USO)
 	if resposta.has("marca"):
 		partida.marcas.append(resposta.marca)
+	if resposta.has("item") and not resposta.item in partida.itens:
+		partida.itens.append(resposta.item)
 	if resposta.has("recado"):
 		partida.recados.append(resposta.recado)
 	if resposta.has("boato"):

@@ -15,7 +15,7 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"baralho_marcado": "baralho marcado", "alianca": "aliança",
 	"lupa": "lupa", "martelo_de_reflexo": "martelo de reflexo", "pincas": "pinças", "lampiao_de_exame": "lampião de exame", "microscopio": "microscópio",
 	"colete": "colete listrado", "panama": "chapéu panamá", "boina": "boina", "flor": "flor de lapela", "lenco_de_chita": "lenço de chita",
-	"patente": "patente de capitão da Guarda", "berrante": "berrante de Teodorico", "bengala_do_finado": "bengala do finado",
+	"caderno_de_campo": "caderno de campo", "patente": "patente de capitão da Guarda", "berrante": "berrante de Teodorico", "bengala_do_finado": "bengala do finado",
 	"jornal_emoldurado": "jornal emoldurado", "sineta": "sineta do Barão",
 	"poncho": "poncho", "monoculo": "monóculo", "fraque": "fraque",
 	"gibao_de_veado": "gibão de veado", "chapeu_de_couro": "chapéu de couro de veado", "dente_no_cordao": "dente de onça no cordão",
@@ -69,6 +69,12 @@ func _ready() -> void:
 	%Caminho.fechou.connect(func() -> void:
 		%Centro.show()
 		%AbrirCaminho.grab_focus())
+	%AbrirAndancas.pressed.connect(func() -> void:
+		%Centro.hide()
+		%Andancas.abrir())
+	%Andancas.fechou.connect(func() -> void:
+		%Centro.show()
+		%AbrirAndancas.grab_focus())
 	%IrAoInicio.pressed.connect(func() -> void:
 		Partida.guardar()
 		get_tree().paused = false
@@ -85,7 +91,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventJoypadButton and not visible and not evento.is_action_pressed("menu"):
 		return
 	if evento.is_action_pressed("ui_cancel"):  # das opções e das habilidades, volta um passo só
-		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Guia, %Junto, %Caminho]:
+		for pagina: Control in [%Opcoes, %Arvore, %Teia, %Guia, %Junto, %Caminho, %Andancas]:
 			if visible and pagina.visible:
 				pagina.fechar()
 				get_viewport().set_input_as_handled()
@@ -107,6 +113,7 @@ func alternar() -> void:
 		%Guia.hide()
 		%Junto.hide()
 		%Caminho.hide()
+		%Andancas.hide()
 		%Centro.show()
 		preencher()
 		%Continuar.grab_focus()
@@ -134,7 +141,7 @@ func agora() -> String:
 	if objetivo == null:
 		return ""
 	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.caminhos.andamento() + vila.politica.andamento() + vila.jornada.andamento()
-	return "\n".join(linhas).strip_edges() + vila.missoes.para_o_menu()
+	return "\n".join(linhas).strip_edges() + vila.missoes.para_o_menu() + vila.andancas.para_o_menu()
 
 
 func preencher() -> void:
@@ -156,5 +163,6 @@ func preencher() -> void:
 	%Mala.text = mala
 	var vila := get_tree().current_scene
 	%AbrirCaminho.visible = "caminhos" in vila
+	%AbrirAndancas.visible = "andancas" in vila
 	%Gente.text = vila.prosa.quem_gosta() if "prosa" in vila else ""
 	%TituloGente.visible = %Gente.text != ""

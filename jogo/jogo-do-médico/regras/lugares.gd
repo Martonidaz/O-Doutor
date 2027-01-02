@@ -53,6 +53,8 @@ const CAPITAL := {
 }
 const RESERVADOS := [[Vector3(24, 0, 512), 12.0], [Vector3(22, 0, 400), 10.0], [Vector3(-16, 0, 70), 5.0], [Vector3(-45, 0, 430), 4.0]]
 const Trem = preload("res://regras/trem.gd")
+const Andancas = preload("res://regras/andancas.gd")
+const Passatempos = preload("res://regras/passatempos.gd")
 # A roça do doutor, entre o açude e a roça velha: x, z, largura e comprimento.
 const LAVOURA := Rect2(-54.5, 7.4, 15.0, 7.2)
 # Por onde a boiada sai do curral. Um pé de pau ali seguraria a fila.
@@ -77,7 +79,7 @@ const TRAVESSAS: Array[float] = [-19.75, 14.5]  # as ruas que ligam a vila às t
 # O mapa já é sorteado há muitas versões. Tirar pontos do sorteio mudaria tudo de lugar;
 # por isso o que caiu aqui continua sorteado, e só não é desenhado.
 static func na_lavoura(ponto: Vector3) -> bool:
-	return LAVOURA.has_point(Vector2(ponto.x, ponto.z))
+	return LAVOURA.has_point(Vector2(ponto.x, ponto.z)) or Andancas.ocupa(ponto) or Passatempos.ocupa(ponto)
 
 
 static func livre(ponto: Vector3) -> bool:

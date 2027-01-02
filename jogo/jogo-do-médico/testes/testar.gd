@@ -2176,7 +2176,7 @@ func testar_textos_das_missoes() -> void:
 				if destino != "" and not missao.passos.has(destino):
 					soltos.append(onde + " vai para " + destino)
 			for quem: String in [passo.get("com", ""), passo.get("chega", ""), passo.get("leva", ""), passo.get("quem", "")]:
-				if quem != "" and not passo.has("gente") and not moradores.has(quem) and not tudo.gente.has(quem):
+				if quem != "" and not passo.has("gente") and not passo.has("jogo") and not moradores.has(quem) and not tudo.gente.has(quem):
 					soltos.append(onde + " fala de " + quem)
 		ilhas.append_array(missao.passos.keys().filter(func(nome: String) -> bool: return not chegam.has(nome)).map(func(nome: String) -> String: return missao.id + "/" + nome))
 	conferir("todo caminho das %d missões leva a algum lugar" % tudo.missoes.size(), soltos, [] as Array[String])

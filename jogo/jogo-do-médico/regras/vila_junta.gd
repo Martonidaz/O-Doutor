@@ -17,7 +17,7 @@ const DE_TODOS: Array[String] = ["dia", "data", "ano", "relogio", "semente",
 	"fisco"]  # o fisco é o último: pôr o dinheiro mexe na renda da semana
 # As outras que vão para o arquivo são de cada um. Toda variável nova entra numa das duas listas: o teste cobra.
 const DE_CADA_UM: Array[String] = ["vida", "fome", "sede", "doente", "cama", "asseio", "de_pijama", "ressaca", "aparencia", "chapeu_tirado", "pecas_vistas",
-	"pontos", "capoeira", "mala", "maleta", "itens", "receitas", "arma", "chumbo", "brigas", "jogos", "suspeita", "acusacoes",
+	"pontos", "capoeira", "mala", "maleta", "itens", "receitas", "arma", "chumbo", "brigas", "jogos", "andancas", "suspeita", "acusacoes",
 	"cidade", "mapa_visto", "jornada", "levando", "favor", "posses", "emprestados", "bichos", "amigos", "veiculos",
 	"avisos", "caminho", "coracao", "dupla"]
 # O tempo é um só, e quem o faz andar é o aparelho que abriu a vila.

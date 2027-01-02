@@ -109,6 +109,9 @@ func icone(nome: String, lugar: Vector3, lado := 24.0) -> void:
 	if i < 0:
 		folha_dele = Minimapa.MAIS
 		i = Minimapa.MAIS_ICONES.find(nome)
+	if i < 0:
+		folha_dele = Minimapa.DAS_ANDANCAS
+		i = Minimapa.LUGARES_DE_ANDAR.find(nome)
 	draw_texture_rect_region(folha_dele, Rect2(no_papel(lugar) - Vector2.ONE * lado / 2, Vector2.ONE * lado), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
 
 
@@ -180,6 +183,11 @@ func desenhar_os_lugares() -> void:
 	for id: String in Lugares.CAPITAL:
 		if visto(Lugares.CAPITAL[id].centro):
 			icone(id, Lugares.CAPITAL[id].centro)
+	for item: Array in vila.andancas.no_mapa():
+		icone(item[0], item[1])
+	for rival: Node3D in vila.passatempos.rivais.values():
+		if visto(rival.global_position):
+			icone("argola", rival.global_position, 16.0)
 	if visto(Vector3(-20, 0, 604)):
 		icone("jangada", Vector3(-20, 0, 604))
 	for i in Minimapa.Trem.ESTACOES.size():

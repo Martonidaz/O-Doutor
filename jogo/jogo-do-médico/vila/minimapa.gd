@@ -19,6 +19,8 @@ const MAIS_ICONES: Array[String] = ["fe", "missao", "farol", "jangada", "jumento
 	"governo_Bento", "encruzilhada", "mestre"]
 # Cada animal ou veículo de montar tem o seu desenho. Quem não está aqui usa o do cavalo.
 const DE_MONTAR := {"jumento": "jumento", "jangada": "jangada", "carro_de_boi": "carro", "carroca": "carro", "charrete": "carro", "velocipede": "carro"}
+const DAS_ANDANCAS = preload("res://vila/icones_das_andancas.svg")
+const LUGARES_DE_ANDAR: Array[String] = ["gruta", "casa_de_farinha", "engenho_velho", "mirante", "navio", "folha", "argola"]
 const Trem = preload("res://regras/trem.gd")
 
 var vila: Node3D
@@ -70,6 +72,9 @@ func icone(nome: String, lugar: Vector3, tamanho := 17.0, prende := false) -> vo
 	if i < 0:
 		folha = MAIS
 		i = MAIS_ICONES.find(nome)
+	if i < 0:
+		folha = DAS_ANDANCAS
+		i = LUGARES_DE_ANDAR.find(nome)
 	draw_texture_rect_region(folha, Rect2(Vector2.ONE * (RAIO - tamanho / 2) + onde, Vector2.ONE * tamanho), Rect2(i % 4 * 64, i / 4 * 64, 64, 64))
 
 
@@ -130,6 +135,10 @@ func _draw() -> void:
 		icone("loja", dono.global_position, 15.0)
 	for rival: Node3D in vila.jogos.rivais.values():
 		ponto(rival.global_position, Color("e3b23c"), 3.0)
+	for rival: Node3D in vila.passatempos.rivais.values():
+		icone("argola", rival.global_position, 14.0)
+	for item: Array in vila.andancas.no_mapa():
+		icone(item[0], item[1], 19.0)
 	icone("bento", vila.get_node("PortaDoBento").global_position, 22.0, true)
 	if vila.forro.ligado:
 		icone("fogueira", vila.forro.salao.global_position, 19.0, true)

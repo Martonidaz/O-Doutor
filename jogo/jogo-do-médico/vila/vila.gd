@@ -85,6 +85,8 @@ var relogio := preload("res://vila/relogio.gd").new()  # faz a hora andar e o di
 var passeio := preload("res://vila/passeio.gd").new()  # mostra a casa e o consultório
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
 var caminhos := preload("res://vila/caminhos.gd").new()  # bandido, santo, coronel e o resto, e com quem o doutor se casa
+var passatempos := preload("res://vila/passatempos.gd").new()  # queda de braço, malha, badoque, coco, adivinhas e argolinhas
+var andancas := preload("res://vila/andancas.gd").new()  # a gruta, as ruínas, as folhas perdidas e o caderno de bichos
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
 var ocupado := false  # no meio de um soco ou arremesso
@@ -163,6 +165,12 @@ func _ready() -> void:
 	for novo: Node3D in [comercio, jogos, festa, propriedade]:
 		add_child(novo)
 		novo.comecar(self)
+	passatempos.name = "Passatempos"
+	add_child(passatempos)
+	passatempos.comecar(self)
+	andancas.name = "Andancas"
+	add_child(andancas)
+	andancas.comecar(self)
 	add_child(borboleta)
 	borboleta.comecar(self)
 	add_child(cantoria)
@@ -358,6 +366,8 @@ func alvos() -> Array[Dictionary]:
 		return moradas.alvos_de_dentro()
 	if campo.pesca.estado != "":
 		return campo.pesca.alvos()
+	if andancas.gruta:
+		return andancas.alvos()
 	var lista: Array[Dictionary] = []
 	if jogador.cavalo:
 		return montarias.alvos()
@@ -396,6 +406,8 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(sustento.alvos())
 	lista.append_array(comercio.alvos())
 	lista.append_array(jogos.alvos())
+	lista.append_array(passatempos.alvos())
+	lista.append_array(andancas.alvos())
 	lista.append_array(festa.alvos())
 	lista.append_array(borboleta.alvos())
 	lista.append_array(propriedade.alvos())
@@ -629,6 +641,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 	joao.arrumar()
 	comercio.recolher()
 	jogos.recolher()
+	passatempos.recolher()
 	borboleta.recolher()
 
 
@@ -806,6 +819,9 @@ func dormir() -> void:
 		return
 	if moradas.dentro:
 		noticias.text = moradas.textos.dormir_nao
+		return
+	if andancas.gruta:
+		noticias.text = andancas.textos.dormir_nao
 		return
 	if Partida.tem_paciente():
 		noticias.text = textos.ainda_nao

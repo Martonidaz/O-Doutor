@@ -8,7 +8,7 @@
 	"voltar": "Pensar mais um pouco",
 	"ausente": "Não há ninguém em casa. Volte em outra hora do dia.",
 	"desconfia": "Desconfiança: {quanto}%",
-	"rachadura": "Rachadura: {quanto}%",
+	"rachadura": "Rachadura: {quanto}%", "juntou": "{tem} de {total}",
 	"tempo": "{falta} segundos",
 	"metros": "{metros} m",
 	"longe": "{nome} ficou para trás e espera por você.",
@@ -40,6 +40,16 @@
 	"Praxedes": {"nome": "Doutor Praxedes", "lugar": [3.6, 17.2], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "1f2230", "cor_calca": "1f2230", "usa_chapeu": true, "tem_maleta": true}},
 	"Damiao": {"nome": "Damião", "como": "Damião", "lugar": [0.2, 22.4]},
 	"Fofoqueira": {"nome": "Dona Miúda", "lugar": [3.6, 3.4], "veste": {"usa_saia": true, "idade": "velho", "cor_roupa": "77505a"}},
+	"Firmiana": {"nome": "Firmiana", "lugar": [12.0, 150.0], "veste": {"usa_saia": true, "idade": "adulto", "cor_roupa": "3f6b6b"}},
+	"Casimira": {"nome": "Dona Casimira", "lugar": [-18.0, -28.0], "veste": {"usa_saia": true, "idade": "adulto", "cor_roupa": "a86a3a"}},
+	"Nicacio": {"nome": "Nicácio, o forneiro", "lugar": [15.5, 34.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "d8ccb0"}},
+	"Juvencio": {"nome": "Juvêncio", "lugar": [-21.0, 6.0], "veste": {"usa_saia": false, "idade": "jovem", "cor_roupa": "7a8a4a", "usa_chapeu": true}},
+	"Romao": {"nome": "Romão do Vento", "lugar": [-14.0, 138.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "4a6a9a", "usa_chapeu": true}},
+	"Vogel": {"nome": "Doutor Vogel", "lugar": [28.0, 5.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "b0a070", "cor_calca": "8a7a50", "usa_chapeu": true, "tem_maleta": true}},
+	"Tertuliano": {"nome": "Tertuliano", "lugar": [-30.0, 66.0], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "8a5a32", "cor_calca": "8a5a32", "usa_chapeu": true}},
+	"Etelvina": {"nome": "Etelvina", "lugar": [-41.0, 79.0], "veste": {"usa_saia": true, "idade": "adulto", "cor_roupa": "4a4440"}},
+	"Baltazar": {"nome": "Baltazar", "lugar": [-22.0, 17.5], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "6a3a5a", "usa_chapeu": true}},
+	"Valdevino": {"nome": "Valdevino", "lugar": [20.0, 600.0], "veste": {"usa_saia": false, "idade": "velho", "cor_roupa": "3a5a7a"}},
 	"Vigia": {"nome": "O vigia do curral", "lugar": [41.0, -5.6], "veste": {"usa_saia": false, "idade": "adulto", "cor_roupa": "4a3b2a", "usa_chapeu": true}}
 },
 "missoes": [
@@ -558,6 +568,283 @@
 				{"texto": "Escrever todos, a noite inteira", "honra": 14, "fama": 3, "vida": -10, "fim": "Novecentos nomes, e a tinta acaba duas vezes. Quando o sol nasce, ela diz o último e fica quieta, espantada com o silêncio. \"Então é assim que é dormir?\"", "acaba": "escreveu", "recado": "Há um caderno na capela com novecentos nomes. O povo faz fila para procurar os seus."},
 				{"texto": "Chamar Luzia e as crianças da escola para decorar", "honra": 12, "fama": 4, "intimidade": {"Luzia": 14}, "fim": "Cada criança leva trinta. Vão embora pela rua repetindo, uns pulando num pé só. \"Raimundo, Totonha, Zé do Poço...\" Dona Memória ri sem som. Nunca tinha ouvido os mortos brincarem.", "acaba": "criancas", "recado": "As crianças da escola andam pela rua cantando nomes de gente que morreu. Fica bonito."},
 				{"texto": "Dizer que ninguém vai procurar esses nomes", "honra": -10, "fim": "Ela concorda com a cabeça. Depois diz o seu, bem baixo, e guarda junto com os outros.", "acaba": "negou"}
+			]
+		}
+	}
+},
+{
+	"id": "poco_doente", "tipo": "pedido", "titulo": "Os dois poços", "quem": "Firmiana",
+	"quando": {"dia": 3, "cidade": 1, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Firmiana",
+			"fala": "Doutor, nesta rua há dois poços. O da figueira adoeceu doze pessoas. O da cerca, nove. O povo já juntou pedra para entupir o da figueira. Eu olho para essa conta e ela me olha torto, mas não sei dizer por quê.",
+			"respostas": [
+				{"texto": "Perguntar quantos bebem de cada poço", "fim": "\"Essa ninguém perguntou.\" Ela fica um tempo calada. \"Contaram os doentes, doutor. Os sãos ninguém conta, porque não reclamam.\"", "vai": "contar"},
+				{"texto": "Mandar entupir o da figueira", "honra": -3, "fama": 2, "fim": "O povo gosta de ordem dada depressa. Ao meio-dia o poço está cheio de pedra, e todos vão beber no outro.", "acaba": "errou", "recado": "Quem bebia do poço da figueira passou a beber do poço da cerca. Agora são trinta doentes."}
+			]
+		},
+		"contar": {
+			"tipo": "procurar", "objetivo": "Achar quem saiba quantas pessoas bebem de cada poço.", "dica": "E   Bater e perguntar", "som": "porta",
+			"lugares": [[18.0, 156.0], [6.0, 160.0], [21.0, 151.0]],
+			"fala": "Quem sabe é uma menina que leva água de porta em porta e ganha por pote. Ela não erra conta, porque a conta é o jantar. Da figueira bebem sessenta. Da cerca, quinze.",
+			"respostas": [
+				{"texto": "Nove em quinze é pior do que doze em sessenta", "pratica": "examinar", "fim": "Doze em sessenta é um doente em cada cinco. Nove em quinze são três em cada cinco. O poço ruim é o outro, e quase foi absolvido por ter pouca freguesia.", "vai": "avisar"},
+				{"texto": "Doze é mais do que nove", "fim": "É. Ninguém lhe tira essa razão. A menina olha para você com pena e vai embora com o pote.", "vai": "teimar"}
+			]
+		},
+		"avisar": {
+			"tipo": "conversa", "com": "Firmiana", "objetivo": "Contar a Firmiana qual é o poço ruim.",
+			"fala": "E então? Eles já estão com a pedra na mão, doutor, e pedra na mão do povo pesa. Não demora a cair em algum lugar.",
+			"respostas": [
+				{"texto": "Fechar o da cerca e mudar a fossa de lugar", "honra": 7, "fama": 4, "fim": "Atrás da cerca há uma fossa, três passos acima do poço. Em uma semana ninguém mais adoece. \"Era conta de dividir\", diz Firmiana. \"E nós só sabíamos a de somar.\"", "acaba": "certo"},
+				{"texto": "Fechar os dois, por garantia", "honra": 1, "fama": -3, "fim": "\"E a gente bebe o quê? Prudência?\" Fecham os dois. O rio fica a duas léguas, e quem carrega o pote é a menina.", "acaba": "dois"},
+				{"texto": "Vender tônico aos setenta e cinco", "dinheiro": 16, "honra": -9, "fama": 3, "fim": "Vende-se bem. O poço ajuda: é o melhor ajudante que você já teve, e não cobra parte.", "acaba": "vendeu"}
+			]
+		},
+		"teimar": {
+			"tipo": "conversa", "com": "Firmiana", "objetivo": "Contar a Firmiana qual é o poço ruim.",
+			"fala": "O da figueira, então? O senhor tem certeza? Porque lá bebe a rua quase toda, doutor, e a rua quase toda está de pé.",
+			"respostas": [
+				{"texto": "Refazer a conta na frente dela", "honra": 3, "fim": "Você risca sessenta traços no chão e apaga doze. Depois risca quinze e apaga nove. Ela vê antes de você acabar. \"Olhe como sobrou pouco.\"", "vai": "avisar"},
+				{"texto": "Manter a palavra", "honra": -5, "fim": "\"O doutor falou\", ela avisa à rua, sem nenhuma entonação.", "acaba": "errou", "recado": "Entupiram o poço da figueira. Firmiana ferve a água em casa e não conta a ninguém por quê."}
+			]
+		}
+	}
+},
+{
+	"id": "farinha_tonta", "tipo": "pedido", "titulo": "A farinha que tonteia", "quem": "Casimira",
+	"quando": {"dia": 4, "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Casimira",
+			"fala": "Os meus três meninos estão andando de banda, doutor, e não é cachaça, que eu contei as garrafas. Comeram beiju ontem à noite. Acordaram tontos, e o mais novo disse bom dia para a cadeira.",
+			"respostas": [
+				{"texto": "Examinar os meninos e cheirar a farinha", "pratica": "examinar", "fim": "Tontos, enjoados, o coração depressa. Já estão melhorando. A farinha está úmida e cheira de leve a amêndoa, e nesta vila não há amêndoa.", "vai": "cocho"},
+				{"texto": "Dizer que é verme e vender um purgante", "dinheiro": 6, "honra": -6, "fim": "Os meninos melhoram sozinhos, e o purgante leva a fama. A farinha continua na prateleira.", "acaba": "purgante", "recado": "Os meninos de Casimira comeram beiju outra vez. Desta vez demoraram três dias para ficar de pé."}
+			]
+		},
+		"cocho": {"tipo": "juntar", "pede": {"achados": ["cocho"]}, "vai": "forneiro", "objetivo": "Examinar o cocho da casa de farinha, no fim da vila, ao sul."},
+		"forneiro": {
+			"tipo": "conversa", "com": "Nicacio", "objetivo": "Perguntar a Nicácio, o forneiro, como ele anda espremendo a massa.",
+			"fala": "Apressei, sim senhor. O coronel quer cem sacos até sábado, e o forno é um só. Massa que se espremia três dias eu espremo um. Saiu branquinha, não saiu? Ninguém morreu.",
+			"respostas": [
+				{"texto": "Explicar o que fica na massa mal espremida", "jeito": "convencer", "honra": 5, "fama": 2, "fim": "Ele olha para o cocho amarelo, depois para as próprias mãos. \"Três dias, então. E que o coronel coma por último.\"", "vai": "voltar",
+					"falha": {"fim": "\"Meu pai fez farinha quarenta anos, doutor.\" Você pergunta de que morreu o pai. Ele volta para o forno sem responder.", "vai": "voltar_mal"}},
+				{"texto": "Dizer que o delegado vai gostar da história", "jeito": "intimidar", "honra": -1, "fim": "Ele apaga o fogo na mesma hora. \"Três dias. Quatro, se o senhor quiser. Cinco!\"", "vai": "voltar",
+					"falha": {"fim": "\"O delegado come da minha farinha todo dia.\" Isso explica algumas sentenças.", "vai": "voltar_mal"}},
+				{"texto": "Pagar a lenha de um segundo forno", "dinheiro": -8, "honra": 8, "fama": 3, "fim": "Com dois fogos, a massa pode esperar sem o coronel esperar junto. \"Nunca vi doutor receitar lenha\", ele diz.", "vai": "voltar"}
+			]
+		},
+		"voltar": {
+			"tipo": "conversa", "com": "Casimira", "objetivo": "Voltar e contar a Casimira.",
+			"fala": "Já estão correndo, doutor. O mais novo pediu desculpa à cadeira. O que era?",
+			"respostas": [
+				{"texto": "Contar tudo: veneno de mandioca, e como se tira", "honra": 4, "fama": 2, "fim": "\"Então a mandioca é braba de nascença, e a gente é que a amansa.\" Ela manda torrar de novo a farinha da casa, e a da vizinha, e a da rua.", "acaba": "ensinou"},
+				{"texto": "Dizer que foi mau-olhado e já passou", "honra": -4, "fama": 3, "fim": "\"Eu sabia!\" Ela pendura arruda na porta. Não faz mal a ninguém, e é só o que se pode dizer dela.", "acaba": "arruda"}
+			]
+		},
+		"voltar_mal": {
+			"tipo": "conversa", "com": "Casimira", "objetivo": "O forneiro não mudou nada. Voltar e avisar Casimira.",
+			"fala": "O senhor está com cara de quem perdeu uma briga, doutor. Foi com a farinha?",
+			"respostas": [
+				{"texto": "Ensinar a torrar outra vez em casa", "honra": 4, "fim": "Fogo baixo, mexendo sempre, até a farinha estalar. Em dois dias a receita já correu por todas as cozinhas. O forneiro é o único que não sabe.", "acaba": "ensinou"},
+				{"texto": "Dar cinco moedas para outra farinha", "dinheiro": -5, "honra": 2, "fim": "Ela compra de outro lugar. A dela, dá para a vizinha, com boa vontade. Você corre para a vizinha.", "acaba": "pagou"}
+			]
+		}
+	}
+},
+{
+	"id": "burro_da_aposta", "tipo": "pedido", "titulo": "O burro da aposta", "quem": "Juvencio",
+	"quando": {"dia": 2, "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Juvencio",
+			"fala": "Apostei o meu burro com Zé Bigorna, doutor, na queda de braço. Perdi num piscar. O burro ficou lá, amarrado, olhando para mim como quem já esperava. Eu não tenho braço para outra. O senhor tem?",
+			"respostas": [
+				{"texto": "Ir buscar o burro no braço", "fim": "\"Deus lhe pague! Ele puxa para a esquerda.\" Não fica claro se é o Zé ou o burro.", "vai": "disputa"},
+				{"texto": "Comprar o burro de volta", "dinheiro": -12, "honra": 4, "fim": "Zé Bigorna conta as moedas com a mão grande e entrega o animal. \"Doze por este burro? Aposte comigo um dia, doutor.\"", "vai": "devolver"},
+				{"texto": "Dizer que aposta é aposta", "honra": -1, "fim": "\"É. Foi o que o burro me disse, com os olhos.\"", "acaba": "recusou"}
+			]
+		},
+		"disputa": {
+			"tipo": "jogo", "com": "Bigorna", "jogo": "queda", "a_mais": 0.05, "periodo": ["manha", "tarde", "noite"], "objetivo": "Ganhar o burro de Zé Bigorna na queda de braço.",
+			"fala": "O senhor, pelo burro de Juvêncio? Aceito. Se eu perder, ele volta. Se eu ganhar, são três moedas pelo susto que dei na sua mão.",
+			"comecar": "Pôr o cotovelo na mesa",
+			"resultados": [
+				{"minimo": 1, "honra": 2, "fama": 5, "fim": "\"Levou!\" Ele desamarra o burro e lhe dá a corda. O burro não muda de expressão. Já mudou de dono três vezes esta semana.", "vai": "devolver"},
+				{"minimo": 0, "fim": "\"Empate não desamarra burro, doutor. Descanse o braço e volte.\"", "fica": true},
+				{"minimo": -1, "dinheiro": -3, "fim": "\"São três moedas. O burro manda lembranças.\"", "fica": true}
+			]
+		},
+		"devolver": {
+			"tipo": "conversa", "com": "Juvencio", "objetivo": "Levar o burro de volta a Juvêncio.",
+			"fala": "O meu burro! Olhe como ele me reconheceu, doutor. Virou a cara.",
+			"respostas": [
+				{"texto": "Entregar o burro", "honra": 4, "fama": 2, "fim": "Ele abraça o pescoço do animal. O burro aguenta, com a paciência de quem puxa água.", "acaba": "entregue"},
+				{"texto": "Entregar se ele jurar que não aposta mais", "jeito": "convencer", "honra": 6, "fama": 2, "fim": "\"Juro pela alma da minha mãe.\" Uma janela se abre, e a mãe, viva, pergunta quem morreu. Ele jura outra vez, agora a sério.", "acaba": "jurou",
+					"falha": {"honra": 3, "fim": "\"Juro! Quer apostar quanto?\" Você entrega a corda e desiste do resto.", "acaba": "entregue"}},
+				{"texto": "Ficar com o burro e vendê-lo", "dinheiro": 11, "honra": -10, "fama": -3, "fim": "\"Mas o senhor foi lá por mim!\" Foi. O burro olha para você e também já esperava.", "acaba": "roubou"}
+			]
+		}
+	}
+},
+{
+	"id": "folhas_ao_vento", "tipo": "estranho", "titulo": "Folhas ao vento", "quem": "Romao",
+	"quando": {"dia": 2, "cidade": 1, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Romao",
+			"fala": "Doze folhas, doutor! Um romance inteiro em verso, e deu um redemoinho. O vento levou do cemitério até o mar. Eu me chamo Romão do Vento, e até hoje de manhã achava o nome bonito.",
+			"respostas": [
+				{"texto": "Prometer juntar as folhas que achar", "fim": "\"São folhas brancas, com uma pedra em cima. Gente boa põe uma pedra em cima de papel que não sabe ler.\"", "vai": "metade"},
+				{"texto": "Perguntar por que ele não escreve tudo de novo", "fim": "\"O senhor já tentou contar a mesma mentira duas vezes? A segunda sai com jeito de verdade, e aí não presta.\" Diante disso, você promete ajudar.", "vai": "metade"},
+				{"texto": "Dizer que o vento tem bom gosto", "honra": -2, "fim": "Ele pensa um pouco e anota a frase. Vai aparecer num verso, e você não vai gostar da rima.", "acaba": "recusou"}
+			]
+		},
+		"metade": {"tipo": "juntar", "pede": {"folhas": 6}, "vai": "seis", "objetivo": "Juntar seis folhas do cordel de Romão. O caderno de andanças, no menu, mostra as que você já tem."},
+		"seis": {
+			"tipo": "conversa", "com": "Romao", "objetivo": "Levar as seis folhas a Romão do Vento.",
+			"fala": "Seis! Metade de uma história é pior do que nenhuma, doutor. Agora eu sei que houve uma nuvem, e não sei no que deu. E fui eu que escrevi!",
+			"respostas": [
+				{"texto": "Ir atrás das outras seis", "dinheiro": 6, "fama": 2, "fim": "Ele lhe dá seis moedas, uma por folha. \"As outras seis eu pago em verso.\" Parecia melhor antes de ele abrir a boca.", "vai": "inteira"},
+				{"texto": "Dizer que ele invente o resto", "fama": 2, "fim": "Ele inventa. Na história nova, um doutor encontra meia dúzia de folhas e para no meio. Não é elogio.", "acaba": "metade"}
+			]
+		},
+		"inteira": {"tipo": "juntar", "pede": {"folhas": 12}, "vai": "doze", "objetivo": "Juntar as doze folhas do cordel. Há folha em cada lugar por onde o vento passa, até o mar."},
+		"doze": {
+			"tipo": "conversa", "com": "Romao", "objetivo": "Levar a história inteira a Romão do Vento.",
+			"fala": "Doze. Inteira. Com começo, nuvem e fim. Doutor, eu vivo de inventar, e ninguém nunca me tinha devolvido uma coisa que eu inventei.",
+			"respostas": [
+				{"texto": "Pedir que a cante na feira", "honra": 5, "fama": 10, "fim": "Ele canta. No verso onde chove, uma velha estende a mão para fora da sombra, só para conferir.", "acaba": "cantou"},
+				{"texto": "Pedir uma cópia para a professora", "honra": 9, "fama": 4, "fim": "Ele copia as doze a noite inteira. Três crianças aprendem a ler para saber o que houve com a nuvem.", "acaba": "escola"},
+				{"texto": "Vender a história à tipografia, com o seu nome", "dinheiro": 26, "honra": -12, "fama": 4, "fim": "Sai impressa, com o seu nome na capa. No último verso continua escrito quem inventou. O tipógrafo não leu até o fim.", "acaba": "roubou"}
+			]
+		}
+	}
+},
+{
+	"id": "naturalista", "tipo": "estranho", "titulo": "O caçador de lápis", "quem": "Vogel",
+	"quando": {"dia": 3, "cidade": 0, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Vogel",
+			"fala": "Doutor! Um colega! Eu também sou doutor, mas de bichos. Vim da Alemanha para desenhar todos, e no primeiro dia desenhei um marimbondo de muito perto. Veja a minha mão. Com esta mão eu só desenho batatas.",
+			"respostas": [
+				{"texto": "Tratar a mão e oferecer a sua", "honra": 3, "item": "caderno_de_campo", "fim": "\"Então leve o meu caderno de campo! Chegue perto, fique parado, e não espante. Cinco bichos me bastam. Batatas eu já tenho.\"", "vai": "desenhar"},
+				{"texto": "Oferecer a mão por dez moedas adiantadas", "dinheiro": 10, "item": "caderno_de_campo", "fim": "\"Na Alemanha também é assim.\" Ele paga e lhe entrega o caderno de campo. \"Cinco bichos. E sem batatas.\"", "vai": "desenhar"},
+				{"texto": "Receitar repouso e ir embora", "fim": "\"Repouso! Os bichos não repousam, colega.\" Atrás dele, um calango repousa há uma hora.", "acaba": "recusou"}
+			]
+		},
+		"desenhar": {"tipo": "juntar", "pede": {"desenhos": 5}, "vai": "entregar", "objetivo": "Desenhar cinco bichos do mato: chegar perto, ficar parado e apertar E."},
+		"entregar": {
+			"tipo": "conversa", "com": "Vogel", "objetivo": "Mostrar os desenhos ao Doutor Vogel.",
+			"fala": "Cinco! E este está olhando para mim! Colega, na Europa há homens com três medalhas que desenham pior, e de bicho morto. Como se chamam?",
+			"respostas": [
+				{"texto": "Dar os nomes que o povo dá", "honra": 5, "fama": 4, "fim": "Ele escreve um por um, devagar, mexendo a boca. \"Caititu. Teiú. Parece que o próprio bicho escolheu!\" Seis meses depois, os nomes saem num livro, em Berlim, com todos os acentos errados.", "acaba": "povo"},
+				{"texto": "Pedir que um deles tenha o seu nome", "jeito": "convencer", "fama": 9, "fim": "\"Mas claro! Um carrapato novo, que achei ontem, ainda não tem nenhum.\" Está feito. A ciência não volta atrás.", "acaba": "carrapato",
+					"falha": {"fama": 2, "fim": "\"Todos já têm dono, colega. Sobrou uma batata.\"", "acaba": "batata"}},
+				{"texto": "Vender os desenhos sem assinatura", "dinheiro": 20, "honra": -2, "fim": "Ele paga sem discutir. No livro, a autoria fica para um amigo do editor, que nunca viu calor.", "acaba": "vendeu"}
+			]
+		}
+	}
+},
+{
+	"id": "luz_no_engenho", "tipo": "estranho", "titulo": "A luz no engenho", "quem": "Tertuliano",
+	"quando": {"dia": 4, "cidade": 1, "periodo": ["tarde", "noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Tertuliano",
+			"fala": "Doutor, o senhor que estudou: alma penada cozinha? Tem luz no engenho velho toda noite, e cheiro de feijão. Eu passo lá com o gado e já ando com medo e com fome.",
+			"respostas": [
+				{"texto": "Ir ver de noite", "fim": "\"Vá o senhor, que é homem de ciência. Eu sou homem de família.\"", "vai": "luz"},
+				{"texto": "Dizer que é vaga-lume", "fim": "\"Vaga-lume com feijão?\" Ele passa a dar a volta pelo outro lado, com o gado inteiro.", "acaba": "recusou"}
+			]
+		},
+		"luz": {
+			"tipo": "conversa", "com": "Etelvina", "periodo": ["noite"], "objetivo": "Ir de noite ao engenho de fogo morto.",
+			"fala": "Apague essa luz, pelo amor de Deus. Não somos alma, somos quatro. Meu marido morreu devendo ao barracão, e disseram que a dívida passava para os meninos. Então eu passei com os meninos para cá. O menor está quente desde ontem.",
+			"respostas": [
+				{"texto": "Tratar o menino e deixar ervas", "ervas": -1, "honra": 7, "fim": "A febre cede de madrugada. Ela lhe dá um prato de feijão, e você come, porque recusar seria dizer quanto falta ali.", "vai": "guardar"},
+				{"texto": "Pagar a dívida no barracão", "dinheiro": -20, "honra": 10, "fama": 3, "fim": "Vinte moedas. O feitor procura o papel, rasga e parece decepcionado. Na noite seguinte não há luz no engenho. Há uma casa a mais na rua, com a porta aberta.", "acaba": "pagou"},
+				{"texto": "Contar ao barracão onde ela está", "dinheiro": 14, "honra": -18, "fim": "Ela não grita. Só cobre o feijão com um pano, devagar, como se fosse voltar.", "acaba": "entregou", "recado": "A luz do engenho não acendeu mais. O vaqueiro voltou a passar por lá. Diz que agora, sim, tem medo."}
+			]
+		},
+		"guardar": {
+			"tipo": "conversa", "com": "Tertuliano", "objetivo": "Dizer alguma coisa ao vaqueiro Tertuliano.",
+			"fala": "E então, doutor? Era alma? Porque já me perguntaram no barracão por que eu ando dando a volta, e eu não sei mentir sem ajuda.",
+			"respostas": [
+				{"texto": "Jurar que são almas, e bravas", "jeito": "mentir", "honra": 3, "fama": 3, "fim": "Ele se benze e espalha. Em dois dias ninguém chega a meia légua do engenho. É a mentira mais limpa da sua carreira.", "acaba": "almas",
+					"falha": {"honra": 3, "fim": "\"Alma de pé descalço, que o rasto é de menino.\" Ele coça a barba. \"Pois vou deixar um leite lá, para as almas. Alma também cresce.\"", "acaba": "leite"}},
+				{"texto": "Contar a verdade e pedir segredo", "jeito": "convencer", "honra": 5, "fim": "Ele ouve até o fim. \"Meu pai também deveu.\" De manhã aparece um cabrito amarrado na porta do engenho, sem recado nenhum.", "acaba": "segredo",
+					"falha": {"honra": 1, "fim": "\"Conto só à minha mulher.\" Você corre ao engenho e ajuda a fazer a trouxa. Ao nascer do sol, os quatro já estão na estrada do norte.", "acaba": "fugiram"}}
+			]
+		}
+	}
+},
+{
+	"id": "ouro_do_holandes", "tipo": "estranho", "titulo": "O ouro do holandês", "quem": "Baltazar",
+	"quando": {"dia": 3, "cidade": 0, "periodo": ["tarde", "noite"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Baltazar",
+			"fala": "Psiu, doutor. Um holandês enterrou uma arca na Gruta dos Letreiros, há duzentos anos, e o mapa veio parar na minha mão por herança. Oito moedas. Vendo só ao senhor, que tem cara de quem guarda segredo.",
+			"respostas": [
+				{"texto": "Comprar o mapa", "dinheiro": -8, "fim": "É um papel amarelo, com uma cruz. A tinta mancha o seu dedo. Para duzentos anos, está muito fresca.", "vai": "gruta"},
+				{"texto": "Mostrar que a tinta ainda está molhada", "jeito": "convencer", "fama": 1, "fim": "\"Está bem, a tinta é de ontem. Mas a gruta é de verdade!\" Ele lhe dá o mapa de graça, pelo cuidado.", "vai": "gruta",
+					"falha": {"dinheiro": -8, "fim": "\"É a umidade do tempo, doutor.\" Ele fala tão bem do tempo que você paga as oito moedas.", "vai": "gruta"}},
+				{"texto": "Dizer que já tem um igual", "fim": "\"Ah. O senhor é o do mês passado.\" Ele vai embora procurar outro.", "acaba": "recusou"}
+			]
+		},
+		"gruta": {"tipo": "juntar", "pede": {"achados": ["arca"]}, "vai": "volta", "objetivo": "Achar a arca do holandês na Gruta dos Letreiros, ao norte do cemitério."},
+		"volta": {
+			"tipo": "conversa", "com": "Baltazar", "objetivo": "Contar a Baltazar o que havia na arca.",
+			"fala": "Havia arca?! Doutor, eu já vendi onze mapas dessa gruta e nunca entrei. Inventei tudo! Diga logo: e o ouro?",
+			"respostas": [
+				{"texto": "Contar que eram só pedras com número", "honra": 5, "fama": 2, "fim": "Ele se senta no chão. \"Onze mapas falsos de uma arca verdadeira sem ouro dentro. Não sei se enganei alguém.\" Nem você.", "acaba": "verdade"},
+				{"texto": "Jurar que o ouro já está guardado", "jeito": "mentir", "dinheiro": 12, "honra": -5, "fim": "Ele compra de volta o próprio mapa por doze moedas e sai correndo. É o primeiro freguês que ele engana duas vezes.", "acaba": "mentiu",
+					"falha": {"honra": -4, "fim": "\"Doutor, por favor. Eu sou do ramo.\"", "acaba": "pego"}},
+				{"texto": "Mandar as pedras ao museu da Corte", "honra": 3, "fama": 7, "fim": "O museu agradece em papel timbrado e chama a coleção de importante. Baltazar emoldura uma cópia da carta. Agora vende cópias da carta.", "acaba": "museu"}
+			]
+		}
+	}
+},
+{
+	"id": "sino_do_navio", "tipo": "estranho", "titulo": "O sino do Boa Ventura", "quem": "Valdevino",
+	"quando": {"cidade": 4, "periodo": ["manha", "tarde"]},
+	"passos": {
+		"inicio": {
+			"tipo": "conversa", "com": "Valdevino",
+			"fala": "Está vendo aquele casco, doutor? Eu era o grumete. Na noite do nevoeiro era a minha vez de tocar o sino, e eu toquei, juro que toquei, e ninguém escutou. Quarenta anos me dizem que dormi. Hoje eu já nem sei. O sino ficou debaixo da areia.",
+			"respostas": [
+				{"texto": "Procurar o sino", "fim": "\"Se achar, olhe por dentro. É por dentro que sino mente.\"", "vai": "areia"},
+				{"texto": "Receitar que esqueça", "honra": -2, "fim": "\"Já tentei, doutor. Esqueci o nome da minha mulher, e do sino, não.\"", "acaba": "recusou"}
+			]
+		},
+		"areia": {
+			"tipo": "procurar", "objetivo": "Procurar o sino na areia, em volta do navio encalhado.", "dica": "E   Cavar aqui",
+			"lugares": [[30.0, 611.0], [22.5, 609.0], [33.0, 609.0]],
+			"fala": "Bronze verde, pesado como um bezerro. Você o vira e olha por dentro. O badalo está enrolado num pano, com três voltas de corda e um nó bem dado. Um nó de quem sabia o que fazia.",
+			"respostas": [
+				{"texto": "Levar o sino e o pano", "fim": "O menino tocou, então. Tocou a noite inteira um sino que alguém tinha calado.", "vai": "contar"},
+				{"texto": "Tirar o pano e levar só o sino", "fim": "O pano fica no bolso. Pesa mais do que o sino.", "vai": "calar"},
+				{"texto": "Vender o bronze a um caldeireiro", "dinheiro": 18, "honra": -9, "fim": "Vira três tachos e uma fivela. Nenhum deles toca.", "acaba": "vendeu"}
+			]
+		},
+		"contar": {
+			"tipo": "conversa", "com": "Valdevino", "objetivo": "Levar o sino e o pano a Valdevino.",
+			"fala": "Este nó é do capitão. Ele me ensinou esse nó. E me disse, no dia seguinte, com a mão no meu ombro, que qualquer menino dorme. O navio estava no seguro, doutor. Eu é que não estava.",
+			"respostas": [
+				{"texto": "Tocar o sino com ele", "honra": 8, "fama": 3, "fim": "Ele toca. Na praia, todas as jangadas param. Quarenta anos depois, o sino do Boa Ventura é ouvido, e um velho chora com muito barulho, para compensar.", "acaba": "tocou"},
+				{"texto": "Escrever ao jornal de Fortaleza", "honra": 5, "fama": 8, "fim": "Sai na segunda página, perto do preço do algodão. O capitão morreu rico, e tem nome de rua. Alguém, de noite, amarra um pano na placa.", "acaba": "jornal"}
+			]
+		},
+		"calar": {
+			"tipo": "conversa", "com": "Valdevino", "objetivo": "Levar o sino a Valdevino.",
+			"fala": "É ele. Está limpinho por dentro. Então tocava bem, doutor? Então fui eu mesmo?",
+			"respostas": [
+				{"texto": "Tirar o pano do bolso", "honra": 6, "fim": "Ele olha para o nó muito tempo. \"O senhor ia guardar isto?\" Ia. \"Obrigado por não saber guardar.\"", "acaba": "contou"},
+				{"texto": "Dizer que todo menino dorme", "honra": -6, "fim": "\"Foi o que o capitão me disse.\" Ele passa a mão no bronze e agradece. É o agradecimento que dói.", "acaba": "calou"}
 			]
 		}
 	}
