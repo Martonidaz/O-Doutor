@@ -17,7 +17,7 @@ const ROUPAS := {  # a cor de cima e a da calça
 	"poncho": [Color("8a7050"), Color("4a4038")],
 	"fraque": [Color("18171b"), Color("5a5a62")],
 	"vestido": [Color("7d3b46"), Color("4a4038")],
-	"pijama": [Color("dfe3e0"), Color("dfe3e0")],
+	"pijama": [Color("e6dfce"), Color("e6dfce")],
 }
 const PRETO := Color("1d1a1a")
 const PELO := Color("1b1411")
@@ -112,12 +112,11 @@ static func vestir_roupa(boneco: Node3D, qual: String) -> void:
 			for lado: float in [-1.0, 1.0]:
 				por(boneco, "%Tronco", caixa(0.012, 0.42, 0.01), linha, Vector3(0.1 * lado, 0.3, 0.136), Vector3(-3, 32 * lado, 0))
 		"pijama":
-			# Listras de alto a baixo e botões grandes.
-			var listra := Materiais.pano(Color("6f8fae"))
-			for i in 5:
-				por(boneco, "%Tronco", caixa(0.014, 0.42, 0.01), listra, Vector3(-0.12 + 0.06 * i, 0.32, 0.15 - 0.012 * absi(i - 2)), Vector3(-3, 0, 0))
+			# O camisolão de algodão cru, que vai até a canela. O pijama de calça e paletó só chegou décadas depois.
+			por(boneco, "%Tronco", tubo(0.214, 0.31, 0.65), pano, Vector3(0, -0.255, 0), Vector3.ZERO, Vector3(1.16, 1, 0.9))
+			por(boneco, "%Tronco", caixa(0.05, 0.2, 0.01), Materiais.pano(Color("cfc8b6")), Vector3(0, 0.44, 0.147), Vector3(-3, 0, 0))
 			for i in 3:
-				por(boneco, "%Tronco", bola(0.015), Materiais.madeira(Color("8a5a30")), Vector3(0.025, 0.45 - 0.13 * i, 0.158 + 0.004 * i))
+				por(boneco, "%Tronco", bola(0.009), Materiais.madeira(Color("8a7a60")), Vector3(0, 0.51 - 0.07 * i, 0.153 + 0.003 * i))
 		"casaca":
 			por(boneco, "%Tronco", caixa(0.15, 0.34, 0.012), Materiais.pano(Color("6b2330")), Vector3(0, 0.27, 0.153), Vector3(-3, 0, 0))
 			por(boneco, "%Tronco", caixa(0.1, 0.16, 0.012), branco, Vector3(0, 0.51, 0.141), Vector3(-3, 0, 0))

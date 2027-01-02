@@ -165,6 +165,8 @@ Onde o total passa de um corte, há nuvem. Na seca o corte é alto, e quase nada
 
 As roupas mudaram nos dois motores. O povo veste algodão cru e panos desbotados, em tons de anil, casca de pau e barro. Há mais pé descalço e chapéu de couro, e menos colete e chapéu-coco. O chapéu do cangaceiro perdeu as estrelas: os enfeites desse tipo são descritos no bando de Lampião, uns 50 anos depois da história do jogo.
 
+**O pijama virou camisolão.** O pijama só virou roupa de dormir no Ocidente a partir de uns 1870 ([Wikipedia](https://en.wikipedia.org/wiki/Pajamas)), e em espanhol a palavra só aparece com esse sentido em 1896 ([dicionário histórico da RAE](https://www.rae.es/dhle/pijama)). Que no sertão se dormisse de camisolão é dedução minha, e não achei fonte que o diga. Mudaram o texto, a voz, o inglês e a roupa no corpo. Por dentro, o nome continua `pijama`, para as partidas guardadas abrirem.
+
 ## Dois erros que o teste de jogar junto achou
 
 **A voz que não podia mudar.** A ficha de cada doença vem de uma tabela `const`, e uma tabela assim é só de leitura. O quadro do doente guardava a própria linha da tabela, e não uma cópia. Jogando sozinho, ninguém percebe. Na vila em comum, quem visita recebe as mudanças do dono e as escreve *no mesmo lugar*: aí o Godot recusava, e a voz do doente não mudava. A correção, em `regras/quadro.gd`:
