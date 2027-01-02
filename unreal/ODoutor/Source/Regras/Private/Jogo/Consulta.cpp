@@ -88,6 +88,7 @@ void Consulta::comecar() {
 	ficha["bicho"] = casos.at("bichos").get(vez.get("bicho"_t, ""_t), ""_t);
 	lugar["text"] = EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, textos.at("lugar").format(Var::dicio({{"dia", do_jogo("Partida").at("dia")}})), texto_do_prontuario()}.valor();
 	Var tabela = Casos::TIPOS.at(tipo);
+	// A chave não pode se chamar "paciente": quem volta já traz nela o próprio nome.
 	if (vez.has("sorteado"_t)) {
 		paciente = vez.at("sorteado");  // o doutor só foi buscar a maleta: a doença é a mesma
 	} else if (tipo == "pedido"_t) {
