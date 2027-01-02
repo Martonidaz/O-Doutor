@@ -91,6 +91,9 @@ func malha(ficha: Array, ruido: FastNoiseLite) -> ArrayMesh:
 			var x := lerpf(-meia.x, meia.x, float(i) / lado)
 			var z := lerpf(-meia.y, meia.y, float(j) / lado)
 			pontos.append(Vector3(x, altura(ficha, ruido, x, z) - 0.3, z))
+	var cores := PackedColorArray()  # uma conta por ponto, e não uma por canto de cada triângulo
+	for ponto in pontos:
+		cores.append(cor(ficha, ruido, ponto) if ponto.y > -0.3 else TERRA)
 	var tecido := SurfaceTool.new()
 	tecido.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for j in lado:
@@ -101,7 +104,7 @@ func malha(ficha: Array, ruido: FastNoiseLite) -> ArrayMesh:
 				continue  # fora da serra, o chão já existe
 			for n: int in [quadro[0], quadro[1], quadro[2], quadro[0], quadro[2], quadro[3]]:
 				tecido.set_smooth_group(0)
-				tecido.set_color(cor(ficha, ruido, pontos[n]))
+				tecido.set_color(cores[n])
 				tecido.add_vertex(pontos[n])
 	tecido.index()
 	tecido.generate_normals()
