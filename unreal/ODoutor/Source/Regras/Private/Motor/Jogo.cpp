@@ -304,13 +304,32 @@ std::string Jogo::falando_com() {
 	return "";
 }
 
+bool Jogo::em_consulta(Medidas& camera, Medidas& medico) {
+	if (consulta.nulo()) {
+		return false;
+	}
+	camera = medidas(lugares.at("camera"));
+	medico = medidas(lugares.at("medico"));
+	return true;
+}
+
 Ceu Jogo::ceu() {
 	const Var partida = do_jogo("Partida");
 	const Var hora = aldeia.nulo() ? Var(8.0) : aldeia.chama("hora_de_agora", {});
 	const Var c = Tempo::ceu(hora);
 	const Var t = Tempo::TEMPOS.at(Tempo::tempo_do_dia(partida.at("dia"), partida.at("ano")));
-	return {hora.f(), c.at("altura").f(), c.at("forca").f() * t.at("sol").f(), t.at("longe").f(), cor(c.at("alto")), cor(c.at("horizonte")),
-		cor(c.at("luz")), cor(c.at("ambiente")), cor(Var::color(t.at("nevoa")))};
+	// As contas são as de pintar(), em vila/ceu.gd: o tempo de chuva ou de seca tinge tudo.
+	const Cor tinge = cor(Var::color(t.at("tinge"))), horizonte = cor(c.at("horizonte"));
+	Cor nevoa = cor(Var::color(t.at("nevoa")));
+	if (Tempo::de_noite(hora)) {
+		const double claro = std::fmax(0.18, std::fmin(1.0, std::fmax(horizonte.r, std::fmax(horizonte.g, horizonte.b)) * 1.05));
+		nevoa = {nevoa.r * claro, nevoa.g * claro, nevoa.b * claro};
+	} else {
+		nevoa = {nevoa.r * 0.6 + horizonte.r * 0.4, nevoa.g * 0.6 + horizonte.g * 0.4, nevoa.b * 0.6 + horizonte.b * 0.4};
+	}
+	const auto tingir = [&tinge](const Cor& a) { return Cor{a.r * tinge.r, a.g * tinge.g, a.b * tinge.b}; };
+	return {hora.f(), c.at("altura").f(), c.at("forca").f() * t.at("sol").f(), t.at("longe").f(), tingir(cor(c.at("alto"))), tingir(horizonte),
+		tingir(cor(c.at("luz"))), tingir(cor(c.at("ambiente"))), nevoa};
 }
 
 void Jogo::ligar_som(double (*falar_)(const std::vector<std::string>&), void (*calar_)(), void (*tocar_)(const std::string&)) {

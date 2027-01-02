@@ -7,10 +7,9 @@
 
 class APessoa;
 class UDirectionalLightComponent;
-class UExponentialHeightFogComponent;
 class UFormas;
-class USkyAtmosphereComponent;
-class USkyLightComponent;
+class UMaterialInstanceDynamic;
+class UPostProcessComponent;
 class UTextRenderComponent;
 
 // A vila inteira: as casas, as plantas, as paredes invisíveis, os letreiros, o céu e quem está na rua hoje.
@@ -36,11 +35,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<UDirectionalLightComponent> Sol;
 	UPROPERTY()
-	TObjectPtr<USkyAtmosphereComponent> Ar;
+	TObjectPtr<UPostProcessComponent> Olho;  // a claridade da sombra, e a última demão na imagem
 	UPROPERTY()
-	TObjectPtr<USkyLightComponent> Claridade;
-	UPROPERTY()
-	TObjectPtr<UExponentialHeightFogComponent> Nevoa;
+	TObjectPtr<UMaterialInstanceDynamic> Demao;  // pinta o céu e a névoa, com o material M_Olho
 	UPROPERTY()
 	TArray<TObjectPtr<UTextRenderComponent>> QueViram;  // as placas que olham sempre para a câmera
 	UPROPERTY()

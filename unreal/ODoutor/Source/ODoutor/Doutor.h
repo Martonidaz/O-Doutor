@@ -22,6 +22,7 @@ public:
 	void Vestir(UFormas* Formas);
 	void Andar(const FVector2D& Entrada, double MetrosPorSegundo);  // x: direita, y: frente
 	void GirarCamera(double Lados, double Altura);  // em radianos
+	void Afastar(bool bPainel);  // com o painel aberto à direita, a câmera chega o doutor para a esquerda
 	void IrPara(const FVector& Pes, double Giro);
 
 	double GiroDaCamera = 0, AlturaDaCamera = -0.21;  // em radianos, como no Godot

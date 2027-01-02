@@ -68,6 +68,11 @@ void ADoutor::Andar(const FVector2D& Entrada, double MetrosPorSegundo)
 	AddMovementInput(Chao.RotateVector(FVector(Entrada.Y, Entrada.X, 0)).GetClampedToMaxSize(1.0));
 }
 
+void ADoutor::Afastar(bool bPainel)
+{
+	Braco->SocketOffset.Y = FMath::FInterpTo(Braco->SocketOffset.Y, bPainel ? 190.0 : 0.0, GetWorld()->GetDeltaSeconds(), 6.f);
+}
+
 void ADoutor::IrPara(const FVector& Pes, double Giro)
 {
 	TeleportTo(Pes + FVector(0, 0, MEIA_ALTURA + 2.0), FRotator::ZeroRotator, false, true);

@@ -17,7 +17,7 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& Argumentos);
-	virtual void Tick(const FGeometry& Geometria, const double Agora, const float Segundos) override;
+	void Atualizar(float Segundos);  // chamada a cada quadro por Comando.cpp
 
 private:
 	void RefazerPainel();

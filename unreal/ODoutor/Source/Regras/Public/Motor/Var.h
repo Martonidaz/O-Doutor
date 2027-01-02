@@ -14,9 +14,7 @@
 #include <utility>
 #include <vector>
 
-#ifndef REGRAS_API
-#define REGRAS_API  // no Unreal, quem define é o próprio motor: marca o que outros módulos podem usar
-#endif
+#include "Motor/Api.h"
 
 namespace doutor {
 

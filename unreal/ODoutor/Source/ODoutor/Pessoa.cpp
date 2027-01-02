@@ -21,7 +21,11 @@ void APessoa::Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bComum)
 	Passada = MakeUnique<doutor::Andar>(Corpo.jeito, Corpo.tamanho, bComum, FMath::FRandRange(0.0, 2.0 * UE_DOUBLE_PI));
 	for (int32 I = 0; I < static_cast<int32>(Juntas.size()); ++I)
 	{
-		const doutor::Junta& J = Juntas[I];
+		doutor::Junta& J = Juntas[I];
+		if (bComum && J.nome == "Boneco")
+		{
+			J.base = doutor::com_giros(J.base, 0, 0, 0);  // foi exportado olhando para a igreja. Aqui quem o vira é Doutor.cpp
+		}
 		USceneComponent* Peca;
 		if (J.forma >= 0)
 		{

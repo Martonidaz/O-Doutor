@@ -7,9 +7,7 @@
 #include <string>
 #include <vector>
 
-#ifndef REGRAS_API
-#define REGRAS_API  // fora do Unreal, não há biblioteca para exportar
-#endif
+#include "Motor/Api.h"
 
 namespace doutor {
 
@@ -53,6 +51,7 @@ public:
 	static uint64_t dia();  // muda quando a noite passa ou um doente vai embora: hora de rever quem está na rua
 	static std::vector<Gente> na_rua();
 	static std::string falando_com();  // o nome em mundo.json, ou ""
+	static bool em_consulta(Medidas& camera, Medidas& medico);  // de onde se vê a consulta, e onde o doutor fica
 	static Ceu ceu();
 
 	// O motor liga estas três. falar recebe os arquivos .ogg e devolve quantos segundos eles duram.

@@ -9,6 +9,7 @@ public class Regras : ModuleRules
 		bUseUnity = false;  // cada arquivo sozinho, como nos testes
 		CppStandard = CppStandardVersion.Cpp20;
 		bEnableExceptions = true;  // a biblioteca padrão de arquivos precisa
+		CppCompileWarningSettings.ShadowVariableWarningLevel = WarningLevel.Off;  // em GDScript, uma variável pode ter o nome de outra de fora
 		PrivateDependencyModuleNames.Add("Core");  // só para Private/Motor/Modulo.cpp
 	}
 }
