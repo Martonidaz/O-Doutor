@@ -14,9 +14,12 @@
 	"O teiú": "The tegu",
 	"Está no chão, ainda respira, e olha para o senhor sem entender de medicina.": "It is on the ground, still breathing, and looks at you without understanding medicine.",
 	"Fazer um curativo e soltar": "Dress the wound and let it go",
-	"Levar o couro ({n} moedas)": "Take the hide ({n} coins)",
 	"Deixar quieto e ir embora": "Leave it alone and go",
 	"O senhor limpa a ferida. O paciente vai embora sem pagar, como os outros.": "You clean the wound. The patient leaves without paying, like the others.",
-	"O couro vale {n} moedas no curtume. O mato fica um pouco mais calado.": "The hide is worth {n} coins at the tannery. The bush grows a little quieter.",
-	"Quando o senhor olha para trás, já não há nada ali.": "When you look back, there is nothing there anymore."
+	"Quando o senhor olha para trás, já não há nada ali.": "When you look back, there is nothing there anymore.",
+	"O veado": "The deer",
+	"A raposa": "The fox",
+	"O tatu": "The armadillo",
+	"Tirar o que serve: {lista}": "Take what is useful: {lista}",
+	"Foi para a sua despensa: {lista}. O mato fica um pouco mais calado.": "Into your pantry: {lista}. The bush grows a little quieter."
 }

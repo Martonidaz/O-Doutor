@@ -18,6 +18,7 @@ const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "
 	"patente": "patente de capitão da Guarda", "berrante": "berrante de Teodorico", "bengala_do_finado": "bengala do finado",
 	"jornal_emoldurado": "jornal emoldurado", "sineta": "sineta do Barão",
 	"poncho": "poncho", "monoculo": "monóculo", "fraque": "fraque",
+	"gibao_de_veado": "gibão de veado", "chapeu_de_couro": "chapéu de couro de veado", "dente_no_cordao": "dente de onça no cordão",
 	"xale": "xale da moça", "saco": "saco de estopa", "pena": "pena da mãe-da-lua", "chocalho": "chocalho da Cabriola",
 	"terra": "terra de cova", "peso": "peso de latão", "botao": "botão da farda"}
 

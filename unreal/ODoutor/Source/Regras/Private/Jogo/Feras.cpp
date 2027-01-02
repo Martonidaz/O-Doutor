@@ -9,7 +9,7 @@ namespace doutor {
 
 // "ronda": a quantos metros ele gira em volta do médico. "espera": segundos girando até resolver pular.
 // "arma": segundos abaixado antes do pulo, que é o aviso. "bote": metros por segundo no pulo.
-// "larga": com esta vida ele desiste e foge. "couro": quantas moedas paga o curtume.
+// "larga": com esta vida ele desiste e foge. O que ele deixa está em regras/despojos.gd.
 Var Feras::LISTA;
 
 // Dá o valor de cada tabela. Uma tabela pode usar a de outro arquivo, então ele se prepara antes.
@@ -26,8 +26,7 @@ void Feras::preparar() {
 			{"espera", Var::vector2(1.2, 2.2)},
 			{"arma", 0.6},
 			{"bote", 6.0},
-			{"larga", 0},
-			{"couro", 3}
+			{"larga", 0}
 		})},
 		{"teiu", Var::dicio({
 			{"vida", 2},
@@ -35,8 +34,7 @@ void Feras::preparar() {
 			{"espera", Var::vector2(1.0, 2.0)},
 			{"arma", 0.45},
 			{"bote", 6.0},
-			{"larga", 1},
-			{"couro", 2}
+			{"larga", 1}
 		})},
 		{"caititu", Var::dicio({
 			{"vida", 3},
@@ -44,8 +42,7 @@ void Feras::preparar() {
 			{"espera", Var::vector2(1.0, 2.2)},
 			{"arma", 0.55},
 			{"bote", 8.0},
-			{"larga", 1},
-			{"couro", 5}
+			{"larga", 1}
 		})},
 		{"jacare", Var::dicio({
 			{"vida", 7},
@@ -53,8 +50,7 @@ void Feras::preparar() {
 			{"espera", Var::vector2(1.6, 3.0)},
 			{"arma", 0.7},
 			{"bote", 7.0},
-			{"larga", 2},
-			{"couro", 12}
+			{"larga", 2}
 		})},
 		{"onca", Var::dicio({
 			{"vida", 6},
@@ -62,8 +58,7 @@ void Feras::preparar() {
 			{"espera", Var::vector2(1.2, 2.6)},
 			{"arma", 0.5},
 			{"bote", 9.5},
-			{"larga", 1},
-			{"couro", 15}
+			{"larga", 1}
 		})},
 		{"pintada", Var::dicio({
 			{"vida", 9},
@@ -71,8 +66,7 @@ void Feras::preparar() {
 			{"espera", Var::vector2(1.0, 2.2)},
 			{"arma", 0.45},
 			{"bote", 10.5},
-			{"larga", 1},
-			{"couro", 30}
+			{"larga", 1}
 		})}
 	});
 }

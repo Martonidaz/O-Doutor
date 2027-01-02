@@ -21,6 +21,7 @@ const PECAS := {
 		"colete": {"item": "colete"},
 		"poncho": {"item": "poncho"},
 		"fraque": {"item": "fraque"},
+		"gibao_de_veado": {"item": "gibao_de_veado"},
 		"vestido": {},
 	},
 	"chapeu": {
@@ -32,6 +33,7 @@ const PECAS := {
 		"cartola": {"item": "cartola"},
 		"panama": {"item": "panama"},
 		"boina": {"item": "boina"},
+		"cascavel": {"item": "chapeu_de_couro"},
 	},
 	"barba": {
 		"limpo": {},
@@ -48,6 +50,7 @@ const PECAS := {
 		"rosario": {"marcas": ["defunto_milagre", "capela_mandou"]},
 		"gravata": {"item": "gravata"},
 		"chita": {"item": "lenco_de_chita"},
+		"dente": {"item": "dente_no_cordao"},
 	},
 	"lembranca": {
 		"sem_lembranca": {},

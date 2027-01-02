@@ -28,6 +28,7 @@ struct REGRAS_API Caca {
 	static Bol assusta(Flu metros, Flu rapidez, Bol atento, Tex bicho, Int animais);
 	static Int na_semana(Var partida);
 	static Bol levar(Tex bicho, Var partida);
+	static Bol contar(Var partida);
 	static void soltar(Bol cria, Var partida);
 	static Int chance_da_arapuca(Int animais);
 	static Bol armar(Var rastro, Var partida);

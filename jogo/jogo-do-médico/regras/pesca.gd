@@ -4,6 +4,8 @@ extends RefCounted
 #
 # Tilápia e tucunaré ficam de fora: chegaram aos açudes daqui no século XX.
 
+const Despojos = preload("res://regras/despojos.gd")
+
 # "vez" é o peso no sorteio, "kg" é o menor e o maior, "forca" é quanto ele puxa (1 é o normal)
 # e "isca" é quantas vezes mais ele aparece com minhoca no anzol.
 const PEIXES := {
@@ -109,14 +111,17 @@ static func postas(kg: float) -> int:
 	return clampi(ceili(kg / 0.7), 1, 6)
 
 
-# Guarda o peixe. Devolve {"postas", "recorde"}: recorde é o maior daquela espécie até hoje.
+# Guarda o peixe. Devolve {"postas", "escamas", "recorde"}: recorde é o maior daquela espécie até hoje.
 static func levar(pego: Dictionary, lugar: String, partida: Object) -> Dictionary:
 	partida.feito_hoje.append("pescou_" + lugar)
 	if pego.peixe == BOTA:
-		return {"postas": 0, "recorde": false}
+		return {"postas": 0, "escamas": 0, "recorde": false}
 	var recordes: Dictionary = partida.campo.pesca.recordes
 	var recorde: bool = recordes.has(pego.peixe) and pego.kg > recordes[pego.peixe]
 	recordes[pego.peixe] = maxf(recordes.get(pego.peixe, 0.0), pego.kg)
 	var quanto := postas(pego.kg)
 	partida.Oficio.por("peixe", quanto, partida)
-	return {"postas": quanto, "recorde": recorde}
+	var escamas := Despojos.escamas(pego.peixe, quanto)
+	if escamas > 0:
+		partida.Oficio.por("escamas", escamas, partida)
+	return {"postas": quanto, "escamas": escamas, "recorde": recorde}

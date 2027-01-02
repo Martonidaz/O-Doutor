@@ -18,13 +18,13 @@ const LOJAS := {
 	"feira": {"cidade": 0, "onde": Vector3(46, 0, 17.5), "giro": 0.0, "barraca": true, "fixo": {"usa_saia": true, "idade": "adulto"},
 		"itens": ["caju", "melancia", "queijo", "mel", "ervas", "flor", "lenco_de_chita"], "compra_produtos": true},
 	"selaria": {"cidade": 0, "onde": Vector3(45, 0, 5), "giro": -1.0, "cor": "c9a070", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "7a5230"},
-		"itens": ["botas", "sela", "alforje", "poncho"], "animais": true, "veiculos": true},
+		"itens": ["botas", "sela", "alforje", "poncho", "gibao_de_veado", "chapeu_de_couro"], "compra_couro": true, "animais": true, "veiculos": true},
 	"botica": {"cidade": 1, "onde": Vector3(8.4, 0, 155), "giro": -1.0, "cor": "a9c2c4", "fixo": {"usa_saia": false, "idade": "velho", "cor_roupa": "e8e2d4"},
 		"itens": ["dose", "unguento", "caderneta", "lupa", "pincas", "guia_de_plantas", "manual_de_quimica"], "compra_ervas": true},
 	"armarinho": {"cidade": 1, "onde": Vector3(-8.4, 0, 155), "giro": 1.0, "cor": "c98aa0", "fixo": {"usa_saia": true, "idade": "adulto"},
 		"itens": ["camisa_xadrez", "colete", "gravata", "panama", "boina", "agasalhos"]},
 	"ourives": {"cidade": 2, "onde": Vector3(8.4, 0, 290), "giro": -1.0, "cor": "e3c069", "fixo": {"usa_saia": false, "idade": "adulto", "cor_roupa": "3a2f4a"},
-		"itens": ["relogio", "monoculo", "lupa", "microscopio", "lampiao_de_exame", "alianca", "baralho_marcado"]},
+		"itens": ["relogio", "monoculo", "lupa", "microscopio", "lampiao_de_exame", "alianca", "baralho_marcado", "dente_no_cordao"]},
 	"livraria": {"cidade": 2, "onde": Vector3(-8.4, 0, 290), "giro": 1.0, "cor": "7f9a7a", "fixo": {"usa_saia": true, "idade": "velho"},
 		"itens": ["livro_de_retorica", "livro_de_xadrez", "cartilhas"]},
 	"armazem": {"cidade": 3, "onde": Vector3(22, 0, 400), "giro": -1.0, "cor": "9ab0a0", "fixo": {"usa_saia": false, "idade": "adulto"},
@@ -103,6 +103,9 @@ const ITENS := {
 	"lenco_de_chita": {"preco": 4, "vez": "uma"},
 	"poncho": {"preco": 14, "vez": "uma"},
 	"monoculo": {"preco": 16, "vez": "uma"},
+	"gibao_de_veado": {"preco": 26, "vez": "uma"},  # estes três também se fazem em casa, em regras/oficio.gd
+	"chapeu_de_couro": {"preco": 16, "vez": "uma"},
+	"dente_no_cordao": {"preco": 12, "vez": "uma"},
 	"fraque": {"preco": 35, "vez": "uma"},
 	# Para o jogo e para a festa.
 	"livro_de_xadrez": {"preco": 8, "vez": "uma"},  # dá para pedir conselho durante a partida

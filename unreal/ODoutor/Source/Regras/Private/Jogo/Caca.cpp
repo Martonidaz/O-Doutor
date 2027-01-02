@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/caca.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Caca.h"
 
+#include "Jogo/Despojos.h"
 #include "Jogo/Habilidades.h"
 #include "Jogo/Lugares.h"
 #include "Jogo/Roca.h"
@@ -10,7 +11,7 @@ namespace doutor {
 // A caça miúda: onde há rastro hoje, quando o bicho se assusta e o que a arapuca pega de noite.
 // Aqui só há contas. O bicho e as pegadas estão em vila/caca.gd.
 
-// "medo" é a distância, em metros, em que ele percebe quem se mexe. "carne" é quantas refeições dá.
+// "medo" é a distância, em metros, em que ele percebe quem se mexe. O que ele deixa está em regras/despojos.gd.
 Var Caca::BICHOS;
 // Onde um rastro pode começar: beira de caminho, em chão que Lugares.livre deixa livre. Cada dia tem dois.
 Var Caca::RASTROS;
@@ -42,30 +43,9 @@ void Caca::preparar() {
 	}
 	pronto = true;
 	BICHOS = Var::dicio({
-		{"prea", Var::dicio({
-			{"medo", 9.0},
-			{"correr", 6.5},
-			{"carne", 1},
-			{"sebo", 0},
-			{"cor", "7a6248"_t},
-			{"tamanho", 0.75}
-		})},
-		{"moco", Var::dicio({
-			{"medo", 11.0},
-			{"correr", 7.5},
-			{"carne", 2},
-			{"sebo", 0},
-			{"cor", "6d6a66"_t},
-			{"tamanho", 1.0}
-		})},
-		{"cutia", Var::dicio({
-			{"medo", 13.0},
-			{"correr", 8.5},
-			{"carne", 2},
-			{"sebo", 1},
-			{"cor", "9a5a2e"_t},
-			{"tamanho", 1.35}
-		})}
+		{"prea", Var::dicio({{"medo", 9.0}, {"correr", 6.5}, {"cor", "7a6248"_t}, {"tamanho", 0.75}})},
+		{"moco", Var::dicio({{"medo", 11.0}, {"correr", 7.5}, {"cor", "6d6a66"_t}, {"tamanho", 1.0}})},
+		{"cutia", Var::dicio({{"medo", 13.0}, {"correr", 8.5}, {"cor", "9a5a2e"_t}, {"tamanho", 1.35}})}
 	});
 	RASTROS = Var::lista({
 		Var::vector3(-32, 0, -8),
@@ -143,11 +123,12 @@ Int Caca::na_semana(Var partida) {
 
 // Devolve verdadeiro quando passou da conta: o mato se fecha por uns dias.
 Bol Caca::levar(Tex bicho, Var partida) {
-	Var regra = BICHOS.at(bicho);
-	partida.at("Oficio").chama("por", {"caca"_t, regra.at("carne"), partida});
-	if (regra.at("sebo") > 0) {
-		partida.at("Oficio").chama("por", {"sebo"_t, regra.at("sebo"), partida});
-	}
+	Despojos::levar(bicho, partida);
+	return contar(partida);
+}
+
+// Mais um bicho manso do mato que não volta. Veado, raposa e tatu, de vila/feras.gd, contam junto com a caça miúda.
+Bol Caca::contar(Var partida) {
 	partida.chama("praticar", {"animais"_t, partida.at("PONTOS_POR_USO")});
 	partida.at("campo").at("caca").at("dias").append(partida.at("dia"));
 	partida.at("campo").at("caca")["dias"] = partida.at("campo").at("caca").at("dias").filter(funcao([=](Int dia) -> Var { return dia > (partida.at("dia") - 7); }));
@@ -195,6 +176,7 @@ static const Classe::Registro registro_Caca("caca", {
 	{"assusta", [](const Args& a) -> Var { return Var(Caca::assusta(a[0], a[1], a[2], a[3], a[4])); }},
 	{"na_semana", [](const Args& a) -> Var { return Var(Caca::na_semana(a[0])); }},
 	{"levar", [](const Args& a) -> Var { return Var(Caca::levar(a[0], a[1])); }},
+	{"contar", [](const Args& a) -> Var { return Var(Caca::contar(a[0])); }},
 	{"soltar", [](const Args& a) -> Var { return (Caca::soltar(a[0], a[1]), Var()); }},
 	{"chance_da_arapuca", [](const Args& a) -> Var { return Var(Caca::chance_da_arapuca(a[0])); }},
 	{"armar", [](const Args& a) -> Var { return Var(Caca::armar(a[0], a[1])); }},

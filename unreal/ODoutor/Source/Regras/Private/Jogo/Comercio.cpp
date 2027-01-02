@@ -34,6 +34,7 @@ Var Comercio::ITENS;
 // o efeito mora na frente da montaria
 // 5 pontos a mais na chance de convencer
 // daqui até o fraque, vai para o baú de roupas
+// estes três também se fazem em casa, em regras/oficio.gd
 // Para o jogo e para a festa.
 // dá para pedir conselho durante a partida
 // mostra as cartas do outro, e pode ser descoberto
@@ -83,7 +84,8 @@ void Comercio::preparar() {
 			{"giro", -1.0},
 			{"cor", "c9a070"_t},
 			{"fixo", Var::dicio({{"usa_saia", false}, {"idade", "velho"_t}, {"cor_roupa", "7a5230"_t}})},
-			{"itens", Var::lista({"botas"_t, "sela"_t, "alforje"_t, "poncho"_t})},
+			{"itens", Var::lista({"botas"_t, "sela"_t, "alforje"_t, "poncho"_t, "gibao_de_veado"_t, "chapeu_de_couro"_t})},
+			{"compra_couro", true},
 			{"animais", true},
 			{"veiculos", true}
 		})},
@@ -110,7 +112,16 @@ void Comercio::preparar() {
 			{"giro", -1.0},
 			{"cor", "e3c069"_t},
 			{"fixo", Var::dicio({{"usa_saia", false}, {"idade", "adulto"_t}, {"cor_roupa", "3a2f4a"_t}})},
-			{"itens", Var::lista({"relogio"_t, "monoculo"_t, "lupa"_t, "microscopio"_t, "lampiao_de_exame"_t, "alianca"_t, "baralho_marcado"_t})}
+			{"itens", Var::lista({
+				"relogio"_t,
+				"monoculo"_t,
+				"lupa"_t,
+				"microscopio"_t,
+				"lampiao_de_exame"_t,
+				"alianca"_t,
+				"baralho_marcado"_t,
+				"dente_no_cordao"_t
+			})}
 		})},
 		{"livraria", Var::dicio({
 			{"cidade", 2},
@@ -271,6 +282,9 @@ void Comercio::preparar() {
 		{"lenco_de_chita", Var::dicio({{"preco", 4}, {"vez", "uma"_t}})},
 		{"poncho", Var::dicio({{"preco", 14}, {"vez", "uma"_t}})},
 		{"monoculo", Var::dicio({{"preco", 16}, {"vez", "uma"_t}})},
+		{"gibao_de_veado", Var::dicio({{"preco", 26}, {"vez", "uma"_t}})},
+		{"chapeu_de_couro", Var::dicio({{"preco", 16}, {"vez", "uma"_t}})},
+		{"dente_no_cordao", Var::dicio({{"preco", 12}, {"vez", "uma"_t}})},
 		{"fraque", Var::dicio({{"preco", 35}, {"vez", "uma"_t}})},
 		{"livro_de_xadrez", Var::dicio({{"preco", 8}, {"vez", "uma"_t}})},
 		{"baralho_marcado", Var::dicio({{"preco", 10}, {"vez", "uma"_t}})},
