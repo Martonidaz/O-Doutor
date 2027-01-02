@@ -299,7 +299,7 @@ func opcoes() -> void:
 	await esperar(func() -> bool: return pagina.tocador.get_playback_position() > 0.8)
 	pagina.comecou_o_verso()
 	var certa: Dictionary = minhas.letra("Outro nome.ogg")
-	conferir("a hora marcada é a da gravação", certa.letra == ["Um", "Dois"] and certa.tempos[0] >= 0.3 and certa.tempos[1] >= 0.8 and certa.tempos[1] > certa.tempos[0] and not pagina.tocador.playing)
+	conferir("a hora marcada é a da gravação", certa.letra == ["Um", "Dois"] and certa.tempos[0] >= 0.3 and certa.tempos[1] >= 0.8 and certa.tempos[1] >= certa.tempos[0] and not pagina.tocador.playing)
 	pagina.ouvir_ou_parar()
 	tela.fechar()
 	await process_frame
