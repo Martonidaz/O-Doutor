@@ -350,11 +350,21 @@ bool Jogo::em_consulta(Medidas& camera, Medidas& medico) {
 	return true;
 }
 
+static double suave(double de, double ate, double x) { const double t = std::clamp((x - de) / (ate - de), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+
 Ceu Jogo::ceu() {
 	const Var partida = do_jogo("Partida");
 	const Var hora = aldeia.nulo() ? Var(8.0) : aldeia.chama("hora_de_agora", {});
-	const Var c = Tempo::ceu(hora);
-	const Var t = Tempo::TEMPOS.at(Tempo::tempo_do_dia(partida.at("dia"), partida.at("ano")));
+	// Perto do equador o crepúsculo é curto: pouco mais de uma hora entre o sol sumir e a noite fechar. A tabela do Godot
+	// mistura as cores até a meia-noite, e deixava o céu roxo às oito. Aqui a hora das cores corre mais do que o relógio.
+	const double h = std::fmod(hora.f(), 24.0);
+	const double das_cores = h > 18.6 ? 18.6 + 5.4 * std::fmin(1.0, (h - 18.6) / 1.1) : h < 4.8 ? 4.8 * std::fmax(0.0, (h - 3.9) / 0.9) : h;
+	const double escuro = h > 12 ? suave(18.5, 19.5, h) : 1.0 - suave(4.2, 5.4, h);
+	const Var c = Tempo::ceu(das_cores);
+	const std::string tempo = Tempo::tempo_do_dia(partida.at("dia"), partida.at("ano")).s();
+	const Var t = Tempo::TEMPOS.at(tempo);
+	// Na Grande Seca o céu passa semanas quase limpo.
+	const double nuvens = tempo == "chuva" ? 0.95 : tempo == "verde" ? 0.5 : tempo == "seca" ? 0.12 : 0.28;
 	// As contas são as de pintar(), em vila/ceu.gd: o tempo de chuva ou de seca tinge tudo.
 	const Cor tinge = cor(Var::color(t.at("tinge"))), horizonte = cor(c.at("horizonte"));
 	Cor nevoa = cor(Var::color(t.at("nevoa")));
@@ -365,8 +375,8 @@ Ceu Jogo::ceu() {
 		nevoa = {nevoa.r * 0.6 + horizonte.r * 0.4, nevoa.g * 0.6 + horizonte.g * 0.4, nevoa.b * 0.6 + horizonte.b * 0.4};
 	}
 	const auto tingir = [&tinge](const Cor& a) { return Cor{a.r * tinge.r, a.g * tinge.g, a.b * tinge.b}; };
-	return {hora.f(), c.at("altura").f(), c.at("forca").f() * t.at("sol").f(), t.at("longe").f(), tingir(cor(c.at("alto"))), tingir(horizonte),
-		tingir(cor(c.at("luz"))), tingir(cor(c.at("ambiente"))), nevoa};
+	return {hora.f(), Tempo::ceu(hora).at("altura").f(), c.at("forca").f() * t.at("sol").f(), t.at("longe").f(), tingir(cor(c.at("alto"))), tingir(horizonte),
+		tingir(cor(c.at("luz"))), tingir(cor(c.at("ambiente"))), nevoa, nuvens, escuro, partida.at("dia").f() + hora.f() / 24.0};
 }
 
 void Jogo::ligar_som(double (*falar_)(const std::vector<std::string>&, const Voz&), void (*calar_)(), void (*tocar_)(const std::string&)) {
@@ -430,7 +440,6 @@ constexpr double QUADRIL = 0.82;  // a altura do quadril, em metros
 static double perto(double de, double ate, double passo) { return std::abs(ate - de) <= passo ? ate : de + (ate > de ? passo : -passo); }
 
 static double entre(double a, double b, double t) { return a + (b - a) * t; }
-static double suave(double de, double ate, double x) { const double t = std::clamp((x - de) / (ate - de), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 
 Andar::Andar(const Manequim& corpo, double sorte)
 	: altura_(corpo.tamanho), sorte_(sorte), de_quanto_(corpo.de_quanto), torto_(corpo.torto), ocupado_(corpo.ocupado), poses_(corpo.poses), tique_(corpo.tique), medida_(corpo.medida) {

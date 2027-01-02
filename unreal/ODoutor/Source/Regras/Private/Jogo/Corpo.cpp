@@ -450,7 +450,7 @@ void Corpo::faixa(Var m, Var f, Flu lado, Var cor, Bol balas) {
 		if (antes != Vector3::INF_) {
 			m.chama("cano", {antes, p, 0.02, 0.02, cor, 4});
 			if (balas && p.at("z") > 0.05) {
-				m.chama("bola", {Var(antes + p) / 2 + Var::vector3(0, 0, 0.02), Var::vector3(0.011, 0.024, 0.011), METAL, 5, 3});
+				m.chama("bola", {Var(antes + p) / 2 + Var::vector3(0, 0, 0.02), Var::vector3(0.011, 0.024, 0.011), Var::color("a8824a"_t), 5, 3});
 			}
 		}
 		antes = p;
@@ -908,16 +908,13 @@ Var Corpo::chapeu(Var f) {
 			aba(m, cor, 0.26, 0.02, 0.022);
 			m.chama("torno", {Var::lista({Var::lista({0.3, 0.01, 0.01, 0.0}), Var::lista({0.298, 0.172 * l, 0.176, 0.0}), Var::lista({0.14, 0.16 * l, 0.165, 0.0}), Var::lista({0.0, 0.181 * l, 0.187, 0.0})}), lisa(cor), 14});
 			m.chama("torno", {Var::lista({Var::lista({0.05, 0.178 * l, 0.183, 0.0}), Var::lista({0.004, 0.187 * l, 0.192, 0.0})}), lisa(fita), 14});
-		} else if (caso_ == "cangaceiro"_t) {  // a aba virada na frente, com a estrela
-			aba(m, cor, 0.215, 0.018, 0.0);
+		} else if (caso_ == "cangaceiro"_t) {  // o do vaqueiro, com a aba da frente quebrada. Estrela e moeda no chapéu são de uns 50 anos depois.
+			aba(m, cor, 0.235, 0.018, 0.01);
 			cupula(m, 0.13, Var::vector2(0.185 * l, 0.19), cor);
-			m.chama("meia_lua", {0.2, 0.27, 0.2, cor.lightened(0.06)});
-			for (Var i : cada(3)) {
-				Fixo p = Var::vector3(Var(i - 1) * 0.11, 0.105 - 0.02 * absf_(i - 1), 0.236 - 0.026 * absf_(i - 1));
-				for (Var n : cada(5)) {
-					Fixo ponta = Vector2::from_angle(PI_ / 2 + Var(TAU_ * n) / 5) * 0.032;
-					m.chama("cano", {p, p + Var::vector3(ponta.at("x"), ponta.at("y"), 0), 0.013, 0.002, METAL, 4});
-				}
+			m.chama("meia_lua", {0.205, 0.235, 0.115, cor.lightened(0.06)});
+			m.chama("torno", {Var::lista({Var::lista({0.03, 0.18 * l, 0.185, 0.0}), Var::lista({0.015, 0.185 * l, 0.19, 0.0})}), lisa(Var::color("b08a5c"_t)), 14});
+			for (Flu lado : cada(Var::lista({-1.0, 1.0}))) {
+				m.chama("cano", {Var::vector3((r.at("x") + 0.012) * lado, -0.03, 0.03), Var::vector3(0.0, -0.32, 0.12), 0.006, 0.006, Var::color("b08a5c"_t), 4});
 			}
 		} else if (caso_ == "quepe"_t) {  // o boné da farda
 			m.chama("torno", {Var::lista({Var::lista({0.12, 0.01, 0.01, 0.02}), Var::lista({0.125, 0.15 * l, 0.15, 0.02}), Var::lista({0.0, 0.18 * l, 0.186, 0.0}), Var::lista({-0.03, 0.182 * l, 0.188, 0.0})}), lisa(cor), 14});

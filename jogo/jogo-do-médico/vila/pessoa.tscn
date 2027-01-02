@@ -131,12 +131,6 @@ top_radius = 0.2
 bottom_radius = 0.2
 height = 0.025
 
-[sub_resource type="CylinderMesh" id="estrela"]
-top_radius = 0.045
-bottom_radius = 0.045
-height = 0.035
-radial_segments = 5
-
 [sub_resource type="TorusMesh" id="bandoleira"]
 inner_radius = 0.235
 outer_radius = 0.285
@@ -372,11 +366,6 @@ visible = false
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.17365, -0.98481, 0, 0.98481, 0.17365, 0, 0.075, 0.13)
 mesh = SubResource("aba_virada")
-
-[node name="Estrela" type="MeshInstance3D" parent="Tronco/Pescoco/Chapeu/Quebrado"]
-transform = Transform3D(1, 0, 0, 0, 0.17365, -0.98481, 0, 0.98481, 0.17365, 0, 0.17, 0.163)
-mesh = SubResource("estrela")
-material_override = SubResource("metal")
 
 [node name="Cangaco" type="Node3D" parent="Tronco"]
 unique_name_in_owner = true

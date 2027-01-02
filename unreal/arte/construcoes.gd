@@ -22,9 +22,9 @@ static func pintar_a_terra(vila: Node3D) -> void:
 		if chave.begins_with("areia "):
 			var cor: Color = Materiais.prontos[chave].albedo_color
 			if Materiais.prontos[chave] == Materiais.areia():  # o chão de tudo: a chuva muda a cor dele, e por isso vale o material
-				cor = Color("7c5640")
+				cor = Color("6a4836")
 			elif cor.is_equal_approx(Color("b8966f")):
-				cor = Color("83604a")
+				cor = Color("70503e")
 			elif cor.v > 0.75:  # a praia fica clara, e só perde o amarelo
 				cor = cor.lerp(Color("cfc4b0"), 0.6)
 			else:

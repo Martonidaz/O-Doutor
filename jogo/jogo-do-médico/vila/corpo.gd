@@ -378,7 +378,7 @@ static func faixa(m: Malha, f: Dictionary, lado: float, cor: Color, balas: bool)
 		if antes != Vector3.INF:
 			m.cano(antes, p, 0.02, 0.02, cor, 4)
 			if balas and p.z > 0.05:
-				m.bola((antes + p) / 2 + Vector3(0, 0, 0.02), Vector3(0.011, 0.024, 0.011), METAL, 5, 3)
+				m.bola((antes + p) / 2 + Vector3(0, 0, 0.02), Vector3(0.011, 0.024, 0.011), Color("a8824a"), 5, 3)
 		antes = p
 
 
@@ -765,15 +765,13 @@ static func chapeu(f: Dictionary) -> ArrayMesh:
 			aba(m, cor, 0.26, 0.02, 0.022)
 			m.torno([[0.3, 0.01, 0.01, 0.0], [0.298, 0.172 * l, 0.176, 0.0], [0.14, 0.16 * l, 0.165, 0.0], [0.0, 0.181 * l, 0.187, 0.0]], lisa(cor), 14)
 			m.torno([[0.05, 0.178 * l, 0.183, 0.0], [0.004, 0.187 * l, 0.192, 0.0]], lisa(fita), 14)
-		"cangaceiro":  # a aba virada na frente, com a estrela
-			aba(m, cor, 0.215, 0.018, 0.0)
+		"cangaceiro":  # o do vaqueiro, com a aba da frente quebrada. Estrela e moeda no chapéu são de uns 50 anos depois.
+			aba(m, cor, 0.235, 0.018, 0.01)
 			cupula(m, 0.13, Vector2(0.185 * l, 0.19), cor)
-			m.meia_lua(0.2, 0.27, 0.2, cor.lightened(0.06))
-			for i in 3:
-				var p := Vector3((i - 1) * 0.11, 0.105 - 0.02 * absf(i - 1), 0.236 - 0.026 * absf(i - 1))
-				for n in 5:
-					var ponta := Vector2.from_angle(PI / 2 + TAU * n / 5) * 0.032
-					m.cano(p, p + Vector3(ponta.x, ponta.y, 0), 0.013, 0.002, METAL, 4)
+			m.meia_lua(0.205, 0.235, 0.115, cor.lightened(0.06))
+			m.torno([[0.03, 0.18 * l, 0.185, 0.0], [0.015, 0.185 * l, 0.19, 0.0]], lisa(Color("b08a5c")), 14)
+			for lado: float in [-1.0, 1.0]:
+				m.cano(Vector3((r.x + 0.012) * lado, -0.03, 0.03), Vector3(0.0, -0.32, 0.12), 0.006, 0.006, Color("b08a5c"), 4)
 		"quepe":  # o boné da farda
 			m.torno([[0.12, 0.01, 0.01, 0.02], [0.125, 0.15 * l, 0.15, 0.02], [0.0, 0.18 * l, 0.186, 0.0], [-0.03, 0.182 * l, 0.188, 0.0]], lisa(cor), 14)
 			m.torno([[0.015, 0.181 * l, 0.187, 0.0], [-0.03, 0.187 * l, 0.193, 0.0]], lisa(f.cor3), 14)

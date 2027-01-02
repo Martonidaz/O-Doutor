@@ -18,6 +18,8 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 
 ![A rua de manhã, no Unreal](../docs/imagens/unreal/manha.jpg)
 
+![A vila em quatro horas do dia, com nuvens, sol e estrelas](../docs/imagens/unreal/ceu.jpg)
+
 ![Uma serra de granito depois da cerca](../docs/imagens/unreal/serra.jpg)
 
 ![O pôr do sol, no Unreal](../docs/imagens/unreal/poente.jpg)

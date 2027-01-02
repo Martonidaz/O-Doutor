@@ -30,7 +30,9 @@ struct NaTela {
 	std::string objetivo, noticias, legenda, dica, contas;
 };
 
-struct Ceu { double hora, altura_do_sol, forca, longe; Cor alto, horizonte, luz, ambiente, nevoa; };
+// "nuvens" é quanto do céu elas cobrem, de 0 a 1. "escuro" vai de 0, de dia, a 1, quando aparecem as estrelas.
+// "dias" conta os dias desde o começo, com a fração da hora: move as nuvens e muda a lua.
+struct Ceu { double hora, altura_do_sol, forca, longe; Cor alto, horizonte, luz, ambiente, nevoa; double nuvens, escuro, dias; };
 
 class REGRAS_API Jogo {
 public:

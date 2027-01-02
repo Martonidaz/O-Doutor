@@ -127,6 +127,10 @@ void AVila::Montar(UFormas* Dono)
 void AVila::Tick(float Segundos)
 {
 	Super::Tick(Segundos);
+	if (Demao)  // as nuvens andam a cada quadro; as cores, só quando a hora muda
+	{
+		Demao->SetScalarParameterValue(TEXT("Dias"), doutor::Jogo::ceu().dias);
+	}
 	if (const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0))
 	{
 		for (UTextRenderComponent* Placa : QueViram)
@@ -256,5 +260,10 @@ void AVila::AcertarOCeu()
 		Demao->SetVectorParameterValue(TEXT("Horizonte"), Linear(C.horizonte));
 		Demao->SetVectorParameterValue(TEXT("Nevoa"), Linear(C.nevoa));
 		Demao->SetScalarParameterValue(TEXT("Longe"), C.longe * 100.f);
+		// Para onde se olha para ver o sol, ou a lua de noite: o contrário do rumo da luz.
+		Demao->SetVectorParameterValue(TEXT("Astro"), FLinearColor(-Sol->GetForwardVector()));
+		Demao->SetVectorParameterValue(TEXT("Luz"), Linear(C.luz));
+		Demao->SetScalarParameterValue(TEXT("Nuvens"), C.nuvens);
+		Demao->SetScalarParameterValue(TEXT("Escuro"), C.escuro);
 	}
 }

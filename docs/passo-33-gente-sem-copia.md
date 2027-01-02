@@ -139,6 +139,32 @@ var perfil := 1.0 - pow(maxf(longe, 0.0), ficha[3])
 
 No Unreal, `Serras.detalhe = 3` faz nove vezes mais quadrinhos e acrescenta fendas e manchas de enxurrada. No Godot fica 1, para o celular aguentar.
 
+## 6. O céu e as roupas
+
+![A mesma vila às 9 h, ao meio-dia, no fim da tarde e à meia-noite](imagens/unreal/ceu.jpg)
+
+No Unreal o céu agora tem nuvens que andam, sol, lua e estrelas. Nada é foto: cada ponto sai de uma conta, em `Content/Python/init_unreal.py`. A das nuvens começa por uma soma de ruídos:
+
+```hlsl
+float total = 0, peso = 0.52;
+for (int k = 0; k < 5; k++)
+{
+	total += liso(p) * peso;
+	p = p * 2.03 + 11.7;
+	peso *= 0.5;
+}
+```
+
+- Linha 1: `total` guarda a soma. `peso` é a força da primeira camada.
+- Linha 2: repete cinco vezes.
+- Linha 4: `liso(p)` é um sorteio suave, entre 0 e 1, que dá sempre o mesmo número no mesmo lugar. A primeira camada faz os blocos grandes da nuvem.
+- Linha 5: multiplicar o lugar por 2,03 aperta o desenho pela metade: a camada seguinte tem manchas duas vezes menores. Somar 11,7 evita que as camadas se alinhem.
+- Linha 6: cada camada vale metade da anterior. Os pesos são 0,52, 0,26, 0,13, 0,065 e 0,0325, e a soma deles é 1,0075. É uma **progressão geométrica** de razão 1/2, e por isso o total nunca passa muito de 1.
+
+Onde o total passa de um corte, há nuvem. Na seca o corte é alto, e quase nada passa; na chuva é baixo, e o céu fecha.
+
+As roupas mudaram nos dois motores. O povo veste algodão cru e panos desbotados, em tons de anil, casca de pau e barro. Há mais pé descalço e chapéu de couro, e menos colete e chapéu-coco. O chapéu do cangaceiro perdeu as estrelas: os enfeites desse tipo são descritos no bando de Lampião, uns 50 anos depois da história do jogo.
+
 ## De onde veio
 
 Lido:
@@ -146,8 +172,9 @@ Lido:
 - Relevo do semiárido: [Revista do Regne, UFRN](https://periodicos.ufrn.br/revistadoregne/article/download/9556/6870/26018)
 - Plantas da caatinga: [Revista Brasileira de Botânica](https://scielo.br/j/rbb/a/JB9Prm8q64jmdGpqb73pCzf) e [Embrapa](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/154284/1/Artigo2Caatinga.pdf)
 - Casas do sertão: [Universidade do Minho](https://repositorium.sdum.uminho.pt/bitstream/1822/67493/1/3099-arquitetura%20vernacula%20-%20sertao.pdf)
+- Enfeites do cangaço nos anos 1920 e 1930: [Pesquisa Fapesp](https://revistapesquisa.fapesp.br/a-cor-que-invadiu-o-sert%C3%A3o/) e [Dobras](https://dobras.emnuvens.com.br/dobras/article/download/1652/823/5676)
 - A palma só se espalhou no começo do século 20, e por isso não aparece: [Dialnet](https://dialnet.unirioja.es/descarga/articulo/7422272.pdf)
 
 Visto só no resumo de uma busca, sem ler a página: os sinais da leptospirose ([Manual MSD](https://www.msdmanuals.com/professional/infectious-diseases/spirochetes/leptospirosis), [LITFL](https://litfl.com/weil-disease/)) e o uso do salgueiro em 1876 ([James Lind Library](https://www.jameslindlibrary.org/maclagan-t-1876/)).
 
-Não conferido em fonte: os outros sinais das doenças em `regras/quadro.gd` e a dose do cólquico vieram do que o Claude já sabia. O jogo não serve de conselho médico.
+Não conferido em fonte, e escrito com o que o Claude já sabia: as cores e os panos do povo em 1878, os outros sinais das doenças em `regras/quadro.gd` e a dose do cólquico. O jogo não serve de conselho médico.

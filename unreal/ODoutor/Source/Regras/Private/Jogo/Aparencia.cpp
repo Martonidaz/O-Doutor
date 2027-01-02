@@ -20,6 +20,8 @@ Var Aparencia::CASTANHOS;
 Var Aparencia::CLAROS;
 // louros e ruivos
 Var Aparencia::GRISALHOS;
+// Pano de 1878, no sertão: o algodão da terra, cru ou lavado, e o que se tingia com anil, casca de pau, urucum e barro.
+// Sol e barrela desbotam tudo, e por isso não há cor viva em roupa de trabalho.
 Var Aparencia::PANOS;
 Var Aparencia::CALCAS;
 Var Aparencia::CHAPEUS;
@@ -54,20 +56,20 @@ void Aparencia::preparar() {
 	CLAROS = Var::lista({"8a6236"_t, "a8834e"_t, "8c4322"_t, "a3552b"_t});
 	GRISALHOS = Var::lista({"6a625c"_t, "8d8680"_t, "c9c4bc"_t, "e4e0d8"_t});
 	PANOS = Var::lista({
-		"6b7f94"_t,
-		"8a5a44"_t,
-		"5d7664"_t,
-		"a5713f"_t,
+		"d9cfb8"_t,
+		"c9bb9c"_t,
+		"6b7a8c"_t,
+		"8a6650"_t,
+		"b8a888"_t,
 		"7d6a4a"_t,
-		"5c4a61"_t,
+		"4f6074"_t,
 		"93805f"_t,
-		"4f6a78"_t,
-		"b5533f"_t,
-		"c08a4a"_t,
+		"9c5a48"_t,
+		"a8865c"_t,
 		"e0d6bf"_t,
-		"77505a"_t,
-		"3f6b62"_t,
-		"b99a5b"_t
+		"7a5a5c"_t,
+		"66705c"_t,
+		"8d99a2"_t
 	});
 	CALCAS = Var::lista({"3a3128"_t, "4a3b2a"_t, "5a4a38"_t, "6d5a43"_t, "2f3440"_t, "8a7a62"_t});
 	CHAPEUS = Var::dicio({
@@ -243,8 +245,8 @@ void Aparencia::roupas(Var dado, Var f, Tex idade, Bol dela) {
 	f["cor_roupa"] = de(dado, PANOS);
 	f["cor2"] = de(dado, PANOS);
 	f["cor3"] = de(dado, PANOS);
-	f["estampa"] = peso(dado, Var::dicio({{"lisa", 0.72}, {"listras", 0.13}, {"xadrez", 0.1}, {"barras", 0.05}}));
-	f["pe"] = peso(dado, Var::dicio({{"alpercata", 0.5}, {"descalco", 0.25}, {"sapato", 0.15}, {"bota", (dela ? Var(0.1) : Var(0.3))}}));
+	f["estampa"] = peso(dado, Var::dicio({{"lisa", 0.72}, {"listras", 0.18}, {"xadrez", 0.08}, {"barras", 0.02}}));  // o listrado é o algodão riscado
+	f["pe"] = peso(dado, Var::dicio({{"alpercata", 0.5}, {"descalco", 0.4}, {"sapato", 0.1}, {"bota", (dela ? Var(0.0) : Var(0.12))}}));
 	f["manga"] = peso(dado, Var::dicio({{"comprida", 0.4}, {"arregacada", 0.35}, {"curta", 0.2}, {"bufante", (dela ? Var(0.25) : Var(0.0))}}));
 	if (dela) {
 		f["cor_calca"] = f.at("cor_roupa");
@@ -260,11 +262,11 @@ void Aparencia::roupas(Var dado, Var f, Tex idade, Bol dela) {
 	} else {
 		f["cor_calca"] = de(dado, CALCAS);
 		f["usa_chapeu"] = dado.chama("randf", {}) < 0.65;
-		f["chapeu"] = peso(dado, Var::dicio({{"palha", 0.4}, {"couro", 0.25}, {"feltro", 0.2}, {"gorro", 0.08}, {"coco", 0.07}}));
+		f["chapeu"] = peso(dado, Var::dicio({{"palha", 0.48}, {"couro", 0.36}, {"feltro", 0.12}, {"gorro", 0.04}}));
 		f["cor_chapeu"] = CHAPEUS.at(f.at("chapeu"));
 		f["calca"] = peso(dado, Var::dicio({{"comprida", 0.65}, {"arregacada", 0.35}}));
 		f["pecas"] = Var::lista({"camisa"_t});
-		f.at("pecas").append(peso(dado, Var::dicio({{"suspensorio", 0.25}, {"colete", 0.2}, {"lenco", 0.2}, {"bornal", 0.2}, {"cinta", 0.1}, {"gibao", 0.1}, {"lisa", 0.3}})));
+		f.at("pecas").append(peso(dado, Var::dicio({{"suspensorio", 0.15}, {"colete", 0.07}, {"lenco", 0.15}, {"bornal", 0.25}, {"cinta", 0.12}, {"gibao", 0.18}, {"lisa", 0.4}})));
 		if (f.at("pecas").contem("gibao"_t) || f.at("pecas").contem("bornal"_t)) {
 			f["cor2"] = "7a5230"_t;
 		}
