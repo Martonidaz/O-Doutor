@@ -6,6 +6,7 @@ extends SceneTree
 
 const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
+const Plantas = preload("res://vila/plantas.gd")
 const PASTA := "res://../../unreal/ODoutor/Content/Dados/"
 const BYTES_POR_PONTO := 36  # posição (3 x 4), normal (3 x 4), cor (4 x 1) e lugar na textura (2 x 4)
 # O que anda ou muda durante o jogo sai à parte, e não como cenário.
@@ -33,6 +34,10 @@ func exportar() -> void:
 	await process_frame  # espera Partida e Som nascerem
 	var partida := root.get_node("Partida")
 	partida.vida_ligada = false
+	# A arte desta versão é própria. As texturas e as plantas entram antes de a vila nascer, e as construções, depois.
+	var arte: String = get_script().resource_path.get_base_dir() + "/arte/"
+	Plantas.detalhe = 2
+	load(arte + "texturas.gd").preparar()
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
 	var vila := current_scene
@@ -42,6 +47,7 @@ func exportar() -> void:
 		"pecas": [], "multidoes": [], "corpos": [], "luzes": [], "letreiros": [],
 		"materiais": materiais, "malhas": malhas, "pessoas": {},
 	}
+	load(arte + "construcoes.gd").vestir(vila)
 	vila.casa.show()  # o interior da casa do Bento some para quem está na rua
 	for filho in vila.get_children():
 		if filho is Node3D and not String(filho.name) in NAO_E_CENARIO:

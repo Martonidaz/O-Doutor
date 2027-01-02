@@ -74,7 +74,7 @@ func foto(nome: String, quem: Array) -> void:
 	var longe := 9.6 * quem.size() / 10.0
 	camera.position = Vector3(0, 1.3, longe * 0.8)
 	camera.look_at(Vector3(0, 0.98, 0))
-	for i in 12:
+	for i in 50:
 		if nome == "andar":
 			for alguem in fila:
 				alguem.animar(1.4, 0.0001 if i else 1.0)

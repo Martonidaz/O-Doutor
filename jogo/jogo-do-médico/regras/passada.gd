@@ -23,6 +23,8 @@ const JEITOS := {
 	"saltitante": {"abre": 0.50, "bracos": 1.3, "ginga": 0.03, "torce": 0.08, "pula": 0.07},
 	"vaqueiro": {"abre": 0.36, "bracos": 0.7, "ginga": 0.075, "torce": 0.08, "arqueia": 0.13},
 	"leve": {"abre": 0.36, "bracos": 0.6, "ginga": 0.045, "torce": 0.10},
+	# Do beribéri: o pé dorme, e a perna sobe demais para ele não arrastar.
+	"pisa_algodao": {"abre": 0.28, "bracos": 0.5, "ginga": 0.06, "torce": 0.03, "inclina": 0.05, "pula": 0.03, "tomba": 0.05},
 	"bebado": {"abre": 0.30, "bracos": 0.9, "ginga": 0.06, "torce": 0.10, "tomba": 0.13},
 }
 
@@ -42,3 +44,21 @@ static func cadencia(perna: float, a: float) -> float:
 # Quanto o quadril desce com as pernas abertas: a perna inclinada alcança menos altura.
 static func queda(perna: float, a: float) -> float:
 	return perna * (1.0 - cos(a))
+
+
+# O nome do andar diz o grosso; estes números dizem de quem ele é. Cada traço vai de -1 a 1 (vila/tracos.gd).
+# cabeca: quanto a cabeça balança; abertos: os braços longe do corpo; cotovelo: quanto ele dobra, em radianos
+# um_lado: um braço balança mais que o outro; pontas: os pés para fora (ou para dentro)
+static func pessoal(jeito: Dictionary, andar: Dictionary) -> Dictionary:
+	var novo := jeito.duplicate()
+	novo.abre = jeito.abre * (1.0 + 0.16 * andar.abre)
+	novo.bracos = jeito.bracos * (1.0 + 0.45 * andar.balanca)
+	novo.ginga = maxf(0.0, jeito.ginga * (1.0 + 0.4 * andar.ginga) + 0.015 * andar.ginga)
+	novo.torce = maxf(0.0, jeito.torce * (1.0 + 0.4 * andar.torce) + 0.03 * andar.torce)
+	novo.inclina = jeito.get("inclina", 0.0) + 0.035 * andar.inclina
+	novo.cabeca = 0.03 + 0.03 * andar.cabeca
+	novo.abertos = 0.10 + 0.09 * andar.abertos
+	novo.cotovelo = 0.30 + 0.28 * andar.cotovelo
+	novo.um_lado = 0.28 * andar.um_lado
+	novo.pontas = 0.10 + 0.14 * andar.pontas
+	return novo

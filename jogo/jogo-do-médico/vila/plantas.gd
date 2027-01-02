@@ -6,6 +6,8 @@ extends RefCounted
 # Com gomos, o raio sobe e desce em volta do círculo, e o tubo vira um cacto.
 
 static var prontas := {}
+# 1 no Godot, que roda no celular. A versão do Unreal desenha com 2: mais lados no tronco, folha menor e em maior número, e espinho.
+static var detalhe := 1
 
 
 static func tinta(cor: Color, dos_dois_lados := false) -> StandardMaterial3D:
@@ -25,7 +27,7 @@ static func tinta(cor: Color, dos_dois_lados := false) -> StandardMaterial3D:
 # gomos = 0 faz um galho liso; gomos = 8 faz as oito quinas do mandacaru.
 static func tubo(malha: SurfaceTool, linha: Array, raios: Array, cor: Color, gomos := 0) -> void:
 	# Galho com menos de 4 cm de raio fica com três lados: de longe ninguém conta.
-	var lados := gomos * 2 if gomos > 0 else (7 if raios[0] > 0.04 else 3)
+	var lados := (gomos * 2 if gomos > 0 else (7 if raios[0] > 0.04 else 3)) * detalhe
 	var aneis: Array[PackedVector3Array] = []
 	for i in linha.size():
 		var rumo: Vector3 = (linha[mini(i + 1, linha.size() - 1)] - linha[maxi(i - 1, 0)]).normalized()
@@ -43,9 +45,23 @@ static func tubo(malha: SurfaceTool, linha: Array, raios: Array, cor: Color, gom
 	for i in aneis.size() - 1:
 		for k in lados:
 			# No fundo do gomo a cor escurece, como uma sombra que nunca sai de lá.
-			var de := cor if gomos == 0 or k % 2 == 0 else cor.darkened(0.38)
-			var ate := cor if gomos == 0 or k % 2 == 1 else cor.darkened(0.38)
+			var de := cor.darkened(0.19 - 0.19 * cos(gomos * TAU * k / lados))
+			var ate := cor.darkened(0.19 - 0.19 * cos(gomos * TAU * (k + 1) / lados))
 			quadro(malha, [aneis[i][k], aneis[i][k + 1], aneis[i + 1][k + 1], aneis[i + 1][k]], [de, ate, ate, de])
+			if detalhe > 1 and gomos > 0 and k % (lados / gomos) == 0:
+				espinhos(malha, aneis[i][k], aneis[i + 1][k], (aneis[i][k] - linha[i]).normalized(), (aneis[i + 1][k] - aneis[i][k]).normalized())
+
+
+# Os espinhos nascem na quina do gomo, em tufos de três, a cada palmo.
+static func espinhos(malha: SurfaceTool, de: Vector3, ate: Vector3, fora: Vector3, rumo: Vector3) -> void:
+	var lado := fora.cross(rumo)
+	for n in int(de.distance_to(ate) / 0.11):
+		var raiz := de + rumo * 0.11 * (n + 0.5)
+		for abre: float in [-0.8, 0.0, 0.8]:
+			var ponta := raiz + (fora + lado * abre + rumo * 0.25 * abre).normalized() * 0.045
+			for ponto: Vector3 in [raiz - rumo * 0.003, ponta, raiz + rumo * 0.003]:
+				malha.set_color(Color("d8cdb0"))
+				malha.add_vertex(ponto)
 
 
 static func quadro(malha: SurfaceTool, p: Array, cores: Array) -> void:
@@ -73,6 +89,9 @@ static func braco_de_cacto(malha: SurfaceTool, de: Vector3, giro: float, afasta:
 
 # Uma copa: folhas soltas espalhadas na casca de um elipsoide. A de baixo é mais escura.
 static func copa(malha: SurfaceTool, dado: RandomNumberGenerator, meio: Vector3, raio: Vector3, quantas: int, folha: float, cor: Color) -> void:
+	if detalhe > 1:
+		quantas *= 3
+		folha *= 0.62
 	for i in quantas:
 		var rumo := Vector3(dado.randfn(), dado.randfn(), dado.randfn()).normalized()
 		var lugar := meio + rumo * raio * dado.randf_range(0.65, 1.0)
@@ -80,7 +99,7 @@ static func copa(malha: SurfaceTool, dado: RandomNumberGenerator, meio: Vector3,
 		var base := Basis.from_euler(Vector3(dado.randf() * TAU, dado.randf() * TAU, dado.randf() * TAU))
 		var a := base.x * folha
 		var b := base.y * folha * 0.6
-		for n: Vector3 in [-a, a + b, a - b]:  # um triângulo com a mesma área de um losango
+		for n: Vector3 in [-a, a + b, a - b] if detalhe == 1 else [-a, b, a, a, -b, -a]:  # um triângulo com a mesma área de um losango
 			malha.set_color(claro)
 			malha.set_normal((rumo + Vector3.UP * 0.4).normalized())
 			malha.add_vertex(lugar + n)
@@ -144,9 +163,6 @@ static func especie(nome: String, versao: int) -> Dictionary:
 				raios.append(maxf(0.17 * sin(PI * i / 8), 0.005))
 			tubo(corpo, linha, raios, Color("587a45"), 10)
 			tubo(corpo, [Vector3(0, 0.27, 0), Vector3(0, 0.36, 0), Vector3(0, 0.39, 0)], [0.075, 0.07, 0.01], Color("b0402e"))
-		"palma":
-			tem_folhas = false
-			raquetes(corpo, dado, Vector3.ZERO, Vector3.UP, 3)
 		"macambira":
 			tem_folhas = false
 			for i in 26:
@@ -236,56 +252,71 @@ static func especie(nome: String, versao: int) -> Dictionary:
 			galhos(corpo, dado, Vector3.ZERO, Vector3(dado.randfn() * 0.15, 1, dado.randfn() * 0.15).normalized(), 1.1, 0.075, 4, Color("b3a592"), pontas, 0.75)
 			for ponta: Vector3 in pontas:
 				copa(folhas, dado, ponta, Vector3(0.4, 0.35, 0.4), 12, 0.1, Color("6d9440"))
-		"carnauba":
+		"jurema":
+			# Jurema-preta: vários troncos escuros saindo do chão, tortos, e uma copa rala e espalhada.
+			var pontas := []
+			for i in 3:
+				var giro := TAU * i / 3 + dado.randf()
+				galhos(corpo, dado, Vector3.ZERO, Vector3(cos(giro) * 0.55, 1, sin(giro) * 0.55).normalized(), 1.25, 0.06, 2, Color("54453c"), pontas, 0.8)
+			for ponta: Vector3 in pontas:
+				copa(folhas, dado, ponta, Vector3(0.6, 0.25, 0.6), 12, 0.09, Color("65813f"))
+		"marmeleiro":
+			# Varas finas e retas, em touceira. Fecham o caminho de quem sai da estrada.
+			var pontas := []
+			for i in 5:
+				var giro := i * 2.4
+				var ponta := Vector3(cos(giro) * 0.7, dado.randf_range(1.7, 2.6), sin(giro) * 0.7)
+				tubo(corpo, [Vector3(cos(giro), 0, sin(giro)) * 0.08, ponta * Vector3(0.5, 0.55, 0.5), ponta], [0.03, 0.022, 0.01], Color("9a8c7c"))
+				pontas.append(ponta * Vector3(0.9, 0.85, 0.9))
+			for ponta: Vector3 in pontas:
+				copa(folhas, dado, ponta, Vector3(0.3, 0.5, 0.3), 9, 0.1, Color("7f9650"))
+		"barauna":
+			# A mais alta da caatinga seca: tronco grosso e quase preto, copa redonda.
 			sempre_verde = true
-			var altura := dado.randf_range(6.0, 8.0)
-			tubo(corpo, [Vector3.ZERO, Vector3(0.1, altura * 0.5, 0), Vector3(0.05, altura, 0)], [0.17, 0.13, 0.11], Color("8a7d68"))
-			for i in 24:
+			var pontas := []
+			galhos(corpo, dado, Vector3.ZERO, Vector3.UP, 2.6, 0.24, 3, Color("4a4038"), pontas, 0.7)
+			for ponta: Vector3 in pontas:
+				copa(folhas, dado, ponta, Vector3(0.95, 0.75, 0.95), 48, 0.13, Color("557a3c"))
+		"ouricuri":
+			# A palmeira do sertão e do agreste de Pernambuco. As folhas saem em fileiras, e as bases velhas ficam presas no tronco.
+			sempre_verde = true
+			var altura := dado.randf_range(3.5, 6.0)
+			tubo(corpo, [Vector3.ZERO, Vector3(0.05, altura * 0.6, 0), Vector3(0, altura * 0.75, 0), Vector3(0, altura, 0)], [0.17, 0.13, 0.2, 0.13], Color("75685a"))
+			for i in 16:
 				# O ângulo de ouro (2,4 radianos) espalha as folhas sem repetir direção.
-				leque(folhas, Vector3(0.05, altura, 0), i * 2.4, lerpf(1.3, -0.7, i / 23.0), Color("6f8f52"))
+				pena(folhas, Vector3(0, altura, 0), i * 2.4, lerpf(1.25, -0.15, i / 15.0), 2.3, Color("6f8a5a"))
+		"coqueiro":
+			# Só na beira do mar. O tronco é fino, inclinado, e a copa cai em arco.
+			sempre_verde = true
+			var altura := dado.randf_range(7.0, 10.0)
+			tubo(corpo, [Vector3.ZERO, Vector3(0.35, altura * 0.4, 0), Vector3(1.1, altura, 0)], [0.2, 0.14, 0.1], Color("8a7d6c"))
+			for i in 18:
+				pena(folhas, Vector3(1.1, altura, 0), i * 2.4, lerpf(1.1, -0.45, i / 17.0), 3.2, Color("5f8a44"))
+			for i in 5:
+				var onde := Vector3(1.1 + cos(i * 1.26) * 0.22, altura - 0.2, sin(i * 1.26) * 0.22)
+				tubo(corpo, [onde + Vector3.DOWN * 0.15, onde, onde + Vector3.UP * 0.13], [0.03, 0.13, 0.03], Color("7f8a3c"))
 	corpo.generate_normals()
 	var pronta := {"corpo": corpo.commit(), "folhas": null, "sempre_verde": sempre_verde}
 	if tem_folhas:
-		if nome == "carnauba":
+		if nome in ["ouricuri", "coqueiro"]:
 			folhas.generate_normals()
 		pronta.folhas = folhas.commit()
 	prontas[chave] = pronta
 	return pronta
 
 
-# As raquetes da palma: uma nasce da borda da outra.
-static func raquetes(malha: SurfaceTool, dado: RandomNumberGenerator, de: Vector3, rumo: Vector3, vezes: int) -> void:
-	var giro := dado.randf() * PI
-	var lado := rumo.cross(Vector3(cos(giro), 0.1, sin(giro))).normalized()
-	var frente := lado.cross(rumo).normalized() * 0.04
-	var alto := 0.24 + 0.05 * dado.randf()
-	var meio := de + rumo * alto * 0.9
-	var cor := Color("6d8f58").lightened(dado.randf() * 0.12)
-	for k in 12:
-		var a := lado * cos(TAU * k / 12) * alto * 0.65 + rumo * sin(TAU * k / 12) * alto
-		var b := lado * cos(TAU * (k + 1) / 12) * alto * 0.65 + rumo * sin(TAU * (k + 1) / 12) * alto
-		for face: Vector3 in [frente, -frente]:
-			var volta := [meio + face, meio + a, meio + b] if face == frente else [meio + face, meio + b, meio + a]
-			for ponto: Vector3 in volta:
-				malha.set_color(cor)
-				malha.add_vertex(ponto)
-	if vezes == 0:
-		return
-	for i in dado.randi_range(1, 2) + int(vezes == 3) * 2:
-		var novo := (rumo + lado * dado.randf_range(-0.9, 0.9) + frente * dado.randf_range(-12, 12)).normalized()
-		raquetes(malha, dado, meio + novo * alto * 0.75, novo, vezes - 1)
-
-
-# A folha da carnaúba é um leque de lâminas na ponta de um cabo.
-static func leque(malha: SurfaceTool, de: Vector3, giro: float, subida: float, cor: Color) -> void:
-	var fora := Vector3(cos(giro) * cos(subida), sin(subida), sin(giro) * cos(subida))
+# A folha das palmeiras parece uma pena: uma haste que cai em arco, com tiras dos dois lados.
+static func pena(malha: SurfaceTool, de: Vector3, giro: float, subida: float, comprida: float, cor: Color) -> void:
+	var fora := Vector3(cos(giro), 0, sin(giro))
 	var lado := Vector3(-sin(giro), 0, cos(giro))
-	var mao := de + fora * 0.7
-	quadro(malha, [de - lado * 0.02, de + lado * 0.02, mao + lado * 0.02, mao - lado * 0.02], [cor, cor, cor, cor])
-	for i in 9:
-		var abre := lerpf(-1.25, 1.25, i / 8.0)
-		var rumo := (fora * cos(abre) + lado * sin(abre)).normalized()
-		var largo := rumo.cross(fora.cross(lado)).normalized() * 0.055
-		var ponta := mao + rumo * 0.75 + Vector3.DOWN * 0.08
-		var tom := cor if subida > -0.2 else Color("a58f5c")  # as de baixo já secaram
-		quadro(malha, [mao, mao + rumo * 0.4 - largo, ponta, mao + rumo * 0.4 + largo], [tom.darkened(0.3), tom, tom, tom])
+	var antes := de
+	for i in range(1, 8):
+		var t := i / 7.0
+		# Como uma pedra jogada: avança sempre igual, sobe cada vez menos e cai.
+		var ponto := de + fora * comprida * t * cos(subida) + Vector3.UP * comprida * (t * sin(subida) - t * t * 0.55)
+		var tira := 0.5 * comprida * 0.42 * sin(PI * (0.15 + 0.8 * t))
+		var tom := cor if subida > 0.0 else Color("9a8a5c")  # as de baixo já secaram
+		for de_que_lado: float in [-1.0, 1.0]:
+			var ponta := (antes + ponto) / 2 + lado * tira * de_que_lado + fora * tira * 0.5 + Vector3.DOWN * tira * 0.35
+			quadro(malha, [antes, ponto, ponta, antes.lerp(ponta, 0.5)], [tom.darkened(0.25), tom.darkened(0.25), tom, tom])
+		antes = ponto

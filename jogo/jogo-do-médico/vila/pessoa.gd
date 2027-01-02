@@ -6,6 +6,7 @@ extends Node3D
 const Materiais = preload("res://vila/materiais.gd")
 const Corpo = preload("res://vila/corpo.gd")
 const Passada = preload("res://regras/passada.gd")
+const Jeitos = preload("res://vila/jeitos.gd")
 const Parado = preload("res://vila/parado.gd")
 const PASSOS_POR_METRO := 3.6  # quanto a fase da passada avança a cada metro
 const QUADRIL := 0.82  # altura do quadril, onde o tronco dobra
@@ -63,11 +64,25 @@ var feicoes := {}:
 	set(valor):
 		feicoes = valor
 		if valor.has("altura"):
-			scale = Vector3.ONE * float(valor.altura) / Corpo.ALTURA
+			# Dois homens de 1,70 m na ficha ficam a até 5 cm um do outro.
+			scale = Vector3.ONE * (float(valor.altura) + 0.025 * Corpo.Rosto.traco(valor, "altura")) / Corpo.ALTURA
 			if corpo:
 				corpo.scale = Vector3.ONE / scale
 		jeito = Passada.JEITOS[valor.get("andar", "comum")]
+		if valor.has("tracos"):
+			jeito = Passada.pessoal(jeito, valor.tracos.andar)
 		postura = valor.get("postura", 0.0)
+		var quadro: Dictionary = valor.get("quadro", {})
+		tremor = minf(quadro.get("tremor", 0.0), 1.0) if not quadro.is_empty() else tremor
+		if not quadro.is_empty():  # a doença anda por cima do andar de cada um
+			if quadro.has("andar"):
+				jeito = Passada.JEITOS[quadro.andar]
+				if valor.has("tracos"):
+					jeito = Passada.pessoal(jeito, valor.tracos.andar)
+			else:
+				jeito = jeito.duplicate()
+			jeito.abre = jeito.abre * (1.0 - 0.35 * minf(quadro.get("fraqueza", 0.0), 1.0))
+			postura = minf(postura + quadro.get("curva", 0.0), 0.55)
 		vestir()
 var jeito: Dictionary = Passada.JEITOS.comum
 var postura := 0.0  # a curva das costas de cada um. A da doença é a curvatura, e as duas somam
@@ -75,6 +90,16 @@ var sorte := randf() * TAU  # para ninguém balançar igual ao vizinho
 var passo := 0.0  # de 0 (parado) a 1 (andando)
 var baixou := 0.0  # quanto o quadril desceu neste passo
 var montando := false
+# A linguagem do corpo de cada um, que mora em vila/jeitos.gd.
+var medida := {}  # o que as mãos precisam saber do corpo; vazio é quem ainda não foi montado
+var descanso := [[], []]  # o giro de cada braço quando a pessoa está parada
+var sossego := 0.0  # de 0 (fazendo algo) a 1 (à toa)
+var mexi := false
+var tiquei := false  # já fez o barulho do tique desta vez
+var sacode := Vector3.ZERO  # quanto o tique da doença dobra o tronco agora
+var meus: Array[Vector3] = [Vector3(0, 0, 0.105), Vector3(0, 0, -0.105), Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]  # como deixei ombros, cotovelos e pescoço
+var braco_e := 0.0  # quanto o andar pediu de cada braço
+var braco_d := 0.0
 var corpo: StaticBody3D  # o corpo parado na rua, para quem tem um
 
 # As cenas mudam estes dois aos poucos: 0.28 é curvado, 0 é ereto.
@@ -120,6 +145,10 @@ func _process(delta: float) -> void:
 	%Tronco.rotation.x = curvatura + postura
 	# O tremor da febre: uma onda rápida e pequena.
 	%Tronco.rotation.z = 0.012 * tremor * sin(tempo * 38.0)
+	if not medida.is_empty():
+		Jeitos.viver(self, delta)
+		%Tronco.rotation.x += sacode.x
+		%Tronco.rotation.z += sacode.z
 	if luta > 0:
 		%Tronco.rotation.y = torcao
 		return
@@ -130,6 +159,25 @@ func _process(delta: float) -> void:
 		%Tronco.rotation.x += float(jeito.get("inclina", 0.0)) * passo
 		%Tronco.rotation.y = -float(jeito.torce) * sin(fase) * passo
 		%Tronco.rotation.z += 0.018 * sin(tempo * 0.7 + sorte) * (1.0 - passo) + pender()
+
+
+# Põe (ou tira) a doença de alguém. O quadro vem de regras/quadro.gd; vazio é estar bom.
+func adoecer(quadro: Dictionary) -> void:
+	var novas := feicoes.duplicate()
+	novas.erase("quadro")
+	tremor = 0.0
+	if not quadro.is_empty():
+		novas.quadro = quadro
+	feicoes = novas
+
+
+# Chamado por vila/corpo.gd quando o corpo fica pronto: mede onde as mãos desta pessoa pousam.
+func repousar(f: Dictionary) -> void:
+	if not f.has("tracos"):
+		return
+	medida = Jeitos.medidas(f, Corpo)
+	var maos: Array = Jeitos.DOENTE.get(f.get("quadro", {}).get("mao", ""), Jeitos.PARADO[f.tracos.repouso])
+	descanso = maos.map(func(qual: String) -> Array: return Jeitos.giros(qual, medida) if qual else [])
 
 
 # Quanto o tronco vai para o lado: o peso passa para a perna de apoio.
@@ -146,12 +194,16 @@ func andar_do_seu_jeito(velocidade: float, delta: float) -> void:
 	var balanco := sin(fase) * abre
 	baixou = Passada.queda(QUADRIL, balanco) - float(jeito.get("pula", 0.0)) * absf(cos(fase)) * passo
 	var arqueia: float = jeito.get("arqueia", 0.0) * passo
-	%PernaE.rotation = Vector3(balanco, 0, arqueia)
-	%PernaD.rotation = Vector3(-balanco * (1.0 - 0.45 * float(jeito.get("manca", 0.0))), 0, -arqueia)
+	var pontas: float = jeito.get("pontas", 0.0)
+	%PernaE.rotation = Vector3(balanco, pontas, arqueia)
+	%PernaD.rotation = Vector3(-balanco * (1.0 - 0.45 * float(jeito.get("manca", 0.0))), -pontas, -arqueia)
 	if luta > 0:
 		return
-	%BracoE.rotation.x = -balanco * float(jeito.bracos)
-	%BracoD.rotation.x = balanco * float(jeito.bracos) * (0.3 if tem_maleta or feicoes.get("bengala", false) else 1.0)
+	braco_e = -balanco * float(jeito.bracos)
+	braco_d = balanco * float(jeito.bracos) * (0.3 if tem_maleta or feicoes.get("bengala", false) else 1.0)
+	if medida.is_empty() or posando:
+		%BracoE.rotation.x = braco_e
+		%BracoD.rotation.x = braco_d
 
 
 # Balança pernas e braços conforme a velocidade, em metros por segundo.

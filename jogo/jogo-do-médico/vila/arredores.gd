@@ -138,7 +138,7 @@ func cemiterio(lugar: Node3D) -> void:
 # --- Feira -------------------------------------------------------------------
 
 func feira(lugar: Node3D) -> void:
-	disco(10.5, 0.02, Vector3(0, 0.01, 0), Materiais.areia(Color("d8ae78")), lugar)
+	disco(10.5, 0.02, Vector3(0, 0.01, 0), Materiais.areia(Color("b8966f")), lugar)
 	var madeira := Materiais.madeira(Color("7a5638"))
 	var panos: Array[Color] = [Color("c8453a"), Color("e3b23c"), Color("3f7f8f"), Color("7fa05a"), Color("d8683a")]
 	for i in panos.size():
@@ -206,7 +206,7 @@ func mina(lugar: Node3D) -> void:
 func arraial(lugar: Node3D) -> void:
 	var c := lugar.position
 	mapa.estrada(c + Vector3(-18, 0.005, 0), Vector2(31, 2.6))
-	disco(9.0, 0.02, Vector3(0, 0.01, 0), Materiais.areia(Color("d8ae78")), lugar)
+	disco(9.0, 0.02, Vector3(0, 0.01, 0), Materiais.areia(Color("b8966f")), lugar)
 	for item: Array in [[-3.0, -9.0, 0.0], [5.0, -9.0, 0.0], [-3.0, 9.0, 2.0], [5.0, 9.0, 2.0]]:
 		# 0 olha para o sul e 2 para o norte: as quatro portas dão para o terreiro.
 		mapa.casa(c + Vector3(item[0], 0, item[1]), item[2], 0.9)

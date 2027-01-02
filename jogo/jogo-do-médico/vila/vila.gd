@@ -10,6 +10,7 @@ const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
 const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
 const Casos = preload("res://regras/casos.gd")
+const Quadro = preload("res://regras/quadro.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
@@ -315,12 +316,43 @@ func receber_paciente() -> void:
 	Aparencia.vestir($Pacientes/Filha, "parente de " + ficha.nome, roupa_de(ficha.veste_parente))
 	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 	var vez: Dictionary = Partida.atendimento()
+	vez.quadro = quadro_da_vez(vez)
 	$Encenacao.preparar(vez, tonho)
+	Som.doentes = {ficha.nome: vez.quadro.get("voz", {})}
 	var t: Dictionary = textos_dos_casos
 	var qual: String = "volta" if vez.volta else vez.tipo
 	if t.objetivo.has(qual):
 		objetivo.text = Cidades.LISTA[Partida.cidade].nome + ". " + t.objetivo[qual].format({"nome": ficha.nome,
 			"bicho": t.bichos.get(vez.get("bicho", ""), ""), "ferida": Casos.nome_de(vez.doenca) if vez.tipo == "ferida" else ""})
+
+
+# O corpo adoece antes de a consulta começar: a doença é sorteada aqui, e a tela da consulta usa a mesma.
+func quadro_da_vez(vez: Dictionary) -> Dictionary:
+	if vez.tipo in ["bicho", "pedido"]:
+		return {}
+	var tabela: Dictionary = Casos.TIPOS[vez.tipo]
+	if not vez.has("sorteado"):
+		var dado := RandomNumberGenerator.new()
+		dado.seed = hash([Partida.semente, Partida.dia, Partida.atendidos_hoje, ficha.id, "doença"])
+		vez.sorteado = {"doenca": vez.doenca, "sinais": Doencas.sinais_de(vez.doenca, dado, tabela.sinais)} if vez.doenca != "" \
+			else Doencas.sortear(dado, Partida.chove(), tabela.doencas, tabela.sinais)
+	return Quadro.de(vez.sorteado.doenca, vez.sorteado.sinais, vez.fase, ficha.id)
+
+
+# Quem se tratou com o doutor anda pela vila melhorando, ou piorando, à vista de todos.
+func adoecer(boneco: Node3D, id: String) -> void:
+	var pendente := {}
+	for caso in Partida.pendentes:
+		if caso.paciente == id:
+			pendente = caso
+	var retorno := {}
+	for volta in Partida.retornos:
+		if volta.paciente == id:
+			retorno = volta
+	var quadro := Quadro.na_vila(Partida.prontuario.get(id, {}).get("casos", []), pendente, retorno, Partida.dia, id)
+	if not quadro.is_empty() or boneco.feicoes.has("quadro"):
+		boneco.adoecer(quadro)
+	Som.doentes[ficha_de(id).get("nome", id)] = quadro.get("voz", {})
 
 
 # A roupa escrita em consulta.json, com os nomes que o boneco usa.
@@ -1141,6 +1173,22 @@ func abrir_consulta() -> void:
 func encenar(acao: String, quem: Dictionary) -> void:
 	var elenco: Array[Node3D] = [jogador.boneco, tonho, $Pacientes/Filha]
 	await $Encenacao.encenar(acao, elenco, camera_da_conversa, quem)
+	aliviar(acao)
+
+
+# Depois do remédio: o curativo fica, a dor cede um pouco, e a cor ainda demora a voltar.
+func aliviar(acao: String) -> void:
+	var quadro: Dictionary = tonho.feicoes.get("quadro", {}).duplicate()
+	if quadro.is_empty() or acao == "admitir":
+		return
+	quadro.curativo = acao == "operar"
+	for campo: String in ["suor", "dor", "tremor", "lagrima"]:
+		if quadro.has(campo):
+			quadro[campo] *= 0.45
+	if acao == "ouvir":  # quem foi ouvido se endireita
+		quadro.curva = 0.0
+		quadro.erase("mao")
+	tonho.adoecer(quadro)
 
 
 func fechar_consulta(tela: Control) -> void:

@@ -2,6 +2,7 @@ extends RefCounted
 # Quem é quem: devolve a aparência de cada pessoa. Quem tem nome tem ficha em textos/aparencias.json.
 # Quem só passa na rua é sorteado, sempre do mesmo jeito: o vizinho de ontem é o vizinho de hoje.
 
+const Tracos = preload("res://vila/tracos.gd")
 const ARQUIVO := "res://textos/aparencias.json"
 const CORES := ["cor_roupa", "cor_calca", "cor_pele", "cor_chapeu"]
 const INTERRUPTORES := ["usa_chapeu", "usa_saia", "usa_veu", "cangaco", "tem_maleta", "tem_febre"]
@@ -46,7 +47,8 @@ static func vestir(boneco: Node3D, nome: String, por_cima := {}, semente := 0) -
 	var do_paciente := nome.trim_prefix("parente de ")
 	boneco.set_meta("pessoa", chave(nome).get_slice(",", 0))  # "Inácia, moça" é Inácia
 	if tem(nome):
-		por(boneco, envelhecer(ler().pessoas[chave(nome)], mudancas.get(chave(nome), {})), por_cima)
+		var ficha := envelhecer(ler().pessoas[chave(nome)], mudancas.get(chave(nome), {}))
+		por(boneco, ficha.merged({"tracos": Tracos.de_nome(chave(nome), ler().pessoas[chave(nome)])}), por_cima)
 	elif nome != do_paciente and ler().parentes.has(do_paciente):
 		por(boneco, parente(do_paciente), por_cima)
 	elif ler().papeis.has(nome):
@@ -156,6 +158,7 @@ static func sortear(semente: int, dia := 0, fixo := {}) -> Dictionary:
 	roupas(dado, f, idade, dela)
 	f.merge(fixo, true)
 	f.erase("idade")
+	f.tracos = Tracos.sortear(semente, f)
 	return f
 
 

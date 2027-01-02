@@ -2,6 +2,8 @@ extends RefCounted
 # Um caderno de triângulos. Cada forma entra aqui já pintada, e no fim sai uma peça só.
 # Uma peça é um pedido à placa de vídeo, tenha ela uma cor ou vinte: por isso juntar deixa o jogo leve.
 
+static var detalhe := 1  # quantas vezes mais redonda sai cada forma: 2 na versão do Unreal
+
 var pontos := PackedVector3Array()
 var normais := PackedVector3Array()
 var cores := PackedColorArray()
@@ -31,6 +33,8 @@ func ponto(lugar: Vector3, normal: Vector3, cor: Color) -> void:
 
 # Um elipsoide: uma bola com um raio para cada eixo. Os pontos andam em latitude (i) e longitude (j).
 func bola(centro: Vector3, raios: Vector3, cor: Color, lados := 10, aneis := 6, giro := Basis.IDENTITY) -> void:
+	lados *= detalhe
+	aneis *= detalhe
 	var base := pontos.size()
 	var volta := PackedVector2Array()
 	for j in lados + 1:
@@ -60,6 +64,9 @@ func costurar(base: int, linhas: int, colunas: int) -> void:
 # Um torno de oleiro: cada anel é [altura, raio dos lados, raio da frente, quanto vai para a frente].
 # Vai de "de" até "ate", em radianos, com o zero bem na frente. "tinta" dá a cor de cada quadradinho.
 func torno(aneis: Array, tinta: Callable, lados := 14, de := 0.0, ate := TAU, centro := Vector3.ZERO) -> void:
+	var em_cada := detalhe  # a estampa não muda: cada quadradinho dela vira quatro
+	lados *= em_cada
+	aneis = alisar(aneis, em_cada)
 	var direcoes := PackedVector2Array()
 	for j in lados + 1:
 		var angulo := lerpf(de, ate, float(j) / lados)
@@ -82,7 +89,7 @@ func torno(aneis: Array, tinta: Callable, lados := 14, de := 0.0, ate := TAU, ce
 			setas.append(Vector3(direcao.x * fundo, sobe * fundo, direcao.y * largo).normalized())
 	for i in ultimo:
 		for j in lados:
-			var cor: Color = tinta.call(i, j)
+			var cor: Color = tinta.call(i / em_cada, j / em_cada)
 			var base := pontos.size()
 			var a := i * (lados + 1) + j
 			var b := a + lados + 1
@@ -92,8 +99,31 @@ func torno(aneis: Array, tinta: Callable, lados := 14, de := 0.0, ate := TAU, ce
 			indices.append_array([base, base + 1, base + 2, base + 1, base + 3, base + 2])
 
 
+# Põe anéis entre os anéis, por uma curva que passa por todos eles. Onde há quina de propósito, a curva a respeita.
+static func alisar(aneis: Array, vezes: int) -> Array:
+	if vezes == 1 or aneis.size() < 3:
+		if vezes > 1:
+			return range(vezes + 1).map(func(i: int) -> Array: return range(4).map(func(n: int) -> float: return lerpf(aneis[0][n], aneis[1][n], float(i) / vezes)))
+		return aneis
+	var novos := []
+	for i in aneis.size() - 1:
+		for passo in vezes:
+			var t := float(passo) / vezes
+			var novo := []
+			for n in 4:
+				var de: float = aneis[i][n]
+				var ate: float = aneis[i + 1][n]
+				var antes: float = aneis[maxi(i - 1, 0)][n]
+				var depois: float = aneis[mini(i + 2, aneis.size() - 1)][n]
+				novo.append(clampf(cubic_interpolate(de, ate, antes, depois, t), minf(de, ate), maxf(de, ate)) if n else lerpf(de, ate, t))
+			novos.append(novo)
+	novos.append(aneis[-1])
+	return novos
+
+
 # Um cano entre dois pontos, com as pontas fechadas.
 func cano(de: Vector3, ate: Vector3, raio_de: float, raio_ate: float, cor: Color, lados := 6) -> void:
+	lados *= detalhe
 	var eixo := (ate - de).normalized()
 	var lado := eixo.cross(Vector3.RIGHT if absf(eixo.x) < 0.9 else Vector3.UP).normalized()
 	var outro := lado.cross(eixo)

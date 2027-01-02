@@ -120,11 +120,19 @@ UMaterialInterface* UFormas::Tinta(int32 Qual)
 			Nova->SetVectorParameterValue(TEXT("Escala"), FLinearColor(T.escala[0], T.escala[1], T.escala[2]));
 		}
 	}
+	if (!T.relevo.empty() && T.no_mundo)
+	{
+		if (UTexture2D* Desenho = Textura(T.relevo, true))
+		{
+			Nova->SetTextureParameterValue(TEXT("Relevo"), Desenho);
+			Nova->SetScalarParameterValue(TEXT("Altura"), T.altura);
+		}
+	}
 	Tintas.Add(Qual, Nova);
 	return Nova;
 }
 
-UTexture2D* UFormas::Textura(const std::string& Nome)
+UTexture2D* UFormas::Textura(const std::string& Nome, bool bRelevo)
 {
 	const FString Chave = Texto(Nome);
 	if (const TObjectPtr<UTexture2D>* Pronta = Texturas.Find(Chave))
@@ -136,6 +144,7 @@ UTexture2D* UFormas::Textura(const std::string& Nome)
 	{
 		Nova->AddressX = TA_Wrap;
 		Nova->AddressY = TA_Wrap;
+		Nova->SRGB = !bRelevo;  // no relevo, os três números são uma direção, e não uma cor
 		Nova->UpdateResource();
 	}
 	else

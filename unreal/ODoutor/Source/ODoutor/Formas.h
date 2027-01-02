@@ -26,7 +26,7 @@ public:
 	doutor::Mundo Mundo;
 
 private:
-	UTexture2D* Textura(const std::string& Nome);
+	UTexture2D* Textura(const std::string& Nome, bool bRelevo = false);
 
 	UPROPERTY()
 	TMap<int32, TObjectPtr<UStaticMesh>> Feitas;

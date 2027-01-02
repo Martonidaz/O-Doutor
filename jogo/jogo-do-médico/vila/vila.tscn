@@ -50,7 +50,7 @@ tonemap_mode = 2
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.925, 0.796, 0.608, 1)
-fog_density = 0.6
+fog_density = 0.48
 fog_sky_affect = 0.0
 fog_depth_begin = 25.0
 fog_depth_end = 110.0
@@ -199,59 +199,6 @@ top_radius = 0.06
 bottom_radius = 0.06
 height = 1.8
 radial_segments = 8
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_39"]
-top_radius = 8.5
-bottom_radius = 34
-height = 17
-radial_segments = 9
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_40"]
-albedo_color = Color(0.525, 0.412, 0.310, 1)
-roughness = 0.9
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_41"]
-top_radius = 10.0
-bottom_radius = 40
-height = 13
-radial_segments = 9
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_42"]
-top_radius = 9.5
-bottom_radius = 38
-height = 20
-radial_segments = 9
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_43"]
-top_radius = 7.5
-bottom_radius = 30
-height = 14
-radial_segments = 9
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_44"]
-top_radius = 8.5
-bottom_radius = 34
-height = 15
-radial_segments = 9
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_45"]
-top_radius = 9.0
-bottom_radius = 36
-height = 14
-radial_segments = 9
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_46"]
-top_radius = 10.0
-bottom_radius = 40
-height = 16
-radial_segments = 9
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="folha"]
@@ -487,43 +434,6 @@ transform = Transform3D(0.80296, 0, 0.89177, 0, 1.2, 0, -0.89177, 0, 0.80296, 13
 [node name="Cacto9" parent="Plantas" instance=ExtResource("5")]
 transform = Transform3D(-1.19106, 0, -0.14624, 0, 1.2, 0, 0.14624, 0, -1.19106, 7, 0, -30)
 
-[node name="Morros" type="Node3D" parent="."]
-
-[node name="Morro1" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 8.2, -70)
-mesh = SubResource("CylinderMesh_39")
-material_override = SubResource("StandardMaterial3D_40")
-
-[node name="Morro2" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 6.2, -92)
-mesh = SubResource("CylinderMesh_41")
-material_override = SubResource("StandardMaterial3D_40")
-
-[node name="Morro3" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 9.7, -80)
-mesh = SubResource("CylinderMesh_42")
-material_override = SubResource("StandardMaterial3D_40")
-
-[node name="Morro4" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 6.7, -20)
-mesh = SubResource("CylinderMesh_43")
-material_override = SubResource("StandardMaterial3D_40")
-
-[node name="Morro5" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 7.2, -5)
-mesh = SubResource("CylinderMesh_44")
-material_override = SubResource("StandardMaterial3D_40")
-
-[node name="Morro6" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 6.7, 65)
-mesh = SubResource("CylinderMesh_45")
-material_override = SubResource("StandardMaterial3D_40")
-
-[node name="Morro7" type="MeshInstance3D" parent="Morros"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 7.7, 75)
-mesh = SubResource("CylinderMesh_46")
-material_override = SubResource("StandardMaterial3D_40")
-
 [node name="Pacientes" type="Node3D" parent="."]
 
 [node name="Tonho" parent="Pacientes" instance=ExtResource("3")]
@@ -702,7 +612,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -7.4)
 [node name="CameraDaConversa" type="Camera3D" parent="."]
 transform = Transform3D(0, 0.06976, -0.99756, 0, 0.99756, 0.06976, 1, 0, 0, 1.6, 1.55, -6.3)
 fov = 50.0
-far = 150.0
+far = 320.0
 
 [node name="Jogador" parent="." instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)

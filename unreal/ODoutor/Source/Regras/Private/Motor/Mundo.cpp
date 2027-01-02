@@ -132,6 +132,8 @@ static Tinta ler_tinta(const Var& f) {
 	t.dois_lados = f.contem("dois_lados");
 	t.no_mundo = f.get("no_mundo", 0).i() != 0;
 	t.textura = f.get("textura", "").s();
+	t.relevo = f.get("relevo", "").s();
+	t.altura = f.get("altura", 0.0).f();
 	for (int i = 0; i < 3; ++i) {
 		t.escala[i] = f.contem("escala") ? f.at("escala").at(i).f() : 1.0;
 	}

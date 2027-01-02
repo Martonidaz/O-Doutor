@@ -27,6 +27,8 @@ struct Tinta {
 	bool pintada, sem_luz, transparente, dois_lados, no_mundo;
 	std::string textura;  // o nome do arquivo em Dados/texturas, ou ""
 	double escala[3];
+	std::string relevo;  // a textura que diz para onde cada ponto da superfície olha, ou ""
+	double altura;  // quanto desse relevo aparece
 };
 struct Junta { std::string nome; int pai, forma, tinta; Medidas base; };  // forma -1: só uma dobra, sem nada para ver
 struct Corpo { std::vector<Junta> juntas; double tamanho; std::string jeito; };

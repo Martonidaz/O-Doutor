@@ -34,6 +34,26 @@ return Cor * pintura * desenho;
 """
 
 
+# O relevo: as mesmas três colagens, mas cada ponto da textura diz para onde a superfície olha ali.
+# Somar esse desvio à direção da parede faz a luz ver grão, trinca e fresta onde a forma é lisa.
+RELEVO = """
+float3 n = normalize(N);
+if (Altura < 0.01)
+{
+	return n;
+}
+float3 m = float3(P.y, P.z, -P.x) * 0.01 * Escala;
+float3 peso = pow(abs(float3(N.y, N.z, N.x)), 4);
+peso /= max(peso.x + peso.y + peso.z, 0.0001);
+float2 a = Texture2DSample(Relevo, RelevoSampler, float2(m.z, -m.y)).rg * 2 - 1;
+float2 b = Texture2DSample(Relevo, RelevoSampler, m.xz).rg * 2 - 1;
+float2 c = Texture2DSample(Relevo, RelevoSampler, float2(m.x, -m.y)).rg * 2 - 1;
+// Em metros do Godot: para a direita da textura e para cima dela, em cada um dos três lados.
+float3 desvio = float3(0, a.y, a.x) * peso.x + float3(b.x, 0, -b.y) * peso.y + float3(c.x, c.y, 0) * peso.z;
+return normalize(n + float3(-desvio.z, desvio.x, desvio.y) * Altura);
+"""
+
+
 # A última demão, sobre a imagem pronta: o céu, a névoa e a passagem da luz para a tela. As contas são as do Godot.
 OLHO = """
 float3 luz = Cena.rgb;
@@ -45,7 +65,7 @@ if (Fundo > 1000000)
 }
 else
 {
-	luz = lerp(luz, Nevoa, smoothstep(2500, Longe, Fundo) * 0.6);
+	luz = lerp(luz, Nevoa, smoothstep(2500, Longe, Fundo) * lerp(0.48, 0.22, smoothstep(Longe * 0.9, Longe * 1.15, Fundo)));
 }
 // A curva "filmic" do Godot: abre as sombras e segura os claros.
 float3 x = max(luz, 0);
@@ -140,6 +160,19 @@ def fazer(nome, transparente=False, dois_lados=False, sem_luz=False):
         EDITOR.connect_material_property(conta, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     else:
         EDITOR.connect_material_property(conta, "", unreal.MaterialProperty.MP_BASE_COLOR)
+        relevo = no(material, unreal.MaterialExpressionTextureObjectParameter, -700, 1300)
+        relevo.set_editor_property("parameter_name", "Relevo")
+        relevo.set_editor_property("texture", unreal.load_asset("/Engine/EngineMaterials/DefaultNormal"))
+        relevo.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+        material.set_editor_property("tangent_space_normal", False)
+        rumo = escrita(material, nome, RELEVO, [
+            ("Altura", numero(material, "Altura", 0.0, 1400), ""),
+            ("Escala", entradas[5][1], ""),
+            ("Relevo", relevo, ""),
+            ("P", entradas[7][1], ""),
+            ("N", entradas[8][1], ""),
+        ])
+        EDITOR.connect_material_property(rumo, "", unreal.MaterialProperty.MP_NORMAL)
         EDITOR.connect_material_property(brilho, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
         EDITOR.connect_material_property(numero(material, "Aspereza", 1.0, 1050), "", unreal.MaterialProperty.MP_ROUGHNESS)
         EDITOR.connect_material_property(numero(material, "Metal", 0.0, 1130), "", unreal.MaterialProperty.MP_METALLIC)
