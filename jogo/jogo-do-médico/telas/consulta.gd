@@ -242,7 +242,7 @@ func mostrar_remedios() -> void:
 		var custo: int = Partida.custo_do_remedio(remedio)
 		var preco := "sem custo"
 		if custo > 0:
-			preco = "1 moeda" if custo == 1 else "%d moedas" % custo
+			preco = "%d$000" % custo  # em mil-réis, como em regras/dinheiro.gd
 		if custo > 0 and Partida.doses_a_mao() > 0:
 			preco = "usa uma dose caseira"
 		var novo := botao(remedios, "%s     (%s)" % [textos.remedios[remedio].nome, preco], escolher.bind("tratar", remedio))
@@ -467,7 +467,7 @@ func concluir(efeito: Dictionary) -> void:
 	lugar.show()
 	# Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
 	# %+d escreve o número sempre com sinal: +12 ou -4.
-	resultado.text = "%+d moedas" % efeito.agora
+	resultado.text = "%+d$000" % efeito.agora
 	resultado.visible = efeito.agora != 0
 	perguntas.hide()
 	opcoes.hide()

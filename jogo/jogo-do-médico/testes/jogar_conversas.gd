@@ -120,7 +120,7 @@ func jogar() -> void:
 	await falar_com(juca)
 	conferir("Juca começa a conversa", "minha mula morreu" in vila.painel.get_node("%Texto").text)
 	await foto("1-juca")
-	await apertar("Dar as cinco moedas")
+	await apertar("Dar os cinco mil-réis")
 	conferir("a resposta puxa outra rodada", botoes().size() == 4)  # duas perguntas, a briga e a saída
 	await apertar("\"E a sela sem mula")
 	await foto("2-juca-segunda-rodada")
@@ -134,7 +134,8 @@ func jogar() -> void:
 
 	var rua: Array = vila.get_node("Gente").get_children().filter(func(no: Node) -> bool: return no.papel == "passante" and no.minha_voz() == "passante mulher 1")
 	var passante: Node3D = rua[0]
-	for outro: Node in vila.get_node("Gente").get_children():
+	# Um cachorro ou um gato que passe encostado no médico fica com o botão de falar.
+	for outro: Node in vila.get_node("Gente").get_children() + vila.get_node("Bichos").get_children():
 		if outro != passante:
 			outro.queue_free()
 	passante.falta = INF

@@ -564,7 +564,7 @@ func respostas(id: String) -> Array:
 		if resposta.has("falha"):
 			texto += "     (%s: %d%%)" % [textos.jeitos[resposta.jeito], chance(resposta.jeito, quem)]
 		elif int(resposta.get("dinheiro", 0)) < 0:
-			texto += "     (%d moedas)" % -int(resposta.dinheiro)
+			texto += "     (%d$000)" % -int(resposta.dinheiro)
 		opcoes.append(opcao(texto, responder.bind(id, resposta), Regras.pode_escolher(Partida, resposta)))
 	# Dá para sair do meio de qualquer conversa e voltar depois, menos das que acontecem só uma vez.
 	if passo.tipo == "conversa":

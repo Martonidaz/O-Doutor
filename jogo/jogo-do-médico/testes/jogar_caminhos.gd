@@ -170,7 +170,7 @@ func comercio() -> void:
 	conferir("a placa tem as sete vidas e o coração", vila.painel.get_node("%Opcoes").get_child_count() == 9 and texto().contains("doutor"))
 	await foto("painel_placa")
 	await apertar("Comerciante")
-	conferir("a tábua diz o que se pede", texto().contains("20 moedas"))
+	conferir("a tábua diz o que se pede", texto().contains("20 mil-réis"))
 	await foto("painel_tabua")
 	await apertar("Marcar no mapa")
 	conferir("e o mapa guarda", vila.caminhos.no_mapa().any(func(item: Array) -> bool: return item[2]) and not vila.conversando)

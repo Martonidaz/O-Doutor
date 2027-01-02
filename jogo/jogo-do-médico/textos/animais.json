@@ -7,15 +7,15 @@
   },
   "de_outro": "E   Saber de quem é {nome}",
   "cuidar": "E   Cuidar de {nome}",
-  "comida": {"cachorro": "E   Dar um osso ao cachorro (1 moeda)", "gato": "E   Dar um peixe ao gato (1 moeda)"}
+  "comida": {"cachorro": "E   Dar um osso ao cachorro (1$000)", "gato": "E   Dar um peixe ao gato (1$000)"}
  },
  "dono": {
   "texto": "O dono é {dono}. Sem licença, ninguém leva.",
-  "a_venda": "Está à venda por {preco} moedas, na selaria.",
+  "a_venda": "Está à venda por {preco} mil-réis, na selaria.",
   "exige": "É bicho de gênio forte: pede montaria nível {exige}.",
   "missao": "Explicar que é para levar gente ou carga da missão",
   "pedir": "Pedir emprestado até a noite     (convencer: {chance}%)",
-  "alugar": "Pagar o aluguel do dia     (moedas: {aluguel})",
+  "alugar": "Pagar o aluguel do dia     ({aluguel} mil-réis)",
   "deixar": "Deixar onde está",
   "deu_a_missao": "{dono} ouve o motivo e concorda. É emprestado até a noite.",
   "alugou": "{dono} conta as moedas duas vezes. É seu até a noite.",

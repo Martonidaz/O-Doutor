@@ -102,7 +102,7 @@
   "escolher": "Escolher o que plantar",
   "novas": "As sementes que ainda não chegaram",
   "novas_titulo": "Sementes que faltam",
-  "cerca": "Levantar a cerca     ({n} moedas)",
+  "cerca": "Levantar a cerca     ({n} mil-réis)",
   "cercou": "Dois homens da feira fincaram as estacas antes do almoço. Um cobrou, o outro só opinou.",
   "cesta": "Mandar uma cesta de {n} comidas para os retirantes",
   "deu_cesta": "A cesta foi na garupa de um tropeiro. Voltou vazia, com um bilhete que ninguém soube ler. Você leu: \"Deus lhe pague.\"",
@@ -147,8 +147,8 @@
   },
   "vara": "E   Falar com Seu Libório",
   "vara_titulo": "Seu Libório, o pescador",
-  "vara_fala": "Doutor, peixe não paga consulta, mas enche barriga. Tenho uma vara a mais. Quatro moedas, ou o senhor me cura esta mão com uma erva.",
-  "vara_moedas": "Pagar 4 moedas pela vara",
+  "vara_fala": "Doutor, peixe não paga consulta, mas enche barriga. Tenho uma vara a mais. Quatro mil-réis, ou o senhor me cura esta mão com uma erva.",
+  "vara_moedas": "Pagar 4$000 pela vara",
   "vara_erva": "Tratar a mão dele com uma erva",
   "vara_nao": "Deixar para outro dia",
   "vara_paga": "Moeda na mão, vara no ombro. Lance no fundo, espere a boia sumir e puxe. Quando ele correr, deixe. Peixe é igual a doente: quem puxa demais perde.",
@@ -211,7 +211,7 @@
   "fechar": "Tocar em frente",
   "deve": {
    "fala": "Doutor, foi boi meu que entrou na sua roça. Eu vi a pegada, e boi não nega. Pago o estrago do meu bolso, que o coronel não paga nem o dele.",
-   "receber": "Receber {n} moedas",
+   "receber": "Receber {n} mil-réis",
    "perdoar": "Dizer que não é nada",
    "recebeu": "Está certo. Dívida paga, cabeça erguida. E faça uma cerca, doutor. Aqui quem se cerca é a planta, porque o boi não sabe ler.",
    "perdoou": "Não é nada? Doutor, foi o almoço de um dia inteiro. Eu não esqueço quem me deixa devendo sem me olhar de cima."
@@ -223,7 +223,7 @@
    "sim": "Deus lhe acrescente. Ele deve estar {onde}. Chegue devagar e chame. Ele segue qualquer um que pareça mãe.",
    "nao": "Tem doente esperando, eu sei. Bezerro também espera, mas berra mais.",
    "ainda": "Nada ainda? Ouça o berro. Ele deve estar {onde}.",
-   "achou": "Olhe quem voltou! A mãe estava sem dar leite de tristeza. Tome cinco moedas, e não diga ao coronel que eu perdi um."
+   "achou": "Olhe quem voltou! A mãe estava sem dar leite de tristeza. Tome cinco mil-réis, e não diga ao coronel que eu perdi um."
   },
   "onde": [
    "para trás das casas do poente, no lado do açude",
@@ -234,10 +234,10 @@
   "vaca": {
    "fala": "Doutor, o senhor entende de gente, mas gente é bicho também. A Estrela não come desde ontem e está com a barriga dura. O que eu faço?",
    "erva": "Dar um chá de erva à vaca     ({n}% de ela sarar, gasta 1 erva)",
-   "tonico": "Vender uma garrafa de tônico     (10 moedas)",
+   "tonico": "Vender uma garrafa de tônico     (10$000)",
    "nao_sei": "Dizer que de vaca não entende",
    "fez_erva": "Bebeu tudo e ainda lambeu o balde. Amanhã eu lhe digo. Se ela sarar, o coronel paga, que vaca ele não deixa morrer. Gente, já vi deixar.",
-   "fez_tonico": "Dez moedas... Está bem. Se serve para gente, há de servir para ela. O senhor nunca me enganou.",
+   "fez_tonico": "Dez mil-réis... Está bem. Se serve para gente, há de servir para ela. O senhor nunca me enganou.",
    "fez_nao_sei": "Pois é a primeira vez que um doutor me diz que não sabe. Vou chamar a rezadeira. Obrigado por não gastar o tempo da vaca."
   },
   "leite": {

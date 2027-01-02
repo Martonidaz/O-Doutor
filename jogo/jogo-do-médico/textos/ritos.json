@@ -63,6 +63,89 @@
    "bem": "Você acompanha: em pé, curvado, com a testa no chão. Do chão, todo mundo tem a mesma altura. \"Foi por isso que tiveram medo da gente\", diz o alufá, enrolando a esteira.",
    "vexame": "Você se ajoelha e fica. Quando acorda, estão todos de pé, esperando com paciência. \"A oração já acabou faz tempo\", diz o alufá. \"Mas o senhor parecia precisar.\"",
    "olhou": "Os quatro se curvam juntos. O mar, atrás, também."
+  },
+  "entrudo": {
+   "titulo": "Entrudo",
+   "hora": "à tarde, na frente da capela",
+   "quem": "Filó",
+   "texto": "A Câmara proibiu o entrudo por escrito, e a vila inteira está molhada. Voam limas de cera cheias de água de cheiro, e também água sem cheiro nenhum. \"Doutor seco é desperdício!\", grita Filó, com um balde atrás das costas. \"Entre, que a Quaresma é comprida!\"",
+   "bem": "A primeira lima acerta o chapéu. A segunda é sua, e acerta o sacristão. Ninguém aqui sabe mais quem é rico: todo mundo molhado tem a mesma cor de roupa. \"Agora o senhor é freguês\", diz Filó, e esvazia o balde.",
+   "vexame": "Você atira uma lima e cai junto com ela. Filó ajuda você a levantar. \"Hoje pode tudo, doutor. Menos atender doente desse jeito.\"",
+   "batida": "Um apito. Dois soldados leem a postura em voz alta, e a tinta escorre do papel molhado. Só você ficou parado. \"Nome?\", pergunta o mais seco dos dois. Filó já está atrás da igreja, com o balde cheio outra vez.",
+   "olhou": "Você olha de longe. De longe também molha."
+  },
+  "paixao": {
+   "titulo": "Procissão da Paixão",
+   "hora": "no fim da tarde, na frente da capela",
+   "quem": "Padre Elias",
+   "texto": "O sino não toca. A cruz está coberta de pano roxo, e as pessoas falam baixo, como em casa de doente. \"Hoje não se bate prego, não se varre a casa e não se briga\", diz o padre. \"Amanhã vocês recomeçam. Andem devagar, que ele também andou.\"",
+   "bem": "Você anda no passo dos mais velhos. Uma mulher leva no colo uma criança que não se mexe, e só na terceira esquina você entende que ela dorme. O padre põe a mão no seu ombro. \"O senhor ficou pálido, doutor. Eu também faço essa conta.\"",
+   "vexame": "No silêncio, você soluça. Depois soluça outra vez. O padre espera. \"Vá para casa, doutor. Hoje já morreu gente bastante nesta história.\"",
+   "olhou": "A procissão passa inteira, e o único barulho é o dos pés."
+  },
+  "judas": {
+   "titulo": "Malhação do Judas",
+   "hora": "de manhã, na frente da capela",
+   "quem": "Vintém",
+   "texto": "O Judas amanheceu pendurado, de palha, com um colete que todos conhecem e ninguém diz de quem é. As posturas proíbem. Os meninos não sabem ler. \"Cada um dá uma paulada, doutor!\", explica Vintém. \"Quem apanhou no ano passado dá duas!\"",
+   "bem": "Você dá a sua. Sai palha, e depois um botão de prata. Os meninos ficam quietos, olhando o botão. \"Esse é do colete do coronel\", diz Vintém. \"O Judas roubou!\" E todos batem de novo, com mais gosto.",
+   "vexame": "Você erra o Judas e acerta o poste. \"O Judas ganhou\", diz Vintém, e anota um ponto para ele no chão.",
+   "batida": "O soldado manda tirar o boneco. Tiram. Ele reconhece o colete, olha para os lados e manda pôr o seu nome no papel, porque o do dono do colete ele não escreve. \"Ano que vem tem outro\", diz Vintém. \"Traidor não falta.\"",
+   "olhou": "De longe, não dá para saber se é brincadeira. De perto, também não."
+  },
+  "finados": {
+   "titulo": "Noite de Finados",
+   "hora": "no fim da tarde, na frente da capela",
+   "quem": "Padre Elias",
+   "texto": "Há uma vela para cada nome, e faltou vela. As pessoas dividem: uma chama serve para dois irmãos, outra para uma rua inteira. \"Digam os nomes em voz alta\", pede o padre. \"Quem tem nome não está de todo enterrado.\"",
+   "bem": "Chega a sua vez. Você pensou que diria um nome e diz quatro. Ninguém estranha. A vela dura mais do que você esperava. \"Médico traz lista\", diz o padre, baixo. \"Eu também trago a minha.\"",
+   "vexame": "Você erra o nome de um morto, e a viúva está ao lado. Ela corrige, com paciência. O padre não diz nada. É pior.",
+   "olhou": "Você conta as velas de longe. Depois para de contar, porque conhece a conta."
+  },
+  "galo": {
+   "titulo": "Missa do Galo",
+   "hora": "à noite, na porta da capela",
+   "quem": "Padre Elias",
+   "texto": "O presépio tem um burro de barro, um boi sem chifre e um menino Jesus feito de sabugo de milho. \"Foi um menino daqui que fez\", diz o padre. \"Nasceu num curral, de mãe cansada, longe de médico. Nesta vila, ninguém precisa que eu explique.\"",
+   "bem": "À meia-noite, um galo canta na hora certa, e a vila inteira ri dentro da missa. Alguém lhe passa um pedaço de bolo de milho embrulhado em folha. \"Feliz Natal, doutor. Este ano o senhor também nasceu aqui.\"",
+   "vexame": "O galo canta, e você responde. O padre fecha os olhos. \"Um já bastava, doutor.\"",
+   "olhou": "A luz da capela sai pela porta e vai até a metade da rua. Você fica na outra metade."
+  },
+  "boi": {
+   "titulo": "Bumba meu boi",
+   "hora": "à noite, na frente da capela",
+   "quem": "Mestre Venâncio",
+   "texto": "O boi dança, adoece e morre, todo ano, do Natal até o dia de Reis. Então chamam o doutor, que é sempre um homem de chapéu, com remédio errado e letra feia. Mestre Venâncio abaixa a rabeca e olha para você. \"Este ano não precisamos fantasiar ninguém.\"",
+   "bem": "Você ausculta um boi de pano. Receita um clister, e a rua desaba de rir. Aplica um sopro no ouvido, e o boi levanta. Por um instante é tão fácil que dá vontade de chorar. \"Cobre caro!\", grita alguém. \"Este pagou com a vida!\"",
+   "vexame": "Você cai em cima do boi, e de dentro dele sai um palavrão. \"Dois mortos!\", anuncia Mestre Venâncio. \"Chamem outro doutor!\"",
+   "olhou": "O doutor da brincadeira receita três remédios ao contrário. Você conhece os três."
+  },
+  "constituicao": {
+   "titulo": "Festa da Constituição",
+   "hora": "no fim da tarde, na frente da capela",
+   "quem": "Seu Epaminondas",
+   "texto": "Em 25 de março de 1824, o primeiro imperador jurou a Constituição do Império. Seu Epaminondas pôs as bandeiras e a casaca. \"A lei será igual para todos\", ele lê em voz alta, e pede aos homens da roça que recuem um passo, por causa da poeira.",
+   "bem": "Você aplaude na hora certa, e isso é reparado. Atrás, um homem pergunta se a lei vale também para ele. Ninguém responde, e ele aplaude assim mesmo. \"Viva a Constituição!\", grita Seu Epaminondas.",
+   "vexame": "Você dá um viva no meio do discurso, a uma pessoa que não existe. \"Conste em ata\", diz Seu Epaminondas, \"que o doutor não consta.\"",
+   "olhou": "As bandeiras são duas. Uma delas é emprestada da outra cidade, e volta amanhã."
+  },
+  "independencia": {
+   "titulo": "Festa da Independência",
+   "hora": "no fim da tarde, na frente da capela",
+   "quem": "Seu Epaminondas",
+   "texto": "Sete de setembro. Há luminárias no chão, feitas de caco de telha e azeite, e cada casa acendeu a sua. \"O Brasil é livre desde 1822!\", anuncia Seu Epaminondas. Na última fila, uma mulher escravizada segura a luminária da patroa e olha para ele até o fim da frase.",
+   "bem": "Cantam o hino, cada um com uma letra. Quando apagam as luminárias, você leva a da mulher até o portão. Ela não agradece. \"Livre quem, doutor?\", ela pergunta, e não é para você responder.",
+   "vexame": "Você tenta acender uma luminária e acende a manga. Seu Epaminondas apaga com o copo d'água do discurso. \"A Pátria agradece o entusiasmo.\"",
+   "olhou": "Da escuridão, a rua parece um pedaço de céu que caiu sem quebrar."
+  },
+  "aniversario": {
+   "titulo": "Aniversário do imperador",
+   "hora": "no fim da tarde, na frente da capela",
+   "quem": "Seu Epaminondas",
+   "texto": "Dois de dezembro: Dom Pedro II faz anos, e a vila acende luminárias para um homem que nunca veio aqui. Seu Epaminondas pôs o retrato numa cadeira. \"Sua Majestade está entre nós!\" Um menino pergunta se ele quer água.",
+   "bem": "O povo passa diante da cadeira. Uns se curvam, e outros só olham bem, para reconhecer se um dia ele aparecer. Você se curva para a cadeira e se sente ridículo, e depois menos. \"Muitos anos de vida!\", diz Seu Epaminondas, e guarda o retrato antes do sereno.",
+   "vexame": "Você conversa meia hora com o retrato. \"Ele concordou com tudo?\", pergunta Seu Epaminondas, e vira a cadeira para a parede.",
+   "olhou": "De longe, a cadeira parece ocupada."
   }
  }
 }

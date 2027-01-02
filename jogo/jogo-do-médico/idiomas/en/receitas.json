@@ -16,7 +16,7 @@
 	"Cada uma pode ser dada como remédio ou vendida como milagre. A garrafa é a mesma.": "Each one can be given as medicine or sold as a miracle. The bottle is the same.",
 	"Ainda em branco. Invente uma receita na bancada, e ela fica escrita aqui.": "Still blank. Invent a recipe at the workbench, and it will be written here.",
 	"Leva: {ingredientes}.": "Contains: {ingredientes}.",
-	"Na mala: {garrafas}. Vendida como cura de tudo, rende {preco} moedas.": "In the bag: {garrafas}. Sold as a cure-all, it earns {preco} coins.",
+	"Na mala: {garrafas}. Vendida como cura de tudo, rende {preco} mil-réis.": "In the bag: {garrafas}. Sold as a cure-all, it earns {preco} mil-réis.",
 	"Ninguém tomou ainda.": "Nobody has taken it yet.",
 	"Tomaram: {usos}. Melhoraram: {melhoras}. Resfriado também melhora sozinho, e o caderno não sabe a diferença.": "Taken: {usos}. Got better: {melhoras}. A cold gets better on its own too, and the notebook can't tell the difference.",
 	"Preparar mais {rende}     ({custo})": "Prepare {rende} more     ({custo})",

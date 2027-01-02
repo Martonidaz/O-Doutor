@@ -27,7 +27,7 @@ const PAPEIS := {
 }
 const PAPEL_DE_PERIGO := Color("e0593f")  # a vida abaixo de 40, a fome e a sede que já atrapalham
 const TITULOS := {
-	"data": "DATA", "hora": "HORAS", "dinheiro": "MOEDAS", "vida": "VIDA", "fama": "FAMA", "honra": "HONRA",
+	"data": "DATA", "hora": "HORAS", "dinheiro": "MIL-RÉIS", "vida": "VIDA", "fama": "FAMA", "honra": "HONRA",
 	"fome": "FOME", "sede": "SEDE",
 	"medicina": "EXAMINAR", "oratoria": "PERSUASÃO", "plantas": "PLANTAS", "alquimia": "ALQUIMIA",
 	"ervas": "ERVAS", "garrafas": "TÔNICOS", "doses": "DOSES",

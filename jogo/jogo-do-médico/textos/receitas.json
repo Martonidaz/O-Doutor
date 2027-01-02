@@ -27,7 +27,7 @@
   },
   "receita": {
     "leva": "Leva: {ingredientes}.",
-    "contas": "Na mala: {garrafas}. Vendida como cura de tudo, rende {preco} moedas.",
+    "contas": "Na mala: {garrafas}. Vendida como cura de tudo, rende {preco} mil-réis.",
     "sem_uso": "Ninguém tomou ainda.",
     "usos": "Tomaram: {usos}. Melhoraram: {melhoras}. Resfriado também melhora sozinho, e o caderno não sabe a diferença.",
     "preparar": "Preparar mais {rende}     ({custo})",

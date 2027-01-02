@@ -26,7 +26,7 @@ AJUDA = json.loads((Path(__file__).parent / "feminino.json").read_text("utf-8"))
 SEM_NOME = json.loads((JOGO / "textos" / "dupla.json").read_text("utf-8"))["sem_nome"]
 
 # Estes doutores são outras pessoas.
-OUTROS = r"(?! (?:Anselmo|Praxedes|Amâncio|Valadão|Vidal|Wucherer))"
+OUTROS = r"(?! (?:Anselmo|Praxedes|Amâncio|Valadão|Vidal|Wucherer|Chernoviz|Girard|Allbutt|Robert))"
 # Em "texto" quase sempre está a resposta do jogador, que diz "o senhor" para os outros.
 # Nestes arquivos é o contrário: quem lê é a protagonista.
 TEXTO_E_PARA_ELA = {"asseio", "borboleta", "guarda_roupa", "jornada", "politica", "ritos", "sertao", "vila"}

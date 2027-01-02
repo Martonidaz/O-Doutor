@@ -33,7 +33,7 @@
     "admira": [
       {
         "fala": "Isto é seu, doutor. Não é pagamento, é vergonha na cara. O senhor cobra pouco demais.",
-        "conta": "{nome} lhe deu uma gorjeta: +{moedas} moedas.",
+        "conta": "{nome} lhe deu uma gorjeta: +{moedas} mil-réis.",
         "gorjeta": true
       },
       {

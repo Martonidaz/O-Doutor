@@ -56,9 +56,9 @@
     "bernarda": {
       "nome": "Tia Bernarda", "dica": "E   Falar com Tia Bernarda",
       "veste": {"cor_roupa": "a8483a", "cor_calca": "a8483a", "cor_pele": "5a3a26", "usa_chapeu": false, "usa_saia": true},
-      "texto": "\"Eu comprei a minha liberdade grão por grão, doutor. Agora junto a do meu filho. A lei de setenta e um diz que o pecúlio é dele. O dono diz que a balança é dele. Falta o preço de dez moedas, e na balança do homem falta todo mês.\"",
+      "texto": "\"Eu comprei a minha liberdade grão por grão, doutor. Agora junto a do meu filho. A lei de setenta e um diz que o pecúlio é dele. O dono diz que a balança é dele. Falta o preço de dez mil-réis, e na balança do homem falta todo mês.\"",
       "respostas": [
-        {"texto": "Dar as dez moedas", "fim": "Ela conta duas vezes, na sua frente, sem pedir desculpa por contar. \"Quando ele chegar, o senhor vai ver uma mãe correr.\"", "dinheiro": -10, "honra": 12, "fama": 2},
+        {"texto": "Dar os dez mil-réis", "fim": "Ela conta duas vezes, na sua frente, sem pedir desculpa por contar. \"Quando ele chegar, o senhor vai ver uma mãe correr.\"", "dinheiro": -10, "honra": 12, "fama": 2},
         {"texto": "Levar a balança do boticário e pesar na frente de todo mundo", "fim": "Não faltava nada. Nunca tinha faltado. O dono da mina aprende o seu nome, e não é para agradecer.", "honra": 8, "fama": 3, "suspeita": 12},
         {"texto": "\"A lei é complicada, minha senhora.\"", "fim": "\"Não é, não\", ela diz. \"Complicado é quem lê.\"", "honra": -5}
       ]

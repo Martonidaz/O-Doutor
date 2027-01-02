@@ -13,19 +13,19 @@
   "placa": "Barraca do Beijo",
   "dica": "E   Chegar na barraca do beijo",
   "voz": "Marialva",
-  "convite": "Beijo no rosto a duas moedas, doutor, e o dinheiro todo é dos retirantes! É caridade com estalo!",
-  "texto": "Você tem {dinheiro} moedas.",
+  "convite": "Beijo no rosto a dois mil-réis, doutor, e o dinheiro todo é dos retirantes! É caridade com estalo!",
+  "texto": "Você tem {dinheiro} mil-réis.",
   "gente": {
-   "marialva": {"nome": "Marialva", "opcao": "Um beijo de Marialva, a bordadeira     (2 moedas)",
+   "marialva": {"nome": "Marialva", "opcao": "Um beijo de Marialva, a bordadeira     (2$000)",
     "fim": "Pronto! Se amanhã o rosto arder, é a barba, doutor, não é o beijo."},
-   "valdemar": {"nome": "Valdemar", "opcao": "Um beijo de Valdemar, o vaqueiro     (2 moedas)",
+   "valdemar": {"nome": "Valdemar", "opcao": "Um beijo de Valdemar, o vaqueiro     (2$000)",
     "fim": "Pelos retirantes, doutor! E se alguém rir, eu dou outro de graça nele."},
-   "pureza": {"nome": "Dona Pureza", "opcao": "Um beijo de Dona Pureza, de 82 anos     (2 moedas)",
+   "pureza": {"nome": "Dona Pureza", "opcao": "Um beijo de Dona Pureza, de 82 anos     (2$000)",
     "fim": "Venha cá, menino! Já beijei dois padres e um deputado, e só o senhor cheira a sabão."}
   },
   "bebado": "Com esse quentão todo na cara, doutor? Beije primeiro um copo de água.",
   "ajudar": "Ficar meia hora na barraca, no lugar dela",
-  "fila": "Formou fila: {pessoas} na sua frente. Uma senhora aproveitou e mostrou a língua, para saber se era grave. Rendeu {moedas} moedas para os retirantes.",
+  "fila": "Formou fila: {pessoas} na sua frente. Uma senhora aproveitou e mostrou a língua, para saber se era grave. Rendeu {moedas} mil-réis para os retirantes.",
   "fila_curta": "Veio uma pessoa só, e era para perguntar as horas. Mas deixou uma moeda para os retirantes.",
   "render": "Bonita fila, doutor! O padre pediu para contar o dinheiro e contou duas vezes."
  },
@@ -34,20 +34,20 @@
   "dica": "E   Pescar uma prenda",
   "voz": "Biu da Vara",
   "convite": "Uma moeda, três puxadas! Peixe de madeira, prenda de verdade!",
-  "jogar": "Pescar     (1 moeda)",
+  "jogar": "Pescar     (1$000)",
   "chega": "Doutor, deixe peixe para as crianças! Volte na próxima festa.",
   "prendas": [
    {"ate": 0, "fim": "Nada? Tome uma bala de rapadura, que tristeza de doutor espanta freguês.", "efeito": {"vida": 2, "fome": 5}},
    {"ate": 3, "fim": "Ganhou um pé de moleque! Se fosse maior, era pé de adulto.", "efeito": {"vida": 5, "fome": 12}},
    {"ate": 6, "fim": "Um vidro de mel de jandaíra! Esse eu queria para mim.", "efeito": {"vida": 22, "dinheiro": 1}},
-   {"ate": 99, "fim": "Vixe! Levou a prenda grande: seis moedas e o meu respeito!", "efeito": {"dinheiro": 6, "fama": 1}}
+   {"ate": 99, "fim": "Vixe! Levou a prenda grande: seis mil-réis e o meu respeito!", "efeito": {"dinheiro": 6, "fama": 1}}
   ]
  },
  "pau": {
   "placa": "Pau de Sebo",
   "dica": "E   Tentar subir no pau de sebo",
   "titulo": "O pau de sebo",
-  "texto": "Um tronco de cinco metros, besuntado de sebo, com {premio} moedas amarradas na ponta. Cada um que cai leva um pouco do sebo na roupa, e facilita para o próximo.",
+  "texto": "Um tronco de cinco metros, besuntado de sebo, com {premio} mil-réis amarrados na ponta. Cada um que cai leva um pouco do sebo na roupa, e facilita para o próximo.",
   "subir": "Subir     (chance: {chance}%)",
   "caiu": ["Você subiu dois metros e desceu os dois de uma vez. A praça aplaudiu a segunda parte.", "Chegou a um palmo das moedas. O sebo tinha outros planos.", "Você abraçou o tronco com amor. Não foi correspondido."],
   "venceu": "Você chegou lá em cima! Cheirando a vela, mas chegou. A praça inteira grita o seu nome, ou coisa parecida.",

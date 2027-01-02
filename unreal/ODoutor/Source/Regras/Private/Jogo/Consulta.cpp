@@ -270,7 +270,7 @@ void Consulta::mostrar_remedios() {
 		Int custo = do_jogo("Partida").chama("custo_do_remedio", {remedio});
 		Fixo preco = "sem custo"_t;
 		if (custo > 0) {
-			preco = (custo == 1 ? Var("1 moeda"_t) : Var("%d moedas"_t % custo));
+			preco = "%d$000"_t % custo;  // em mil-réis, como em regras/dinheiro.gd
 		}
 		if (custo > 0 && do_jogo("Partida").chama("doses_a_mao", {}) > 0) {
 			preco = "usa uma dose caseira"_t;
@@ -524,7 +524,7 @@ void Consulta::concluir(Var efeito) {
 	lugar.chama("show", {});
 	// Só o dinheiro aparece: é o que Bento tem na mão. O resto a vila conta depois.
 	// %+d escreve o número sempre com sinal: +12 ou -4.
-	resultado["text"] = "%+d moedas"_t % efeito.at("agora");
+	resultado["text"] = "%+d$000"_t % efeito.at("agora");
 	resultado["visible"] = efeito.at("agora") != 0;
 	perguntas.chama("hide", {});
 	opcoes.chama("hide", {});

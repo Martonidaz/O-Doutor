@@ -531,8 +531,8 @@
           }
         },
         {
-          "texto": "Cobrar 5 moedas pelo papel",
-          "fim": "O papel custa cinco moedas. São contadas uma a uma na sua mesa.",
+          "texto": "Cobrar 5$000 pelo papel",
+          "fim": "O papel custa cinco mil-réis. São contados um a um na sua mesa.",
           "id": "cobrou",
           "dinheiro": 5,
           "honra": -7,
@@ -554,7 +554,7 @@
       "respostas": [
         {
           "texto": "Assinar por 25",
-          "fim": "Vinte e cinco moedas, e um velho lúcido deixa de mandar na própria casa.",
+          "fim": "Vinte e cinco mil-réis, e um velho lúcido deixa de mandar na própria casa.",
           "id": "assinou",
           "dinheiro": 25,
           "honra": -18,

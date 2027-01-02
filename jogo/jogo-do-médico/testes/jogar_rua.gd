@@ -159,7 +159,7 @@ func testar_partidas(inicio: Node) -> void:
 	await quadros(2)
 	conferir("Novo jogo com uma partida guardada mostra os lugares", painel.visible and not inicio.get_node("%Coluna").visible and current_scene == inicio)
 	conferir("e já deixa escolhido o primeiro lugar vazio", painel.botao_do(2).has_focus())
-	conferir("a tela mostra o dinheiro da partida guardada", "31 moedas" in painel.botao_do(1).text and "Olho d'Água" in painel.botao_do(1).text)
+	conferir("a tela mostra o dinheiro da partida guardada", "31$000" in painel.botao_do(1).text and "Olho d'Água" in painel.botao_do(1).text)
 	partida.escolher(2)
 	partida.dinheiro = 52
 	partida.guardar()

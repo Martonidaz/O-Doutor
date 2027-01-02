@@ -43,13 +43,13 @@
 			"nome": "Prescrever",
 			"faz": "Escolher como o remédio é dado: de graça, explicado ou cobrado caro.",
 			"treina": "dar um remédio a quem veio à consulta.",
-			"niveis": ["receitar do jeito simples ou de graça.", "receitar explicando tudo. Cada cura rende 1 moeda a mais.", "cobrar caro. Cada cura rende 2 moedas a mais.", "errar o remédio pesa a metade na honra. 3 moedas a mais.", "4 moedas a mais por cura."]
+			"niveis": ["receitar do jeito simples ou de graça.", "receitar explicando tudo. Cada cura rende 1$000 a mais.", "cobrar caro. Cada cura rende 2$000 a mais.", "errar o remédio pesa a metade na honra. 3$000 a mais.", "4$000 a mais por cura."]
 		},
 		"plantas": {
 			"nome": "Farmácia: ervas",
 			"faz": "Conhecer e colher as plantas do sertão.",
 			"treina": "colher ervas e estudar as plantas que encontrar.",
-			"niveis": ["uma dose de quinino custa 4 moedas.", "o quinino custa 2, e você reconhece as plantas do sertão.", "o quinino custa 1, e o tônico rende 4 moedas a mais.", "o tônico rende 6 moedas a mais.", "o tônico rende 8 moedas a mais."]
+			"niveis": ["uma dose de quinino custa 4$000.", "o quinino custa 2, e você reconhece as plantas do sertão.", "o quinino custa 1$000, e o tônico rende 4$000 a mais.", "o tônico rende 6$000 a mais.", "o tônico rende 8$000 a mais."]
 		},
 		"alquimia": {
 			"nome": "Farmácia: preparo",

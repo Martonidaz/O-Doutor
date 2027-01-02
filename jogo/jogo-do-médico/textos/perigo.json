@@ -34,7 +34,7 @@
           "depois": "preso"
         },
         {
-          "texto": "Pôr {custo} moedas na mão dele",
+          "texto": "Pôr {custo} mil-réis na mão dele",
           "subornar": true,
           "fim": "Ele conta as moedas sem baixar os olhos. \"Deve ter sido engano.\"",
           "depois": "some",
@@ -69,7 +69,7 @@
       "fala": "{nome} manda lembranças. Quem vende cachaça como remédio paga de um jeito ou de outro.",
       "respostas": [
         {
-          "texto": "Confessar e devolver 12 moedas",
+          "texto": "Confessar e devolver 12$000",
           "custo": 12,
           "dinheiro": -12,
           "honra": 10,
@@ -150,7 +150,7 @@
   },
   "bebeu": {
     "titulo": "APAGOU",
-    "texto": "Você acorda na calçada, com um cachorro dormindo na sua barriga, sem cinco moedas e com uma tatuagem de carvão que diz \"viva o Barão\"."
+    "texto": "Você acorda na calçada, com um cachorro dormindo na sua barriga, sem cinco mil-réis e com uma tatuagem de carvão que diz \"viva o Barão\"."
   },
   "levantou": "Você já estava no chão quando ouviu um sino, e não havia ninguém no sino. Levantou. Não sabe como.",
   "briga": {
@@ -227,7 +227,7 @@
         }
       },
       {
-        "texto": "Oferecer 6 moedas",
+        "texto": "Oferecer 6$000",
         "jeito": "pagar",
         "custo": 6,
         "dinheiro": -6,
@@ -329,8 +329,8 @@
       "garrucha": "Garrucha de um tiro, com um chumbo dentro",
       "chumbo": "Chumbo para três tiros",
       "tem": "já é sua",
-      "moedas": "%d moedas",
-      "bolso": "Você tem {dinheiro} moedas e {chumbo} tiros."
+      "moedas": "%d$000",
+      "bolso": "Você tem {dinheiro} mil-réis e {chumbo} tiros."
     },
     "arsenal_de_nicolau": {
       "titulo": "Debaixo da banca",

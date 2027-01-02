@@ -236,7 +236,7 @@
  "valentes": {
   "dica": "E   Falar com {nome}",
   "titulo": "{nome}, o valente de {cidade}",
-  "lutar": "Aceitar a briga, valendo {n} moedas",
+  "lutar": "Aceitar a briga, valendo {n} mil-réis",
   "honra": "Brigar só pela fama",
   "recusar": "Recusar com educação",
   "recusou": "Você recusa. {nome} repete a história para quem não ouviu.",
@@ -328,7 +328,7 @@
    "Ninguém ia usar mesmo. Agora, com certeza."
   ],
   "com_dono": "Você quebrou {o_que} de {dono}. Alguém vai querer saber quem paga.",
-  "achou": "No meio dos pedaços, {n} moedas que alguém escondia de alguém.",
+  "achou": "No meio dos pedaços, {n} mil-réis que alguém escondia de alguém.",
   "vem": "{dono} viu, e vem vindo.",
   "nomes": {
    "mesa": "a mesa",

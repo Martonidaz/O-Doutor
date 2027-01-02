@@ -3,6 +3,7 @@ extends Node3D
 # A venda de Nicolau, o mascate, continua em vila.gd.
 
 const Comercio = preload("res://regras/comercio.gd")
+const Dinheiro = preload("res://regras/dinheiro.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Fogo = preload("res://regras/fogo.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
@@ -268,7 +269,7 @@ func dizer(id: String, frase: String) -> void:
 
 
 func em_moedas(n: int) -> String:
-	return textos.moeda if n == 1 else textos.moedas.format({"n": n})
+	return Dinheiro.escrever(n)
 
 
 func mostrar(id: String, foco := 0) -> void:
