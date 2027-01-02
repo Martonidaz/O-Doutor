@@ -3,6 +3,7 @@ extends RefCounted
 # quando o corpo se mexe, elas vão junto.
 
 const Materiais = preload("res://vila/materiais.gd")
+const Aparencia = preload("res://vila/aparencia.gd")
 
 const ROUPAS := {  # a cor de cima e a da calça
 	"anselmo": [Color(0.204, 0.227, 0.275), Color(0.290, 0.251, 0.220)],
@@ -24,6 +25,7 @@ const PELO := Color("1b1411")
 const BRANCO := Color("efe9dc")
 # O boneco é um só. Para ser ela, ele fica mais baixo e mais estreito de ombros, e a cabeça desfaz o aperto do tronco.
 const TAMANHO_DELA := 0.95
+const ALTURA_DO_BONECO := 1.79  # metros, na escala 1
 const TRONCO_DELA := Vector3(0.88, 1.0, 0.92)
 
 
@@ -31,10 +33,12 @@ static func arrumar(boneco: Node3D, aparencia: Dictionary) -> void:
 	for velha: Node in boneco.get_meta("figurino", []):
 		velha.free()
 	boneco.set_meta("figurino", [])
-	dar_corpo(boneco, aparencia.get("ela", false))
+	var corpo: Dictionary = aparencia.get("corpo", {})
+	dar_corpo(boneco, aparencia.get("ela", false), corpo)
 	boneco.usa_saia = aparencia.roupa == "vestido"
 	boneco.cor_roupa = ROUPAS[aparencia.roupa][0]
 	boneco.cor_calca = ROUPAS[aparencia.roupa][1]
+	por_barriga(boneco, corpo)
 	boneco.usa_chapeu = aparencia.chapeu != "sem_chapeu"
 	for parte: String in ["%Aba", "%Copa"]:
 		boneco.get_node(parte).visible = aparencia.chapeu == "preto"
@@ -43,25 +47,60 @@ static func arrumar(boneco: Node3D, aparencia: Dictionary) -> void:
 	crescer_barba(boneco, aparencia.barba)
 	if aparencia.get("barba_por_fazer", false):
 		# A sombra da barba: a pele do queixo misturada com a cor do pelo.
-		por(boneco, "%Pescoco", bola(0.12), Materiais.pano(boneco.cor_pele.lerp(PELO, 0.45)), Vector3(0, 0.062, 0.027), Vector3.ZERO, Vector3(1.03, 0.79, 1.0))
+		por(boneco, "%Pescoco", bola(0.12), Materiais.pano(boneco.cor_pele.lerp(cor_do_pelo(boneco), 0.45)), Vector3(0, 0.062, 0.027), Vector3.ZERO, Vector3(1.03, 0.79, 1.0))
 	if aparencia.get("cabelo_grande", false):
-		por(boneco, "%Pescoco", bola(0.15), Materiais.pano(PELO), Vector3(0, 0.1, -0.055), Vector3.ZERO, Vector3(1.12, 0.95, 0.8))
+		por(boneco, "%Pescoco", bola(0.15), Materiais.pano(cor_do_pelo(boneco)), Vector3(0, 0.1, -0.055), Vector3.ZERO, Vector3(1.12, 0.95, 0.8))
 	vestir_pescoco(boneco, aparencia.pescoco, aparencia.get("letra", "B"))
 	vestir_lembranca(boneco, aparencia.lembranca)
 	pentear(boneco, aparencia.cabelo)
 
 
-static func dar_corpo(boneco: Node3D, ela: bool) -> void:
+# "corpo" é o de quem o jogador criou, como em regras/criacao.gd. Vazio é o de Bento ou o de Teresa.
+static func dar_corpo(boneco: Node3D, ela: bool, corpo := {}) -> void:
 	var tronco := TRONCO_DELA if ela else Vector3.ONE
-	boneco.scale = Vector3.ONE * (TAMANHO_DELA if ela else 1.0)
+	var altura: float = TAMANHO_DELA if ela else 1.0
+	var peso: float = corpo.get("peso", 0.0)
+	if corpo:
+		altura = corpo.altura / ALTURA_DO_BONECO
+		tronco *= Vector3(1.0 + 0.16 * peso, 1.0, 1.0 + 0.2 * peso)
+		boneco.cor_pele = Color(Aparencia.PELES[corpo.pele])
+		boneco.set_meta("pelo", Color(corpo.cabelo))
+	elif boneco.has_meta("pelo"):
+		boneco.remove_meta("pelo")
+	boneco.scale = Vector3.ONE * altura
 	boneco.get_node("%Tronco").scale = tronco
-	boneco.get_node("%Pescoco").scale = Vector3.ONE / tronco * (0.96 if ela else 1.0)
+	# A cabeça desfaz a largura do tronco, e a largura do rosto entra aqui: cabelo e chapéu vão junto.
+	boneco.get_node("%Pescoco").scale = Vector3.ONE / tronco * (0.96 if ela else 1.0) * Vector3(corpo.get("rosto", 1.0), 1, 1)
+	boneco.get_node("%Nariz").scale = Vector3(corpo.get("nariz", 1.0), 1, lerpf(1.0, corpo.get("nariz", 1.0), 0.4))
 	for lado: String in ["E", "D"]:
 		boneco.peca("Sobrancelha" + lado).scale = Vector3(0.9, 0.55, 1.0) if ela else Vector3.ONE
+		tingir(boneco.peca("Sobrancelha" + lado), corpo.get("cabelo", ""))
+		tingir(boneco.peca("Olho" + lado), corpo.get("olhos", ""))
+		boneco.get_node("%Calca" + lado).scale = Vector3(1.0 + 0.22 * peso, 1.0, 1.0 + 0.22 * peso)
 	var boca: MeshInstance3D = boneco.peca(&"Boca")
 	if not boneco.has_meta("boca"):
 		boneco.set_meta("boca", boca.material_override)
 	boca.material_override = Materiais.pele(Color("a8504a")) if ela else boneco.get_meta("boca")
+	if corpo:  # o lábio acompanha a pele: o rosado de sempre some numa pele escura
+		boca.material_override = Materiais.pele(boneco.cor_pele.lerp(Color("8a3a36"), 0.55 if ela else 0.4))
+
+
+# Troca a cor de uma peça do rosto e guarda a que ela tinha. Sem cor, a antiga volta.
+static func tingir(peca: MeshInstance3D, cor: String) -> void:
+	if not peca.has_meta("de_sempre"):
+		peca.set_meta("de_sempre", peca.material_override)
+	peca.material_override = Materiais.pano(Color(cor)) if cor else peca.get_meta("de_sempre")
+
+
+# Quem pesa mais tem a barriga para fora do cinto. É da cor do pano, e some dentro do vestido e do poncho.
+static func por_barriga(boneco: Node3D, corpo: Dictionary) -> void:
+	var peso: float = corpo.get("peso", 0.0)
+	if peso > 0:
+		por(boneco, "%Tronco", bola(0.2), Materiais.pano(boneco.cor_roupa), Vector3(0, 0.17, 0.01 + 0.04 * peso), Vector3.ZERO, Vector3(1.1 + 0.05 * peso, 1.25, 0.86 + 0.12 * peso))
+
+
+static func cor_do_pelo(boneco: Node3D) -> Color:
+	return boneco.get_meta("pelo", PELO)
 
 
 # Uma peça nova, guardada na lista para sair na próxima troca. "onde" é um nó do boneco, como "%Tronco".
@@ -226,7 +265,7 @@ static func cartola(boneco: Node3D) -> void:
 static func crescer_barba(boneco: Node3D, qual: String) -> void:
 	if qual == "limpo":
 		return
-	var pelo := Materiais.pano(PELO)
+	var pelo := Materiais.pano(cor_do_pelo(boneco))
 	for lado: float in [-1.0, 1.0]:
 		por(boneco, "%Pescoco", capsula(0.015, 0.085), pelo, Vector3(0.032 * lado, 0.108, 0.168), Vector3(0, 14 * lado, 90 - 16 * lado))
 	if qual == "cavanhaque":
@@ -336,9 +375,9 @@ static func pentear(boneco: Node3D, qual: String) -> void:
 	var base: MeshInstance3D = boneco.get_node("%Cabelo")
 	if not boneco.has_meta("cabelo"):
 		boneco.set_meta("cabelo", base.material_override)
-	base.material_override = boneco.get_meta("cabelo")
+	base.material_override = Materiais.pano(cor_do_pelo(boneco)) if boneco.has_meta("pelo") else boneco.get_meta("cabelo")
 	base.scale = Vector3.ONE
-	var pelo := Materiais.pano(PELO)
+	var pelo := Materiais.pano(cor_do_pelo(boneco))
 	match qual:
 		"raspado":
 			base.scale = Vector3.ONE * 0.94

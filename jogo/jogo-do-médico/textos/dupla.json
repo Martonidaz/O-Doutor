@@ -2,11 +2,9 @@
  "_leia": "Os dois protagonistas. Nos textos do jogo o nome é sempre Bento, e regras/tratamento.gd põe o nome certo na hora de mostrar. 'sem_nome' é como se diz a mesma frase em voz alta quando o jogador escolheu outro nome, que ninguém gravou.",
  "tela": {
   "titulo": "Quem chega à vila?",
-  "texto": "Os dois são irmãos e vieram juntos pela estrada. Escolha com quem começar. Depois, dá para trocar de um para o outro quando você quiser.",
-  "ele": "Homem",
-  "ela": "Mulher",
-  "nome_dele": "Nome dele",
-  "nome_dela": "Nome dela",
+  "texto": "Bento e Teresa são irmãos, e cada um já tem a sua história. Você também pode criar a sua. Depois, dá para trocar de um irmão para o outro quando quiser.",
+  "nome_dele": "Nome",
+  "nome_dela": "Nome",
   "comecar": "Começar com {nome}",
   "voltar": "Voltar"
  },

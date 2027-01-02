@@ -1,0 +1,110 @@
+{
+ "_leia": "A tela de criar personagem (menu/criar.gd) e o passado de cada um. As contas estão em regras/criacao.gd.",
+ "tela": {
+  "botao": "Criar personagem",
+  "titulo": "Quem é você?",
+  "texto": "A vila de 1878 repara em tudo: na roupa, na cor, no corpo. Alguns vão gostar de você por isso, e alguns vão estranhar. O que eles fazem com isso, você ajuda a decidir.",
+  "sexo": [
+   "Homem",
+   "Mulher"
+  ],
+  "nome": "Nome",
+  "campos": {
+   "pele": "Cor da pele",
+   "altura": "Altura",
+   "peso": "Corpo",
+   "rosto": "Rosto",
+   "nariz": "Nariz",
+   "olhos": "Olhos",
+   "cabelo": "Cor do cabelo",
+   "penteado": "Penteado"
+  },
+  "pesos": [
+   "muito magro",
+   "magro",
+   "comum",
+   "cheio",
+   "gordo"
+  ],
+  "pesos_dela": [
+   "muito magra",
+   "magra",
+   "comum",
+   "cheia",
+   "gorda"
+  ],
+  "rostos": [
+   "fino",
+   "comum",
+   "largo"
+  ],
+  "narizes": [
+   "fino",
+   "comum",
+   "largo"
+  ],
+  "olhos": [
+   "pretos",
+   "castanhos",
+   "cor de mel",
+   "verdes",
+   "azuis"
+  ],
+  "cabelos": [
+   "preto",
+   "castanho-escuro",
+   "castanho",
+   "louro",
+   "ruivo",
+   "grisalho"
+  ],
+  "penteados": {
+   "curto": "curto",
+   "raspado": "raspado",
+   "cheio": "cheio e cacheado",
+   "trancas": "trançado",
+   "rabo": "rabo de cavalo",
+   "coque": "coque",
+   "comprido": "comprido"
+  },
+  "origem": "De onde você vem",
+  "sortear": "Sortear",
+  "voltar": "Voltar",
+  "comecar": "Começar com {nome}",
+  "irmao": "Seu irmão {nome} vem junto, e dá para trocar de um para o outro.",
+  "irma": "Sua irmã {nome} vem junto, e dá para trocar de um para o outro."
+ },
+ "origens": {
+  "bento": {
+   "nome": "Carregador de malas",
+   "historia": "Carregou peso desde menino e sabe conversar com quem carrega. A gente do braço confia nele. O coronel, não."
+  },
+  "teresa": {
+   "nome": "Quem fervia os panos",
+   "historia": "Cuidava dos frascos e dos doentes enquanto o doutor levava a fama. As mulheres da vila a recebem bem. Parte dos homens vai dizer que medicina não é coisa de mulher."
+  },
+  "botica": {
+   "nome": "Aprendiz de botica",
+   "historia": "Lavou vidro até aprender o que ia dentro. Começa sabendo misturar e conhecendo as ervas. Nicolau gosta de quem entende do ramo, e Salustiano vê um concorrente."
+  },
+  "enfermaria": {
+   "nome": "Ajudante de enfermaria na guerra",
+   "historia": "Aos quinze anos segurava a lamparina num hospital da guerra do Paraguai. Começa com mais medicina do que gostaria. Quem também viu a guerra reconhece o olhar."
+  },
+  "fazenda": {
+   "nome": "Criado entre o gado",
+   "nome_dela": "Criada entre o gado",
+   "historia": "Aprendeu a montar antes de aprender a ler, e tratou bezerro antes de tratar gente. Os vaqueiros têm simpatia por você."
+  },
+  "feira": {
+   "nome": "Filho de feirante",
+   "nome_dela": "Filha de feirante",
+   "historia": "Cresceu debaixo de uma barraca e vendia até sombra. Começa com boa fala. O padre acha a fala boa demais."
+  },
+  "irmas": {
+   "nome": "Criado pelas irmãs de caridade",
+   "nome_dela": "Criada pelas irmãs de caridade",
+   "historia": "Cresceu na Santa Casa, entre a reza e a enfermaria, depois que alguém deixou você na roda. Irmã Celeste e Padre Elias já gostam de você, e Zé acha que você reza demais."
+  }
+ }
+}

@@ -101,7 +101,8 @@ static func pecas_de(lugar: String, partida: Object) -> Array:
 
 # O que já dá para vestir naquele lugar do corpo.
 static func no_bau(lugar: String, partida: Object) -> Array:
-	return pecas_de(lugar, partida).filter(func(peca: String) -> bool: return ganhou(PECAS[lugar][peca], partida))
+	return pecas_de(lugar, partida).filter(func(peca: String) -> bool:
+		return ganhou(PECAS[lugar][peca], partida) or lugar == "cabelo" and partida.aparencia.cabelo == peca)  # quem criou o personagem já chega penteado
 
 
 static func usar(lugar: String, peca: String, partida: Object) -> void:
@@ -126,7 +127,7 @@ static func novas(partida: Object) -> Array:
 	var chegaram := []
 	for lugar: String in lugares(partida):
 		for peca: String in no_bau(lugar, partida):
-			if PECAS[lugar][peca] and not peca in partida.pecas_vistas:
+			if PECAS[lugar][peca] and ganhou(PECAS[lugar][peca], partida) and not peca in partida.pecas_vistas:
 				partida.pecas_vistas.append(peca)
 				chegaram.append(peca)
 	return chegaram

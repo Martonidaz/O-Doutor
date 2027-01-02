@@ -851,6 +851,7 @@ func capa() -> void:
 	var opcoes: Array[Dictionary] = [
 		opcao(t.novidades, pagina.bind(t.novidades, novidades(), 0)),
 		opcao(t.quem, pagina.bind(t.quem, Vida.moradores(Partida).map(linha), 0)),
+		opcao(vila.afetos.textos.livro.titulo, func() -> void: pagina(vila.afetos.textos.livro.titulo, vila.afetos.linhas(), 0)),
 		opcao(t.foram, pagina.bind(t.foram, foram.map(despedida), 0)),
 		opcao(t.fechar, vila.fechar_painel).merged({"sai": true})]
 	vila.painel.mostrar(t.titulo, t.texto.format({"gente": Vida.moradores(Partida).size(), "vazias": casas}), opcoes)

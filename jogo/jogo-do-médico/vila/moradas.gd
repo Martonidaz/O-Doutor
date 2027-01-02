@@ -349,7 +349,7 @@ func chegar_perto(pessoa: Node3D) -> void:
 
 
 func acolhida(id: String) -> int:
-	return Convivio.acolhida(Partida.intimidade.get(id, 0), int(fichas[id].jeito), Partida.fama, Partida.honra, quando()) + Partida.Estado.soma(Partida.estados(), "porta")
+	return Convivio.acolhida(Partida.intimidade.get(id, 0), int(fichas[id].jeito), Partida.fama, Partida.honra, quando()) + Partida.Estado.soma(Partida.estados(), "porta") + Partida.Preconceito.na_porta(Partida, id)
 
 
 func receber(id: String) -> void:

@@ -1,6 +1,11 @@
 {
  "_leia": "Lido por gerar_feminino.py. 'igual': trechos de frases que não são sobre a protagonista. 'ajustes': o que ainda falta trocar depois das regras, na ordem. 'a_mais': palavras soltas e frases com lacuna, que o programa não acha sozinho.",
  "igual": [
+  "neste momento. O senhor prefere",
+  "O senhor fez o quê hoje?",
+  "dos doentes enquanto o doutor",
+  "a que horas chega o doutor. Quando",
+  "\"E o doutor?\" Você diz que é você",
   "A vila de Olho d'Água esperava um doutor",
   "Na estrada, o doutor caiu de febre",
   "De manhã, enterrei o doutor",
@@ -47,6 +52,11 @@
   "Rimou \"amor\" com \"doutor\""
  ],
  "ajustes": {
+  "a senhora cabia dentro da minha panela. Deitado.": "a senhora cabia dentro da minha panela. Deitada.",
+  "Coitado, doutora": "Coitada, doutora",
+  "a senhora era o maior.": "a senhora era a maior.",
+  "o melhor doutora que já viu é o da vila": "a melhor doutora que já viu é a da vila",
+  "\"Sou magro, mas": "\"Sou magra, mas",
   "não há outra doutora": "não há outro doutor",
   "Não há outra doutora": "Não há outro doutor",
   "A senhora é um santo. Um santo com mala, mas um santo.": "A senhora é uma santa. Uma santa com mala, mas uma santa.",

@@ -121,9 +121,12 @@ func ator(lugar: Vector3, giro: float, aparencia: Dictionary) -> Node3D:
 func irmao(lugar: Vector3, giro: float, aparencia: Dictionary, ela: bool) -> Node3D:
 	var novo := ator(lugar, giro, aparencia)
 	novo.set_meta("figurino", [])
-	Figurino.dar_corpo(novo, ela)
-	if ela:
-		Figurino.pentear(novo, "comprido")
+	var roupa: Dictionary = Partida.aparencia if ela == Partida.e_ela() else Partida.dupla.outro.aparencia
+	var corpo: Dictionary = roupa.get("corpo", {})
+	Figurino.dar_corpo(novo, ela, corpo)
+	Figurino.por_barriga(novo, corpo)
+	if ela or corpo:
+		Figurino.pentear(novo, roupa.cabelo)
 	return novo
 
 

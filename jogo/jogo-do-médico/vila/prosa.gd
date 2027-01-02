@@ -48,7 +48,7 @@ func e_morador(id: String) -> bool:
 # Uma linha para saber em que pé está a amizade e o que a pessoa sente.
 func como_vai(id: String) -> String:
 	return "(%s %s%s.)" % [apelido(id), vila.moradas.textos.intimidade[Partida.nivel_de_afinidade(id)],
-		vila.sentimentos.textos.como.get(Partida.sentimento(id), "")]
+		vila.sentimentos.textos.como.get(Partida.sentimento(id), "") + vila.preconceito.como(id)]
 
 
 # Para o menu: quem gosta de você e quem não quer ver você, do mais próximo ao mais distante.
@@ -97,6 +97,8 @@ func chegar(id: String, alguem: Node3D = null) -> void:
 
 # O assunto de hoje, de textos/conversas.json. Com quem não quer ver você, primeiro vem a desculpa.
 func assunto(id: String, alguem: Node3D = null) -> void:
+	if vila.preconceito.atalhar(id, alguem):
+		return
 	chegar(id, alguem)
 	if e_morador(id) and Partida.nivel_de_afinidade(id) == "inimigo":
 		de_mal(id)
@@ -189,6 +191,8 @@ func tinir(antes: int) -> void:
 
 # Sem assunto marcado: o que dá para pedir, tentar ou oferecer.
 func solta(id: String, fala: String, alguem: Node3D = null) -> void:
+	if vila.preconceito.atalhar(id, alguem):
+		return
 	chegar(id, alguem)
 	if Partida.nivel_de_afinidade(id) == "inimigo":
 		de_mal(id)
@@ -227,6 +231,8 @@ func caminhos(id: String) -> Array[Dictionary]:
 	# Se nada disso serve agora, não há o que escolher.
 	if not opcoes.any(func(opcao: Dictionary) -> bool: return opcao.get("ativa", true)):
 		opcoes.clear()
+	else:  # perguntar de quem a pessoa gosta é bom, mas sozinho não prende ninguém num painel
+		opcoes.append_array(vila.afetos.opcoes_da_prosa(id))
 	return opcoes
 
 

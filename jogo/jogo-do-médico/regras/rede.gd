@@ -4,6 +4,7 @@ extends RefCounted
 # O que chega de fora pode vir errado ou de má-fé, então tudo passa por uma conferência antes de ser usado.
 
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
+const Criacao = preload("res://regras/criacao.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
 const VERSAO := 2  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
@@ -104,6 +105,9 @@ static func conferir_roupa(vinda: Variant) -> Dictionary:
 			roupa[parte] = peca
 	for sinal: String in ["barba_por_fazer", "cabelo_grande", "ela"]:
 		roupa[sinal] = vinda.get(sinal) is bool and vinda[sinal]
+	var corpo := Criacao.limpar(vinda.get("corpo"))
+	if corpo:
+		roupa.corpo = corpo
 	return roupa
 
 

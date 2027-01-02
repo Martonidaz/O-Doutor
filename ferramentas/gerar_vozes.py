@@ -357,6 +357,7 @@ def falas_do_jogo():
     falas_das_casas(todas, por, vila["nomes"])
     falas_da_borboleta(por, falas_das_prosas(por, vila["nomes"]))
     falas_do_incendio(por, vila["nomes"])
+    falas_das_relacoes(por, vila["nomes"])
     falas_das_missoes(todas, vila["nomes"])
 
     # Na rua. O que está entre parênteses ali é gesto, e gesto não tem voz.
@@ -650,6 +651,56 @@ def falas_do_campo(por):
             por(encontro["com"], troca["resposta"], em_cena)
 
 
+# Os de DO_DOUTOR, em regras/afetos.gd.
+PUXA_SACOS = re.findall(r'"(\w+)"', re.search(r"DO_DOUTOR.*", (JOGO / "regras" / "afetos.gd").read_text("utf-8"))[0])
+
+
+def falas_das_relacoes(por, nomes):
+    """A piada, a recusa, a desculpa e quem gosta de quem: vila/preconceito.gd, telas/desconfianca.gd e vila/afetos.gd."""
+    t, afetos = ler("preconceito"), ler("afetos")
+    pacientes = {paciente["id"]: paciente["nome"] for paciente in ler("consulta")["pacientes"]}
+    donos = {id: nomes.get(id) or ficha.get("nome") or pacientes[id] for id, ficha in ler("moradas")["moradores"].items()} | nomes
+    tabela = re.search(r"const GENTE := \{(.*?)\n\}", (JOGO / "regras" / "preconceito.gd").read_text("utf-8"), re.S)[1]
+    abertos = {}  # quem diz na cara, por motivo: [onde começa, até onde desce]
+    for motivo, lista in re.findall(r'"(\w+)": \{(.*?)\}', tabela, re.S):
+        abertos[motivo] = {id: (int(de), int(ate)) for id, de, ate in re.findall(r'"(\w+)": \[(\d+), (\d+)\]', lista) if int(de) >= 50}
+
+    def contar(modelo, id):
+        """O narrador conta, e o nome entra no meio. Se a frase é só dessa pessoa, entre aspas fala ela."""
+        quem = donos[id].split(",")[0]
+        for parte in pedacos(modelo, quem):
+            por("Narrador", parte, em_cena if "{nome}" in modelo else lambda texto, _voz, dela=voz_de(donos[id]): contado(texto, dela))
+
+    for motivo, gente in abertos.items():
+        for id, (_de, ate) in gente.items():
+            quem = donos[id]
+            for texto in [*t["rua"]["fala"][motivo].get(id, t["rua"]["fala"][motivo]["qualquer"]), t["rua"]["segue"]]:
+                por(quem, texto, em_cena)
+            for texto in [t["rua"]["fins"]["firme"]["nao"], t["rua"]["fins"]["firme"][motivo]["sim"], t["rua"]["fins"]["ignorar"]["sim"],
+                          *t["rua"]["fins"]["respeito"].values()]:
+                for parte in pedacos(texto, quem.split(",")[0]):
+                    por("Narrador", parte, em_cena)
+            if ate < 20:  # os outros só se calam
+                falas = t["desculpa"]["fala"][motivo]
+                por(quem, falas.get(id, falas["qualquer"]), em_cena)
+                for fim in t["desculpa"]["fins"].values():
+                    for texto in fim.values():
+                        por(quem, texto, em_cena)
+            if id in pacientes:
+                chega = t["consulta"]["chega"][motivo]
+                for modelo in [*chega.get(id, chega["qualquer"]), t["consulta"]["volta"][motivo],
+                               *(fim for fins_de in t["consulta"]["fins"].values() for fim in fins_de.values())]:
+                    contar(modelo, id)
+    for id, texto in t["rua"]["fins"]["defensor"].items():
+        contar(texto, id)
+    for afeto in afetos["afetos"]:
+        quem = donos[afeto["quem"]]
+        prosa = afetos["prosa"]
+        do_tipo = {"ama": ("levar_sim", "levar_nao"), "preconceito": ("discordar_sim", "discordar_nao")}.get(afeto["tipo"], ())
+        for texto in [afeto["fala"], afetos["nao_conta"], *(prosa[qual] for qual in do_tipo)]:
+            por(quem, texto, em_cena)
+
+
 def falas_das_prosas(por, nomes):
     """O que cada um responde em vila/prosa.gd. Quem não tem frases suas usa as de "qualquer"."""
     prosas, casas = ler("prosas"), ler("moradas")
@@ -674,6 +725,8 @@ def falas_das_prosas(por, nomes):
         if not id.startswith("vizinho") and id not in {v["voz"] for v in casas["vizinhos"]}:
             proprios = ler("sentimentos")["proprios"].get(id, {})
             for sente, atos in ler("sentimentos")["atos"].items():
+                if sente == "bajula" and id not in PUXA_SACOS:
+                    continue
                 por(quem, proprios.get(sente, atos[sum(id.encode()) % len(atos)])["fala"], em_cena)
     return set(donos.values())
 
@@ -740,8 +793,9 @@ def falas_da_vida(por, nomes):
         for texto in [textos["bebado"], textos["desculpou"], *textos["pediu"].values(), textos["engrossou"]["nao"],
                       *textos["errou"].values(), *(f'"{texto}"' for texto in textos["saude"])]:
             por(quem, texto, contado)
-        for atos in ler("sentimentos")["atos"].values():
-            por(quem, costume(id, atos)["fala"], em_cena)
+        for sente, atos in ler("sentimentos")["atos"].items():
+            if sente != "bajula":  # os puxa-sacos já gravaram as deles em falas_das_prosas
+                por(quem, costume(id, atos)["fala"], em_cena)
 
 
 def falas_das_casas(todas, por, nomes):

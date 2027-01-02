@@ -77,6 +77,8 @@ var missoes := preload("res://vila/missoes.gd").new()
 var vida := preload("res://vila/vida.gd").new()
 var prosa := preload("res://vila/prosa.gd").new()
 var sentimentos := preload("res://vila/sentimentos.gd").new()
+var preconceito := preload("res://vila/preconceito.gd").new()  # a piada na rua, a resposta e a desculpa
+var afetos := preload("res://vila/afetos.gd").new()  # quem gosta de quem, e quem puxa o saco
 var joao := preload("res://vila/joao.gd").new()  # Seu João, o contador de histórias
 var maleta := preload("res://vila/maleta.gd").new()  # soltar e pegar a maleta do doutor
 var chapeu := preload("res://vila/chapeu.gd").new()  # tirar e pôr o chapéu
@@ -113,6 +115,8 @@ func _ready() -> void:
 	add_child(campo)
 	add_child(prosa)
 	add_child(sentimentos)
+	add_child(preconceito)
+	add_child(afetos)
 	add_child(vida)
 	vida.comecar(self)  # antes de vestir os moradores: a idade e o peso mudam o corpo
 	prosa.comecar(self)
@@ -156,6 +160,8 @@ func _ready() -> void:
 	$Pacientes/Filha.ficar_na_rua()
 	moradas.comecar(self)
 	sentimentos.comecar(self)
+	preconceito.comecar(self)
+	afetos.comecar(self)
 	add_child(joao)
 	joao.comecar(self)
 	preparar_visitas()
@@ -281,6 +287,10 @@ func aviso(chave: String) -> String:
 		var quem := chave.get_slice(":", 1)
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
 		return textos.mentira_apareceu.format({"nome": prosa.apelido(quem) if conhecido else "Alguém"})
+	if chave.begins_with("preconceito:"):
+		return preconceito.aviso(chave)
+	if chave.begins_with("afeto:"):
+		return afetos.aviso(chave)
 	var do_caminho: String = caminhos.aviso(chave)
 	return do_caminho if do_caminho else textos.avisos.get(chave, chave)
 

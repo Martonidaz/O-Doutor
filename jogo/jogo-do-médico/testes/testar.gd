@@ -275,7 +275,7 @@ func testar_sentimentos() -> void:
 	var casas: Dictionary = ler_json("moradas").moradores
 	var da_rua: Dictionary = ler_json("vila").nomes  # os coronéis de fora não têm porta na vila, mas têm nome
 	conferir("invejosos e vingativos são gente conhecida", casas.merged(da_rua).has_all(Sentimentos.INVEJOSOS + Sentimentos.VINGATIVOS), true)
-	conferir("há o que fazer por cada sentimento", tudo.atos.keys(), ["gosta", "admira", "inveja", "raiva", "odeia"])
+	conferir("há o que fazer por cada sentimento", tudo.atos.keys(), ["bajula", "gosta", "admira", "inveja", "raiva", "odeia"])
 	const ATO := ["fala", "conta", "fome", "sede", "ervas", "fama", "suspeita", "vida", "gorjeta"]
 	for sente: String in tudo.atos:
 		for ato: Dictionary in tudo.atos[sente]:

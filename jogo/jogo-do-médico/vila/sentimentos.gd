@@ -39,11 +39,11 @@ func _process(delta: float) -> void:
 		mandar(id)
 
 
-# O doutor está na rua, a pé, sem conversa, briga nem cena.
+# O doutor está na rua, a pé, sem conversa, briga nem cena. Uma cantiga ao fundo não conta: numa festa ela não para.
 func livre() -> bool:
 	var jogador: Node3D = vila.jogador
 	return jogador.ativo and not vila.conversando and not vila.perigo.encerrado and jogador.global_position.x < 60 \
-		and jogador.cavalo == null and not jogador.nadando and vila.proseando == null and vila.legenda.text == "" \
+		and jogador.cavalo == null and not jogador.nadando and vila.proseando == null and (vila.legenda.text == "" or vila.legenda.text.begins_with("♪")) \
 		and Partida.cidade == 0 and not vila.cena.espera_na_rua() and not vila.tiroteio.ligado \
 		and vila.perigo.briga.adversario() == null and vila.perigo.escolha.opcoes.is_empty() and not vila.perigo.perseguido() \
 		and vila.moradas.quando() != "madrugada"
@@ -61,13 +61,13 @@ func escolher() -> String:
 	return "" if servem.is_empty() else servem[0]
 
 
-# Sai da porta de casa e vem andando.
-func mandar(id: String) -> CharacterBody3D:
+# Sai da porta de casa e vem andando. "faz" é o que acontece quando chega: vila/preconceito.gd traz quem pede desculpa.
+func mandar(id: String, faz := demonstrar) -> CharacterBody3D:
 	vindo = vila.perigo.chamar("visita", porta(id), Partida.cidade)
 	vindo.quem = id
 	vindo.voz = vila.prosa.voz(id)
 	Aparencia.vestir(vindo.boneco, vila.moradas.fichas[id].nome)
-	vindo.encarou.connect(chegou.bind(id, vindo))
+	vindo.encarou.connect(chegou.bind(id, vindo, faz))
 	vindo.foi_atingido.connect(apanhou.bind(id))
 	return vindo
 
@@ -80,14 +80,14 @@ func porta(id: String) -> Vector3:
 	return vila.perigo.briga.ponto_a(20.0)
 
 
-func chegou(id: String, alguem: CharacterBody3D) -> void:
+func chegou(id: String, alguem: CharacterBody3D, faz := demonstrar) -> void:
 	if not livre():
 		return  # o doutor está ocupado: a pessoa espera e tenta de novo
 	alguem.estado = "conversa"
 	await vila.gestos.esperar(0.35)  # acaba o passo antes de falar, senão a perna fica no ar
 	if not is_instance_valid(alguem) or alguem.papel != "visita":
 		return
-	await demonstrar(id, alguem.boneco)
+	await faz.call(id, alguem.boneco)
 	if is_instance_valid(alguem) and alguem.papel == "visita":
 		alguem.ir_embora(vila.perigo.frases_da_rua)
 		vindo = null

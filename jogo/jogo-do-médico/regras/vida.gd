@@ -9,6 +9,7 @@ extends RefCounted
 const Calendario = preload("res://regras/calendario.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
 const Missoes = preload("res://regras/missoes.gd")
+const Afetos = preload("res://regras/afetos.gd")
 
 const ARQUIVO := "res://textos/vida.json"
 const DIAS_POR_QUINZENA := 15
@@ -81,7 +82,7 @@ static func nova(p: Object) -> Dictionary:
 	# Quem pensa ao contrário já não se dava antes de o doutor chegar: isso não é notícia.
 	for a: String in moradores:
 		for b: String in moradores:
-			if a < b and afinidade_de_ideias(a, b) <= BRIGADOS:
+			if a < b and alvo_do_laco(p, a, b) <= BRIGADOS:
 				povo.rixas.append(chave(a, b))
 	return povo
 
@@ -119,12 +120,17 @@ static func chave(a: String, b: String) -> String:
 	return a + "|" + b if a < b else b + "|" + a
 
 
+# Para onde o laço anda sozinho: o que os dois pensam, mais o que um sente pelo outro (regras/afetos.gd).
+static func alvo_do_laco(p: Object, a: String, b: String) -> float:
+	return clampf(afinidade_de_ideias(a, b) + (Afetos.no_laco(p, a, b) if "relacoes" in p else 0), -90.0, 90.0)
+
+
 static func laco(p: Object, a: String, b: String) -> int:
-	return roundi(p.povo.lacos.get(chave(a, b), afinidade_de_ideias(a, b)))
+	return roundi(p.povo.lacos.get(chave(a, b), alvo_do_laco(p, a, b)))
 
 
 static func mudar_laco(p: Object, a: String, b: String, quanto: float) -> void:
-	p.povo.lacos[chave(a, b)] = clampf(p.povo.lacos.get(chave(a, b), afinidade_de_ideias(a, b)) + quanto, -100.0, 100.0)
+	p.povo.lacos[chave(a, b)] = clampf(p.povo.lacos.get(chave(a, b), alvo_do_laco(p, a, b)) + quanto, -100.0, 100.0)
 
 
 # As opiniões de cada um são uma flecha com três medidas: igreja, coronel e ciência.
@@ -382,7 +388,7 @@ static func andar_lacos(p: Object) -> void:
 		if a == b:
 			continue
 		var par := chave(a, b)
-		mudar_laco(p, a, b, PUXA * (afinidade_de_ideias(a, b) - laco(p, a, b)) + p.destino.randfn(0.0, ACASO_DO_LACO))
+		mudar_laco(p, a, b, PUXA * (alvo_do_laco(p, a, b) - laco(p, a, b)) + p.destino.randfn(0.0, ACASO_DO_LACO))
 		# Dois limites em vez de um: com um só, um laço que treme em volta dele viraria notícia toda noite.
 		if laco(p, a, b) <= BRIGADOS and not par in p.povo.rixas:
 			p.povo.rixas.append(par)
