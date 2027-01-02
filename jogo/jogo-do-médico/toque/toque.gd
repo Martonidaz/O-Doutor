@@ -22,6 +22,7 @@ const BOTOES := {
 	"trocar": {"acao": "trocar", "raio": 40.0, "canto": Vector2(-150, 350)},
 	"maleta": {"acao": "maleta", "raio": 36.0, "canto": Vector2(-242, 350)},
 	"chapeu": {"acao": "chapeu", "raio": 36.0, "canto": Vector2(-150, 436)},
+	"visao": {"acao": "visao", "raio": 36.0, "canto": Vector2(-150, 264)},
 	"pular": {"acao": "ui_cancel", "raio": 48.0, "canto": Vector2(-90, 80)},
 	"mapa": {"acao": "mapa", "raio": 65.0, "canto": Vector2(96, 190)},  # o próprio mapinha: tocar nele abre o grande
 }
@@ -113,7 +114,7 @@ func botoes_visiveis() -> Array:
 		return ["pular"]
 	if not andando():
 		return ["usar"] if aparece("Encenacao/Interface") or no_filme() else []  # pular a cena
-	var lista := ["menu", "mapa"]
+	var lista := ["menu", "mapa", "visao"]
 	if jogador().cavalo == null:  # montado não dá para bater
 		lista.append("bater")
 		if na_briga():
@@ -371,7 +372,7 @@ func palavra(botao: String) -> String:
 		return "Lançar"
 	if botao == "bater" and Partida.arma:
 		return "Atirar" if Partida.arma == "garrucha" else "Bater"
-	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "esquivar": "Esquiva", "arma": "Arma", "dormir": "Dormir", "maleta": "Maleta", "chapeu": "Chapéu", "pular": "Pular"}[botao]
+	return {"usar": "Pular", "bater": "Soco", "defender": "Defender", "esquivar": "Esquiva", "arma": "Arma", "dormir": "Dormir", "maleta": "Maleta", "chapeu": "Chapéu", "visao": "Visão", "pular": "Pular"}[botao]
 
 
 # As dicas são escritas para o teclado: "E   Montar no cavalo".

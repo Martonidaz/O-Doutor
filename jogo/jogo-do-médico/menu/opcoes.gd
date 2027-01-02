@@ -5,7 +5,7 @@ signal fechou
 
 const PAGINAS: Array[String] = ["Som", "Tela", "Visão", "Idioma", "Textos", "Controles", "Sobre"]
 const CANAIS := {"Musica": "Música", "Efeitos": "Efeitos e ambiente", "Voz": "Voz"}
-const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R", "Girar a câmera"], ["E, ou 1 a 9", "Falar e usar, ou responder"],
+const TECLAS := [["W A S D", "Andar"], ["Shift", "Correr"], ["Mouse, ou Q e R. V", "Girar a câmera. Mudar a visão"], ["E, ou 1 a 9", "Falar e usar, ou responder"],
 	["F ou clique", "Bater ou arremessar"], ["T, G ou H", "Trocar de personagem, maleta ou chapéu"], ["N", "Dormir"], ["M ou Esc", "Abrir o menu, ou encerrar a conversa"]]
 const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado direito da tela", "Girar a câmera"], ["Botões", "O que está escrito neles"]]
 # A Play Store exige que o aviso de privacidade também esteja dentro do jogo.
@@ -72,6 +72,7 @@ func mostrar(nome: String) -> void:
 		"Tela":
 			if not OS.has_feature("mobile"):
 				chave("Tela cheia", Som.tela_cheia, Som.mudar_tela_cheia)
+			lista("Câmera", "visao")
 			lista("Nitidez da imagem", "qualidade")
 			lista("Limite de quadros", "quadros")
 			chave("Sombras do sol", Preferencias.valores.sombras, func(sim: bool) -> void: Preferencias.mudar("sombras", sim))

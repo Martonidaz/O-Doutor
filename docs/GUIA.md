@@ -9,6 +9,7 @@ Os detalhes que não cabem no [README](../README.md): controles, matemática, da
 | Andar | W A S D ou setas | Alavanca esquerda | Arrastar na metade esquerda |
 | Correr | Shift | LB | Arrastar até a borda do círculo |
 | Girar a câmera | Mouse, ou Q e R | Alavanca direita | Arrastar na metade direita |
+| Primeira ou terceira pessoa | V | RT | Botão **Visão** |
 | Falar e usar | E | A | Botão grande com o nome da ação |
 | Bater ou lançar | F | X | Botão **Soco** ou **Lançar** |
 | Defender | C | LT | Botão na tela, durante a briga |
@@ -158,6 +159,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | Virar cangaceiro, coronel ou santo, namorar e casar | [Passo 27: os caminhos de vida](passo-27-os-caminhos-de-vida.md) |
 | Brigas, bichos do mato e coisas que quebram | [Passo 28: brigar com todos](passo-28-brigar-com-todos-feras-e-coisas-que-quebram.md) |
 | Bento e Teresa, e como trocar entre eles | [Passo 28: dois protagonistas](passo-28-dois-protagonistas.md) |
+| Ver pelos olhos do doutor, ou de fora | [Passo 34: primeira e terceira pessoa](passo-34-primeira-e-terceira-pessoa.md) |
 | O desempenho no celular | [O jogo liso no celular](desempenho.md) |
 | O jogo no navegador e no Xbox | [O jogo no navegador](navegador.md) |
 

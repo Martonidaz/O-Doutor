@@ -114,6 +114,9 @@ func jogar() -> void:
 	await testar_teclado()
 	await testar_desligar()
 	await testar_playstation()
+	# Um cachorro encostado no médico ficaria com o A: era o que fazia este teste falhar de vez em quando.
+	for no in vila.get_node("Gente").get_children() + vila.get_node("Bichos").get_children():
+		no.queue_free()
 	await testar_escolha()
 	await testar_consulta()
 	partida.atendidos_hoje = partida.PACIENTES_POR_DIA

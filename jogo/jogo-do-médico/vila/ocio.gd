@@ -72,6 +72,7 @@ func comecar(dona: Node3D) -> void:
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/ocio.json"))
 
 
+# Em primeira pessoa não: o gesto levaria os olhos do jogador junto.
 # Parado de verdade: sem comando, sem conversa, sem briga e com as mãos livres.
 func livre() -> bool:
 	var medico: CharacterBody3D = vila.jogador
@@ -79,7 +80,7 @@ func livre() -> bool:
 		and medico.cavalo == null and not medico.nadando and medico.guarda_ha < 0 and medico.destino == Vector3.INF \
 		and medico.velocity.length() < 0.2 and not vila.tiroteio.ligado and not vila.perigo.encerrado \
 		and vila.perigo.briga.adversario() == null and not vila.perigo.perseguido() \
-		and vila.proseando == null and vila.perigo.escolha.opcoes.is_empty()
+		and not medico.primeira and vila.proseando == null and vila.perigo.escolha.opcoes.is_empty()
 
 
 # Girar a câmera também é comando: quem olha em volta está jogando.

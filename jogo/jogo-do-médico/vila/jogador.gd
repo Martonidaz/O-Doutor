@@ -20,6 +20,13 @@ const DESCANSO_DA_ESQUIVA := 0.55
 const EM_GUARDA := 1.5  # com os braços levantados se anda devagar
 const CAMERA_BAIXO := -0.9  # limites para a câmera não dar cambalhota
 const CAMERA_CIMA := 0.25
+# A primeira pessoa. Os olhos ficam na cabeça do boneco e vão com ela: quando ele se abaixa, nada ou monta, a vista vai junto.
+const OLHOS := Vector3(0, 0.19, 0)  # metros acima do pescoço
+const TESTA := 0.1  # metros à frente do meio da cabeça
+const SOBRA := 0.22  # metros do meio do corpo: a cápsula tem 30 cm, e passar dela poria o olho dentro da parede
+const OLHAR_BAIXO := -1.3
+const OLHAR_CIMA := 1.2
+const DA_CABECA := 1 << 19  # a camada 20: só a câmera da primeira pessoa deixa de ver
 
 signal atacou
 signal levantou_a_guarda
@@ -42,6 +49,11 @@ var nadando := false
 var exausto := false  # sem fôlego: só volta a correr depois de recuperar um terço
 var fase_do_nado := 0.0
 var tempo := 0.0
+var primeira := false  # em primeira pessoa; quem guarda a escolha é Preferencias.valores.visao
+var longe := 0.0  # a distância da câmera em terceira pessoa, a da cena jogador.tscn
+var olhos := Vector3.ZERO  # onde estão, a partir dos pés
+var maletas: Array[Node]  # as peças da maleta que ele leva na mão
+var trocou_em := -1  # o quadro da última troca
 
 @onready var boneco: Node3D = $Boneco
 @onready var braco: SpringArm3D = $BracoDaCamera
@@ -49,6 +61,19 @@ var tempo := 0.0
 
 func _ready() -> void:
 	axis_lock_linear_y = true  # nenhuma batida empurra para cima
+	longe = braco.spring_length
+	maletas = boneco.get_node("%Maleta").find_children("*", "VisualInstance3D", true, false)
+	if boneco.get_node("%Maleta") is VisualInstance3D:
+		maletas.append(boneco.get_node("%Maleta"))
+	separar_a_cabeca(boneco.get_node("%Garganta"))
+	for onde: String in ["%Pescoco", "%Chapeu"]:
+		var parte := boneco.get_node(onde)
+		separar_a_cabeca(parte)
+		parte.child_entered_tree.connect(separar_a_cabeca)  # chapéu, barba e óculos novos
+	Preferencias.mudou.connect(func(nome: String) -> void:
+		if nome == "visao":
+			arrumar_a_visao())
+	arrumar_a_visao()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -58,6 +83,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 		girar_camera(-evento.relative.x * MOUSE, -evento.relative.y * MOUSE)
 	elif evento is InputEventMouseButton and evento.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif evento.is_action_pressed("visao"):
+		# O gatilho do controle avisa várias vezes enquanto desce. Só vale a primeira.
+		if Input.is_action_just_pressed("visao") and trocou_em != Engine.get_process_frames():
+			trocou_em = Engine.get_process_frames()
+			Preferencias.proximo("visao")
+			Preferencias.guardar()
 	elif evento.is_action_pressed("esquivar"):
 		esquivar()
 	elif evento.device != InputEvent.DEVICE_ID_EMULATION and evento.is_action_pressed("atacar") and cavalo == null:
@@ -119,7 +150,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	empurrar(delta)
 
-	if direcao != Vector3.ZERO and esquiva <= 0:  # quem esquiva não tira os olhos do outro
+	if primeira and ativo and cavalo == null and destino == Vector3.INF:
+		boneco.rotation.y = braco.rotation.y + PI  # o corpo vai com o olhar: o soco sai para onde se olha
+	elif direcao != Vector3.ZERO and esquiva <= 0:  # quem esquiva não tira os olhos do outro
 		boneco.rotation.y = lerp_angle(boneco.rotation.y,
 			Movimento.giro_para(direcao), Movimento.suavizar(12.0 if cavalo == null else 5.0, delta))
 	# get_real_velocity é o que ele andou de fato: contra a parede, dá zero.
@@ -141,9 +174,14 @@ func _physics_process(delta: float) -> void:
 			Som.tocar("passo%d" % randi_range(0, 3), null, 1.0, -9.0 if rapidez <= ANDAR else -5.0)
 	tremida = move_toward(tremida, 0.0, delta)
 	braco.position = Vector3(sin(tremida * 90.0), sin(tremida * 70.0), 0) * tremida * 0.2
-	braco.position.y += ALTURA_DA_CAMERA + (0.9 if cavalo else 0.0)
+	if primeira:
+		olhos = olhos.lerp(lugar_dos_olhos(), Movimento.suavizar(10.0, delta))  # a passada balança menos que a cabeça
+		braco.position += olhos
+	else:
+		braco.position.y += ALTURA_DA_CAMERA + (0.9 if cavalo else 0.0)
+	esconder_a_cabeca()
 	# Só volta a aparecer com 20 cm de folga: sem ela, ele piscaria bem no limite.
-	var tapa := ativo and braco.get_hit_length() < PERTO_DEMAIS + (0.2 if na_frente else 0.0)
+	var tapa := ativo and not primeira and braco.get_hit_length() < PERTO_DEMAIS + (0.2 if na_frente else 0.0)
 	if tapa != na_frente:
 		na_frente = tapa
 		boneco.visible = not tapa
@@ -273,4 +311,42 @@ func girar_camera(lados: float, altura: float) -> void:
 	lados *= Preferencias.valores.camera
 	altura *= Preferencias.valores.camera * (-1.0 if Preferencias.valores.inverter else 1.0)
 	braco.rotation.y += lados
-	braco.rotation.x = clampf(braco.rotation.x + altura, CAMERA_BAIXO, CAMERA_CIMA)
+	braco.rotation.x = clampf(braco.rotation.x + altura, OLHAR_BAIXO if primeira else CAMERA_BAIXO, OLHAR_CIMA if primeira else CAMERA_CIMA)
+
+
+# --- Primeira e terceira pessoa ----------------------------------------------
+
+# Deixa a câmera como a escolha pede. Vale ao nascer, na tecla e nas opções.
+func arrumar_a_visao() -> void:
+	primeira = Preferencias.valores.visao == "primeira"
+	braco.spring_length = 0.0 if primeira else longe
+	braco.get_node("Camera").h_offset = 0.0
+	girar_camera(0.0, 0.0)  # cada visão tem os seus limites para cima e para baixo
+	olhos = lugar_dos_olhos()
+	esconder_a_cabeca()
+
+
+# A cabeça vai para uma camada só dela. Assim a sombra e as outras câmeras continuam a mostrá-la.
+func separar_a_cabeca(no: Node) -> void:
+	if no is VisualInstance3D:
+		no.layers = DA_CABECA
+	for peca: VisualInstance3D in no.find_children("*", "VisualInstance3D", true, false):
+		peca.layers = DA_CABECA
+
+
+# Na troca de protagonista a câmera sobe até o céu, e de lá a cabeça precisa aparecer.
+func esconder_a_cabeca() -> void:
+	var camera: Camera3D = braco.get_node("Camera")
+	camera.set_cull_mask_value(20, not (primeira and braco.spring_length < 0.5))
+	# De guarda, a mão da maleta fica na frente do rosto, e ela taparia o adversário.
+	for peca: VisualInstance3D in maletas:
+		peca.layers = DA_CABECA if boneco.luta > 0 else 1
+
+
+func lugar_dos_olhos() -> Vector3:
+	var lugar := to_local(boneco.get_node("%Pescoco").to_global(OLHOS))
+	lugar -= Vector3.BACK.rotated(Vector3.UP, braco.rotation.y) * TESTA
+	if nadando:
+		return lugar  # deitado na água, a cabeça vai bem à frente do corpo
+	var no_chao := Vector2(lugar.x, lugar.z).limit_length(SOBRA)
+	return Vector3(no_chao.x, lugar.y, no_chao.y)

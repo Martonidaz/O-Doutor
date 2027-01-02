@@ -9,6 +9,7 @@ const ARQUIVO := "user://preferencias.cfg"
 const LISTAS := {
 	"qualidade": {0.5: "Leve", 0.67: "Média", 1.0: "Alta"},
 	"quadros": {30: "30 por segundo", 60: "60 por segundo", 0: "Sem limite"},
+	"visao": {"terceira": "Terceira pessoa", "primeira": "Primeira pessoa"},
 	"cenas": {"sozinhas": "Correm sozinhas", "toque": "Esperam um toque"},
 	"varal": {1.0: "Grande", 0.8: "Médio", 0.7: "Pequeno"},
 	"textos": {"na_hora": "Só na hora certa", "sempre": "O tempo todo"},
@@ -32,7 +33,7 @@ var valores := {
 	"volume": 1.0,  # multiplica todos os outros volumes
 	"qualidade": 1.0, "quadros": 0, "sombras": true, "medidor": false, "assombros": true,
 	"varal": 1.0, "textos": "na_hora", "conversas": "viva", "letras": 1.0,
-	"camera": 1.0, "inverter": false,
+	"camera": 1.0, "inverter": false, "visao": "terceira",
 	"cenas": "sozinhas",
 	"atualizar": true,
 	"idioma": "pt", "legendas": "sempre", "fundo": "nenhum",
