@@ -27,7 +27,7 @@ Sertão, 1878, no meio de uma grande seca. Bento carregava a mala de um médico 
 - **Política.** Há eleição a cada quatorze dias, com quatro coronéis e um bode candidato.
 - **Cultura.** Forró, capoeira, festa junina e 15 seres das lendas.
 - **Vida no sertão.** 23 missões, roça, pesca, gado, comércio, escambo, jogos de mesa e viagens até Fortaleza.
-- **Jogar junto.** Até quatro pessoas na mesma vila, pelo Wi-Fi ou pela internet, no celular ou no computador. A história é de todos; o dinheiro, a casa e a carreira são de cada um.
+- **Jogar junto.** Até quatro pessoas na mesma vila, pelo Wi-Fi ou pela internet, no celular ou no computador. Num computador, dois jogam lado a lado, com a tela dividida. A história é de todos; o dinheiro, a casa e a carreira são de cada um.
 - **Três partidas guardadas**, legendas e opções de visão.
 
 ## Como rodar

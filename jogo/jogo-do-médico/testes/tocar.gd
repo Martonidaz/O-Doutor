@@ -319,7 +319,10 @@ func testar_frases() -> void:
 	var tecla := RegEx.create_from_string("(*UCP)^E  |[Aa]perte [A-Z]\\b|\\b(Enter|Esc|Shift|F3|clique|mouse|teclado|tecla|Espaço:?|Segure C)\\b")
 	var sobras: Array[String] = []
 	for arquivo in DirAccess.get_files_at("res://textos"):
-		juntar_sobras(JSON.parse_string(FileAccess.get_file_as_string("res://textos/" + arquivo)), tecla, sobras)
+		var textos: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://textos/" + arquivo))
+		if arquivo == "rede.json":
+			textos.erase("ao_lado")  # dois jogadores lado a lado, só no computador
+		juntar_sobras(textos, tecla, sobras)
 	conferir("nenhuma frase cita uma tecla no celular %s" % [sobras], sobras.is_empty())
 
 

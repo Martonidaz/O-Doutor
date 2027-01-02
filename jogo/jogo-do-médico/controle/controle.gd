@@ -62,10 +62,16 @@ const SONY := 0x054C  # o número da Sony na lista mundial de fabricantes de apa
 const NOMES_DA_SONY: Array[String] = ["playstation", "dualsense", "dualshock", "sony", "ps3", "ps4", "ps5"]
 const AVISO := "O controle desligou. Ligue de novo, ou continue com o teclado, o mouse ou o toque."
 
+# Quando há dois jogadores no computador, cada cópia do jogo ouve um controle só.
+const TODOS := -1
+const NENHUM := -2
+
 const Teclado = preload("res://controle/teclado.gd")
 
 var ligado := false
 var da_sony := false
+var lugar := TODOS  # o lugar deste jogador na fila dos controles ligados
+var meu := TODOS  # o número do controle dele
 var aparelho := -1  # o número do controle que está na mão
 var teclado: CanvasLayer  # o teclado na tela, enquanto está aberto
 var aviso: CanvasLayer  # "o controle desligou"
@@ -82,6 +88,9 @@ func _ready() -> void:
 
 # Vale o que foi usado por último, como no toque.
 func _input(evento: InputEvent) -> void:
+	if not e_meu(evento):
+		get_viewport().set_input_as_handled()
+		return
 	if mexeu(evento):
 		pegar(evento.device)
 		if evento.is_action_pressed("ui_accept") and abrir_teclado():
@@ -116,6 +125,34 @@ func ligar(sim: bool) -> void:
 		return
 	ligado = sim
 	Preferencias.usar("controle", sim)
+
+
+# --- Um controle para cada jogador -------------------------------------------
+
+func e_meu(evento: InputEvent) -> bool:
+	return lugar == TODOS or not (evento is InputEventJoypadButton or evento is InputEventJoypadMotion) or evento.device == meu
+
+
+# O Godot compara o número do aparelho antes de dizer que uma ação foi apertada. Em cada ação do jogo, aqui vai o número certo.
+func usar_so(qual: int) -> void:
+	lugar = qual
+	var ligados := Input.get_connected_joypads()
+	meu = qual if qual < 0 else ligados[qual] if qual < ligados.size() else NENHUM
+	acertar_as_acoes()
+
+
+func acertar_as_acoes() -> void:
+	for acao in InputMap.get_actions():
+		for evento in InputMap.action_get_events(acao):
+			if evento is InputEventJoypadButton or evento is InputEventJoypadMotion:
+				evento.device = meu
+
+
+# Os dois pegaram o mesmo controle? Um deles passa para o próximo da fila.
+func trocar() -> void:
+	var quantos := Input.get_connected_joypads().size()
+	if quantos > 0:
+		usar_so((maxi(lugar, -1) + 1) % quantos)
 
 
 # --- Os nomes dos botões -----------------------------------------------------
@@ -156,6 +193,8 @@ func abrir_teclado() -> bool:
 
 # A pilha acabou no meio de uma briga: o jogo para e espera. O Xbox e o PlayStation exigem isso.
 func mudou_a_ligacao(qual: int, chegou: bool) -> void:
+	if chegou and lugar >= 0 and meu not in Input.get_connected_joypads():
+		usar_so(lugar)  # o meu voltou, ou chegou o que faltava
 	if chegou:
 		tirar_aviso()
 		return

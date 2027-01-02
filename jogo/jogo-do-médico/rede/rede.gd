@@ -8,6 +8,7 @@ const Regras = preload("res://regras/rede.gd")
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Companheiro = preload("res://rede/companheiro.gd")
 const Sala = preload("res://rede/sala.gd")
+const Segundo = preload("res://regras/segundo.gd")
 const DE_PORTA_EM_PORTA := 4  # uma em cada quatro perguntas vai também a cada endereço da rede
 const Companhia = preload("res://regras/companhia.gd")
 const PACIENCIA := 8.0  # segundos à espera de uma vila que não responde
@@ -18,7 +19,7 @@ signal mudou  # a conexão, a lista de quem está junto ou a de vilas achadas
 
 enum { SOZINHO, ENTRANDO, VISITA, DONO }
 
-var arquivo := "user://rede.cfg"
+var arquivo := Segundo.pasta() + "rede.cfg"
 var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/rede.json"))
 var estado := SOZINHO
 var nome := Regras.NOME_COMUM
@@ -44,6 +45,7 @@ var junta := preload("res://rede/junta.gd").new()
 var vultos := preload("res://rede/vultos.gd").new()
 var tratos := preload("res://rede/tratos.gd").new()
 var cenas := preload("res://rede/cenas.gd").new()
+var ao_lado := preload("res://rede/ao_lado.gd").new()
 var identidade := ""  # sorteada uma vez por aparelho. Não diz quem joga: só separa um doutor do outro na mesma vila
 
 
@@ -57,6 +59,7 @@ func _ready() -> void:
 	add_child(tratos)
 	cenas.name = "Cenas"
 	add_child(cenas)
+	add_child(ao_lado)
 	multiplayer.peer_connected.connect(chegou)
 	multiplayer.peer_disconnected.connect(partiu)
 	multiplayer.connected_to_server.connect(entrou)
@@ -66,6 +69,8 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(func() -> void:
 		if not pela_internet():
 			sair(textos.fechou))
+	if Segundo.e_o_segundo():
+		DirAccess.make_dir_recursive_absolute(Segundo.pasta())
 	var guardado := ConfigFile.new()
 	guardado.load(arquivo)
 	nome = Regras.limpar_nome(str(guardado.get_value("rede", "nome", nome)))
@@ -73,6 +78,8 @@ func _ready() -> void:
 	identidade = str(guardado.get_value("rede", "identidade", ""))
 	if identidade == "":
 		identidade = Crypto.new().generate_random_bytes(8).hex_encode()
+		if Segundo.e_o_segundo():
+			nome = textos.ao_lado.nome_comum
 		guardar()
 
 

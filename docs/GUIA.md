@@ -152,6 +152,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | A rede entre aparelhos | [Passo 23: jogar junto](passo-23-jogar-junto.md) |
 | A vila em comum e o jogo pela internet | [Passo 29: a mesma vila](passo-29-a-mesma-vila.md) |
 | Trocar, interceder e decidir a história em grupo | [Passo 30: cada um com a sua vida](passo-30-cada-um-com-a-sua-vida.md) |
+| Dois jogadores num computador e o doutor só de jogar junto | [Passo 31: dois no mesmo computador](passo-31-dois-no-mesmo-computador.md) |
 | A caça, o couro e a selaria | [Passo 30: peles, escamas e o banco de couro](passo-30-peles-e-escamas.md) |
 | Como cada pessoa e cada bicho luta, resiste e deixa coisas | [Passo 32: cada um com a sua dificuldade](passo-32-cada-um-com-a-sua-dificuldade.md) |
 | As eleições | [Eleições, coronéis e o complô](passo-25-eleicoes-e-coroneis.md) |

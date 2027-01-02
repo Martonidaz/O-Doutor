@@ -3,6 +3,7 @@ extends PanelContainer
 # Serve no menu inicial e no menu da tecla M, como as opções.
 
 signal fechou
+signal vai_escolher  # só no menu inicial: quem entrou numa vila escolhe o doutor
 
 const LARGURA := 600.0
 const TINTA := Color("1d1512")
@@ -27,6 +28,9 @@ func _ready() -> void:
 	voltar = botao(coluna, textos.voltar, fechar)
 	Rede.mudou.connect(func() -> void:
 		if visible:
+			atualizar())
+	Input.joy_connection_changed.connect(func(_qual: int, _ligou: bool) -> void:
+		if visible and Rede.ao_lado.lado_a_lado():
 			atualizar())
 
 
@@ -67,23 +71,29 @@ func atualizar() -> void:
 func pagina_sozinho() -> void:
 	var tem_internet: bool = Rede.servidor != ""
 	escrever(conteudo, textos.explica + ("" if tem_internet else " " + textos.mesmo_wifi), 18)
-	var linha := linha_nova()
-	escrever(linha, textos.seu_nome, 20).autowrap_mode = TextServer.AUTOWRAP_OFF
-	var nome := campo(linha, "" if Rede.nome == Rede.Regras.NOME_COMUM else Rede.nome, Rede.Regras.NOME_COMUM)
-	nome.max_length = Rede.Regras.LETRAS_DO_NOME
-	nome.text_changed.connect(Rede.mudar_nome)
+	linha_do_nome()
 	botao(conteudo, textos.abrir, Rede.abrir).grab_focus()
 	if tem_internet:
 		botao(conteudo, textos.abrir_na_internet, Rede.abrir_na_internet)
+	if Rede.ao_lado.pode() and not Rede.ao_lado.e_o_segundo():
+		botao(conteudo, textos.ao_lado.abrir, Rede.ao_lado.abrir_para_dois)
 	escrever(conteudo, textos.abertas, 22)
 	lista = VBoxContainer.new()
 	conteudo.add_child(lista)
-	linha = linha_nova()
+	var linha := linha_nova()
 	var endereco := campo(linha, Rede.ultimo_endereco, textos.endereco_ou_codigo if tem_internet else textos.endereco)
 	endereco.text_submitted.connect(Rede.entrar)
 	botao(linha, textos.entrar, func() -> void: Rede.entrar(endereco.text))
 	Rede.procurar()
 	listar()
+
+
+func linha_do_nome() -> void:
+	var linha := linha_nova()
+	escrever(linha, textos.seu_nome, 20).autowrap_mode = TextServer.AUTOWRAP_OFF
+	var nome := campo(linha, "" if Rede.nome == Rede.Regras.NOME_COMUM else Rede.nome, Rede.Regras.NOME_COMUM)
+	nome.max_length = Rede.Regras.LETRAS_DO_NOME
+	nome.text_changed.connect(Rede.mudar_nome)
 
 
 func listar() -> void:
@@ -124,10 +134,30 @@ func pagina_junto() -> void:
 			fechar()
 			owner.alternar()  # fecha o menu, e o jogo volta a andar
 			Rede.ir_ate(quem)).disabled = porque != ""
+	pagina_ao_lado()
+	var primeiro := voltar  # e não o de sair, que se apertaria sem querer
 	if not na_vila:
-		escrever(conteudo, textos.escolha_a_partida, 18)
+		linha_do_nome()
+		primeiro = botao(conteudo, textos.escolher_o_doutor, vai_escolher.emit)
 	botao(conteudo, textos.fechar_a_vila if dono else textos.sair_da_vila, Rede.sair)
-	voltar.grab_focus()  # e não no de sair, que se apertaria sem querer
+	primeiro.grab_focus()
+
+
+# Dois jogadores neste computador: chamar o segundo, ou ver quem está com qual controle.
+func pagina_ao_lado() -> void:
+	var lado: Node = Rede.ao_lado
+	if not lado.pode():
+		return
+	if not lado.lado_a_lado():
+		botao(conteudo, textos.ao_lado.chamar, lado.chamar).disabled = Rede.outros.size() + 1 >= Rede.Regras.GENTE
+		return
+	var texto: String = textos.ao_lado.seu_teclado
+	if Controle.lugar >= 0:
+		texto = (textos.ao_lado.seu_controle if Controle.meu >= 0 else textos.ao_lado.falta_controle) % (Controle.lugar + 1)
+	escrever(conteudo, texto, 18)
+	botao(conteudo, textos.ao_lado.trocar, func() -> void:
+		Controle.trocar()
+		atualizar())
 
 
 # --- As peças da folha -------------------------------------------------------

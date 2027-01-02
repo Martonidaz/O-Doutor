@@ -1,5 +1,5 @@
 extends PanelContainer
-# As três partidas guardadas. Tocar numa delas continua a história; tocar num lugar vazio começa outra.
+# As três partidas guardadas e, com a vila aberta, a do doutor que só joga com os outros. Tocar numa delas continua a história; tocar num lugar vazio começa outra.
 
 signal continuou(lugar: int)
 signal comecou(lugar: int)
@@ -35,17 +35,29 @@ func abrir(para_comecar: bool) -> void:
 	show()
 	apagando = 0
 	var vazios := range(1, Partida.LUGARES_DE_GUARDAR + 1).filter(func(lugar: int) -> bool: return lugar not in Partida.ocupados())
-	titulo.text = "Partidas guardadas"
+	titulo.text = nome_da_folha()
 	if para_comecar:
 		titulo.text = "Onde guardar o novo jogo?" if vazios else "Os três lugares estão ocupados. Apague uma partida para começar outra."
-	mostrar(vazios[0] if para_comecar and vazios else Partida.ultima())
+	var foco: int = vazios[0] if para_comecar and vazios else Partida.ultima()
+	if Rede.junto() and (foco == 0 or Partida.esta_ocupado(Partida.LUGAR_DE_JUNTO)):
+		foco = Partida.LUGAR_DE_JUNTO
+	mostrar(foco)
+
+
+func nome_da_folha() -> String:
+	return "Com qual doutor você joga aqui?" if Rede.junto() else "Partidas guardadas"
+
+
+# O doutor de jogar junto fica escondido de quem está sozinho, para ninguém abrir por engano o do mundo dos amigos.
+func lugares() -> Array:
+	return range(1, Partida.LUGARES_DE_GUARDAR + 1) + ([Partida.LUGAR_DE_JUNTO] if Rede.junto() else [])
 
 
 func mostrar(foco: int) -> void:
 	for antiga in linhas.get_children():
 		linhas.remove_child(antiga)
 		antiga.queue_free()
-	for lugar in range(1, Partida.LUGARES_DE_GUARDAR + 1):
+	for lugar: int in lugares():
 		linhas.add_child(linha_do(lugar))
 	var escolhido: Button = botao_do(maxi(foco, 1))
 	(voltar if escolhido.disabled else escolhido).grab_focus()
@@ -64,8 +76,9 @@ func linha_do(lugar: int) -> HBoxContainer:
 	abrir_esta.custom_minimum_size.y = 76
 	abrir_esta.size_flags_horizontal = SIZE_EXPAND_FILL
 	linha.add_child(abrir_esta)
-	if lugar not in Partida.ocupados():
-		abrir_esta.text = "%d.  Lugar vazio\nComeçar uma partida nova" % lugar
+	var so_junto := lugar == Partida.LUGAR_DE_JUNTO
+	if not Partida.esta_ocupado(lugar):
+		abrir_esta.text = "Um doutor só para jogar junto\nComeçar outra vida, sem mexer nas suas partidas" if so_junto else "%d.  Lugar vazio\nComeçar uma partida nova" % lugar
 		abrir_esta.pressed.connect(func() -> void: comecou.emit(lugar))
 		return linha
 	var resumo: Dictionary = Partida.resumo(lugar)
@@ -74,6 +87,8 @@ func linha_do(lugar: int) -> HBoxContainer:
 		abrir_esta.disabled = true
 	else:
 		abrir_esta.text = "%d.  %s, dia %d da história\n%s, %d moedas" % [lugar, Partida.Dupla.proteger(resumo.nome, Partida.meu_nome()), resumo.dia, resumo.cidade, resumo.dinheiro]
+		if so_junto:
+			abrir_esta.text = "Só para jogar junto. " + abrir_esta.text.trim_prefix("%d.  " % lugar)
 		abrir_esta.pressed.connect(func() -> void: continuou.emit(lugar))
 	var apagar_esta := Button.new()
 	apagar_esta.name = "Apagar"
@@ -89,7 +104,7 @@ func apagar(lugar: int) -> void:
 	if apagando == lugar:
 		Partida.apagar(lugar)
 		apagando = 0
-		titulo.text = "Partidas guardadas"
+		titulo.text = nome_da_folha()
 		mostrar(lugar)
 		return
 	apagando = lugar
