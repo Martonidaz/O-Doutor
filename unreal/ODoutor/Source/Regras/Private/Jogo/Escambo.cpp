@@ -11,6 +11,7 @@ namespace doutor {
 
 // Vender o que é seu e trocar uma coisa por outra. Na troca a sua coisa vale mais do que na venda:
 // o lojista paga com mercadoria, que para ele custou menos. Na troca vale o preço cheio, sem pechincha.
+// Os dois lados seguem o mercado do dia: se só um seguisse, daria para comprar na baixa e revender na hora com lucro.
 
 Var Escambo::NA_VENDA;
 Var Escambo::NA_TROCA;
@@ -51,7 +52,7 @@ Var Escambo::bens(Var partida) {
 	Var lista = Var::lista({});
 	for (Tex item : cada(partida.at("itens"))) {
 		if (se_vende(item)) {
-			lista.append(Var::dicio({{"tipo", "item"_t}, {"id", item}, {"preco", Comercio::ITENS.at(item).at("preco")}}));
+			lista.append(Var::dicio({{"tipo", "item"_t}, {"id", item}, {"preco", Comercio::cheio(item, partida)}}));
 		}
 	}
 	for (Tex movel : cada(Casa::MOVEIS)) {
@@ -80,7 +81,7 @@ Var Escambo::aceitos(Tex loja, Var partida) {
 	}
 	for (Tex produto : cada(Oficio::tudo())) {
 		if (Oficio::quanto_tem(produto, partida) > 0) {
-			lista.append(Var::dicio({{"tipo", "produto"_t}, {"id", produto}, {"preco", Oficio::regra(produto).at("preco")}}));
+			lista.append(Var::dicio({{"tipo", "produto"_t}, {"id", produto}, {"preco", Oficio::cheio(produto, partida)}}));
 		}
 	}
 	for (Var bem : cada(bens(partida))) {
@@ -133,15 +134,15 @@ Int Escambo::soma(Var oferta) {
 }
 
 // O que falta em moedas para fechar a troca. O que sobra não volta: por isso vale escolher bem o que oferecer.
-Int Escambo::falta(Tex item, Var oferta) {
-	return maxi_(0, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 - o2; }, Comercio::ITENS.at(item).at("preco"), soma(oferta)}.valor());
+Int Escambo::falta(Tex item, Var oferta, Var partida) {
+	return maxi_(0, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 - o2; }, Comercio::cheio(item, partida), soma(oferta)}.valor());
 }
 
 Bol Escambo::trocar(Tex item, Var oferta, Var partida) {
-	if (oferta.is_empty() || Comercio::situacao(item, partida) != ""_t || EmOrdem{[&](const Var& o1, const Var& o2) { return o1 < o2; }, partida.at("dinheiro"), falta(item, oferta)}.valor()) {
+	if (oferta.is_empty() || Comercio::situacao(item, partida) != ""_t || EmOrdem{[&](const Var& o1, const Var& o2) { return o1 < o2; }, partida.at("dinheiro"), falta(item, oferta, partida)}.valor()) {
 		return false;
 	}
-	partida["dinheiro"] -= falta(item, oferta);
+	partida["dinheiro"] -= falta(item, oferta, partida);
 	for (Var bem : cada(oferta)) {
 		tirar(bem, partida);
 	}
@@ -159,7 +160,7 @@ static const Classe::Registro registro_Escambo("escambo", {
 	{"tirar", [](const Args& a) -> Var { return (Escambo::tirar(a[0], a[1]), Var()); }},
 	{"vender", [](const Args& a) -> Var { return (Escambo::vender(a[0], a[1]), Var()); }},
 	{"soma", [](const Args& a) -> Var { return Var(Escambo::soma(a[0])); }},
-	{"falta", [](const Args& a) -> Var { return Var(Escambo::falta(a[0], a[1])); }},
+	{"falta", [](const Args& a) -> Var { return Var(Escambo::falta(a[0], a[1], a[2])); }},
 	{"trocar", [](const Args& a) -> Var { return Var(Escambo::trocar(a[0], a[1], a[2])); }},
 }, &Escambo::preparar);
 

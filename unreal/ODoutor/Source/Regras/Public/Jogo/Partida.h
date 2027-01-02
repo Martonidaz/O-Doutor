@@ -132,6 +132,7 @@ struct REGRAS_API Partida : Objeto {
 	Var casa = Var::dicio({});
 	Var despensa = Var::dicio({});
 	Var campo = Var::dicio({});
+	Var cofre = Var::dicio({});
 	Var descansando = Var::lista({});
 	Var prontos = Var::lista({});
 	Var veiculos = Var::lista({});

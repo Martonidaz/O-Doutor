@@ -2,6 +2,7 @@
 #include "Jogo/Comercio.h"
 
 #include "Jogo/Cidades.h"
+#include "Jogo/Mercado.h"
 
 namespace doutor {
 
@@ -16,6 +17,7 @@ namespace doutor {
 // Uma loja só abre se a cidade dela já existe em regras/cidades.gd.
 Var Comercio::LOJAS;
 // Estas duas não têm balcão de mercadoria: o painel delas está em vila/propriedade.gd.
+// Estas duas também têm painel próprio, em vila/bolsa.gd: a casa comissária e a praça do comércio da capital.
 // A barraca de comidas da festa junina: quem a constrói é vila/festa.gd, e só nas noites de festa.
 // "vez": "uma" fica com você para sempre; "dia" é uma por dia; "sempre" não tem limite.
 // "efeito" acontece na hora da compra. O que uma coisa guardada faz está escrito ao lado dela.
@@ -192,6 +194,26 @@ void Comercio::preparar() {
 			{"mostra", Var::lista({"papelada"_t, "livro_caixa"_t, "papelada"_t, "carimbo"_t})},
 			{"fixo", Var::dicio({{"usa_saia", false}, {"idade", "velho"_t}, {"cor_roupa", "2c2f3a"_t}})}
 		})},
+		{"comissaria", Var::dicio({
+			{"cidade", 0},
+			{"onde", Var::vector3(9, 0, 38.6)},
+			{"giro", -1.0},
+			{"cor", "b8a07a"_t},
+			{"painel", "bolsa"_t},
+			{"itens", Var::lista({})},
+			{"mostra", Var::lista({"saca"_t, "livro_caixa"_t, "saca"_t, "papelada"_t})},
+			{"fixo", Var::dicio({{"usa_saia", false}, {"idade", "velho"_t}, {"cor_roupa", "4a3a2a"_t}})}
+		})},
+		{"praca", Var::dicio({
+			{"cidade", 4},
+			{"onde", Var::vector3(28, 0, 527)},
+			{"giro", -1.0},
+			{"cor", "c4ccd0"_t},
+			{"painel", "bolsa"_t},
+			{"itens", Var::lista({})},
+			{"mostra", Var::lista({"papelada"_t, "saca"_t, "livro_caixa"_t, "carimbo"_t})},
+			{"fixo", Var::dicio({{"usa_saia", false}, {"idade", "adulto"_t}, {"cor_roupa", "1f2430"_t}})}
+		})},
 		{"festa", Var::dicio({
 			{"cidade", 0},
 			{"da_festa", true},
@@ -317,9 +339,14 @@ Tex Comercio::pechincha(Tex loja, Var partida) {
 	return ""_t;
 }
 
-// Primeiro o carisma, se o jogo já tem carisma, e depois a pechincha. Nada sai de graça.
+// O preço de etiqueta com o mercado do dia, sem desconto nenhum. É também o que vale na troca.
+Int Comercio::cheio(Tex item, Var partida) {
+	return maxi_(1, roundi_(Mercado::na_loja(item, ITENS.at(item).at("preco"), partida)));
+}
+
+// Primeiro o mercado do dia, depois o carisma, se o jogo já tem carisma, e depois a pechincha. Nada sai de graça.
 Int Comercio::preco(Tex item, Tex loja, Var partida) {
-	return com_desconto(ITENS.at(item).at("preco"), loja, partida);
+	return com_desconto(cheio(item, partida), loja, partida);
 }
 
 Int Comercio::com_desconto(Int moedas, Tex loja, Var partida) {
@@ -418,6 +445,7 @@ static const Classe::Registro registro_Comercio("comercio", {
 	{"existe", [](const Args& a) -> Var { return Var(Comercio::existe(a[0])); }},
 	{"a_venda", [](const Args& a) -> Var { return Var(Comercio::a_venda(a[0])); }},
 	{"pechincha", [](const Args& a) -> Var { return Var(Comercio::pechincha(a[0], a[1])); }},
+	{"cheio", [](const Args& a) -> Var { return Var(Comercio::cheio(a[0], a[1])); }},
 	{"preco", [](const Args& a) -> Var { return Var(Comercio::preco(a[0], a[1], a[2])); }},
 	{"com_desconto", [](const Args& a) -> Var { return Var(Comercio::com_desconto(a[0], a[1], a[2])); }},
 	{"situacao", [](const Args& a) -> Var { return Var(Comercio::situacao(a[0], a[1])); }},

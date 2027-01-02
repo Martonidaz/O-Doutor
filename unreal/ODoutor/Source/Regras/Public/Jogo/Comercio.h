@@ -15,6 +15,7 @@ struct REGRAS_API Comercio {
 	static Bol existe(Tex loja);
 	static Var a_venda(Tex loja);
 	static Tex pechincha(Tex loja, Var partida);
+	static Int cheio(Tex item, Var partida);
 	static Int preco(Tex item, Tex loja, Var partida);
 	static Int com_desconto(Int moedas, Tex loja, Var partida);
 	static Tex situacao(Tex item, Var partida);

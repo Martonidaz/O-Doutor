@@ -4,6 +4,8 @@ extends RefCounted
 #
 # Para criar um produto: uma linha em PRODUTOS e o nome dele no arquivo de textos.
 
+const Mercado = preload("res://regras/mercado.gd")
+
 const INSUMOS: Array[String] = ["aguardente", "acucar", "fruta", "sebo"]
 
 # "leva" é o que gasta (erva vem da mala), "rende" é quantos saem e "dias" é o descanso até ficar pronto.
@@ -158,10 +160,15 @@ static func usar(produto: String, partida: Object) -> bool:
 	return true
 
 
-# A primeira vale o preço cheio. A segunda, 85% dele. A terceira, 85% de 85%.
+# O preço de um produto com o mercado do dia, antes de qualquer desconto.
+static func cheio(produto: String, partida: Object) -> int:
+	return maxi(1, roundi(Mercado.na_loja(produto, regra(produto).preco, partida)))
+
+
+# A primeira vale o preço cheio do mercado de hoje. A segunda, 85% dele. A terceira, 85% de 85%.
 static func preco(produto: String, partida: Object) -> int:
 	var ja: int = partida.feito_hoje.count("vendeu_" + produto)
-	var moedas: float = regra(produto).preco * pow(QUEDA, ja)
+	var moedas: float = Mercado.na_loja(produto, regra(produto).preco, partida) * pow(QUEDA, ja)
 	if "carroca" in partida.veiculos:
 		moedas *= COM_CARROCA
 	return maxi(1, roundi(moedas))

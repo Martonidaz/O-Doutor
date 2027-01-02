@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/oficio.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Oficio.h"
 
+#include "Jogo/Mercado.h"
 
 namespace doutor {
 
@@ -268,10 +269,15 @@ Bol Oficio::usar(Tex produto, Var partida) {
 	return true;
 }
 
-// A primeira vale o preço cheio. A segunda, 85% dele. A terceira, 85% de 85%.
+// O preço de um produto com o mercado do dia, antes de qualquer desconto.
+Int Oficio::cheio(Tex produto, Var partida) {
+	return maxi_(1, roundi_(Mercado::na_loja(produto, regra(produto).at("preco"), partida)));
+}
+
+// A primeira vale o preço cheio do mercado de hoje. A segunda, 85% dele. A terceira, 85% de 85%.
 Int Oficio::preco(Tex produto, Var partida) {
 	Int ja = partida.at("feito_hoje").count("vendeu_"_t + produto);
-	Flu moedas = regra(produto).at("preco") * pow_(QUEDA, ja);
+	Flu moedas = EmOrdem{[&](const Var& o1, const Var& o2) { return o1 * o2; }, Mercado::na_loja(produto, regra(produto).at("preco"), partida), pow_(QUEDA, ja)}.valor();
 	if (partida.at("veiculos").contem("carroca"_t)) {
 		moedas *= COM_CARROCA;
 	}
@@ -315,6 +321,7 @@ static const Classe::Registro registro_Oficio("oficio", {
 	{"entregar", [](const Args& a) -> Var { return (Oficio::entregar(a[0], a[1]), Var()); }},
 	{"amanhecer", [](const Args& a) -> Var { return Var(Oficio::amanhecer(a[0])); }},
 	{"usar", [](const Args& a) -> Var { return Var(Oficio::usar(a[0], a[1])); }},
+	{"cheio", [](const Args& a) -> Var { return Var(Oficio::cheio(a[0], a[1])); }},
 	{"preco", [](const Args& a) -> Var { return Var(Oficio::preco(a[0], a[1])); }},
 	{"vender", [](const Args& a) -> Var { return Var(Oficio::vender(a[0], a[1])); }},
 	{"pode_dar_sabao", [](const Args& a) -> Var { return Var(Oficio::pode_dar_sabao(a[0])); }},

@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/partida.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Partida.h"
 
+#include "Jogo/Bolsa.h"
 #include "Jogo/Borboleta.h"
 #include "Jogo/Briga.h"
 #include "Jogo/Caca.h"
@@ -305,6 +306,7 @@ void Partida::preparar() {
 		"despensa"_t,
 		"descansando"_t,
 		"veiculos"_t,
+		"cofre"_t,
 		"prontuario"_t,
 		"retornos"_t,
 		"da_vez"_t,
@@ -393,6 +395,7 @@ void Partida::preparar() {
 // os móveis, as tintas e a escritura, como em regras/casa.gd
 // insumos e produtos de regras/oficio.gd, e quantos há de cada
 // a roça, a pesca, a caça e o gado: cada um com a sua parte, como em campo_novo()
+// a caderneta, a conta com o comissário e o que se comprou na praça: regras/bolsa.gd
 // o que está curtindo no tacho
 // o que ficou pronto nesta manhã. Não vai para o arquivo
 // as peças que já foram anunciadas de manhã
@@ -527,6 +530,7 @@ void Partida::comecar(Var quem, Var nomes) {
 	chapeu_tirado = "preto"_t;
 	pecas_vistas = Var::lista({});
 	casa = Casa::nova();
+	cofre = Bolsa::novo_();
 	despensa = Var::dicio({});
 	descansando = Var::lista({});
 	campo = campo_novo();
@@ -988,6 +992,7 @@ void Partida::dormir(Bol na_cama) {
 	Borboleta::passar_a_noite(eu(), de_ontem);
 	Fogo::esquecer_os_velhos(eu());
 	avisos.append_array(EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, Roca::amanhecer(eu()), Caca::amanhecer(eu())}.valor(), Gado::amanhecer(eu(), Roca::sorte(dia, 30))}.valor());
+	Bolsa::amanhecer(eu());
 	Impostos::amanhecer(eu());  // por último: o que entrou esta noite já é da conta
 }
 
@@ -2454,6 +2459,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"casa", campo<&Partida::casa>()},
 		{"despensa", campo<&Partida::despensa>()},
 		{"campo", campo<&Partida::campo>()},
+		{"cofre", campo<&Partida::cofre>()},
 		{"descansando", campo<&Partida::descansando>()},
 		{"prontos", campo<&Partida::prontos>()},
 		{"veiculos", campo<&Partida::veiculos>()},
@@ -2547,6 +2553,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"Casa", {[](const Partida&) -> Var { return Classe::de("casa"); }, nullptr}},
 		{"Oficio", {[](const Partida&) -> Var { return Classe::de("oficio"); }, nullptr}},
 		{"Impostos", {[](const Partida&) -> Var { return Classe::de("impostos"); }, nullptr}},
+		{"Bolsa", {[](const Partida&) -> Var { return Classe::de("bolsa"); }, nullptr}},
 		{"Roca", {[](const Partida&) -> Var { return Classe::de("roca"); }, nullptr}},
 		{"Caca", {[](const Partida&) -> Var { return Classe::de("caca"); }, nullptr}},
 		{"Gado", {[](const Partida&) -> Var { return Classe::de("gado"); }, nullptr}},

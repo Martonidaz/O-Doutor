@@ -7,6 +7,7 @@ const Roca = preload("res://regras/roca.gd")
 const Pesca = preload("res://regras/pesca.gd")
 const Caca = preload("res://regras/caca.gd")
 const Gado = preload("res://regras/gado.gd")
+const Mercado = preload("res://regras/mercado.gd")
 const Oficio = preload("res://regras/oficio.gd")
 const Escambo = preload("res://regras/escambo.gd")
 const Lugares = preload("res://regras/lugares.gd")
@@ -151,7 +152,9 @@ func testar_venda_e_cesta() -> void:
 	var partida := nova_partida()
 	Oficio.por("peixe", 2, partida)
 	Oficio.por("algodao", 1, partida)
-	conferir("peixe se vende como qualquer produto", [Oficio.vender("peixe", partida), partida.dinheiro, Oficio.preco("peixe", partida)], [true, 13, 3])
+	# O preço segue o mercado, que muda de partida para partida: o esperado sai do preço de hoje.
+	var peixe: float = Mercado.na_loja("peixe", Oficio.regra("peixe").preco, partida)
+	conferir("peixe se vende como qualquer produto", [Oficio.vender("peixe", partida), partida.dinheiro, Oficio.preco("peixe", partida)], [true, 10 + roundi(peixe), roundi(peixe * 0.85)])
 	conferir("algodão não se come", Oficio.usar("algodao", partida), false)
 	partida.fome = 50
 	conferir("peixe mata a fome", [Oficio.usar("peixe", partida), partida.fome, Oficio.quanto_tem("peixe", partida)], [true, 20, 0])

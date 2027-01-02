@@ -28,6 +28,7 @@ struct REGRAS_API Oficio {
 	static void entregar(Tex produto, Var partida);
 	static Var amanhecer(Var partida);
 	static Bol usar(Tex produto, Var partida);
+	static Int cheio(Tex produto, Var partida);
 	static Int preco(Tex produto, Var partida);
 	static Bol vender(Tex produto, Var partida);
 	static Bol pode_dar_sabao(Var partida);

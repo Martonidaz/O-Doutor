@@ -18,7 +18,7 @@ const DE_TODOS: Array[String] = ["dia", "data", "ano", "relogio", "semente",
 # As outras que vão para o arquivo são de cada um. Toda variável nova entra numa das duas listas: o teste cobra.
 const DE_CADA_UM: Array[String] = ["vida", "fome", "sede", "doente", "cama", "asseio", "de_pijama", "ressaca", "aparencia", "chapeu_tirado", "pecas_vistas",
 	"pontos", "capoeira", "mala", "maleta", "itens", "receitas", "arma", "chumbo", "brigas", "jogos", "suspeita", "acusacoes",
-	"cidade", "mapa_visto", "jornada", "levando", "favor", "posses", "emprestados", "bichos", "amigos", "veiculos",
+	"cidade", "mapa_visto", "jornada", "levando", "favor", "posses", "emprestados", "bichos", "amigos", "veiculos", "cofre",
 	"avisos", "caminho", "coracao", "dupla"]
 # O tempo é um só, e quem o faz andar é o aparelho que abriu a vila.
 const SO_DO_DONO: Array[String] = ["dia", "data", "ano", "relogio", "semente"]

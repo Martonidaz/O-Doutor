@@ -175,6 +175,8 @@
   "A velha do sonho": {"mistura": {"af_jessica": 0.6, "pf_dora": 0.4}, "tom": 0.9, "ritmo": 0.86},
   "Seu Inocêncio": {"mistura": {"am_onyx": 0.4, "pm_santa": 0.6}, "tom": 0.9, "ritmo": 0.88},
   "Mestre Jurandir": {"mistura": {"am_michael": 0.4, "pm_santa": 0.6}, "tom": 1.0, "ritmo": 1.0},
+  "Seu Fortunato": {"mistura": {"am_puck": 0.4, "pm_santa": 0.6}, "tom": 0.94, "ritmo": 0.95},
+  "Seu Evaristo": {"mistura": {"bm_lewis": 0.4, "pm_alex": 0.6}, "tom": 1.04, "ritmo": 1.02},
   "Seu Epaminondas": {"mistura": {"bm_george": 0.6, "pm_santa": 0.4}, "tom": 1.0, "ritmo": 0.9},
   "Dona Mocinha": {"mistura": {"af_heart": 0.5, "pf_dora": 0.5}, "tom": 1.0, "ritmo": 0.95},
   "Gaudêncio": {"mistura": {"im_nicola": 0.4, "em_alex": 0.3, "pm_alex": 0.3}, "tom": 1.05, "ritmo": 1.04},
