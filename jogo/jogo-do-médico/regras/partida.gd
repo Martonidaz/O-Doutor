@@ -17,6 +17,7 @@ const Comercio = preload("res://regras/comercio.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Historia = preload("res://regras/historia.gd")
 const Briga = preload("res://regras/briga.gd")
+const Dificuldade = preload("res://regras/dificuldade.gd")
 const Estado = preload("res://regras/estado.gd")
 const Capoeira = preload("res://regras/capoeira.gd")
 const Sina = preload("res://regras/sina.gd")
@@ -1074,8 +1075,8 @@ func agredir() -> void:
 	cometer("briga")
 
 
-func convencer() -> bool:
-	var chance := chance_de_convencer()  # a que o botão mostrou, antes de a prática mudar o nível
+func convencer(quem := "") -> bool:
+	var chance := chance_de_convencer(quem)  # a que o botão mostrou, antes de a prática mudar o nível
 	praticar("oratoria", PONTOS_POR_USO)
 	return dado.randf() * 100 < chance
 
@@ -1111,7 +1112,8 @@ func ganhar_arma(id: String) -> void:
 	arma = id
 
 
-func chance_na_briga(jeito: String, humor: String, machucado := false) -> int:
+# "ficha" é a dificuldade de quem está na frente, de regras/dificuldade.gd.
+func chance_na_briga(jeito: String, humor: String, machucado := false, ficha: Dictionary = Dificuldade.NEUTRA) -> int:
 	var base := chance_de_convencer()
 	var medo := 0
 	match jeito:
@@ -1120,12 +1122,12 @@ func chance_na_briga(jeito: String, humor: String, machucado := false) -> int:
 			medo = Briga.ARMAS[arma].medo if arma else 0
 		"pagar":
 			base = 60
-	return Briga.chance(jeito, humor, base, medo, brigas.get("venceu", 0), machucado)
+	return Briga.chance(jeito, humor, base, medo, brigas.get("venceu", 0), machucado, Dificuldade.resiste(ficha, jeito))
 
 
 # Tenta falar no meio da briga. Quem tenta aprende, mesmo quando não dá certo.
-func falar_na_briga(jeito: String, humor: String, machucado := false) -> bool:
-	var chance := chance_na_briga(jeito, humor, machucado)  # antes de a prática mudar o nível
+func falar_na_briga(jeito: String, humor: String, machucado := false, ficha: Dictionary = Dificuldade.NEUTRA) -> bool:
+	var chance := chance_na_briga(jeito, humor, machucado, ficha)  # antes de a prática mudar o nível
 	if jeito in ["intimidar", "persuadir"]:
 		praticar("intimidacao" if jeito == "intimidar" else "oratoria", PONTOS_POR_USO)
 	if dado.randf() * 100 < chance:
@@ -1343,7 +1345,7 @@ func pechinchar(paciente: String, como: String) -> Dictionary:
 		aproximar(paciente, 4)
 		return {"paga": 0.0, "fim": "ervas"}
 	if como == "firme":
-		if convencer():
+		if convencer(paciente):
 			return {"paga": 1.0, "fim": "firme"}
 		aproximar(paciente, -5)
 		return {"paga": 0.5, "fim": "nao_convenceu"}
@@ -1630,7 +1632,7 @@ func responder(quem: String, resposta: Dictionary) -> Dictionary:
 		if not tentar_jeito(resposta.jeito, quem):
 			efeito = resposta.falha
 	elif resposta.has("falha"):
-		if not (intimidar() if resposta.get("intimidar", false) else convencer()):
+		if not (intimidar(quem) if resposta.get("intimidar", false) else convencer(quem)):
 			efeito = resposta.falha
 	var pesa := int(efeito.get("honra", 0))
 	aplicar({"dinheiro": int(efeito.get("dinheiro", 0)), "honra": pesa, "fama": int(efeito.get("fama", 0))})
@@ -1809,7 +1811,7 @@ func fazer_as_pazes(quem: String) -> void:
 
 # Quanto vai escrito no botão. Muda com a oratória, a fama e o que a pessoa sente por você.
 func chance_do_jeito(jeito: String, quem: String) -> int:
-	return Prosa.chance(jeito, chance_de_convencer(), chance_de_intimidar(), afinidade(quem))
+	return Prosa.chance(jeito, chance_de_convencer(), chance_de_intimidar(), afinidade(quem), Dificuldade.resiste(Dificuldade.de(quem), jeito))
 
 
 # Sorteia, ensina e muda a afinidade. Uma mentira que cola fica guardada e pode aparecer depois.
@@ -1906,30 +1908,34 @@ func conviver(quem: String, efeito: Dictionary) -> void:
 		marcas.append(efeito.marca)
 
 
-func chance_de_convencer() -> int:
+# Com "quem", entra na conta o quanto esta pessoa é difícil de convencer. Sem, é a conversa com todo mundo.
+func chance_de_convencer(quem := "") -> int:
 	var chance := 35 + 10 * (nivel("oratoria") - 1) + 3 * (nivel("carisma") - 1) + roundi(0.2 * fama) + Reputacao.palavra(honra)
 	chance += Estado.soma(estados(), "palavra")
 	if "caco" in itens:
 		chance += 5
 	if "relogio" in itens:
 		chance += 5  # homem que sabe as horas parece que sabe o resto
-	return maxi(5, chance + 10 if "paleto" in itens else chance)
+	if "paleto" in itens:
+		chance += 10
+	return maxi(5, chance - Dificuldade.resiste(Dificuldade.de(quem), "convencer"))
 
 
 # O que vai escrito no botão de uma resposta que pode falhar: "(convencer: 45%)" ou "(intimidar: 25%)".
-func chance_escrita(resposta: Dictionary) -> String:
+func chance_escrita(resposta: Dictionary, quem := "") -> String:
 	if resposta.get("intimidar", false):
-		return "     (intimidar: %d%%)" % chance_de_intimidar()
-	return "     (convencer: %d%%)" % chance_de_convencer()
+		return "     (intimidar: %d%%)" % chance_de_intimidar(quem)
+	return "     (convencer: %d%%)" % chance_de_convencer(quem)
 
 
-func chance_de_intimidar() -> int:
-	return mini(Habilidades.chance_de_intimidar(nivel("intimidacao"), nivel("vigor"), honra) + (10 if "patente" in itens else 0), 95)
+func chance_de_intimidar(quem := "") -> int:
+	var chance := mini(Habilidades.chance_de_intimidar(nivel("intimidacao"), nivel("vigor"), honra) + (10 if "patente" in itens else 0), 95)
+	return clampi(chance - Dificuldade.resiste(Dificuldade.de(quem), "intimidar"), 5, 95)
 
 
 # Meter medo custa honra mesmo quando funciona. Quando não funciona, a pessoa vai contar.
-func intimidar() -> bool:
-	var chance := chance_de_intimidar()
+func intimidar(quem := "") -> bool:
+	var chance := chance_de_intimidar(quem)
 	praticar("intimidacao", PONTOS_POR_USO)
 	aplicar({"dinheiro": 0, "honra": -3, "fama": 0})
 	if dado.randf() * 100 < chance:

@@ -11,6 +11,7 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Posse = preload("res://regras/posse.gd")
 const Bichos = preload("res://regras/bichos.gd")
+const Feras = preload("res://regras/feras.gd")
 const Carro = preload("res://vila/carro.gd")
 const PASTO_DA_MULA := Vector3(-16, 0, 70)
 const PERTO := 5.0  # metros entre o animal e o que ele vai levar
@@ -217,7 +218,7 @@ func falar_do_dono(animal: Node3D) -> void:
 	var opcoes: Array[Dictionary] = []
 	if Posse.missao_espera(Partida, Montaria.ANIMAIS[animal.tipo].leva):
 		opcoes.append({"texto": donos.dono.missao, "acao": usar.bind(animal, donos.dono.deu_a_missao, 0)})
-	opcoes.append({"texto": donos.dono.pedir.format({"chance": Partida.chance_de_convencer()}), "ativa": not pediu, "acao": pedir.bind(animal)})
+	opcoes.append({"texto": donos.dono.pedir.format({"chance": Partida.chance_de_convencer(ficha.dono)}), "ativa": not pediu, "acao": pedir.bind(animal)})
 	opcoes.append({"texto": donos.dono.alugar.format(ficha), "ativa": Partida.dinheiro >= ficha.aluguel, "acao": usar.bind(animal, donos.dono.alugou, ficha.aluguel)})
 	opcoes.append({"texto": vila.perigo.textos.crimes.furtar, "acao": furtar.bind(animal)})
 	opcoes.append({"texto": donos.dono.deixar, "acao": vila.fechar_painel})
@@ -304,7 +305,7 @@ const VOZES := {"cachorro": "latido", "gato": "miado", "bode": "bode", "onca": "
 func morder(bicho: Node3D) -> void:
 	Som.tocar(VOZES.get(bicho.tipo, "cavalo"), bicho)
 	vila.noticias.text = donos.bicho.mordeu[bicho.tipo]
-	vila.perigo.sofrer(int(Bichos.jeito(String(bicho.name), bicho.tipo).dano), bicho if bicho.brigando else null)
+	vila.perigo.sofrer(Feras.dano(int(Bichos.jeito(String(bicho.name), bicho.tipo).dano), bicho.porte), bicho if bicho.brigando else null)
 
 
 func avisar(bicho: Node3D) -> void:

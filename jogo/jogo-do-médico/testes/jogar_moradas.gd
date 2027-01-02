@@ -290,8 +290,9 @@ func briga() -> void:
 		await quadros(30)
 		if ganha:
 			await foto("briga")
-			for i in 3:
-				moradas.brigao.apanhar(Vector3.ZERO)
+			conferir("o ferreiro aguenta mais que um dono de casa comum", moradas.brigao.vida > moradas.brigao.PAPEIS.brigao.vida)
+			while moradas.brigao.vida > 0:
+				moradas.brigao.apanhar(Vector3.ZERO, 1, true)
 			await apertar("cuidar do nariz")
 			conferir("cuidar de quem apanhou rende honra", partida.honra == 6)
 			await apertar("Voltar")
@@ -300,7 +301,7 @@ func briga() -> void:
 			vila.jogador.global_position = moradas.brigao.global_position + Vector3(0, 0, 1)
 			conferir("o golpe dele tira vida", await esperar(func() -> bool: return partida.vida < antes))
 			partida.vida = 40
-			conferir("quem perde vai para a rua, e não para o chão", await esperar(func() -> bool: return moradas.dentro == "" and livre()) and partida.vida == 26 and partida.dia == 2)
+			conferir("quem perde vai para a rua, e não para o chão", await esperar(func() -> bool: return moradas.dentro == "" and livre()) and partida.vida == 40 - 25 and partida.dia == 2)  # 14 do dono de casa × 1,35 do touro × 1,3 da força
 		conferir("a briga acaba", await esperar(func() -> bool: return moradas.dentro == "" and livre()) and moradas.brigao == null)
 		await quadros(3)
 		conferir("e não sobra ninguém na rua", vila.get_node("Gente").get_children().all(func(g: Node) -> bool: return g.papel != "brigao"))

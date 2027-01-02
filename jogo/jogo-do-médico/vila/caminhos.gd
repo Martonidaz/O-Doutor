@@ -600,7 +600,7 @@ func opcao_do_gesto(id: String, gesto: String) -> Dictionary:
 	if Namoro.GESTOS[gesto].has("custo"):
 		conta.append(textos.painel.custa.format({"n": Namoro.GESTOS[gesto].custo}))
 	if Namoro.GESTOS[gesto].has("erra"):
-		conta.append("%d%%" % Partida.chance_de_convencer())
+		conta.append("%d%%" % Partida.chance_de_convencer(id))
 	conta.append(t.mais_amor.format({"n": Namoro.quanto_vale(Partida, gesto)}))
 	return opcao(t.valor.format({"texto": t.gestos[gesto], "conta": " · ".join(conta)}), gesticular.bind(id, gesto), Namoro.pode_o_gesto(Partida, gesto))
 

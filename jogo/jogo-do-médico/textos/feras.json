@@ -19,7 +19,34 @@
     "raposa": "A raposa",
     "tatu": "O tatu"
   },
-  "caiu": "Está no chão, ainda respira, e olha para o senhor sem entender de medicina.",
+  "porte": {"mirrado": " É um bicho pequeno e magro.", "comum": "", "grande": " É um bicho dos grandes."},
+ "do_porte": {"mirrado": ", de porte pequeno", "comum": "", "grande": ", de porte grande"},
+ "conversa": {
+  "dica": "E   Lidar com o bicho sem bater",
+  "jeitos": {
+   "espantar": "Abrir os braços e gritar",
+   "acalmar": "Ficar parado e falar baixo",
+   "distrair": "Jogar uma carne para longe"
+  },
+  "nao_entende": {
+   "espantar": "este não escuta grito",
+   "acalmar": "este não se acalma",
+   "distrair": "este não quer carne"
+  },
+  "ja_tentou": "já tentou",
+  "sem_isca": "falta carne de caça",
+  "sim": {
+   "espantar": "O bicho acha que o senhor é maior do que é. Muita gente na vila acha o mesmo.",
+   "acalmar": "O senhor não se mexe. Ele olha, pensa e vai embora, como doente que melhorou na sala de espera.",
+   "distrair": "Ele fica com a carne. O senhor fica com a sua."
+  },
+  "nao": {
+   "espantar": "O senhor grita. Ele já ouviu coisa pior, e vem.",
+   "acalmar": "O senhor fala baixo. Ele entende que é fraqueza, e vem.",
+   "distrair": "Ele cheira a carne, olha para o senhor e compara."
+  }
+ },
+ "caiu": "Está no chão, ainda respira, e olha para o senhor sem entender de medicina.",
   "cuidar": "Fazer um curativo e soltar",
   "couro": "Tirar o que serve: {lista}",
   "deixar": "Deixar quieto e ir embora",

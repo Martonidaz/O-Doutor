@@ -299,7 +299,7 @@ func mostrar(id: String, foco := 0) -> void:
 func pechincha_e_saida(id: String) -> Array[Dictionary]:
 	var opcoes: Array[Dictionary] = []
 	if textos.lojas[id].sim != "" and Comercio.pechincha(id, Partida) == "":
-		opcoes.append({"texto": textos.pechinchar.format({"chance": Partida.chance_de_convencer()}), "acao": pechinchar.bind(id)})
+		opcoes.append({"texto": textos.pechinchar.format({"chance": Partida.chance_de_convencer(id)}), "acao": pechinchar.bind(id)})
 	opcoes.append({"texto": textos.sair, "acao": sair.bind(id)})
 	return opcoes
 

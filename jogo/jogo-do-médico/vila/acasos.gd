@@ -133,9 +133,9 @@ func beber_com(alguem: CharacterBody3D) -> void:
 		{"texto": frases.prosa, "acao": func() -> void:
 			alguem.dizer(ficha.frases.pick_random())
 			soltar.call()},
-		{"texto": frases.conselho.format({"chance": Partida.chance_de_convencer()}), "ativa": not pediu in Partida.feito_hoje, "acao": func() -> void:
+		{"texto": frases.conselho.format({"chance": Partida.chance_de_convencer(alguem.quem)}), "ativa": not pediu in Partida.feito_hoje, "acao": func() -> void:
 			Partida.feito_hoje.append(pediu)
-			var deu: bool = Partida.convencer()
+			var deu: bool = Partida.convencer(alguem.quem)
 			Partida.aproximar(alguem.quem, 6 if deu else -4)
 			Partida.aplicar({"dinheiro": 0, "honra": 2 if deu else 0, "fama": 0})
 			vila.legendar(null, ficha.voz, frases.conselho_sim if deu else frases.conselho_nao)
@@ -236,7 +236,7 @@ func sossegar(alguem: CharacterBody3D) -> void:
 		return
 	alguem.estado = "passear"
 	alguem.destino = Vector3.INF
-	alguem.vida = alguem.PAPEIS[alguem.papel].vida
+	alguem.vida = int(alguem.get_meta("vida_cheia"))
 	Luta.soltar(alguem.boneco)
 	if alguem.quem == "Ze":
 		vila.cultura.ze.show()

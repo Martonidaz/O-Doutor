@@ -12,6 +12,8 @@ const Placar = preload("res://vila/placar.gd")
 const Gente = preload("res://vila/gente.gd")
 const Bicho = preload("res://vila/bicho.gd")
 const Rixas = preload("res://regras/rixas.gd")
+const Dificuldade = preload("res://regras/dificuldade.gd")
+const Crimes = preload("res://regras/crimes.gd")
 
 signal acabou(alguem: Variant, como: String)
 
@@ -27,6 +29,7 @@ const RECARGA := 1.6  # segundos para a garrucha
 const ESQUIVA_CUSTA := 12.0  # de fôlego
 const PARA_RESPONDER := 9.0  # segundos até ele cansar de esperar e bater
 const PARA_DECIDIR := 12.0  # e para o médico resolver o que faz com quem caiu
+const GUARDA_MAIOR := 0.5  # ninguém segura mais que metade dos golpes
 const OUVE_ATE := 6.5  # metros: mais longe que isto, ninguém está conversando
 
 var vila: Node3D
@@ -208,15 +211,35 @@ func ponto_a(longe: float, qual := 0) -> Vector3:
 func preparar(alguem: CharacterBody3D, humor: String) -> void:
 	alguem.brigando = false
 	alguem.humor = humor
-	alguem.guarda = Regras.HUMORES[humor].guarda
+	alguem.dificultar(dificuldade_de(alguem, humor))
+	alguem.guarda = clampf(Regras.HUMORES[humor].guarda + alguem.estilo.guarda, 0.0, GUARDA_MAIOR)
 	alguem.medo = 0.3 * Regras.HUMORES[humor].rende
 	if alguem.papel in alguem.SOLTOS:
-		alguem.vida = Regras.HUMORES[humor].vida
 		alguem.golpeou.connect(vila.perigo.sofrer)
+	if alguem.papel in alguem.SOLTOS or alguem.papel == "bebado":
+		alguem.vida = Dificuldade.vida(Regras.HUMORES[humor].vida, alguem.dificuldade, alguem.fraqueza())
+		alguem.set_meta("vida_cheia", alguem.vida)
+	elif alguem.papel == "capanga":
+		alguem.vida = Dificuldade.vida(alguem.PAPEIS.capanga.vida, alguem.dificuldade, alguem.fraqueza())
+		alguem.set_meta("vida_cheia", alguem.vida)
 	alguem.viu.connect(func() -> void: alguem.dizer(textos.gritos[humor].pick_random()))
 	alguem.encarou.connect(encarar.bind(alguem))
 	alguem.caiu.connect(vencer.bind(alguem, "caiu"))
 	alguem.rendeu.connect(vencer.bind(alguem, "rendeu"))
+
+
+# Quem tem nome tem os seus números. Os outros são sorteados, dentro do que combina com o humor.
+func dificuldade_de(alguem: CharacterBody3D, humor: String) -> Dictionary:
+	if alguem.has_meta("dificuldade"):
+		return alguem.get_meta("dificuldade")
+	if alguem.papel == "bebado" and alguem.quem != "":
+		return Dificuldade.de(alguem.quem)
+	return Dificuldade.de_estranho(randi(), humor)
+
+
+# O jeito de brigar, em uma frase que já diz o que fazer.
+func como_ele_luta(alguem: CharacterBody3D) -> String:
+	return no_genero(alguem, textos.estilos[alguem.dificuldade.luta])
 
 
 # Apanhou sem ter feito nada e se levantou querendo resposta.
@@ -345,7 +368,7 @@ func opcao_de(alguem: CharacterBody3D, resposta: Dictionary) -> Dictionary:
 		escrito += "  (%s)" % textos.ja_tentou
 		ativa = false
 	elif resposta.has("falha"):
-		escrito += "  (%d%%)" % Partida.chance_na_briga(jeito, alguem.humor, alguem.machucado())
+		escrito += "  (%d%%)" % Partida.chance_na_briga(jeito, alguem.humor, alguem.machucado(), alguem.dificuldade)
 	return {"texto": escrito, "ativa": ativa, "acao": falar.bind(alguem, resposta)}
 
 
@@ -381,7 +404,7 @@ func correr(alguem: CharacterBody3D) -> void:
 
 func brigar(alguem: CharacterBody3D) -> void:
 	partir(alguem, false)
-	vila.noticias.text = textos.ensina if Partida.brigas.is_empty() else ""
+	vila.noticias.text = textos.ensina if Partida.brigas.is_empty() else como_ele_luta(alguem)
 
 
 func entregar(alguem: CharacterBody3D, quanto: int) -> void:
@@ -398,7 +421,7 @@ func respostas_para(alguem: Node) -> Array:
 
 func falar(alguem: CharacterBody3D, resposta: Dictionary) -> void:
 	tentou.append(resposta.jeito + resposta.texto)
-	var deu: bool = not resposta.has("falha") or Partida.falar_na_briga(resposta.jeito, alguem.humor, alguem.machucado())
+	var deu: bool = not resposta.has("falha") or Partida.falar_na_briga(resposta.jeito, alguem.humor, alguem.machucado(), alguem.dificuldade)
 	var resultado: Dictionary = resposta if deu else resposta.falha
 	Partida.resolver_encontro(resultado, alguem.quem)
 	if int(resultado.get("dinheiro", 0)) != 0:
@@ -808,6 +831,8 @@ func vencer(alguem: CharacterBody3D, como: String) -> void:
 	for resposta: Dictionary in textos.depois:
 		if resposta.get("so", como) != como or resposta.has("toma") and (alguem.arma == "" or alguem.arma in Partida.itens):
 			continue
+		if resposta.has("saqueia") and not Dificuldade.tem_no_bolso(id_de(alguem), Partida):
+			continue
 		opcoes.append({"texto": no_genero(alguem, resposta.texto), "acao": decidir.bind(alguem, resposta)})
 	var conta: String = no_genero(alguem, textos[como])
 	if alguem.has_meta("ficha"):  # quem tem nome tem o que dizer até deitado
@@ -822,6 +847,7 @@ func decidir(alguem: Variant, resposta: Dictionary) -> void:
 		resolvendo = false
 		acabar("venceu")
 		return
+	var fim: String = resposta.fim
 	if resposta.has("cuida"):
 		Luta.soltar_ja(vila.jogador.boneco)
 		await vila.agir(vila.gestos.socorrer.bind(alguem.global_position))
@@ -829,6 +855,8 @@ func decidir(alguem: Variant, resposta: Dictionary) -> void:
 	elif resposta.has("toma"):
 		Partida.ganhar_arma(alguem.arma)
 		alguem.empunhar("")
+	elif resposta.has("saqueia"):
+		fim = fim.format({"lista": saquear(alguem)})
 	elif resposta.has("bate"):
 		Luta.armar(vila.jogador.boneco, "chute", 0.15)
 		await vila.gestos.esperar(0.15)
@@ -838,11 +866,11 @@ func decidir(alguem: Variant, resposta: Dictionary) -> void:
 		alguem.estado = "caido"
 	Partida.resolver_encontro(resposta, alguem.quem)
 	if alguem.papel in ["bebado", "morador"] and alguem.quem != "":
-		Partida.aproximar(alguem.quem, 12 if resposta.has("cuida") else -15 if resposta.has("bate") else -5)
+		Partida.aproximar(alguem.quem, 12 if resposta.has("cuida") else -15 if resposta.has("bate") or resposta.has("saqueia") else -5)
 	resolvendo = false
 	mostrar_a_arma()
 	acabar("venceu")
-	vila.noticias.text = no_genero(alguem, resposta.fim) + "\n" + vila.noticias.text
+	vila.noticias.text = no_genero(alguem, fim) + "\n" + vila.noticias.text
 	for outro in alguem.get_meta("bando", []):  # os companheiros dele, espalhados pelo chão
 		if is_instance_valid(outro) and outro != alguem and outro.estado == "caido":
 			vila.perigo.acasos.separar_caido(outro)
@@ -863,6 +891,31 @@ func decidir(alguem: Variant, resposta: Dictionary) -> void:
 		if caido:
 			alguem.estado = "caido"
 			alguem.falta = 2.5
+
+
+# Quem é ele para a lista dos roubos: o nome de quem mora aqui, o id do valente, ou ninguém.
+func id_de(alguem: CharacterBody3D) -> String:
+	if alguem.has_meta("id_do_valente"):
+		return alguem.get_meta("id_do_valente")
+	return alguem.quem if alguem.papel in ["bebado", "morador"] else ""
+
+
+# Tira o que ele tem no bolso. É roubo, com ou sem testemunha. Devolve a lista do que saiu.
+func saquear(alguem: CharacterBody3D) -> String:
+	var achou: Dictionary = Dificuldade.esvaziar(alguem.dificuldade, Partida)
+	Som.tocar("moeda" if achou.moedas else "folhas")
+	Partida.cometer("roubo", id_de(alguem), vila.perigo.ha_testemunha(vila.jogador.global_position, Crimes.TESTEMUNHA, alguem))
+	return o_que_saiu(achou)
+
+
+# "4 moedas, erva 2", ou que não havia nada.
+func o_que_saiu(achou: Dictionary) -> String:
+	var lista: Array[String] = []
+	if achou.moedas:
+		lista.append(vila.comercio.em_moedas(achou.moedas))
+	if achou.leva:
+		lista.append(vila.propriedade.coisas(achou.leva))
+	return ", ".join(lista) if lista else tr(textos.bolso_vazio)
 
 
 # --- A venda de armas --------------------------------------------------------

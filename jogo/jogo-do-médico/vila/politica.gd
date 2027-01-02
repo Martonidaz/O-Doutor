@@ -466,9 +466,9 @@ func pedido(id: String, fala: String) -> void:
 	else:
 		if apoio:
 			var preco := Regras.preco_da_turma(id, Partida)
-			opcoes.append({"texto": t.convencer.format({"nome": nome(apoio)}) + "     (convencer: %d%%)" % Partida.chance_de_convencer(), "acao": pedir.bind(id, "convencer")})
+			opcoes.append({"texto": t.convencer.format({"nome": nome(apoio)}) + "     (convencer: %d%%)" % Partida.chance_de_convencer(id), "acao": pedir.bind(id, "convencer")})
 			opcoes.append({"texto": t.comprar.format({"preco": preco}), "acao": pedir.bind(id, "comprar"), "ativa": Partida.dinheiro >= preco})
-			opcoes.append({"texto": t.medo + "     (intimidar: %d%%)" % Partida.chance_de_intimidar(), "acao": pedir.bind(id, "medo")})
+			opcoes.append({"texto": t.medo + "     (intimidar: %d%%)" % Partida.chance_de_intimidar(id), "acao": pedir.bind(id, "medo")})
 		else:
 			opcoes.append({"texto": t.sem_lado, "acao": vila.fechar_painel, "ativa": false})
 		opcoes.append({"texto": t.livrar, "acao": pedir.bind(id, "livrar")})

@@ -171,5 +171,19 @@
 	"capoeira": "capoeira",
 	"andar de pijama": "walking around in pajamas",
 	"queixa": "complaint",
-	"     (ele aceita: {chance}%)": "     (he accepts: {chance}%)"
+	"     (ele aceita: {chance}%)": "     (he accepts: {chance}%)",
+	"Revirar os bolsos dele": "Go through his pockets",
+	"Dos bolsos dele saem: {lista}. Ninguém chama isso de honorário.": "Out of his pockets come: {lista}. Nobody calls that a fee.",
+	"nada, nem poeira": "nothing, not even dust",
+	"Ele fecha os punhos e espera a hora. Briga limpa: defenda e devolva.": "He closes his fists and waits for his moment. A clean fight: block and hit back.",
+	"Ele é forte e pesado. Cada golpe dói mais, mas demora: esquive e bata na volta.": "He is strong and heavy. Each blow hurts more but takes longer: dodge, then strike.",
+	"Ele bate depressa e emenda um golpe no outro. Aguenta pouco: não deixe ele tomar conta.": "He hits fast and strings his blows together. He can't take much: don't let him take over.",
+	"Ele é ligeiro e segura bem. Use o chute, que passa pela guarda.": "He is quick and blocks well. Use the kick, which goes through his guard.",
+	"Ele ginga. Os golpes vêm emendados e de onde não se espera.": "He sways. The blows come one after another, from where you least expect.",
+	"Ele se encolhe atrás dos braços. Use o chute, que passa pela guarda.": "He hides behind his arms. Use the kick, which goes through his guard.",
+	"Ele entra rápido e machuca. Não fique parado na frente dele.": "He comes in fast and it hurts. Don't stand still in front of him.",
+	"Ele anda devagar e defende com a bengala. Quem tem pressa é você.": "He walks slowly and blocks with his cane. You are the one in a hurry.",
+	"Ele aguenta muito e não tem pressa. Poupe o fôlego.": "He can take a lot and is in no hurry. Save your breath.",
+	"Ele não gosta de briga. Bate fraco e demora entre um golpe e outro.": "He doesn't like fighting. He hits weakly and waits long between blows.",
+	"Ele é rápido e bate fraco. Um golpe bem dado resolve.": "He is fast and hits weakly. One good blow settles it."
 }

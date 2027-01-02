@@ -368,6 +368,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(politica.alvos())
 	lista.append_array(caminhos.alvos())
 	lista.append_array(perigo.alvos_do_bolso())
+	lista.append_array(perigo.feras.alvos())
 	lista.append_array(dupla.alvos())
 	lista.append_array(maleta.alvos())
 	for alguem in $Gente.get_children():

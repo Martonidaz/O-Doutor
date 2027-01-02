@@ -139,7 +139,7 @@ Bol Namoro::fazer(Var p, Tex gesto) {
 	p.at("feito_hoje").append("gesto:"_t + gesto);
 	p["dinheiro"] -= GESTOS.at(gesto).get("custo"_t, 0);
 	p.at("coracao")["gesto"] = p.at("dia");
-	Bol deu = !GESTOS.at(gesto).has("erra"_t) || p.chama("convencer", {});
+	Bol deu = !GESTOS.at(gesto).has("erra"_t) || p.chama("convencer", {p.at("coracao").at("com")});
 	mudar(p, (deu ? Var(quanto_vale(p, gesto)) : Var(Int(GESTOS.at(gesto).at("erra")))));
 	if (deu) {
 		p.chama("aproximar", {p.at("coracao").at("com"), 2});

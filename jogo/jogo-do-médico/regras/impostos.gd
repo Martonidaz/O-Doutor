@@ -81,7 +81,7 @@ static func pode_pedir(conta: Dictionary) -> bool:
 static func pedir_prazo(qual: int, partida: Object) -> bool:
 	var conta: Dictionary = partida.fisco.contas[qual]
 	conta.pediu = true
-	if not partida.convencer():
+	if not partida.convencer("coletoria"):
 		return false
 	conta.vence = maxi(conta.vence, partida.dia) + MAIS_PRAZO
 	return true

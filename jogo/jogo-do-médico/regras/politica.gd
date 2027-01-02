@@ -272,7 +272,7 @@ static func pedir(bloco: String, como: String, partida: Object) -> bool:
 	partida.feito_hoje.append("voto:" + bloco)
 	match como:
 		"convencer":
-			if not partida.convencer():
+			if not partida.convencer(bloco):
 				return false
 			mudar(bloco, politica.apoio, 0.7 * palavra(partida), partida)
 			partida.aproximar(bloco, 2)
@@ -285,7 +285,7 @@ static func pedir(bloco: String, como: String, partida: Object) -> bool:
 				partida.aplicar({"dinheiro": 0, "honra": 0, "fama": -5})
 		"medo":
 			partida.aproximar(bloco, -8)
-			if not partida.intimidar():
+			if not partida.intimidar(bloco):
 				return false
 			mudar(bloco, politica.apoio, 13, partida)
 		"livrar":

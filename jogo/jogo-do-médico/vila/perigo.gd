@@ -8,6 +8,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Trilha = preload("res://regras/trilha.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Crimes = preload("res://regras/crimes.gd")
+const Dificuldade = preload("res://regras/dificuldade.gd")
 const Bichos = preload("res://regras/bichos.gd")
 const PASSANTES := {0: 9, 1: 5, 2: 5, 3: 5, 4: 9}
 # O número do primeiro vizinho de cada cidade. Os das duas últimas começam em 40, porque
@@ -258,12 +259,11 @@ func revistar(alguem: CharacterBody3D) -> void:
 		await vila.gestos.abaixar(1.0, 0.3)
 		await vila.gestos.esperar(0.5)
 		await vila.gestos.abaixar(0.0, 0.3))
-	var quanto := Partida.dado.randi_range(Crimes.RENDE_DO_BOLSO.x, Crimes.RENDE_DO_BOLSO.y)
-	Partida.dinheiro += quanto
-	Som.tocar("moeda")
+	var achou: Dictionary = Dificuldade.esvaziar(alguem.dificuldade, Partida)
+	Som.tocar("moeda" if achou.moedas else "folhas")
 	var visto := ha_testemunha(vila.jogador.global_position, Crimes.TESTEMUNHA, alguem)
 	Partida.cometer("roubo", "", visto)
-	vila.noticias.text = textos.crimes.revistou.format({"n": vila.comercio.em_moedas(quanto)}) + " " + (textos.crimes.revistou_visto if visto else textos.crimes.revistou_so)
+	vila.noticias.text = textos.crimes.revistou.format({"n": briga.o_que_saiu(achou)}) + " " + (textos.crimes.revistou_visto if visto else textos.crimes.revistou_so)
 	policiar()
 
 
@@ -441,7 +441,7 @@ func abordar(alguem: Node) -> void:
 		if resposta.has("subornar"):
 			texto += textos.crimes.aceita.format({"chance": Partida.chance_de_suborno()})
 		if resposta.get("convencer", false):
-			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer(alguem.quem)
 		var ja_pediu: bool = pedido(alguem, resposta) in Partida.feito_hoje
 		if ja_pediu:
 			texto += "     (só amanhã)"
@@ -456,7 +456,7 @@ func pedido(alguem: Node, resposta: Dictionary) -> String:
 
 
 func responder(alguem: Node, resposta: Dictionary, nome: String, volta: String) -> void:
-	var deu_certo: bool = not resposta.get("convencer", false) or Partida.convencer()
+	var deu_certo: bool = not resposta.get("convencer", false) or Partida.convencer(alguem.quem)
 	if resposta.has("subornar"):
 		deu_certo = Partida.subornar() == "aceitou"
 		if deu_certo:

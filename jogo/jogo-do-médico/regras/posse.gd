@@ -87,7 +87,7 @@ static func pedir(id: String, partida: Object) -> bool:
 	if "pediu:" + id in partida.feito_hoje:
 		return false
 	partida.feito_hoje.append("pediu:" + id)
-	if partida.convencer():
+	if partida.convencer(LISTA[id].dono):
 		partida.emprestados.append(id)
 		return true
 	return false

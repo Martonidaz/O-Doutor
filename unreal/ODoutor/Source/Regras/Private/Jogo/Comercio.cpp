@@ -367,7 +367,7 @@ void Comercio::entregar(Tex item, Var partida) {
 
 // Uma tentativa por loja, por dia. Quem convence leva tudo com 20% de desconto até amanhã.
 Bol Comercio::pechinchar(Tex loja, Var partida) {
-	Bol conseguiu = partida.chama("convencer", {});
+	Bol conseguiu = partida.chama("convencer", {loja});
 	partida.at("feito_hoje").append("pechincha_%s_%s"_t % Var::lista({(conseguiu ? Var("sim"_t) : Var("nao"_t)), loja}));
 	return conseguiu;
 }

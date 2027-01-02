@@ -66,13 +66,14 @@ static func fechado(humor: String, jeito: String, machucado := false) -> bool:
 
 
 # "base" é a chance que a habilidade dá, de 0 a 100. "medo" é o da arma na mão. "vitorias" é a sua história na rua.
-static func chance(jeito: String, humor: String, base: int, medo := 0, vitorias := 0, machucado := false) -> int:
+# "resiste" é o quanto esta pessoa é difícil para este jeito: vem de regras/dificuldade.gd.
+static func chance(jeito: String, humor: String, base: int, medo := 0, vitorias := 0, machucado := false, resiste := 0) -> int:
 	var soma: int = base + int(HUMORES[humor].get(jeito, 0))
 	if jeito == "intimidar":
 		soma += medo + 2 * mini(vitorias, 5)
 	if machucado:
 		soma += VIDA_DO_MEDO
-	return clampi(soma, 5, 95)
+	return clampi(soma - resiste, 5, 95)
 
 
 # Soma o fim da briga com o preço de ter começado e o de ter usado arma contra quem não tinha.

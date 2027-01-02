@@ -25,7 +25,7 @@ struct REGRAS_API Briga {
 	static Flu folego_total(Int vigor, Bol fraco = false);
 	static Int dano_que_passa(Int dano, Flu guarda_ha);
 	static Bol fechado(Tex humor, Tex jeito, Bol machucado = false);
-	static Int chance(Tex jeito, Tex humor, Int base, Int medo = 0, Int vitorias = 0, Bol machucado = false);
+	static Int chance(Tex jeito, Tex humor, Int base, Int medo = 0, Int vitorias = 0, Bol machucado = false, Int resiste = 0);
 	static Var fim(Tex como, Bol comecou = false, Tex arma = ""_t, Bol ele_tinha_arma = false);
 	static Bol vem_alguem(Int dia, Bol ja_brigou, Int honra, Flu sorte);
 };

@@ -33,8 +33,6 @@ Var Crimes::PISTA;
 // metros: quem está mais perto que isto vê as moedas mudarem de mão
 Var Crimes::RENDE_DA_CASA;
 // moedas numa casa vazia
-Var Crimes::RENDE_DO_BOLSO;
-// e no bolso de quem caiu
 Var Crimes::DIAS_ENTRE_ROUBOS;
 
 // Dá o valor de cada tabela. Uma tabela pode usar a de outro arquivo, então ele se prepara antes.
@@ -74,7 +72,6 @@ void Crimes::preparar() {
 	POR_CARISMA = 3;
 	PISTA = 8.0;
 	RENDE_DA_CASA = Var::vector2i(4, 12);
-	RENDE_DO_BOLSO = Var::vector2i(1, 6);
 	DIAS_ENTRE_ROUBOS = 10;
 }
 

@@ -11,6 +11,7 @@ const CORES := {"caititu": "4a423a", "onca": "b98a55", "pintada": "c8944a", "cob
 const LONGE := 11.0  # metros: ele aparece daqui, e dá tempo de ver
 const SOME := 26.0  # e de mais longe que isto quem veio de passagem some
 const PARA_DECIDIR := 10.0
+const PERTO := 6.0  # metros: daqui ele repara no que o médico faz
 const HONRA_DE_CUIDAR := 3
 
 var vila: Node3D
@@ -70,7 +71,7 @@ func aparecer(tipo := "") -> Node3D:
 	var frente: Vector3 = -jogador.braco.global_basis.z * Vector3(1, 0, 1)
 	bicho.global_position = bicho.na_rua(jogador.global_position * Vector3(1, 0, 1) + frente.normalized().rotated(Vector3.UP, randf_range(-0.5, 0.5)) * LONGE)
 	Som.tocar(vila.montarias.VOZES[tipo], bicho)
-	vila.noticias.text = textos.vem[tipo] + ("" if fora else " " + textos.na_vila)
+	vila.noticias.text = textos.vem[tipo] + textos.porte[bicho.porte] + ("" if fora else " " + textos.na_vila)
 	bicho.encarar()
 	return bicho
 
@@ -83,6 +84,66 @@ func _process(_delta: float) -> void:
 			bicho.queue_free()
 
 
+# --- Conversar com bicho bravo -----------------------------------------------
+
+func nome_de(bicho: Node3D) -> String:
+	return tr(textos.nomes[bicho.tipo]) + tr(textos.do_porte[bicho.porte])
+
+
+# O bicho que está brigando com o médico agora. Ele não para para ouvir: a briga continua enquanto se escolhe.
+func alvos() -> Array[Dictionary]:
+	var lista: Array[Dictionary] = []
+	if vila.perigo.escolha.opcoes.is_empty() and not vila.ocupado:
+		for bicho: Node3D in vila.get_node("Bichos").get_children():
+			if bicho.brigando and bicho.estado != "caido":
+				lista.append({"no": bicho, "dica": textos.conversa.dica, "acao": conversar.bind(bicho), "alcance": PERTO})
+	return lista
+
+
+func conversar(bicho: Node3D) -> void:
+	var opcoes: Array[Dictionary] = []
+	for jeito: String in textos.conversa.jeitos:
+		opcoes.append(opcao_de(bicho, jeito))
+	vila.perigo.escolha.mostrar(nome_de(bicho), "", opcoes, PARA_DECIDIR, Callable(),
+		func() -> bool: return is_instance_valid(bicho) and bicho.brigando and bicho.estado != "caido")
+
+
+func chance(bicho: Node3D, jeito: String) -> int:
+	var medo: int = vila.perigo.briga.Regras.ARMAS[Partida.arma].medo if Partida.arma else 0
+	return Regras.chance(jeito, bicho.tipo, bicho.porte, Partida.nivel("intimidacao" if jeito == "espantar" else "animais"), medo, bicho.vida * 2 <= bicho.folego())
+
+
+# O botão diz a chance, ou por que não adianta.
+func opcao_de(bicho: Node3D, jeito: String) -> Dictionary:
+	var t: Dictionary = textos.conversa
+	var texto: String = t.jeitos[jeito]
+	var porque := ""
+	if not Regras.entende(bicho.tipo, jeito):
+		porque = t.nao_entende[jeito]
+	elif jeito in bicho.ouviu:
+		porque = t.ja_tentou
+	elif jeito == "distrair" and Partida.Oficio.quanto_tem(Regras.ISCA, Partida) < 1:
+		porque = t.sem_isca
+	return {"texto": "%s  (%s)" % [tr(texto), tr(porque) if porque else "%d%%" % chance(bicho, jeito)], "ativa": porque == "", "acao": tentar.bind(bicho, jeito)}
+
+
+# Dando certo, ele larga a briga e some no mato. Dando errado, ele pula na hora.
+func tentar(bicho: Variant, jeito: String) -> void:
+	if not is_instance_valid(bicho) or not bicho.brigando or bicho.estado == "caido":
+		return
+	var quanto := chance(bicho, jeito)  # antes de a prática mudar o nível
+	if jeito == "distrair":
+		Partida.Oficio.por(Regras.ISCA, -1, Partida)
+	Partida.praticar("intimidacao" if jeito == "espantar" else "animais", Partida.PONTOS_POR_USO)
+	if Partida.dado.randf() * 100 < quanto:
+		vila.noticias.text = textos.conversa.sim[jeito]
+		bicho.largar(6.0)
+		return
+	bicho.ouviu.append(jeito)
+	bicho.conta = 0.0
+	vila.noticias.text = textos.conversa.nao[jeito]
+
+
 # --- Quem perdeu -------------------------------------------------------------
 
 func caiu(bicho: Node3D) -> void:
@@ -93,9 +154,9 @@ func caiu(bicho: Node3D) -> void:
 		return resolver(bicho, "deixar")  # há coisa mais urgente
 	var opcoes: Array[Dictionary] = [
 		{"texto": textos.cuidar, "acao": resolver.bind(bicho, "cuidar")},
-		{"texto": textos.couro.format({"lista": vila.propriedade.coisas(Despojos.DEIXA[bicho.tipo])}), "acao": resolver.bind(bicho, "couro")},
+		{"texto": textos.couro.format({"lista": vila.propriedade.coisas(Despojos.de(bicho.tipo, bicho.porte))}), "acao": resolver.bind(bicho, "couro")},
 		{"texto": textos.deixar, "acao": resolver.bind(bicho, "deixar")}]
-	vila.perigo.escolha.mostrar(textos.nomes[bicho.tipo], textos.caiu, opcoes, PARA_DECIDIR, resolver.bind(bicho, "deixar"),
+	vila.perigo.escolha.mostrar(nome_de(bicho), textos.caiu, opcoes, PARA_DECIDIR, resolver.bind(bicho, "deixar"),
 		func() -> bool: return is_instance_valid(bicho) and vila.distancia(bicho) < 6.0)
 
 
@@ -109,9 +170,9 @@ func resolver(bicho: Variant, como: String) -> void:
 			vila.noticias.text = textos.cuidou
 			bicho.levantar()
 		"couro":
-			Despojos.levar(bicho.tipo, Partida)
+			Despojos.levar(bicho.tipo, Partida, bicho.porte)
 			Som.tocar("folhas", null, 0.8)
-			vila.noticias.text = textos.levou.format({"lista": vila.propriedade.coisas(Despojos.DEIXA[bicho.tipo])})
+			vila.noticias.text = textos.levou.format({"lista": vila.propriedade.coisas(Despojos.de(bicho.tipo, bicho.porte))})
 			# Quem só fugia conta na semana da caça: matar demais fecha o mato.
 			if Despojos.FOLEGO.has(bicho.tipo) and Caca.contar(Partida):
 				vila.noticias.text += vila.campo.textos.caca.demais

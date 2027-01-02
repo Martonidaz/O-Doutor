@@ -181,7 +181,7 @@ func coletoria(foco := 0) -> void:
 			break
 	for i in contas.size():
 		if Impostos.pode_pedir(contas[i]):
-			opcoes.append({"texto": t.pedir.format({"chance": Partida.chance_de_convencer()}), "acao": func() -> void:
+			opcoes.append({"texto": t.pedir.format({"chance": Partida.chance_de_convencer("coletoria")}), "acao": func() -> void:
 				responder("deu_prazo" if Impostos.pedir_prazo(i, Partida) else "negou_prazo")})
 			break
 	if Casa.e_dono(Partida):

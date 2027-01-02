@@ -501,7 +501,7 @@ func passo(numero: int) -> void:
 	for resposta: Dictionary in agora.respostas:
 		var texto: String = resposta.texto
 		if resposta.has("falha"):
-			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer(agora.quem)
 		if not resposta.has("precisa") or resposta.precisa in Partida.itens:
 			opcoes.append({"texto": texto, "acao": responder.bind(numero, resposta)})
 	vila.painel.mostrar(roteiro().titulo, fala_de(agora.quem, agora.fala), opcoes)
@@ -510,7 +510,7 @@ func passo(numero: int) -> void:
 func responder(numero: int, resposta: Dictionary) -> void:
 	var agora: Dictionary = roteiro().passos[numero]
 	var fim: Dictionary = resposta
-	if resposta.has("falha") and not Partida.convencer():
+	if resposta.has("falha") and not Partida.convencer(agora.quem):
 		fim = resposta.falha
 	Comercio.sentir(fim.efeito, Partida)
 	if fim.get("volta", false):

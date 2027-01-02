@@ -121,7 +121,7 @@ Bol Impostos::pode_pedir(Var conta) {
 Bol Impostos::pedir_prazo(Int qual, Var partida) {
 	Var conta = partida.at("fisco").at("contas").at(qual);
 	conta["pediu"] = true;
-	if (!partida.chama("convencer", {})) {
+	if (!partida.chama("convencer", {"coletoria"_t})) {
 		return false;
 	}
 	conta["vence"] = maxi_(conta.at("vence"), partida.at("dia")) + MAIS_PRAZO;

@@ -28,7 +28,6 @@ const DESCONFIA := 10  # e tira dez pontos da chance
 const POR_CARISMA := 3
 const PISTA := 8.0  # metros: quem está mais perto que isto vê as moedas mudarem de mão
 const RENDE_DA_CASA := Vector2i(4, 12)  # moedas numa casa vazia
-const RENDE_DO_BOLSO := Vector2i(1, 6)  # e no bolso de quem caiu
 const DIAS_ENTRE_ROUBOS := 10  # a mesma casa não junta moedas de um dia para o outro
 
 

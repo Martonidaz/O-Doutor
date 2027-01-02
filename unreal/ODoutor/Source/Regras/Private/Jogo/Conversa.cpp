@@ -144,7 +144,7 @@ Tex Conversa::com_a_chance(Tex id, Var resposta) {
 	if (resposta.has("jeito"_t)) {
 		return escrever_chance(id, resposta.at("texto"), resposta.at("jeito"));
 	}
-	return EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, resposta.at("texto"), (resposta.has("falha"_t) ? Var(do_jogo("Partida").chama("chance_escrita", {resposta})) : Var(""_t))}.valor();
+	return EmOrdem{[&](const Var& o1, const Var& o2) { return o1 + o2; }, resposta.at("texto"), (resposta.has("falha"_t) ? Var(do_jogo("Partida").chama("chance_escrita", {resposta, id})) : Var(""_t))}.valor();
 }
 
 Tex Conversa::escrever_chance(Tex id, Tex texto, Tex jeito) {

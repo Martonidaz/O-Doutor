@@ -416,6 +416,8 @@ func testar_capanga() -> void:
 	vila.fechar_painel()
 	conferir("ele chega e pergunta antes de bater", await esperar(func() -> bool: return vila.perigo.escolha.visible) and partida.vida == 100)
 	vila.perigo.escolha.escolher(vila.perigo.escolha.opcoes.size() - 2)  # brigar
+	capanga.dificultar(capanga.Dificuldade.NEUTRA)  # a força dele é sorteada, e aqui a conta é de quem é comum
+	capanga.vida = capanga.PAPEIS.capanga.vida
 	capanga.guarda = 0.0  # aqui quem se testa é o soco
 	conferir("o golpe tira vida", await esperar(func() -> bool: return partida.vida == 75))
 	jogador.boneco.rotation.y = atan2(capanga.global_position.x - jogador.global_position.x, capanga.global_position.z - jogador.global_position.z)

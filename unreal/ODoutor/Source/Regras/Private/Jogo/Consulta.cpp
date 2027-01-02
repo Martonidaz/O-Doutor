@@ -432,7 +432,7 @@ Bol Consulta::pode(Var resposta) {
 
 void Consulta::responder(Tex qual, Var resposta) {
 	Fixo fez = resposta;
-	if (resposta.has("falha"_t) && !do_jogo("Partida").chama("convencer", {})) {
+	if (resposta.has("falha"_t) && !do_jogo("Partida").chama("convencer", {ficha.at("id")})) {
 		fez = resposta.at("falha");
 	}
 	Var efeito = do_jogo("Partida").chama("atender_pedido", {ficha.at("id"), qual, fez});
@@ -457,7 +457,7 @@ Bol Consulta::regatear(Var depois) {
 		EmOrdem{[&](const Var& o1, const Var& o2) { return botao(o1, o2, funcao([=, this]() {
 			trato = do_jogo("Partida").chama("pechinchar", {ficha.at("id"), como});
 			depois.call();
-		})); }, remedios, t.at("opcoes").at(como).format(Var::dicio({{"chance", do_jogo("Partida").chama("chance_de_convencer", {})}}))}.valor();
+		})); }, remedios, t.at("opcoes").at(como).format(Var::dicio({{"chance", do_jogo("Partida").chama("chance_de_convencer", {ficha.at("id")})}}))}.valor();
 	}
 	historia.chama("show", {});
 	remedios.chama("show", {});

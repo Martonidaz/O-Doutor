@@ -18,7 +18,6 @@ struct REGRAS_API Crimes {
 	static Var POR_CARISMA;
 	static Var PISTA;
 	static Var RENDE_DA_CASA;
-	static Var RENDE_DO_BOLSO;
 	static Var DIAS_ENTRE_ROUBOS;
 
 	static void preparar();

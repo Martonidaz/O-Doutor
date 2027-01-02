@@ -78,6 +78,8 @@ var vigia := false  # o médico está dentro da distância dele
 var aneis: Array[Node3D] = []  # os pedaços da cobra
 # A briga de um bicho do mato: ronda, arma o bote, pula e recua. As medidas estão em regras/feras.gd.
 var vida := 1
+var porte := "comum"  # "mirrado", "comum" ou "grande": regras/feras.gd
+var ouviu: Array[String] = []  # os jeitos de conversa que já não deram certo com ele
 var brigando := false
 var passo := ""  # "ronda", "arma", "bote" ou "recua"
 var conta := 0.0  # segundos que faltam para o passo seguinte
@@ -136,6 +138,9 @@ func _ready() -> void:
 		"urubu":
 			montar_ave(0.0, 0.13, Color("4a3a3a"))
 	altura = corpo.position.y
+	if Feras.LISTA.has(tipo) or Despojos.FOLEGO.has(tipo):
+		porte = Feras.porte_de(String(name))
+		scale = Vector3.ONE * float(Feras.PORTES[porte].tamanho)
 	vida = folego()
 	if Feras.LISTA.has(tipo):
 		set_meta("vida_cheia", vida)
@@ -291,7 +296,7 @@ func pode_atacar() -> bool:
 # --- A briga dos bichos do mato ----------------------------------------------
 
 func folego() -> int:
-	return Feras.LISTA[tipo].vida if Feras.LISTA.has(tipo) else Despojos.FOLEGO.get(tipo, 1)
+	return Feras.ficha(tipo, porte).vida if Feras.LISTA.has(tipo) else Despojos.FOLEGO.get(tipo, 1)
 
 
 # Dá para acertar este bicho agora? Quem voa está alto demais.
@@ -322,7 +327,7 @@ func apanhar(com: Vector3, dano := 1, _fura := false, _de: Node3D = null) -> boo
 		cair()
 	elif not Feras.LISTA.has(tipo):  # veado, raposa e tatu não revidam
 		fugir(4.0)
-	elif vida <= Feras.LISTA[tipo].larga:
+	elif vida <= Feras.ficha(tipo, porte).larga:
 		largar(6.0)
 	else:
 		if not brigando:
@@ -333,13 +338,14 @@ func apanhar(com: Vector3, dano := 1, _fura := false, _de: Node3D = null) -> boo
 
 func encarar() -> void:
 	brigando = true
+	ouviu.clear()
 	briga_ha = 0.0
 	volta = [-1.0, 1.0].pick_random()
 	rondar()
 
 
 func rondar() -> void:
-	var espera: Vector2 = Feras.LISTA[tipo].espera
+	var espera: Vector2 = Feras.ficha(tipo, porte).espera
 	estado = "atacando"
 	passo = "ronda"
 	conta = randf_range(espera.x, espera.y)
@@ -384,7 +390,7 @@ func levantar() -> void:
 
 # Um passo de cada vez, sempre na mesma ordem. É a ordem que deixa o jogador aprender a hora de se defender.
 func brigar(delta: float) -> void:
-	var ficha: Dictionary = Feras.LISTA[tipo]
+	var ficha := Feras.ficha(tipo, porte)
 	var ate := ate_o_medico()
 	conta -= delta
 	briga_ha += delta

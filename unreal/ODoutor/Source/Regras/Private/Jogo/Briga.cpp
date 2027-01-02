@@ -34,6 +34,7 @@ Var Briga::NA_GUARDA;
 // Quanto dói no médico: inteiro, um quarto com a guarda levantada, nada se aparou em cima da hora.
 // Depois de apanhar bastante, até o bravo escuta.
 // "base" é a chance que a habilidade dá, de 0 a 100. "medo" é o da arma na mão. "vitorias" é a sua história na rua.
+// "resiste" é o quanto esta pessoa é difícil para este jeito: vem de regras/dificuldade.gd.
 // Soma o fim da briga com o preço de ter começado e o de ter usado arma contra quem não tinha.
 // De quantos em quantos dias aparece alguém procurando briga. O primeiro vem sempre, a partir do segundo dia.
 // As frases foram escritas para "ele". Quando quem briga é ela, troca só as palavras inteiras.
@@ -172,7 +173,7 @@ Bol Briga::fechado(Tex humor, Tex jeito, Bol machucado) {
 	return HUMORES.at(humor).at("fecha").contem(jeito) && !(machucado && humor == "bravo"_t);
 }
 
-Int Briga::chance(Tex jeito, Tex humor, Int base, Int medo, Int vitorias, Bol machucado) {
+Int Briga::chance(Tex jeito, Tex humor, Int base, Int medo, Int vitorias, Bol machucado, Int resiste) {
 	Int soma = base + Int(HUMORES.at(humor).get(jeito, 0));
 	if (jeito == "intimidar"_t) {
 		soma += medo + 2 * mini_(vitorias, 5);
@@ -180,7 +181,7 @@ Int Briga::chance(Tex jeito, Tex humor, Int base, Int medo, Int vitorias, Bol ma
 	if (machucado) {
 		soma += VIDA_DO_MEDO;
 	}
-	return clampi_(soma, 5, 95);
+	return clampi_(soma - resiste, 5, 95);
 }
 
 Var Briga::fim(Tex como, Bol comecou, Tex arma, Bol ele_tinha_arma) {
@@ -208,7 +209,7 @@ static const Classe::Registro registro_Briga("briga", {
 	{"folego_total", [](const Args& a) -> Var { return a.size() <= 1 ? Var(Briga::folego_total(a[0])) : Var(Briga::folego_total(a[0], a[1])); }},
 	{"dano_que_passa", [](const Args& a) -> Var { return Var(Briga::dano_que_passa(a[0], a[1])); }},
 	{"fechado", [](const Args& a) -> Var { return a.size() <= 2 ? Var(Briga::fechado(a[0], a[1])) : Var(Briga::fechado(a[0], a[1], a[2])); }},
-	{"chance", [](const Args& a) -> Var { return a.size() <= 3 ? Var(Briga::chance(a[0], a[1], a[2])) : a.size() <= 4 ? Var(Briga::chance(a[0], a[1], a[2], a[3])) : a.size() <= 5 ? Var(Briga::chance(a[0], a[1], a[2], a[3], a[4])) : Var(Briga::chance(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+	{"chance", [](const Args& a) -> Var { return a.size() <= 3 ? Var(Briga::chance(a[0], a[1], a[2])) : a.size() <= 4 ? Var(Briga::chance(a[0], a[1], a[2], a[3])) : a.size() <= 5 ? Var(Briga::chance(a[0], a[1], a[2], a[3], a[4])) : a.size() <= 6 ? Var(Briga::chance(a[0], a[1], a[2], a[3], a[4], a[5])) : Var(Briga::chance(a[0], a[1], a[2], a[3], a[4], a[5], a[6])); }},
 	{"fim", [](const Args& a) -> Var { return a.size() <= 1 ? Var(Briga::fim(a[0])) : a.size() <= 2 ? Var(Briga::fim(a[0], a[1])) : a.size() <= 3 ? Var(Briga::fim(a[0], a[1], a[2])) : Var(Briga::fim(a[0], a[1], a[2], a[3])); }},
 	{"vem_alguem", [](const Args& a) -> Var { return Var(Briga::vem_alguem(a[0], a[1], a[2], a[3])); }},
 }, &Briga::preparar);

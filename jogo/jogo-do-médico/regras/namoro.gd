@@ -101,7 +101,7 @@ static func fazer(p: Object, gesto: String) -> bool:
 	p.feito_hoje.append("gesto:" + gesto)
 	p.dinheiro -= GESTOS[gesto].get("custo", 0)
 	p.coracao.gesto = p.dia
-	var deu: bool = not GESTOS[gesto].has("erra") or p.convencer()
+	var deu: bool = not GESTOS[gesto].has("erra") or p.convencer(p.coracao.com)
 	mudar(p, quanto_vale(p, gesto) if deu else int(GESTOS[gesto].erra))
 	if deu:
 		p.aproximar(p.coracao.com, 2)
