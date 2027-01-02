@@ -6,7 +6,7 @@ extends RefCounted
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
-const VERSAO := 2  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
+const VERSAO := 3  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
 # O servidor das salas, para jogar de casas diferentes: pasta servidor/. Vazio, a opção da internet não aparece.
 const SERVIDOR := "wss://o-doutor-salas.o-doutor.workers.dev"
 const PORTA := 24878  # a porta do jogo
@@ -86,7 +86,22 @@ static func conferir_ficha(vinda: Dictionary) -> Dictionary:
 		"pelo": palavra(vinda, "pelo") if Color.html_is_valid(palavra(vinda, "pelo")) else "6b4226",
 		"onde": palavra(vinda, "onde").left(40),
 		"usa": palavra(vinda, "usa").left(60),
+		"id": palavra(vinda, "id").left(40),
+		"fama": clampi(vinda.fama, 0, 100) if vinda.get("fama") is int else 0,
+		"suspeita": clampi(vinda.suspeita, 0, 1000) if vinda.get("suspeita") is int else 0,
+		"namora": palavra(vinda, "namora").left(40),
+		"gostam": conferir_gostam(vinda.get("gostam")),
 	}
+
+
+# Quanto cada morador gosta dele: {"Zefa": 50}.
+static func conferir_gostam(vindos: Variant) -> Dictionary:
+	var certos := {}
+	if vindos is Dictionary and vindos.size() <= 200:
+		for quem: Variant in vindos:
+			if quem is String and quem.length() <= 40 and (vindos[quem] is int or vindos[quem] is float):
+				certos[quem] = clampi(int(vindos[quem]), -100, 100)
+	return certos
 
 
 static func palavra(vinda: Dictionary, chave: String) -> String:

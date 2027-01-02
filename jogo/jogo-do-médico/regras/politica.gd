@@ -148,7 +148,7 @@ static func abrir_campanha(partida: Object) -> void:
 	politica.bode = politica.governo == BODE  # quem governa não precisa se registrar outra vez
 	politica.mortos = ""
 	politica.livres = []
-	politica.bento = politica.governo == BENTO and partida.caminho.qual == "coronel"
+	politica.bento = politica.governo == BENTO and (dono_da_campanha(partida) != partida.quem_sou or partida.caminho.qual == "coronel")
 	if politica.bento:
 		politica.apoio = BENTO  # quem está na cadeira pede voto para si
 	for bloco: String in BLOCOS:
@@ -242,6 +242,7 @@ static func candidatar(partida: Object) -> bool:
 		return false
 	partida.dinheiro -= REGISTRO_DO_DOUTOR
 	partida.politica.bento = true
+	partida.politica.de = partida.quem_sou
 	partida.politica.apoio = BENTO
 	for bloco: String in BLOCOS:  # uma campanha começada antes desta versão não tinha o nome dele
 		partida.politica.pontos[bloco].get_or_add(BENTO, 0.0)
@@ -394,12 +395,8 @@ static func apurar(partida: Object, voto := "", gravida := false, presente := tr
 	var conta := {"votos": votos, "papeis": papeis, "total": papeis.size(), "vencedor": vencedor,
 		"empate": na_frente.size() > 1, "anulada": anulada, "apoio": politica.apoio, "presente": presente, "dia": partida.dia}
 	politica.ultima = conta
-	if vencedor == BENTO:
-		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 10})
-		partida.caminho.feitos.coronel = Caminhos.feitos(partida, "coronel") + FEITOS_DA_VITORIA
-		conta.subiu = Caminhos.subir(partida)
-	elif politica.apoio == BENTO:
-		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": -4})
+	if politica.apoio == BENTO:
+		colher_os_votos(partida)
 	elif politica.apoio == vencedor:
 		partida.aproximar(vencedor, 20)
 		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 5})
@@ -413,6 +410,25 @@ static func apurar(partida: Object, voto := "", gravida := false, presente := tr
 	politica.bento = false
 	politica.proxima = partida.dia + PERIODO
 	return conta
+
+
+# Com mais de um doutor na vila, o candidato pode ser o outro. "" é o dono da partida.
+static func dono_da_campanha(partida: Object) -> String:
+	return partida.politica.get("de", "")
+
+
+# Ganhar ou perder pesa em quem se candidatou, e não em quem contou os votos. Vale uma vez só.
+static func colher_os_votos(partida: Object) -> void:
+	var conta: Dictionary = partida.politica.ultima
+	if conta.get("apoio", "") != BENTO or conta.get("colhida", false) or dono_da_campanha(partida) != partida.quem_sou:
+		return
+	conta.colhida = true
+	if conta.vencedor != BENTO:
+		partida.aplicar({"dinheiro": 0, "honra": 0, "fama": -4})
+		return
+	partida.aplicar({"dinheiro": 0, "honra": 0, "fama": 10})
+	partida.caminho.feitos.coronel = Caminhos.feitos(partida, "coronel") + FEITOS_DA_VITORIA
+	conta.subiu = Caminhos.subir(partida)
 
 
 static func empossar(quem: String, partida: Object) -> void:

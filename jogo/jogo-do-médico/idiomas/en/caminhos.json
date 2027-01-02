@@ -286,5 +286,6 @@
 	"Há outro casamento na capela hoje. O seu, com {nome}, ficou para amanhã.": "There is another wedding in the chapel today. Yours, with {nome}, was moved to tomorrow.",
 	"A sua vida": "Your life",
 	"Trabalho: {onde}.": "Work: {onde}.",
-	"Para mudar de vida, leia a placa da encruzilhada, na rua de baixo.": "To change your life, read the crossroads sign, on the lower street."
+	"Para mudar de vida, leia a placa da encruzilhada, na rua de baixo.": "To change your life, read the crossroads sign, on the lower street.",
+	"Com outro doutor na vila, o seu dia é só seu: o trabalho não tira doente de ninguém. Hoje você ainda pode fazer {n}.": "With another doctor in the village, your day is your own: working takes no patient from anyone. Today you can still do {n}."
 }

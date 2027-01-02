@@ -12,7 +12,8 @@ const ALCANCE := 55.0  # metros: mais longe que isto de um doutor, a pessoa não
 const SUMIU := 1.5  # segundos sem notícia até o vulto ir embora
 const TROCA := 4.0  # metros: quanto outro doutor precisa estar mais perto para o inimigo ir atrás dele
 const PROCURA := 45.0
-const PASSAM: Array[String] = ["capanga", "valentao"]  # estes vão atrás do doutor mais perto
+const PASSAM: Array[String] = ["capanga", "valentao"]  # estes vão atrás de quem bate neles
+const A_SOLTA: Array[String] = ["valentao"]  # e estes, atrás do doutor mais perto. O capanga e o matador só querem quem lhes mandaram
 const MARCAS: Array[String] = ["nome", "fala", "mata", "exige", "ficha"]  # o que se guarda num inimigo, além do corpo
 
 var rede: Node
@@ -192,7 +193,7 @@ func pode_passar(alguem: Node) -> bool:
 func passar_adiante(aqui: Node3D) -> void:
 	var na_rua: bool = aqui.jogador.global_position.x < 60
 	for alguem: Node3D in meus(aqui):
-		if not pode_passar(alguem):
+		if not pode_passar(alguem) or not alguem.papel in A_SOLTA or alguem.has_meta("mata"):
 			continue
 		var melhor := 0
 		var menor: float = alguem.ate_o_medico().length() - TROCA if na_rua else INF

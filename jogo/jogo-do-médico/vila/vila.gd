@@ -404,9 +404,9 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(vida.alvos())
 	lista.append_array(joao.alvos())
 	if cena.espera_na_rua():
-		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.tocar, "alcance": 3.4})
+		lista.append({"no": cena.palco, "dica": cena.cena.chamado, "acao": cena.ir.bind("rua"), "alcance": 3.4})
 	if cena.convite:
-		lista.append({"no": cena.convite, "dica": cena.conversa.dica, "acao": cena.conversar, "cede": -1.0})
+		lista.append({"no": cena.convite, "dica": cena.conversa.dica, "acao": cena.ir.bind("tarde"), "cede": -1.0})
 	if forro.ligado and not "danca" in Partida.feito_hoje:
 		lista.append({"no": forro.salao, "dica": textos.dancar, "acao": dancar, "alcance": 3.6, "cede": -6.0})  # dentro da roda se dança; fora dela se conversa
 	for par: Node3D in forro.convidados:
@@ -807,7 +807,7 @@ func dormir() -> void:
 	if moradas.dentro:
 		noticias.text = moradas.textos.dormir_nao
 		return
-	if Partida.tem_paciente():
+	if Partida.tem_paciente() and not Partida.em_companhia():  # lá, quem não quer atender não prende quem quer dormir
 		noticias.text = textos.ainda_nao
 		return
 	if Rede.junta.espera_os_outros():
@@ -820,7 +820,7 @@ func passar_a_noite(virar: Callable) -> void:
 	if jogador.cavalo:
 		jogador.apear()
 	while cena.espera_a_noite():  # uma cena pode emendar na outra
-		await cena.tocar()
+		await cena.ir("noite")
 		if perigo.encerrado:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
 	borboleta.fim_do_dia()

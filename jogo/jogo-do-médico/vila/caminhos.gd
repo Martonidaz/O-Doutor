@@ -382,12 +382,14 @@ func trabalhos(id: String, fala: String, a_mais := "") -> void:
 	if id == "coronel":
 		opcoes.append_array(opcao_de_candidato())
 	opcoes.append_array(opcao_da_alianca(id))
-	if Partida.tem_paciente():
+	if Partida.tem_paciente() and not Partida.em_companhia():  # o consultório também é do colega
 		opcoes.append(opcao(t.fechar, fechar_o_consultorio.bind(id)))
 	opcoes.append(opcao_de_voltar())
 	opcoes.append(sair(t.sair))
-	var sobram: int = Partida.vagas - Partida.atendidos_hoje
+	var sobram := Regras.vezes_que_sobram(Partida)
 	var tempo: String = t.serao if sobram <= 0 else t.vez_um if sobram == 1 else t.vez.format({"n": sobram})
+	if Partida.em_companhia():
+		tempo = t.vez_junto.format({"n": sobram})
 	if not Regras.tem_tempo(Partida):
 		tempo = t.sem_tempo
 	dizer(id, fala, (a_mais + "\n\n" if a_mais else "") + situacao() + " " + tempo, opcoes)

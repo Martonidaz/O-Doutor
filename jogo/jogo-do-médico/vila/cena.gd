@@ -48,6 +48,9 @@ var convite: Node3D  # o ponto de onde chamam para ela
 var falta := 0.0  # segundos até a fala que está na tela passar sozinha
 var plano_atual := ""  # quem a câmera mostra agora
 var roteiro: Tween  # a fila de movimentos entre duas falas
+var lendo := false  # há uma fala na tela, e ela pode ser passada
+var da_mesa := {}  # numa cena em grupo, o que foi decidido: fica aqui mesmo que a conexão caia
+var linha := 0  # numa cena em grupo, quantas falas este aparelho já passou
 var quem_chama := ""  # o morador que chama, e que por isso não vai para casa cedo
 
 
@@ -84,16 +87,17 @@ func _input(evento: InputEvent) -> void:
 func comecar(dona: Node3D) -> void:
 	vila = dona
 	historia = JSON.parse_string(FileAccess.get_file_as_string("res://textos/historia.json"))
-	if Partida.data == Calendario.SEM_DATA:
+	if Partida.data == Calendario.SEM_DATA and not Partida.e_visita():
 		Partida.data = Calendario.recontar(historia.cenas, Partida.marcas, Partida.dia)
 	cena = Historia.proxima(historia.cenas, Partida)
 	if cena.is_empty():
 		return
 	# Entre um capítulo e outro passam meses ou anos: a folhinha pula, mas nunca volta.
-	if cena.has("data"):
+	if cena.has("data") and not Partida.e_visita():  # o calendário é do dono da vila: rede/junta.gd
 		Partida.data = maxi(Partida.data, Calendario.ler(cena.data))
 	if cena.quando == "rua":
-		Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
+		if not Partida.e_visita():
+			Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
 		montar()
 
 
@@ -111,6 +115,8 @@ func vale(parte: Dictionary) -> bool:
 
 
 func lembrancas() -> Array:
+	if not em_grupo().is_empty():
+		return em_grupo().lembrancas  # as de quem chamou: todos veem a mesma cena
 	return Partida.marcas + [Historia.humor(Partida.honra, Partida.fama), heranca]
 
 
@@ -122,7 +128,7 @@ func montar() -> void:
 	armados.clear()
 	atores.clear()
 	fichas.clear()
-	heranca = Historia.heranca(Partida.consultas, Partida.dado.randf())
+	heranca = em_grupo().get("heranca", "") if not em_grupo().is_empty() else Historia.heranca(Partida.consultas, Partida.dado.randf())
 	var cenario := Cenario.new(vila.get_node("Mapa"), palco)
 	for objeto: Dictionary in cena.objetos:
 		var onde := Vector3(objeto.x, objeto.get("y", 0.0), objeto.z)
@@ -286,13 +292,164 @@ func conversar() -> void:
 	var da_noite := cena
 	var ultima: int = Partida.ultima_cena
 	cena = conversa
-	Partida.feito_hoje.append("tarde")
+	if not "tarde" in Partida.feito_hoje:
+		Partida.feito_hoje.append("tarde")
 	convidar()  # apaga o convite
 	await tocar()
 	cena = da_noite
 	Partida.ultima_cena = ultima
 	vila.andar_o_dia(true)
 	await vila.escurecer(0.0)
+
+
+# --- Em grupo ----------------------------------------------------------------
+
+# A cena em grupo de que este doutor participa agora, ou vazio: rede/cenas.gd.
+func em_grupo() -> Dictionary:
+	return get_node("/root/Rede").cenas.plano
+
+
+# "tipo" é "rua", "tarde" ou "noite". Sozinho, a cena começa. Com mais alguém na vila, os outros são chamados antes,
+# e a cena passa a ser de quem aceitar.
+func ir(tipo: String) -> void:
+	if not Partida.em_companhia():
+		if tipo == "tarde":
+			await conversar()
+		else:
+			await tocar()
+		return
+	var qual: Dictionary = conversa if tipo == "tarde" else cena
+	var mesa: Node = get_node("/root/Rede").cenas
+	if tipo == "noite":
+		heranca = Historia.heranca(Partida.consultas, Partida.dado.randf())
+	vila.conversando = true
+	vila.jogador.ativo = false
+	vila.noticias.text = mesa.textos.chamando
+	var vai: bool = await mesa.chamar(tipo, qual.id, lembrancas(), heranca)
+	while vai and not tocando and not mesa.proximo.is_empty():
+		await get_tree().process_frame
+	if vai:
+		if tocando:
+			await terminou
+		return
+	vila.conversando = false
+	vila.jogador.ativo = true
+	vila.noticias.text = mesa.textos.ocupada
+	if tipo == "noite":  # há uma cena dos outros no meio: a noite espera por ela
+		await get_tree().create_timer(2.0).timeout
+
+
+# A mesma cena em todos os aparelhos do grupo. Quem chama é rede/cenas.gd.
+func tocar_junto(plano: Dictionary) -> void:
+	var qual: Dictionary = get_node("/root/Rede").cenas.cena_de(plano.id)
+	linha = 0
+	da_mesa = {}
+	if vila.jogador.cavalo:
+		vila.jogador.apear()
+	if plano.tipo == "tarde":
+		conversa = qual
+		await conversar()
+		return
+	if qual.quando == "rua":  # monta de novo, com as lembranças de quem chamou
+		limpar_o_palco()
+		cena = qual
+		montar()
+	cena = qual
+	await tocar()
+
+
+func limpar_o_palco() -> void:
+	palco.queue_free()
+	palco = Node3D.new()
+	add_child(palco)
+
+
+# A cena que está à espera na rua já aconteceu, com os outros? Então o lugar dela fica vazio.
+func conferir_se_passou() -> void:
+	if tocando:
+		return
+	if cena and "cena_" + String(cena.id) in Partida.marcas:
+		var era_na_rua: bool = cena.quando == "rua"
+		cena = Historia.emenda(historia.cenas, Partida.marcas, cena.id)
+		if era_na_rua:
+			limpar_o_palco()
+			vila.andar_o_dia(true)
+	elif conversa and "cena_" + String(conversa.id) in Partida.marcas:
+		convidar()
+
+
+# Ninguém fica em cima de ninguém: o segundo e o terceiro ficam ao lado do primeiro, e o quarto atrás.
+func ao_lado(lugar: Vector3) -> Vector3:
+	var qual: int = em_grupo().gente.find(multiplayer.get_unique_id()) if not em_grupo().is_empty() else 0
+	if qual <= 0:
+		return lugar
+	var frente := Vector3(-lugar.x, 0, -lugar.z).normalized()
+	var lado := frente.cross(Vector3.UP)
+	return lugar + [Vector3.ZERO, lado * 0.95, lado * -0.95, frente * -0.9][mini(qual, 3)]
+
+
+# A fala passa quando a voz acaba ou alguém aperta. Em grupo, ela espera os outros, e quem ficou para trás alcança.
+func passar_a_fala() -> void:
+	var mesa: Node = get_node("/root/Rede").cenas
+	var minha := linha
+	linha += 1
+	if not em_grupo().is_empty() and mesa.cursor > minha:
+		return
+	lendo = true
+	await avancou
+	lendo = false
+	falta = 0.0
+	if em_grupo().is_empty() or mesa.cursor > minha:
+		return
+	mesa.passei.rpc_id(1, minha)
+	vila.painel.ajudar(mesa.textos.esperando_os_outros)
+	while mesa.em_grupo() and mesa.cursor <= minha:
+		await get_tree().process_frame
+
+
+# Cada um escolhe, e todos veem a escolha de todos. Dá para mudar de ideia até a mesa fechar.
+func escolher_junto(escolhas: Array) -> Dictionary:
+	var mesa: Node = get_node("/root/Rede").cenas
+	var visto := -1
+	var prefere: Dictionary = mesa.quem_prefere(cena, lembrancas())
+	while mesa.em_grupo() and mesa.decisao.is_empty():
+		if visto != mesa.novidade:
+			visto = mesa.novidade
+			mostrar_os_votos(escolhas, mesa, prefere)
+		await get_tree().process_frame
+	if mesa.decisao.is_empty():  # a conexão caiu antes da decisão: a escolha volta a ser de um só
+		return {}
+	var fim: Dictionary = mesa.decisao
+	da_mesa = {"apoiou": mesa.eu() in fim.apoiaram, "falou": mesa.eu() == fim.fala, "entre": fim.apoiaram.size()}
+	var escolhida: Dictionary = cena.escolhas[fim.escolha]
+	var texto: String = mesa.textos.decidiram.format({"escolha": escolhida.texto})
+	if escolhida.has("convencer"):
+		if fim.fala == mesa.eu():
+			Partida.praticar("medicina" if escolhida.convencer is String else "oratoria", Partida.PONTOS_POR_USO)
+		texto += "\n" + mesa.textos.falou_por_todos.format({"nome": mesa.nome_de(fim.fala), "chance": int(fim.chance)})
+	vila.painel.mostrar(cena.titulo, texto, [] as Array[Dictionary])
+	await get_tree().create_timer(2.5, false).timeout
+	return escolhida if fim.deu else escolhida.falha
+
+
+func mostrar_os_votos(escolhas: Array, mesa: Node, prefere: Dictionary) -> void:
+	var opcoes: Array[Dictionary] = []
+	var foco := 0
+	for escolha: Dictionary in escolhas:
+		var numero: int = cena.escolhas.find(escolha)
+		var nomes: Array = mesa.votos.keys().filter(func(quem: int) -> bool: return mesa.votos[quem] == numero).map(mesa.nome_de)
+		var opcao := opcao_de(escolha)
+		if mesa.votos.get(mesa.eu()) == numero:
+			foco = opcoes.size()
+		if not nomes.is_empty():
+			opcao.texto += "     [" + ", ".join(nomes) + "]"
+		opcao.acao = func() -> void: mesa.votar.rpc_id(1, numero, Partida.chance_na_cena(escolha.convencer) if escolha.has("convencer") else 0)
+		opcoes.append(opcao)
+	var texto: String = mesa.textos.combinem
+	if prefere.doutor != 0:
+		texto += " " + mesa.textos.prefere.format({"quem": prefere.quem, "nome": mesa.nome_de(prefere.doutor)})
+	# Com uma resposta só não há o que combinar, e com quatro ou mais a explicação não cabe.
+	vila.painel.mostrar(cena.titulo, texto if opcoes.size() in [2, 3] else "", opcoes, 1, foco)
 
 
 # --- Tocar -------------------------------------------------------------------
@@ -308,7 +465,8 @@ func tocar() -> void:
 	vila.forro.parar()  # o forró de hoje pode estar no mesmo lugar, ou em outra cidade
 	vila.legenda.text = ""
 	if cena.quando == "noite":
-		Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
+		if not Partida.e_visita():
+			Partida.ano = maxi(Partida.ano, int(cena.get("ano", 0)))
 		montar()
 	esconder_a_rua(true)
 	if cena.quando == "noite" or cena.get("tempo", "") == "sangue":
@@ -328,7 +486,7 @@ func tocar() -> void:
 		palco.get_node("Sinal").hide()
 	jogador.velocity = Vector3.ZERO
 	jogador.collision_mask = 1  # em cena, o roteiro diz onde cada um fica, e ninguém empurra ninguém
-	var lugar := lugar_do_medico()
+	var lugar := ao_lado(lugar_do_medico())
 	Figurino.arrumar(jogador.boneco, GuardaRoupa.para_a_cena(GuardaRoupa.de_rua(Partida), cena.id))
 	jogador.global_position = palco.global_transform * lugar
 	jogador.boneco.rotation.y = atan2(-lugar.x, -lugar.z) + palco.rotation.y
@@ -370,9 +528,14 @@ func tocar() -> void:
 			await vila.cartao("", resultado.romance, "", maxf(5.0, Som.falar("Narrador", resultado.romance)))
 	if resultado.get("ultima", false):
 		await despedida()
-	Partida.viver(cena, resultado)
-	for recado: Dictionary in Historia.filtrar(cena.get("recados", []), lembrancas()):
-		Partida.recados.append(recado.texto.format({"protegidos": Partida.protegidos, "faltam": Historia.precisa_proteger() - Partida.protegidos}))
+	var mesa: Node = get_node("/root/Rede").cenas
+	if da_mesa.is_empty():
+		Partida.viver(cena, resultado)
+		for recado: Dictionary in Historia.filtrar(cena.get("recados", []), lembrancas()):
+			Partida.recados.append(recado.texto.format({"protegidos": Partida.protegidos, "faltam": Historia.precisa_proteger() - Partida.protegidos}))
+	else:  # a parte da vila quem escreve é a mesa, no aparelho do dono
+		Partida.viver_em_mim(resultado, da_mesa.apoiou, da_mesa.falou, da_mesa.entre)
+		da_mesa = {}
 	for ator in atores.values():
 		vila.gestos.calar(ator)
 	if cena.has("depois") and not resultado.get("sem_depois", false):
@@ -401,7 +564,10 @@ func tocar() -> void:
 	palco = Node3D.new()
 	add_child(palco)
 	var era_de_dia: bool = cena.quando == "rua"
-	cena = Historia.emenda(historia.cenas, Partida.marcas, cena.id)
+	if not em_grupo().is_empty():
+		mesa.terminar()
+	# Na vila de outro, quem emenda uma cena na outra é o dono dela.
+	cena = {} if Partida.e_visita() else Historia.emenda(historia.cenas, Partida.marcas, cena.id)
 	tocando = false
 	esconder_a_rua(false)
 	jogador.global_position = de_onde
@@ -453,7 +619,7 @@ func falas(passos: Array) -> void:
 			var frases := Historia.anotadas(historia.tardes, Partida.marcas)
 			if frases.is_empty():
 				continue  # quem nunca parou para conversar não deixou nada escrito
-			texto = texto.format({"caderno": frases.pick_random()})
+			texto = texto.format({"caderno": frases.pick_random() if em_grupo().is_empty() else frases[hash(em_grupo().id) % frases.size()]})
 		var ficha: Dictionary = fichas.get(passo.quem, passo if passo.has("nome") else {"nome": "Bento"})
 		var ator: Node3D = atores.get(passo.quem, vila.jogador.boneco)
 		if passo.has("gesto"):
@@ -487,8 +653,7 @@ func falas(passos: Array) -> void:
 		legendar(sozinha)
 		if sozinha:
 			falta = tempo_da_fala(texto, segundos)
-		await avancou
-		falta = 0.0
+		await passar_a_fala()
 		if ator != vila.jogador.boneco:
 			vila.gestos.calar(ator)
 		if passo.has("saem"):
@@ -516,25 +681,36 @@ func legendar(sim: bool) -> void:
 func escolher() -> Dictionary:
 	var escolhida := {}
 	var opcoes: Array[Dictionary] = []
-	for escolha: Dictionary in Historia.filtrar(cena.escolhas, lembrancas()):
-		var texto: String = escolha.texto
-		if escolha.has("convencer"):
-			texto += "     (%s: %d%%)" % ["medicina" if escolha.convencer is String else "convencer", Partida.chance_na_cena(escolha.convencer)]
-		var pode: bool = Partida.dinheiro >= int(escolha.get("custo", 0)) and (Partida.tem_tonico() or not escolha.get("precisa_garrafa", false))
-		opcoes.append({"texto": texto, "ativa": pode, "acao": func() -> void:
+	var escolhas := Historia.filtrar(cena.escolhas, lembrancas())
+	for escolha: Dictionary in escolhas:
+		var opcao := opcao_de(escolha)
+		opcao.acao = func() -> void:
 			escolhida.merge(escolha)
-			avancou.emit()})
+			avancou.emit()
+		opcoes.append(opcao)
 	mudar_de_plano({"quem": "", "plano": "geral"}, 0.0 if cena.has("filme") else 1.0)
 	olhar_para(vila.jogador.boneco)  # todos esperam a resposta
 	if Preferencias.valores.cenas == "sozinhas":
 		# Quem adiantava as falas ainda está apertando: a escolha espera a mão parar.
 		vila.painel.hide()
 		await get_tree().create_timer(0.6, false).timeout
+	if not em_grupo().is_empty():
+		var do_grupo := await escolher_junto(escolhas)
+		if not do_grupo.is_empty():
+			return do_grupo
 	vila.painel.mostrar(cena.titulo, "" if opcoes.size() in [1, 4] else cena.get("pergunta", historia.pergunta), opcoes)
 	await avancou
 	if escolhida.has("convencer") and not Partida.tentar(escolhida.convencer):
 		return escolhida.falha
 	return escolhida
+
+
+# O texto do botão, com a chance quando é preciso convencer, e se o bolso e a mala deixam.
+func opcao_de(escolha: Dictionary) -> Dictionary:
+	var texto: String = escolha.texto
+	if escolha.has("convencer"):
+		texto += "     (%s: %d%%)" % ["medicina" if escolha.convencer is String else "convencer", Partida.chance_na_cena(escolha.convencer)]
+	return {"texto": texto, "ativa": Partida.dinheiro >= int(escolha.get("custo", 0)) and (Partida.tem_tonico() or not escolha.get("precisa_garrafa", false))}
 
 
 # Repetir o plano faria a câmera voltar ao começo a cada fala da mesma pessoa.

@@ -69,7 +69,8 @@ func comecar(lugar: Vector3) -> void:
 	ligado = false
 	atirando = false
 	Partida.aplicar({"dinheiro": 0, "honra": 4 * salvos, "fama": 2 * salvos})
-	Partida.marcas.append("salvou_%d_no_tiroteio" % salvos)
+	if Rede.cenas.plano.is_empty() or Rede.cenas.sou_o_guia():  # em grupo, a marca é uma só
+		Partida.marcas.append("salvou_%d_no_tiroteio" % salvos)
 	if vila.perigo.encerrado:
 		await get_tree().create_timer(3.0).timeout
 		return  # caiu no meio das balas: o perigo já cuida do resto

@@ -1,30 +1,35 @@
 extends RefCounted
 # As contas da vila em comum: o que é de todos, o que mudou de um instante para o outro, e como juntar duas mudanças.
 # Nada daqui abre conexão. Quem manda e recebe é rede/junta.gd.
-# A ideia: ninguém manda "o dinheiro é 30". Manda "entraram 10". Assim duas compras ao mesmo tempo se somam, e nenhuma some.
+# A ideia: ninguém manda "a vila tem 30 protegidos". Manda "mais 10". Assim duas mudanças ao mesmo tempo se somam, e nenhuma some.
 
-# As variáveis da Partida que são da vila inteira. As que faltam aqui são do corpo e da mala de cada um.
+# As variáveis da Partida que são da vila inteira: o tempo, os doentes, a história e o que aconteceu com os moradores.
 const DE_TODOS: Array[String] = ["dia", "data", "ano", "relogio", "semente",
-	"dinheiro", "honra", "fama",
-	"fila", "vagas", "atendidos_hoje", "da_vez", "ultimo_tipo", "pendentes", "noticias", "prontuario", "retornos", "obitos",
-	"pedidos_feitos", "consultas", "acertos", "tratados", "protegidos", "vendas_hoje", "vendas_ontem", "atendidos_ontem",
-	"conversas", "intimidade", "feito_hoje", "vividas", "favores", "mentiras", "pedidos", "promessa", "povo", "contos",
-	"inimigos", "fieis", "juras", "cobrancas",
+	"fila", "vagas", "atendidos_hoje", "atendidos_ontem", "da_vez", "ultimo_tipo", "pendentes", "noticias", "prontuario", "retornos", "obitos",
+	"pedidos_feitos", "protegidos", "povo",
 	"marcas", "recados", "ultima_cena", "cidades_abertas", "cidades_vistas",
 	"cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "incendios", "acaso_de_hoje", "acasos_vistos",
-	"missoes", "sabem", "boato", "rival", "politica",
-	"casa", "despensa", "descansando", "campo",
-	"fisco"]  # o fisco é o último: pôr o dinheiro mexe na renda da semana
-# As outras que vão para o arquivo são de cada um. Toda variável nova entra numa das duas listas: o teste cobra.
+	"missoes", "sabem", "boato", "rival", "politica"]
+# As outras que vão para o arquivo são de cada um, e viajam com ele de uma vila para a outra.
+# Toda variável nova entra numa das duas listas: o teste cobra.
 const DE_CADA_UM: Array[String] = ["vida", "fome", "sede", "doente", "cama", "asseio", "de_pijama", "ressaca", "aparencia", "chapeu_tirado", "pecas_vistas",
+	"dinheiro", "honra", "fama", "fisco",
+	"conversas", "intimidade", "feito_hoje", "vividas", "favores", "mentiras", "pedidos", "promessa", "contos",
+	"inimigos", "fieis", "juras", "cobrancas",
+	"consultas", "acertos", "tratados", "vendas_hoje", "vendas_ontem",
+	"casa", "despensa", "descansando", "campo",
 	"pontos", "capoeira", "mala", "maleta", "itens", "receitas", "arma", "chumbo", "brigas", "jogos", "suspeita", "acusacoes",
 	"cidade", "mapa_visto", "jornada", "levando", "favor", "posses", "emprestados", "bichos", "amigos", "veiculos",
 	"avisos", "caminho", "coracao", "dupla"]
+# As marcas da história são da vila. Estas contam a vida de um doutor: o casamento, o caminho, os ritos, a viagem.
+const MARCAS_DE_UM: Array[String] = ["viu_o_passeio", "viveu_so", "bento_casou", "roda", "seis_portas", "joao_aprendiz", "joao_mudo"]
+const COMECOS_DA_MARCA: Array[String] = ["caminho_", "rito_"]
 # O tempo é um só, e quem o faz andar é o aparelho que abriu a vila.
 const SO_DO_DONO: Array[String] = ["dia", "data", "ano", "relogio", "semente"]
-const LIMITES := {"honra": [-100, 100], "fama": [0, 100], "dinheiro": [0, 1 << 30]}
-# Avisos da manhã que falam do corpo de quem acordou, e não da vila.
-const AVISOS_DO_CORPO: Array[String] = ["sarou", "ressaca", "fome", "sede", "noite_em_claro"]
+# Avisos da manhã que falam de um doutor só: o corpo, a casa, a roça, os bichos e os tratos dele. Cada aparelho faz os seus.
+const AVISOS_DE_UM: Array[String] = ["sarou", "ressaca", "fome", "sede", "noite_em_claro", "maleta_voltou", "verdade_sim", "verdade_nao",
+	"venda_sim", "venda_nao", "fome_no_curral", "bicho_fugiu", "amigo_se_foi"]
+const COMECOS_DE_UM: Array[String] = ["doente_", "falta_", "jurou:", "jura:", "mentira:", "namoro_", "caiu_", "doutor_subiu_", "roca_", "vaca_"]
 const MAIOR_PACOTE := 4 << 20  # bytes, já aberto. Nenhuma vila chega perto disto
 
 const Rede = preload("res://regras/rede.gd")
@@ -37,6 +42,9 @@ const Rede = preload("res://regras/rede.gd")
 #   {"=": "novo"}                            uma palavra, um sim ou não
 #   {"em": 3, "tira": [...], "poe": [...]}   um pedaço de uma lista
 #   {"d": {...}, "n": {...}, "x": [...]}     um dicionário: o que mudou dentro, o que é novo e o que saiu
+static var da_jornada := {}  # as marcas de textos/jornada.json, lidas uma vez
+
+
 static func diferenca(antes: Variant, agora: Variant) -> Variant:
 	var tipo := typeof(agora)
 	if typeof(antes) != tipo:
@@ -143,10 +151,41 @@ static func campos(partida: Object) -> Array[String]:
 	return DE_TODOS.filter(func(nome: String) -> bool: return nome in partida)
 
 
+# A parte de todos de uma variável. Quase sempre é ela inteira. Das marcas saem as que são de um doutor só.
+static func valor(partida: Object, nome: String) -> Variant:
+	var tudo: Variant = partida.get(nome)
+	if nome != "marcas":
+		return tudo
+	var da_vila: Array = tudo.duplicate()
+	for i in range(da_vila.size() - 1, -1, -1):
+		if e_marca_de_um(da_vila[i]):
+			da_vila.remove_at(i)
+	return da_vila
+
+
+static func e_marca_de_um(marca: String) -> bool:
+	if da_jornada.is_empty():
+		for missao: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://textos/jornada.json")).missoes:
+			for etapa: Dictionary in missao.etapas:
+				juntar_marcas(etapa, da_jornada)
+	return marca in MARCAS_DE_UM or da_jornada.has(marca) or COMECOS_DA_MARCA.any(func(comeco: String) -> bool: return marca.begins_with(comeco))
+
+
+static func juntar_marcas(parte: Variant, lista: Dictionary) -> void:
+	if parte is Dictionary:
+		for marca: String in parte.get("marcas", []):
+			lista[marca] = true
+		for dentro: Variant in parte.values():
+			juntar_marcas(dentro, lista)
+	elif parte is Array:
+		for dentro: Variant in parte:
+			juntar_marcas(dentro, lista)
+
+
 static func fotografar(partida: Object) -> Dictionary:
 	var foto := {}
 	for nome in campos(partida):
-		foto[nome] = copia(partida.get(nome))
+		foto[nome] = copia(valor(partida, nome))
 	return foto
 
 
@@ -156,7 +195,7 @@ static func o_que_mudou(sombra: Dictionary, partida: Object, menos: Array[String
 	for nome: String in sombra:
 		if nome in menos:
 			continue
-		var agora: Variant = partida.get(nome)
+		var agora: Variant = valor(partida, nome)
 		var mudou: Variant = diferenca(sombra[nome], agora)
 		if mudou != null:
 			tudo[nome] = mudou
@@ -165,30 +204,27 @@ static func o_que_mudou(sombra: Dictionary, partida: Object, menos: Array[String
 
 
 static func juntar_na_partida(partida: Object, mudancas: Dictionary) -> void:
-	for nome in campos(partida):  # na ordem da lista, com o fisco no fim
+	for nome in campos(partida):  # na ordem da lista
 		if mudancas.has(nome):
-			por(partida, nome, juntar(partida.get(nome), mudancas[nome]))
+			por(partida, nome, juntar(valor(partida, nome), mudancas[nome]))
 
 
 # Troca o valor inteiro. Listas e dicionários continuam os mesmos, com outro conteúdo.
-static func por(partida: Object, nome: String, valor: Variant) -> void:
+static func por(partida: Object, nome: String, novo: Variant) -> void:
 	var atual: Variant = partida.get(nome)
-	if typeof(atual) != typeof(valor):
+	if typeof(atual) != typeof(novo):
 		return
+	if nome == "marcas":  # as que são só deste doutor ficam, no fim da lista
+		novo = solta(novo) + solta(atual).filter(e_marca_de_um)
 	if atual is Array:
-		if not is_same(atual, valor):
-			atual.assign(copia(valor))
+		if not is_same(atual, novo):
+			atual.assign(copia(novo))
 	elif atual is Dictionary:
-		if not is_same(atual, valor):
+		if not is_same(atual, novo):
 			atual.clear()
-			atual.merge(copia(valor))
+			atual.merge(copia(novo))
 	else:
-		if LIMITES.has(nome):
-			valor = clampi(valor, LIMITES[nome][0], LIMITES[nome][1])
-		var renda: Dictionary = partida.fisco.duplicate(true) if nome == "dinheiro" else {}
-		partida.set(nome, valor)
-		if nome == "dinheiro":  # a moeda que o outro ganhou já conta na renda que ele mandou junto
-			partida.fisco.merge(renda, true)
+		partida.set(nome, novo)
 
 
 # --- Para viajar -------------------------------------------------------------
@@ -206,8 +242,8 @@ static func abrir(pacote: PackedByteArray) -> Dictionary:
 	return tudo if tudo is Dictionary else {}
 
 
-static func e_do_corpo(aviso: String) -> bool:
-	return aviso in AVISOS_DO_CORPO or aviso.begins_with("doente_") or aviso.begins_with("falta_")
+static func e_de_um(aviso: String) -> bool:
+	return aviso in AVISOS_DE_UM or COMECOS_DE_UM.any(func(comeco: String) -> bool: return aviso.begins_with(comeco))
 
 
 # --- Quem anda na rua --------------------------------------------------------
