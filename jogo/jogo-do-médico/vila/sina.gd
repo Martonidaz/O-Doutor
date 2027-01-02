@@ -77,16 +77,16 @@ func da_pessoa(quem: String) -> Array[Dictionary]:
 			Som.tocar("moeda")
 			Partida.perdoar(quem)
 			contar(textos.fins.devolver)},
-		{"texto": textos.opcoes.perdao.format({"chance": Partida.chance_de_convencer()}), "ativa": livre, "acao": func() -> void:
+		{"texto": textos.opcoes.perdao.format({"chance": Partida.chance_de_convencer(quem)}), "ativa": livre, "acao": func() -> void:
 			Partida.feito_hoje.append(pediu)
-			var deu: bool = Partida.convencer()
+			var deu: bool = Partida.convencer(quem)
 			Partida.aplicar({"dinheiro": 0, "honra": 4, "fama": 0})
 			if deu:
 				Partida.perdoar(quem)
 			contar(textos.fins.perdao if deu else textos.fins.perdao_nao)},
-		{"texto": textos.opcoes.ameacar.format({"chance": Partida.chance_de_intimidar()}), "ativa": livre, "acao": func() -> void:
+		{"texto": textos.opcoes.ameacar.format({"chance": Partida.chance_de_intimidar(quem)}), "ativa": livre, "acao": func() -> void:
 			Partida.feito_hoje.append(pediu)
-			if Partida.intimidar():
+			if Partida.intimidar(quem):
 				Partida.perdoar(quem)
 				contar(textos.fins.ameacar)
 			else:

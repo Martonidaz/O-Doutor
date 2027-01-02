@@ -23,13 +23,36 @@ const DEIXA := {
 }
 # Quantos golpes de dano 1 aguenta quem não briga. A garrucha tira 4: um tiro certo derruba qualquer um destes.
 const FOLEGO := {"veado": 4, "raposa": 2, "tatu": 2}
+# O bicho grande deixa mais, e o mirrado deixa menos. Cada número soma ao de DEIXA. O couro é um só: bicho nenhum tem dois.
+const PORTE := {
+	"grande": {
+		"cobra": {"sebo": 1}, "teiu": {"sebo": 1, "caca": 1}, "caititu": {"caca": 2}, "jacare": {"caca": 2, "sebo": 1},
+		"onca": {"dente": 1, "sebo": 1}, "pintada": {"dente": 2, "sebo": 1},
+		"veado": {"caca": 2}, "raposa": {"sebo": 1}, "tatu": {"caca": 1},
+	},
+	"mirrado": {
+		"teiu": {"sebo": -1}, "caititu": {"caca": -1}, "jacare": {"caca": -1}, "onca": {"dente": -1}, "veado": {"caca": -1}, "tatu": {"caca": -1},
+	},
+}
 # Cangati e jundiá são de couro liso. Agulha e cavala têm escama miúda demais para servir.
 const COM_ESCAMA: Array[String] = ["piaba", "piau", "traira", "curimata", "cioba", "garoupa"]
 
 
-static func levar(bicho: String, partida: Object) -> void:
-	for coisa: String in DEIXA[bicho]:
-		partida.Oficio.por(coisa, DEIXA[bicho][coisa], partida)
+# O que sai deste bicho, já com o porte. O que dá zero não entra na lista.
+static func de(bicho: String, porte := "comum") -> Dictionary:
+	var muda: Dictionary = PORTE.get(porte, {}).get(bicho, {})
+	var lista := {}
+	for coisa: String in DEIXA[bicho].keys() + muda.keys():
+		var quantos: int = int(DEIXA[bicho].get(coisa, 0)) + int(muda.get(coisa, 0))
+		if quantos > 0:
+			lista[coisa] = quantos
+	return lista
+
+
+static func levar(bicho: String, partida: Object, porte := "comum") -> void:
+	var lista := de(bicho, porte)
+	for coisa: String in lista:
+		partida.Oficio.por(coisa, lista[coisa], partida)
 
 
 # Um punhado de escamas para cada posta do peixe.

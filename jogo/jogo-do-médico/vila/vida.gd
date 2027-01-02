@@ -654,8 +654,8 @@ func moedas(texto: String, quanto: int, acao: Callable) -> Dictionary:
 	return opcao(texto, acao, Partida.dinheiro >= quanto)
 
 
-func convencendo(texto: String) -> String:
-	return texto + Partida.chance_escrita({})
+func convencendo(texto: String, quem: String) -> String:
+	return texto + Partida.chance_escrita({}, quem)
 
 
 # O registro do efeito borboleta, se ele já existir nesta versão.
@@ -691,8 +691,8 @@ func abrir_briga(encontro: Dictionary, cena: Dictionary, t: Dictionary, quem: Di
 	var a: String = cena.quem
 	var b: String = cena.com
 	var opcoes: Array[Dictionary] = [
-		opcao(convencendo(t.apartar), func() -> void:
-			if Partida.convencer():
+		opcao(convencendo(t.apartar, a), func() -> void:
+			if Partida.convencer(a):
 				Vida.fazer_as_pazes(Partida, a, b)
 				Partida.conviver(a, {"intimidade": 6, "fama": 2, "honra": 2})
 				Partida.conviver(b, {"intimidade": 6})
@@ -781,8 +781,8 @@ func abrir_partida(encontro: Dictionary, cena: Dictionary, t: Dictionary, quem: 
 	var adeus: String = Vida.costume(id, Vida.ler().estados.adeus)
 	Som.falar(voz, fala)
 	var opcoes: Array[Dictionary] = [
-		opcao(convencendo(t.convencer), func() -> void:
-			if Partida.convencer():
+		opcao(convencendo(t.convencer, id), func() -> void:
+			if Partida.convencer(id):
 				concluir(encontro, apelido(id), "", voz, Vida.costume(id, Vida.ler().estados.fica))
 				Vida.ficar(Partida, id)
 				Partida.conviver(id, {"intimidade": 10})

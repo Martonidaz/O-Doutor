@@ -254,6 +254,20 @@
     },
     "ja_tentou": "já tentou",
     "correu": "Corra! Ele demora um instante para entender.",
+    "estilos": {
+      "murro": "Ele fecha os punhos e espera a hora. Briga limpa: defenda e devolva.",
+      "touro": "Ele é forte e pesado. Cada golpe dói mais, mas demora: esquive e bata na volta.",
+      "galo": "Ele bate depressa e emenda um golpe no outro. Aguenta pouco: não deixe ele tomar conta.",
+      "gato": "Ele é ligeiro e segura bem. Use o chute, que passa pela guarda.",
+      "capoeira": "Ele ginga. Os golpes vêm emendados e de onde não se espera.",
+      "encolhido": "Ele se encolhe atrás dos braços. Use o chute, que passa pela guarda.",
+      "faca": "Ele entra rápido e machuca. Não fique parado na frente dele.",
+      "bengala": "Ele anda devagar e defende com a bengala. Quem tem pressa é você.",
+      "matuto": "Ele aguenta muito e não tem pressa. Poupe o fôlego.",
+      "manso": "Ele não gosta de briga. Bate fraco e demora entre um golpe e outro.",
+      "moleque": "Ele é rápido e bate fraco. Um golpe bem dado resolve."
+    },
+    "bolso_vazio": "nada, nem poeira",
     "ensina": "F ou clique: bater.\nSegure C ou o botão direito: defender. Levantar a guarda em cima da hora devolve o golpe.\nEspaço: esquivar.",
     "revidou": [
       "Agora o senhor vai ver!",
@@ -307,6 +321,11 @@
         "fama": -6,
         "suspeita": 15,
         "fim": "Ninguém na rua diz nada. É assim que você fica sabendo."
+      },
+      {
+        "texto": "Revirar os bolsos dele",
+        "saqueia": true,
+        "fim": "Dos bolsos dele saem: {lista}. Ninguém chama isso de honorário."
       },
       {
         "texto": "Dar as costas e ir embora",

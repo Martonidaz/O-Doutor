@@ -8,6 +8,7 @@ const Tempo = preload("res://regras/tempo.gd")
 const Vista = preload("res://regras/vista.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Luta = preload("res://vila/luta.gd")
+const Dificuldade = preload("res://regras/dificuldade.gd")
 
 # "andar" e "correr" em metros por segundo. O médico anda a 3 e corre a 6.
 const PAPEIS := {
@@ -23,7 +24,6 @@ const PAPEIS := {
 	"devoto": {"andar": 2.4, "correr": 5.2, "vida": 1},
 }
 const ALCANCE_DO_GOLPE := 1.5
-const PREPARO := 0.55  # o golpe demora isto para sair: dá tempo de recuar
 const LUTADORES: Array[String] = ["capanga", "brigao", "valentao", "bebado", "morador"]
 const SOLTOS: Array[String] = ["valentao", "morador"]  # os que emendam golpes e não batem sempre no mesmo ritmo
 const ARREBENTA := 2.6  # metros por segundo: jogado contra a mobília com mais que isto, ele a quebra
@@ -66,6 +66,8 @@ var vida := 1
 var brigando := false  # já não é conversa
 var humor := "bravo"  # um de regras/briga.gd: muda o que dá para fazer com ele
 var arma := ""
+var dificuldade := Dificuldade.NEUTRA  # o que resiste numa conversa e o que tem no bolso: regras/dificuldade.gd
+var estilo: Dictionary = Dificuldade.briga(Dificuldade.NEUTRA)  # o ritmo, a força e o passo de quando briga
 var guarda := 0.0  # a chance, de 0 a 1, de ele segurar um golpe
 var medo := 0.0  # a chance de ele se render com um fio de vida
 var gesto := "soco"
@@ -87,6 +89,7 @@ func _ready() -> void:
 	axis_lock_linear_y = true
 	collision_mask = 7  # 1 é o mundo, 2 é o médico, 4 são as outras pessoas: 1 + 2 + 4
 	add_child(boneco)
+	dificultar(Dificuldade.de_estranho(get_instance_id()))  # quem tem nome recebe a sua ficha logo depois
 	var colisao := CollisionShape3D.new()
 	var capsula := CapsuleShape3D.new()
 	capsula.radius = 0.28
@@ -102,6 +105,17 @@ func _ready() -> void:
 	fala.hide()
 	fala.visibility_range_begin = 2.5  # colada na câmera, a fala taparia a tela
 	add_child(fala)
+
+
+# Troca os números de quem briga. Não mexe na vida: quem prepara a briga é que sabe quanto ela vale.
+func dificultar(ficha: Dictionary) -> void:
+	dificuldade = ficha
+	estilo = Dificuldade.briga(ficha, fraqueza())
+
+
+# De 0 a 1. Quem está doente luta pior.
+func fraqueza() -> float:
+	return float(boneco.feicoes.get("quadro", {}).get("fraqueza", 0.0))
 
 
 func vestir(aparencia: Dictionary) -> void:
@@ -303,11 +317,11 @@ func decidir_lutador(delta: float) -> float:
 		return 0.0
 	if golpe >= 0:
 		golpe += delta
-		if golpe >= PREPARO:
+		if golpe >= estilo.preparo:
 			golpe = -1.0
-			falta = 0.9 if not papel in SOLTOS else randf_range(0.7, 1.4)
+			falta = (0.9 if not papel in SOLTOS else randf_range(0.7, 1.4)) * float(estilo.espera)
 			# Um golpe puxa o outro: quem acerta às vezes emenda mais um, e a luta não fica contada em passos.
-			if papel in SOLTOS and emendou < 2 and longe <= ALCANCE_DO_GOLPE and randf() < 0.35:
+			if papel in SOLTOS and emendou < 2 and longe <= ALCANCE_DO_GOLPE and randf() < estilo.emenda:
 				emendou += 1
 				falta = 0.12
 			else:
@@ -320,7 +334,7 @@ func decidir_lutador(delta: float) -> float:
 				if outro.estado == "caido":
 					acabou_com_o_rival.emit()
 			else:
-				golpeou.emit(PAPEIS[papel].get("dano", 25) + DANO_DA_ARMA[arma], self)
+				golpeou.emit(roundi(PAPEIS[papel].get("dano", 25) * estilo.dano) + DANO_DA_ARMA[arma], self)
 		return 0.0
 	if longe > 30.0:
 		if boneco.luta > 0:
@@ -336,13 +350,13 @@ func decidir_lutador(delta: float) -> float:
 		if falta <= 0:
 			golpe = 0.0
 			gesto = Luta.DA_ARMA[arma] if arma else DE_MAO_VAZIA.pick_random()
-			Luta.armar(boneco, gesto, PREPARO * 0.8)
+			Luta.armar(boneco, gesto, estilo.preparo * 0.8)
 			roda = [-1.0, 1.0].pick_random()
 			return 0.0
 		# Uma seta para o médico, girada um quarto de volta, aponta para o lado: é andar em círculo.
 		destino = global_position + ate_ele.normalized().rotated(Vector3.UP, roda * PI / 2) * 2.0
-		return 0.7
-	return PAPEIS[papel].correr if longe > 4.0 else PAPEIS[papel].andar
+		return 0.7 * float(estilo.passo)
+	return (PAPEIS[papel].correr if longe > 4.0 else PAPEIS[papel].andar) * float(estilo.passo)
 
 
 func alguem_ja_bate(em_quem: Node3D) -> bool:
@@ -550,7 +564,7 @@ func cair() -> void:
 
 
 func levantar() -> void:
-	vida = int(get_meta("vida_cheia")) if papel == "morador" else PAPEIS[papel].vida
+	vida = int(get_meta("vida_cheia")) if papel in ["morador", "bebado"] else PAPEIS[papel].vida
 	var subida := create_tween().set_parallel()
 	subida.tween_property(boneco, "rotation:x", 0.0, 0.8)
 	subida.tween_property(boneco, "rotation:z", 0.0, 0.8)

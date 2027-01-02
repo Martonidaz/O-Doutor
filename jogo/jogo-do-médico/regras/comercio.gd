@@ -182,7 +182,7 @@ static func entregar(item: String, partida: Object) -> void:
 
 # Uma tentativa por loja, por dia. Quem convence leva tudo com 20% de desconto até amanhã.
 static func pechinchar(loja: String, partida: Object) -> bool:
-	var conseguiu: bool = partida.convencer()
+	var conseguiu: bool = partida.convencer(loja)
 	partida.feito_hoje.append("pechincha_%s_%s" % ["sim" if conseguiu else "nao", loja])
 	return conseguiu
 

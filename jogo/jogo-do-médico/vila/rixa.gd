@@ -6,6 +6,7 @@ extends Node3D
 
 const Regras = preload("res://regras/briga.gd")
 const Rixas = preload("res://regras/rixas.gd")
+const Dificuldade = preload("res://regras/dificuldade.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Corpo = preload("res://vila/corpo.gd")
@@ -63,10 +64,15 @@ func ficha_de(id: String, pessoa: Node3D) -> Dictionary:
 	# Quem não tem ficha usa as frases de todo mundo, sempre as mesmas para a mesma pessoa.
 	var numero := absi(hash(id if id != "" else str(pessoa.global_position)))
 	var frases: Dictionary = textos.todos["mulher" if Rixas.dela(pessoa) else "homem"]
-	var ficha := {"humor": ["bravo", "medroso", "bravo"][numero % 3], "vida": 4, "arma": ""}
+	var ficha := {"humor": ["bravo", "medroso", "bravo"][numero % 3], "vida": Dificuldade.vida(4, dificuldade_de(id, pessoa)), "arma": ""}
 	for qual: String in frases:
 		ficha[qual] = frases[qual][numero % frases[qual].size()]
 	return ficha
+
+
+# Quem ninguém conhece tem a dificuldade do lugar onde está parado: é sempre a mesma.
+func dificuldade_de(id: String, pessoa: Node3D) -> Dictionary:
+	return Dificuldade.de(id) if id != "" else Dificuldade.de_estranho(absi(hash(str(pessoa.global_position))))
 
 
 func voz_de(id: String, pessoa: Node3D) -> String:
@@ -126,7 +132,10 @@ func levantar(pessoa: Node3D) -> CharacterBody3D:
 	Aparencia.copiar(pessoa, alguem.boneco)
 	alguem.boneco.rotation.y = pessoa.global_rotation.y
 	alguem.set_meta("nome", nome_de(id, pessoa))
+	if pessoa.has_meta("valente"):
+		alguem.set_meta("id_do_valente", id)
 	alguem.set_meta("ficha", ficha)
+	alguem.set_meta("dificuldade", dificuldade_de(id, pessoa))
 	briga.preparar(alguem, ficha.humor)
 	alguem.vida = int(ficha.vida)
 	alguem.set_meta("vida_cheia", alguem.vida)
@@ -210,6 +219,7 @@ func comprar(pessoa: Node3D) -> void:
 	Partida.aplicar({"dinheiro": 0, "honra": -2, "fama": 0})
 	gostar(alguem, -8)
 	entrar(alguem, false, alguem.get_meta("ficha").aceita)
+	vila.noticias.text = briga.como_ele_luta(alguem)
 
 
 # A última opção de uma conversa. Vazia quando com essa pessoa não se briga.

@@ -9,6 +9,7 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const Vida = preload("res://regras/vida.gd")
 const Interior = preload("res://vila/interior.gd")
 const Crimes = preload("res://regras/crimes.gd")
+const Dificuldade = preload("res://regras/dificuldade.gd")
 const FLAGRANTE := 0.45  # a chance de o dono voltar enquanto o médico mexe no que não é seu
 const LONGE := Vector3(80, 0.04, -45)  # fora do mapa, como a casa do Bento, e um dedo acima da areia
 const DIANTE_DA_PORTA := 1.2  # metros: uma porta só chama quem está na frente dela
@@ -257,7 +258,7 @@ func perguntar(id: String, fala: String, respostas: Array, depois: Callable, de_
 		if resposta.has("jeito"):
 			texto = vila.prosa.escrever_chance(id, texto, resposta.jeito)
 		elif resposta.get("convencer", false):
-			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer()
+			texto += "     (convencer: %d%%)" % Partida.chance_de_convencer(id)
 		opcoes.append(opcao(texto, resolver.bind(id, resposta, depois, de_todos), Partida.pode_viver(resposta)))
 	if opcoes.all(func(item: Dictionary) -> bool: return not item.ativa):
 		opcoes.append(opcao(textos.opcoes.embora, depois.bind({})))
@@ -269,7 +270,7 @@ func resolver(id: String, resposta: Dictionary, depois: Callable, de_todos := fa
 	if resposta.has("jeito"):
 		if not Partida.tentar_jeito(resposta.jeito, id):
 			valeu = resposta.falha
-	elif resposta.get("convencer", false) and not Partida.convencer():
+	elif resposta.get("convencer", false) and not Partida.convencer(id):
 		valeu = resposta.falha
 	mudar(id, valeu)
 	if int(valeu.get("dinheiro", 0)) != 0:
@@ -366,12 +367,12 @@ func receber(id: String) -> void:
 		"convida":
 			opcoes.append(opcao(textos.opcoes.entrar, entrar.bind(id, "convidado")))
 		"porta":
-			opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.pedir, Partida.chance_de_convencer()], pedir_para_entrar.bind(id)))
+			opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.pedir, Partida.chance_de_convencer(id)], pedir_para_entrar.bind(id)))
 			opcoes.append(engrossar(id))
 		"frio":
 			opcoes.append(engrossar(id))
 			if de_madrugada:
-				opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.errou, Partida.chance_de_convencer()], errar_de_casa.bind(id)))
+				opcoes.append(opcao("%s     (convencer: %d%%)" % [textos.opcoes.errou, Partida.chance_de_convencer(id)], errar_de_casa.bind(id)))
 			else:
 				opcoes.append(opcao(textos.opcoes.desculpa, func() -> void:
 					uma_vez_por_dia("saude:", id, {"intimidade": 3})
@@ -400,7 +401,7 @@ func dizer_na_porta(id: String, texto: String, quem: String = fichas[id].voz) ->
 
 func pedir_para_entrar(id: String) -> void:
 	# Uma tentativa por dia: insistir até dar certo não é conversa, é sorteio.
-	if "pediu:" + id in Partida.feito_hoje or not Partida.convencer():
+	if "pediu:" + id in Partida.feito_hoje or not Partida.convencer(id):
 		if not "pediu:" + id in Partida.feito_hoje:
 			Partida.feito_hoje.append("pediu:" + id)
 		dizer_na_porta(id, textos.pediu.nao)
@@ -412,9 +413,9 @@ func pedir_para_entrar(id: String) -> void:
 
 # Entrar pelo medo. Dá certo ou não, a pessoa não esquece. Também é uma tentativa por dia.
 func engrossar(id: String) -> Dictionary:
-	return opcao(textos.opcoes.engrossar + Partida.chance_escrita({"intimidar": true}), func() -> void:
+	return opcao(textos.opcoes.engrossar + Partida.chance_escrita({"intimidar": true}, id), func() -> void:
 		Partida.feito_hoje.append("pediu:" + id)
-		var recuou: bool = Partida.intimidar()
+		var recuou: bool = Partida.intimidar(id)
 		mudar(id, {"intimidade": -12})
 		if not recuou:
 			dizer_na_porta(id, textos.engrossou.nao)
@@ -426,7 +427,7 @@ func engrossar(id: String) -> Dictionary:
 
 
 func errar_de_casa(id: String) -> void:
-	var colou: bool = Partida.convencer()
+	var colou: bool = Partida.convencer(id)
 	uma_vez_por_dia("errou:", id, {"intimidade": 4 if colou else -4})
 	dizer_na_porta(id, textos.errou.sim if colou else textos.errou.nao)
 
@@ -743,6 +744,9 @@ func brigar() -> void:
 	vila.get_node("Gente").add_child(brigao)
 	brigao.global_position = dono.global_position
 	Aparencia.copiar(dono, brigao.boneco)
+	brigao.dificultar(Dificuldade.de(dentro))
+	brigao.vida = Dificuldade.vida(brigao.vida, brigao.dificuldade, brigao.fraqueza())
+	brigao.guarda = maxf(0.0, brigao.estilo.guarda)
 	dono.hide()
 	brigao.golpeou.connect(levar_golpe)
 	brigao.foi_atingido.connect(func(_quem: Node) -> void:
@@ -779,7 +783,7 @@ func escapar(texto: String) -> void:
 
 func pedir_calma() -> void:
 	pediu_calma = true
-	if Partida.convencer():
+	if Partida.convencer(dentro):
 		mudar(dentro, {"honra": 2, "intimidade": 6})
 		encerrar_briga()
 		vila.noticias.text = escrever(textos.briga.acalmou, dentro)

@@ -205,7 +205,8 @@ func testar_jeitos() -> void:
 		partida.intimidade.Juca = 0
 		partida.pontos.oratoria = 0
 		colaram += int(partida.tentar_jeito("mentir", "Juca"))
-	conferir("a chance do botão é a que vale (%d de 1000)" % colaram, absi(colaram - 10 * partida.chance_do_jeito("mentir", "Zefa")) < 60, true)
+	partida.intimidade.Juca = 0
+	conferir("a chance do botão é a que vale (%d de 1000)" % colaram, absi(colaram - 10 * partida.chance_do_jeito("mentir", "Juca")) < 60, true)
 	conferir("só fica guardada a mentira que colou", partida.mentiras.size(), colaram)
 	partida.pontos.oratoria = 0
 	partida.intimidade.Juca = 100

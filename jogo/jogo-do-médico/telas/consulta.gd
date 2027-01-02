@@ -383,7 +383,7 @@ func pode(resposta: Dictionary) -> bool:
 
 func responder(qual: String, resposta: Dictionary) -> void:
 	var fez := resposta
-	if resposta.has("falha") and not Partida.convencer():
+	if resposta.has("falha") and not Partida.convencer(ficha.id):
 		fez = resposta.falha
 	var efeito: Dictionary = Partida.atender_pedido(ficha.id, qual, fez)
 	historia.text = fez.fim
@@ -403,7 +403,7 @@ func regatear(depois: Callable) -> bool:
 	esvaziar(remedios)
 	historia.text = t.texto.format(ficha)
 	for como: String in t.opcoes:
-		botao(remedios, t.opcoes[como].format({"chance": Partida.chance_de_convencer()}), func() -> void:
+		botao(remedios, t.opcoes[como].format({"chance": Partida.chance_de_convencer(ficha.id)}), func() -> void:
 			trato = Partida.pechinchar(ficha.id, como)
 			depois.call())
 	historia.show()

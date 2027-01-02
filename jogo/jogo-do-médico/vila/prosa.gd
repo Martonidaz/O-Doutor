@@ -123,7 +123,7 @@ func rodada(id: String, fala: String, respostas: Array, primeira: bool) -> void:
 func com_a_chance(id: String, resposta: Dictionary) -> String:
 	if resposta.has("jeito"):
 		return escrever_chance(id, resposta.texto, resposta.jeito)
-	return resposta.texto + (Partida.chance_escrita(resposta) if resposta.has("falha") else "")
+	return resposta.texto + (Partida.chance_escrita(resposta, id) if resposta.has("falha") else "")
 
 
 func escrever_chance(id: String, texto: String, jeito: String) -> String:

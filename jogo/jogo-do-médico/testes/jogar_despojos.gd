@@ -140,6 +140,7 @@ func achar(tipo: String) -> Node3D:
 	for bicho in vila.get_node("Bichos").get_children():
 		if bicho.tipo == tipo and bicho.estado != "caido" and not bicho.is_queued_for_deletion():
 			bicho.set_process(false)
+			bicho.porte = "comum"  # os outros portes estão em testes/jogar_dificuldade.gd
 			await ir_para(bicho.global_position + Vector3(0, 0, 5), bicho.global_position)
 			return bicho
 	return null
