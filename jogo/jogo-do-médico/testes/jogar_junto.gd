@@ -69,6 +69,8 @@ func jogar() -> void:
 	for velho in DirAccess.get_files_at(PASTA):
 		DirAccess.remove_absolute(PASTA + velho)
 	await preparar("Ana")
+	for alguem: Node in vila.perigo.rua.get_children():
+		alguem.queue_free()  # quem passa na rua pode parar na frente da visita e encurtar o passo dela
 	conferir("abre a vila", rede.abrir())
 	var outro := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
 		"--script", "res://testes/jogar_junto.gd", "--", "visita"])
@@ -82,9 +84,8 @@ func jogar() -> void:
 	conferir("o nome dela vem junto", rede.outros[quem].nome == "Beto")
 	conferir("ela aparece na rua", await esperar(func() -> bool: return is_instance_valid(rede.corpos.get(quem)) and rede.corpos[quem].visible))
 	await esperar(aviso.bind("parada"))
-	await create_timer(0.5).timeout
 	var parada := str_to_var(FileAccess.get_file_as_string(PASTA + "parada")) as Vector3
-	conferir("no mesmo lugar em que ela está", rede.corpos[quem].global_position.distance_to(parada) < 0.1)
+	conferir("no mesmo lugar em que ela está", await esperar(func() -> bool: return rede.corpos[quem].global_position.distance_to(parada) < 0.1))
 	conferir("com a roupa dela", rede.outros[quem].roupa.chapeu == "sem_chapeu" and not rede.corpos[quem].boneco.usa_chapeu)
 	conferir("sem tapar o caminho", rede.corpos[quem].find_children("*", "CollisionObject3D", true, false).all(func(peca: CollisionObject3D) -> bool: return peca.collision_layer == 0))
 
@@ -100,9 +101,9 @@ func jogar() -> void:
 			passada[3] = agora
 		passada[1] = maxf(passada[1], absf(rede.corpos[quem].boneco.get_node("%PernaE").rotation.x))
 		return aviso("andou"))
-	await create_timer(0.5).timeout
 	var chegou := str_to_var(FileAccess.get_file_as_string(PASTA + "andou")) as Vector3
-	conferir("anda até onde ela andou", rede.corpos[quem].global_position.distance_to(chegou) < 0.1 and chegou.distance_to(parada) > 2.0)
+	conferir("anda até onde ela andou (%.1f m)" % chegou.distance_to(parada), chegou.distance_to(parada) > 2.0
+		and await esperar(func() -> bool: return rede.corpos[quem].global_position.distance_to(chegou) < 0.1))
 	conferir("mexendo as pernas (%.2f)" % passada[1], passada[1] > 0.3)
 	conferir("sem dar trancos (até %.1f m/s)" % passada[0], passada[0] < 6.0)
 
