@@ -64,16 +64,4 @@ public:
 struct Gravacao { int canais = 0, por_segundo = 0; std::vector<int16_t> ondas; };
 REGRAS_API Gravacao ler_ogg(const std::string& arquivo);  // sem canais se o arquivo não existe
 
-// A passada de cada um: quanto cada junta gira agora, em radianos. As contas são de vila/pessoa.gd e regras/passada.gd.
-struct Pose { double tronco_y, tronco_x, tronco_giro, tronco_z, quadril, perna_e_x, perna_e_z, perna_d_x, perna_d_z, braco_e_x, braco_d_x; };
-class REGRAS_API Andar {
-public:
-	Andar(const std::string& jeito, double altura, bool comum, double sorte);
-	Pose passar(double segundos, double metros_por_segundo);
-private:
-	double abre, bracos, ginga, torce, inclina, pula, manca, arqueia, tomba;
-	double altura_, sorte_, fase_ = 0, passo_ = 0, baixou_ = 0, tempo_ = 0;
-	bool comum_;
-};
-
 }  // namespace doutor

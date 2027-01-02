@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de vila/aparencia.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Aparencia.h"
 
+#include "Jogo/Tracos.h"
 
 namespace doutor {
 
@@ -178,6 +179,7 @@ Var Aparencia::sortear(Int semente, Int dia, Var fixo) {
 	roupas(dado, f, idade, dela);
 	f.merge(fixo, true);
 	f.erase("idade"_t);
+	f["tracos"] = Tracos::sortear(semente, f);
 	return f;
 }
 

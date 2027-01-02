@@ -262,7 +262,15 @@ bool ler_mundo(const std::string& pasta, Mundo& m) {
 		const Var f = tudo.at("pessoas").at(nome);
 		Corpo c;
 		c.tamanho = f.at("tamanho").at(0).f();
-		c.jeito = f.at("jeito").s();
+		c.passo = f.at("passo");
+		c.de_quanto = f.at("de_quanto").f();
+		c.torto = f.at("torto").f();
+		c.ocupado = f.at("ocupado").i() != 0;
+		for (const Var& pose : cada(f.at("poses"))) {
+			Giros g{};
+			for (size_t i = 0; i < g.size(); ++i) g[i] = pose.at(static_cast<int64_t>(i)).f();
+			c.poses.push_back(g);
+		}
 		for (const Var& j : cada(f.at("juntas"))) {
 			c.juntas.push_back({j.at("nome").s(), static_cast<int>(j.at("pai").i()), static_cast<int>(j.get("m", -1).i()),
 				static_cast<int>(j.get("c", -1).i()), medidas(j.at("t"))});

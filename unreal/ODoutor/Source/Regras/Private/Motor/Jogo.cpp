@@ -1,4 +1,5 @@
 #include "Motor/Jogo.h"
+#include "Motor/Mundo.h"
 
 #include <algorithm>
 #include <cmath>
@@ -358,49 +359,81 @@ constexpr double QUADRIL = 0.82;  // a altura do quadril, em metros
 
 static double perto(double de, double ate, double passo) { return std::abs(ate - de) <= passo ? ate : de + (ate > de ? passo : -passo); }
 
-Andar::Andar(const std::string& jeito, double altura, bool comum, double sorte) : altura_(altura), sorte_(sorte), comum_(comum) {
-	comecar_regras();
-	const Var j = Passada::JEITOS.get(jeito, Passada::JEITOS.at("comum"));
-	auto ler = [&j](const char* nome) { return j.get(nome, 0.0).f(); };
-	abre = ler("abre");
-	bracos = ler("bracos");
-	ginga = ler("ginga");
-	torce = ler("torce");
-	inclina = ler("inclina");
-	pula = ler("pula");
-	manca = ler("manca");
-	arqueia = ler("arqueia");
-	tomba = ler("tomba");
+static double entre(double a, double b, double t) { return a + (b - a) * t; }
+static double suave(double de, double ate, double x) { const double t = std::clamp((x - de) / (ate - de), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+
+Andar::Andar(const Corpo& corpo, double sorte)
+	: altura_(corpo.tamanho), sorte_(sorte), de_quanto_(corpo.de_quanto), torto_(corpo.torto), ocupado_(corpo.ocupado), poses_(corpo.poses) {
+	auto ler = [&corpo](const char* nome, double padrao) { return corpo.passo.get(nome, padrao).f(); };
+	abre = ler("abre", 0.4);
+	bracos = ler("bracos", 0.8);
+	ginga = ler("ginga", 0);
+	torce = ler("torce", 0);
+	inclina = ler("inclina", 0);
+	pula = ler("pula", 0);
+	manca = ler("manca", 0);
+	arqueia = ler("arqueia", 0);
+	tomba = ler("tomba", 0);
+	cabeca = ler("cabeca", 0);
+	abertos = ler("abertos", 0.105);
+	cotovelo = ler("cotovelo", 0);
+	um_lado = ler("um_lado", 0);
+	pontas = ler("pontas", 0);
+}
+
+// A pose do cacoete no segundo "vez": entre duas poses gravadas, a reta que liga uma à outra.
+Giros Andar::gesto(double vez) const {
+	const double onde = vez / 2.6 * static_cast<double>(poses_.size() - 2);
+	const size_t i = std::min(static_cast<size_t>(onde), poses_.size() - 3);
+	Giros g;
+	for (size_t k = 0; k < g.size(); ++k) g[k] = entre(poses_[1 + i][k], poses_[2 + i][k], onde - static_cast<double>(i));
+	return g;
 }
 
 Pose Andar::passar(double dt, double v) {
 	tempo_ += dt;
 	Pose p{};
-	double balanco;
-	if (comum_) {  // o doutor: o boneco simples, sem jeito próprio
-		fase_ += v * 3.6 * dt;
-		balanco = std::sin(fase_) * 0.6 * std::clamp(v / 3.0, 0.0, 1.3);
-		p.perna_d_x = -balanco;
-		p.braco_e_x = -balanco * 0.7;
-		p.braco_d_x = balanco * 0.7;
-	} else {
-		const double a = abre * std::clamp(v / 1.4, 0.0, 1.75);
-		passo_ = perto(passo_, std::clamp(v, 0.0, 1.0), dt * 4.0);
-		fase_ += v * (2.0 * 3.14159265358979 / (4.0 * QUADRIL * altura_ * std::sin(std::max(a, 0.08)))) * dt;
-		balanco = std::sin(fase_) * a;
-		baixou_ = QUADRIL * (1.0 - std::cos(balanco)) - pula * std::abs(std::cos(fase_)) * passo_;
-		p.perna_e_z = arqueia * passo_;
-		p.perna_d_z = -p.perna_e_z;
-		p.perna_d_x = -balanco * (1.0 - 0.45 * manca);
-		p.braco_e_x = -balanco * bracos;
-		p.braco_d_x = balanco * bracos;
-		p.tronco_x = inclina * passo_;
-		p.tronco_giro = -torce * std::sin(fase_) * passo_;
-		p.tronco_z = 0.018 * std::sin(tempo_ * 0.7 + sorte_) * (1.0 - passo_)
-			+ passo_ * (-ginga * std::cos(fase_) + 0.09 * manca * std::max(0.0, -std::cos(fase_)) + tomba * std::sin(tempo_ * 1.9 + sorte_));
-	}
-	p.perna_e_x = balanco;
+	const double a = abre * std::clamp(v / 1.4, 0.0, 1.75);
+	passo_ = perto(passo_, std::clamp(v, 0.0, 1.0), dt * 4.0);
+	sossego_ = perto(sossego_, 1.0 - passo_, dt * 2.2);
+	fase_ += v * (2.0 * 3.14159265358979 / (4.0 * QUADRIL * altura_ * std::sin(std::max(a, 0.08)))) * dt;
+	const double balanco = std::sin(fase_) * a;
+	baixou_ = QUADRIL * (1.0 - std::cos(balanco)) - pula * std::abs(std::cos(fase_)) * passo_;
 	p.quadril = QUADRIL - baixou_;
+	p.perna_e[0] = balanco;
+	p.perna_d[0] = -balanco * (1.0 - 0.45 * manca);
+	p.perna_e[1] = pontas;
+	p.perna_d[1] = -pontas;
+	p.perna_e[2] = arqueia * passo_;
+	p.perna_d[2] = -p.perna_e[2];
+
+	// O cacoete vem de tantos em tantos segundos, dura 2,6 e só aparece em quem está à toa.
+	const double s = suave(0, 1, sossego_), tempo = tempo_ + sorte_ * 3.0;
+	const double vez = std::fmod(tempo, de_quanto_);
+	const bool coca = vez < 2.6 && poses_.size() > 2;
+	const double c = coca ? suave(0, 0.75, std::sin(3.14159265358979 * vez / 2.6)) * s : 0.0;
+	const Giros tique = coca ? gesto(vez) : Giros{};
+	for (int i = 0; i < 2; ++i) {
+		const double espelho = i == 0 ? 1.0 : -1.0;
+		const bool preso = i == 1 && ocupado_;
+		const double andando = (i == 0 ? -balanco : balanco) * bracos * (preso ? 0.3 : 1.0);
+		const double alvo[4] = {andando * (1.0 - um_lado * espelho), 0.0, abertos * espelho, preso ? 0.0 : -cotovelo * passo_};
+		double* ombro = i == 0 ? p.braco_e : p.braco_d;
+		for (int k = 0; k < 4; ++k) {
+			double giro = alvo[k];
+			if (!poses_.empty()) giro = entre(giro, poses_[0][4 * i + k], s);
+			if (c > 0) giro = entre(giro, tique[4 * i + k], c);
+			if (k < 3) ombro[k] = giro;
+			else (i == 0 ? p.cotovelo_e : p.cotovelo_d) = giro;
+		}
+	}
+	p.pescoco[0] = 0.02 * std::sin(tempo * 0.5) * s * (1.0 - c) + cabeca * std::sin(fase_ * 2.0) * passo_ + tique[8] * c;
+	p.pescoco[1] = 0.16 * std::sin(tempo * 0.23) * std::sin(tempo * 0.11 + 1.0) * s * (1.0 - c) + tique[9] * c;
+	p.pescoco[2] = 0.05 * torto_ * s * (1.0 - c) + cabeca * std::cos(fase_) * passo_ + tique[10] * c;
+	p.tronco_x = inclina * passo_ + tique[11] * c;
+	p.tronco_giro = -torce * std::sin(fase_) * passo_;
+	p.tronco_z = 0.018 * std::sin(tempo_ * 0.7 + sorte_) * (1.0 - passo_) + tique[13] * c
+		+ passo_ * (-ginga * std::cos(fase_) + 0.09 * manca * std::max(0.0, -std::cos(fase_)) + tomba * std::sin(tempo_ * 1.9 + sorte_));
 	p.tronco_y = p.quadril + 0.01 * std::sin(tempo_ * 2.0);  // respirar: 1 cm, devagar
 	return p;
 }

@@ -62,6 +62,8 @@ static func lugar(qual: String, c: Dictionary) -> Array:
 		"boca": return [Vector3(0.0, 0.62 + 0.09 * h, 0.2 * h), Vector3(0.9, -1, 0.1)]
 		"olhos": return [Vector3(0.03, 0.62 + 0.19 * h, 0.19 * h), Vector3(1, -0.7, 0.1)]
 		"ouvido": return [Vector3(0.2 * h, 0.62 + 0.16 * h, 0.02), Vector3(1, -0.5, 0.2)]
+		"coxa": return [Vector3(0.1, -0.16, c.frente + 0.07), Vector3(0.8, 0.5, -0.5)]
+		"cadeira": return [Vector3(0.1, 0.04, -c.costas - 0.03), Vector3(1, 0.2, -0.2)]
 		"ferido": return [Vector3(0.02, 0.2, c.peito + 0.1), Vector3(1, -0.6, -0.2)]
 		"segura": return [Vector3(-0.06, 0.22, c.peito + 0.14), Vector3(0.9, -0.8, -0.1)]
 		"estendido": return [Vector3(0.12, 0.22, c.peito + 0.34), Vector3(0.6, -1, -0.1)]
@@ -91,9 +93,11 @@ const PARADO := {
 const DOENTE := {
 	"abraca": ["abraca", "abraca"], "barriga": ["barriga", "barriga_alta"], "peito": ["peito", ""], "apoia": ["por_baixo", "por_baixo"],
 	"garganta": ["garganta", ""], "esconde": ["costas", "costas"], "cabeca": ["tempora", "tempora"], "testa": ["testa", ""],
-	"segura": ["segura", "ferido"], "estende": ["", "estendido"]}
+	"segura": ["segura", "ferido"], "estende": ["", "estendido"],
+	"coxas": ["coxa", "coxa"], "cadeiras": ["cadeira", "cadeira"]}
 # O barulho de cada tique, para quem o tem.
-const SONS := {"tossir": "tosse", "espirrar": "espirro", "solucar": "soluco", "gemer": "gemido", "colica": "gemido", "solucinho": "solucinho", "enjoo": "gemido"}
+const SONS := {"tossir": "tosse", "espirrar": "espirro", "solucar": "soluco", "gemer": "gemido", "colica": "gemido", "solucinho": "solucinho", "enjoo": "gemido",
+	"levantar_o_pe": "gemido", "apertar_a_perna": "gemido", "esfregar_a_junta": "gemido"}
 
 
 # --- A cada quadro -----------------------------------------------------------
@@ -230,6 +234,11 @@ static func doer(b: Node3D, qual: String, vez: float) -> Dictionary:
 			return {"cabeca": Vector3(0.1 - 0.3 * bate, 0, 0.1), "tronco": Vector3(-0.1 * bate, 0, 0.08 * sin(vez * 2.0))}
 		"enjoo": return {0: giros("boca", c), 1: giros("barriga", c), "cabeca": Vector3(0.42, 0, 0), "tronco": Vector3(0.34 + 0.05 * sin(vez * 8.0), 0, 0)}
 		"gemer": return {"cabeca": Vector3(-0.3, 0.14 * sin(vez * 6.0), 0.1), "tronco": Vector3(0.1, 0, 0)}
+		"levantar_o_pe": return {"cabeca": Vector3(0.3, 0.12, 0), "tronco": Vector3(0.06, 0, 0.13 + 0.02 * sin(vez * 9.0))}
+		"apertar_a_perna": return {0: giros("coxa", c, Vector3(0, -0.04, 0)), 1: giros("coxa", c, Vector3(0, -0.04, 0)), "cabeca": Vector3(0.3, 0, 0), "tronco": Vector3(0.4 + 0.03 * sin(vez * 5.0), 0, 0)}
+		"esfregar_a_junta":
+			var vai := 0.035 * sin(vez * 7.0)
+			return {0: giros("segura", c, Vector3(0, vai, 0)), 1: giros("ferido", c), "cabeca": Vector3(0.3, 0.1, 0), "tronco": Vector3(0.05, 0, 0)}
 		"soprar": return {1: giros("estendido", c, Vector3(-0.08, 0.14, -0.14)), "cabeca": Vector3(0.34, -0.12, 0), "tronco": Vector3(0.08, 0, 0)}
 	return {}
 

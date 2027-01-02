@@ -14,18 +14,14 @@ APessoa::APessoa()
 	Tamanho->SetupAttachment(Raiz);
 }
 
-void APessoa::Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bComum)
+void APessoa::Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bDoutor)
 {
 	Juntas = Corpo.juntas;
 	Tamanho->SetRelativeScale3D(FVector(Corpo.tamanho));
-	Passada = MakeUnique<doutor::Andar>(Corpo.jeito, Corpo.tamanho, bComum, FMath::FRandRange(0.0, 2.0 * UE_DOUBLE_PI));
+	Passada = MakeUnique<doutor::Andar>(Corpo, FMath::FRandRange(0.0, 2.0 * UE_DOUBLE_PI));
 	for (int32 I = 0; I < static_cast<int32>(Juntas.size()); ++I)
 	{
 		doutor::Junta& J = Juntas[I];
-		if (bComum && J.nome == "Boneco")
-		{
-			J.base = doutor::com_giros(J.base, 0, 0, 0);  // foi exportado olhando para a igreja. Aqui quem o vira é Doutor.cpp
-		}
 		USceneComponent* Peca;
 		if (J.forma >= 0)
 		{
@@ -49,7 +45,7 @@ void APessoa::Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bComum)
 		Pecas.Add(Peca);
 		Numero.FindOrAdd(FString(UTF8_TO_TCHAR(J.nome.c_str())), I);
 	}
-	if (!bComum)  // o doutor já tem a cápsula de quem anda
+	if (!bDoutor)  // o doutor já tem a cápsula de quem anda
 	{
 		UCapsuleComponent* Firme = NewObject<UCapsuleComponent>(this);
 		Firme->SetCapsuleSize(25.f, 85.f * Corpo.tamanho);
@@ -59,12 +55,6 @@ void APessoa::Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bComum)
 		Firme->SetRelativeLocation(FVector(0, 0, 85.0 * Corpo.tamanho));
 		Firme->RegisterComponent();
 	}
-}
-
-double APessoa::GiroDeBase(const TCHAR* Nome, int32 Eixo) const
-{
-	const int32* Qual = Numero.Find(Nome);
-	return Qual ? doutor::giros_de(Juntas[*Qual].base)[Eixo] : 0;
 }
 
 void APessoa::Girar(const TCHAR* Nome, double X, double Y, double Z, double Altura)
@@ -92,10 +82,13 @@ void APessoa::Tick(float Segundos)
 	}
 	const doutor::Pose P = Passada->passar(Segundos, MetrosPorSegundo);
 	Girar(TEXT("Tronco"), P.tronco_x, P.tronco_giro, P.tronco_z, P.tronco_y);
-	Girar(TEXT("PernaE"), P.perna_e_x, 0, P.perna_e_z, P.quadril);
-	Girar(TEXT("PernaD"), P.perna_d_x, 0, P.perna_d_z, P.quadril);
-	Girar(TEXT("BracoE"), P.braco_e_x, GiroDeBase(TEXT("BracoE"), 1), GiroDeBase(TEXT("BracoE"), 2));
-	Girar(TEXT("BracoD"), P.braco_d_x, GiroDeBase(TEXT("BracoD"), 1), GiroDeBase(TEXT("BracoD"), 2));
+	Girar(TEXT("PernaE"), P.perna_e[0], P.perna_e[1], P.perna_e[2], P.quadril);
+	Girar(TEXT("PernaD"), P.perna_d[0], P.perna_d[1], P.perna_d[2], P.quadril);
+	Girar(TEXT("BracoE"), P.braco_e[0], P.braco_e[1], P.braco_e[2]);
+	Girar(TEXT("BracoD"), P.braco_d[0], P.braco_d[1], P.braco_d[2]);
+	Girar(TEXT("CotoveloE"), P.cotovelo_e, 0, 0);
+	Girar(TEXT("CotoveloD"), P.cotovelo_d, 0, 0);
+	Girar(TEXT("Pescoco"), P.pescoco[0], P.pescoco[1], P.pescoco[2]);
 	if (!bAtenta && MetrosPorSegundo == 0 && !GetAttachParentActor())
 	{
 		const double Agora = GetActorRotation().Yaw;

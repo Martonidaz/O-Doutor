@@ -7,6 +7,7 @@ extends RefCounted
 # Na pele: palidez, rubor (febre), amarelo (icterícia), azulado (falta de ar), suor, olheira, olhos_fundos, olho_vermelho,
 #   olho_amarelo, nariz_vermelho, labio_seco, gengiva (sangra), lagrima, inchaco (no rosto), manchas.
 # No corpo: magreza, barriga, pernas (inchadas), tremor, curva (das costas), fraqueza (o passo encurta).
+# juntas: os nós das mãos inchados. perna: o mal que se vê na perna nua.
 # mao: onde a mão vai sozinha. tique: o que o corpo faz de tempos em tempos. andar: o passo que a doença impõe.
 # voz: tom (1 é o de sempre), rouca, entupida e baixa (em decibéis).
 const QUADROS := {
@@ -31,6 +32,13 @@ const QUADROS := {
 		"mao": "esconde", "tique": "desviar", "voz": {"tom": 0.86, "rouca": 0.9, "baixa": 4.0}},
 	"engasgo": {"magreza": 1.0, "olhos_fundos": 0.8, "palidez": 0.4, "labio_seco": 0.5, "olheira": 0.4, "fraqueza": 0.45,
 		"mao": "garganta", "tique": "engolir", "voz": {"tom": 1.05, "rouca": 0.35, "baixa": 3.0}},
+	# A perna que dói.
+	"gota": {"dor": 0.9, "rubor": 0.25, "suor": 0.2, "barriga": 0.25, "curva": 0.06, "fraqueza": 0.2, "perna": "gota",
+		"mao": "", "tique": "levantar_o_pe", "andar": "manco", "voz": {"tom": 1.02}},
+	"enchente": {"olho_vermelho": 1.0, "amarelo": 1.3, "olho_amarelo": 0.8, "rubor": 0.4, "suor": 0.7, "labio_seco": 0.6, "olheira": 0.3, "curva": 0.3, "fraqueza": 0.75,
+		"mao": "coxas", "tique": "apertar_a_perna", "andar": "miudo", "voz": {"tom": 0.95, "rouca": 0.35, "baixa": 4.0}},
+	"reumatismo": {"palidez": 0.35, "dor": 0.55, "olheira": 0.3, "curva": 0.34, "fraqueza": 0.6, "juntas": 1.0,
+		"mao": "cadeiras", "tique": "esfregar_a_junta", "andar": "duro", "voz": {"tom": 0.98, "baixa": 2.0}},
 	# Nervos: o corpo não tem nada, e mostra tudo.
 	"luto": {"olho_vermelho": 0.9, "lagrima": 1.0, "olheira": 0.8, "palidez": 0.2, "curva": 0.3, "fraqueza": 0.4,
 		"mao": "peito", "tique": "solucar", "andar": "arrastado", "voz": {"tom": 0.95, "entupida": 0.3, "baixa": 6.0}},
@@ -69,8 +77,9 @@ const DOS_SINAIS := {
 	"gengiva": {"gengiva": 0.6}, "palidez": {"palidez": 0.45}, "barriga_alta": {"barriga": 0.5}, "dormencia": {"fraqueza": 0.15},
 	"engolir": {"magreza": 0.3}, "perda": {"lagrima": 0.5, "olho_vermelho": 0.3}, "aperto": {"suor": 0.25}, "noites": {"olheira": 0.4},
 	"bafo": {"nariz_vermelho": 0.4, "rubor": 0.2}, "galo": {"galo": 0.8}, "prato": {"magreza": 0.3}, "mao_treme": {"tremor": 0.5},
+	"dedao": {"dor": 0.2}, "batata_da_perna": {"fraqueza": 0.15}, "agua_suja": {"olho_vermelho": 0.2}, "pula_de_junta": {"juntas": 0.4},
 }
-const PALAVRAS: Array[String] = ["mao", "tique", "andar", "ferida", "voz"]
+const PALAVRAS: Array[String] = ["mao", "tique", "andar", "ferida", "perna", "voz"]
 const SARA := [1.0, 0.55, 0.3, 0.12]  # quanto sobra da doença em cada dia depois do remédio certo
 const LAVRA := [1.0, 1.1, 1.2, 1.3]  # e quanto ela cresce sem ele
 

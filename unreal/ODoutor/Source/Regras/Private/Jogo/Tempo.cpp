@@ -61,29 +61,29 @@ void Tempo::preparar() {
 		}),
 		Var::dicio({
 			{"hora", 8.0},
-			{"alto", "5f93b8"_t},
-			{"horizonte", "f0cf9c"_t},
-			{"luz", "ffe9c9"_t},
+			{"alto", "4f88b8"_t},
+			{"horizonte", "dfd9cc"_t},
+			{"luz", "ffeed6"_t},
 			{"forca", 0.44},
-			{"ambiente", "d9b48c"_t},
+			{"ambiente", "c9b6a0"_t},
 			{"altura", 40.0}
 		}),
 		Var::dicio({
 			{"hora", 12.0},
-			{"alto", "4f8cc0"_t},
-			{"horizonte", "e8d3ae"_t},
-			{"luz", "fff4de"_t},
+			{"alto", "3f7fbc"_t},
+			{"horizonte", "cfdbe0"_t},
+			{"luz", "fff6e6"_t},
 			{"forca", 0.5},
-			{"ambiente", "dcbd98"_t},
+			{"ambiente", "cbbca8"_t},
 			{"altura", 72.0}
 		}),
 		Var::dicio({
 			{"hora", 15.5},
-			{"alto", "5f93b8"_t},
-			{"horizonte", "f0cf9c"_t},
-			{"luz", "ffe2b4"_t},
+			{"alto", "4f88b8"_t},
+			{"horizonte", "e2d6c2"_t},
+			{"luz", "ffe6c0"_t},
 			{"forca", 0.45},
-			{"ambiente", "d9b48c"_t},
+			{"ambiente", "c9b49a"_t},
 			{"altura", 38.0}
 		}),
 		Var::dicio({
@@ -115,10 +115,10 @@ void Tempo::preparar() {
 		})
 	});
 	TEMPOS = Var::dicio({
-		{"estio", Var::dicio({{"verde", 0.35}, {"nevoa", "eccb9b"_t}, {"longe", 110.0}, {"tinge", "ffffff"_t}, {"sol", 1.0}})},
-		{"seca", Var::dicio({{"verde", 0.0}, {"nevoa", "dba46c"_t}, {"longe", 75.0}, {"tinge", "f6d6b4"_t}, {"sol", 1.0}})},
+		{"estio", Var::dicio({{"verde", 0.35}, {"nevoa", "d3c9ba"_t}, {"longe", 150.0}, {"tinge", "ffffff"_t}, {"sol", 1.0}})},
+		{"seca", Var::dicio({{"verde", 0.0}, {"nevoa", "cbb596"_t}, {"longe", 110.0}, {"tinge", "f4e3cd"_t}, {"sol", 1.0}})},
 		{"chuva", Var::dicio({{"verde", 0.6}, {"nevoa", "8f97a0"_t}, {"longe", 60.0}, {"tinge", "8d99a8"_t}, {"sol", 0.4}})},
-		{"verde", Var::dicio({{"verde", 1.0}, {"nevoa", "cfdcc8"_t}, {"longe", 120.0}, {"tinge", "eef6ff"_t}, {"sol", 1.0}})},
+		{"verde", Var::dicio({{"verde", 1.0}, {"nevoa", "cbd6cf"_t}, {"longe", 170.0}, {"tinge", "eef6ff"_t}, {"sol", 1.0}})},
 		{"lembranca", Var::dicio({{"verde", 0.3}, {"nevoa", "d9b98a"_t}, {"longe", 45.0}, {"tinge", "e8c48c"_t}, {"sol", 1.1}})},
 		{"sangue", Var::dicio({{"verde", 0.2}, {"nevoa", "5a1c1c"_t}, {"longe", 60.0}, {"tinge", "c04038"_t}, {"sol", 0.9}})}
 	});

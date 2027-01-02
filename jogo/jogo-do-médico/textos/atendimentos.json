@@ -6,7 +6,8 @@
     "bicho": "{nome} espera no alpendre com {bicho}.",
     "ferida": "Depressa: {nome} chegou no alpendre com {ferida}.",
     "pedido": "{nome} espera no alpendre. Não parece doente.",
-    "volta": "{nome} voltou ao alpendre, e pior."
+    "volta": "{nome} voltou ao alpendre, e pior.",
+    "pernas": "{nome} espera no alpendre, e não quer ficar em pé."
   },
   "bichos": {
     "cabra": "uma cabra",
@@ -36,6 +37,10 @@
     ],
     "volta_ferida": [
       "{nome} voltou com o curativo solto. A ferida esquentou e abriu. É preciso fazer tudo de novo, com menos folga."
+    ],
+    "pernas": [
+      "{nome} entra medindo cada passo e senta antes de ser convidado. A dor é na perna, diz {parente}. Dor na perna são muitos males com a mesma queixa, e a pista é o lugar exato onde dói.",
+      "{parente} ajuda {nome} a passar da porta. A perna não aguenta o peso do corpo. Ninguém caiu e ninguém bateu: o mal veio de dentro, e falta saber de onde."
     ]
   },
   "chegada_ferida": {
@@ -182,6 +187,36 @@
       "pergunta": "Examinar: olhar a boca, de longe",
       "sim": "A baba escorre, e a água do balde mete medo. Você recua um passo.",
       "nao": "A boca está limpa, e bebe água sem susto."
+    },
+    "dedao": {
+      "pergunta": "Olhar o dedão do pé",
+      "sim": "O dedão está vermelho, quente e do tamanho de uma ameixa. Nem o lençol ele aguenta por cima.",
+      "nao": "Os dedos do pé estão como deviam estar."
+    },
+    "batata_da_perna": {
+      "pergunta": "Apertar a batata da perna",
+      "sim": "Você aperta de leve a batata da perna, e a dor faz o corpo inteiro saltar.",
+      "nao": "Você aperta a batata da perna, e não dói."
+    },
+    "agua_suja": {
+      "pergunta": "Perguntar de água de enchente",
+      "sim": "Conta que andou com água pela cintura, salvando o milho. Na água vinha de tudo, até rato.",
+      "nao": "Diz que não pisou em água parada nenhuma."
+    },
+    "pula_de_junta": {
+      "pergunta": "Perguntar se a dor muda de lugar",
+      "sim": "Conta que a dor passeia: ontem era um joelho, hoje é o outro, e amanhã será o punho.",
+      "nao": "Diz que a dor não sai de onde está."
+    },
+    "olho_de_gema": {
+      "pergunta": "Examinar: o branco do olho, contra a luz",
+      "sim": "O branco do olho está amarelo, e por cima dele as veias estão cheias de sangue.",
+      "nao": "O branco do olho é branco."
+    },
+    "sopro": {
+      "pergunta": "Examinar: ouvir o coração",
+      "sim": "Entre uma batida e outra há um sopro, como vento em fresta.",
+      "nao": "O coração bate limpo."
     }
   },
   "remedios": {
@@ -256,6 +291,18 @@
     "malfeito": {
       "nome": "Curativo",
       "fala": "Pronto. Agora é não molhar, não mexer e voltar aqui."
+    },
+    "colchico": {
+      "nome": "Tintura de cólchico, para gota",
+      "fala": "São poucas gotas, e nem uma a mais, que isto também é veneno. E pé para cima, sem carne nem vinho."
+    },
+    "agua_e_vigia": {
+      "nome": "Água fervida, sombra e vigia, para febre da enchente",
+      "fala": "Remédio para isto ninguém tem. É água fervida a toda hora, sombra, e contar quantas vezes urina. Se parar, me chamem de noite mesmo."
+    },
+    "salgueiro": {
+      "nome": "Sal de salgueiro, para reumatismo",
+      "fala": "Isto vem da casca do salgueiro, e é novidade da Europa. Tira a dor da junta e baixa a febre."
     }
   },
   "ferida": {
@@ -336,7 +383,8 @@
       "nervos": "{nome} vai embora mais devagar do que veio. Na porta, olha para trás uma vez. Agora é esperar.",
       "bebado": "Levam {nome} pela sombra. Na venda, vão querer saber o que você disse. Agora é esperar.",
       "bicho": "{nome} leva o bicho de volta pela corda, sem pressa. Agora é esperar.",
-      "ferida": "Você lava as mãos na bacia, e a água muda de cor. {nome} vai para casa com o curativo no lugar. Agora é esperar."
+      "ferida": "Você lava as mãos na bacia, e a água muda de cor. {nome} vai para casa com o curativo no lugar. Agora é esperar.",
+      "pernas": "{nome} levanta apoiando as duas mãos na mesa e vai embora sem pressa, que a perna não deixa. Agora é esperar."
     },
     "admitir": {
       "ferida": "Põem {nome} numa carroça com palha. A cidade fica longe, e você fica na porta até a poeira baixar.",
@@ -375,6 +423,10 @@
       "tratar_morreu": "{nome} não resistiu. Foi {doenca}. {Parente} disse que você tentou, e não disse mais nada.",
       "admitir_doente": "{nome} chegou com vida à cidade: foi {doenca}. O cirurgião de lá fez o resto.",
       "milagre": "{nome} tirou o curativo e não havia mais nada embaixo. Ninguém sabe explicar, nem você."
+    },
+    "pernas": {
+      "tratar_certo": "{nome} passou na rua andando direito, e fez questão de dar a volta na praça: era {doenca}. {Parente} veio pagar.",
+      "tratar_errado": "{nome} continua de perna estirada no banco: era {doenca}, e o remédio foi para outra coisa."
     }
   },
   "noticias_da_doenca": {
@@ -386,6 +438,9 @@
     },
     "raiva": {
       "tratar_certo": "{Bicho} de {nome} morreu de raiva, como você avisou. Nenhum outro bicho pegou, e nenhuma criança. {nome} veio agradecer."
+    },
+    "enchente": {
+      "tratar_certo": "{nome} passou nove dias amarelo e de olho vermelho, e no décimo pediu comida: era febre da enchente. Foi a água e foi alguém acordado do lado. {Parente} veio pagar."
     }
   },
   "evoluiu": {

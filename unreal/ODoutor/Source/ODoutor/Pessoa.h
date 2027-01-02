@@ -18,7 +18,7 @@ class APessoa : public AActor
 public:
 	APessoa();
 	virtual void Tick(float Segundos) override;
-	void Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bComum);
+	void Vestir(UFormas* Formas, const doutor::Corpo& Corpo, bool bDoutor);
 	void OlharPara(const FVector& Ponto, float Segundos);
 
 	double MetrosPorSegundo = 0;
@@ -27,7 +27,6 @@ public:
 
 private:
 	void Girar(const TCHAR* Nome, double X, double Y, double Z, double Altura = -1);
-	double GiroDeBase(const TCHAR* Nome, int32 Eixo) const;
 
 	TMap<FString, int32> Numero;  // onde está cada junta com nome
 	std::vector<doutor::Junta> Juntas;

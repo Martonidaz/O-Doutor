@@ -24,6 +24,7 @@ const JEITOS := {
 	"vaqueiro": {"abre": 0.36, "bracos": 0.7, "ginga": 0.075, "torce": 0.08, "arqueia": 0.13},
 	"leve": {"abre": 0.36, "bracos": 0.6, "ginga": 0.045, "torce": 0.10},
 	# Do beribéri: o pé dorme, e a perna sobe demais para ele não arrastar.
+	"duro": {"abre": 0.15, "bracos": 0.2, "ginga": 0.07, "torce": 0.0, "inclina": 0.07, "arqueia": 0.06},
 	"pisa_algodao": {"abre": 0.28, "bracos": 0.5, "ginga": 0.06, "torce": 0.03, "inclina": 0.05, "pula": 0.03, "tomba": 0.05},
 	"bebado": {"abre": 0.30, "bracos": 0.9, "ginga": 0.06, "torce": 0.10, "tomba": 0.13},
 }

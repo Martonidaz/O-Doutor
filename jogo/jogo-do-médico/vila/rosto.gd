@@ -252,7 +252,7 @@ static func linha_do_cabelo(f: Dictionary, angulo: float, calvo: bool, linha := 
 
 
 # O cabelo nasce da própria cabeça: a mesma pele, um pouco mais grossa dali para trás.
-static func touca(m: RefCounted, f: Dictionary, tinta: Color, grosso: float, calvo := false, linha := LINHA) -> void:
+static func touca(m: RefCounted, f: Dictionary, tinta: Color, grosso: float, calvo := false, linha := LINHA, crespo := false) -> void:
 	var colunas := 26 if detalhe == 1 else 120
 	var linhas := 18 if detalhe == 1 else 60
 	var de := no_rosto(f, ALTURAS[0])
@@ -269,9 +269,11 @@ static func touca(m: RefCounted, f: Dictionary, tinta: Color, grosso: float, cal
 			var angulo := PI * (2.0 * j / colunas - 1.0)
 			# O fio nasce rente e engrossa para trás; o pano tem a beirada inteira.
 			var acima := h - linha_do_cabelo(f, angulo, calvo, linha)
-			var dentro := smoothstep(-0.004, 0.006, acima) * (1.0 if de_pano else 0.3 + 0.7 * smoothstep(0.0, 0.06, acima)) * (smoothstep(0.31, 0.27, h) if calvo else 1.0)
+			var dentro := smoothstep(-0.004, 0.006, acima) * (1.0 if de_pano else 0.3 + 0.7 * smoothstep(0.0, 0.06, acima) if not crespo else 0.22 + 0.78 * smoothstep(0.0, 0.16, acima)) * (smoothstep(0.31, 0.27, h) if calvo else 1.0)
 			# Os fios: um sobe e desce miúdo, que só se vê com detalhe.
 			var fio := sin(angulo * 58.0 + 7.0 * sin(h * 24.0)) * sin(angulo * 23.0 + h * 40.0) if detalhe > 1 and not de_pano else 0.0
+			if crespo:  # os cachos miúdos: carocinhos em fileiras desencontradas
+				fio = (absf(sin(angulo * 15.0 + 1.5 * sin(h * 31.0)) * sin(h * 74.0 + 2.0 * sin(angulo * 9.0))) * 2.0 - 1.0) * (1.0 if detalhe > 1 else 0.0)
 			var para_fora := lerpf(-0.012, grosso * (1.0 + 0.12 * fio), dentro)
 			var c := cos(angulo)
 			var direcao := Vector3(sin(angulo), 0.0, c)

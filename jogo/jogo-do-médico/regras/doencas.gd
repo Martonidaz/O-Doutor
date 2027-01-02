@@ -24,14 +24,14 @@ const PERGUNTAS: Array[String] = ["calafrio", "barriga", "tosse", "gengiva"]
 
 
 # A chance de cada doença antes de qualquer pergunta. Na chuva a água empoça, o mosquito
-# nasce e a maleita pesa o dobro. Dividir pelo total faz a soma voltar a ser 1.
+# nasce e a maleita pesa o dobro. A água que sobe também lava a toca do rato, e a febre da enchente dobra com ela. Dividir pelo total faz a soma voltar a ser 1.
 # "doencas" e "sinais" são os do consultório de todo dia. Os outros tipos de atendimento, em regras/casos.gd,
 # passam as suas tabelas e usam a mesma conta.
 static func de_saida(chove := false, doencas := DOENCAS) -> Dictionary:
 	var pesos := {}
 	var total := 0.0
 	for doenca: String in doencas:
-		pesos[doenca] = doencas[doenca].chance * (2.0 if chove and doenca == "maleita" else 1.0)
+		pesos[doenca] = doencas[doenca].chance * (2.0 if chove and doenca in ["maleita", "enchente"] else 1.0)
 		total += pesos[doenca]
 	for doenca: String in pesos:
 		pesos[doenca] /= total

@@ -156,6 +156,7 @@ func _ready() -> void:
 	tonho.ficar_na_rua()
 	$Pacientes/Filha.ficar_na_rua()
 	moradas.comecar(self)
+	adoecer_a_rua()
 	sentimentos.comecar(self)
 	add_child(joao)
 	joao.comecar(self)
@@ -337,6 +338,14 @@ func quadro_da_vez(vez: Dictionary) -> Dictionary:
 		vez.sorteado = {"doenca": vez.doenca, "sinais": Doencas.sinais_de(vez.doenca, dado, tabela.sinais)} if vez.doenca != "" \
 			else Doencas.sortear(dado, Partida.chove(), tabela.doencas, tabela.sinais)
 	return Quadro.de(vez.sorteado.doenca, vez.sorteado.sinais, vez.fase, ficha.id)
+
+
+# De manhã, cada um acorda como a doença o deixou.
+func adoecer_a_rua() -> void:
+	for id: String in Partida.prontuario:
+		var boneco: Node3D = moradas.na_rua(id)
+		if boneco:
+			adoecer(boneco, id)
 
 
 # Quem se tratou com o doutor anda pela vila melhorando, ou piorando, à vista de todos.
@@ -857,6 +866,7 @@ func passar_a_noite(virar: Callable) -> void:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
 	borboleta.fim_do_dia()
 	virar.call()
+	adoecer_a_rua()
 	Partida.guardar()
 	get_tree().reload_current_scene()
 

@@ -7,6 +7,9 @@ extends SceneTree
 const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Plantas = preload("res://vila/plantas.gd")
+const Corpo = preload("res://vila/corpo.gd")
+const Jeitos = preload("res://vila/jeitos.gd")
+const Tracos = preload("res://vila/tracos.gd")
 const PASTA := "res://../../unreal/ODoutor/Content/Dados/"
 const BYTES_POR_PONTO := 36  # posição (3 x 4), normal (3 x 4), cor (4 x 1) e lugar na textura (2 x 4)
 # O que anda ou muda durante o jogo sai à parte, e não como cenário.
@@ -20,6 +23,13 @@ var dos_materiais := {}
 var texturas := {}
 var triangulos := 0
 
+
+const CACOETE := 14  # quantas poses guardam os 2,6 segundos do cacoete
+# O doutor Bento: moreno, magro, trinta e poucos anos, paletó de viagem gasto e chapéu de feltro. Invenção desta versão.
+const DOUTOR := {"altura": 1.76, "porte": 0.94, "ombros": 1.02, "corpo": "dele", "cor_pele": "a9744f", "cabelo": "ondulado", "comprimento": 0.05,
+	"cor_cabelo": "1b1411", "barba": "por_fazer", "olhos": "3a2618", "cor_roupa": "e6dcc6", "cor2": "4a4a52", "cor3": "5a2a22", "cor_calca": "3a3431",
+	"usa_chapeu": true, "chapeu": "feltro", "cor_chapeu": "2a2320", "pe": "bota", "cor_pe": "2a1f18", "pecas": ["camisa", "colete", "gravata", "corrente"],
+	"palpebra": 0.35, "cenho": 0.1, "andar": "firme"}
 
 func _init() -> void:
 	exportar()
@@ -37,6 +47,9 @@ func exportar() -> void:
 	# A arte desta versão é própria. As texturas e as plantas entram antes de a vila nascer, e as construções, depois.
 	var arte: String = get_script().resource_path.get_base_dir() + "/arte/"
 	Plantas.detalhe = 2
+	Corpo.Rosto.detalhe = 2
+	Corpo.Malha.detalhe = 2
+	Corpo.proporcao = 0.8  # a cabeça do tamanho que tem numa pessoa de verdade
 	load(arte + "texturas.gd").preparar()
 	change_scene_to_file("res://vila/vila.tscn")
 	await scene_changed
@@ -260,11 +273,61 @@ func pessoas(vila: Node3D, lista: Dictionary) -> void:
 		Aparencia.vestir(boneco, nome)
 		await process_frame
 		await process_frame
-		lista[nome] = arvore(boneco)
-		lista[nome].jeito = Aparencia.ler().pessoas[nome].get("andar", "comum")
+		lista[nome] = gente(boneco)
 		boneco.free()
-	lista["Doutor"] = arvore(vila.jogador.find_child("Pessoa", true, false) if vila.jogador.find_child("Pessoa", true, false) else vila.jogador)
-	lista["Doutor"].jeito = "comum"
+	# O doutor desta versão também é gente: no Godot ele é o boneco simples, que o guarda-roupa veste.
+	var doutor: Node3D = Pessoa.instantiate()
+	vila.add_child(doutor)
+	var ficha := DOUTOR.duplicate()
+	ficha.tracos = Tracos.de_nome("Doutor", ficha)
+	Aparencia.por(doutor, ficha)
+	doutor.tem_maleta = true
+	await process_frame
+	await process_frame
+	lista["Doutor"] = gente(doutor)
+	doutor.free()
+
+
+# O corpo e o que ele faz sozinho: os números do andar, onde as mãos descansam e o cacoete, este gravado em poses.
+# Uma pose são 14 giros: ombro (3) e cotovelo de cada lado, pescoço (3) e tronco (3). A primeira é a de descanso.
+func gente(boneco: Node3D) -> Dictionary:
+	var ficha := arvore(boneco)
+	var t: Dictionary = boneco.feicoes.tracos
+	ficha.passo = boneco.jeito
+	ficha.ocupado = int(ocupado(boneco))
+	ficha.de_quanto = t.de_quanto
+	ficha.torto = t.torto
+	ficha.poses = [pose(boneco, {}, 0.0)]
+	for i in CACOETE:
+		var vez := 2.6 * i / (CACOETE - 1)
+		ficha.poses.append(pose(boneco, Jeitos.cacoete(boneco, t.cacoete, vez, 1.0), 1.0))
+	return ficha
+
+
+# A mão direita com maleta ou bengala não descansa nem coça a cabeça.
+func ocupado(boneco: Node3D) -> bool:
+	return boneco.tem_maleta or boneco.feicoes.get("bengala", false)
+
+
+func pose(boneco: Node3D, gesto: Dictionary, quanto: float) -> Array:
+	var numeros := []
+	for i in 2:
+		var espelho := 1.0 if i == 0 else -1.0
+		var ombro := Vector3(0, 0, float(boneco.jeito.get("abertos", 0.105)))
+		var dobra := -0.12
+		if i == 1 and ocupado(boneco):
+			dobra = 0.0
+		elif gesto.has(i) and gesto[i]:
+			ombro = gesto[i][0]
+			dobra = gesto[i][1]
+		elif boneco.descanso[i]:
+			ombro = boneco.descanso[i][0]
+			dobra = boneco.descanso[i][1]
+		numeros.append_array([ombro.x, ombro.y * espelho, ombro.z * espelho, dobra])
+	for parte: String in ["cabeca", "tronco"]:
+		var giro: Vector3 = gesto.get(parte, Vector3.ZERO) * quanto
+		numeros.append_array([giro.x, giro.y, giro.z])
+	return numeros
 
 
 func arvore(boneco: Node3D) -> Dictionary:

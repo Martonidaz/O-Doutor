@@ -143,7 +143,7 @@ static func buscar(f: Dictionary) -> Dictionary:
 	var chave := var_to_str(f)
 	if not prontas.has(chave):
 		var perna := calca(f)
-		var mordida := calca(f, true) if f.get("quadro", {}).get("ferida", "") == "cobra" else perna
+		var mordida := calca(f, true) if f.get("quadro", {}).get("ferida", "") == "cobra" or f.get("quadro", {}).get("perna", "") == "gota" else perna
 		var braco := manga(f)
 		prontas[chave] = {
 			&"Peito": tronco(f), &"Saia": saia(f) if f.de_saia else null,
@@ -221,9 +221,13 @@ static func tronco(f: Dictionary) -> ArrayMesh:
 		vestir(m, f, item)
 	if mal(f, "suor") > 0.35 and not "paleto" in f.pecas:  # a camisa molhada no peito
 		var molhado: Color = Color(f.roupa).darkened(0.3)
-		var larga := 0.3 + 0.35 * mal(f, "suor")
-		m.torno(cascas(f, 0.53, 0.5 - 0.2 * mal(f, "suor"), 3, 0.0025), lisa(molhado), 6, -larga, larga)
-		m.torno(cascas(f, 0.53, 0.47 - 0.25 * mal(f, "suor"), 3, 0.0025), lisa(molhado), 6, PI - larga, PI + larga)
+		var larga := 0.24 if "colete" in f.pecas or "gibao" in f.pecas else 0.3 + 0.35 * mal(f, "suor")
+		# Mais molhada no meio, e na beira a cor já é a da roupa seca: mancha de suor não tem canto.
+		var mancha := func(i: int, j: int) -> Color:
+			return molhado.lerp(f.roupa, clampf(pow(absf(j - 5) / 5.0, 2.0) + pow(absf(i - 2) / 4.0, 2.0), 0.0, 1.0))
+		m.torno(cascas(f, 0.53, 0.5 - 0.2 * mal(f, "suor"), 6, 0.0025), mancha, 10, -larga, larga)
+		if not "colete" in f.pecas and not "gibao" in f.pecas:
+			m.torno(cascas(f, 0.53, 0.47 - 0.25 * mal(f, "suor"), 6, 0.0025), mancha, 10, PI - larga, PI + larga)
 	if f.get("quadro", {}).get("ferida", "") == "bala":
 		var onde := na_frente(f, -0.1, 0.2, 0.0)
 		if f.quadro.get("curativo", false):
@@ -393,6 +397,9 @@ static func calca(f: Dictionary, mordida := false) -> ArrayMesh:
 	var grossa: float = lerpf(1.0, f.get("porte", 1.0), 0.7) * (1.0 + 0.09 * Rosto.traco(f, "pernas"))
 	var pele: Color = f.braco_de_fora
 	var tipo: String = "curta" if f.de_saia else f.get("calca", "comprida")
+	var gota: bool = mordida and f.quadro.get("perna", "") == "gota"
+	if gota and not f.de_saia:
+		tipo = "arregacada"  # o pé que dói anda descalço, e de calça enrolada
 	var fim: float = {"comprida": -0.72, "arregacada": -0.5, "curta": -0.42}[tipo]
 	if tipo == "comprida" and f.get("pe", "bota") == "bota":
 		fim = -0.54  # a calça entra no cano da bota
@@ -403,6 +410,11 @@ static func calca(f: Dictionary, mordida := false) -> ArrayMesh:
 			m.torno([[fim + 0.03, 0.082 * grossa, 0.085 * grossa, 0.0], [fim - 0.02, 0.082 * grossa, 0.085 * grossa, 0.0]], lisa(Color(f.calcas).lightened(0.15)), 10)
 	if tipo != "comprida":
 		m.torno([[fim + 0.02, 0.05 * grossa, 0.052 * grossa, 0.0], [-0.53, 0.052 * grossa, 0.06 * grossa, -0.012], [-0.66, 0.038 * grossa, 0.043 * grossa, -0.008], [-0.76, 0.033, 0.04, 0.0]], lisa(pele), 8)
+	if gota:  # o pé incha em volta do dedão, que é a junta que dói
+		var brasa := pele.lerp(Color("c8402f"), 0.62)
+		m.bola(Vector3(0, -0.782, 0.055), Vector3(0.056, 0.043, 0.13), pele.lerp(brasa, 0.35), 12, 6)
+		m.bola(Vector3(-0.03, -0.782, 0.14), Vector3(0.038, 0.037, 0.05), brasa, 10, 6)
+		return m.fechar()
 	if mordida:  # a perna incha e escurece em volta dos dois furos
 		var roxo := pele.lerp(Color("4a1f33"), 0.6)
 		m.torno([[-0.44, 0.07 * grossa, 0.075 * grossa, 0.0], [-0.56, 0.088 * grossa, 0.094 * grossa, -0.006], [-0.7, 0.074, 0.08, 0.0], [-0.77, 0.056, 0.07, 0.01]], func(i: int, j: int) -> Color: return roxo if i == 1 else pele.lerp(roxo, 0.3 + 0.1 * (j % 3)), 12)
@@ -522,7 +534,7 @@ static func mao(m: Malha, f: Dictionary, pele: Color, grossa: float) -> void:
 		var meio := raiz + Vector3(-0.006, -longo * 0.62, 0.001)
 		var ponta := meio + Vector3(-0.016, -longo * 0.5, 0.002)
 		m.cano(raiz, meio, 0.0104 * grossa, 0.0094 * grossa, pele, 6)
-		m.bola(meio, Vector3.ONE * 0.0097 * grossa, pele, 6, 4)
+		m.bola(meio, Vector3.ONE * (0.0097 + 0.0045 * Rosto.mal(f, "juntas")) * grossa, pele.lerp(Color("c25a4a"), 0.35 * clampf(Rosto.mal(f, "juntas"), 0.0, 1.0)), 6, 4)
 		m.cano(meio, ponta, 0.0094 * grossa, 0.0078 * grossa, pele, 6)
 		m.bola(ponta, Vector3.ONE * 0.008 * grossa, pele.lightened(0.12), 6, 4)
 	m.cano(Vector3(0, -0.245, 0.033), Vector3(-0.005, -0.283, 0.058), 0.0125 * grossa, 0.0108 * grossa, pele, 6)
@@ -574,13 +586,11 @@ static func cabelo(m: Malha, f: Dictionary) -> void:
 	match tipo:
 		"crespo":  # o cabelo que cresce para cima e para os lados
 			var cheio: float = 0.055 * f.get("volume", 1.0)
-			if coberto:
-				m.bola(Vector3(0, 0.13, -0.05), Vector3(r.x + cheio, 0.1, r.z + cheio * 0.6), cor, 12, 6)
-			else:
-				m.bola(Vector3(0, 0.27, -0.06), Vector3(r.x + cheio + 0.012, r.y + cheio * 0.35, r.z + cheio * 0.8), cor, 14, 8)
+			Rosto.touca(m, f, cor, (0.5 if coberto else 1.0) * (0.02 + 1.15 * cheio), false, Rosto.LINHA, true)
+			if Rosto.detalhe == 1 and not coberto:
 				for i in 14:
 					var p := espiral(i, 14)
-					m.bola(Vector3(0, 0.275, -0.065) + p * Vector3(r.x + cheio - 0.02, r.y + cheio * 0.3 - 0.02, r.z + cheio * 0.7 - 0.02), Vector3.ONE * 0.056, cor.lightened(0.03 * (i % 3)), 6, 4)
+					m.bola(Vector3(0, 0.215, -0.045) + p * Vector3(r.x + cheio * 0.7, r.y * 0.85 + cheio * 0.8, r.z + cheio * 0.6), Vector3.ONE * 0.042, cor.lightened(0.03 * (i % 3)), 6, 4)
 		"cacheado":
 			for i in 16:
 				var p := espiral(i, 16)

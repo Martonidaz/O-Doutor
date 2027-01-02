@@ -26,9 +26,9 @@ SAIDA = RAIZ / "unreal/ODoutor/Source/Regras"
 # No Unreal, a versão deles é escrita à mão ou ainda não veio.
 FORA = {"idioma", "rede", "tratamento", "vila_junta"}
 # Só existem para a árvore de cenas do Godot.
-FUNCOES_FORA = {("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar"), ("briga", "no_feminino")}
+FUNCOES_FORA = {("tracos", "em_fila"), ("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar"), ("briga", "no_feminino")}
 # De fora da pasta regras/, mas também só de contas: o sorteio de como cada um se parece e o diário das consultas.
-DE_OUTRAS_PASTAS = ["vila/aparencia.gd", "registro/diario.gd"]
+DE_OUTRAS_PASTAS = ["vila/tracos.gd", "vila/aparencia.gd", "registro/diario.gd"]
 # As telas e as conversas, que no Godot são cenas. Em C++ elas andam sobre Motor/Tela.h, e o Unreal só as desenha.
 # O nome novo é preciso quando já há um arquivo de regras com o mesmo.
 TELAS = {"telas/consulta.gd": "consulta", "vila/prosa.gd": "conversa", "vila/caderno.gd": "caderno"}

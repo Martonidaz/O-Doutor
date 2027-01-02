@@ -69,6 +69,32 @@ const GOLPES := {
 		"antes": {"e": [Vector3(-90, -12, -4), -2.0], "d": [Vector3(0, 0, 12), -20.0], "t": -8.0, "c": 0.0},
 		"bate": {"e": [Vector3(-124, -12, -4), -22.0], "d": [Vector3(0, 0, 18), -20.0], "t": 6.0, "c": -0.14}},
 }
+# A guarda de cada escola, e os golpes de mão vazia que ela prefere. Quem é de quem está em textos/tracos.json.
+# Cada lista tem cinco golpes, e um só deles é de perna: é o que fura a guarda, e ninguém fura mais que o outro.
+const ESTILOS := {
+	"murro": {"guarda": {"e": [Vector3(-66, -18, -8), -112.0], "d": [Vector3(-48, -22, -12), -118.0], "t": -20.0, "c": 0.16, "a": 0.06},
+		"golpes": ["soco", "soco", "cruzado", "cruzado", "chute"]},
+	"touro": {"guarda": {"e": [Vector3(-40, 20, 34), -64.0], "d": [Vector3(-40, 20, 34), -64.0], "c": 0.44, "a": 0.2},
+		"golpes": ["cabecada", "cabecada", "empurrao", "soco", "chute"]},
+	"galo": {"guarda": {"e": [Vector3(-20, 30, 40), -70.0], "d": [Vector3(-62, -6, 0), -84.0], "t": -30.0, "c": -0.14},
+		"golpes": ["soco", "soco", "cruzado", "cabecada", "martelo"]},
+	"gato": {"guarda": {"e": [Vector3(-70, 10, 16), -58.0], "d": [Vector3(-56, 14, 20), -74.0], "t": 16.0, "c": 0.3, "a": 0.36},
+		"golpes": ["cruzado", "cruzado", "soco", "empurrao", "rasteira"]},
+	"capoeira": {"guarda": {"e": [Vector3(-78, -12, -2), -88.0], "d": [Vector3(20, 0, 34), -30.0], "t": -24.0, "c": 0.3, "a": 0.28},
+		"golpes": ["cabecada", "cruzado", "cabecada", "empurrao", "meia_lua"]},
+	"encolhido": {"guarda": {"e": [Vector3(-96, -34, -20), -126.0], "d": [Vector3(-92, -36, -22), -126.0], "c": 0.38, "a": 0.16},
+		"golpes": ["empurrao", "empurrao", "soco", "cabecada", "chute"]},
+	"faca": {"guarda": {"e": [Vector3(-52, -6, 8), -50.0], "d": [Vector3(-60, -44, -20), -104.0], "t": 26.0, "c": 0.22, "a": 0.18},
+		"golpes": ["corte", "corte", "soco", "cruzado", "chute"]},
+	"bengala": {"guarda": {"e": [Vector3(-74, -4, 4), -34.0], "d": [Vector3(24, 10, 16), -60.0], "t": 30.0, "c": 0.02},
+		"golpes": ["pancada", "pancada", "relhada", "empurrao", "rasteira"]},
+	"matuto": {"guarda": {"e": [Vector3(-30, -4, 20), -84.0], "d": [Vector3(-14, -2, 24), -70.0], "t": -6.0, "c": 0.1, "a": 0.1},
+		"golpes": ["pancada", "pancada", "soco", "empurrao", "chute"]},
+	"manso": {"guarda": {"e": [Vector3(-76, -4, 10), -50.0], "d": [Vector3(-76, -4, 10), -50.0], "c": -0.14},
+		"golpes": ["empurrao", "empurrao", "empurrao", "soco", "rasteira"]},
+	"moleque": {"guarda": {"e": [Vector3(-58, 4, 20), -116.0], "d": [Vector3(-18, 30, 44), -92.0], "t": 20.0, "c": 0.24, "a": 0.24},
+		"golpes": ["soco", "cabecada", "cabecada", "empurrao", "chute"]},
+}
 const DA_ARMA := {"cacete": "pancada", "relho": "relhada", "facao": "corte", "garrucha": "tiro"}
 const PERNAS := ["chute", "rasteira", "meia_lua", "martelo"]  # nestes o corpo todo é do golpe, e as pernas não andam
 
@@ -89,6 +115,59 @@ static func largar(boneco: Node3D) -> void:
 	if antigo and antigo.is_valid():
 		antigo.kill()
 	gestos.erase(boneco.get_instance_id())
+
+
+static func jeito_de(boneco: Node3D) -> Dictionary:
+	return boneco.feicoes.get("tracos", {}).get("luta", {})
+
+
+# A mesma pose, no corpo desta pessoa: uns levantam mais a guarda, outros abrem o cotovelo ou dobram as costas.
+# Canhoto luta ao espelho, menos com arma ou maleta, que têm a mão certa. "quanto" mede o desvio.
+static func pessoal(boneco: Node3D, pose: Dictionary, quanto: float, espelha := true) -> Dictionary:
+	var l := jeito_de(boneco)
+	if l.is_empty():
+		return pose
+	var nova := pose.duplicate()
+	for lado: String in ["e", "d"]:
+		if pose.has(lado):
+			var giro: Vector3 = pose[lado][0]
+			nova[lado] = [giro + Vector3(l.sobe, l.gira, l.abre) * quanto, minf(0.0, float(pose[lado][1]) + float(l.dobra) * quanto)]
+	nova.c = float(pose.get("c", 0.0)) + float(l.curva) * quanto
+	nova.a = float(pose.get("a", 0.0)) + float(l.agacha) * quanto
+	if espelha and l.canhoto and not boneco.tem_maleta and boneco.get_node_or_null("%CotoveloE/Arma") == null:
+		var troca := nova.duplicate()
+		for par: Array in [["e", "d"], ["d", "e"], ["pe", "pd"], ["pd", "pe"]]:
+			nova.erase(par[1])
+			if troca.has(par[0]):
+				nova[par[1]] = troca[par[0]]
+		nova.t = -float(troca.get("t", 0.0))
+	return nova
+
+
+static func pose_de(boneco: Node3D, nome: String) -> Dictionary:
+	if nome == "solto":
+		return POSES.solto
+	if nome == "guarda" and not boneco.tem_maleta and jeito_de(boneco).has("estilo"):
+		return pessoal(boneco, ESTILOS[jeito_de(boneco).estilo].guarda, 1.0)
+	return pessoal(boneco, POSES[nome], 0.6, not nome.begins_with("ginga"))
+
+
+# Que golpe esta pessoa dá de mão vazia.
+static func golpe_de(boneco: Node3D) -> String:
+	return ESTILOS[jeito_de(boneco).get("estilo", "murro")].golpes.pick_random()
+
+
+# Entre um golpe e outro ninguém fica parado: o corpo balança, cada um no seu compasso e do seu tamanho.
+static func balancar(boneco: Node3D) -> void:
+	var l := jeito_de(boneco)
+	var antigo: Tween = gestos.get(boneco.get_instance_id())
+	if l.is_empty() or boneco.luta != 1 or (antigo and antigo.is_valid() and antigo.is_running()):
+		return
+	var parada := pose_de(boneco, "guarda").duplicate()
+	var vai: float = 9.0 * l.balanca
+	parada.t = float(parada.get("t", 0.0)) + (vai if boneco.torcao < deg_to_rad(parada.get("t", 0.0)) else -vai)
+	parada.a = float(parada.get("a", 0.0)) + 0.05 * float(l.balanca) * randf()
+	ir(comecar(boneco, 1), boneco, parada, 0.34 / float(l.ritmo))
 
 
 # Acrescenta ao gesto uma pose: todas as juntas andam juntas e chegam juntas.
@@ -112,28 +191,28 @@ static func ir(gesto: Tween, boneco: Node3D, pose: Dictionary, tempo: float) -> 
 
 # Vai para uma pose e fica nela.
 static func pose(boneco: Node3D, nome: String, tempo := 0.18) -> void:
-	ir(comecar(boneco, 1), boneco, POSES[nome], tempo)
+	ir(comecar(boneco, 1), boneco, pose_de(boneco, nome), tempo)
 
 
 # Uma reação: vai depressa para a pose e volta para outra.
 static func reagir(boneco: Node3D, nome: String, tempo := 0.34, depois := "guarda") -> void:
 	var gesto := comecar(boneco, 1)
-	ir(gesto, boneco, POSES[nome], 0.07)
+	ir(gesto, boneco, pose_de(boneco, nome), 0.07)
 	gesto.tween_interval(tempo)
-	ir(gesto, boneco, POSES[depois], 0.2)
+	ir(gesto, boneco, pose_de(boneco, depois), 0.2)
 
 
 # A primeira metade: o braço vai para trás. Quem apanha tem este tempo para se defender.
 static func armar(boneco: Node3D, nome: String, tempo: float) -> void:
-	ir(comecar(boneco, 2 if nome in PERNAS else 1), boneco, GOLPES[nome].antes, tempo)
+	ir(comecar(boneco, 2 if nome in PERNAS else 1), boneco, pessoal(boneco, GOLPES[nome].antes, 0.8), tempo)
 
 
 # A segunda metade: o golpe sai depressa e a guarda volta devagar.
 static func bater(boneco: Node3D, nome: String, tempo := 0.08, volta := 0.22) -> void:
 	var gesto := comecar(boneco, 2 if nome in PERNAS else 1)
-	ir(gesto, boneco, GOLPES[nome].bate, tempo)
+	ir(gesto, boneco, pessoal(boneco, GOLPES[nome].bate, 0.45), tempo)
 	gesto.tween_interval(0.06)
-	ir(gesto, boneco, POSES.guarda, volta)
+	ir(gesto, boneco, pose_de(boneco, "guarda"), volta)
 	if boneco.luta == 2:
 		gesto.tween_callback(func() -> void: boneco.luta = 1)
 	if nome == "meia_lua":  # uma volta inteira, e termina olhando para onde começou
