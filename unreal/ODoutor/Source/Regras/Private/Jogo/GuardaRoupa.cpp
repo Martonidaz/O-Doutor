@@ -46,6 +46,7 @@ void GuardaRoupa::preparar() {
 			{"colete", Var::dicio({{"item", "colete"_t}})},
 			{"poncho", Var::dicio({{"item", "poncho"_t}})},
 			{"fraque", Var::dicio({{"item", "fraque"_t}})},
+			{"gibao_de_veado", Var::dicio({{"item", "gibao_de_veado"_t}})},
 			{"vestido", Var::dicio({})}
 		})},
 		{"chapeu", Var::dicio({
@@ -56,7 +57,8 @@ void GuardaRoupa::preparar() {
 			{"couro", Var::dicio({{"marcas", Var::lista({"damiao_vive"_t, "damiao_calou"_t})}})},
 			{"cartola", Var::dicio({{"item", "cartola"_t}})},
 			{"panama", Var::dicio({{"item", "panama"_t}})},
-			{"boina", Var::dicio({{"item", "boina"_t}})}
+			{"boina", Var::dicio({{"item", "boina"_t}})},
+			{"cascavel", Var::dicio({{"item", "chapeu_de_couro"_t}})}
 		})},
 		{"barba", Var::dicio({
 			{"limpo", Var::dicio({})},
@@ -72,7 +74,8 @@ void GuardaRoupa::preparar() {
 			{"saquinho", Var::dicio({{"marcas", Var::lista({"bexiga_vendeu"_t})}})},
 			{"rosario", Var::dicio({{"marcas", Var::lista({"defunto_milagre"_t, "capela_mandou"_t})}})},
 			{"gravata", Var::dicio({{"item", "gravata"_t}})},
-			{"chita", Var::dicio({{"item", "lenco_de_chita"_t}})}
+			{"chita", Var::dicio({{"item", "lenco_de_chita"_t}})},
+			{"dente", Var::dicio({{"item", "dente_no_cordao"_t}})}
 		})},
 		{"lembranca", Var::dicio({
 			{"sem_lembranca", Var::dicio({})},

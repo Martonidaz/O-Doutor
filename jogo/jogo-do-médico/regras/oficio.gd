@@ -32,18 +32,65 @@ const COLHEITAS := {
 	"caca": {"preco": 3, "efeito": {"vida": 4, "fome": 30}},
 	"leite": {"preco": 2, "efeito": {"vida": 4, "fome": 15, "sede": 25}},
 }
+# O que fica dos bichos, por regras/despojos.gd. Quem compra é a feira, o engenho e o seleiro.
+const DESPOJOS := {
+	"escamas": {"preco": 1},
+	"couro_miudo": {"preco": 1},
+	"couro_de_teiu": {"preco": 2},
+	"dente": {"preco": 2},
+	"couro_de_cobra": {"preco": 3},
+	"casco_de_tatu": {"preco": 3},
+	"pele_de_raposa": {"preco": 4},
+	"couro_de_caititu": {"preco": 5},
+	"couro_de_veado": {"preco": 6},
+	"couro_de_jacare": {"preco": 12},
+	"pele_de_onca": {"preco": 15},
+	"pele_de_pintada": {"preco": 30},
+}
+# O que se faz com eles. As colunas são as de PRODUTOS. "item" é o que fica com você para sempre, em vez de ir para
+# a despensa: o nome é o de regras/comercio.gd. Couro precisa curtir na casca de angico: por isso descansa uns dias.
+const OBRAS := {
+	"correia": {"leva": {"couro_miudo": 2}, "rende": 1, "dias": 0, "preco": 3},
+	"cola": {"leva": {"escamas": 4}, "rende": 1, "dias": 0, "preco": 5},
+	"flor_de_escama": {"leva": {"escamas": 3}, "rende": 1, "dias": 0, "preco": 5},
+	"bainha": {"leva": {"couro_de_teiu": 1}, "rende": 1, "dias": 1, "preco": 5},
+	"cinto": {"leva": {"couro_de_cobra": 1}, "rende": 1, "dias": 1, "preco": 6},
+	"cesta_de_tatu": {"leva": {"casco_de_tatu": 1}, "rende": 1, "dias": 1, "preco": 6},
+	"gola": {"leva": {"pele_de_raposa": 1}, "rende": 1, "dias": 1, "preco": 8},
+	"bolsa": {"leva": {"couro_de_jacare": 1, "cola": 1}, "rende": 1, "dias": 2, "preco": 24},
+	"botas": {"leva": {"couro_de_caititu": 2, "cola": 1}, "rende": 1, "dias": 2, "item": "botas"},
+	"alforje": {"leva": {"couro_de_veado": 1, "correia": 1}, "rende": 1, "dias": 2, "item": "alforje"},
+	"sela": {"leva": {"couro_de_veado": 2, "correia": 2, "cola": 1}, "rende": 1, "dias": 3, "item": "sela"},
+	"gibao_de_veado": {"leva": {"couro_de_veado": 2, "correia": 1}, "rende": 1, "dias": 3, "item": "gibao_de_veado"},
+	"chapeu_de_couro": {"leva": {"couro_de_veado": 1, "couro_de_cobra": 1}, "rende": 1, "dias": 2, "item": "chapeu_de_couro"},
+	"dente_no_cordao": {"leva": {"dente": 1, "correia": 1}, "rende": 1, "dias": 0, "item": "dente_no_cordao"},
+}
 const QUEDA := 0.85  # cada unidade vendida no mesmo dia baixa o preço da próxima
 const COM_CARROCA := 1.25  # quem chega de carroça vende para a rua inteira
 const SABAO_DADO := {"honra": 3, "fama": 1}  # uma vez por dia
 
 
-# Tudo o que se usa ou se vende: primeiro o que sai do tacho, depois o que vem da roça.
+# Tudo o que se usa ou se vende: o que sai do tacho, o que vem da roça e o que vem dos bichos.
 static func tudo() -> Array:
-	return PRODUTOS.keys() + COLHEITAS.keys()
+	return PRODUTOS.keys() + COLHEITAS.keys() + de_bicho()
+
+
+# O que o seleiro compra: as peles e o que se faz com elas. O que é "item" nunca passa pela despensa.
+static func de_bicho() -> Array:
+	return DESPOJOS.keys() + OBRAS.keys().filter(func(obra: String) -> bool: return not OBRAS[obra].has("item"))
 
 
 static func regra(coisa: String) -> Dictionary:
-	return PRODUTOS[coisa] if PRODUTOS.has(coisa) else COLHEITAS[coisa]
+	if PRODUTOS.has(coisa):
+		return PRODUTOS[coisa]
+	if COLHEITAS.has(coisa):
+		return COLHEITAS[coisa]
+	return DESPOJOS[coisa] if DESPOJOS.has(coisa) else OBRAS[coisa]
+
+
+# Ainda vira alguma coisa na bancada?
+static func serve_de_insumo(coisa: String) -> bool:
+	return OBRAS.values().any(func(obra: Dictionary) -> bool: return obra.leva.has(coisa))
 
 
 static func quanto_tem(coisa: String, partida: Object) -> int:
@@ -57,8 +104,16 @@ static func por(coisa: String, quanto: int, partida: Object) -> void:
 		partida.despensa[coisa] = quanto_tem(coisa, partida) + quanto
 
 
+# Uma sela basta. Vale também para a que ainda está curtindo.
+static func ja_tem(produto: String, partida: Object) -> bool:
+	return regra(produto).has("item") and (regra(produto).item in partida.itens \
+		or partida.descansando.any(func(tacho: Dictionary) -> bool: return tacho.produto == produto))
+
+
 static func pode_fazer(produto: String, partida: Object) -> bool:
-	var leva: Dictionary = PRODUTOS[produto].leva
+	if ja_tem(produto, partida):
+		return false
+	var leva: Dictionary = regra(produto).leva
 	return leva.keys().all(func(coisa: String) -> bool: return quanto_tem(coisa, partida) >= leva[coisa])
 
 
@@ -66,14 +121,22 @@ static func pode_fazer(produto: String, partida: Object) -> bool:
 static func fazer(produto: String, partida: Object) -> bool:
 	if not pode_fazer(produto, partida):
 		return false
-	var receita: Dictionary = PRODUTOS[produto]
+	var receita: Dictionary = regra(produto)
 	for coisa: String in receita.leva:
 		por(coisa, -receita.leva[coisa], partida)
 	if receita.dias == 0:
-		por(produto, receita.rende, partida)
+		entregar(produto, partida)
 	else:
 		partida.descansando.append({"produto": produto, "dia": partida.dia + receita.dias})
 	return true
+
+
+# O que tem "item" vai para você, e o resto vai para a despensa.
+static func entregar(produto: String, partida: Object) -> void:
+	if not regra(produto).has("item"):
+		por(produto, regra(produto).rende, partida)
+	elif not regra(produto).item in partida.itens:  # enquanto curtia, você pode ter comprado um
+		partida.itens.append(regra(produto).item)
 
 
 # Devolve o que ficou pronto nesta manhã.
@@ -81,7 +144,7 @@ static func amanhecer(partida: Object) -> Array[String]:
 	var prontos: Array[String] = []
 	for tacho: Dictionary in partida.descansando.duplicate():
 		if tacho.dia <= partida.dia:
-			por(tacho.produto, PRODUTOS[tacho.produto].rende, partida)
+			entregar(tacho.produto, partida)
 			partida.descansando.erase(tacho)
 			prontos.append(tacho.produto)
 	return prontos

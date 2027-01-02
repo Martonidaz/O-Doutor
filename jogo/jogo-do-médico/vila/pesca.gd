@@ -247,7 +247,7 @@ func pegar() -> void:
 		campo.avisar(textos.bota)
 		return
 	campo.avisar(textos.pegou.format({"nome": textos.peixes[pego.peixe], "peso": por_extenso(pego.kg), "n": veio.postas})
-		+ (textos.recorde if veio.recorde else ""))
+		+ (textos.escamas.format({"n": veio.escamas}) if veio.escamas > 0 else "") + (textos.recorde if veio.recorde else ""))
 	campo.anotar(Partida, "pescou")
 
 

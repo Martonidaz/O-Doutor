@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/pesca.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Pesca.h"
 
+#include "Jogo/Despojos.h"
 
 namespace doutor {
 
@@ -214,18 +215,22 @@ Int Pesca::postas(Flu kg) {
 	return clampi_(ceili_(kg / 0.7), 1, 6);
 }
 
-// Guarda o peixe. Devolve {"postas", "recorde"}: recorde é o maior daquela espécie até hoje.
+// Guarda o peixe. Devolve {"postas", "escamas", "recorde"}: recorde é o maior daquela espécie até hoje.
 Var Pesca::levar(Var pego, Tex lugar, Var partida) {
 	partida.at("feito_hoje").append("pescou_"_t + lugar);
 	if (pego.at("peixe") == BOTA) {
-		return Var::dicio({{"postas", 0}, {"recorde", false}});
+		return Var::dicio({{"postas", 0}, {"escamas", 0}, {"recorde", false}});
 	}
 	Var recordes = partida.at("campo").at("pesca").at("recordes");
 	Bol recorde = recordes.has(pego.at("peixe")) && pego.at("kg") > recordes.at(pego.at("peixe"));
 	recordes[pego.at("peixe")] = maxf_(recordes.get(pego.at("peixe"), 0.0), pego.at("kg"));
 	Fixo quanto = postas(pego.at("kg"));
 	partida.at("Oficio").chama("por", {"peixe"_t, quanto, partida});
-	return Var::dicio({{"postas", quanto}, {"recorde", recorde}});
+	Fixo escamas = Despojos::escamas(pego.at("peixe"), quanto);
+	if (escamas > 0) {
+		partida.at("Oficio").chama("por", {"escamas"_t, escamas, partida});
+	}
+	return Var::dicio({{"postas", quanto}, {"escamas", escamas}, {"recorde", recorde}});
 }
 
 static const Classe::Registro registro_Pesca("pesca", {

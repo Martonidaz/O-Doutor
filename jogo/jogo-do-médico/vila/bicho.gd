@@ -6,6 +6,7 @@ const Movimento = preload("res://regras/movimento.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Bichos = preload("res://regras/bichos.gd")
 const Feras = preload("res://regras/feras.gd")
+const Despojos = preload("res://regras/despojos.gd")
 
 signal mordeu(quem: Node3D)
 signal avisou(quem: Node3D)  # chegou perto de um bicho perigoso
@@ -135,8 +136,8 @@ func _ready() -> void:
 		"urubu":
 			montar_ave(0.0, 0.13, Color("4a3a3a"))
 	altura = corpo.position.y
+	vida = folego()
 	if Feras.LISTA.has(tipo):
-		vida = Feras.LISTA[tipo].vida
 		set_meta("vida_cheia", vida)
 
 
@@ -289,6 +290,10 @@ func pode_atacar() -> bool:
 
 # --- A briga dos bichos do mato ----------------------------------------------
 
+func folego() -> int:
+	return Feras.LISTA[tipo].vida if Feras.LISTA.has(tipo) else Despojos.FOLEGO.get(tipo, 1)
+
+
 # Dá para acertar este bicho agora? Quem voa está alto demais.
 func apanha() -> bool:
 	return visible and tipo != "urubu" and voo < 0.3 and not estado in ["caido", "carinho"]
@@ -309,12 +314,14 @@ func apanhar(com: Vector3, dano := 1, _fura := false, _de: Node3D = null) -> boo
 		maltratado.emit(self)  # o susto, a queixa e a fuga são de vila/perigo.gd
 		return true
 	Som.tocar("golpe", self)
-	if not Feras.LISTA.has(tipo):
+	if not Feras.LISTA.has(tipo) and not Despojos.FOLEGO.has(tipo):
 		fugir(4.0)
 		return true
 	vida -= dano
 	if vida <= 0:
 		cair()
+	elif not Feras.LISTA.has(tipo):  # veado, raposa e tatu não revidam
+		fugir(4.0)
 	elif vida <= Feras.LISTA[tipo].larga:
 		largar(6.0)
 	else:
@@ -369,7 +376,7 @@ func cair() -> void:
 
 
 func levantar() -> void:
-	vida = Feras.LISTA[tipo].vida
+	vida = folego()
 	corpo.rotation = Vector3.ZERO
 	corpo.position.y = altura
 	largar(6.0)

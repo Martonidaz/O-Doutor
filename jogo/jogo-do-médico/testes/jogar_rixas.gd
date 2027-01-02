@@ -375,12 +375,11 @@ func testar_feras() -> void:
 		conferir("  e cai", bicho.estado == "caido" and await escolha())
 		if tipo == "onca":
 			await foto("7-onca-no-chao")
-		var tinha: int = partida.dinheiro
 		vila.perigo.escolha.opcoes[1 if tipo == "pintada" else 0].acao.call()
 		vila.perigo.escolha.fechar()
 		await quadros(3)
 		if tipo == "pintada":
-			conferir("  o couro paga", partida.dinheiro == tinha + 30)
+			conferir("  a pele e o dente vão para a despensa", [partida.despensa.get("pele_de_pintada"), partida.despensa.get("dente")] == [1, 1])
 		else:
 			conferir("  quem é tratado vai embora", is_instance_valid(bicho) and bicho.estado == "fugindo")
 			bicho.queue_free()
