@@ -162,6 +162,9 @@ Var Var::rect2(const Var& x, const Var& y, const Var& largura, const Var& altura
 
 // "f2b27c" são três números de 0 a 255, escritos com dois sinais cada: vermelho, verde e azul.
 Var Var::color(const Var& hexadecimal) {
+	if (hexadecimal.tipo() == Tipo::COR) {
+		return hexadecimal;
+	}
 	Var v;
 	v.tipo_ = Tipo::COR;
 	std::string t = hexadecimal.s();
@@ -483,6 +486,11 @@ Var operator*(const Var& a, const Var& b) {
 	if ((vetor(a) && (vetor(b) || b.numero())) || (a.numero() && vetor(b))) {
 		return nos_eixos(a, b, [](float x, float y) { return x * y; });
 	}
+	if (a.tipo() == Tipo::OBJETO && vetor(b)) {
+		if (const Var girado = a.objeto()->vezes(b); !girado.nulo()) {
+			return girado;
+		}
+	}
 	return sem_conta("*", a, b);
 }
 
@@ -620,6 +628,23 @@ static int eixo_de(const Var& chave) {
 	return static_cast<int>(chave.i());
 }
 
+// A cor vista de outro jeito: matiz (em que volta do arco-íris), viva (de cinza a pura) e clara (de preta a acesa).
+static float matiz_de(const float* c, char qual) {
+	const float menor = std::min(c[0], std::min(c[1], c[2])), maior = std::max(c[0], std::max(c[1], c[2])), faixa = maior - menor;
+	if (qual == 'v') {
+		return maior;
+	}
+	if (qual == 's') {
+		return maior != 0.0f ? faixa / maior : 0.0f;
+	}
+	if (faixa == 0.0f) {
+		return 0.0f;
+	}
+	float h = c[0] == maior ? (c[1] - c[2]) / faixa : c[1] == maior ? 2 + (c[2] - c[0]) / faixa : 4 + (c[0] - c[1]) / faixa;
+	h /= 6.0f;
+	return h < 0.0f ? h + 1.0f : h;
+}
+
 Var Var::at(const Var& chave) const {
 	switch (tipo_) {
 		case Tipo::DICIONARIO:
@@ -649,8 +674,11 @@ Var Var::at(const Var& chave) const {
 		case Tipo::TEXTO: return substr(chave, 1);
 		case Tipo::VETOR2I: return v_.n[eixo_de(chave) & 1];
 		case Tipo::VETOR2:
-		case Tipo::VETOR3:
-		case Tipo::COR: return v_.e[eixo_de(chave) & 3];
+		case Tipo::VETOR3: return v_.e[eixo_de(chave) & 3];
+		case Tipo::COR: {
+			const int eixo = eixo_de(chave);
+			return eixo >= 0 ? v_.e[eixo & 3] : matiz_de(v_.e, chave.s()[0]);
+		}
 		case Tipo::RETANGULO: {
 			const bool fim = chave.s() == "end";
 			return chave.s() == "position" ? vector2(v_.e[0], v_.e[1]) : vector2(v_.e[2] + (fim ? v_.e[0] : 0), v_.e[3] + (fim ? v_.e[1] : 0));
@@ -1088,6 +1116,8 @@ Var Var::max() const {
 	return m;
 }
 
+Var Var::max(const Var& b) const { return nos_eixos(*this, b, [](float x, float y) { return std::max(x, y); }); }
+
 Var Var::min() const {
 	Var m;
 	for (const Var& v : itens()) {
@@ -1349,6 +1379,34 @@ Var Var::length() const {
 Var Var::length_squared() const { return produto(*this, *this); }
 Var Var::distance_to(const Var& b) const { return (b - *this).length(); }
 Var Var::dot(const Var& b) const { return produto(*this, b); }
+Var Var::cross(const Var& b) const {
+	const float *p = v_.e, *q = b.v_.e;
+	return vector3(p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]);
+}
+Var Var::orthogonal() const { return vector2(v_.e[1], -v_.e[0]); }
+Var Var::cubic_interpolate(const Var& ate, const Var& antes, const Var& depois, const Var& t) const {
+	Var r = *this;
+	for (int i = 0; i < eixos_de(*this); ++i) {
+		r.v_.e[i] = cubica(v_.e[i], ate.v_.e[i], antes.v_.e[i], depois.v_.e[i], static_cast<float>(t.f()));
+	}
+	return r;
+}
+
+Var Var::move_toward(const Var& ate, const Var& passo) const {
+	const Var falta = ate - *this;
+	const float longe = falta.length().f(), anda = passo.f();
+	return longe <= anda || longe < 0.00001f ? ate : *this + falta / Var(longe) * Var(anda);
+}
+Var Var::limit_length(const Var& maximo) const {
+	const float n = length().f();
+	return n > 0 && static_cast<float>(maximo.f()) < n ? *this / Var(n) * maximo : *this;
+}
+// Pelo caminho mais curto: de 350 a 10 graus são 20 graus, e não 340.
+Var lerp_angle_(const Var& de, const Var& ate, const Var& t) {
+	constexpr double VOLTA = 6.283185307179586;
+	const double falta = std::fmod(ate.f() - de.f(), VOLTA);
+	return de.f() + (std::fmod(2.0 * falta, VOLTA) - falta) * t.f();
+}
 
 Var Var::normalized() const {
 	const float n = std::sqrt(produto(*this, *this));
@@ -1418,6 +1476,8 @@ Var Var::darkened(const Var& quanto) const {
 	}
 	return r;
 }
+
+Var Var::get_luminance() const { return 0.2126f * v_.e[0] + 0.7152f * v_.e[1] + 0.0722f * v_.e[2]; }
 
 Var Var::to_html(const Var& com_transparencia) const {
 	std::vector<uint8_t> partes;
@@ -1515,6 +1575,22 @@ uint32_t Var::resumo() const {
 		case Tipo::BOOL: return v_.i ? 1 : 0;
 		case Tipo::INT: return resumo_de_inteiro(static_cast<uint64_t>(v_.i));
 		case Tipo::TEXTO: return resumo_de_texto(s());
+		case Tipo::FLOAT: {
+			uint64_t n;
+			const double d = v_.d + 0.0;  // -0 e 0 são o mesmo número
+			std::memcpy(&n, &d, 8);
+			return misturar(static_cast<uint32_t>(n >> 32), misturar(static_cast<uint32_t>(n)));
+		}
+		case Tipo::COR: {
+			uint32_t h = 0x7F07C65;
+			for (const float e : v_.e) {
+				uint32_t n;
+				const float mais = e + 0.0f;
+				std::memcpy(&n, &mais, 4);
+				h = misturar(n, h);
+			}
+			return arrematar(h);
+		}
 		case Tipo::LISTA: {
 			uint32_t h = misturar(28);
 			for (const Var& v : itens()) {
@@ -1636,8 +1712,73 @@ void print_(const Var& a, const Var& b, const Var& c, const Var& d, const Var& e
 	std::printf("%s%s%s%s%s%s\n", a.texto().c_str(), b.texto().c_str(), c.texto().c_str(), d.texto().c_str(), e.texto().c_str(), f.texto().c_str());
 }
 
+// Um arquivo só, para nascerem nesta ordem.
 const Var Vector2::ZERO_ = Var::vector2(0, 0), Vector2::RIGHT_ = Var::vector2(1, 0);
-const Var Vector3::ZERO_ = Var::vector3(0, 0, 0), Vector3::UP_ = Var::vector3(0, 1, 0), Vector3::RIGHT_ = Var::vector3(1, 0, 0),
+const Var Vector3::ZERO_ = Var::vector3(0, 0, 0), Vector3::ONE_ = Var::vector3(1, 1, 1), Vector3::UP_ = Var::vector3(0, 1, 0),
+          Vector3::DOWN_ = Var::vector3(0, -1, 0), Vector3::RIGHT_ = Var::vector3(1, 0, 0),
           Vector3::INF_ = Var::vector3(doutor::INF_, doutor::INF_, doutor::INF_);
+const Var Color::WHITE_ = Var::color("ffffff");
+const Var Basis::IDENTITY_ = novo<Basis>();
+
+Var Vector2::from_angle(const Var& angulo) {
+	const float a = static_cast<float>(angulo.f());
+	return Var::vector2(std::cos(a), std::sin(a));
+}
+
+Var Color::from_hsv(const Var& matiz, const Var& viva, const Var& clara) {
+	float h = static_cast<float>(matiz.f());
+	const float s = static_cast<float>(viva.f()), v = static_cast<float>(clara.f());
+	Var c = WHITE_;
+	h = std::fmod(h * 6.0f, 6.0f);
+	const int fatia = static_cast<int>(std::floor(h));
+	const float f = h - static_cast<float>(fatia), p = v * (1.0f - s), q = v * (1.0f - s * f), t = v * (1.0f - s * (1.0f - f));
+	const float cores[6][3] = {{v, t, p}, {q, v, p}, {p, v, t}, {p, q, v}, {t, p, v}, {v, p, q}};
+	for (int i = 0; i < 3; ++i) {
+		c.por(i, s == 0.0f ? v : cores[fatia % 6][i]);
+	}
+	return c;
+}
+
+Var Color::html_is_valid(const Var& texto) {
+	const std::string t = texto.trim_prefix("#").s();
+	return (t.size() == 3 || t.size() == 4 || t.size() == 6 || t.size() == 8) && t.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
+}
+
+Basis::Basis(const Var& ex, const Var& ey, const Var& ez) {
+	for (int i = 0; i < 3; ++i) {
+		x[i] = ex.eixo(i);
+		y[i] = ey.eixo(i);
+		z[i] = ez.eixo(i);
+	}
+}
+
+Var Basis::vezes(const Var& v) const {
+	float r[3];
+	for (int i = 0; i < 3; ++i) {
+		r[i] = x[i] * v.eixo(0) + y[i] * v.eixo(1) + z[i] * v.eixo(2);
+	}
+	return Var::vector3(r[0], r[1], r[2]);
+}
+
+Var Basis::from_euler(const Var& g) {
+	const float cx = std::cos(g.eixo(0)), sx = std::sin(g.eixo(0)), cy = std::cos(g.eixo(1)), sy = std::sin(g.eixo(1)), cz = std::cos(g.eixo(2)), sz = std::sin(g.eixo(2));
+	return novo<Basis>(Var::vector3(cy * cz + sy * sx * sz, cx * sz, -sy * cz + cy * sx * sz),
+		Var::vector3(-cy * sz + sy * sx * cz, cx * cz, sy * sz + cy * sx * cz), Var::vector3(sy * cx, -sx, cy * cx));
+}
+
+Var Basis::chama(const std::string& nome, const Args& a) {
+	if (nome != "get_euler") {
+		return Objeto::chama(nome, a);
+	}
+	const float m = z[1];
+	constexpr float QUASE = 1.0f - 0.00001f;
+	if (m >= QUASE) {
+		return Var::vector3(-PI_ / 2, -std::atan2(y[0], x[0]), 0);
+	}
+	if (m <= -QUASE) {
+		return Var::vector3(PI_ / 2, std::atan2(y[0], x[0]), 0);
+	}
+	return Var::vector3(std::asin(-m), std::atan2(z[0], z[2]), std::atan2(x[1], y[1]));
+}
 
 }  // namespace doutor

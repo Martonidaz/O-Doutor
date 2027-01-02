@@ -103,7 +103,7 @@ func jogar() -> void:
 
 func testar_manha() -> void:
 	await dormir()
-	conferir("dorme e acorda em casa, de pijama", em_casa() and partida.de_pijama and "de pijama" in vila.noticias.text)
+	conferir("dorme e acorda em casa, de pijama", em_casa() and partida.de_pijama and "de camisolão" in vila.noticias.text)
 	conferir("o corpo está de pijama e touca", jogador.boneco.cor_roupa == vila.bau.Figurino.ROUPAS.pijama[0] and not jogador.boneco.get_node("%Copa").visible)
 	await foto("acordar")
 	await ir(vila.casa.get_node("Saida").global_position)
@@ -125,7 +125,7 @@ func testar_vexame() -> void:
 	var fama: int = partida.fama
 	partida.suspeita = 0
 	vila.sair()
-	apertar("Sair de pijama mesmo")
+	apertar("Sair de camisolão mesmo")
 	conferir("sai de pijama", await esperar(func() -> bool: return not em_casa() and livre()) and partida.de_pijama)
 	var alguem: Node3D = vila.get_node("Gente").get_child(0)
 	jogador.global_position = Vector3(0, 0.1, 6)

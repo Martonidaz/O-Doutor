@@ -7,9 +7,9 @@ const HORAS: Array[Dictionary] = [
 	{"hora": 0.0, "alto": "0d1530", "horizonte": "26324f", "luz": "9db4e8", "forca": 0.16, "ambiente": "4a5a88", "altura": 50.0},
 	{"hora": 4.8, "alto": "1d2a50", "horizonte": "6a5570", "luz": "9db4e8", "forca": 0.12, "ambiente": "56608a", "altura": 25.0},
 	{"hora": 6.0, "alto": "5f86b0", "horizonte": "f2b27c", "luz": "ffc58a", "forca": 0.42, "ambiente": "c39a86", "altura": 14.0},
-	{"hora": 8.0, "alto": "5f93b8", "horizonte": "f0cf9c", "luz": "ffe9c9", "forca": 0.44, "ambiente": "d9b48c", "altura": 40.0},
-	{"hora": 12.0, "alto": "4f8cc0", "horizonte": "e8d3ae", "luz": "fff4de", "forca": 0.5, "ambiente": "dcbd98", "altura": 72.0},
-	{"hora": 15.5, "alto": "5f93b8", "horizonte": "f0cf9c", "luz": "ffe2b4", "forca": 0.45, "ambiente": "d9b48c", "altura": 38.0},
+	{"hora": 8.0, "alto": "4f88b8", "horizonte": "dfd9cc", "luz": "ffeed6", "forca": 0.44, "ambiente": "c9b6a0", "altura": 40.0},
+	{"hora": 12.0, "alto": "3f7fbc", "horizonte": "cfdbe0", "luz": "fff6e6", "forca": 0.5, "ambiente": "cbbca8", "altura": 72.0},
+	{"hora": 15.5, "alto": "4f88b8", "horizonte": "e2d6c2", "luz": "ffe6c0", "forca": 0.45, "ambiente": "c9b49a", "altura": 38.0},
 	{"hora": 17.5, "alto": "546a9a", "horizonte": "f08a4a", "luz": "ff9a55", "forca": 0.46, "ambiente": "c08a78", "altura": 11.0},
 	{"hora": 18.6, "alto": "232a54", "horizonte": "8a4a5a", "luz": "b0a0d8", "forca": 0.14, "ambiente": "64587e", "altura": 20.0},
 	{"hora": 24.0, "alto": "0d1530", "horizonte": "26324f", "luz": "9db4e8", "forca": 0.16, "ambiente": "4a5a88", "altura": 50.0},
@@ -17,10 +17,10 @@ const HORAS: Array[Dictionary] = [
 
 # O que cada tempo faz com a cena. "verde" vai para as plantas.
 const TEMPOS := {
-	"estio": {"verde": 0.35, "nevoa": "eccb9b", "longe": 110.0, "tinge": "ffffff", "sol": 1.0},
-	"seca": {"verde": 0.0, "nevoa": "dba46c", "longe": 75.0, "tinge": "f6d6b4", "sol": 1.0},
+	"estio": {"verde": 0.35, "nevoa": "d3c9ba", "longe": 150.0, "tinge": "ffffff", "sol": 1.0},
+	"seca": {"verde": 0.0, "nevoa": "cbb596", "longe": 110.0, "tinge": "f4e3cd", "sol": 1.0},
 	"chuva": {"verde": 0.6, "nevoa": "8f97a0", "longe": 60.0, "tinge": "8d99a8", "sol": 0.4},
-	"verde": {"verde": 1.0, "nevoa": "cfdcc8", "longe": 120.0, "tinge": "eef6ff", "sol": 1.0},
+	"verde": {"verde": 1.0, "nevoa": "cbd6cf", "longe": 170.0, "tinge": "eef6ff", "sol": 1.0},
 	"lembranca": {"verde": 0.3, "nevoa": "d9b98a", "longe": 45.0, "tinge": "e8c48c", "sol": 1.1},
 	"sangue": {"verde": 0.2, "nevoa": "5a1c1c", "longe": 60.0, "tinge": "c04038", "sol": 0.9},
 }

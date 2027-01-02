@@ -121,18 +121,15 @@ func preparar(vez: Dictionary, quem: Node3D) -> void:
 		balanco.kill()
 		balanco = null
 	quem.rotation.z = 0.0
-	quem.tem_febre = vez.volta or vez.tipo in ["doente", "demorado"]
+	quem.tem_febre = false
+	quem.adoecer(vez.get("quadro", {}))  # a cara, o passo e as mãos da doença: regras/quadro.gd
 	for lado: String in ["E", "D"]:
 		por_braco(quem, lado, "solto")
 	match vez.tipo:
 		"ferida":
-			quem.curvatura = 0.2
-			por_pano(quem, vez.doenca)
-		"nervos":
-			quem.curvatura = 0.12
-			por_braco(quem, "E", "peito")
+			if vez.doenca in ["corte", "cobra"]:
+				por_pano(quem, vez.doenca)
 		"bebado":
-			quem.curvatura = 0.1
 			balanco = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 			for graus: float in [5.0, -4.0, 3.0, -6.0]:
 				balanco.tween_property(quem, "rotation_degrees:z", graus, 1.1)
@@ -166,9 +163,6 @@ func por_pano(quem: Node3D, ferida: String) -> void:
 	# O lado direito é o que a câmera da consulta vê.
 	quem.get_node("%PernaD" if ferida == "cobra" else "%CotoveloD").add_child(pano)
 	pano.position = Vector3(0, -0.6, 0) if ferida == "cobra" else Vector3(0, -0.13, 0)
-	if ferida != "cobra":
-		por_braco(quem, "E", "peito")
-		por_braco(quem, "D", "peito")
 
 
 # Durante a consulta, ao lado da tela: o doutor chega perto, encosta a mão e volta. "cuidar" demora mais e usa as duas.

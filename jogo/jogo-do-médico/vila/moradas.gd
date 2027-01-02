@@ -189,6 +189,7 @@ func boneco_de(id: String) -> Node3D:
 		Aparencia.copiar(modelo, novo)
 	else:
 		Aparencia.vestir(novo, fichas[id].nome, fichas[id].get("fixo", {}))
+	vila.adoecer(novo, id)
 	return novo
 
 

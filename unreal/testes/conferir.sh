@@ -2,7 +2,7 @@
 # Confere se as regras em C++ dão o mesmo que as do Godot. Não precisa do Unreal.
 #   unreal/testes/conferir.sh          usa o clang++
 #   CXX=g++ unreal/testes/conferir.sh  usa o g++
-# Precisa de: python3, um compilador de C++20 e o godot no PATH. Leva cerca de um minuto e meio.
+# Precisa de: python3, um compilador de C++20 e o godot no PATH. Leva uns três minutos.
 set -euo pipefail
 
 RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
@@ -54,11 +54,17 @@ comparar() {
 	echo "   $roteiro: $(wc -l < "$saida.a") linhas iguais, letra por letra"
 }
 echo "4. A mesma partida e os mesmos botões nos dois motores"
+(cd "$JOGO" && SAIDA="$OBRA" godot --headless --path . --script "$RAIZ/unreal/testes/espelho_corpo.gd" > "$OBRA/corpos.txt" 2>&1) &
+ESCULPE=$!
 comparar apertar espelho_telas & TELAS=$!
 comparar espelhar espelho
 wait $TELAS
+echo "5. Os mesmos corpos, sãos e doentes, ponto por ponto"
+"$CXX" -std=c++20 -O1 -I"$FONTE/Public" "$RAIZ/unreal/testes/espelho_corpo.cpp" "$OBRA"/regras/*.o -o "$OBRA/corpos"
+wait $ESCULPE || { tail -5 "$OBRA/corpos.txt"; exit 1; }
+"$OBRA/corpos" "${JOGO%/}" "$OBRA/corpos.bin"
 
-echo "5. Jogar pela porta que o Unreal usa"
+echo "6. Jogar pela porta que o Unreal usa"
 DADOS=$RAIZ/unreal/ODoutor/Content/Dados
 if [ -f "$DADOS/lugares.json" ]; then
 	"$CXX" -std=c++20 -O1 -I"$FONTE/Public" "$RAIZ/unreal/testes/jogar.cpp" "$OBRA"/regras/*.o -o "$OBRA/jogar"

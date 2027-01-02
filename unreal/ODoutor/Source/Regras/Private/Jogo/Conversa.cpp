@@ -183,12 +183,12 @@ void Conversa::responder(Tex id, Var resposta) {
 // O silêncio também é resposta: o assunto passa, e a pessoa repara.
 void Conversa::ignorar(Tex id) {
 	do_jogo("Partida").chama("ignorar", {id});
-	vila.chama("despedir_falando", {boneco(id), voz(id), frases(id).at("ignorar")});
+	EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return vila.chama("despedir_falando", {o1, o2, o3}); }, boneco(id), voz(id), frases(id).at("ignorar")}.valor();
 }
 
 // Encerrar no meio não gasta o assunto: ele espera por você.
 void Conversa::deixar(Tex id) {
-	vila.chama("despedir_falando", {boneco(id), voz(id), frases(id).at("deixado")});
+	EmOrdem{[&](const Var& o1, const Var& o2, const Var& o3) { return vila.chama("despedir_falando", {o1, o2, o3}); }, boneco(id), voz(id), frases(id).at("deixado")}.valor();
 }
 
 // A pessoa disse o que tinha a dizer. Se ainda há o que fazer com ela, a conversa continua. Senão, acaba sozinha.
@@ -198,7 +198,7 @@ void Conversa::seguir(Tex id, Tex fala) {
 		opcoes = caminhos(id);
 	}
 	if (opcoes.is_empty()) {
-		vila.chama("despedir_falando", {boneco(id), voz(id), fala});
+		EmOrdem{[&](const Var& o1, const Var& o2) { return vila.chama("despedir_falando", {o1, o2, fala}); }, boneco(id), voz(id)}.valor();
 		return;
 	}
 	opcoes.append(Var::dicio({{"texto", textos.at("embora")}, {"acao", vila.at("fechar_painel")}, {"sai", true}}));
@@ -284,7 +284,7 @@ void Conversa::tentar(Tex id, Tex jeito) {
 	tinir(antes);
 	Tex fala = frases(id).at(jeito).at((deu ? Var("sim"_t) : Var("nao"_t)));
 	if (do_jogo("Partida").chama("nivel_de_afinidade", {id}) == "inimigo"_t) {
-		vila.chama("despedir_falando", {boneco(id), voz(id), fala});  // acabou a conversa, e não foi você quem acabou
+		EmOrdem{[&](const Var& o1, const Var& o2) { return vila.chama("despedir_falando", {o1, o2, fala}); }, boneco(id), voz(id)}.valor();  // acabou a conversa, e não foi você quem acabou
 	} else {
 		seguir(id, fala);
 	}
@@ -303,7 +303,7 @@ void Conversa::de_mal(Tex id) {
 	opcoes.append_array(vila.at("borboleta").at("socorro").chama("caminhos", {id}));
 	opcoes.append_array(vila.at("politica").chama("caminhos", {id}));  // com um inimigo também se negocia
 	if (opcoes.is_empty()) {
-		vila.chama("despedir_falando", {boneco(id), voz(id), fala});
+		EmOrdem{[&](const Var& o1, const Var& o2) { return vila.chama("despedir_falando", {o1, o2, fala}); }, boneco(id), voz(id)}.valor();
 		return;
 	}
 	opcoes.append(Var::dicio({{"texto", textos.at("embora")}, {"acao", vila.at("fechar_painel")}, {"sai", true}}));

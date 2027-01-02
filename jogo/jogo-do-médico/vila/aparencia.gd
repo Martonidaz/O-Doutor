@@ -2,6 +2,7 @@ extends RefCounted
 # Quem é quem: devolve a aparência de cada pessoa. Quem tem nome tem ficha em textos/aparencias.json.
 # Quem só passa na rua é sorteado, sempre do mesmo jeito: o vizinho de ontem é o vizinho de hoje.
 
+const Tracos = preload("res://vila/tracos.gd")
 const ARQUIVO := "res://textos/aparencias.json"
 const CORES := ["cor_roupa", "cor_calca", "cor_pele", "cor_chapeu"]
 const INTERRUPTORES := ["usa_chapeu", "usa_saia", "usa_veu", "cangaco", "tem_maleta", "tem_febre"]
@@ -14,7 +15,9 @@ const PRETOS: Array[String] = ["120d0c", "1b1411", "241813"]
 const CASTANHOS: Array[String] = ["3a2417", "4d3020", "5e3c26"]
 const CLAROS: Array[String] = ["8a6236", "a8834e", "8c4322", "a3552b"]  # louros e ruivos
 const GRISALHOS: Array[String] = ["6a625c", "8d8680", "c9c4bc", "e4e0d8"]
-const PANOS: Array[String] = ["6b7f94", "8a5a44", "5d7664", "a5713f", "7d6a4a", "5c4a61", "93805f", "4f6a78", "b5533f", "c08a4a", "e0d6bf", "77505a", "3f6b62", "b99a5b"]
+# Pano de 1878, no sertão: o algodão da terra, cru ou lavado, e o que se tingia com anil, casca de pau, urucum e barro.
+# Sol e barrela desbotam tudo, e por isso não há cor viva em roupa de trabalho.
+const PANOS: Array[String] = ["d9cfb8", "c9bb9c", "6b7a8c", "8a6650", "b8a888", "7d6a4a", "4f6074", "93805f", "9c5a48", "a8865c", "e0d6bf", "7a5a5c", "66705c", "8d99a2"]
 const CALCAS: Array[String] = ["3a3128", "4a3b2a", "5a4a38", "6d5a43", "2f3440", "8a7a62"]
 const CHAPEUS := {"palha": "cdb06e", "couro": "7a4c2a", "feltro": "4a3626", "gorro": "6a4a3a", "coco": "2c2624"}
 
@@ -46,7 +49,8 @@ static func vestir(boneco: Node3D, nome: String, por_cima := {}, semente := 0) -
 	var do_paciente := nome.trim_prefix("parente de ")
 	boneco.set_meta("pessoa", chave(nome).get_slice(",", 0))  # "Inácia, moça" é Inácia
 	if tem(nome):
-		por(boneco, envelhecer(ler().pessoas[chave(nome)], mudancas.get(chave(nome), {})), por_cima)
+		var ficha := envelhecer(ler().pessoas[chave(nome)], mudancas.get(chave(nome), {}))
+		por(boneco, ficha.merged({"tracos": Tracos.de_nome(chave(nome), ler().pessoas[chave(nome)])}), por_cima)
 	elif nome != do_paciente and ler().parentes.has(do_paciente):
 		por(boneco, parente(do_paciente), por_cima)
 	elif ler().papeis.has(nome):
@@ -156,6 +160,7 @@ static func sortear(semente: int, dia := 0, fixo := {}) -> Dictionary:
 	roupas(dado, f, idade, dela)
 	f.merge(fixo, true)
 	f.erase("idade")
+	f.tracos = Tracos.sortear(semente, f)
 	return f
 
 
@@ -215,8 +220,8 @@ static func roupas(dado: RandomNumberGenerator, f: Dictionary, idade: String, de
 	f.cor_roupa = de(dado, PANOS)
 	f.cor2 = de(dado, PANOS)
 	f.cor3 = de(dado, PANOS)
-	f.estampa = peso(dado, {"lisa": 0.72, "listras": 0.13, "xadrez": 0.1, "barras": 0.05})
-	f.pe = peso(dado, {"alpercata": 0.5, "descalco": 0.25, "sapato": 0.15, "bota": 0.1 if dela else 0.3})
+	f.estampa = peso(dado, {"lisa": 0.72, "listras": 0.18, "xadrez": 0.08, "barras": 0.02})  # o listrado é o algodão riscado
+	f.pe = peso(dado, {"alpercata": 0.5, "descalco": 0.4, "sapato": 0.1, "bota": 0.0 if dela else 0.12})
 	f.manga = peso(dado, {"comprida": 0.4, "arregacada": 0.35, "curta": 0.2, "bufante": 0.25 if dela else 0.0})
 	if dela:
 		f.cor_calca = f.cor_roupa
@@ -231,10 +236,10 @@ static func roupas(dado: RandomNumberGenerator, f: Dictionary, idade: String, de
 	else:
 		f.cor_calca = de(dado, CALCAS)
 		f.usa_chapeu = dado.randf() < 0.65
-		f.chapeu = peso(dado, {"palha": 0.4, "couro": 0.25, "feltro": 0.2, "gorro": 0.08, "coco": 0.07})
+		f.chapeu = peso(dado, {"palha": 0.48, "couro": 0.36, "feltro": 0.12, "gorro": 0.04})
 		f.cor_chapeu = CHAPEUS[f.chapeu]
 		f.calca = peso(dado, {"comprida": 0.65, "arregacada": 0.35})
 		f.pecas = ["camisa"]
-		f.pecas.append(peso(dado, {"suspensorio": 0.25, "colete": 0.2, "lenco": 0.2, "bornal": 0.2, "cinta": 0.1, "gibao": 0.1, "lisa": 0.3}))
+		f.pecas.append(peso(dado, {"suspensorio": 0.15, "colete": 0.07, "lenco": 0.15, "bornal": 0.25, "cinta": 0.12, "gibao": 0.18, "lisa": 0.4}))
 		if "gibao" in f.pecas or "bornal" in f.pecas:
 			f.cor2 = "7a5230"

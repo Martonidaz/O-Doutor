@@ -26,6 +26,7 @@ var descanso := Timer.new()  # o silêncio entre duas músicas
 var fala_atual := 0  # muda a cada fala, para a anterior saber que acabou
 var fila: Array[AudioStream] = []  # as falas que esperam a vez
 var dita := ""  # a última fala com gravação. As legendas usam para saber o que já se ouve
+var doentes := {}  # o nome de quem está doente e o que a doença faz com a voz dele: regras/quadro.gd
 var boca := AudioStreamPlayer.new()
 var boca_da_rua: AudioStreamPlayer3D  # a de quem fala sozinho na rua, uma pessoa por vez
 var ambiente := AudioStreamPlayer.new()
@@ -42,6 +43,8 @@ func _ready() -> void:
 	boca.bus = "Voz"
 	boca.finished.connect(falar_o_proximo)
 	add_child(boca)
+	canal_de_doente("Rouca")
+	canal_de_doente("Entupida")
 	canal_que_cede("Trilha")
 	canal_que_cede("Forro")
 	for musico in musicos:
@@ -173,6 +176,38 @@ func abrir_minhas_musicas() -> void:
 
 # --- Fala --------------------------------------------------------------------
 
+# A voz de quem está doente passa por um canal próprio, que a estraga e a entrega ao canal da voz.
+# Rouca: a corda vocal inchada raspa, e perde o grave limpo. Entupida: o nariz fechado corta o agudo.
+func canal_de_doente(nome: String) -> void:
+	AudioServer.add_bus()
+	var qual := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(qual, nome)
+	AudioServer.set_bus_send(qual, "Voz")
+	if nome == "Rouca":
+		var raspa := AudioEffectDistortion.new()
+		raspa.mode = AudioEffectDistortion.MODE_OVERDRIVE
+		raspa.drive = 0.32
+		raspa.keep_hf_hz = 5200.0
+		raspa.post_gain = -4.0
+		AudioServer.add_bus_effect(qual, raspa)
+		var sem_grave := AudioEffectHighPassFilter.new()
+		sem_grave.cutoff_hz = 240.0
+		AudioServer.add_bus_effect(qual, sem_grave)
+	else:
+		var fechado := AudioEffectLowPassFilter.new()
+		fechado.cutoff_hz = 1500.0
+		fechado.resonance = 0.75
+		AudioServer.add_bus_effect(qual, fechado)
+
+
+# Ajusta quem toca à doença de quem fala. Quem está bom fala como sempre.
+func com_a_voz_de(tocador: Node, quem: String) -> void:
+	var voz: Dictionary = doentes.get(quem, {})
+	tocador.pitch_scale = voz.get("tom", 1.0)
+	tocador.volume_db = -float(voz.get("baixa", 0.0))
+	tocador.bus = "Entupida" if voz.get("entupida", 0.0) > 0.5 else "Rouca" if voz.get("rouca", 0.0) > 0.28 else "Voz"
+
+
 # Cada fala já vem gravada, com a voz de quem fala, por ferramentas/gerar_vozes.py.
 # Devolve quantos segundos a fala dura.
 func falar(quem: String, texto: String) -> float:
@@ -182,13 +217,14 @@ func falar(quem: String, texto: String) -> float:
 # Vários textos, um depois do outro.
 func falar_em_fila(quem: String, textos: Array) -> float:
 	calar()
+	com_a_voz_de(boca, quem)
 	var segundos := 0.0
 	for texto: String in textos:
 		var arquivo := gravacao_de(quem, texto)
 		if ResourceLoader.exists(arquivo):
 			var gravacao: AudioStream = load(arquivo)
 			fila.append(gravacao)
-			segundos += gravacao.get_length()
+			segundos += gravacao.get_length() / boca.pitch_scale
 			dita = textos[0]
 	if not fila.is_empty():
 		falar_o_proximo()
@@ -204,7 +240,7 @@ func falar_na_rua(lugar: Node3D, quem: String, texto: String) -> float:
 		return 0.0
 	boca_da_rua = AudioStreamPlayer3D.new()
 	boca_da_rua.stream = load(arquivo)
-	boca_da_rua.bus = "Voz"
+	com_a_voz_de(boca_da_rua, quem)
 	boca_da_rua.unit_size = 6.0
 	boca_da_rua.max_distance = 25.0
 	boca_da_rua.position.y = 1.6
@@ -212,7 +248,7 @@ func falar_na_rua(lugar: Node3D, quem: String, texto: String) -> float:
 	lugar.add_child(boca_da_rua)
 	boca_da_rua.play()
 	dita = texto
-	return boca_da_rua.stream.get_length()
+	return boca_da_rua.stream.get_length() / boca_da_rua.pitch_scale
 
 
 func alguem_fala() -> bool:

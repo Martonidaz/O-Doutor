@@ -13,6 +13,8 @@ namespace doutor {
 // "conta" é a habilidade que dá perguntas, e "pratica", a que o atendimento também ensina.
 // Em "exames", cada um pede um nível de examinar ou um item comprado.
 Var Casos::TIPOS;
+// A queixa é uma só, a perna que dói, e a pista é onde: no dedão, na batata da perna ou pulando de junta em junta.
+// "Enchente" é a leptospirose, que só foi descrita em 1886. Em 1878 ela não tinha este nome, nem remédio.
 // Na ferida não há o que adivinhar: ela está à vista. O que decide é o que se faz, e em que ordem.
 // Em moedas. Os cinco remédios do começo têm o preço em regras/partida.gd.
 Var Casos::CUSTOS;
@@ -116,6 +118,26 @@ void Casos::preparar() {
 				{"ovos", Var::dicio({{"item", "microscopio"_t}})}
 			})},
 			{"remedios", Var::lista({"ferro"_t, "vermifugo"_t, "feijao"_t, "cuidado"_t, "caldo"_t, "repouso"_t})}
+		})},
+		{"pernas", Var::dicio({
+			{"peso", 9},
+			{"dia", 2},
+			{"doencas", Var::dicio({
+				{"gota", Var::dicio({{"nome", "gota"_t}, {"chance", 0.38}, {"remedio", "colchico"_t}, {"grave", false}})},
+				{"enchente", Var::dicio({{"nome", "febre da enchente"_t}, {"chance", 0.27}, {"remedio", "agua_e_vigia"_t}})},
+				{"reumatismo", Var::dicio({{"nome", "reumatismo"_t}, {"chance", 0.35}, {"remedio", "salgueiro"_t}, {"grave", false}})}
+			})},
+			{"sinais", Var::dicio({
+				{"dedao", Var::dicio({{"gota", 0.90}, {"enchente", 0.04}, {"reumatismo", 0.12}})},
+				{"batata_da_perna", Var::dicio({{"gota", 0.08}, {"enchente", 0.90}, {"reumatismo", 0.20}})},
+				{"agua_suja", Var::dicio({{"gota", 0.12}, {"enchente", 0.88}, {"reumatismo", 0.15}})},
+				{"pula_de_junta", Var::dicio({{"gota", 0.10}, {"enchente", 0.10}, {"reumatismo", 0.88}})},
+				{"olho_de_gema", Var::dicio({{"gota", 0.03}, {"enchente", 0.75}, {"reumatismo", 0.04}})},
+				{"sopro", Var::dicio({{"gota", 0.05}, {"enchente", 0.06}, {"reumatismo", 0.55}})}
+			})},
+			{"perguntas", Var::lista({"dedao"_t, "batata_da_perna"_t, "agua_suja"_t, "pula_de_junta"_t})},
+			{"exames", Var::dicio({{"olho_de_gema", Var::dicio({{"nivel", 1}})}, {"sopro", Var::dicio({{"nivel", 2}})}})},
+			{"remedios", Var::lista({"colchico"_t, "agua_e_vigia"_t, "salgueiro"_t, "sangria"_t, "repouso"_t})}
 		})},
 		{"nervos", Var::dicio({
 			{"peso", 11},
@@ -246,10 +268,24 @@ void Casos::preparar() {
 		{"feijao", 1},
 		{"cuidado", 1},
 		{"caldo", 1},
-		{"limpar_ferida", 1}
+		{"limpar_ferida", 1},
+		{"colchico", 2},
+		{"salgueiro", 2},
+		{"agua_e_vigia", 1}
 	});
-	REMEDIOS_DA_MALETA = Var::lista({"quinino"_t, "xarope"_t, "ferro"_t, "vermifugo"_t, "cuidado"_t, "limpar_ferida"_t, "tirar_espinho"_t, "sangria"_t});
-	EXAMES_DA_MALETA = Var::lista({"pulmao"_t, "mancha"_t, "reflexo"_t, "ovos"_t, "pupila"_t});
+	REMEDIOS_DA_MALETA = Var::lista({
+		"quinino"_t,
+		"xarope"_t,
+		"ferro"_t,
+		"vermifugo"_t,
+		"cuidado"_t,
+		"limpar_ferida"_t,
+		"tirar_espinho"_t,
+		"sangria"_t,
+		"colchico"_t,
+		"salgueiro"_t
+	});
+	EXAMES_DA_MALETA = Var::lista({"pulmao"_t, "sopro"_t, "mancha"_t, "reflexo"_t, "ovos"_t, "pupila"_t});
 	PASSOS_DA_MALETA = Var::lista({"costurar"_t, "pinca"_t, "gole"_t});
 	CRUEIS = Var::dicio({{"asilo", -8}, {"sangria", -3}});
 	PASSOS_POSSIVEIS = 4;

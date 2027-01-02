@@ -382,7 +382,7 @@ func passeio(lugar: Node3D) -> void:
 		var angulo := TAU * i / 6 + 0.3
 		var raio := Vector3(sin(angulo), 0, cos(angulo))
 		banco(lugar, raio * 6.0, angulo)
-		mapa.caatinga.plantar_uma(["carnauba", "juazeiro"][i % 2], lugar.position + raio * 9.0, 0.95)
+		mapa.caatinga.plantar_uma(["coqueiro", "juazeiro"][i % 2], lugar.position + raio * 9.0, 0.95)
 
 
 func junta(lugar: Node3D) -> void:
@@ -417,7 +417,7 @@ func farol(lugar: Node3D) -> void:
 func praia() -> void:
 	var areia := PlaneMesh.new()
 	areia.size = Vector2(500, 60)
-	forma(areia, Vector3(0, 0.015, PRAIA + 30), Materiais.areia(Color("ecdcb4")), self)
+	forma(areia, Vector3(0, 0.015, PRAIA + 30), Materiais.areia(Color("cbb792")), self)
 	var plano := PlaneMesh.new()
 	plano.size = Vector2(700, 300)
 	var oceano := forma(plano, Vector3(0, 0.03, MAR + 150), agua(Color("2f7f8f")), self)
@@ -429,6 +429,12 @@ func praia() -> void:
 		var faixa := PlaneMesh.new()
 		faixa.size = Vector2(500, 0.7)
 		espumas.append(forma(faixa, Vector3(0, 0.04 + 0.004 * i, MAR), branca, self))
+	var coqueiros: Array[Transform3D] = []
+	for i in 22:
+		var x := -56.0 + 5.3 * i
+		if absf(x) > 4.0 and absf(x - PIER.get_center().x) > 3.0:  # a estrada e o trapiche ficam livres
+			coqueiros.append(Transform3D(Basis(Vector3.UP, i * 2.4), Vector3(x, 0, 596.5 + 3.5 * sin(i * 2.1))))
+	mapa.caatinga.semear("coqueiro", 0, coqueiros)
 	var madeira := Materiais.madeira(Color("7a6248"))
 	var meio := PIER.get_center()
 	bloco(Vector3(PIER.size.x, 0.06, PIER.size.y), Vector3(meio.x, 0.08, meio.y), madeira, self)

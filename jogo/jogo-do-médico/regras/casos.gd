@@ -31,6 +31,25 @@ const TIPOS := {
 		"perguntas": ["palidez", "barriga_alta", "dormencia", "engolir"],
 		"exames": {"mancha": {"nivel": 2, "item": "lupa"}, "reflexo": {"item": "martelo_de_reflexo"}, "ovos": {"item": "microscopio"}},
 		"remedios": ["ferro", "vermifugo", "feijao", "cuidado", "caldo", "repouso"]},
+	# A queixa é uma só, a perna que dói, e a pista é onde: no dedão, na batata da perna ou pulando de junta em junta.
+	# "Enchente" é a leptospirose, que só foi descrita em 1886. Em 1878 ela não tinha este nome, nem remédio.
+	"pernas": {"peso": 9, "dia": 2,
+		"doencas": {
+			"gota": {"nome": "gota", "chance": 0.38, "remedio": "colchico", "grave": false},
+			"enchente": {"nome": "febre da enchente", "chance": 0.27, "remedio": "agua_e_vigia"},
+			"reumatismo": {"nome": "reumatismo", "chance": 0.35, "remedio": "salgueiro", "grave": false},
+		},
+		"sinais": {
+			"dedao": {"gota": 0.90, "enchente": 0.04, "reumatismo": 0.12},
+			"batata_da_perna": {"gota": 0.08, "enchente": 0.90, "reumatismo": 0.20},
+			"agua_suja": {"gota": 0.12, "enchente": 0.88, "reumatismo": 0.15},
+			"pula_de_junta": {"gota": 0.10, "enchente": 0.10, "reumatismo": 0.88},
+			"olho_de_gema": {"gota": 0.03, "enchente": 0.75, "reumatismo": 0.04},
+			"sopro": {"gota": 0.05, "enchente": 0.06, "reumatismo": 0.55},
+		},
+		"perguntas": ["dedao", "batata_da_perna", "agua_suja", "pula_de_junta"],
+		"exames": {"olho_de_gema": {"nivel": 1}, "sopro": {"nivel": 2}},
+		"remedios": ["colchico", "agua_e_vigia", "salgueiro", "sangria", "repouso"]},
 	"nervos": {"peso": 11, "dia": 2, "pratica": "carisma", "leves": true,
 		"doencas": {
 			"luto": {"nome": "tristeza de luto", "chance": 0.32, "remedio": "conversa"},
@@ -103,10 +122,10 @@ const TIPOS := {
 }
 
 # Em moedas. Os cinco remédios do começo têm o preço em regras/partida.gd.
-const CUSTOS := {"ferro": 2, "vermifugo": 2, "feijao": 1, "cuidado": 1, "caldo": 1, "limpar_ferida": 1}
+const CUSTOS := {"ferro": 2, "vermifugo": 2, "feijao": 1, "cuidado": 1, "caldo": 1, "limpar_ferida": 1, "colchico": 2, "salgueiro": 2, "agua_e_vigia": 1}
 # O que só se faz com a maleta: os vidros, o metal e a linha. O resto sai das mãos, da cozinha ou da conversa.
-const REMEDIOS_DA_MALETA: Array[String] = ["quinino", "xarope", "ferro", "vermifugo", "cuidado", "limpar_ferida", "tirar_espinho", "sangria"]
-const EXAMES_DA_MALETA: Array[String] = ["pulmao", "mancha", "reflexo", "ovos", "pupila"]
+const REMEDIOS_DA_MALETA: Array[String] = ["quinino", "xarope", "ferro", "vermifugo", "cuidado", "limpar_ferida", "tirar_espinho", "sangria", "colchico", "salgueiro"]
+const EXAMES_DA_MALETA: Array[String] = ["pulmao", "sopro", "mancha", "reflexo", "ovos", "pupila"]
 const PASSOS_DA_MALETA: Array[String] = ["costurar", "pinca", "gole"]
 # Remédios que nunca servem, e o que fazem à honra na hora.
 const CRUEIS := {"asilo": -8, "sangria": -3}

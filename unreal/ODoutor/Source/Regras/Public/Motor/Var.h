@@ -124,6 +124,7 @@ public:
 	void sort() const;
 	void sort_custom(const Var& vem_antes) const;
 	Var max() const;
+	Var max(const Var& b) const;  // de dois vetores, o maior em cada eixo
 	Var min() const;
 	Var filter(const Var& f) const;
 	Var map(const Var& f) const;
@@ -162,11 +163,17 @@ public:
 	Var length_squared() const;
 	Var distance_to(const Var& b) const;
 	Var dot(const Var& b) const;
+	Var cross(const Var& b) const;
+	Var orthogonal() const;
+	Var cubic_interpolate(const Var& ate, const Var& antes, const Var& depois, const Var& t) const;
+	Var move_toward(const Var& ate, const Var& passo) const;
+	Var limit_length(const Var& maximo) const;
 	Var normalized() const;
 	Var rotated(const Var& eixo_ou_angulo, const Var& angulo = Var()) const;
 	Var lerp(const Var& ate, const Var& t) const;
 	Var lightened(const Var& quanto) const;
 	Var darkened(const Var& quanto) const;
+	Var get_luminance() const;
 	Var to_html(const Var& com_transparencia = true) const;
 	Var pick_random() const;
 	Var has_point(const Var& ponto) const;
@@ -325,6 +332,7 @@ struct REGRAS_API Objeto : std::enable_shared_from_this<Objeto> {
 	virtual Var chama(const std::string& nome, const Args& a);
 	virtual bool tem(const std::string&) const { return false; }
 	virtual bool tem_metodo(const std::string&) const { return false; }
+	virtual Var vezes(const Var&) const { return Var(); }  // giro * vetor. Os outros objetos não entram em contas
 	Var eu();
 };
 
@@ -507,6 +515,7 @@ inline Var ceilf_(const Var& a) { return std::ceil(a.f()); }
 inline Var roundf_(const Var& a) { return std::round(a.f()); }
 inline Var sin_(const Var& a) { return std::sin(a.f()); }
 inline Var cos_(const Var& a) { return std::cos(a.f()); }
+inline Var acos_(const Var& a) { return std::acos(a.f()); }
 inline Var exp_(const Var& a) { return std::exp(a.f()); }
 inline Var log_(const Var& a) { return std::log(a.f()); }
 inline Var sqrt_(const Var& a) { return std::sqrt(a.f()); }
@@ -515,6 +524,20 @@ inline Var rad_to_deg_(const Var& a) { return a.f() * (180.0 / PI_); }
 inline Var pow_(const Var& a, const Var& b) { return std::pow(a.f(), b.f()); }
 inline Var atan2_(const Var& a, const Var& b) { return std::atan2(a.f(), b.f()); }
 inline Var signi_(const Var& a) { return a.i() > 0 ? 1 : a.i() < 0 ? -1 : 0; }
+inline Var signf_(const Var& a) { return a.f() > 0 ? 1.0 : a.f() < 0 ? -1.0 : 0.0; }
+// A curva que passa por quatro pontos: "antes" e "depois" dizem com que inclinação ela chega e sai.
+template <class N>
+N cubica(N de, N ate, N antes, N depois, N t) {
+	return N(0.5) * ((de * N(2)) + (-antes + ate) * t + (N(2) * antes - N(5) * de + N(4) * ate - depois) * (t * t) + (-antes + N(3) * de - N(3) * ate + depois) * (t * t * t));
+}
+inline Var cubic_interpolate_(const Var& de, const Var& ate, const Var& antes, const Var& depois, const Var& t) {
+	return cubica(de.f(), ate.f(), antes.f(), depois.f(), t.f());
+}
+inline Var move_toward_(const Var& de, const Var& ate, const Var& passo) {
+	const double falta = ate.f() - de.f();
+	return std::fabs(falta) <= passo.f() ? ate.f() : de.f() + (falta > 0 ? passo.f() : -passo.f());
+}
+REGRAS_API Var lerp_angle_(const Var& de, const Var& ate, const Var& t);
 inline Var lerpf_(const Var& a, const Var& b, const Var& t) { return a.f() + (b.f() - a.f()) * t.f(); }
 inline Var is_equal_approx_(const Var& a, const Var& b) {
 	const double folga = 0.00001 * std::fabs(a.f());
@@ -543,8 +566,26 @@ REGRAS_API void print_(const Var& a, const Var& b = "", const Var& c = "", const
 
 // --- Os vetores prontos e o que fala com o computador --------------------------------
 
-struct REGRAS_API Vector2 { static const Var ZERO_, RIGHT_; };
-struct REGRAS_API Vector3 { static const Var ZERO_, UP_, RIGHT_, INF_; };
+struct REGRAS_API Vector2 {
+	static const Var ZERO_, RIGHT_;
+	static Var from_angle(const Var& angulo);
+};
+struct REGRAS_API Vector3 { static const Var ZERO_, ONE_, UP_, DOWN_, RIGHT_, INF_; };
+struct REGRAS_API Color {
+	static const Var WHITE_;
+	static Var from_hsv(const Var& matiz, const Var& viva, const Var& clara);
+	static Var html_is_valid(const Var& texto);
+};
+// Um giro: para onde vão os três eixos. giro * vetor gira o vetor.
+struct REGRAS_API Basis : Objeto {
+	static const Var IDENTITY_;
+	static Var from_euler(const Var& giros);  // primeiro em z, depois em x, depois em y, como no Godot
+	float x[3] = {1, 0, 0}, y[3] = {0, 1, 0}, z[3] = {0, 0, 1};
+	Basis() {}
+	Basis(const Var& ex, const Var& ey, const Var& ez);
+	Var vezes(const Var& v) const override;
+	Var chama(const std::string& nome, const Args& a) override;  // get_euler
+};
 
 struct REGRAS_API FileAccess {
 	static const Var READ_, WRITE_, READ_WRITE_;

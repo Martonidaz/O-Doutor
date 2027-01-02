@@ -339,6 +339,36 @@ def campo():
     guardar("mugido", (1 - boca) * fechado + boca * aberto, 0.7)
 
 
+def doentes():
+    """Os barulhos do corpo: tosse, espirro, soluço de choro, gemido e soluço de bêbado. Ninguém foi gravado."""
+    global acaso
+    acaso = np.random.default_rng(1881)
+    # A tosse é o ar preso que escapa: um estalo, um sopro áspero e um resto de voz. Três, cada uma mais fraca.
+    n = int(0.3 * TAXA)
+    uma = cair(filtro(ruido(0.3), 350, 3200), 0.045) + 0.9 * cair(garganta(np.linspace(190, 95, n), [(620, 260, 1), (1250, 400, 0.6)], 0.3, 1.2), 0.07)
+    tosse = np.zeros(int(1.5 * TAXA))
+    for quando, forca in [(0, 1), (0.36, 0.8), (0.78, 0.6)]:
+        somar(tosse, uma, quando, forca)
+    guardar("tosse", tosse, 0.55)
+    # O espirro: o ar entra chiando e subindo, para um instante e sai todo.
+    entra = filtro(ruido(0.75), 900, 3000) * np.linspace(0, 1, int(0.75 * TAXA)) ** 2 * 0.35
+    sai = cair(filtro(ruido(0.5), 1200, 7000), 0.07) + 0.7 * cair(garganta(np.linspace(330, 150, int(0.5 * TAXA)), [(500, 220, 1), (1900, 500, 0.6)], 0.5, 0.5), 0.08)
+    espirro = np.zeros(int(1.5 * TAXA))
+    somar(espirro, entra, 0)
+    somar(espirro, sai, 0.86)
+    guardar("espirro", espirro, 0.5)
+    soluco = np.zeros(int(1.8 * TAXA))
+    for quando, forca in [(0, 0.7), (0.34, 0.9), (0.62, 1), (1.15, 0.6)]:
+        n = int(0.22 * TAXA)
+        somar(soluco, garganta(np.linspace(250, 205, n), [(480, 200, 1), (1100, 350, 0.4)], 0.22, 0.4) + 0.3 * filtro(ruido(0.22), 800, 3000) * np.linspace(1, 0, n), quando, forca)
+    guardar("soluco", soluco, 0.35)
+    n = int(1.1 * TAXA)
+    t = np.linspace(0, 1, n)
+    guardar("gemido", garganta(150 + 26 * np.sin(np.pi * t) - 30 * t, [(430, 180, 1), (900, 300, 0.35), (2300, 600, 0.1)], 1.1, 0.35), 0.35)
+    n = int(0.14 * TAXA)
+    guardar("solucinho", np.concatenate([garganta(np.linspace(210, 420, n), [(600, 250, 1), (1400, 400, 0.5)], 0.14), np.zeros(n)]), 0.35)
+
+
 if __name__ == "__main__":
-    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, assombros, estrada, campo]:
+    for fabrica in [passos, portas, objetos, bichos, falas, ambientes, tempestade, lendas, assombros, estrada, campo, doentes]:
         fabrica()

@@ -177,7 +177,8 @@ static bool desembrulhar_ate(const std::string& d, size_t& i, Var& v, int fundo)
 		}
 		return true;
 	};
-	switch (static_cast<Tipo>(cabeca & 0xFF)) {
+	constexpr uint32_t TEXTO_CURTO = 21;  // &"Peito": para nós, um texto como os outros
+	switch (static_cast<Tipo>((cabeca & 0xFF) == TEXTO_CURTO ? static_cast<uint32_t>(Tipo::TEXTO) : cabeca & 0xFF)) {
 		case Tipo::NADA: v = Var(); return true;
 		case Tipo::BOOL: if (!ler32(d, i, n)) { return false; } v = n != 0; return true;
 		case Tipo::INT:
@@ -209,6 +210,11 @@ static bool desembrulhar_ate(const std::string& d, size_t& i, Var& v, int fundo)
 			return true;
 		}
 		case Tipo::VETOR3: if (!floats(3)) { return false; } v = Var::vector3(f[0], f[1], f[2]); return true;
+		case Tipo::COR:
+			if (!floats(4)) { return false; }
+			v = Color::WHITE_;
+			for (int k = 0; k < 4; ++k) { v.por(k, f[k]); }
+			return true;
 		case Tipo::BYTES: if (!ler_bytes(d, i, b)) { return false; } v = Var::bytes(std::vector<uint8_t>(b.begin(), b.end())); return true;
 		case Tipo::LISTA: {
 			if (!pular_tipo(d, i, cabeca >> 16 & 3) || !ler32(d, i, n)) { return false; }

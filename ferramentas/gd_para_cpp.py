@@ -26,9 +26,14 @@ SAIDA = RAIZ / "unreal/ODoutor/Source/Regras"
 # No Unreal, a versão deles é escrita à mão ou ainda não veio.
 FORA = {"idioma", "rede", "tratamento", "vila_junta"}
 # Só existem para a árvore de cenas do Godot.
-FUNCOES_FORA = {("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar"), ("briga", "no_feminino")}
+FUNCOES_FORA = {("tracos", "em_fila"), ("partida", "_ready"), ("aparencia", "vestir"), ("aparencia", "por"), ("aparencia", "copiar"), ("briga", "no_feminino"),
+    ("corpo", "tinta"), ("corpo", "ficha"), ("corpo", "montar"), ("corpo", "buscar"),
+    ("jeitos", "e_meu"), ("jeitos", "viver"), ("jeitos", "cacoete"), ("jeitos", "soar"), ("jeitos", "falar")}
+# Uma forma, aqui, não vira malha do Godot: quem a transforma em triângulos do Unreal é Motor/Mundo.cpp.
+CORPOS_TROCADOS = {("malha", "fechar"): "\treturn null if pontos.is_empty() else self\n"}
 # De fora da pasta regras/, mas também só de contas: o sorteio de como cada um se parece e o diário das consultas.
-DE_OUTRAS_PASTAS = ["vila/aparencia.gd", "registro/diario.gd"]
+DE_OUTRAS_PASTAS = ["vila/tracos.gd", "vila/aparencia.gd", "registro/diario.gd",
+    "vila/malha.gd", "vila/rosto.gd", "vila/corpo.gd", "vila/jeitos.gd"]  # o corpo esculpido, para quem adoece no meio do jogo
 # As telas e as conversas, que no Godot são cenas. Em C++ elas andam sobre Motor/Tela.h, e o Unreal só as desenha.
 # O nome novo é preciso quando já há um arquivo de regras com o mesmo.
 TELAS = {"telas/consulta.gd": "consulta", "vila/prosa.gd": "conversa", "vila/caderno.gd": "caderno"}
@@ -98,6 +103,8 @@ def ler(fonte):
         if tipo == "comentario":
             comentarios[linha] = (texto[1:].strip(), inicio)
         else:
+            if tipo == "texto" and texto[0] == "&":  # &"Peito" é só um jeito mais rápido de o Godot comparar textos
+                texto = texto[1:]
             palavras.append(Palavra(tipo, texto, linha, recuo, primeira))
             primeira = False
         inicio = False
@@ -440,16 +447,20 @@ def nome_da_classe(caminho):
 
 
 def com_recortes(fonte):
-    """Troca cada linha "# recorta vila/vila.gd: contar faixa" pelas funções com esses nomes, copiadas do jogo."""
+    """Troca cada linha "# recorta vila/vila.gd: contar faixa" pelas funções e tabelas com esses nomes, copiadas do jogo."""
     for pedido in re.findall(r"^# recorta (\S+): (.+)$", fonte, re.M):
         linhas = (REGRAS.parent / pedido[0]).read_text(encoding="utf-8").split("\n")
         for nome in pedido[1].split():
-            inicio = next((i for i, l in enumerate(linhas) if re.match(rf"(static )?func {nome}\(", l)), None)
+            inicio = next((i for i, l in enumerate(linhas) if re.match(rf"((static )?func {nome}\(|const {nome}\b)", l)), None)
             if inicio is None:
-                raise Erro(f"{pedido[0]} não tem mais a função {nome}")
+                raise Erro(f"{pedido[0]} não tem mais {nome}")
             fim = inicio + 1
-            while fim < len(linhas) and (linhas[fim] == "" or linhas[fim].startswith("\t")):
-                fim += 1
+            if linhas[inicio].startswith("const"):  # uma tabela vai até fechar a última chave
+                while linhas[inicio:fim] and sum(l.count("{") + l.count("[") - l.count("}") - l.count("]") for l in linhas[inicio:fim]) > 0:
+                    fim += 1
+            else:
+                while fim < len(linhas) and (linhas[fim] == "" or linhas[fim].startswith("\t")):
+                    fim += 1
             while inicio and linhas[inicio - 1].startswith("# ") and not linhas[inicio - 1].startswith("# ---"):
                 inicio -= 1
             fonte += "\n\n" + "\n".join(linhas[inicio:fim]).rstrip() + "\n"
@@ -522,7 +533,12 @@ class Classe:
                 l.exigir("(")
                 parametros = l.parametros()
                 volta = l.tipo() if l.aceitar("->") else None
+                antes = l.i
                 corpo = l.corpo(0)
+                if (self.arquivo, nome) in CORPOS_TROCADOS:
+                    corpo = Leitor(ler("x:\n" + CORPOS_TROCADOS[self.arquivo, nome])[0][1:]).corpo(0)
+                if (self.arquivo, nome) in FUNCOES_FORA:
+                    self.esquecer(linha, l.p[max(antes, l.i - 1)].linha)
                 if nome == "_ready":
                     corpo = self.prontos + corpo
                 if (self.arquivo, nome) not in FUNCOES_FORA:
@@ -530,6 +546,13 @@ class Classe:
                         "linha": linha, "estatica": estatica})
             else:
                 raise Erro(f"não esperava {palavra} fora de uma função")
+
+    def esquecer(self, de, ate):
+        """Os comentários de uma função que não vem vão embora com ela: os de dentro e os que estão colados em cima."""
+        while de - 1 in self.comentarios and self.comentarios[de - 1][1]:
+            de -= 1
+        for l in range(de, ate + 1):
+            self.comentarios.pop(l, None)
 
 
 # --- 3. Escrever -------------------------------------------------------------
@@ -541,11 +564,12 @@ distance_to length length_squared find slice count sort_custom append_array redu
 get_or_add clear resize replace remove_at pop_front normalized map is_zero_approx has_method has_all is_equal_approx bind dot lerp has_point get_base_dir back
 trim_prefix to_utf8_buffer to_upper to_lower strip_edges rotated sort path_join max min left right is_valid_int to_int get_slice_count
 front trim_suffix repeat md5_text hex_encode lightened darkened to_html pick_random find_key clamp call contains reverse insert shuffle unicode_at rfind hash join substr capitalize is_valid_float to_float
-is_valid unbind capitalize find_custom""".split())
-DO_MOTOR = {"FileAccess", "DirAccess", "JSON", "Time", "ResourceLoader", "ProjectSettings", "Crypto"}
+is_valid unbind capitalize find_custom cross cubic_interpolate orthogonal get_luminance move_toward limit_length""".split())
+DO_MOTOR = {"FileAccess", "DirAccess", "JSON", "Time", "ResourceLoader", "ProjectSettings", "Crypto", "Basis", "Color", "Vector2"}
 FUNCOES_DO_MOTOR = set("""absf absi abs atan2 ceili cos clampf clampi error_string exp floori fposmod hash lerpf log maxf maxi max min
 minf mini posmod pow push_error push_warning rand_from_seed randi randf seed range roundi signi sign sin smoothstep snappedf sqrt str typeof
-fmod floor ceil round is_instance_valid deg_to_rad rad_to_deg floorf ceilf roundf is_equal_approx is_zero_approx print printerr""".split())
+fmod floor ceil round is_instance_valid deg_to_rad rad_to_deg floorf ceilf roundf is_equal_approx is_zero_approx print printerr
+acos signf cubic_interpolate move_toward lerp_angle""".split())
 DO_NO = set("""add_child get_child get_children get_child_count get_node get_node_or_null remove_child queue_free show hide grab_focus
 visible anchor_left set_meta get_meta name""".split())
 FORCA = {"||": 1, "&&": 2, "|": 3, "^": 4, "&": 5, "==": 6, "!=": 6, "<": 7, ">": 7, "<=": 7, ">=": 7, "<<": 8, ">>": 8,
@@ -742,7 +766,7 @@ class Escritor:
                 return self.funcao_solta(outra, nome)
             if outra:
                 return f"{outra.nome}::{limpo(nome)}"
-            if base[1] in ("Vector2", "Vector3", "Vector2i", "FileAccess"):
+            if base[1] in ("Vector2", "Vector3", "Vector2i", "FileAccess", "Basis", "Color"):
                 return f"{base[1]}::{nome}_"
             if base[1] == "self":
                 return limpo(nome)
@@ -766,6 +790,10 @@ class Escritor:
             return f"{TIPOS[nome]}({self.argumentos(args)})"
         if nome == "PackedByteArray":
             return "Var::bytes()"
+        if nome in ("PackedVector2Array", "PackedVector3Array", "PackedColorArray"):
+            return "Var::lista({})"
+        if nome == "Basis":
+            return f"novo<Basis>({self.argumentos(args)})"
         if nome in ("Array", "PackedInt32Array") and not args:
             return "Var::lista({})" if nome == "Array" else "Var::lista_de(0)"
         if nome in ("Array", "PackedInt32Array"):

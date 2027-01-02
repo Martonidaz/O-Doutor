@@ -1511,7 +1511,7 @@ func testar_fichas() -> void:
 	conferir("os %d nomes do jogo têm ficha" % nomes.size(), sem_ficha, [])
 
 	# Um erro de digitação ("bigodde") não quebra o jogo, só some com o bigode. Por isso o teste procura a palavra no código.
-	var codigo := FileAccess.get_file_as_string("res://vila/corpo.gd")
+	var codigo := FileAccess.get_file_as_string("res://vila/corpo.gd") + FileAccess.get_file_as_string("res://vila/rosto.gd")
 	var errados: Array[String] = []
 	var vistos := {}
 	var repetidos: Array[String] = []
@@ -2308,7 +2308,7 @@ func testar_casos() -> void:
 	for i in 1000:
 		var tipo := Casos.sortear_por_peso(Casos.pesos_dos_tipos(5), i / 1000.0)
 		sorteios[tipo] = sorteios.get(tipo, 0) + 1
-	conferir("os pesos viram frequências", absf(sorteios.doente / 1000.0 - 48.0 / 112.0) < 0.01, true)
+	conferir("os pesos viram frequências", absf(sorteios.doente / 1000.0 - 48.0 / 121.0) < 0.01, true)
 
 
 func testar_feridas() -> void:

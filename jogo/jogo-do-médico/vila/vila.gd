@@ -10,6 +10,7 @@ const ARQUIVO_DA_CONSULTA := "res://textos/consulta.json"
 const ARQUIVO_DAS_CONVERSAS := "res://textos/conversas.json"
 const Doencas = preload("res://regras/doencas.gd")
 const Casos = preload("res://regras/casos.gd")
+const Quadro = preload("res://regras/quadro.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Vista = preload("res://regras/vista.gd")
 const Historia = preload("res://regras/historia.gd")
@@ -155,6 +156,7 @@ func _ready() -> void:
 	tonho.ficar_na_rua()
 	$Pacientes/Filha.ficar_na_rua()
 	moradas.comecar(self)
+	adoecer_a_rua()
 	sentimentos.comecar(self)
 	add_child(joao)
 	joao.comecar(self)
@@ -315,12 +317,55 @@ func receber_paciente() -> void:
 	Aparencia.vestir($Pacientes/Filha, "parente de " + ficha.nome, roupa_de(ficha.veste_parente))
 	objetivo.text = textos.objetivo.format({"nome": ficha.nome, "cidade": Cidades.LISTA[Partida.cidade].nome})
 	var vez: Dictionary = Partida.atendimento()
+	vez.quadro = quadro_da_vez(vez, ficha.id)
 	$Encenacao.preparar(vez, tonho)
+	Som.doentes = {ficha.nome: vez.quadro.get("voz", {})}
 	var t: Dictionary = textos_dos_casos
 	var qual: String = "volta" if vez.volta else vez.tipo
 	if t.objetivo.has(qual):
 		objetivo.text = Cidades.LISTA[Partida.cidade].nome + ". " + t.objetivo[qual].format({"nome": ficha.nome,
 			"bicho": t.bichos.get(vez.get("bicho", ""), ""), "ferida": Casos.nome_de(vez.doenca) if vez.tipo == "ferida" else ""})
+
+
+# O corpo adoece antes de a consulta começar: a doença é sorteada aqui, e a tela da consulta usa a mesma.
+func quadro_da_vez(vez: Dictionary, id: String) -> Dictionary:
+	if vez.tipo in ["bicho", "pedido"]:
+		return {}
+	var tabela: Dictionary = Casos.TIPOS[vez.tipo]
+	if not vez.has("sorteado"):
+		var dado := RandomNumberGenerator.new()
+		dado.seed = hash([Partida.semente, Partida.dia, Partida.atendidos_hoje, id, "doença"])
+		vez.sorteado = {"doenca": vez.doenca, "sinais": Doencas.sinais_de(vez.doenca, dado, tabela.sinais)} if vez.doenca != "" \
+			else Doencas.sortear(dado, Partida.chove(), tabela.doencas, tabela.sinais)
+	return Quadro.de(vez.sorteado.doenca, vez.sorteado.sinais, vez.fase, id)
+
+
+# De manhã, cada um acorda como a doença o deixou.
+func adoecer_a_rua() -> void:
+	for id: String in Partida.prontuario:
+		var boneco: Node3D = moradas.na_rua(id)
+		if boneco:
+			adoecer(boneco, id)
+
+
+# Quem se tratou com o doutor anda pela vila melhorando, ou piorando, à vista de todos.
+func adoecer(boneco: Node3D, id: String) -> void:
+	var quadro := quadro_na_rua(id)
+	if not quadro.is_empty() or boneco.feicoes.has("quadro"):
+		boneco.adoecer(quadro)
+	Som.doentes[ficha_de(id).get("nome", id)] = quadro.get("voz", {})
+
+
+func quadro_na_rua(id: String) -> Dictionary:
+	var pendente := {}
+	for caso in Partida.pendentes:
+		if caso.paciente == id:
+			pendente = caso
+	var retorno := {}
+	for volta in Partida.retornos:
+		if volta.paciente == id:
+			retorno = volta
+	return Quadro.na_vila(Partida.prontuario.get(id, {}).get("casos", []), pendente, retorno, Partida.dia, id)
 
 
 # A roupa escrita em consulta.json, com os nomes que o boneco usa.
@@ -825,6 +870,7 @@ func passar_a_noite(virar: Callable) -> void:
 			return  # caiu no meio do tiroteio: o perigo já cuida do resto
 	borboleta.fim_do_dia()
 	virar.call()
+	adoecer_a_rua()
 	Partida.guardar()
 	get_tree().reload_current_scene()
 
@@ -1141,6 +1187,13 @@ func abrir_consulta() -> void:
 func encenar(acao: String, quem: Dictionary) -> void:
 	var elenco: Array[Node3D] = [jogador.boneco, tonho, $Pacientes/Filha]
 	await $Encenacao.encenar(acao, elenco, camera_da_conversa, quem)
+	aliviar(acao)
+
+
+func aliviar(acao: String) -> void:
+	var quadro: Dictionary = tonho.feicoes.get("quadro", {})
+	if not quadro.is_empty() and acao != "admitir":
+		tonho.adoecer(Quadro.aliviado(quadro, acao))
 
 
 func fechar_consulta(tela: Control) -> void:

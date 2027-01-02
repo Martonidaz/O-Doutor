@@ -44,10 +44,28 @@ void Passada::preparar() {
 		{"saltitante", Var::dicio({{"abre", 0.50}, {"bracos", 1.3}, {"ginga", 0.03}, {"torce", 0.08}, {"pula", 0.07}})},
 		{"vaqueiro", Var::dicio({{"abre", 0.36}, {"bracos", 0.7}, {"ginga", 0.075}, {"torce", 0.08}, {"arqueia", 0.13}})},
 		{"leve", Var::dicio({{"abre", 0.36}, {"bracos", 0.6}, {"ginga", 0.045}, {"torce", 0.10}})},
+		{"duro", Var::dicio({
+			{"abre", 0.15},
+			{"bracos", 0.2},
+			{"ginga", 0.07},
+			{"torce", 0.0},
+			{"inclina", 0.07},
+			{"arqueia", 0.06}
+		})},
+		{"pisa_algodao", Var::dicio({
+			{"abre", 0.28},
+			{"bracos", 0.5},
+			{"ginga", 0.06},
+			{"torce", 0.03},
+			{"inclina", 0.05},
+			{"pula", 0.03},
+			{"tomba", 0.05}
+		})},
 		{"bebado", Var::dicio({{"abre", 0.30}, {"bracos", 0.9}, {"ginga", 0.06}, {"torce", 0.10}, {"tomba", 0.13}})}
 	});
 }
 
+// Do beribéri: o pé dorme, e a perna sobe demais para ele não arrastar.
 // Quanto a perna abre nesta velocidade. Correr abre mais, até um limite.
 Flu Passada::abertura(Var jeito, Flu velocidade) {
 	return jeito.at("abre") * clampf_(velocidade / 1.4, 0.0, 1.75);
@@ -65,10 +83,29 @@ Flu Passada::queda(Flu perna, Flu a) {
 	return perna * (1.0 - cos_(a));
 }
 
+// O nome do andar diz o grosso; estes números dizem de quem ele é. Cada traço vai de -1 a 1 (vila/tracos.gd).
+// cabeca: quanto a cabeça balança; abertos: os braços longe do corpo; cotovelo: quanto ele dobra, em radianos
+// um_lado: um braço balança mais que o outro; pontas: os pés para fora (ou para dentro)
+Var Passada::pessoal(Var jeito, Var andar) {
+	Fixo novo_ = jeito.duplicate();
+	novo_["abre"] = jeito.at("abre") * (1.0 + 0.16 * andar.at("abre"));
+	novo_["bracos"] = jeito.at("bracos") * (1.0 + 0.45 * andar.at("balanca"));
+	novo_["ginga"] = maxf_(0.0, jeito.at("ginga") * (1.0 + 0.4 * andar.at("ginga")) + 0.015 * andar.at("ginga"));
+	novo_["torce"] = maxf_(0.0, jeito.at("torce") * (1.0 + 0.4 * andar.at("torce")) + 0.03 * andar.at("torce"));
+	novo_["inclina"] = jeito.get("inclina"_t, 0.0) + 0.035 * andar.at("inclina");
+	novo_["cabeca"] = 0.03 + 0.03 * andar.at("cabeca");
+	novo_["abertos"] = 0.10 + 0.09 * andar.at("abertos");
+	novo_["cotovelo"] = 0.30 + 0.28 * andar.at("cotovelo");
+	novo_["um_lado"] = 0.28 * andar.at("um_lado");
+	novo_["pontas"] = 0.10 + 0.14 * andar.at("pontas");
+	return novo_;
+}
+
 static const Classe::Registro registro_Passada("passada", {
 	{"abertura", [](const Args& a) -> Var { return Var(Passada::abertura(a[0], a[1])); }},
 	{"cadencia", [](const Args& a) -> Var { return Var(Passada::cadencia(a[0], a[1])); }},
 	{"queda", [](const Args& a) -> Var { return Var(Passada::queda(a[0], a[1])); }},
+	{"pessoal", [](const Args& a) -> Var { return Var(Passada::pessoal(a[0], a[1])); }},
 }, &Passada::preparar);
 
 }  // namespace doutor

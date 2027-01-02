@@ -29,7 +29,6 @@ const SOLTOS: Array[String] = ["valentao", "morador"]  # os que emendam golpes e
 const ARREBENTA := 2.6  # metros por segundo: jogado contra a mobília com mais que isto, ele a quebra
 # Quanto a arma dele soma no dano, e o golpe que ele dá com ela.
 const DANO_DA_ARMA := {"": 0, "cacete": 4, "facao": 8}
-const DE_MAO_VAZIA: Array[String] = ["soco", "cruzado", "soco", "chute", "cabecada"]
 const FUROU := ["chute", "rasteira", "meia_lua", "martelo"]  # contra este, a guarda não segura
 const DESISTE := 8.0  # segundos sem ver o médico até parar de procurar
 
@@ -328,6 +327,8 @@ func decidir_lutador(delta: float) -> float:
 		return passear()
 	if longe < 5.0 and boneco.luta == 0:
 		Luta.pose(boneco, "guarda")
+	elif longe < 5.0:
+		Luta.balancar(boneco)
 	destino = outro.global_position
 	# Numa emboscada um bate por vez. Os outros rodam em volta, esperando a brecha.
 	if longe < ALCANCE_DO_GOLPE * 1.6 and falta <= 0 and alguem_ja_bate(outro):
@@ -335,7 +336,7 @@ func decidir_lutador(delta: float) -> float:
 	if longe < ALCANCE_DO_GOLPE * 0.85:
 		if falta <= 0:
 			golpe = 0.0
-			gesto = Luta.DA_ARMA[arma] if arma else DE_MAO_VAZIA.pick_random()
+			gesto = Luta.DA_ARMA[arma] if arma else Luta.golpe_de(boneco)
 			Luta.armar(boneco, gesto, PREPARO * 0.8)
 			roda = [-1.0, 1.0].pick_random()
 			return 0.0

@@ -20,13 +20,18 @@ class UFormas : public UObject
 public:
 	bool Ler();
 	UStaticMesh* Forma(int32 Qual);
+	UStaticMesh* Fazer(const doutor::Forma& F);  // uma forma que não está no mundo, como o corpo de quem adoeceu
 	UMaterialInterface* Tinta(int32 Qual);
+	void Verdejar(double Quanto);  // de 0, na seca, a 1, depois da chuva: muda a cor das plantas e do chão
 	static FTransform Lugar(const doutor::Eixos& E);
 
 	doutor::Mundo Mundo;
 
 private:
-	UTexture2D* Textura(const std::string& Nome);
+	UTexture2D* Textura(const std::string& Nome, bool bRelevo = false);
+
+	FLinearColor CorDeHoje(const doutor::Tinta& T) const;
+	double Verde = 0.35;  // o do primeiro dia
 
 	UPROPERTY()
 	TMap<int32, TObjectPtr<UStaticMesh>> Feitas;

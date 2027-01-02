@@ -65,9 +65,17 @@ void FRoteiro::Passar(ADoutor* Doutor, float Segundos)
 	{
 		doutor::Jogo::acertar_hora(Numero(1));
 	}
+	else if (P[0] == TEXT("tempo"))
+	{
+		doutor::Jogo::mudar_tempo(P.IsValidIndex(1) ? ParaRegras(P[1]) : std::string());
+	}
+	else if (P[0] == TEXT("doenca"))
+	{
+		doutor::Jogo::mostrar_doenca(ParaRegras(P[1]));
+	}
 	else if (P[0] == TEXT("foto"))
 	{
-		const doutor::Quadro Q = doutor::Jogo::quadro();
+		const doutor::NaTela Q = doutor::Jogo::quadro();
 		const FVector Onde = Doutor->GetActorLocation();
 		UE_LOG(LogODoutor, Display, TEXT("Foto %s em (%.1f, %.1f, %.1f), às %.1f h, painel: %s"), *P[1], Onde.Y / 100, Onde.Z / 100, -Onde.X / 100, doutor::Jogo::ceu().hora, *Texto(Q.titulo));
 		FScreenshotRequest::RequestScreenshot(Pasta / P[1] + TEXT(".png"), true, false);

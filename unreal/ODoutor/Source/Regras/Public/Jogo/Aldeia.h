@@ -3,6 +3,7 @@
 
 #include "Motor/Tela.h"
 
+#include "Jogo/Rua.h"
 #include "Jogo/Portas.h"
 #include "Jogo/Lida.h"
 #include "Jogo/Joao.h"
@@ -24,6 +25,7 @@ struct REGRAS_API Aldeia : No {
 	Fixo avisou = false;
 	Var leva_para = Var::lista({});
 	Var interlocutor;
+	Fixo quadros = Var::dicio({});
 	Var lugares = Var::dicio({});
 	Var painel;
 	Fixo doutor = Vector3::ZERO_;
@@ -37,6 +39,8 @@ struct REGRAS_API Aldeia : No {
 	Fixo prosa = novo<Conversa>();
 	Fixo caderno = novo<Caderno>();
 	Fixo joao = novo<Joao>();
+	Fixo rua = novo<Rua>();
+	Var donos = Var::dicio({});
 	Fixo vida = novo<Lida>();
 	Fixo sentimentos = Var::dicio({{"textos", Var::dicio({})}});
 	Fixo asseio = Var::dicio({{"textos", Var::dicio({})}});
@@ -75,10 +79,15 @@ struct REGRAS_API Aldeia : No {
 	void agir();
 	void abrir_consulta();
 	void acabou_a_consulta();
+	void ver_os_doentes();
+	void anotar(Tex nome, Var quadro);
+	void encenar(Tex acao, Var quem);
 	void abrir_painel();
 	void fechar_painel(Bol cala = true);
 	void bater(Tex id);
 	void visitar(Var visita);
+	void afagar(Var bicho);
+	void comentar(Flu segundos);
 	void colher(Tex erva);
 	void entrar();
 	void sair();
@@ -105,6 +114,8 @@ struct REGRAS_API Aldeia : No {
 	Flu hora_de_agora();
 	void despedir_falando(Var pessoa, Tex quem, Tex texto);
 	void festejar();
+	Var quadro_da_vez(Var vez, Tex id);
+	Var quadro_na_rua(Tex id);
 };
 
 }  // namespace doutor

@@ -75,14 +75,14 @@ void Doencas::preparar() {
 }
 
 // A chance de cada doença antes de qualquer pergunta. Na chuva a água empoça, o mosquito
-// nasce e a maleita pesa o dobro. Dividir pelo total faz a soma voltar a ser 1.
+// nasce e a maleita pesa o dobro. A água que sobe também lava a toca do rato, e a febre da enchente dobra com ela. Dividir pelo total faz a soma voltar a ser 1.
 // "doencas" e "sinais" são os do consultório de todo dia. Os outros tipos de atendimento, em regras/casos.gd,
 // passam as suas tabelas e usam a mesma conta.
 Var Doencas::de_saida(Bol chove, Var doencas) {
 	Fixo pesos = Var::dicio({});
 	Fixo total = 0.0;
 	for (Tex doenca : cada(doencas)) {
-		pesos[doenca] = doencas.at(doenca).at("chance") * (chove && doenca == "maleita"_t ? Var(2.0) : Var(1.0));
+		pesos[doenca] = doencas.at(doenca).at("chance") * (chove && Var::lista({"maleita"_t, "enchente"_t}).contem(doenca) ? Var(2.0) : Var(1.0));
 		total += pesos.at(doenca);
 	}
 	for (Tex doenca : cada(pesos)) {

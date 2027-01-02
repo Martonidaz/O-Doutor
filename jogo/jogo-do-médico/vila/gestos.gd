@@ -4,6 +4,7 @@ extends Node3D
 
 const Movimento = preload("res://regras/movimento.gd")
 const POSES = preload("res://vila/encenacao.gd").POSES
+const Jeitos = preload("res://vila/jeitos.gd")
 const Encenacao = preload("res://vila/encenacao.gd")
 
 var jogador: CharacterBody3D
@@ -13,7 +14,7 @@ var gesticulando: Dictionary = {}  # cada pessoa que está falando e a animaçã
 
 func _ready() -> void:
 	camera.fov = 50.0
-	camera.far = 150.0
+	camera.far = 320.0
 	add_child(camera)
 
 
@@ -297,6 +298,10 @@ func falar(quem: Node3D) -> void:
 	calar(quem)
 	quem.posando = true
 	var gesto := animacao().set_loops()
+	if not quem.medida.is_empty():  # cada um fala com as mãos do seu jeito
+		Jeitos.falar(quem, gesto)
+		gesticulando[quem] = gesto
+		return
 	var ombro: Node3D = quem.get_node("%BracoE")
 	var cotovelo: Node3D = quem.get_node("%CotoveloE")
 	var pescoco: Node3D = quem.get_node("%Pescoco")
@@ -319,6 +324,8 @@ func calar(quem: Node3D) -> void:
 	gesticulando[quem].kill()
 	gesticulando.erase(quem)
 	braco(quem, "E", "solto", 0.3)
+	if not quem.medida.is_empty():
+		braco(quem, "D", "solto", 0.3)
 	animacao().tween_property(quem.get_node("%Pescoco"), "rotation_degrees", Vector3.ZERO, 0.3)
 	quem.posando = false
 

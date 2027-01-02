@@ -7,18 +7,23 @@ const Materiais = preload("res://vila/materiais.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Lugares = preload("res://regras/lugares.gd")
 
+# Jurema, catingueira e marmeleiro são os mais comuns nos levantamentos da caatinga pernambucana.
+# Palma e carnaúba não entram: a palma só virou ração de gado no século XX, e os carnaubais são de Ceará, Piauí e Rio Grande do Norte.
 # Quantas em cada faixa, e a grossura do tronco que barra o caminho (0 deixa passar).
 const ESPECIES := {
 	"mandacaru": {"quantas": 6, "tronco": 0.3},
 	"facheiro": {"quantas": 3, "tronco": 0.25},
 	"xiquexique": {"quantas": 9, "tronco": 0.5},
 	"coroa": {"quantas": 12, "tronco": 0.0},
-	"palma": {"quantas": 7, "tronco": 0.4},
 	"macambira": {"quantas": 22, "tronco": 0.0},
-	"catingueira": {"quantas": 26, "tronco": 0.12},
+	"catingueira": {"quantas": 22, "tronco": 0.12},
+	"jurema": {"quantas": 26, "tronco": 0.12},
+	"marmeleiro": {"quantas": 20, "tronco": 0.0},
+	"barauna": {"quantas": 2, "tronco": 0.3},
 	"umbuzeiro": {"quantas": 2, "tronco": 0.4},
 	"juazeiro": {"quantas": 2, "tronco": 0.35},
-	"carnauba": {"quantas": 4, "tronco": 0.25},
+	"ouricuri": {"quantas": 3, "tronco": 0.25},
+	"coqueiro": {"quantas": 0, "tronco": 0.2},  # não é do sertão: vila/alem.gd planta na praia
 }
 const VERSOES := 3  # formas diferentes de cada espécie
 const FAIXA := 60.0
@@ -106,5 +111,5 @@ func verdejar(quanto: float) -> void:
 	folha_que_fica.albedo_color = Color(0.95, 0.85, 0.65).lerp(Color.WHITE, quanto)
 	# O capim volta primeiro, e o chão vai ganhando uma penugem verde.
 	Materiais.planta(Color("b59a55")).albedo_color = Color("b59a55").lerp(Color("6f9440"), quanto)
-	Materiais.areia().albedo_color = Color("c79a63").lerp(Color("8f8f50"), quanto * 0.8)
+	Materiais.areia().albedo_color = Color("a67c58").lerp(Color("7f8650"), quanto * 0.7)
 	casca.albedo_color = Color(1.0, 0.93, 0.82).lerp(Color.WHITE, quanto)

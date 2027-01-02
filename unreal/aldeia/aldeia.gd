@@ -3,17 +3,20 @@ extends Node3D
 # É a parte de vila/vila.gd que não depende do motor. O Unreal só mostra o que está aqui dentro.
 # As funções da lista abaixo são copiadas do jogo por ferramentas/gd_para_cpp.py. As outras são desta versão.
 # recorta vila/vila.gd: ficha_de contar faixa tem_conversa conversar chamado propor argumento aceitar dizer
-# recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar
+# recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar quadro_da_vez quadro_na_rua
 
 const Casos = preload("res://regras/casos.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Doencas = preload("res://regras/doencas.gd")
+const Quadro = preload("res://regras/quadro.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Calado = preload("calado.gd")
 const Boneco = preload("boneco.gd")
 const Portas = preload("portas.gd")
 const Joao = preload("joao.gd")
+const Rua = preload("rua.gd")
+const Bichos = preload("res://regras/bichos.gd")
 const Lida = preload("lida.gd")
 const Prosa = preload("res://vila/prosa.gd")
 const Caderno = preload("res://vila/caderno.gd")
@@ -31,6 +34,7 @@ var periodo := ""  # a parte do dia para a qual a rua foi arrumada
 var avisou := false  # de que o sol está para nascer
 var leva_para: Array = []  # [lugar, giro]: o motor põe o doutor ali e esvazia a lista
 var interlocutor: Node3D  # com quem o doutor está falando
+var quadros := {}  # o nome de cada doente e o que a doença faz com ele: regras/quadro.gd
 
 # --- O que o motor conta
 var lugares: Dictionary  # onde fica cada coisa, de Dados/mundo.json
@@ -47,6 +51,8 @@ var moradas := Portas.new()
 var prosa := Prosa.new()
 var caderno := Caderno.new()
 var joao := Joao.new()
+var rua := Rua.new()  # os bichos e quem passa
+var donos: Dictionary  # o que se lê quando um bicho aceita ou recusa: textos/animais.json
 var vida := Lida.new()
 var sentimentos := {"textos": {}}
 var asseio := {"textos": {}}
@@ -69,6 +75,8 @@ func comecar(onde: Dictionary, tela: Node) -> void:
 	textos_dos_casos = ler("atendimentos")
 	conversas = ler("conversas")
 	perigos = ler("perigo")
+	donos = ler("animais")
+	rua.comecar(lugares)
 	sentimentos.textos = ler("sentimentos")
 	asseio.textos = ler("asseio")
 	noticias.set_meta("texto", "")
@@ -99,6 +107,7 @@ func amanhecer() -> void:
 	for caso: Dictionary in Partida.noticias:
 		visitas.append({"caso": caso, "ficha": ficha_de(caso.paciente)})
 	avisar("\n".join(Partida.noticias.map(contar)))
+	ver_os_doentes()
 	dizer_o_objetivo()
 	leva_para = [ponto(lugares.doutor), 0.0]
 	if Partida.acordar_em != Vector3.INF:  # não dormiu: o dia nasceu com ele onde estava
@@ -113,6 +122,7 @@ func amanhecer() -> void:
 
 # Como em vila/relogio.gd, sem a tela que pisca: um minuto de verdade é uma hora na vila. Numa conversa, a hora espera.
 func passar(segundos: float) -> void:
+	rua.passar(segundos, doutor, hora_de_agora())  # a vida da rua não espera a conversa acabar
 	if conversando or not Partida.relogio_ligado:
 		return
 	Partida.relogio = minf(hora_de_agora() + segundos * Tempo.HORAS_POR_SEGUNDO, Tempo.AMANHECE)
@@ -125,6 +135,7 @@ func passar(segundos: float) -> void:
 	elif not avisou and Partida.relogio >= Tempo.TARDE_DEMAIS:
 		avisou = true
 		avisar(textos.relogio.tarde_demais)
+	comentar(segundos)
 
 
 func arrumar_a_rua() -> void:
@@ -136,6 +147,7 @@ func arrumar_a_rua() -> void:
 func anoitecer() -> void:
 	var quem: String = textos_da_consulta.pacientes[Partida.fila[0]].nome
 	var foram: int = Partida.fechar_o_consultorio()
+	ver_os_doentes()
 	arrumar_a_rua()
 	dizer_o_objetivo()
 	avisar((textos.relogio.foi_embora if foram == 1 else textos.relogio.foram_embora).format({"nome": quem, "quantos": foram}))
@@ -195,6 +207,9 @@ func alvos() -> Array[Dictionary]:
 	for i: int in lugares.ervas.size():
 		if not "Erva%d" % (i + 1) in Partida.feito_hoje:
 			lista.append({"onde": ponto(lugares.ervas[i]), "dica": textos.colher, "acao": colher.bind("Erva%d" % (i + 1))})
+	for bicho in rua.mais_perto(doutor):
+		if Bichos.manso(bicho.tipo) and textos.afagar.has(bicho.tipo):
+			lista.append({"onde": bicho.onde, "dica": textos.afagar[bicho.tipo], "acao": afagar.bind(bicho), "cede": 1.2})
 	lista.append({"onde": ponto(lugares.porta_do_bento), "dica": textos.entrar, "acao": entrar})
 	lista.append({"onde": ponto(lugares.saida), "dica": textos.sair, "acao": sair})
 	lista.append({"onde": ponto(lugares.bancada), "dica": textos.bancada, "acao": abrir_bancada})
@@ -254,7 +269,31 @@ func abrir_consulta() -> void:
 
 func acabou_a_consulta() -> void:
 	fechar_painel()
+	ver_os_doentes()
 	dizer_o_objetivo()
+
+
+# Quem espera mostra a doença que o doutor vai encontrar na consulta. Quem já foi tratado melhora, ou piora, à vista de todos.
+func ver_os_doentes() -> void:
+	quadros = {}
+	for id: String in Partida.prontuario:
+		anotar(ficha_de(id).get("nome", id), quadro_na_rua(id))
+	if Partida.tem_paciente():
+		var ficha: Dictionary = textos_da_consulta.pacientes[Partida.fila[0]]
+		anotar(ficha.nome, quadro_da_vez(Partida.atendimento(), ficha.id))
+
+
+func anotar(nome: String, quadro: Dictionary) -> void:
+	quadros.erase(nome)
+	if not quadro.is_empty():
+		quadros[nome] = quadro
+
+
+# O remédio foi dado: a tela da consulta conta o que o doutor fez, e quem foi tratado muda na hora.
+func encenar(acao: String, quem: Dictionary) -> void:
+	if acao != "admitir" and quadros.has(quem.nome):
+		quadros[quem.nome] = Quadro.aliviado(quadros[quem.nome], acao)
+		mudou_a_rua.emit()
 
 
 # --- A rua -----------------------------------------------------------------------
@@ -287,6 +326,33 @@ func visitar(visita: Dictionary) -> void:
 	avisar(textos.visita.format(visita.ficha) if Partida.vivo(visita.ficha.id) else textos_dos_casos.luto.visita.format(visita.ficha))
 	if visita.caso.desfecho == "milagre":
 		explicar_milagre(visita.ficha)
+
+
+# Como em vila/montarias.gd. A mordida vem com a etapa das lutas: por enquanto, quem não quer carinho só se afasta.
+func afagar(bicho: RefCounted) -> void:
+	if Bichos.fazer_carinho(Partida, bicho.nome, bicho.tipo) == "aceitou":
+		bicho.receber_carinho()
+		avisar(textos.afagou[bicho.tipo])
+		return
+	Partida.feito_hoje.append("recusou:" + bicho.nome)
+	bicho.fugir(1.5, doutor - bicho.onde, 5.0)
+	avisar(donos.bicho.recusou[bicho.tipo])
+
+
+# Quem passa comenta a fama do doutor, o tempo ou a roupa dele, como em vila/gente.gd.
+func comentar(segundos: float) -> void:
+	if legenda.get_meta("texto") != "":
+		return
+	var alguem := rua.quem_comenta(segundos, doutor, hora_de_agora())
+	if alguem == null:
+		return
+	var assunto: String = Partida.Estado.comentario(Partida.estados())
+	var frases: Array = textos.passantes[faixa(Partida.fama, 40, 60)] + textos.passantes.get(Tempo.tempo_do_dia(Partida.dia, Partida.ano), [])
+	if assunto != "":
+		frases = textos.passantes[assunto]
+	var frase: String = Tempo.saudar(frases[rua.dado.randi() % frases.size()], hora_de_agora())
+	legendar(null, alguem.voz, frase)
+	legenda.set_meta("texto", "\"%s\"" % frase)
 
 
 func colher(erva: String) -> void:

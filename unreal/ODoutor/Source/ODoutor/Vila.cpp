@@ -1,5 +1,6 @@
 #include "Vila.h"
 
+#include "Bicho.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -17,6 +18,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ODoutor.h"
 #include "Pessoa.h"
+#include "Voz.h"
 #include "UObject/ConstructorHelpers.h"
 
 // Medidos, e não calculados: a mesma vista foi fotografada nos dois motores, com o sol apagado e com a sombra apagada,
@@ -87,6 +89,16 @@ void AVila::Montar(UFormas* Dono)
 			Onde.Add(UFormas::Lugar(E));
 		}
 		Grupo->AddInstances(Onde, false, true);
+		if (G.muda == "copa")
+		{
+			Copas.Add(Grupo);
+		}
+		else if (G.muda == "agua")
+		{
+			Acude = Grupo;
+			AcudeCheio = Onde[0];
+			AcudeCheio.SetScale3D(FVector(1, 1, AcudeCheio.GetScale3D().Z));
+		}
 	}
 	PorParedes();
 	for (const doutor::Lampada& L : Formas->Mundo.lampadas)
@@ -127,11 +139,93 @@ void AVila::Montar(UFormas* Dono)
 void AVila::Tick(float Segundos)
 {
 	Super::Tick(Segundos);
+	if (Demao)  // as nuvens andam a cada quadro; as cores, só quando a hora muda
+	{
+		Demao->SetScalarParameterValue(TEXT("Dias"), doutor::Jogo::ceu().dias);
+		Chover(Segundos);
+	}
 	if (const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0))
 	{
 		for (UTextRenderComponent* Placa : QueViram)
 		{
 			Placa->SetWorldRotation(FRotator(0, (Camera->GetCameraLocation() - Placa->GetComponentLocation()).Rotation().Yaw, 0));
+		}
+	}
+}
+
+// Os bichos e quem passa. As regras dizem onde cada um quer estar, e aqui se vê se há parede no caminho.
+void AVila::MoverARua()
+{
+	for (const doutor::Bicho& B : doutor::Jogo::bichos())
+	{
+		const FString Nome = Texto(B.nome);
+		if (!Bichos.Contains(Nome))
+		{
+			const auto Corpo = Formas->Mundo.bichos.find(B.nome);
+			if (Corpo == Formas->Mundo.bichos.end())
+			{
+				continue;
+			}
+			ABicho* Novo = GetWorld()->SpawnActor<ABicho>();
+			Novo->Vestir(Formas, Corpo->second);
+			Bichos.Add(Nome, Novo);
+		}
+		Bichos[Nome]->Visto = GFrameCounter;
+		Bichos[Nome]->SetActorHiddenInGame(false);
+		Bichos[Nome]->Mostrar(B);
+	}
+	for (const TPair<FString, TObjectPtr<ABicho>>& B : Bichos)
+	{
+		if (B.Value->Visto != GFrameCounter)
+		{
+			B.Value->SetActorHiddenInGame(true);
+		}
+	}
+	TSet<FString> NaRua;
+	for (const doutor::Andante& A : doutor::Jogo::andantes())
+	{
+		const FString Nome = Texto(A.nome);
+		const auto Corpo = Formas->Mundo.pessoas.find(A.nome);
+		if (Corpo == Formas->Mundo.pessoas.end())
+		{
+			continue;
+		}
+		NaRua.Add(Nome);
+		FTransform Onde = UFormas::Lugar(doutor::para_o_unreal(A.onde));
+		if (!Andantes.Contains(Nome))
+		{
+			APessoa* Nova = GetWorld()->SpawnActor<APessoa>();
+			Nova->Vestir(Formas, Corpo->second, false);
+			Nova->SetActorTransform(Onde);
+			Nova->bAtenta = true;  // para onde olha quem anda são as regras que dizem
+			Andantes.Add(Nome, Nova);
+		}
+		APessoa* Alguem = Andantes[Nome];
+		Alguem->SetActorHiddenInGame(false);
+		Alguem->SetActorEnableCollision(true);
+		Alguem->MetrosPorSegundo = A.anda;
+		const FVector De = Alguem->GetActorLocation();
+		FVector Ate = Onde.GetLocation();
+		const FVector Meio(0, 0, 90);
+		FCollisionQueryParams Menos(NAME_None, false, Alguem);
+		FHitResult Parede;
+		if (!De.Equals(Ate, 0.01) && GetWorld()->SweepSingleByChannel(Parede, De + Meio, Ate + Meio, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(28.f, 80.f), Menos))
+		{
+			const FVector Para = FVector(Parede.ImpactNormal.X, Parede.ImpactNormal.Y, 0).GetSafeNormal();
+			// Encostou: fica um dedo antes da parede, e as regras escolhem por que lado dar a volta.
+			Ate = De + (Ate - De) * FMath::Max(0.f, Parede.Time - 0.05f) + Para * 0.5;
+			doutor::Jogo::esbarrou(A.nome, Ate.Y / 100.0, -Ate.X / 100.0, Para.Y, -Para.X);
+		}
+		Onde.SetLocation(Ate);
+		Onde.SetScale3D(FVector::OneVector);
+		Alguem->SetActorTransform(Onde);
+	}
+	for (const TPair<FString, TObjectPtr<APessoa>>& A : Andantes)
+	{
+		if (!NaRua.Contains(A.Key))
+		{
+			A.Value->SetActorHiddenInGame(true);
+			A.Value->SetActorEnableCollision(false);
 		}
 	}
 }
@@ -201,6 +295,13 @@ void AVila::Povoar()
 			Nova->Vestir(Formas, Corpo->second, false);
 			Gente.Add(Nome, Nova);
 		}
+		if (Gente[Nome]->Doenca != G.doenca)
+		{
+			const double Antes = FPlatformTime::Seconds();
+			Gente[Nome]->Mudar(Formas, G.doenca ? doutor::Jogo::corpo_de_hoje(G.nome, Corpo->second) : Corpo->second);
+			Gente[Nome]->Doenca = G.doenca;
+			UE_LOG(LogODoutor, Display, TEXT("%s mudou de cara em %.0f ms"), *Nome, 1000.0 * (FPlatformTime::Seconds() - Antes));
+		}
 		FTransform Onde = UFormas::Lugar(doutor::para_o_unreal(G.onde));
 		Onde.SetScale3D(FVector::OneVector);  // o tamanho da pessoa já está no corpo dela
 		Gente[Nome]->SetActorTransform(Onde);
@@ -228,13 +329,64 @@ static FLinearColor Linear(const doutor::Cor& C)
 	return FLinearColor(FColor(FMath::RoundToInt(C.r * 255), FMath::RoundToInt(C.g * 255), FMath::RoundToInt(C.b * 255)));
 }
 
+// A seca tira a folha das árvores, clareia o chão e encolhe o açude. Os números são os de vila/caatinga.gd e vila/arredores.gd.
+void AVila::Verdejar(double Quanto)
+{
+	if (Quanto == Verde)
+	{
+		return;
+	}
+	Verde = Quanto;
+	Formas->Verdejar(Quanto);
+	for (UInstancedStaticMeshComponent* Copa : Copas)
+	{
+		Copa->SetVisibility(Quanto >= 0.3);
+	}
+	if (Acude)
+	{
+		FTransform Agora = AcudeCheio;
+		// O x do Godot é o y daqui, e o z dele é o x.
+		Agora.SetScale3D(AcudeCheio.GetScale3D() * FVector(FMath::Lerp(0.22, 1.0, Quanto), FMath::Lerp(0.28, 1.0, Quanto), 1.0));
+		Acude->UpdateInstanceTransform(0, Agora, false, true, true);
+	}
+}
+
+// A chuva, a poeira e o raio moram no material M_Olho: aqui só se diz quanto há de cada um agora.
+void AVila::Chover(float Segundos)
+{
+	const doutor::Ceu C = doutor::Jogo::ceu();
+	const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	const bool bNaRua = !Camera || Camera->GetCameraLocation().Y < 6000;  // as salas ficam longe da vila, para o lado, e têm teto
+	Chuva = bNaRua ? FMath::FInterpConstantTo(Chuva, C.chove ? 1.f : 0.f, Segundos, 0.5f) : 0.f;
+	Poeira = bNaRua ? FMath::FInterpConstantTo(Poeira, C.poeira ? 1.f : 0.f, Segundos, 0.5f) : 0.f;
+	Clarao = FMath::Max(0.f, Clarao - Segundos * 3.f);
+	if (C.chove && (AteORaio -= Segundos) <= 0)
+	{
+		AteORaio = FMath::FRandRange(9.f, 22.f);
+		AteOTrovao = FMath::FRandRange(0.6f, 2.f);  // a luz chega na hora, e o som anda 340 metros por segundo
+		Clarao = bNaRua ? 1.f : 0.f;
+	}
+	if (AteOTrovao > 0 && (AteOTrovao -= Segundos) <= 0)
+	{
+		if (UVoz* Voz = GetGameInstance()->GetSubsystem<UVoz>())
+		{
+			Voz->Tocar(doutor::Jogo::arquivo_do_som("trovao"), 0.6f, FMath::FRandRange(0.8f, 1.1f));
+		}
+	}
+	Demao->SetScalarParameterValue(TEXT("Chuva"), Chuva);
+	Demao->SetScalarParameterValue(TEXT("Poeira"), Poeira);
+	Demao->SetScalarParameterValue(TEXT("Clarao"), Clarao);
+}
+
 void AVila::AcertarOCeu()
 {
 	const doutor::Ceu C = doutor::Jogo::ceu();
+	Verdejar(C.verde);
 	// A conta é a de vila/ceu.gd: 9 graus por hora. O giro troca de sinal porque o Unreal conta para a direita.
 	Sol->SetWorldRotation(FRotator(-C.altura_do_sol, (C.hora - 6.0) * 9.0 - 130.0, 0));
-	Sol->SetLightColor(Linear(C.luz));
-	Sol->SetIntensity(C.forca * SOL_DO_GODOT);
+	// O olho se acostuma com a cor da luz: metade do amarelo da manhã some, e a cal volta a ser branca e a terra, marrom.
+	Sol->SetLightColor(FMath::Lerp(Linear(C.luz), FLinearColor::White, 0.45f));
+	Sol->SetIntensity(C.forca * SOL_DO_GODOT * 0.86);
 	// A sombra não é preta: recebe a luz espalhada pelo céu. No Godot, 40% dela é uma cor fixa e 60% é a cor do céu.
 	const FLinearColor Ceu = Linear(C.alto) * 0.75f + Linear(C.horizonte) * 0.25f;
 	FPostProcessSettings& Imagem = Olho->Settings;
@@ -248,5 +400,10 @@ void AVila::AcertarOCeu()
 		Demao->SetVectorParameterValue(TEXT("Horizonte"), Linear(C.horizonte));
 		Demao->SetVectorParameterValue(TEXT("Nevoa"), Linear(C.nevoa));
 		Demao->SetScalarParameterValue(TEXT("Longe"), C.longe * 100.f);
+		// Para onde se olha para ver o sol, ou a lua de noite: o contrário do rumo da luz.
+		Demao->SetVectorParameterValue(TEXT("Astro"), FLinearColor(-Sol->GetForwardVector()));
+		Demao->SetVectorParameterValue(TEXT("Luz"), Linear(C.luz));
+		Demao->SetScalarParameterValue(TEXT("Nuvens"), C.nuvens);
+		Demao->SetScalarParameterValue(TEXT("Escuro"), C.escuro);
 	}
 }

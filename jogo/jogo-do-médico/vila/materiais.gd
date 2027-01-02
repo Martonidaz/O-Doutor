@@ -28,7 +28,7 @@ static func superficie(nome: String, cor: Color, escala: float, relevo: float, m
 	return material
 
 
-static func textura(nome: String, de_relevo: bool, manchas: float) -> NoiseTexture2D:
+static func textura(nome: String, de_relevo: bool, manchas: float) -> Texture2D:
 	var chave := "textura %s %s" % [nome, de_relevo]
 	if prontos.has(chave):
 		return prontos[chave]
@@ -58,7 +58,7 @@ static func textura(nome: String, de_relevo: bool, manchas: float) -> NoiseTextu
 	return nova
 
 
-static func areia(cor := Color("c79a63")) -> StandardMaterial3D:
+static func areia(cor := Color("a67c58")) -> StandardMaterial3D:
 	return superficie("areia", cor, 0.35, 0.7, 0.35)
 
 

@@ -15,6 +15,7 @@ const ObjetoSolto = preload("res://vila/objeto_solto.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Alem = preload("res://vila/alem.gd")
+const Serras = preload("res://vila/serras.gd")
 
 const PAREDES: Array[String] = ["e9d9b0", "d9a58a", "efe6d2", "a9c2c4", "e3c069", "d8c3a5", "c9b7a0", "e8cfc0"]
 const DETALHES: Array[String] = ["8a4b32", "4d6b57", "3f6f8f", "7a4a2e", "5b7f58", "8a3f33", "2f5d50", "6b5a7a"]
@@ -32,6 +33,7 @@ var dado := RandomNumberGenerator.new()
 var caatinga := Caatinga.new()
 var arredores := Arredores.new()
 var alem := Alem.new()
+var serras := Serras.new()
 
 
 func montar(dona: Node3D) -> void:
@@ -39,7 +41,7 @@ func montar(dona: Node3D) -> void:
 	dado.seed = 1878  # o mapa sorteado é sempre o mesmo
 	vila.get_node("Chao/Terra").material_override = Materiais.areia()
 	vila.get_node("Chao/Terra").position.z = 150
-	vila.get_node("Chao/Rua").material_override = Materiais.areia(Color("d8ae78"))
+	vila.get_node("Chao/Rua").material_override = Materiais.areia(Color("b8966f"))
 	estrada(Vector3(0, 0.008, 307), Vector2(5, 580))
 	ruas_de_tras()
 	for i in range(1, Cidades.LISTA.size()):
@@ -52,7 +54,8 @@ func montar(dona: Node3D) -> void:
 	add_child(alem)
 	alem.montar(self)
 	arredores.alem = alem
-	afastar_morros()
+	add_child(serras)
+	serras.montar()
 	mato()
 	bichos_do_mato()
 	acampamento()
@@ -107,19 +110,12 @@ func juntar(lugar: Node3D) -> void:
 		lugar.add_child(unida)
 
 
-# O mapa ficou mais largo, então os morros recuam e crescem para cima.
-func afastar_morros() -> void:
-	for morro: Node3D in vila.get_node("Morros").get_children():
-		morro.position *= Vector3(2.0, 1.5, 1.3)
-		morro.scale.y = 1.5
-
-
 func estrada(lugar: Vector3, tamanho: Vector2, pai: Node3D = self) -> void:
 	var forma := PlaneMesh.new()
 	forma.size = tamanho
 	var faixa := MeshInstance3D.new()
 	faixa.mesh = forma
-	faixa.material_override = Materiais.areia(Color("d8ae78"))
+	faixa.material_override = Materiais.areia(Color("b8966f"))
 	faixa.position = lugar
 	pai.add_child(faixa)
 
@@ -405,11 +401,25 @@ func pedra_branca(lugar: Vector3) -> void:
 		var rocha := MeshInstance3D.new()
 		rocha.mesh = forma
 		rocha.material_override = Materiais.cal(Color("ece8df"))
+		rocha.name = "RochaBranca%d" % int(item[1].y)
 		rocha.position = lugar + item[0]
 		rocha.scale = item[1]
+		if Serras.detalhe > 1:
+			rocha.mesh = pedregulho(item[1].y)
+			rocha.scale = Vector3.ONE
+			rocha.position.y = 0.0
 		rocha.rotation.y = item[1].x
 		add_child(rocha)
 		parede(item[1] * 0.75, rocha.position)
+
+
+# Um bloco de granito no lugar da bola: a mesma conta das serras, em tamanho de casa.
+func pedregulho(alto: float) -> ArrayMesh:
+	var ruido := FastNoiseLite.new()
+	ruido.seed = int(alto)
+	ruido.frequency = 0.07
+	ruido.fractal_octaves = 3
+	return serras.malha([Vector3.ZERO, Vector2(alto * 0.5, alto * 0.45), alto * 0.62, 3.4, 1.0], ruido)
 
 
 func mina(lugar: Vector3) -> void:

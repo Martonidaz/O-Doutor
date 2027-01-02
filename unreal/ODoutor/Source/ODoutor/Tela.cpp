@@ -53,7 +53,7 @@ void STelaDoJogo::Construct(const FArguments& Argumentos)
 			SNew(SBox).WidthOverride(900)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center) [ SAssignNew(Legenda, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Italic", 17)).AutoWrapText(true).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center) [ SAssignNew(Legenda, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Italic", 17)).WrapTextAt(900.f).Justification(ETextJustify::Center).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 14) [ SAssignNew(Dica, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(OURO).ShadowOffset(FVector2D(1, 1)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f)) ]
 			]
 		]
@@ -89,7 +89,7 @@ void STelaDoJogo::Atualizar(float Segundos)
 	else if (ProximaDica <= 0)  // o que há por perto muda com os passos, e não com a versão. Cinco vezes por segundo basta
 	{
 		ProximaDica = 0.2;
-		const doutor::Quadro Q = doutor::Jogo::quadro();
+		const doutor::NaTela Q = doutor::Jogo::quadro();
 		Dica->SetText(FText::FromString(Texto(Q.dica)));
 		if (Paciencia && Q.paciencia >= 0)
 		{
@@ -100,7 +100,7 @@ void STelaDoJogo::Atualizar(float Segundos)
 
 void STelaDoJogo::RefazerPainel()
 {
-	const doutor::Quadro Q = doutor::Jogo::quadro();
+	const doutor::NaTela Q = doutor::Jogo::quadro();
 	const auto Por = [](const TSharedPtr<STextBlock>& Onde, const std::string& Oque) { Onde->SetText(FText::FromString(Texto(Oque))); };
 	Por(Contas, Q.contas);
 	Por(Objetivo, Q.objetivo);
