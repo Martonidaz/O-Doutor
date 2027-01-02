@@ -61,7 +61,13 @@ void Malha::costurar(Int base, Int linhas, Int colunas) {
 		for (Var j : cada(colunas)) {
 			Fixo a = base + i * (colunas + 1) + j;
 			Fixo b = Var(a + colunas) + 1;
-			indices.append_array(Var::lista({a, a + 1, b, a + 1, b + 1, b}));
+			// Um por um, e não numa lista: criar a lista custa mais do que guardar os seis.
+			indices.append(a);
+			indices.append(a + 1);
+			indices.append(b);
+			indices.append(a + 1);
+			indices.append(b + 1);
+			indices.append(b);
 		}
 	}
 }

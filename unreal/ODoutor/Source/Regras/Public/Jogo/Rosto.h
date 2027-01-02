@@ -9,6 +9,7 @@ struct REGRAS_API Rosto {
 	static Var MEIO;
 	static Var ALTURAS;
 	static Var PERFIL;
+	static Var NADA;
 	static Var VOLTAS;
 	static Var LINHA;
 	static Var LENCO;

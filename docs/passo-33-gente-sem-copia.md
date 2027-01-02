@@ -178,3 +178,23 @@ Lido:
 Visto só no resumo de uma busca, sem ler a página: os sinais da leptospirose ([Manual MSD](https://www.msdmanuals.com/professional/infectious-diseases/spirochetes/leptospirosis), [LITFL](https://litfl.com/weil-disease/)) e o uso do salgueiro em 1876 ([James Lind Library](https://www.jameslindlibrary.org/maclagan-t-1876/)).
 
 Não conferido em fonte, e escrito com o que o Claude já sabia: as cores e os panos do povo em 1878, os outros sinais das doenças em `regras/quadro.gd` e a dose do cólquico. O jogo não serve de conselho médico.
+
+## Dois erros que o teste de jogar junto achou
+
+**A voz que não podia mudar.** A ficha de cada doença vem de uma tabela `const`, e uma tabela assim é só de leitura. O quadro do doente guardava a própria linha da tabela, e não uma cópia. Jogando sozinho, ninguém percebe. Na vila em comum, quem visita recebe as mudanças do dono e as escreve *no mesmo lugar*: aí o Godot recusava, e a voz do doente não mudava. A correção, em `regras/quadro.gd`:
+
+```gdscript
+if quadro.has("voz"):
+	quadro.voz = quadro.voz.duplicate()
+```
+
+- Linha 1: nem todo quadro tem voz. Quem está quase bom pode não ter.
+- Linha 2: `duplicate()` faz um dicionário novo com os mesmos valores. A tabela fica intacta, e a cópia pode mudar.
+
+**A rua que sumia.** O rosto esculpido pesava o dobro do antigo. Com mais de cem pessoas montadas no mesmo quadro, o jogo parava por segundos, a rede perdia posições e a gente da rua sumia para quem visitava. Três mudanças:
+
+- `f.get("tracos", {})` cria um dicionário vazio a cada pergunta, e um rosto faz milhares delas. Agora o vazio é um só, `NADA`.
+- Da orelha para trás não há lábio, olho nem barba. Ali a conta da cor para mais cedo.
+- Os corpos são esculpidos em paralelo, um por núcleo do aparelho (`montar_a_fila`, em `vila/pessoa.gd`). Com 133 pessoas e 4 núcleos, a entrada na vila caiu de uns 5,5 para 3,7 a 4,6 segundos nesta máquina. A versão antiga leva de 3,1 a 3,7.
+
+A prova "e eles andam" também mudou: media uma vez só, em 3 segundos. Agora espera até 20, e continua exigindo que alguém ande meio metro.

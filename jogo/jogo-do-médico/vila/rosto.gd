@@ -13,6 +13,7 @@ const PERFIL: Array[Vector3] = [
 	Vector3(0.156, 0.155, 0.17), Vector3(0.156, 0.152, 0.17), Vector3(0.152, 0.15, 0.158), Vector3(0.141, 0.145, 0.134),
 	Vector3(0.121, 0.138, 0.104), Vector3(0.084, 0.132, 0.072), Vector3(0.052, 0.108, 0.05), Vector3(0.0, 0.03, 0.02)]
 
+const NADA := {}  # um só, para não criar um dicionário a cada pergunta: um rosto faz vinte mil
 static var detalhe := 1  # 2 é para quem tem placa de sobra: a versão do Unreal
 
 
@@ -22,7 +23,7 @@ static func sino(d: float, largo: float) -> float:
 
 # Um traço da pessoa, de -1 a 1. Zero é o rosto médio.
 static func traco(f: Dictionary, nome: String) -> float:
-	return f.get("tracos", {}).get(nome, 0.0)
+	return f.get("tracos", NADA).get(nome, 0.0)
 
 
 # A altura "de fábrica": desfaz o rosto comprido ou curto, para achar o olho no lugar do olho.
@@ -32,7 +33,7 @@ static func medida(f: Dictionary, y: float) -> float:
 
 # Quanto de um sinal da doença esta pessoa mostra hoje (regras/quadro.gd). Zero é quem está bom.
 static func mal(f: Dictionary, qual: String) -> float:
-	return f.get("quadro", {}).get(qual, 0.0)
+	return f.get("quadro", NADA).get(qual, 0.0)
 
 
 static func no_rosto(f: Dictionary, y: float) -> float:
@@ -138,6 +139,8 @@ static func cor(f: Dictionary, x: float, y: float, z: float) -> Color:
 	if f.de_chapeu or f.has("lenco"):
 		# A linha do chapéu: dali para cima o sol nunca chegou.
 		c = c.lerp(f.guardada, 0.85 * sol * smoothstep(0.236, 0.248, h))
+	if z < -0.07 and not f.has("quadro"):
+		return c  # da orelha para trás não há lábio, olho, barba nem marca
 	c = c.lerp(pele.lerp(Color("a8402c"), 0.3), 0.35 * sino(ax - 0.088, 0.035) * sino(h - 0.125, 0.028) * na_frente * f.pele_clara)
 	var o := olho(f, signf(x) if x != 0 else 1.0)
 	c = c.darkened(clampf(0.12 + 0.3 * maxf(0.0, traco(f, "olheira")), 0.0, 0.5) * sino(x - o.x, 0.034) * sino(y - o.y + 0.006, 0.02) * na_frente)

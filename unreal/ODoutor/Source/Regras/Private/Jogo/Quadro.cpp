@@ -425,6 +425,9 @@ Var Quadro::de(Tex doenca, Var sinais, Int fase, Tex quem, Flu quanto) {
 			quadro[campo] = base.at(campo);
 		}
 	}
+	if (quadro.has("voz"_t)) {
+		quadro["voz"] = quadro.at("voz").duplicate();  // a tabela é fixa, e na vila em comum quem visita muda o atendimento no lugar
+	}
 	if (sinais.get("tosse"_t, false) && !Var::lista({"pneumonia"_t, "resfriado"_t}).contem(doenca)) {
 		quadro["tique"] = "tossir"_t;
 	}

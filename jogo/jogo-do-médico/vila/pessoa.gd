@@ -265,7 +265,9 @@ func vestir() -> void:
 		# Quem veste muda várias propriedades seguidas. O corpo é montado uma vez só, no fim do quadro.
 		if not montando:
 			montando = true
-			montar.call_deferred()
+			fila.append(self)
+			if fila.size() == 1:
+				montar_a_fila.call_deferred()
 		return
 	pintar(cor_roupa, [%Peito, %MangaE, %MangaD, %PunhoE, %PunhoD, %Saia, %OmbroE, %OmbroD])
 	pintar(cor_calca, [%CalcaE, %CalcaD])
@@ -282,6 +284,31 @@ func vestir() -> void:
 	for orelha: Node3D in [%OrelhaE, %OrelhaD]:
 		orelha.visible = not usa_veu
 	%Maleta.visible = tem_maleta
+
+
+# Quem entra na vila traz mais de cem pessoas no mesmo quadro. Esculpir é só conta, e cada núcleo do aparelho faz a sua
+# parte. Pôr as peças no lugar mexe na cena, e por isso fica para depois, um de cada vez.
+static var fila: Array[Node3D] = []
+static func montar_a_fila() -> void:
+	var todos := fila.filter(func(boneco: Variant) -> bool: return is_instance_valid(boneco))
+	fila = []
+	var novas := {}
+	for boneco: Node3D in todos:
+		var f := Corpo.ficha(boneco)
+		Corpo.so_dele(f)
+		var chave := var_to_str(f)
+		if not Corpo.prontas.has(chave):
+			novas[chave] = f
+	if novas.size() > 1:
+		var fichas := novas.values()
+		var formas := []
+		formas.resize(fichas.size())
+		var juntos := WorkerThreadPool.add_group_task(func(i: int) -> void: formas[i] = Corpo.fazer(fichas[i]), fichas.size(), -1, true)
+		WorkerThreadPool.wait_for_group_task_completion(juntos)
+		for i in fichas.size():
+			Corpo.prontas[novas.keys()[i]] = formas[i]
+	for boneco: Node3D in todos:
+		boneco.montar()
 
 
 func montar() -> void:

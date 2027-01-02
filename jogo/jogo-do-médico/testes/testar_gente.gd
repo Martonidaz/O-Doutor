@@ -86,6 +86,7 @@ func doencas() -> void:
 			quantas += 1
 			var q := Quadro.de(doenca, {}, 1, "alguém")
 			conferir("%s aparece no corpo" % doenca, not q.is_empty() and q.has("voz") and q.size() > 6)
+			conferir("%s: a voz é uma cópia, e não a tabela" % doenca, not q.get("voz", {}).is_read_only())
 			q.erase("doenca")
 			caras[str(q)] = doenca
 	conferir("as %d doenças têm quadros diferentes" % quantas, caras.size() == quantas)

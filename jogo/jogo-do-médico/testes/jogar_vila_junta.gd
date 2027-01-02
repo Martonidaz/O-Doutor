@@ -191,11 +191,17 @@ func ser_visita() -> void:
 	vila.jogador.global_position = Vector3(0, 0, 8)
 	var gente := vila.get_node("Gente")
 	conferir("vejo quem passa", await esperar(func() -> bool: return gente.get_children().any(func(alguem: Node) -> bool: return alguem.papel == "vulto" and alguem.visible and alguem.era == "passante")))
+	# Num aparelho sobrecarregado a rede perde posições por um instante, e os vultos saem e voltam: quem volta conta de onde voltou.
 	var antes := {}
-	for alguem in gente.get_children():
-		antes[alguem] = alguem.global_position
-	await create_timer(3.0).timeout
-	conferir("e eles andam", antes.keys().any(func(alguem: Variant) -> bool: return is_instance_valid(alguem) and alguem.global_position.distance_to(antes[alguem]) > 0.5))
+	conferir("e eles andam", await esperar(func() -> bool:
+		for alguem in gente.get_children():
+			if not antes.has(alguem.get_instance_id()):
+				antes[alguem.get_instance_id()] = alguem.global_position if alguem.visible and alguem.global_position != Vector3.ZERO else null
+			elif antes[alguem.get_instance_id()] == null:
+				antes.erase(alguem.get_instance_id())
+			elif alguem.global_position.distance_to(antes[alguem.get_instance_id()]) > 0.5:
+				return true
+		return false))
 	avisar("vi a rua")
 	await esperar(aviso.bind("bata"))
 	var alvo: Node3D = gente.get_children().filter(func(alguem: Node) -> bool: return alguem.papel == "vulto" and alguem.era == "passante" and alguem.visible)[0]

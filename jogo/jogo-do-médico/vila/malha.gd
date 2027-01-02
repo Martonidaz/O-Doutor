@@ -58,7 +58,13 @@ func costurar(base: int, linhas: int, colunas: int) -> void:
 		for j in colunas:
 			var a := base + i * (colunas + 1) + j
 			var b := a + colunas + 1
-			indices.append_array([a, a + 1, b, a + 1, b + 1, b])
+			# Um por um, e não numa lista: criar a lista custa mais do que guardar os seis.
+			indices.append(a)
+			indices.append(a + 1)
+			indices.append(b)
+			indices.append(a + 1)
+			indices.append(b + 1)
+			indices.append(b)
 
 
 # Um torno de oleiro: cada anel é [altura, raio dos lados, raio da frente, quanto vai para a frente].

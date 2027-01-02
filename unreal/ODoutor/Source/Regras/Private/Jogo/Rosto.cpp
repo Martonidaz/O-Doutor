@@ -14,6 +14,8 @@ Var Rosto::MEIO;
 // O perfil, de cima para baixo: a altura e, em cada uma, metade da largura, quanto vai para a frente e para trás.
 Var Rosto::ALTURAS;
 Var Rosto::PERFIL;
+Var Rosto::NADA;
+// um só, para não criar um dicionário a cada pergunta: um rosto faz vinte mil
 Var Rosto::detalhe;
 // 2 é para quem tem placa de sobra: a versão do Unreal
 // Um traço da pessoa, de -1 a 1. Zero é o rosto médio.
@@ -30,6 +32,7 @@ Var Rosto::detalhe;
 // --- A cor de cada ponto -----------------------------------------------------
 // A pele não é uma tinta só. O sol escurece o nariz e as maçãs, o chapéu guarda a testa, o sangue aparece no lábio.
 // A linha do chapéu: dali para cima o sol nunca chegou.
+// da orelha para trás não há lábio, olho, barba nem marca
 // O lábio.
 // A febre acende as maçãs; o resfriado, a ponta do nariz; a falta de ar deixa azul em volta da boca.
 // roxas no escorbuto, claras no mal de Lázaro
@@ -70,6 +73,7 @@ void Rosto::preparar() {
 		Var::vector3(0.052, 0.108, 0.05),
 		Var::vector3(0.0, 0.03, 0.02)
 	});
+	NADA = Var::dicio({});
 	detalhe = 1;
 	VOLTAS = Var::lista({0.0, 0.55, 0.95, 1.2, 1.36, 1.5, 1.95, 2.4, 3.1416});
 	LINHA = Var::lista({0.288, 0.284, 0.262, 0.215, 0.15, 0.178, 0.165, 0.07, 0.03});
@@ -82,7 +86,7 @@ Flu Rosto::sino(Flu d, Flu largo) {
 }
 
 Flu Rosto::traco(Var f, Tex nome) {
-	return f.get("tracos"_t, Var::dicio({})).get(nome, 0.0);
+	return f.get("tracos"_t, NADA).get(nome, 0.0);
 }
 
 Flu Rosto::medida(Var f, Flu y) {
@@ -90,7 +94,7 @@ Flu Rosto::medida(Var f, Flu y) {
 }
 
 Flu Rosto::mal(Var f, Tex qual) {
-	return f.get("quadro"_t, Var::dicio({})).get(qual, 0.0);
+	return f.get("quadro"_t, NADA).get(qual, 0.0);
 }
 
 Flu Rosto::no_rosto(Var f, Flu y) {
@@ -186,6 +190,9 @@ Var Rosto::cor(Var f, Flu x, Flu y, Flu z) {
 	Fixo c = pele.lerp(f.at("queimado"), queimada);
 	if (f.at("de_chapeu") || f.has("lenco"_t)) {
 		c = c.lerp(f.at("guardada"), 0.85 * sol * smoothstep_(0.236, 0.248, h));
+	}
+	if (z < -0.07 && !f.has("quadro"_t)) {
+		return c;
 	}
 	c = c.lerp(pele.lerp(Var::color("a8402c"_t), 0.3), 0.35 * sino(ax - 0.088, 0.035) * sino(h - 0.125, 0.028) * na_frente * f.at("pele_clara"));
 	Fixo o = olho(f, (x != 0 ? Var(signf_(x)) : Var(1.0)));

@@ -102,6 +102,8 @@ static func de(doenca: String, sinais: Dictionary, fase: int, quem: String, quan
 	for campo in PALAVRAS:
 		if base.has(campo):
 			quadro[campo] = base[campo]
+	if quadro.has("voz"):
+		quadro.voz = quadro.voz.duplicate()  # a tabela é fixa, e na vila em comum quem visita muda o atendimento no lugar
 	if sinais.get("tosse", false) and not doenca in ["pneumonia", "resfriado"]:
 		quadro.tique = "tossir"
 	# Quase bom, o corpo já não dobra nem para: some o passo da doença, e depois o tique.
