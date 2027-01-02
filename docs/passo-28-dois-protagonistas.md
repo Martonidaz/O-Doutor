@@ -224,10 +224,12 @@ Na consulta comum, a perda é de informação. O estetoscópio é o exame que ma
 Antes da primeira pergunta, há o botão "Ir buscar a maleta". Ele guarda o paciente que já foi sorteado:
 
 ```gdscript
-vez.paciente = paciente
+vez.sorteado = paciente
 ```
 
 Sem essa linha, cada volta sortearia outra doença, e bastaria entrar e sair até aparecer uma fácil. Maleta a menos de 4 metros do doente conta como estar com você.
+
+A chave já se chamou `paciente`, e isso quebrou a consulta de quem piorou e voltou. O caso de quem volta já tinha uma chave `paciente`, com o **nome** da pessoa, e o jogo tentou usar o texto "Tonho" como se fosse a doença. Um dicionário não avisa quando duas partes do programa usam a mesma chave para coisas diferentes. Por isso vale um nome que diga o que a coisa é, e um teste com quem volta.
 
 Quem dorme com ela na rua recebe de volta de manhã, na porta. Perder a maleta para sempre estragaria a partida.
 
