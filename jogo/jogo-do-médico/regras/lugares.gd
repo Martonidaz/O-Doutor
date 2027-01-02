@@ -79,7 +79,12 @@ const TRAVESSAS: Array[float] = [-19.75, 14.5]  # as ruas que ligam a vila às t
 # O mapa já é sorteado há muitas versões. Tirar pontos do sorteio mudaria tudo de lugar;
 # por isso o que caiu aqui continua sorteado, e só não é desenhado.
 static func na_lavoura(ponto: Vector3) -> bool:
-	return LAVOURA.has_point(Vector2(ponto.x, ponto.z)) or Andancas.ocupa(ponto) or Passatempos.ocupa(ponto)
+	return LAVOURA.has_point(Vector2(ponto.x, ponto.z))
+
+
+# Onde o mato sorteado não é desenhado: a lavoura, os lugares para explorar e os passatempos de rua.
+static func sem_mato(ponto: Vector3) -> bool:
+	return na_lavoura(ponto) or Andancas.ocupa(ponto) or Passatempos.ocupa(ponto)
 
 
 static func livre(ponto: Vector3) -> bool:

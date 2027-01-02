@@ -28,6 +28,7 @@ const GRUTA: Array[String] = [
 	"###########",
 ]
 const QUADRADO := 3.0
+const LADOS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]  # os quatro vizinhos
 # O canto da gruta, fora do mapa da vila, como as salas das casas: em x maior que 60 já é "dentro".
 const CANTO := Vector3(94, 0, -88)
 
@@ -60,7 +61,7 @@ static func passos_ate(letra: String) -> int:
 		var aqui: Vector2i = fila.pop_front()
 		if aqui == destino:
 			return longe[aqui]
-		for lado: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		for lado: Vector2i in LADOS:
 			if not e_pedra(aqui + lado) and not longe.has(aqui + lado):
 				longe[aqui + lado] = longe[aqui] + 1
 				fila.append(aqui + lado)
@@ -166,9 +167,10 @@ static func tem(partida: Object, pede: Dictionary) -> bool:
 	return true
 
 
+static func num_lugar(ponto: Vector3) -> bool:
+	return LUGARES.values().any(func(lugar: Dictionary) -> bool: return ponto.distance_to(lugar.centro) < lugar.raio)
+
+
 # Terreno onde o mato sorteado não é desenhado.
 static func ocupa(ponto: Vector3) -> bool:
-	for id: String in LUGARES:
-		if ponto.distance_to(LUGARES[id].centro) < LUGARES[id].raio:
-			return true
-	return FOLHAS.any(func(folha: Vector3) -> bool: return ponto.distance_to(folha) < 1.5)
+	return num_lugar(ponto) or FOLHAS.any(func(folha: Vector3) -> bool: return ponto.distance_to(folha) < 1.5)

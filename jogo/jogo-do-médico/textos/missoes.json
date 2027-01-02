@@ -8,7 +8,7 @@
 	"voltar": "Pensar mais um pouco",
 	"ausente": "Não há ninguém em casa. Volte em outra hora do dia.",
 	"desconfia": "Desconfiança: {quanto}%",
-	"rachadura": "Rachadura: {quanto}%", "juntou": "{tem} de {total}",
+	"rachadura": "Rachadura: {quanto}%", "juntou": "Juntou {tem} de {total}",
 	"tempo": "{falta} segundos",
 	"metros": "{metros} m",
 	"longe": "{nome} ficou para trás e espera por você.",
@@ -736,7 +736,7 @@
 				{"texto": "Receitar repouso e ir embora", "fim": "\"Repouso! Os bichos não repousam, colega.\" Atrás dele, um calango repousa há uma hora.", "acaba": "recusou"}
 			]
 		},
-		"desenhar": {"tipo": "juntar", "pede": {"desenhos": 5}, "vai": "entregar", "objetivo": "Desenhar cinco bichos do mato: chegar perto, ficar parado e apertar E."},
+		"desenhar": {"tipo": "juntar", "pede": {"desenhos": 5}, "vai": "entregar", "objetivo": "Desenhar cinco bichos do mato: chegar perto e ficar parado enquanto o lápis anda."},
 		"entregar": {
 			"tipo": "conversa", "com": "Vogel", "objetivo": "Mostrar os desenhos ao Doutor Vogel.",
 			"fala": "Cinco! E este está olhando para mim! Colega, na Europa há homens com três medalhas que desenham pior, e de bicho morto. Como se chamam?",
@@ -836,7 +836,7 @@
 			"fala": "Este nó é do capitão. Ele me ensinou esse nó. E me disse, no dia seguinte, com a mão no meu ombro, que qualquer menino dorme. O navio estava no seguro, doutor. Eu é que não estava.",
 			"respostas": [
 				{"texto": "Tocar o sino com ele", "honra": 8, "fama": 3, "fim": "Ele toca. Na praia, todas as jangadas param. Quarenta anos depois, o sino do Boa Ventura é ouvido, e um velho chora com muito barulho, para compensar.", "acaba": "tocou"},
-				{"texto": "Escrever ao jornal de Fortaleza", "honra": 5, "fama": 8, "fim": "Sai na segunda página, perto do preço do algodão. O capitão morreu rico, e tem nome de rua. Alguém, de noite, amarra um pano na placa.", "acaba": "jornal"}
+				{"texto": "Escrever ao jornal da capital", "honra": 5, "fama": 8, "fim": "Sai na segunda página, perto do preço do algodão. O capitão morreu rico, e tem nome de rua. Alguém, de noite, amarra um pano na placa.", "acaba": "jornal"}
 			]
 		},
 		"calar": {

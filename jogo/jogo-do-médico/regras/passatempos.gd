@@ -29,7 +29,7 @@ static func acertos(tentativas: int, descuido: float, dado: RandomNumberGenerato
 
 # Quem fez mais ponto: 1 é o doutor, -1 o rival, 0 empate.
 static func quem_ganhou(meus: float, dele: float) -> int:
-	return int(signf(meus - dele))
+	return int(meus > dele) - int(meus < dele)
 
 
 # --- Queda de braço ----------------------------------------------------------
@@ -48,7 +48,7 @@ static func empurrao(ponteiro: float, vigor: int) -> float:
 
 
 static func no_arranco(tempo: float) -> bool:
-	return fmod(tempo, ENTRE_ARRANCOS) > ENTRE_ARRANCOS - DURA_O_ARRANCO
+	return tempo - floorf(tempo / ENTRE_ARRANCOS) * ENTRE_ARRANCOS > ENTRE_ARRANCOS - DURA_O_ARRANCO
 
 
 static func forca_do_rival(tempo: float, descuido: float) -> float:

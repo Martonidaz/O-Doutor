@@ -24,6 +24,7 @@ struct REGRAS_API Lugares {
 
 	static void preparar();
 	static Bol na_lavoura(Var ponto);
+	static Bol sem_mato(Var ponto);
 	static Bol livre(Var ponto);
 };
 

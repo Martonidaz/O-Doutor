@@ -20,6 +20,7 @@ var cacos: Array[Dictionary] = []
 
 
 func comecar() -> void:
+	area.clip_contents = true  # as moitas da beirada não passam da moldura
 	# O rival já atirou antes de você chegar. Cada tiro certo dele vale a média das cabaças.
 	dele = roundi(Regras.acertos(Regras.PELOTAS, 0.35 + descuido, dado) * 1.6)
 	area.draw.connect(desenhar)

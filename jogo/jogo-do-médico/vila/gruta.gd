@@ -8,7 +8,6 @@ const LETREIROS = preload("res://vila/letreiros.svg")  # três quadros lado a la
 const ALTA := 3.1
 const TORTA := 0.5  # metros: quanto a parede entra ou sai do quadrado
 const PEDACOS := 4  # em quantos pedaços cada parede de 3 metros é dobrada
-const LADOS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 # Onde cada pintura fica: o quadro dela e para que lado da casa.
 const PINTURAS := {"V": [0, Vector3(0, 0, -1)], "R": [1, Vector3(0, 0, -1)], "M": [2, Vector3(-1, 0, 0)]}
 
@@ -28,7 +27,7 @@ func montar(dono_dos_blocos: Node3D) -> void:
 	for linha in Regras.GRUTA.size():
 		for coluna in Regras.GRUTA[0].length():
 			var casa := Vector2i(coluna, linha)
-			if Regras.e_pedra(casa) and LADOS.any(func(lado: Vector2i) -> bool: return not Regras.e_pedra(casa + lado)):
+			if Regras.e_pedra(casa) and Regras.LADOS.any(func(lado: Vector2i) -> bool: return not Regras.e_pedra(casa + lado)):
 				mapa.parede(Vector3(Regras.QUADRADO + 0.3, ALTA, Regras.QUADRADO + 0.3), daqui(casa) + Vector3.UP * ALTA / 2, self)
 	# A caixa de fora: não se vê, mas é ela que segura o sol, que de manhã vem baixo e entraria de lado.
 	var largo := Vector2(Regras.GRUTA[0].length(), Regras.GRUTA.size()) * Regras.QUADRADO
@@ -74,7 +73,7 @@ func talhar(pedra: Material) -> void:
 			if Regras.e_pedra(casa):
 				continue
 			var centro := daqui(casa)
-			for lado in LADOS:
+			for lado: Vector2i in Regras.LADOS:
 				if Regras.e_pedra(casa + lado):
 					var fora := Vector3(lado.x, 0, lado.y) * meio
 					var ao_longo := Vector3(-lado.y, 0, lado.x) * meio

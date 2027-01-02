@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/partida.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Partida.h"
 
+#include "Jogo/Andancas.h"
 #include "Jogo/Borboleta.h"
 #include "Jogo/Briga.h"
 #include "Jogo/Caca.h"
@@ -280,6 +281,7 @@ void Partida::preparar() {
 		"chumbo"_t,
 		"brigas"_t,
 		"jogos"_t,
+		"andancas"_t,
 		"mapa_visto"_t,
 		"jornada"_t,
 		"levando"_t,
@@ -369,6 +371,7 @@ void Partida::preparar() {
 // de 0 a 1. Não vai para o arquivo
 // um dado só do corpo, para não mudar os outros sorteios
 // partidas ganhas em cada mesa, em regras/mesas.gd
+// os lugares, os achados, as folhas e os desenhos de regras/andancas.gd
 // um número para cada quadrado do mapa: 1 é visto
 // o id e a etapa em que está. FEITA é acabada
 // quem ou o que vai no animal: missao, tipo, nome e em qual bicho
@@ -505,6 +508,7 @@ void Partida::comecar(Var quem, Var nomes) {
 	tratados = 0;
 	folego = 1.0;
 	jogos = Var::dicio({});
+	andancas = Andancas::nova();
 	mapa_visto = Descoberta::novo_();
 	jornada = Var::dicio({});
 	levando = Var::dicio({});
@@ -687,7 +691,7 @@ Bol Partida::carregar() {
 		if (!tudo.has(nome)) {
 			continue;
 		}
-		if (Var::lista({"pontos"_t, "mala"_t, "asseio"_t, "campo"_t}).contem(nome)) {
+		if (Var::lista({"pontos"_t, "mala"_t, "asseio"_t, "campo"_t, "andancas"_t}).contem(nome)) {
 			le(nome).merge(tudo.at(nome), true);  // o que ainda não existia fica como em comecar()
 		} else {
 			por(nome, tudo.at(nome));
@@ -2424,6 +2428,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"folego", campo<&Partida::folego>()},
 		{"corpo", campo<&Partida::corpo>()},
 		{"jogos", campo<&Partida::jogos>()},
+		{"andancas", campo<&Partida::andancas>()},
 		{"mapa_visto", campo<&Partida::mapa_visto>()},
 		{"jornada", campo<&Partida::jornada>()},
 		{"levando", campo<&Partida::levando>()},
@@ -2576,6 +2581,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"Namoro", {[](const Partida&) -> Var { return Classe::de("namoro"); }, nullptr}},
 		{"Crimes", {[](const Partida&) -> Var { return Classe::de("crimes"); }, nullptr}},
 		{"Dupla", {[](const Partida&) -> Var { return Classe::de("dupla"); }, nullptr}},
+		{"Andancas", {[](const Partida&) -> Var { return Classe::de("andancas"); }, nullptr}},
 	};
 	return tabela;
 }

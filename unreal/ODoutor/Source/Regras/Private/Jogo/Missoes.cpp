@@ -225,6 +225,9 @@ void Missoes::aplicar(Var partida, Var resposta) {
 	if (resposta.has("marca"_t)) {
 		partida.at("marcas").append(resposta.at("marca"));
 	}
+	if (resposta.has("item"_t) && !partida.at("itens").contem(resposta.at("item"))) {
+		partida.at("itens").append(resposta.at("item"));
+	}
 	if (resposta.has("recado"_t)) {
 		partida.at("recados").append(resposta.at("recado"));
 	}

@@ -41,7 +41,7 @@ func plantar(sortear: Callable, dado: RandomNumberGenerator) -> void:
 				var ponto: Vector3 = sortear.call(z, minf(z + FAIXA, Cidades.FIM_DO_MATO - 2))
 				if ponto == Vector3.INF:
 					continue
-				var limpo := Lugares.na_lavoura(ponto)  # na roça do doutor já arrancaram o mato
+				var limpo := Lugares.sem_mato(ponto)  # na roça do doutor já arrancaram o mato
 				if limpo:
 					ponto.y = -20.0
 				lugares.append(Transform3D(Basis(Vector3.UP, dado.randf() * TAU).scaled(Vector3.ONE * dado.randf_range(0.8, 1.25)), ponto))

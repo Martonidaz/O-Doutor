@@ -274,6 +274,24 @@
   "Coronel Teodorico": {"mistura": {"am_echo": 0.4, "pm_santa": 0.6}, "tom": 1.0, "ritmo": 0.82},
   "Dona Hermengarda": {"mistura": {"hf_alpha": 0.4, "pf_dora": 0.6}, "tom": 0.84, "ritmo": 0.84},
   "Coronel Florêncio": {"mistura": {"em_alex": 0.5, "pm_alex": 0.5}, "tom": 1.14, "ritmo": 1.1},
-  "Tibúrcio": {"mistura": {"am_puck": 0.5, "pm_alex": 0.5}, "tom": 0.96, "ritmo": 1.12}
+  "Tibúrcio": {"mistura": {"am_puck": 0.5, "pm_alex": 0.5}, "tom": 0.96, "ritmo": 1.12},
+  "Zé Bigorna": {"mistura": {"am_fenrir": 0.5, "pm_santa": 0.5}, "tom": 0.82, "ritmo": 0.94},
+  "Seu Lourenço": {"mistura": {"bm_lewis": 0.4, "pm_santa": 0.6}, "tom": 1.04, "ritmo": 0.86},
+  "Dona Bastiana": {"mistura": {"bf_lily": 0.35, "pf_dora": 0.65}, "tom": 0.86, "ritmo": 0.9},
+  "Vó Merência": {"mistura": {"af_kore": 0.35, "pf_dora": 0.65}, "tom": 0.8, "ritmo": 0.84},
+  "Mestre Liberato": {"mistura": {"im_nicola": 0.45, "pm_alex": 0.55}, "tom": 1.0, "ritmo": 1.02},
+  "Jovelina do Coco": {"mistura": {"af_bella": 0.4, "pf_dora": 0.6}, "tom": 1.06, "ritmo": 1.08},
+  "Avelino Pé-de-Cabra": {"mistura": {"am_adam": 0.5, "pm_alex": 0.5}, "tom": 0.88, "ritmo": 0.96},
+  "Mestre Hilário": {"mistura": {"bm_fable": 0.4, "pm_santa": 0.6}, "tom": 1.12, "ritmo": 0.94},
+  "Firmiana": {"mistura": {"af_nova": 0.4, "pf_dora": 0.6}, "tom": 0.98, "ritmo": 0.96},
+  "Dona Casimira": {"mistura": {"af_jessica": 0.45, "pf_dora": 0.55}, "tom": 1.08, "ritmo": 1.1},
+  "Nicácio": {"mistura": {"am_liam": 0.5, "pm_santa": 0.5}, "tom": 0.94, "ritmo": 1.0},
+  "Juvêncio": {"mistura": {"am_puck": 0.35, "pm_alex": 0.65}, "tom": 1.2, "ritmo": 1.04},
+  "Romão do Vento": {"mistura": {"bm_george": 0.35, "pm_santa": 0.65}, "tom": 1.0, "ritmo": 0.92},
+  "Doutor Vogel": {"mistura": {"bm_daniel": 0.45, "im_nicola": 0.55}, "tom": 1.06, "ritmo": 0.98, "sotaque": "capital"},
+  "Tertuliano": {"mistura": {"am_michael": 0.3, "am_adam": 0.3, "pm_alex": 0.4}, "tom": 0.9, "ritmo": 0.9},
+  "Etelvina": {"mistura": {"af_heart": 0.35, "pf_dora": 0.65}, "tom": 1.0, "ritmo": 0.88},
+  "Baltazar": {"mistura": {"am_eric": 0.55, "pm_alex": 0.45}, "tom": 1.1, "ritmo": 1.12},
+  "Valdevino": {"mistura": {"am_onyx": 0.3, "em_santa": 0.3, "pm_santa": 0.4}, "tom": 0.92, "ritmo": 0.84}
  }
 }

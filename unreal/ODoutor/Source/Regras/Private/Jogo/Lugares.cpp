@@ -1,6 +1,8 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/lugares.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Lugares.h"
 
+#include "Jogo/Andancas.h"
+#include "Jogo/Passatempos.h"
 #include "Jogo/Trem.h"
 
 namespace doutor {
@@ -123,6 +125,11 @@ Bol Lugares::na_lavoura(Var ponto) {
 	return LAVOURA.has_point(Var::vector2(ponto.at("x"), ponto.at("z")));
 }
 
+// Onde o mato sorteado não é desenhado: a lavoura, os lugares para explorar e os passatempos de rua.
+Bol Lugares::sem_mato(Var ponto) {
+	return na_lavoura(ponto) || Andancas::ocupa(ponto) || Passatempos::ocupa(ponto);
+}
+
 Bol Lugares::livre(Var ponto) {
 	for (Tex id : cada(LISTA)) {
 		if (ponto.distance_to(LISTA.at(id).at("centro")) < LISTA.at(id).at("raio")) {
@@ -179,6 +186,7 @@ Bol Lugares::livre(Var ponto) {
 
 static const Classe::Registro registro_Lugares("lugares", {
 	{"na_lavoura", [](const Args& a) -> Var { return Var(Lugares::na_lavoura(a[0])); }},
+	{"sem_mato", [](const Args& a) -> Var { return Var(Lugares::sem_mato(a[0])); }},
 	{"livre", [](const Args& a) -> Var { return Var(Lugares::livre(a[0])); }},
 }, &Lugares::preparar);
 

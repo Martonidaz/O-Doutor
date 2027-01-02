@@ -122,7 +122,7 @@
 "coco": {
 	"titulo": "Roda de coco",
 	"comeca": "Bata quando o desenho chegar ao círculo. A pisada é do lado esquerdo e a palma, do direito.",
-	"placar": "Certo até agora: {quanto}%\nSeguidas: {seguidas}     maior fila: {maior}",
+	"placar": "Da toada inteira: {quanto}%\nSeguidas: {seguidas}     maior fila: {maior}",
 	"pisada": "Pisada",
 	"palma": "Palma",
 	"cheia": "No tempo!",

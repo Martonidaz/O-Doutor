@@ -26,7 +26,7 @@ Sertão, 1878, no meio de uma grande seca. Bento carregava a mala de um médico 
 - **Efeito borboleta.** 58 regras ligam o que você fez a algo que acontece dias depois, em outro lugar.
 - **Política.** Há eleição a cada quatorze dias, com quatro coronéis e um bode candidato.
 - **Cultura.** Forró, capoeira, festa junina e 15 seres das lendas.
-- **Vida no sertão.** 23 missões, roça, pesca, gado, comércio, escambo, jogos de mesa e viagens até Fortaleza.
+- **Vida no sertão.** 31 missões, seis jogos de rua, uma gruta e outros lugares para explorar, roça, pesca, gado, comércio, escambo, jogos de mesa e viagens até Fortaleza.
 - **Jogar junto.** Até quatro aparelhos no mesmo Wi-Fi, celular ou computador, na mesma vila. Os doentes e a história continuam sendo de cada um.
 - **Três partidas guardadas**, legendas e opções de visão.
 

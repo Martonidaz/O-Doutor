@@ -1,6 +1,7 @@
 // Escrito por ferramentas/gd_para_cpp.py a partir de regras/caca.gd. Não edite aqui: mude lá e rode o programa de novo.
 #include "Jogo/Caca.h"
 
+#include "Jogo/Andancas.h"
 #include "Jogo/Despojos.h"
 #include "Jogo/Habilidades.h"
 #include "Jogo/Lugares.h"
@@ -90,7 +91,7 @@ Var Caca::rastros_de(Int dia) {
 Bol Caca::passa(Var ponto) {
 	// Na primeira vila as casas vão até x = 32. Nas outras, a rua tem uma casa de cada lado.
 	Fixo na_vila = absf_(ponto.at("x")) < (ponto.at("z") < 34 ? Var(32.0) : Var((ponto.at("z") < 115 ? Var(5.0) : Var(13.0))));
-	return !na_vila && absf_(ponto.at("x")) < 53 && ponto.at("z") > -42 && ponto.distance_to(Lugares::LISTA.at("acude").at("centro")) > 12.0 && !Lugares::na_lavoura(ponto);
+	return !na_vila && absf_(ponto.at("x")) < 53 && ponto.at("z") > -42 && ponto.distance_to(Lugares::LISTA.at("acude").at("centro")) > 12.0 && !Lugares::na_lavoura(ponto) && !Andancas::num_lugar(ponto);
 }
 
 // Oito direções; a primeira livre serve. A do dia vem na frente. Onde o bicho come, não pode haver nada.
