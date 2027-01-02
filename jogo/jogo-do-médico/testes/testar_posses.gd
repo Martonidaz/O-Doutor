@@ -41,6 +41,7 @@ func nova_partida(moedas := 200) -> Node:
 	var nova: Node = RegrasPartida.new()
 	nova.arquivo = "user://teste_posses/partida.save"
 	nova.dado.seed = 5
+	nova.semente = 1  # o mercado também: sem isto, a cartola e a rede valeriam outra coisa a cada vez
 	nova.dinheiro = moedas
 	nova.fisco.renda = 0
 	return nova

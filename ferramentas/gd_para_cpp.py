@@ -1226,8 +1226,9 @@ def traduzir_testes(pasta, arquivos, todas):
     chamadas = []
     for caminho in arquivos:
         classe = Classe(caminho)
+        classe.texto_dos_testes = caminho.read_text(encoding="utf-8")
         for funcao in classe.funcoes:
-            # Nos testes, _init só chama os outros, e quem chama aqui é o main.
+            # Nos testes, _init chama os outros e escolhe a semente. Quem faz as duas coisas aqui é o main.
             if funcao["nome"] in ("_init", "_initialize", "_ready"):
                 classe.funcoes.remove(funcao)
                 classe.estatica.pop(funcao["nome"])
@@ -1247,6 +1248,9 @@ def traduzir_testes(pasta, arquivos, todas):
         "\tPastas::do_jogador = n > 2 ? v[2] : \".\";", "\tcomecar_regras();", "\tint64_t falhas = 0;"]
     for c in chamadas:
         main += [f'\tif (n < 4 || std::string(v[3]) == "{c.nome}") {{', f"\t\t{c.nome} t;"]
+        # Sem a semente, cada vez que o teste roda os sorteios são outros, e um dia ele falha sem ninguém ter mexido em nada.
+        inicio = re.search(r"^func _init\(\).*?(?=^func |\Z)", c.texto_dos_testes, re.M | re.S)
+        main += [f'\t\tt.{dado}["seed"] = {n};' for dado, n in re.findall(r"^\t(\w+)\.seed = (\d+)$", inicio[0] if inicio else "", re.M)]
         main += [f"\t\tt.{f['nome']}();" for f in c.funcoes if f["nome"].startswith("testar") and not f["parametros"]]
         main += ["\t\tfalhas += t.falhas.i();", "\t}"]
     main += ['\tstd::printf("Falhas: %lld, erros: %d\\n", static_cast<long long>(falhas), erros());', "\treturn falhas || erros() ? 1 : 0;", "}", ""]
