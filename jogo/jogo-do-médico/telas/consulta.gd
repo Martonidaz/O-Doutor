@@ -83,8 +83,9 @@ func comecar() -> void:
 	ficha.bicho = casos.bichos.get(vez.get("bicho", ""), "")
 	lugar.text = textos.lugar.format({"dia": Partida.dia}) + texto_do_prontuario()
 	var tabela: Dictionary = Casos.TIPOS[tipo]
-	if vez.has("paciente"):
-		paciente = vez.paciente  # o doutor só foi buscar a maleta: a doença é a mesma
+	# A chave não pode se chamar "paciente": quem volta já traz nela o próprio nome.
+	if vez.has("sorteado"):
+		paciente = vez.sorteado  # o doutor só foi buscar a maleta: a doença é a mesma
 	elif tipo == "pedido":
 		paciente = {"doenca": "", "sinais": {}}
 	elif vez.doenca != "":
@@ -177,7 +178,7 @@ func prender(novo: Button, precisa: bool) -> void:
 func botao_de_buscar(onde: Container) -> void:
 	if na_vila and not Partida.com_maleta() and perguntas_feitas == 0 and not examinou and passos.is_empty():
 		botao(onde, maleta.buscar, func() -> void:
-			vez.paciente = paciente
+			vez.sorteado = paciente
 			terminou.emit())
 
 

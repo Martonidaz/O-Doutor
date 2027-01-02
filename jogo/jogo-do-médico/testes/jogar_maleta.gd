@@ -112,6 +112,7 @@ func jogar() -> void:
 	await quadros(10)
 	await testar_rua()
 	await testar_consulta()
+	await testar_volta()
 	await testar_irmaos()
 	await testar_chapeu()
 	await testar_noite()
@@ -219,6 +220,34 @@ func testar_consulta() -> void:
 	conferir("deixada ao lado do doente, ela conta", partida.com_maleta() and presos().is_empty())
 	await sair()
 	conferir("e volta para a mão", jogador.boneco.tem_maleta)
+
+
+# Quem piorou e voltou traz no caso o próprio nome, na chave "paciente". A consulta já confundiu esse nome com a doença.
+func testar_volta() -> void:
+	partida.casos_ligados = true
+	for volta: Dictionary in [{"tipo": "doente", "doenca": "maleita"}, {"tipo": "ferida", "doenca": "corte"}]:
+		for com: bool in [true, false]:
+			var onde := "%s, %s a maleta" % [volta.tipo, "com" if com else "sem"]
+			partida.retornos.assign([{"paciente": "Tonho", "ficha": partida.fila[0], "fase": 2, "riscadas": []}.merged(volta)])
+			partida.da_vez = {}
+			partida.maleta = {} if com else {"lugar": Vector3(0, 0.17, 30), "giro": 0.0}
+			vila.maleta.arrumar()
+			await consultar()
+			conferir("quem volta traz a mesma doença (%s)" % onde, tela().vez.volta and tela().paciente.get("doenca") == volta.doenca)
+			conferir("e a tela abre inteira (%s)" % onde, tela().historia.text != "" and botao_com("Apertar" if volta.tipo == "ferida" else "Perguntar") != null)
+			if not com and botao_com("Ir buscar") != null:
+				var antes: Dictionary = tela().paciente
+				botao_com("Ir buscar").pressed.emit()
+				await esperar(func() -> bool: return tela() == null and livre())
+				partida.guardar()
+				partida.carregar()
+				await consultar()
+				conferir("ir buscar a maleta não muda nada, nem fechando o jogo (%s)" % onde, tela().paciente == antes)
+			await sair()
+	partida.retornos.clear()
+	partida.da_vez = {}
+	partida.maleta = {}
+	vila.maleta.arrumar()
 
 
 func testar_irmaos() -> void:
