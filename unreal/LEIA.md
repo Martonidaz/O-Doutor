@@ -10,8 +10,8 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 | A vila em 3D, as 109 pessoas, as falas gravadas | Exportadas do Godot e lidas pelo C++, com testes |
 | O projeto do Unreal: vila, pessoas, câmera, céu, painéis | Compila no Unreal 5.8.4 e abre. Andar, esbarrar nas casas, consultar, conversar, usar a bancada e ver o dia virar foram testados lá dentro, por roteiro |
 | Casas, igreja, poço e árvores refeitos só para o Unreal (`unreal/arte/`), e corpos e rostos com mais detalhe | Prontos e fotografados |
-| Cada pessoa com andar, repouso e cacoete próprios | Prontos no C++ e testados; em movimento, dentro do Unreal, ainda não foram vistos |
-| A cara e a voz do doente | Prontas no Godot ([passo 33](../docs/passo-33-gente-sem-copia.md)). No Unreal o doente ainda parece saudável |
+| Cada pessoa com andar, repouso e cacoete próprios | Prontos no C++ e testados; dentro do Unreal, só foram vistos parados e em fotos |
+| A cara e a voz do doente | Prontas nos dois motores ([passo 33](../docs/passo-33-gente-sem-copia.md)). O corpo é refeito na hora, com a conta do Godot. Foi fotografado na consulta; na rua, só foi conferido pelos testes, e a voz ninguém ouviu |
 | As vozes dentro do Unreal | Tocam sem erro, mas ninguém as ouviu ainda: a máquina do teste não tem som |
 | Velocidade | Não medida: a máquina do teste não tem placa de vídeo |
 | Brigas, cavalo, folclore, política, namoro e o resto da lista no fim | Ainda não vieram |
@@ -23,6 +23,8 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 ![O pôr do sol, no Unreal](../docs/imagens/unreal/poente.jpg)
 
 ![Uma consulta, no Unreal](../docs/imagens/unreal/consulta.jpg)
+
+![O mesmo paciente com seis doenças, no Unreal](../docs/imagens/unreal/doencas.jpg)
 
 ## Como abrir
 
@@ -53,6 +55,7 @@ foto manha        grava manha.png na pasta do roteiro
 hora 17.6         muda a hora da vila
 agir              a tecla E
 apertar 1         o primeiro botão do painel
+doenca gota       o paciente da vez mostra essa doença
 sair              fecha o jogo
 ```
 
@@ -77,7 +80,7 @@ unreal/exportar.sh                     # se mudou cena, frase ou gravação
 unreal/testes/conferir.sh              # compara os dois motores
 ```
 
-Isto vale quando muda algo em `regras/`, `telas/consulta.gd`, `telas/painel.gd`, `vila/prosa.gd`, `vila/caderno.gd`, `vila/vila.gd` ou `vila/moradas.gd`.
+Isto vale quando muda algo em `regras/`, `telas/consulta.gd`, `telas/painel.gd`, `vila/prosa.gd`, `vila/caderno.gd`, `vila/vila.gd`, `vila/moradas.gd`, `vila/malha.gd`, `vila/corpo.gd`, `vila/rosto.gd` ou `vila/jeitos.gd`.
 
 ## Quatro trechos, linha a linha
 
@@ -148,13 +151,14 @@ if Partida.relogio >= Tempo.AMANHECE:
 
 ## Como se confere que é o mesmo jogo
 
-`unreal/testes/conferir.sh` leva um minuto e meio e não precisa do Unreal:
+`unreal/testes/conferir.sh` leva uns três minutos e não precisa do Unreal:
 
 1. O C++ guardado é o que sai do GDScript de agora?
 2. Compila com `clang++` (ou, com `CXX=g++`, no outro compilador).
 3. Roda em C++ cinco arquivos de teste do próprio jogo.
 4. Joga a mesma partida nos dois motores, com os mesmos sorteios e os mesmos botões, e compara os textos letra por letra.
-5. Joga uns 60 dias ao acaso pela porta que o Unreal usa, e confere a vila em 3D: triângulos de costas, peças tortas, juntas fora do lugar.
+5. Faz 17 corpos, sãos e doentes, nos dois motores e compara ponto por ponto.
+6. Joga uns 60 dias ao acaso pela porta que o Unreal usa, e confere a vila em 3D: triângulos de costas, peças tortas, juntas fora do lugar.
 
 O que isto **não** confere é a imagem, o som e o teclado dentro do Unreal. A imagem se confere com um roteiro. O brilho do sol e da sombra (`SOL_DO_GODOT` e `SOMBRA_DO_GODOT`, em `ODoutor/Vila.cpp`) foi acertado medindo a cor das mesmas paredes nos dois motores; elas ficam a uns 15% uma da outra.
 

@@ -89,7 +89,7 @@ void STelaDoJogo::Atualizar(float Segundos)
 	else if (ProximaDica <= 0)  // o que há por perto muda com os passos, e não com a versão. Cinco vezes por segundo basta
 	{
 		ProximaDica = 0.2;
-		const doutor::Quadro Q = doutor::Jogo::quadro();
+		const doutor::NaTela Q = doutor::Jogo::quadro();
 		Dica->SetText(FText::FromString(Texto(Q.dica)));
 		if (Paciencia && Q.paciencia >= 0)
 		{
@@ -100,7 +100,7 @@ void STelaDoJogo::Atualizar(float Segundos)
 
 void STelaDoJogo::RefazerPainel()
 {
-	const doutor::Quadro Q = doutor::Jogo::quadro();
+	const doutor::NaTela Q = doutor::Jogo::quadro();
 	const auto Por = [](const TSharedPtr<STextBlock>& Onde, const std::string& Oque) { Onde->SetText(FText::FromString(Texto(Oque))); };
 	Por(Contas, Q.contas);
 	Por(Objetivo, Q.objetivo);

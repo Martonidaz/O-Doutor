@@ -20,6 +20,7 @@ class UFormas : public UObject
 public:
 	bool Ler();
 	UStaticMesh* Forma(int32 Qual);
+	UStaticMesh* Fazer(const doutor::Forma& F);  // uma forma que não está no mundo, como o corpo de quem adoeceu
 	UMaterialInterface* Tinta(int32 Qual);
 	static FTransform Lugar(const doutor::Eixos& E);
 

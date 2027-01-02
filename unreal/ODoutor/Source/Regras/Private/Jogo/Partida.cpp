@@ -444,7 +444,6 @@ void Partida::_init() {
 	comecar();
 }
 
-// No jogo, a saúde é sorte de verdade. Nos testes, a mesma partida adoece sempre no mesmo dia.
 // "quem" é Dupla.ELE ou Dupla.ELA: com quem o jogador começa.
 void Partida::comecar(Var quem, Var nomes) {
 	da_casa = Var::dicio({});

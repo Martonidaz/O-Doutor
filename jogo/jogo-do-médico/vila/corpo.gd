@@ -31,7 +31,8 @@ static func tinta() -> StandardMaterial3D:
 	return tinta_unica
 
 
-static func montar(boneco: Node3D) -> void:
+# As feições e as roupas do boneco, juntas numa ficha só. Dela sai o corpo inteiro, aqui e no Unreal.
+static func ficha(boneco: Node3D) -> Dictionary:
 	var f: Dictionary = boneco.feicoes.duplicate()
 	f.roupa = boneco.cor_roupa
 	f.calcas = boneco.cor_calca
@@ -47,6 +48,11 @@ static func montar(boneco: Node3D) -> void:
 	f.cor3 = Color(f.get("cor3", "7a2a26"))
 	f.cabelo_cor = Color(f.get("cor_cabelo", "1b1411"))
 	f.pecas = f.get("pecas", [])
+	return f
+
+
+static func montar(boneco: Node3D) -> void:
+	var f := ficha(boneco)
 	so_dele(f)
 	var formas := buscar(f)
 	for parte in PARTES:
@@ -63,17 +69,21 @@ static func montar(boneco: Node3D) -> void:
 	boca.material_override = Materiais.pele(Color(f.pele).lerp(Color("7a2a28"), 0.45).darkened(0.12))
 	boca.position = Rosto.frente(f, 0.0, Rosto.boca(f), -0.008)
 	boca.visible = Rosto.detalhe == 1  # com mais detalhe, a boca já está esculpida
-	# Onde ficam as juntas: quem tem ombro largo tem os braços mais longe, e a cabeça de criança é maior.
-	var ombro := largura(f, 0.45) + 0.004
-	var caido := 0.52 - 0.016 * Rosto.traco(f, "ombro_caido")
-	boneco.get_node("%BracoE").position = Vector3(ombro, caido, 0)
-	boneco.get_node("%BracoD").position = Vector3(-ombro, caido, 0)
-	var junta := 0.11 + 0.012 * Rosto.traco(f, "quadril")
-	boneco.get_node("%PernaE").position.x = junta
-	boneco.get_node("%PernaD").position.x = -junta
-	boneco.get_node("%Pescoco").position.y = 0.62 + 0.014 * Rosto.traco(f, "pescoco")
-	boneco.get_node("%Pescoco").scale = Vector3.ONE * (float(f.get("cabeca", 1.0)) + 0.24 * f.crianca) * proporcao
+	var j := juntas(f)
+	boneco.get_node("%BracoE").position = Vector3(j.ombro, j.caido, 0)
+	boneco.get_node("%BracoD").position = Vector3(-j.ombro, j.caido, 0)
+	boneco.get_node("%PernaE").position.x = j.quadril
+	boneco.get_node("%PernaD").position.x = -j.quadril
+	boneco.get_node("%Pescoco").position.y = j.pescoco
+	boneco.get_node("%Pescoco").scale = Vector3.ONE * j.cabeca
 	boneco.repousar(f)
+
+
+# Onde ficam as juntas: quem tem ombro largo tem os braços mais longe, e a cabeça de criança é maior.
+static func juntas(f: Dictionary) -> Dictionary:
+	return {"ombro": largura(f, 0.45) + 0.004, "caido": 0.52 - 0.016 * Rosto.traco(f, "ombro_caido"),
+		"quadril": 0.11 + 0.012 * Rosto.traco(f, "quadril"), "pescoco": 0.62 + 0.014 * Rosto.traco(f, "pescoco"),
+		"cabeca": (float(f.get("cabeca", 1.0)) + 0.24 * f.crianca) * proporcao}
 
 
 # Junta a ficha com os traços: o que a ficha não disse vem do traço, e o que ela disse só balança um pouco.
@@ -142,15 +152,20 @@ static func mal(f: Dictionary, qual: String) -> float:
 static func buscar(f: Dictionary) -> Dictionary:
 	var chave := var_to_str(f)
 	if not prontas.has(chave):
-		var perna := calca(f)
-		var mordida := calca(f, true) if f.get("quadro", {}).get("ferida", "") == "cobra" or f.get("quadro", {}).get("perna", "") == "gota" else perna
-		var braco := manga(f)
-		prontas[chave] = {
-			&"Peito": tronco(f), &"Saia": saia(f) if f.de_saia else null,
-			&"CalcaE": perna, &"CalcaD": mordida,
-			&"MangaE": braco, &"MangaD": braco, &"PunhoE": antebraco(f, false), &"PunhoD": antebraco(f, true),
-			&"Cabeca": cabeca(f), &"Nariz": rosto(f), &"Aba": chapeu(f)}
+		prontas[chave] = fazer(f)
 	return prontas[chave]
+
+
+# As onze peças de uma pessoa. Null é a peça que ela não tem.
+static func fazer(f: Dictionary) -> Dictionary:
+	var perna := calca(f)
+	var mordida := calca(f, true) if f.get("quadro", {}).get("ferida", "") == "cobra" or f.get("quadro", {}).get("perna", "") == "gota" else perna
+	var braco := manga(f)
+	return {
+		&"Peito": tronco(f), &"Saia": saia(f) if f.de_saia else null,
+		&"CalcaE": perna, &"CalcaD": mordida,
+		&"MangaE": braco, &"MangaD": braco, &"PunhoE": antebraco(f, false), &"PunhoD": antebraco(f, true),
+		&"Cabeca": cabeca(f), &"Nariz": rosto(f), &"Aba": chapeu(f)}
 
 
 static func lisa(cor: Color) -> Callable:
@@ -785,7 +800,7 @@ static func cupula(m: Malha, alto: float, raios: Vector2, cor: Color, base := 0.
 # O que foi medido a partir do pescoço passa a contar a partir do nó do chapéu.
 static func descer(m: Malha) -> void:
 	for i in m.pontos.size():
-		m.pontos[i].y -= 0.29
+		m.pontos[i] = m.pontos[i] - Vector3(0, 0.29, 0)
 
 
 # A aba, por cima e por baixo. "cai" é quanto a beirada desce (ou sobe, se positivo).

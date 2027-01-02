@@ -92,7 +92,7 @@ bool AComando::InputKey(const FInputKeyEventArgs& Tecla)
 	if (bPronto && Tecla.Event == IE_Pressed)
 	{
 		static const FKey NUMEROS[] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine};
-		const doutor::Quadro Q = doutor::Jogo::quadro();
+		const doutor::NaTela Q = doutor::Jogo::quadro();
 		if (!Q.aberto && Tecla.Key == EKeys::E)
 		{
 			doutor::Jogo::agir();
@@ -173,6 +173,11 @@ void AComando::PlayerTick(float Segundos)
 			CameraDaConsulta->GetCameraComponent()->bConstrainAspectRatio = false;
 			FTransform Vista = UFormas::Lugar(doutor::para_o_unreal(Camera));
 			Vista.SetScale3D(FVector::OneVector);
+			// Mais perto do que no Godot, para se ver na cara o que o doente tem. Como ela anda na direção dos dois,
+			// sem girar, eles crescem e continuam no mesmo canto da tela, ao lado do painel.
+			const APessoa* Doente = Vila->Quem(Texto(doutor::Jogo::falando_com()));
+			const FVector Meio = (Pes.GetLocation() + (Doente ? Doente->GetActorLocation() : Pes.GetLocation())) * 0.5 + FVector(0, 0, 145);
+			Vista.SetLocation(Meio + (Vista.GetLocation() - Meio).GetSafeNormal() * 235.0);
 			CameraDaConsulta->SetActorTransform(Vista);
 			SetViewTargetWithBlend(CameraDaConsulta, 0.4f);
 		}

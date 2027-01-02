@@ -175,7 +175,7 @@ func adoecer(quadro: Dictionary) -> void:
 func repousar(f: Dictionary) -> void:
 	if not f.has("tracos"):
 		return
-	medida = Jeitos.medidas(f, Corpo)
+	medida = Jeitos.medidas(f)
 	var maos: Array = Jeitos.DOENTE.get(f.get("quadro", {}).get("mao", ""), Jeitos.PARADO[f.tracos.repouso])
 	descanso = maos.map(func(qual: String) -> Array: return Jeitos.giros(qual, medida) if qual else [])
 

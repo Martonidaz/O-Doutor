@@ -14,11 +14,13 @@ namespace doutor {
 using Medidas = std::array<double, 12>;  // os três eixos e o lugar, como o Godot guarda
 
 struct Botao { std::string texto; bool ativo; };
-struct Gente { std::string nome; Medidas onde; };  // o nome é o da lista "pessoas" de mundo.json
+struct Gente { std::string nome; Medidas onde; uint32_t doenca; };  // o nome é o da lista "pessoas" de mundo.json. doenca muda quando a cara dela muda; 0 é quem está bom
+struct Manequim;  // em Motor/Mundo.h
+struct Voz { double tom = 1, baixa = 0, rouca = 0, entupida = 0; };  // o que a doença faz com a voz. baixa vem em decibéis
 struct Cor { double r, g, b; };
 
 // Tudo o que se lê na tela neste instante.
-struct Quadro {
+struct NaTela {
 	bool aberto = false;  // há um painel ou uma consulta
 	std::string titulo, lugar, texto, caderno, ajuda;
 	std::vector<Botao> botoes;
@@ -47,21 +49,24 @@ public:
 	static void confirmar();  // Enter no campo de texto
 
 	static uint64_t versao();  // muda quando há algo novo na tela
-	static Quadro quadro();
+	static NaTela quadro();
 	static bool tirar_destino(double& x, double& y, double& z, double& giro);  // verdadeiro uma vez, quando o doutor deve mudar de lugar
 	static void acertar_hora(double hora);  // só para os roteiros de teste: esperar a noite levaria dez minutos
+	static void mostrar_doenca(const std::string& doenca);  // idem: quem espera no alpendre passa a mostrar esta doença
 	static uint64_t dia();  // muda quando a noite passa ou um doente vai embora: hora de rever quem está na rua
 	static std::vector<Gente> na_rua();
+	static Manequim corpo_de_hoje(const std::string& nome, const Manequim& sao);  // o mesmo corpo, com a doença que a pessoa tem agora
 	static std::string falando_com();  // o nome em mundo.json, ou ""
 	static bool em_consulta(Medidas& camera, Medidas& medico);  // de onde se vê a consulta, e onde o doutor fica
 	static Ceu ceu();
 
 	// O motor liga estas três. falar recebe os arquivos .ogg e devolve quantos segundos eles duram.
-	static void ligar_som(double (*falar)(const std::vector<std::string>& arquivos), void (*calar)(), void (*tocar)(const std::string& arquivo));
+	static void ligar_som(double (*falar)(const std::vector<std::string>& arquivos, const Voz& voz), void (*calar)(), void (*tocar)(const std::string& arquivo));
 	static void ligar_avisos(void (*avisar)(const std::string& erro));
 };
 
 struct Gravacao { int canais = 0, por_segundo = 0; std::vector<int16_t> ondas; };
 REGRAS_API Gravacao ler_ogg(const std::string& arquivo);  // sem canais se o arquivo não existe
+REGRAS_API void estragar(Gravacao& gravacao, const Voz& voz);  // rouca: raspa e perde o grave. Entupida: o nariz fechado corta o agudo
 
 }  // namespace doutor

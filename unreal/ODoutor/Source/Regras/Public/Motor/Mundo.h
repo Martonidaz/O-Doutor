@@ -31,11 +31,25 @@ struct Tinta {
 	std::string relevo;  // a textura que diz para onde cada ponto da superfície olha, ou ""
 	double altura;  // quanto desse relevo aparece
 };
-struct Junta { std::string nome; int pai, forma, tinta; Medidas base; };  // forma -1: só uma dobra, sem nada para ver
+struct Junta { std::string nome; int pai, forma, tinta; Medidas base; int nova = -1; };  // forma -1: só uma dobra, sem nada para ver. nova: a forma é esta de Manequim::novas
 // O corpo de alguém e o que ele faz sozinho. Uma pose são 14 giros: ombro (x, y, z) e cotovelo esquerdos, os mesmos do lado
 // direito, pescoço (x, y, z) e tronco (x, y, z). A primeira é a de descanso, e as outras são os 2,6 segundos do cacoete.
 using Giros = std::array<double, 14>;
-struct Corpo { std::vector<Junta> juntas; double tamanho; Var passo; double de_quanto, torto; bool ocupado; std::vector<Giros> poses; };
+struct Manequim {
+	std::vector<Junta> juntas;
+	double tamanho;
+	Var passo;
+	double de_quanto, torto;
+	bool ocupado;
+	std::vector<Giros> poses;
+	double postura = 0;  // a curva das costas, em radianos
+	std::string ficha;  // as feições e as roupas, como vila/corpo.gd as junta: dela sai o corpo inteiro de novo
+	// Só em quem está doente:
+	std::vector<Forma> novas;
+	double tremor = 0, tom = 1;  // tom: o do gemido e da tosse
+	std::string tique;  // tossir, espirrar, calafrio... Vazio é o cacoete de sempre
+	Var medida;  // o que as mãos precisam saber do corpo: vila/jeitos.gd
+};
 
 struct Mundo {
 	std::vector<Forma> formas;
@@ -44,10 +58,13 @@ struct Mundo {
 	std::vector<Lampada> lampadas;
 	std::vector<Letreiro> letreiros;
 	std::vector<Tinta> tintas;
-	std::map<std::string, Corpo> pessoas;
+	std::map<std::string, Manequim> pessoas;
 };
 
 REGRAS_API bool ler_mundo(const std::string& pasta, Mundo& mundo);
+
+Giros tique_de(const Var& medida, const std::string& qual, double vez, const Giros& descanso, bool ocupado);  // o que o corpo faz no segundo "vez" do tique
+REGRAS_API Manequim adoecer(const Manequim& sao, const Var& quadro);  // quadro: o de regras/quadro.gd
 
 REGRAS_API Eixos para_o_unreal(const Medidas& godot);
 // Os três giros de uma junta (em radianos, na ordem do Godot: y, x, z) e a mesma junta com outros giros.
@@ -58,14 +75,17 @@ REGRAS_API Medidas com_giros(const Medidas& junta, double x, double y, double z)
 struct Pose { double tronco_y, tronco_x, tronco_giro, tronco_z, quadril, perna_e[3], perna_d[3], braco_e[3], cotovelo_e, braco_d[3], cotovelo_d, pescoco[3]; };
 class REGRAS_API Andar {
 public:
-	Andar(const Corpo& corpo, double sorte);
+	Andar(const Manequim& corpo, double sorte);
 	Pose passar(double segundos, double metros_por_segundo);
+	std::string tirar_barulho();  // o nome do som que o tique pede, uma vez só. Vazio é silêncio
 private:
 	Giros gesto(double vez) const;
-	double abre, bracos, ginga, torce, inclina, pula, manca, arqueia, tomba, cabeca, abertos, cotovelo, um_lado, pontas;
+	double abre, bracos, ginga, torce, inclina, pula, manca, arqueia, tomba, cabeca, abertos, cotovelo, um_lado, pontas, postura, tremor;
 	double altura_, sorte_, de_quanto_, torto_, fase_ = 0, passo_ = 0, baixou_ = 0, tempo_ = 0, sossego_ = 1;
-	bool ocupado_;
+	bool ocupado_, soou_ = false;
 	std::vector<Giros> poses_;
+	std::string tique_, barulho_;
+	Var medida_;
 };
 
 }  // namespace doutor

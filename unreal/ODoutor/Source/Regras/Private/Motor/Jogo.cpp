@@ -4,8 +4,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <utility>
 
+#include "Jogo/Jeitos.h"
 #include "Jogo/Passada.h"
+#include "Jogo/Quadro.h"
 #include "Jogo/Tempo.h"
 #include "Motor/Tela.h"
 
@@ -19,7 +22,7 @@ static double falta_da_legenda = 0;
 static std::string legenda_de_agora;
 static bool exausto = false;
 
-static double (*falar_de_fora)(const std::vector<std::string>&) = nullptr;
+static double (*falar_de_fora)(const std::vector<std::string>&, const Voz&) = nullptr;
 static void (*calar_de_fora)() = nullptr;
 static void (*tocar_de_fora)(const std::string&) = nullptr;
 static void (*avisar_de_fora)(const std::string&) = nullptr;
@@ -38,6 +41,7 @@ static void abrir_consulta() {
 	consulta = Classe::de("consulta").chama("new", {});
 	consulta["na_vila"] = true;
 	consulta["caminho_do_diario"] = "user://consultas.jsonl";
+	consulta["encenar"] = funcao([](const Var& acao, const Var& quem) { aldeia.chama("encenar", {acao, quem}); });
 	consulta.at("terminou").chama("connect", {funcao([](const Var&) {
 		consulta = Var();
 		aldeia.chama("acabou_a_consulta", {});
@@ -46,12 +50,16 @@ static void abrir_consulta() {
 	do_jogo("root").chama("add_child", {consulta});
 }
 
-static double falar(const std::vector<std::string>& gravacoes, const std::string&, const std::string&) {
+static Var quadro_de(const std::string& nome) { return aldeia.nulo() ? Var::dicio({}) : aldeia.at("quadros").get(nome, Var::dicio({})); }
+
+static double falar(const std::vector<std::string>& gravacoes, const std::string& quem, const std::string&) {
 	std::vector<std::string> arquivos;
 	for (const std::string& g : gravacoes) {
 		arquivos.push_back(Pastas::traduzir(g));
 	}
-	return falar_de_fora ? falar_de_fora(arquivos) : 0.0;
+	const Var v = quadro_de(quem).get("voz", Var::dicio({}));
+	const Voz voz{v.get("tom", 1.0).f(), v.get("baixa", 0.0).f(), v.get("rouca", 0.0).f(), v.get("entupida", 0.0).f()};
+	return falar_de_fora ? falar_de_fora(arquivos, voz) : 0.0;
 }
 static void calar() {
 	if (calar_de_fora) {
@@ -228,8 +236,17 @@ uint64_t Jogo::dia() { return dias; }
 
 void Jogo::acertar_hora(double hora) { do_jogo("Partida")["relogio"] = hora; }
 
-Quadro Jogo::quadro() {
-	Quadro q;
+void Jogo::mostrar_doenca(const std::string& doenca) {
+	const Var partida = do_jogo("Partida");
+	if (partida.chama("tem_paciente", {})) {
+		const Var ficha = aldeia.at("textos_da_consulta").at("pacientes").at(partida.at("fila").at(0));
+		aldeia.chama("anotar", {ficha.at("nome"), Quadro::de(Var(doenca), Var::dicio({}), 2, ficha.at("id"))});
+		++dias;
+	}
+}
+
+NaTela Jogo::quadro() {
+	NaTela q;
 	if (aldeia.nulo()) {
 		return q;
 	}
@@ -287,6 +304,14 @@ bool Jogo::tirar_destino(double& x, double& y, double& z, double& giro) {
 // "Nicolau, o mascate" está em mundo.json como Nicolau.
 static std::string nome_do_corpo(const Var& nome) { return nome.get_slice(",", 0).s(); }
 
+// Um número que muda quando o quadro muda: assim o motor só refaz o corpo de quem piorou ou melhorou.
+static uint32_t cara_de_hoje(const std::string& nome) {
+	const Var q = quadro_de(nome);
+	return q.is_empty() ? 0 : Var(q.texto()).resumo() | 1;
+}
+
+Manequim Jogo::corpo_de_hoje(const std::string& nome, const Manequim& sao) { return adoecer(sao, quadro_de(nome)); }
+
 std::vector<Gente> Jogo::na_rua() {
 	std::vector<Gente> todos;
 	if (aldeia.nulo()) {
@@ -295,12 +320,13 @@ std::vector<Gente> Jogo::na_rua() {
 	const Var partida = do_jogo("Partida"), moradas = aldeia.at("moradas"), nomes = aldeia.at("textos").at("nomes");
 	for (const Var& quem : cada(lugares.at("moradores").keys())) {
 		if (nomes.contem(quem) && partida.chama("vivo", {quem}) && !moradas.chama("em_casa", {quem})) {
-			todos.push_back({nome_do_corpo(nomes.at(quem)), medidas(lugares.at("moradores").at(quem))});
+			const std::string nome = nome_do_corpo(nomes.at(quem));
+			todos.push_back({nome, medidas(lugares.at("moradores").at(quem)), cara_de_hoje(nome)});
 		}
 	}
 	if (partida.chama("tem_paciente", {})) {
 		const Var ficha = aldeia.at("textos_da_consulta").at("pacientes").at(partida.at("fila").at(0));
-		todos.push_back({ficha.at("nome").s(), medidas(lugares.at("doente"))});
+		todos.push_back({ficha.at("nome").s(), medidas(lugares.at("doente")), cara_de_hoje(ficha.at("nome").s())});
 	}
 	return todos;
 }
@@ -343,7 +369,7 @@ Ceu Jogo::ceu() {
 		tingir(cor(c.at("luz"))), tingir(cor(c.at("ambiente"))), nevoa};
 }
 
-void Jogo::ligar_som(double (*falar_)(const std::vector<std::string>&), void (*calar_)(), void (*tocar_)(const std::string&)) {
+void Jogo::ligar_som(double (*falar_)(const std::vector<std::string>&, const Voz&), void (*calar_)(), void (*tocar_)(const std::string&)) {
 	falar_de_fora = falar_;
 	calar_de_fora = calar_;
 	tocar_de_fora = tocar_;
@@ -351,6 +377,50 @@ void Jogo::ligar_som(double (*falar_)(const std::vector<std::string>&), void (*c
 void Jogo::ligar_avisos(void (*avisar)(const std::string&)) {
 	avisar_de_fora = avisar;
 	ao_errar = avisar ? +[](const std::string& t) { avisar_de_fora(t); } : nullptr;
+}
+
+// --- A voz de quem está doente ------------------------------------------------------------------
+
+// Um filtro de segunda ordem (as contas são as do "Audio EQ Cookbook", de Robert Bristow-Johnson). Cada amostra que sai é uma
+// soma das três últimas que entraram e das duas últimas que saíram, com pesos que dependem da frequência do corte.
+struct Filtro {
+	double b0, b1, b2, a1, a2, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+	Filtro(bool passa_agudo, double corte, double por_segundo) {
+		const double w = TAU_ * corte / por_segundo, c = std::cos(w), alfa = std::sin(w) / (2.0 * 0.75), a0 = 1.0 + alfa;
+		b0 = b2 = (passa_agudo ? 1.0 + c : 1.0 - c) / 2.0 / a0;
+		b1 = (passa_agudo ? -(1.0 + c) : 1.0 - c) / a0;
+		a1 = -2.0 * c / a0;
+		a2 = (1.0 - alfa) / a0;
+	}
+	double passar(double x) {
+		const double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+		x2 = std::exchange(x1, x);
+		y2 = std::exchange(y1, y);
+		return y;
+	}
+};
+
+// As mesmas escolhas de som/som.gd: a voz entupida ganha da rouca, e um fiapo de rouquidão não se ouve.
+void estragar(Gravacao& g, const Voz& voz) {
+	if (g.canais <= 0) {
+		return;
+	}
+	const bool entupida = voz.entupida > 0.5, rouca = !entupida && voz.rouca > 0.28;
+	const double volume = std::pow(10.0, -voz.baixa / 20.0);  // 20 decibéis a menos é um décimo do tamanho da onda
+	if (entupida || rouca || voz.baixa != 0) {
+		std::vector<Filtro> filtros(static_cast<size_t>(g.canais), Filtro(rouca, rouca ? 240.0 : 1500.0, g.por_segundo));
+		for (size_t i = 0; i < g.ondas.size(); ++i) {
+			double x = g.ondas[i] / 32768.0;
+			if (rouca) {
+				x = std::tanh(x * 4.5) * 0.42;  // a onda que bate no teto e fica quadrada: é isso que raspa
+			}
+			if (rouca || entupida) {
+				x = filtros[i % filtros.size()].passar(x);
+			}
+			g.ondas[i] = static_cast<int16_t>(std::clamp(x * volume, -1.0, 1.0) * 32767.0);
+		}
+	}
+	g.por_segundo = static_cast<int>(g.por_segundo * voz.tom);  // tocar mais devagar engrossa a voz
 }
 
 // --- A passada --------------------------------------------------------------------------------
@@ -362,8 +432,8 @@ static double perto(double de, double ate, double passo) { return std::abs(ate -
 static double entre(double a, double b, double t) { return a + (b - a) * t; }
 static double suave(double de, double ate, double x) { const double t = std::clamp((x - de) / (ate - de), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 
-Andar::Andar(const Corpo& corpo, double sorte)
-	: altura_(corpo.tamanho), sorte_(sorte), de_quanto_(corpo.de_quanto), torto_(corpo.torto), ocupado_(corpo.ocupado), poses_(corpo.poses) {
+Andar::Andar(const Manequim& corpo, double sorte)
+	: altura_(corpo.tamanho), sorte_(sorte), de_quanto_(corpo.de_quanto), torto_(corpo.torto), ocupado_(corpo.ocupado), poses_(corpo.poses), tique_(corpo.tique), medida_(corpo.medida) {
 	auto ler = [&corpo](const char* nome, double padrao) { return corpo.passo.get(nome, padrao).f(); };
 	abre = ler("abre", 0.4);
 	bracos = ler("bracos", 0.8);
@@ -379,6 +449,8 @@ Andar::Andar(const Corpo& corpo, double sorte)
 	cotovelo = ler("cotovelo", 0);
 	um_lado = ler("um_lado", 0);
 	pontas = ler("pontas", 0);
+	postura = corpo.postura;
+	tremor = corpo.tremor;
 }
 
 // A pose do cacoete no segundo "vez": entre duas poses gravadas, a reta que liga uma à outra.
@@ -409,10 +481,13 @@ Pose Andar::passar(double dt, double v) {
 
 	// O cacoete vem de tantos em tantos segundos, dura 2,6 e só aparece em quem está à toa.
 	const double s = suave(0, 1, sossego_), tempo = tempo_ + sorte_ * 3.0;
-	const double vez = std::fmod(tempo, de_quanto_);
+	const double vez = std::fmod(tempo, tique_.empty() ? de_quanto_ : 4.0 + 0.25 * de_quanto_);  // a doença não espera tanto
 	const bool coca = vez < 2.6 && poses_.size() > 2;
 	const double c = coca ? suave(0, 0.75, std::sin(3.14159265358979 * vez / 2.6)) * s : 0.0;
-	const Giros tique = coca ? gesto(vez) : Giros{};
+	const Giros tique = !coca ? Giros{} : tique_.empty() ? gesto(vez) : tique_de(medida_, tique_, vez, poses_[0], ocupado_);
+	const bool agora = c > 0 && vez > 0.25;
+	if (agora && !soou_ && !tique_.empty()) barulho_ = Jeitos::SONS.get(tique_, "").s();
+	soou_ = agora;
 	for (int i = 0; i < 2; ++i) {
 		const double espelho = i == 0 ? 1.0 : -1.0;
 		const bool preso = i == 1 && ocupado_;
@@ -430,12 +505,14 @@ Pose Andar::passar(double dt, double v) {
 	p.pescoco[0] = 0.02 * std::sin(tempo * 0.5) * s * (1.0 - c) + cabeca * std::sin(fase_ * 2.0) * passo_ + tique[8] * c;
 	p.pescoco[1] = 0.16 * std::sin(tempo * 0.23) * std::sin(tempo * 0.11 + 1.0) * s * (1.0 - c) + tique[9] * c;
 	p.pescoco[2] = 0.05 * torto_ * s * (1.0 - c) + cabeca * std::cos(fase_) * passo_ + tique[10] * c;
-	p.tronco_x = inclina * passo_ + tique[11] * c;
+	p.tronco_x = postura + inclina * passo_ + tique[11] * c;
 	p.tronco_giro = -torce * std::sin(fase_) * passo_;
-	p.tronco_z = 0.018 * std::sin(tempo_ * 0.7 + sorte_) * (1.0 - passo_) + tique[13] * c
+	p.tronco_z = 0.012 * tremor * std::sin(tempo_ * 38.0) + 0.018 * std::sin(tempo_ * 0.7 + sorte_) * (1.0 - passo_) + tique[13] * c
 		+ passo_ * (-ginga * std::cos(fase_) + 0.09 * manca * std::max(0.0, -std::cos(fase_)) + tomba * std::sin(tempo_ * 1.9 + sorte_));
 	p.tronco_y = p.quadril + 0.01 * std::sin(tempo_ * 2.0);  // respirar: 1 cm, devagar
 	return p;
 }
+
+std::string Andar::tirar_barulho() { return std::exchange(barulho_, {}); }
 
 }  // namespace doutor

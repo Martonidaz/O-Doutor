@@ -201,6 +201,13 @@ void AVila::Povoar()
 			Nova->Vestir(Formas, Corpo->second, false);
 			Gente.Add(Nome, Nova);
 		}
+		if (Gente[Nome]->Doenca != G.doenca)
+		{
+			const double Antes = FPlatformTime::Seconds();
+			Gente[Nome]->Mudar(Formas, G.doenca ? doutor::Jogo::corpo_de_hoje(G.nome, Corpo->second) : Corpo->second);
+			Gente[Nome]->Doenca = G.doenca;
+			UE_LOG(LogODoutor, Display, TEXT("%s mudou de cara em %.0f ms"), *Nome, 1000.0 * (FPlatformTime::Seconds() - Antes));
+		}
 		FTransform Onde = UFormas::Lugar(doutor::para_o_unreal(G.onde));
 		Onde.SetScale3D(FVector::OneVector);  // o tamanho da pessoa já está no corpo dela
 		Gente[Nome]->SetActorTransform(Onde);

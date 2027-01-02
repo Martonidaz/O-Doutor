@@ -102,9 +102,6 @@ Bol Aparencia::tem(Tex nome) {
 	return ler().at("pessoas").has(chave(nome));
 }
 
-// Veste o boneco conforme quem ele é: alguém com ficha, o parente de um paciente, ou um papel com uniforme.
-// "por_cima" é a roupa que a cena pede, e vale mais que a da ficha. "semente" separa dois soldados iguais.
-// "Inácia, moça" é Inácia
 // A ficha é a pessoa em 1878. Aqui entram os anos, o peso, a gravidez e o luto.
 Var Aparencia::envelhecer(Var ficha, Var mudou) {
 	if (mudou.is_empty()) {
@@ -152,7 +149,6 @@ Tex Aparencia::na_cena(Tex cena, Tex nome) {
 	return ler().at("por_cena").get(cena, Var::dicio({})).get(nome, nome);
 }
 
-// A mesma pessoa em outro boneco: quem mora na rua e também aparece dentro de casa.
 // --- Quem não tem nome -------------------------------------------------------
 // A mesma semente dá sempre a mesma pessoa. O corpo depende só dela; a roupa muda com o dia.
 Var Aparencia::sortear(Int semente, Int dia, Var fixo) {

@@ -3,12 +3,13 @@ extends Node3D
 # É a parte de vila/vila.gd que não depende do motor. O Unreal só mostra o que está aqui dentro.
 # As funções da lista abaixo são copiadas do jogo por ferramentas/gd_para_cpp.py. As outras são desta versão.
 # recorta vila/vila.gd: ficha_de contar faixa tem_conversa conversar chamado propor argumento aceitar dizer
-# recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar
+# recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar quadro_da_vez quadro_na_rua
 
 const Casos = preload("res://regras/casos.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Doencas = preload("res://regras/doencas.gd")
+const Quadro = preload("res://regras/quadro.gd")
 const Tempo = preload("res://regras/tempo.gd")
 const Calado = preload("calado.gd")
 const Boneco = preload("boneco.gd")
@@ -31,6 +32,7 @@ var periodo := ""  # a parte do dia para a qual a rua foi arrumada
 var avisou := false  # de que o sol está para nascer
 var leva_para: Array = []  # [lugar, giro]: o motor põe o doutor ali e esvazia a lista
 var interlocutor: Node3D  # com quem o doutor está falando
+var quadros := {}  # o nome de cada doente e o que a doença faz com ele: regras/quadro.gd
 
 # --- O que o motor conta
 var lugares: Dictionary  # onde fica cada coisa, de Dados/mundo.json
@@ -99,6 +101,7 @@ func amanhecer() -> void:
 	for caso: Dictionary in Partida.noticias:
 		visitas.append({"caso": caso, "ficha": ficha_de(caso.paciente)})
 	avisar("\n".join(Partida.noticias.map(contar)))
+	ver_os_doentes()
 	dizer_o_objetivo()
 	leva_para = [ponto(lugares.doutor), 0.0]
 	if Partida.acordar_em != Vector3.INF:  # não dormiu: o dia nasceu com ele onde estava
@@ -136,6 +139,7 @@ func arrumar_a_rua() -> void:
 func anoitecer() -> void:
 	var quem: String = textos_da_consulta.pacientes[Partida.fila[0]].nome
 	var foram: int = Partida.fechar_o_consultorio()
+	ver_os_doentes()
 	arrumar_a_rua()
 	dizer_o_objetivo()
 	avisar((textos.relogio.foi_embora if foram == 1 else textos.relogio.foram_embora).format({"nome": quem, "quantos": foram}))
@@ -254,7 +258,31 @@ func abrir_consulta() -> void:
 
 func acabou_a_consulta() -> void:
 	fechar_painel()
+	ver_os_doentes()
 	dizer_o_objetivo()
+
+
+# Quem espera mostra a doença que o doutor vai encontrar na consulta. Quem já foi tratado melhora, ou piora, à vista de todos.
+func ver_os_doentes() -> void:
+	quadros = {}
+	for id: String in Partida.prontuario:
+		anotar(ficha_de(id).get("nome", id), quadro_na_rua(id))
+	if Partida.tem_paciente():
+		var ficha: Dictionary = textos_da_consulta.pacientes[Partida.fila[0]]
+		anotar(ficha.nome, quadro_da_vez(Partida.atendimento(), ficha.id))
+
+
+func anotar(nome: String, quadro: Dictionary) -> void:
+	quadros.erase(nome)
+	if not quadro.is_empty():
+		quadros[nome] = quadro
+
+
+# O remédio foi dado: a tela da consulta conta o que o doutor fez, e quem foi tratado muda na hora.
+func encenar(acao: String, quem: Dictionary) -> void:
+	if acao != "admitir" and quadros.has(quem.nome):
+		quadros[quem.nome] = Quadro.aliviado(quadros[quem.nome], acao)
+		mudou_a_rua.emit()
 
 
 # --- A rua -----------------------------------------------------------------------

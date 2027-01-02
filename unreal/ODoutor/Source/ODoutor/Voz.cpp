@@ -13,7 +13,7 @@ void UVoz::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	AVoz = this;
 	doutor::Jogo::ligar_som(
-		[](const std::vector<std::string>& Arquivos) { return AVoz ? AVoz->Falar(Arquivos) : 0.0; },
+		[](const std::vector<std::string>& Arquivos, const doutor::Voz& Voz) { return AVoz ? AVoz->Falar(Arquivos, Voz) : 0.0; },
 		[]() { if (AVoz) { AVoz->Calar(); } },
 		[](const std::string& Arquivo) { if (AVoz) { AVoz->Tocar(Arquivo); } });
 }
@@ -25,14 +25,15 @@ void UVoz::Deinitialize()
 	Super::Deinitialize();
 }
 
-UAudioComponent* UVoz::Soltar(const std::vector<std::string>& Arquivos, double& Segundos)
+UAudioComponent* UVoz::Soltar(const std::vector<std::string>& Arquivos, const doutor::Voz& Voz, float Volume, double& Segundos)
 {
 	Segundos = 0;
 	USoundWaveProcedural* Onda = nullptr;
 	int32 Canais = 0, PorSegundo = 0;
 	for (const std::string& Arquivo : Arquivos)
 	{
-		const doutor::Gravacao G = doutor::ler_ogg(Arquivo);
+		doutor::Gravacao G = doutor::ler_ogg(Arquivo);
+		doutor::estragar(G, Voz);
 		if (G.canais == 0)
 		{
 			continue;  // fala ainda sem gravação: fica só o texto
@@ -60,7 +61,7 @@ UAudioComponent* UVoz::Soltar(const std::vector<std::string>& Arquivos, double& 
 		return nullptr;
 	}
 	Onda->Duration = Segundos;
-	UAudioComponent* Tocador = UGameplayStatics::SpawnSound2D(GetGameInstance()->GetWorld(), Onda);
+	UAudioComponent* Tocador = UGameplayStatics::SpawnSound2D(GetGameInstance()->GetWorld(), Onda, Volume);
 	if (Tocador)
 	{
 		// Um som feito na hora não sabe onde acaba: meio segundo depois do fim, alguém o desliga.
@@ -69,11 +70,11 @@ UAudioComponent* UVoz::Soltar(const std::vector<std::string>& Arquivos, double& 
 	return Tocador;
 }
 
-double UVoz::Falar(const std::vector<std::string>& Arquivos)
+double UVoz::Falar(const std::vector<std::string>& Arquivos, const doutor::Voz& Voz)
 {
 	Calar();
 	double Segundos = 0;
-	Boca = Soltar(Arquivos, Segundos);
+	Boca = Soltar(Arquivos, Voz, 1.f, Segundos);
 	return Segundos;
 }
 
@@ -86,8 +87,10 @@ void UVoz::Calar()
 	}
 }
 
-void UVoz::Tocar(const std::string& Arquivo)
+void UVoz::Tocar(const std::string& Arquivo, float Volume, float Tom)
 {
 	double Segundos = 0;
-	Soltar({Arquivo}, Segundos);
+	doutor::Voz Voz;
+	Voz.tom = Tom;
+	Soltar({Arquivo}, Voz, Volume, Segundos);
 }

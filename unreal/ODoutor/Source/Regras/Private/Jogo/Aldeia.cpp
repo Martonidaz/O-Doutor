@@ -6,6 +6,7 @@
 #include "Jogo/Cidades.h"
 #include "Jogo/Convivio.h"
 #include "Jogo/Doencas.h"
+#include "Jogo/Quadro.h"
 #include "Jogo/Tempo.h"
 
 namespace doutor {
@@ -14,7 +15,7 @@ namespace doutor {
 // É a parte de vila/vila.gd que não depende do motor. O Unreal só mostra o que está aqui dentro.
 // As funções da lista abaixo são copiadas do jogo por ferramentas/gd_para_cpp.py. As outras são desta versão.
 // recorta vila/vila.gd: ficha_de contar faixa tem_conversa conversar chamado propor argumento aceitar dizer
-// recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar
+// recorta vila/vila.gd: abrir_bancada abrir_venenos explicar_milagre hora_de_agora despedir_falando festejar quadro_da_vez quadro_na_rua
 
 Var Aldeia::ALCANCE;
 
@@ -40,6 +41,7 @@ void Aldeia::preparar() {
 // de que o sol está para nascer
 // [lugar, giro]: o motor põe o doutor ali e esvazia a lista
 // com quem o doutor está falando
+// o nome de cada doente e o que a doença faz com ele: regras/quadro.gd
 // --- O que o motor conta
 // onde fica cada coisa, de Dados/mundo.json
 // onde ele está agora
@@ -84,6 +86,7 @@ void Aldeia::amanhecer() {
 		visitas.append(Var::dicio({{"caso", caso}, {"ficha", ficha_de(caso.at("paciente"))}}));
 	}
 	avisar("\n"_t.join(do_jogo("Partida").at("noticias").map(funcao([this](Var a0) -> Var { return contar(a0); }))));
+	ver_os_doentes();
 	dizer_o_objetivo();
 	leva_para = Var::lista({ponto(lugares.at("doutor")), 0.0});
 	if (do_jogo("Partida").at("acordar_em") != Vector3::INF_) {  // não dormiu: o dia nasceu com ele onde estava
@@ -123,6 +126,7 @@ void Aldeia::arrumar_a_rua() {
 void Aldeia::anoitecer() {
 	Tex quem = textos_da_consulta.at("pacientes").at(do_jogo("Partida").at("fila").at(0)).at("nome");
 	Int foram = do_jogo("Partida").chama("fechar_o_consultorio", {});
+	ver_os_doentes();
 	arrumar_a_rua();
 	dizer_o_objetivo();
 	avisar((foram == 1 ? Var(textos.at("relogio").at("foi_embora")) : Var(textos.at("relogio").at("foram_embora"))).format(Var::dicio({{"nome", quem}, {"quantos", foram}})));
@@ -257,7 +261,35 @@ void Aldeia::abrir_consulta() {
 
 void Aldeia::acabou_a_consulta() {
 	fechar_painel();
+	ver_os_doentes();
 	dizer_o_objetivo();
+}
+
+// Quem espera mostra a doença que o doutor vai encontrar na consulta. Quem já foi tratado melhora, ou piora, à vista de todos.
+void Aldeia::ver_os_doentes() {
+	quadros = Var::dicio({});
+	for (Tex id : cada(do_jogo("Partida").at("prontuario"))) {
+		EmOrdem{[&](const Var& o1, const Var& o2) { return anotar(o1, o2); }, ficha_de(id).get("nome"_t, id), quadro_na_rua(id)}.valor();
+	}
+	if (do_jogo("Partida").chama("tem_paciente", {})) {
+		Var ficha = textos_da_consulta.at("pacientes").at(do_jogo("Partida").at("fila").at(0));
+		EmOrdem{[&](const Var& o1, const Var& o2) { return anotar(o1, o2); }, ficha.at("nome"), EmOrdem{[&](const Var& o1, const Var& o2) { return quadro_da_vez(o1, o2); }, do_jogo("Partida").chama("atendimento", {}), ficha.at("id")}.valor()}.valor();
+	}
+}
+
+void Aldeia::anotar(Tex nome, Var quadro) {
+	quadros.erase(nome);
+	if (!quadro.is_empty()) {
+		quadros[nome] = quadro;
+	}
+}
+
+// O remédio foi dado: a tela da consulta conta o que o doutor fez, e quem foi tratado muda na hora.
+void Aldeia::encenar(Tex acao, Var quem) {
+	if (acao != "admitir"_t && quadros.has(quem.at("nome"))) {
+		quadros[quem.at("nome")] = Quadro::aliviado(quadros.at(quem.at("nome")), acao);
+		mudou_a_rua.emit({});
+	}
 }
 
 // --- A rua -----------------------------------------------------------------------
@@ -538,6 +570,36 @@ void Aldeia::festejar() {
 	}
 }
 
+// O corpo adoece antes de a consulta começar: a doença é sorteada aqui, e a tela da consulta usa a mesma.
+Var Aldeia::quadro_da_vez(Var vez, Tex id) {
+	if (Var::lista({"bicho"_t, "pedido"_t}).contem(vez.at("tipo"))) {
+		return Var::dicio({});
+	}
+	Var tabela = Casos::TIPOS.at(vez.at("tipo"));
+	if (!vez.has("sorteado"_t)) {
+		Fixo dado = novo<Dado>();
+		dado["seed"] = hash_(Var::lista({do_jogo("Partida").at("semente"), do_jogo("Partida").at("dia"), do_jogo("Partida").at("atendidos_hoje"), id, "doença"_t}));
+		vez["sorteado"] = (vez.at("doenca") != ""_t ? Var(Var::dicio({{"doenca", vez.at("doenca")}, {"sinais", Doencas::sinais_de(vez.at("doenca"), dado, tabela.at("sinais"))}})) : Var(Doencas::sortear(dado, do_jogo("Partida").chama("chove", {}), tabela.at("doencas"), tabela.at("sinais"))));
+	}
+	return Quadro::de(vez.at("sorteado").at("doenca"), vez.at("sorteado").at("sinais"), vez.at("fase"), id);
+}
+
+Var Aldeia::quadro_na_rua(Tex id) {
+	Fixo pendente = Var::dicio({});
+	for (Var caso : cada(do_jogo("Partida").at("pendentes"))) {
+		if (caso.at("paciente") == id) {
+			pendente = caso;
+		}
+	}
+	Fixo retorno = Var::dicio({});
+	for (Var volta : cada(do_jogo("Partida").at("retornos"))) {
+		if (volta.at("paciente") == id) {
+			retorno = volta;
+		}
+	}
+	return Quadro::na_vila(do_jogo("Partida").at("prontuario").get(id, Var::dicio({})).get("casos"_t, Var::lista({})), pendente, retorno, do_jogo("Partida").at("dia"), id);
+}
+
 static const Classe::Registro registro_Aldeia("aldeia", {
 	{"faixa", [](const Args& a) -> Var { return Var(Aldeia::faixa(a[0], a[1], a[2])); }},
 	{"new", [](const Args&) -> Var { return novo<Aldeia>(); }},
@@ -557,6 +619,7 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"avisou", campo<&Aldeia::avisou>()},
 		{"leva_para", campo<&Aldeia::leva_para>()},
 		{"interlocutor", campo<&Aldeia::interlocutor>()},
+		{"quadros", campo<&Aldeia::quadros>()},
 		{"lugares", campo<&Aldeia::lugares>()},
 		{"painel", campo<&Aldeia::painel>()},
 		{"doutor", campo<&Aldeia::doutor>()},
@@ -589,6 +652,7 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"Cidades", {[](const Aldeia&) -> Var { return Classe::de("cidades"); }, nullptr}},
 		{"Convivio", {[](const Aldeia&) -> Var { return Classe::de("convivio"); }, nullptr}},
 		{"Doencas", {[](const Aldeia&) -> Var { return Classe::de("doencas"); }, nullptr}},
+		{"Quadro", {[](const Aldeia&) -> Var { return Classe::de("quadro"); }, nullptr}},
 		{"Tempo", {[](const Aldeia&) -> Var { return Classe::de("tempo"); }, nullptr}},
 		{"Calado", {[](const Aldeia&) -> Var { return Classe::de("calado"); }, nullptr}},
 		{"Boneco", {[](const Aldeia&) -> Var { return Classe::de("boneco"); }, nullptr}},
@@ -621,6 +685,9 @@ static const Metodos<Aldeia>& metodos_Aldeia() {
 		{"agir", [](Aldeia& e, const Args& a) -> Var { return (e.agir(), Var()); }},
 		{"abrir_consulta", [](Aldeia& e, const Args& a) -> Var { return (e.abrir_consulta(), Var()); }},
 		{"acabou_a_consulta", [](Aldeia& e, const Args& a) -> Var { return (e.acabou_a_consulta(), Var()); }},
+		{"ver_os_doentes", [](Aldeia& e, const Args& a) -> Var { return (e.ver_os_doentes(), Var()); }},
+		{"anotar", [](Aldeia& e, const Args& a) -> Var { return (e.anotar(a[0], a[1]), Var()); }},
+		{"encenar", [](Aldeia& e, const Args& a) -> Var { return (e.encenar(a[0], a[1]), Var()); }},
 		{"abrir_painel", [](Aldeia& e, const Args& a) -> Var { return (e.abrir_painel(), Var()); }},
 		{"fechar_painel", [](Aldeia& e, const Args& a) -> Var { return a.size() <= 0 ? (e.fechar_painel(), Var()) : (e.fechar_painel(a[0]), Var()); }},
 		{"bater", [](Aldeia& e, const Args& a) -> Var { return (e.bater(a[0]), Var()); }},
@@ -651,6 +718,8 @@ static const Metodos<Aldeia>& metodos_Aldeia() {
 		{"hora_de_agora", [](Aldeia& e, const Args& a) -> Var { return Var(e.hora_de_agora()); }},
 		{"despedir_falando", [](Aldeia& e, const Args& a) -> Var { return (e.despedir_falando(a[0], a[1], a[2]), Var()); }},
 		{"festejar", [](Aldeia& e, const Args& a) -> Var { return (e.festejar(), Var()); }},
+		{"quadro_da_vez", [](Aldeia& e, const Args& a) -> Var { return Var(e.quadro_da_vez(a[0], a[1])); }},
+		{"quadro_na_rua", [](Aldeia& e, const Args& a) -> Var { return Var(e.quadro_na_rua(a[0])); }},
 	};
 	return tabela;
 }

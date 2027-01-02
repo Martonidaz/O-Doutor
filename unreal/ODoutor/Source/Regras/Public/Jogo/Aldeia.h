@@ -24,6 +24,7 @@ struct REGRAS_API Aldeia : No {
 	Fixo avisou = false;
 	Var leva_para = Var::lista({});
 	Var interlocutor;
+	Fixo quadros = Var::dicio({});
 	Var lugares = Var::dicio({});
 	Var painel;
 	Fixo doutor = Vector3::ZERO_;
@@ -75,6 +76,9 @@ struct REGRAS_API Aldeia : No {
 	void agir();
 	void abrir_consulta();
 	void acabou_a_consulta();
+	void ver_os_doentes();
+	void anotar(Tex nome, Var quadro);
+	void encenar(Tex acao, Var quem);
 	void abrir_painel();
 	void fechar_painel(Bol cala = true);
 	void bater(Tex id);
@@ -105,6 +109,8 @@ struct REGRAS_API Aldeia : No {
 	Flu hora_de_agora();
 	void despedir_falando(Var pessoa, Tex quem, Tex texto);
 	void festejar();
+	Var quadro_da_vez(Var vez, Tex id);
+	Var quadro_na_rua(Tex id);
 };
 
 }  // namespace doutor

@@ -80,7 +80,52 @@ A cara é uma **pista**, e não a resposta. Palidez aparece em várias doenças:
 
 Doença nova precisa de uma ficha em `regras/quadro.gd`. O teste `testar_gente` falha se faltar, ou se duas fichas forem iguais.
 
-## 4. As serras
+## 4. O mesmo doente, no Unreal
+
+![Seu Tonho no Unreal, com resfriado, disenteria, febre da enchente, gota, osso quebrado e barriga d'água](imagens/unreal/doencas.jpg)
+
+O Unreal não tem uma foto pronta de cada doença: seriam 109 pessoas vezes 27 doenças vezes três fases, mais de oito mil corpos. Ele guarda só a ficha de cada pessoa e refaz o corpo na hora, com a mesma conta do Godot, traduzida para C++ por `ferramentas/gd_para_cpp.py`. É o começo de `adoecer`, em `Motor/Mundo.cpp`:
+
+```cpp
+if (quadro.is_empty() || !desembrulhar(sao.ficha, i, f)) {
+	return sao;
+}
+Manequim m = sao;
+f["quadro"] = quadro;
+const Var formas = Corpo::fazer(f), juntas = Corpo::juntas(f);
+```
+
+- Linha 1: `quadro` é o que a doença faz no corpo, a ficha da parte 3. `desembrulhar` abre os traços da pessoa e os põe em `f`. O `||` quer dizer "ou": sem doença, ou sem ficha, não há o que refazer.
+- Linha 2: nesse caso devolve o corpo são, sem mudar nada.
+- Linha 4: `m` começa como cópia do corpo são. O são fica guardado, e é para ele que se volta quando a pessoa sara.
+- Linha 5: junta a doença aos traços da pessoa.
+- Linha 6: `Corpo::fazer` devolve as 11 partes novas (tronco, cabeça, mangas...) e `Corpo::juntas` diz onde cada uma se prende. Quem incha tem o ombro noutro lugar.
+
+O andar e o jeito de parar vêm logo depois:
+
+```cpp
+m.passo["abre"] = m.passo.at("abre").f() * (1.0 - 0.35 * std::fmin(quadro.get("fraqueza", 0.0).f(), 1.0));
+m.postura = std::fmin(sao.postura + quadro.get("curva", 0.0).f(), 0.55);
+```
+
+- Linha 1: `abre` é quanto a perna abre a cada passo. `fmin` fica com o menor dos dois números, e assim a fraqueza nunca passa de 1. Com fraqueza 0,6, a conta é 1 − 0,35 × 0,6 = 0,79: o passo encolhe 21%.
+- Linha 2: soma a curva da doença à que a pessoa já tinha. O limite de 0,55 radiano, uns 32 graus, impede que um velho curvado e doente encoste o nariz no chão.
+
+A voz rouca é uma conta sobre a onda do som, em `Motor/Jogo.cpp`:
+
+```cpp
+x = std::tanh(x * 4.5) * 0.42;
+```
+
+- `x` é a altura da onda naquele instante, entre −1 e 1.
+- `x * 4.5` aumenta a onda. `tanh`, a tangente hiperbólica, cresce quase em linha reta perto do zero e vai achatando até parar em 1. Sai uma onda de topo achatado, e é esse topo que raspa no ouvido.
+- `* 0.42` abaixa de novo, para o rouco não gritar.
+
+**Como se sabe que os dois motores fazem o mesmo corpo?** `unreal/testes/espelho_corpo.gd` faz 17 corpos no Godot, sãos e doentes, e `espelho_corpo.cpp` faz os mesmos em C++ e compara ponto por ponto. Nos 615.429 pontos, a maior diferença foi menor que um milésimo de milímetro.
+
+Trocar o corpo levou de 0,13 a 0,22 segundo na máquina do teste, que não tem placa de vídeo. Isso só acontece quando alguém adoece, piora, melhora ou é tratado.
+
+## 5. As serras
 
 O sertão de Pernambuco é quase plano, e dele sobem de repente morros de granito, os inselbergues. Não há duna. A altura de cada ponto sai desta conta, em `vila/serras.gd`:
 

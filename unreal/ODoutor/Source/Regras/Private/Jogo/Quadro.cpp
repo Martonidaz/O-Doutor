@@ -483,11 +483,28 @@ Var Quadro::na_vila(Var casos, Var pendente, Var retorno, Int hoje, Tex quem) {
 	return quadro;
 }
 
+// Depois do remédio: o curativo fica, a dor cede um pouco, e a cor ainda demora a voltar.
+Var Quadro::aliviado(Var antes, Tex acao) {
+	Fixo quadro = antes.duplicate();
+	quadro["curativo"] = acao == "operar"_t;
+	for (Tex campo : cada(Var::lista({"suor"_t, "dor"_t, "tremor"_t, "lagrima"_t}))) {
+		if (quadro.has(campo)) {
+			quadro[campo] *= 0.45;
+		}
+	}
+	if (acao == "ouvir"_t) {  // quem foi ouvido se endireita
+		quadro["curva"] = 0.0;
+		quadro.erase("mao"_t);
+	}
+	return quadro;
+}
+
 static const Classe::Registro registro_Quadro("quadro", {
 	{"de", [](const Args& a) -> Var { return a.size() <= 4 ? Var(Quadro::de(a[0], a[1], a[2], a[3])) : Var(Quadro::de(a[0], a[1], a[2], a[3], a[4])); }},
 	{"vezes", [](const Args& a) -> Var { return Var(Quadro::vezes(a[0], a[1])); }},
 	{"quanto_resta", [](const Args& a) -> Var { return Var(Quadro::quanto_resta(a[0], a[1])); }},
 	{"na_vila", [](const Args& a) -> Var { return Var(Quadro::na_vila(a[0], a[1], a[2], a[3], a[4])); }},
+	{"aliviado", [](const Args& a) -> Var { return Var(Quadro::aliviado(a[0], a[1])); }},
 }, &Quadro::preparar);
 
 }  // namespace doutor

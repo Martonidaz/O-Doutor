@@ -299,6 +299,8 @@ func gente(boneco: Node3D) -> Dictionary:
 	ficha.ocupado = int(ocupado(boneco))
 	ficha.de_quanto = t.de_quanto
 	ficha.torto = t.torto
+	ficha.postura = boneco.postura
+	ficha.ficha = var_to_bytes(Corpo.ficha(boneco)).hex_encode()  # para o Unreal esculpir esta pessoa de novo, quando ela adoecer
 	ficha.poses = [pose(boneco, {}, 0.0)]
 	for i in CACOETE:
 		var vez := 2.6 * i / (CACOETE - 1)

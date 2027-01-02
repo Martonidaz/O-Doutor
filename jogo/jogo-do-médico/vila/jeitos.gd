@@ -3,6 +3,8 @@ extends RefCounted
 # Os gestos são escritos como lugares para a mão ("na cintura", "no queixo"), e a conta do cotovelo sai sozinha.
 # Assim a mão do gordo pousa na cintura do gordo, e a do magro na do magro.
 
+const Corpo = preload("res://vila/corpo.gd")
+
 const BRACO := 0.29  # do ombro ao cotovelo, em metros do boneco comum
 const ANTEBRACO := 0.285  # do cotovelo à palma da mão
 const PARTES: Array[String] = ["%BracoE", "%BracoD", "%CotoveloE", "%CotoveloD", "%Pescoco"]
@@ -24,7 +26,7 @@ static func alcancar(alvo: Vector3, polo: Vector3) -> Array:
 
 
 # O corpo desta pessoa, no que interessa às mãos: as medidas saem de vila/corpo.gd.
-static func medidas(f: Dictionary, Corpo: GDScript) -> Dictionary:
+static func medidas(f: Dictionary) -> Dictionary:
 	var cintura: Array = Corpo.anel(f, 0.08)
 	var peito: Array = Corpo.anel(f, 0.32)
 	var cabeca: float = f.get("cabeca", 1.0) * Corpo.proporcao + 0.24 * f.crianca
@@ -129,7 +131,7 @@ static func viver(b: Node3D, delta: float) -> void:
 	c = smoothstep(0.0, 0.75, c) * s
 	var gesto: Dictionary = {}
 	if c > 0:
-		gesto = cacoete(b, t.cacoete, vez, c) if tique == "" else doer(b, tique, vez)
+		gesto = cacoete(b, t.cacoete, vez, c) if tique == "" else doer(b.medida, tique, vez)
 		if tique != "" and not b.tiquei and vez > 0.25:
 			soar(b, tique)
 	b.tiquei = c > 0 and vez > 0.25
@@ -198,8 +200,7 @@ static func cacoete(b: Node3D, qual: String, vez: float, _c: float) -> Dictionar
 
 
 # O que a doença faz o corpo fazer, mesmo sem ele querer. "tronco" soma à inclinação das costas.
-static func doer(b: Node3D, qual: String, vez: float) -> Dictionary:
-	var c: Dictionary = b.medida
+static func doer(c: Dictionary, qual: String, vez: float) -> Dictionary:
 	match qual:
 		"tossir":  # três tossidas, cada uma dobra o corpo
 			var bate := pow(maxf(0.0, sin(vez * 9.0)), 3.0)

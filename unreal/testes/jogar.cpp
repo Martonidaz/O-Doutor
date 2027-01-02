@@ -11,7 +11,7 @@
 
 using doutor::Jogo;
 
-static int erros = 0, falas = 0;
+static int erros = 0, falas = 0, estragadas = 0;
 
 static void conferir(bool certo, const std::string& oque) {
 	if (!certo) {
@@ -24,7 +24,8 @@ int main(int, char** v) {
 	const std::string dados = v[1], jogador = v[2];
 	Jogo::ligar_avisos([](const std::string& t) { conferir(false, t); });
 	Jogo::ligar_som(
-		[](const std::vector<std::string>& arquivos) {
+		[](const std::vector<std::string>& arquivos, const doutor::Voz& voz) {
+			estragadas += voz.rouca > 0.28 || voz.entupida > 0.5;
 			for (const std::string& a : arquivos) {
 				falas += std::ifstream(a).good();
 			}
@@ -65,7 +66,7 @@ int main(int, char** v) {
 			dia = Jogo::dia();
 		}
 		Jogo::passar(0.1, x, z);
-		const doutor::Quadro q = Jogo::quadro();
+		const doutor::NaTela q = Jogo::quadro();
 		if (q.aberto) {
 			conferir(!q.botoes.empty() && !q.titulo.empty(), "painel sem título ou sem botão: " + q.titulo + q.texto);
 			Jogo::apertar(static_cast<int>(dado() % q.botoes.size()));
@@ -101,6 +102,10 @@ int main(int, char** v) {
 	const doutor::Gravacao g = doutor::ler_ogg(dados + "/som/arquivos/moeda.ogg");
 	conferir(g.canais > 0 && g.ondas.size() > 1000, "ler um .ogg");
 
+	doutor::Gravacao rouca = g;
+	doutor::estragar(rouca, {0.9, 3.0, 1.0, 0.0});
+	conferir(rouca.ondas.size() == g.ondas.size() && rouca.ondas != g.ondas && rouca.por_segundo < g.por_segundo, "a voz rouca é outra, e mais grossa");
+
 	// O mundo em 3D: nenhum triângulo de costas, tudo perto da vila, e cada junta volta ao lugar com os próprios giros.
 	doutor::Mundo vila;
 	conferir(doutor::ler_mundo(dados, vila), "ler mundo.json e mundo.bin");
@@ -114,7 +119,36 @@ int main(int, char** v) {
 		conferir(p.quadril > 0.7 && p.quadril < 0.83, "a altura do quadril");
 	}
 	conferir(maior > 0.3 && menor < -0.3, "a perna vai e volta");
+	// Quem adoece é esculpido de novo: as mesmas juntas, outras formas, e as mãos fazem o que a doença manda.
+	doutor::Manequim doente;
+	std::string quem;
+	Jogo::acertar_hora(29.499);  // de manhã sempre há alguém no alpendre
+	Jogo::passar(1.0, 3, 5);
+	Jogo::mostrar_doenca("pneumonia");
+	for (const doutor::Gente& g : Jogo::na_rua()) {
+		if (g.doenca) {
+			quem = g.nome;
+			doente = Jogo::corpo_de_hoje(quem, vila.pessoas.at(quem));
+		}
+	}
+	conferir(!doente.novas.empty(), "quem espera no alpendre mostra a doença");
+	if (!doente.novas.empty()) {
+		const doutor::Manequim& sao = vila.pessoas.at(quem);
+		conferir(doente.juntas.size() == sao.juntas.size() && doente.novas.size() > 6, "as peças de quem adoeceu");
+		doutor::Andar parado(doente, 0.0);
+		int barulhos = 0;
+		double curva = 0;
+		for (int i = 0; i < 3000; ++i) {
+			const doutor::Pose p = parado.passar(0.016, 0.0);
+			barulhos += !parado.tirar_barulho().empty();
+			curva = std::fmax(curva, std::fabs(p.tronco_x - doente.postura));
+			conferir(std::isfinite(p.braco_e[0] + p.braco_d[0] + p.pescoco[0]) && std::fabs(p.tronco_x) < 1.3, "a pose de quem está doente");
+		}
+		conferir(barulhos > 3, "quem tem pneumonia tosse");
+		std::printf("   %s adoeceu: %zu formas novas, tique \"%s\", %d barulhos em 48 segundos\n", quem.c_str(), doente.novas.size(), doente.tique.c_str(), barulhos);
+	}
 	size_t triangulos = 0, desenhados = 0, pecas = 0;
+	vila.formas.insert(vila.formas.end(), doente.novas.begin(), doente.novas.end());  // as do doente passam pelas mesmas conferências
 	for (const doutor::Forma& f : vila.formas) {
 		for (const doutor::Superficie& s : f.partes) {
 			triangulos += s.cantos.size() / 3;

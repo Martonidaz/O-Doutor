@@ -17,6 +17,7 @@ struct REGRAS_API Quadro {
 	static Flu vezes(Tex quem, Tex campo);
 	static Flu quanto_resta(Int dias, Bol sarou);
 	static Var na_vila(Var casos, Var pendente, Var retorno, Int hoje, Tex quem);
+	static Var aliviado(Var antes, Tex acao);
 };
 
 }  // namespace doutor

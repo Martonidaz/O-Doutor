@@ -25,6 +25,13 @@ UStaticMesh* UFormas::Forma(int32 Qual)
 	{
 		return *Pronta;
 	}
+	UStaticMesh* Nova = Fazer(Mundo.formas[Qual]);
+	Feitas.Add(Qual, Nova);
+	return Nova;
+}
+
+UStaticMesh* UFormas::Fazer(const doutor::Forma& F)
+{
 	// Um FMeshDescription é a forma por extenso: pontos, cantos (um ponto visto por um triângulo) e triângulos.
 	FMeshDescription Descricao;
 	FStaticMeshAttributes Campos(Descricao);
@@ -36,7 +43,6 @@ UStaticMesh* UFormas::Forma(int32 Qual)
 	TPolygonGroupAttributesRef<FName> Nomes = Campos.GetPolygonGroupMaterialSlotNames();
 
 	UStaticMesh* Nova = NewObject<UStaticMesh>(this);
-	const doutor::Forma& F = Mundo.formas[Qual];
 	for (int32 P = 0; P < static_cast<int32>(F.partes.size()); ++P)
 	{
 		const doutor::Superficie& S = F.partes[P];
@@ -74,7 +80,6 @@ UStaticMesh* UFormas::Forma(int32 Qual)
 	Como.bMarkPackageDirty = false;
 	Como.bCommitMeshDescription = false;
 	Nova->BuildFromMeshDescriptions({&Descricao}, Como);
-	Feitas.Add(Qual, Nova);
 	return Nova;
 }
 

@@ -149,3 +149,16 @@ static func na_vila(casos: Array, pendente: Dictionary, retorno: Dictionary, hoj
 	elif quadro.is_empty() and ultimo.get("tipo", "") == "ferida" and dias <= 9:
 		quadro = {"doenca": ultimo.doenca, "quanto": 0.0, "ferida": ultimo.doenca, "curativo": true}
 	return quadro
+
+
+# Depois do remédio: o curativo fica, a dor cede um pouco, e a cor ainda demora a voltar.
+static func aliviado(antes: Dictionary, acao: String) -> Dictionary:
+	var quadro := antes.duplicate()
+	quadro.curativo = acao == "operar"
+	for campo: String in ["suor", "dor", "tremor", "lagrima"]:
+		if quadro.has(campo):
+			quadro[campo] *= 0.45
+	if acao == "ouvir":  # quem foi ouvido se endireita
+		quadro.curva = 0.0
+		quadro.erase("mao")
+	return quadro
