@@ -111,6 +111,8 @@ func jogar() -> void:
 	await process_frame
 	conferir("a tecla E oferece conversa", vila.alvos().any(func(alvo: Dictionary) -> bool: return alvo.no == rede.corpos[quem] and "Beto" in alvo.dica))
 	rede.conversar(quem)
+	conferir("dá para dar, trocar e interceder", vila.painel.visible and vila.painel.get_node("%Opcoes").get_child_count() == 6)
+	vila.painel.get_node("%Opcoes").get_child(0).pressed.emit()
 	conferir("as frases aparecem", vila.painel.visible and vila.painel.get_node("%Opcoes").get_child_count() == rede.textos.frases.size() + 1)
 	vila.painel.get_node("%Opcoes").get_child(1).pressed.emit()
 	conferir("a frase chega lá e a resposta volta", await esperar(func() -> bool: return "Beto: " in vila.noticias.text))

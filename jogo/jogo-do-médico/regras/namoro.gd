@@ -63,7 +63,7 @@ static func livre(p: Object, id: String) -> bool:
 
 static func pode_cortejar(p: Object, id: String) -> bool:
 	return p.coracao.quer == "sim" and p.coracao.com == "" and not id in p.coracao.foram \
-		and p.tem_afinidade(id, "amigo") and livre(p, id)
+		and p.tem_afinidade(id, "amigo") and livre(p, id) and not p.comprometidos.has(id)
 
 
 static func cortejar(p: Object, id: String) -> bool:

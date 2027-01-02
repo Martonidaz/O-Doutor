@@ -48,7 +48,7 @@ func testar_ao_mesmo_tempo() -> void:
 	# Ana gasta 4 e Beto ganha 10, os dois a partir de 20.
 	var ana: Variant = Regras.diferenca(20, 16)
 	var beto: Variant = Regras.diferenca(20, 30)
-	conferir("o dinheiro dos dois se soma", Regras.juntar(Regras.juntar(20, ana), beto) == 26)
+	conferir("duas contas ao mesmo tempo se somam", Regras.juntar(Regras.juntar(20, ana), beto) == 26)
 	var lista := ["a"]
 	var um: Variant = Regras.diferenca(lista, ["a", "b"])
 	var outro: Variant = Regras.diferenca(lista, ["a", "c"])
@@ -76,19 +76,21 @@ func testar_partida() -> void:
 	var sombra: Dictionary = Regras.fotografar(partida)
 	var dono: Dictionary = Regras.copia(sombra)
 	conferir("sem mexer, nada mudou", Regras.o_que_mudou(sombra, partida).is_empty())
-	partida.dinheiro += 7
+	partida.protegidos += 7
 	partida.fila.pop_front()
-	partida.intimidade["Zefa"] = 12
+	partida.povo["teste"] = 12
+	partida.dinheiro += 7  # isto é só meu, e não viaja
+	partida.marcas.append_array(["cena_bode", "bento_casou"])
 	var mudou: Dictionary = Regras.abrir(Regras.fechar(Regras.o_que_mudou(sombra, partida)))
-	conferir("só o que mudou viaja", mudou.has_all(["dinheiro", "fila", "intimidade", "fisco"]) and mudou.size() == 4)
-	var renda: int = partida.fisco.renda
+	conferir("só o que mudou viaja", mudou.has_all(["protegidos", "fila", "povo", "marcas"]) and mudou.size() == 4)
+	conferir("o casamento de um não vira o dos outros", mudou.marcas.poe == ["cena_bode"])
 	for nome: String in dono:
 		Regras.por(partida, nome, dono[nome])
-	conferir("dá para voltar atrás", partida.dinheiro == 10 and not partida.intimidade.has("Zefa") and partida.fila.size() == 20)
+	conferir("dá para voltar atrás", partida.protegidos == dono.protegidos and not partida.povo.has("teste") and partida.fila.size() == 20 and not "cena_bode" in partida.marcas)
+	conferir("e o que é meu fica comigo", partida.dinheiro == 17 and "bento_casou" in partida.marcas)
 	var fila: Array = partida.fila
 	Regras.juntar_na_partida(partida, mudou)
-	conferir("e refazer do outro lado", partida.dinheiro == 17 and partida.fila.size() == 19 and partida.intimidade.Zefa == 12)
-	conferir("a renda conta uma vez só", partida.fisco.renda == renda)
+	conferir("e refazer do outro lado", partida.protegidos == dono.protegidos + 7 and partida.fila.size() == 19 and partida.povo.teste == 12 and "cena_bode" in partida.marcas)
 	conferir("a lista continua a mesma na mão de quem a tem", is_same(fila, partida.fila) and partida.fila.is_typed())
 	partida.da_casa = dono
 	conferir("em visita, a noite é só do corpo", not noite_de_visita(partida))
@@ -118,5 +120,5 @@ func testar_vulto() -> void:
 
 func testar_sorteio() -> void:
 	var partida: Node = root.get_node("Partida")
-	conferir("os avisos do corpo ficam com cada um", Regras.e_do_corpo("doente_maleita") and not Regras.e_do_corpo("jura:Firmino"))
+	conferir("os avisos de um doutor ficam com ele", Regras.e_de_um("doente_maleita") and Regras.e_de_um("jura:Firmino") and not Regras.e_de_um("nicolau_vendeu_bem"))
 	conferir("o tempo é só do dono", Regras.SO_DO_DONO.all(func(nome: String) -> bool: return nome in Regras.DE_TODOS) and partida != null)

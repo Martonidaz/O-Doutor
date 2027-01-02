@@ -27,7 +27,7 @@ Sertão, 1878, no meio de uma grande seca. Bento carregava a mala de um médico 
 - **Política.** Há eleição a cada quatorze dias, com quatro coronéis e um bode candidato.
 - **Cultura.** Forró, capoeira, festa junina e 15 seres das lendas.
 - **Vida no sertão.** 23 missões, roça, pesca, gado, comércio, escambo, jogos de mesa e viagens até Fortaleza.
-- **Jogar junto.** Até quatro aparelhos no mesmo Wi-Fi, celular ou computador, na mesma vila. Os doentes e a história continuam sendo de cada um.
+- **Jogar junto.** Até quatro pessoas na mesma vila, pelo Wi-Fi ou pela internet, no celular ou no computador. A história é de todos; o dinheiro, a casa e a carreira são de cada um.
 - **Três partidas guardadas**, legendas e opções de visão.
 
 ## Como rodar
@@ -67,7 +67,7 @@ O [guia](docs/GUIA.md) reúne os detalhes e indica por onde começar a ler o có
 - O jogo está em desenvolvimento. A versão atual é a 0.24.
 - No celular, foi testado até agora em um único aparelho, e ainda não há medida de quadros por segundo.
 - No modo inglês, os textos estão traduzidos, mas as vozes continuam em português. A tradução ainda não foi revisada por um falante nativo.
-- Jogar junto pela internet depende de publicar o servidor da pasta `servidor/`. No mesmo Wi-Fi, já funciona.
+- Jogar junto pela internet ainda não foi testado em dois aparelhos de verdade, só com três cópias do jogo num computador.
 
 ## Créditos e licença
 

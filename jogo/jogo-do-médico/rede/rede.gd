@@ -9,6 +9,7 @@ const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Companheiro = preload("res://rede/companheiro.gd")
 const Sala = preload("res://rede/sala.gd")
 const DE_PORTA_EM_PORTA := 4  # uma em cada quatro perguntas vai também a cada endereço da rede
+const Companhia = preload("res://regras/companhia.gd")
 const PACIENCIA := 8.0  # segundos à espera de uma vila que não responde
 
 const PACIENCIA_LONGE := 15.0
@@ -41,6 +42,9 @@ var servidor := Regras.SERVIDOR
 var abrindo := false  # esperando o servidor dar a sala
 var junta := preload("res://rede/junta.gd").new()
 var vultos := preload("res://rede/vultos.gd").new()
+var tratos := preload("res://rede/tratos.gd").new()
+var cenas := preload("res://rede/cenas.gd").new()
+var identidade := ""  # sorteada uma vez por aparelho. Não diz quem joga: só separa um doutor do outro na mesma vila
 
 
 func _ready() -> void:
@@ -49,6 +53,10 @@ func _ready() -> void:
 	add_child(junta)
 	vultos.name = "Vultos"
 	add_child(vultos)
+	tratos.name = "Tratos"
+	add_child(tratos)
+	cenas.name = "Cenas"
+	add_child(cenas)
 	multiplayer.peer_connected.connect(chegou)
 	multiplayer.peer_disconnected.connect(partiu)
 	multiplayer.connected_to_server.connect(entrou)
@@ -62,6 +70,10 @@ func _ready() -> void:
 	guardado.load(arquivo)
 	nome = Regras.limpar_nome(str(guardado.get_value("rede", "nome", nome)))
 	ultimo_endereco = str(guardado.get_value("rede", "endereco", ""))
+	identidade = str(guardado.get_value("rede", "identidade", ""))
+	if identidade == "":
+		identidade = Crypto.new().generate_random_bytes(8).hex_encode()
+		guardar()
 
 
 func _exit_tree() -> void:
@@ -82,6 +94,7 @@ func guardar() -> void:
 	var guardado := ConfigFile.new()
 	guardado.set_value("rede", "nome", nome)
 	guardado.set_value("rede", "endereco", ultimo_endereco)
+	guardado.set_value("rede", "identidade", identidade)
 	guardado.save(arquivo)
 
 
@@ -197,6 +210,8 @@ func desligar(porque := "") -> void:
 	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	tratos.largar()  # devolve o que estava na mesa antes de a partida mudar
+	cenas.largar()
 	outros.clear()
 	for corpo: Node in corpos.values():
 		if is_instance_valid(corpo):
@@ -271,6 +286,9 @@ func partiu(quem: int) -> void:
 		anunciar(textos.partiu.format(outros[quem]))
 	outros.erase(quem)
 	junta.partiu(quem)
+	tratos.partiu(quem)
+	cenas.partiu(quem)
+	tratos.quem_mudou()
 	if is_instance_valid(corpos.get(quem)):
 		corpos[quem].queue_free()
 	corpos.erase(quem)
@@ -290,6 +308,7 @@ func apresentar(versao: int, vinda: Dictionary) -> void:
 	outros[quem] = Regras.conferir_ficha(vinda)
 	if is_instance_valid(corpos.get(quem)):
 		corpos[quem].vestir(outros[quem])
+	tratos.quem_mudou()
 	if nova:
 		anunciar(textos.chegou.format(outros[quem]))
 	mudou.emit()
@@ -354,6 +373,7 @@ func contar_quem_sou() -> void:
 	if agora != minha_ficha:
 		minha_ficha = agora
 		apresentar.rpc(Regras.VERSAO, agora)
+		tratos.quem_mudou()
 
 
 # A vila, quando é ela que está na tela e já terminou de se montar.
@@ -390,14 +410,18 @@ func marcar_no_mapa() -> void:
 # --- O que este aparelho conta aos outros ------------------------------------
 
 func ficha() -> Dictionary:
-	var minha := {"nome": nome, "roupa": GuardaRoupa.no_corpo(Partida), "montaria": "", "pelo": "", "onde": "fora", "usa": junta.meu_uso}
+	var minha := {"nome": nome, "roupa": GuardaRoupa.no_corpo(Partida), "montaria": "", "pelo": "", "onde": "fora", "usa": junta.meu_uso,
+		"id": identidade, "fama": Partida.fama, "suspeita": Partida.suspeita,
+		"namora": Partida.coracao.get("com", ""), "gostam": Partida.intimidade.duplicate()}
 	var aqui := vila()
 	if aqui == null:
 		return minha
-	if aqui.moradas.dentro != "":
+	if aqui.cena.tocando:  # em cena, só aparece quem está na mesma
+		minha.onde = "fora" if cenas.plano.is_empty() or aqui.cena.cena.get("sem_medico", false) else "cena:" + cenas.plano.id
+	elif aqui.moradas.dentro != "":
 		minha.onde = "casa:" + aqui.moradas.dentro
 	else:
-		minha.onde = "casa" if aqui.jogador.global_position.x > 60 else "rua"
+		minha.onde = "em casa:" + identidade if aqui.jogador.global_position.x > 60 else "rua"
 	var animal: Node3D = aqui.jogador.cavalo
 	if animal:
 		minha.montaria = animal.tipo
@@ -439,6 +463,12 @@ func alvos() -> Array[Dictionary]:
 func conversar(quem: int) -> void:
 	var aqui := vila()
 	aqui.abrir_painel()
+	tratos.abrir(quem)
+
+
+# As frases prontas.
+func frases(quem: int) -> void:
+	var aqui := vila()
 	var opcoes: Array[Dictionary] = []
 	for i in textos.frases.size():
 		opcoes.append({"texto": textos.frases[i], "acao": func() -> void:
@@ -446,7 +476,7 @@ func conversar(quem: int) -> void:
 			if junto():
 				dizer.rpc(i)
 			aqui.noticias.text = textos.voce_disse.format({"frase": textos.frases[i]})})
-	opcoes.append({"texto": textos.fechar, "acao": aqui.fechar_painel, "sai": true})
+	opcoes.append({"texto": textos.voltar, "acao": tratos.abrir.bind(quem), "sai": true})
 	aqui.painel.mostrar(outros[quem].nome, "", opcoes)
 
 

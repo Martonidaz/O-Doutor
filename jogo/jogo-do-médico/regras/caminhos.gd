@@ -179,7 +179,20 @@ static func media(p: Object, id: String) -> float:
 
 
 # Um trabalho gasta a vez de um doente. Depois do último ainda cabe um, no serão.
+# Com mais de um doutor na vila, a fila é de quem quiser atender, e o dia de cada um é só dele:
+# a conta das vezes fica em feito_hoje, e trabalhar não tira o doente do colega.
+const VEZ := "caminho:vez"
+
+
+static func vezes_que_sobram(p: Object) -> int:
+	if p.em_companhia():
+		return maxi(0, p.doentes_por_dia() + 1 - p.feito_hoje.count(VEZ))
+	return p.vagas - p.atendidos_hoje
+
+
 static func tem_tempo(p: Object) -> bool:
+	if p.em_companhia():
+		return vezes_que_sobram(p) > 0
 	return p.tem_paciente() or not "caminho:serao" in p.feito_hoje
 
 
@@ -198,6 +211,10 @@ static func pagar(p: Object, id: String) -> void:
 
 
 static func gastar_a_vez(p: Object) -> void:
+	if p.em_companhia():  # a hora é de todos: o trabalho de um não empurra o dia dos outros
+		p.feito_hoje.append(VEZ)
+		p.gastar_corpo(p.POR_DOENTE)
+		return
 	if p.tem_paciente():
 		p.atendidos_hoje += 1  # o doente continua o primeiro da fila, para a próxima vez
 	else:

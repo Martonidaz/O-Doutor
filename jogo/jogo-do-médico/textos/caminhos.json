@@ -42,6 +42,7 @@
   "serao": "Já não há doente esperando. Ainda cabe um trabalho, no serão.",
   "vez": "Cada trabalho gasta a vez de um doente. Hoje ainda há {n}.",
   "vez_um": "Cada trabalho gasta a vez de um doente. Hoje ainda há 1.",
+  "vez_junto": "Com outro doutor na vila, o seu dia é só seu: o trabalho não tira doente de ninguém. Hoje você ainda pode fazer {n}.",
   "fechar": "Fechar o consultório por hoje",
   "fechou": "Você pendurou na porta: \"O doutor saiu.\" É a primeira receita sua que todo mundo entendeu.",
   "largar": "Largar esta vida e voltar à medicina     (custa {n} de fama)",

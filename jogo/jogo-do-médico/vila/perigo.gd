@@ -58,10 +58,9 @@ func comecar(dona: Node3D) -> void:
 	# O que a rua comenta depende da fama e do tempo que faz.
 	var humor: String = vila.faixa(Partida.fama, 40, 60)
 	frases_da_rua = vila.textos.passantes[humor] + vila.textos.passantes.get(vila.tempo_de_hoje(), []) + vila.borboleta.boatos()
-	if Partida.e_visita():  # quem passa na rua e quem quer vingança vêm do aparelho do dono: rede/vultos.gd
-		policiar()
-		return
 	for i in Cidades.LISTA.size():
+		if Partida.e_visita():  # quem passa na rua vem do aparelho do dono: rede/vultos.gd. Devoto e inimigo, cada um tem os seus
+			break
 		var pontos := caminhos(i)
 		pontos.shuffle()  # cada um começa num ponto só seu, para ninguém nascer dentro de ninguém
 		for n in passantes(i):

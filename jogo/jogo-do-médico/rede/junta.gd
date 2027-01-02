@@ -1,12 +1,13 @@
 extends Node
-# A mesma vila: os doentes, os moradores, os inimigos e o dinheiro da partida de quem abriu valem para todos.
+# A mesma vila: o tempo, os doentes, os moradores e a história da partida de quem abriu valem para todos.
+# O dinheiro, a fama, a casa, as amizades e a carreira são de cada um.
 # O aparelho que abriu é o dono: ele guarda a conta certa. Os outros mudam a própria cópia na hora, para ninguém
 # esperar a rede, contam ao dono o que mudou e acertam a cópia quando ele responde.
 # As contas estão em regras/vila_junta.gd. Este nó vive dentro de Rede, com o nome Junta.
 
 const Regras = preload("res://regras/vila_junta.gd")
 const INTERVALO := 0.2  # segundos entre uma conta e a próxima
-const CHAVES: Array[String] = ["historia_ligada", "visitas_ligadas", "valentoes_ligados", "acasos_ligados"]
+const CHAVES: Array[String] = ["visitas_ligadas", "valentoes_ligados", "acasos_ligados"]
 
 var rede: Node
 var desde := 0.0
@@ -50,7 +51,7 @@ func _process(delta: float) -> void:
 		depois = ""
 	if not rede.junto():
 		return
-	if rede.estado == rede.VISITA and not chegou_a_vila.is_empty() and (de_manha or livre(aqui)):
+	if rede.estado == rede.VISITA and not chegou_a_vila.is_empty() and (de_manha and not aqui.cena.tocando or livre(aqui)):
 		entrar_na_vila(aqui)
 		return
 	if meu_uso != "" and not ocupado(aqui):
@@ -101,7 +102,7 @@ func contar_a_todos() -> void:
 
 
 func mandar_a_vila(quem: int, virou: bool) -> void:
-	var avisos := Partida.avisos.filter(func(aviso: String) -> bool: return not Regras.e_do_corpo(aviso))
+	var avisos := Partida.avisos.filter(func(aviso: String) -> bool: return not Regras.e_de_um(aviso))
 	respondidos[quem] = servidos[quem]
 	receber_a_vila.rpc_id(quem, Regras.fechar({"vila": sombra, "avisos": avisos}), virou)
 
@@ -163,12 +164,12 @@ func receber_do_dono(pacote: PackedByteArray, recebidas: int) -> void:
 		for enviada in enviadas:
 			if enviada.mudou.has(nome):
 				certo = Regras.juntar(certo, enviada.mudou[nome])
-		var falta: Variant = Regras.diferenca(Partida.get(nome), certo)
+		var falta: Variant = Regras.diferenca(Regras.valor(Partida, nome), certo)
 		if falta != null:
 			acertos[nome] = falta
 	Regras.juntar_na_partida(Partida, acertos)
 	for nome: String in acertos:
-		sombra[nome] = Regras.copia(Partida.get(nome))
+		sombra[nome] = Regras.copia(Regras.valor(Partida, nome))
 	anotar_para_arrumar(acertos)
 
 
@@ -186,20 +187,23 @@ func entrar_na_vila(aqui: Node3D) -> void:
 	if not Partida.e_visita():
 		Partida.guardar()
 		Partida.da_casa = Regras.fotografar(Partida)
-		for chave in CHAVES:  # quem conta a história e faz os acasos é o aparelho do dono
+		Partida.quem_sou = rede.identidade
+		for chave in CHAVES:  # quem faz os acasos é o aparelho do dono
 			chaves[chave] = Partida.get(chave)
 			Partida.set(chave, false)
-	elif de_manha:
-		Partida.dormir_fora(1 in querem_dormir)
 	for nome: String in chegou_a_vila.vila:
 		if nome in Regras.DE_TODOS and nome in Partida:
 			Regras.por(Partida, nome, chegou_a_vila.vila[nome])
-	for aviso: Variant in chegou_a_vila.avisos:
-		if aviso is String and not aviso in Partida.avisos:
-			Partida.avisos.append(aviso)
+	# Antes da noite deste doutor: o que ela mudar na vila precisa chegar ao dono como novidade.
 	base = Regras.fotografar(Partida)
 	sombra = Regras.fotografar(Partida)
 	enviadas.clear()
+	if de_manha:
+		Partida.amanhecer_fora(1 in querem_dormir, chegou_a_vila.avisos)
+	else:
+		for aviso: Variant in chegou_a_vila.avisos:
+			if aviso is String and not aviso in Partida.avisos:
+				Partida.avisos.append(aviso)
 	chegou_a_vila = {}
 	de_manha = false
 	querem_dormir.clear()
@@ -238,6 +242,7 @@ func largar(porque := "") -> void:
 	for nome: String in Partida.da_casa:
 		Regras.por(Partida, nome, Partida.da_casa[nome])
 	Partida.da_casa = {}
+	Partida.quem_sou = ""
 	Partida.cidade = mini(Partida.cidade, Partida.cidades_abertas - 1)
 	religar()
 	var aqui: Node3D = rede.vila()
@@ -313,6 +318,8 @@ func espera_os_outros() -> bool:
 	if not rede.junto() or servidos.is_empty() and rede.estado == rede.DONO:
 		return false
 	if rede.estado == rede.DONO and faltam_dormir().is_empty():
+		if Partida.tem_paciente():  # todos combinaram de dormir: quem ficou no alpendre volta amanhã, sem culpa de ninguém
+			Partida.Caminhos.fechar_o_consultorio(Partida)
 		return false
 	if not 1 in querem_dormir:
 		querem_dormir.append(1)  # em cada aparelho, o 1 é "este aqui já se deitou"
@@ -345,9 +352,10 @@ func arrumar(aqui: Node3D) -> void:
 	a_arrumar = {}
 	if novo.has("cidades_abertas"):
 		aqui.get_node("Mapa").atualizar_porteiras()
-	if novo.has("feito_hoje"):
-		for erva: Node3D in aqui.get_node("Ervas").get_children():
-			erva.visible = not String(erva.name) in Partida.feito_hoje
+	if novo.has("politica"):
+		Partida.Politica.colher_os_votos(Partida)
+	if novo.has("marcas"):
+		aqui.cena.conferir_se_passou()
 	if novo.has("fila") or novo.has("vagas") or novo.has("atendidos_hoje") or novo.has("da_vez"):
 		aqui.pacientes.visible = Partida.tem_paciente()
 		if Partida.tem_paciente():

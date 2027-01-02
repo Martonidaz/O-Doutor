@@ -8,32 +8,26 @@ jogam **na mesma partida**, no mesmo Wi-Fi ou pela internet.
 **No mesmo Wi-Fi.** Um abre *Jogar junto* e toca em **Abrir a vila neste Wi-Fi**. Os outros escolhem o nome dele na lista.
 
 **De casas diferentes.** Um toca em **Abrir a vila pela internet** e manda o código, como `GTY T2L`, por mensagem. Os outros
-escrevem o código em *Jogar junto*. Esta opção só aparece depois que o servidor é publicado: veja [servidor/](../servidor/README.md).
+escrevem o código em *Jogar junto*. O servidor já está publicado: [servidor/](../servidor/README.md) conta como.
 
 ## O que é de todos e o que é de cada um
 
-| De todos | De cada um |
-|---|---|
-| Doentes, fila do dia, prontuário e notícias | Vida, fome, sede, doença, banho e roupa |
-| Moradores: o que sentem e o que já conversaram | Habilidades, mala, itens, receitas e armas |
-| Dinheiro, honra, fama e impostos | Suspeita da polícia e acusações |
-| Inimigos, juras e devotos | Animais, veículos, namoro e caminho de vida |
-| Dia, hora, casa, roça e missões | Os dois irmãos e qual deles está em uso |
+A vila é de todos: o tempo, os doentes, os moradores e a história. A vida é de cada um: dinheiro, fama, casa, amizades e carreira.
+A lista inteira, as trocas e a história em grupo estão no [passo 30](passo-30-cada-um-com-a-sua-vida.md).
 
 Regras que nascem disso:
 
 - **Um doente, um doutor.** Quem chega depois lê "Ana já está atendendo este doente".
 - **O dia vira quando todos se deitam**, ou quando o sol nasce no aparelho de quem abriu a vila.
-- **O inimigo procura o doutor mais perto.** Você pode bater no inimigo do seu amigo.
-- **Cair ou ser preso** custa dinheiro de todos, mas não vira o dia dos outros.
-- **Ao sair**, a sua vila volta como estava. O que você aprendeu e pôs na mala vai com você.
+- **O valentão procura o doutor mais perto.** O capanga só quer quem o patrão mandou, mas vai atrás de quem bater nele.
+- **Ao sair**, a sua vila volta como estava. O que você ganhou e aprendeu vai com você.
 
-Ainda não são divididos: as cenas da história (só quem abriu a vila as vê), os bichos e as feras, a mobília quebrada, o incêndio enquanto
-acontece e as falas de quem passa. Com o menu aberto no aparelho do dono, quem passa na rua para para todos.
+Ainda não são divididos: os bichos e as feras, a mobília quebrada, o incêndio enquanto acontece e as falas de quem passa.
+Com o menu aberto no aparelho do dono, quem passa na rua para para todos.
 
 ## A ideia central: mandar a mudança, e não o total
 
-Ana e Beto têm 20 moedas. No mesmo instante, Ana gasta 4 e Beto ganha 10.
+A vila tem 20 pessoas vacinadas. No mesmo instante, 4 delas vão embora pelo aparelho de Ana, e Beto vacina mais 10.
 
 ```
 Mandando o total:    Ana diz "16", Beto diz "30". Quem chega por último apaga o outro.
@@ -45,7 +39,7 @@ Por isso não importa qual recado chega primeiro.
 
 ### E enquanto a resposta não vem?
 
-Pela internet, um recado demora. Se Beto esperasse a resposta, cada compra travaria a tela. Então ele muda a própria cópia
+Pela internet, um recado demora. Se Beto esperasse a resposta, cada ação travaria a tela. Então ele muda a própria cópia
 na hora e guarda a mudança numa lista de **enviadas**. Quando o dono responde, a conta certa é:
 
 ```
@@ -56,8 +50,8 @@ Exemplo, com a base em 20:
 
 | Momento | Base | Enviadas | Na tela |
 |---|---|---|---|
-| Beto ganha 10 | 20 | +10 | 30 |
-| Chega "Ana gastou 4" | 16 | +10 | 26 |
+| Beto vacina 10 | 20 | +10 | 30 |
+| Chega "Ana: menos 4" | 16 | +10 | 26 |
 | O dono confirma o +10 | 26 | nada | 26 |
 
 A tela nunca mostrou um número errado por muito tempo, e no fim os dois têm o mesmo.
@@ -73,8 +67,7 @@ Só contas. Dá para testar sem rede.
 
 | Código | O que faz |
 |---|---|
-| `const DE_TODOS` | Os nomes das variáveis da `Partida` que são da vila. O que não está aqui é do corpo. |
-| `"fisco"]` no fim | Pôr dinheiro soma na renda da semana. O fisco vem depois, para corrigir essa soma. |
+| `const DE_TODOS` | Os nomes das variáveis da `Partida` que são da vila. O que não está aqui é de cada um. |
 | `if antes == agora: return null` | O que não mudou não viaja. |
 | `return {"+": agora - antes}` | Um número vira a diferença. |
 | `while comeco < menor and antes[comeco] == agora[comeco]` | Anda pela lista enquanto as duas são iguais. O que sobra é o miolo. |
@@ -111,7 +104,7 @@ Cada pessoa tem **um aparelho só que pensa por ela**. Nos outros anda um **vult
 | `contar()` | Dez vezes por segundo, manda o corpo de quem está a menos de 55 metros de outro doutor. |
 | `encolher()` | 28 números em 62 bytes, e não 112. O ângulo 1,234 viaja como o inteiro 1234, que ocupa metade. |
 | `bater()` | Você acertou um vulto: a pancada vai ao aparelho que pensa por ele. |
-| `passar_adiante()` | Uma vez por segundo, cada inimigo à solta vê quem está mais perto e, se for outro, muda de aparelho. |
+| `passar_adiante()` | Uma vez por segundo, cada valentão à solta vê quem está mais perto e, se for outro, muda de aparelho. |
 | `TROCA := 4.0` | O outro precisa estar 4 metros **mais** perto. Sem essa folga, um inimigo no meio do caminho ficaria trocando sem parar. |
 
 Quanto isso gasta, com dez pessoas por perto: `10 pessoas × 62 bytes × 10 vezes = 6.200 bytes por segundo`, uns 6 KB.
@@ -129,7 +122,7 @@ dois **ligarem para fora**, para o mesmo lugar, que repassa os recados. Esse lug
 | `WebSocketPeer` | Uma ligação que fica aberta e leva recados nos dois sentidos. |
 | `sortear_codigo()` | 6 letras de um alfabeto de 32, sem I, O, 0 e 1, que se confundem. |
 | `A_CADA := 0.06` | Junta os recados e manda uns 15 pacotes por segundo, em vez de dezenas. |
-| `if ... > ENTUPIU: return OK` | Com a internet lenta, foto velha do corpo é jogada fora. Dinheiro e doente nunca são. |
+| `if ... > ENTUPIU: return OK` | Com a internet lenta, foto velha do corpo é jogada fora. Troca, voto e doente nunca são. |
 
 **Dá para adivinhar um código?** São 32 opções em cada um dos 6 lugares: `32 × 32 × 32 × 32 × 32 × 32 = 1.073.741.824`.
 Com 100 salas abertas, um chute acerta uma vez em cada 10 milhões, mais ou menos.
@@ -150,10 +143,9 @@ quando o limite recomeça, e ninguém é cobrado. Fonte: [preços da Cloudflare]
 - Uma mudança que não combina com o tipo do valor é ignorada.
 - A visita não pode mudar o dia nem a hora.
 - Só dados são lidos: um pacote não pode trazer código.
-- Honra, fama e dinheiro não passam dos limites.
 - O servidor carimba quem mandou cada recado. Ninguém se passa por outro.
 
-Ainda assim, quem joga com você pode trapacear no dinheiro da sua vila. Mande o código só a quem você conhece.
+Ainda assim, quem joga com você pode trapacear e mudar a sua vila. Mande o código só a quem você conhece.
 
 ## Quando mexer aqui
 

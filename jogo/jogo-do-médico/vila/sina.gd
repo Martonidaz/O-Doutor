@@ -16,7 +16,7 @@ func comecar(dona: Node3D, das_brigas: Node3D) -> void:
 	vila = dona
 	briga = das_brigas
 	Partida.desistiu.connect(desistiu)
-	if Partida.valentoes_ligados and Partida.quem_manda_matar():
+	if (Partida.valentoes_ligados or Partida.e_visita()) and Partida.quem_manda_matar():
 		espera = randf_range(Regras.ESPERA.x, Regras.ESPERA.y)
 
 

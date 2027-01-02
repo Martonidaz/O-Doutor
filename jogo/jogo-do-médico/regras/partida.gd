@@ -36,6 +36,7 @@ const Vida = preload("res://regras/vida.gd")
 const Missoes = preload("res://regras/missoes.gd")
 const Contador = preload("res://regras/contador.gd")
 const Caminhos = preload("res://regras/caminhos.gd")
+const VilaJunta = preload("res://regras/vila_junta.gd")
 const Namoro = preload("res://regras/namoro.gd")
 const Crimes = preload("res://regras/crimes.gd")
 const Dupla = preload("res://regras/dupla.gd")
@@ -312,6 +313,8 @@ var valentoes_ligados := true  # os testes desligam para ninguém aparecer no me
 # Na vila de outro doutor (rede/junta.gd), as coisas da própria vila esperam aqui. Em casa, está vazio.
 var da_casa := {}
 var vez_na_vila := 0  # quantas vezes a vila do outro já foi montada nesta visita
+var comprometidos := {}  # os moradores que já namoram outro doutor desta vila: o id e o nome dele
+var quem_sou := ""  # na vila de outro, o nome sorteado deste aparelho: separa os meus doentes dos dele. Em casa, vazio
 
 
 func _init() -> void:
@@ -340,6 +343,7 @@ func _ready() -> void:
 # "quem" é Dupla.ELE ou Dupla.ELA: com quem o jogador começa.
 func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	da_casa = {}
+	quem_sou = ""
 	recomecou.emit()
 	dupla = Dupla.nova(quem, nomes)
 	maleta = {}
@@ -543,6 +547,8 @@ func guardar() -> void:
 	var tudo := {}
 	for nome in GUARDADOS:
 		tudo[nome] = da_casa.get(nome, get(nome))  # em visita, a vila que vai para o arquivo é a própria
+	if e_visita():  # com as marcas que são deste doutor, e não da vila
+		tudo.marcas = da_casa.marcas + marcas.filter(VilaJunta.e_marca_de_um)
 	DirAccess.make_dir_recursive_absolute(arquivo.get_base_dir())
 	# Escreve num arquivo novo e só depois troca. Se a energia ou a bateria acabar no meio, o antigo está inteiro.
 	var novo := arquivo + ".novo"
@@ -658,6 +664,8 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 		"ficha": fila[0],
 		"remedio": remedio,
 	}
+	if quem_sou != "":
+		caso["medico"] = quem_sou
 	caso.merge(extra)
 	anotar_no_prontuario(caso)
 	pendentes.append(caso)
@@ -665,6 +673,8 @@ func atender(paciente: String, acao: String, doenca: String, remedio := "", exam
 	gastar_corpo(POR_DOENTE)
 	arriscar(doenca, Habilidades.CONTAGIO.get(doenca, 0.0))
 	consultas[acao] += 1
+	if em_companhia():
+		feito_hoje.append(Caminhos.VEZ)
 	andar_a_fila()
 	return {
 		"agora": moedas,
@@ -804,20 +814,11 @@ func dormir(na_cama := true) -> void:
 		if caso.desfecho in ["errado", "doente"] and dado.randf() < (MILAGRE_COM_PENA if "pena" in itens else CHANCE_DE_MILAGRE):
 			caso.desfecho = "milagre"
 			caso.descoberto = false
-		anotar_uso(caso)
+		if caso_meu(caso):
+			anotar_uso(caso)
 		evoluir(caso)
-		aplicar(efeito_do_caso(caso))
-		if caso.acao == "tratar":
-			tratados += 1
-			acertos += int(caso.desfecho == "certo")
-		if vivo(caso.paciente):
-			aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
-		if caso.descoberto:
-			# Metade: quem subiu mais cai de mais alto.
-			fama = floori(fama * 2 / 3.0) if "terra" in itens else floori(fama / 2.0)
-		if caso.desfecho == Receitas.VENENO:
-			levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo")
-		reagir(caso)
+		if caso_meu(caso):
+			responder_pelo_caso(caso)
 	avisos = recados.duplicate()
 	recados.clear()
 	if not com_maleta():
@@ -863,6 +864,33 @@ func dormir(na_cama := true) -> void:
 	Impostos.amanhecer(self)  # por último: o que entrou esta noite já é da conta
 
 
+# Com mais de um doutor na vila, cada um recebe a paga, a fama e a culpa dos seus doentes.
+func caso_meu(caso: Dictionary) -> bool:
+	return caso.get("medico", "") == quem_sou
+
+
+# Há outro doutor na vila agora, aqui ou no aparelho dele?
+func em_companhia() -> bool:
+	var rede: Node = get_node_or_null("/root/Rede") if is_inside_tree() else null
+	return rede != null and rede.junto() and not rede.outros.is_empty()
+
+
+# O caso virou notícia. O que ele muda é de quem o atendeu.
+func responder_pelo_caso(caso: Dictionary) -> void:
+	aplicar(efeito_do_caso(caso))
+	if caso.acao == "tratar":
+		tratados += 1
+		acertos += int(caso.desfecho == "certo")
+	if vivo(caso.paciente):
+		aproximar(caso.paciente, -30 if caso.descoberto else LEMBRANCA[caso.desfecho] + (3 if caso.acao == "admitir" else 0))
+	if caso.descoberto:
+		# Metade: quem subiu mais cai de mais alto.
+		fama = floori(fama * 2 / 3.0) if "terra" in itens else floori(fama / 2.0)
+	if caso.desfecho == Receitas.VENENO:
+		levantar_suspeita(SUSPEITA_DO_VENENO, "charlatanismo")
+	reagir(caso)
+
+
 # Está na vila de outro doutor, com o corpo e a mala desta partida?
 func e_visita() -> bool:
 	return not da_casa.is_empty()
@@ -882,6 +910,43 @@ func dormir_fora(na_cama: bool) -> void:
 	if na_cama:
 		vida = mini(100, vida + Casa.conforto(self))
 	sujar(1 if na_cama else 1 + Estado.NOITE_NO_CHAO)
+
+
+# O dia virou na vila de outro. Ela já chegou de manhã; aqui passa a noite do que é só deste doutor:
+# o corpo, a fama, os doentes que ele atendeu, as promessas, os inimigos, a casa, a roça e os impostos.
+# "da_vila" são os avisos que valem para todos.
+func amanhecer_fora(na_cama: bool, da_vila: Array) -> void:
+	feito_hoje = []
+	dormir_fora(na_cama)
+	var do_corpo := avisos
+	avisos = []
+	Politica.colher_os_votos(self)
+	for aviso: Variant in da_vila:
+		if aviso is String:
+			avisos.append(aviso)
+	avisos.append_array(do_corpo)
+	for caso in noticias:
+		if caso_meu(caso):
+			anotar_uso(caso)
+			responder_pelo_caso(caso)
+	if not com_maleta():
+		if maleta.lugar.x < 60:
+			avisos.append("maleta_voltou")
+		maleta = {}
+	cobrar_promessa()
+	cobrar_mentiras()
+	jurar_de_morte()
+	contar_as_cobrancas()
+	Posse.passar_a_noite(self)
+	aplicar({"dinheiro": fieis.size(), "honra": 0, "fama": fieis.size() + Casa.fama_por_dia(self) + (1 if "charrete" in veiculos else 0)
+		+ (1 if "jornal_emoldurado" in itens else 0)})
+	vendas_ontem = vendas_hoje
+	vendas_hoje = 0
+	prontos = Oficio.amanhecer(self)
+	Caminhos.amanhecer(self)
+	Namoro.amanhecer(self)
+	avisos.append_array(Roca.amanhecer(self) + Caca.amanhecer(self) + Gado.amanhecer(self, Roca.sorte(dia, 30)))
+	Impostos.amanhecer(self)
 
 
 # Anoiteceu com gente no alpendre: ninguém atende no escuro. Quem esperou continua na frente da fila amanhã,
@@ -1149,13 +1214,32 @@ func tentar(tipo: Variant) -> bool:
 
 # Guarda a escolha. "resultado" é a escolha ou, se a tentativa não deu certo, a falha dela.
 func viver(cena: Dictionary, resultado: Dictionary) -> void:
+	viver_em_mim(resultado, true, true, 1)
+	viver_na_vila(cena, resultado)
+
+
+# A parte de uma cena que é de cada doutor. "apoiou" diz se ele quis esta escolha, e "falou", se foi ele quem falou por
+# todos: é quem paga e quem fica com o inimigo. O que se ganha é dividido entre os que apoiaram.
+func viver_em_mim(resultado: Dictionary, apoiou: bool, falou: bool, entre: int) -> void:
 	var efeitos: Dictionary = resultado.efeitos
-	aplicar({"dinheiro": int(efeitos.get("dinheiro", 0)), "honra": int(efeitos.get("honra", 0)), "fama": int(efeitos.get("fama", 0))})
-	levantar_suspeita(int(efeitos.get("suspeita", 0)))
+	var moedas := int(efeitos.get("dinheiro", 0))
+	if moedas > 0:
+		moedas = ceili(moedas / float(entre)) if apoiou else 0
+	elif not falou:
+		moedas = 0
+	aplicar({"dinheiro": moedas, "honra": int(efeitos.get("honra", 0)) if apoiou else 0, "fama": int(efeitos.get("fama", 0)) if apoiou else 0})
+	levantar_suspeita(int(efeitos.get("suspeita", 0)) if apoiou else 0)
 	# Uma cena machuca, mas não derruba: quem derruba é a rua.
 	vida = clampi(vida + int(efeitos.get("vida", 0)), 10, 100)
-	if efeitos.has("garrafas"):
+	if efeitos.has("garrafas") and falou:
 		vender_tonico()
+	if resultado.has("inimigo") and falou:
+		inimigos.append(resultado.inimigo)
+
+
+# E a parte que é da vila. Com mais de um doutor, só o aparelho do dono escreve esta.
+func viver_na_vila(cena: Dictionary, resultado: Dictionary) -> void:
+	var efeitos: Dictionary = resultado.efeitos
 	# Quem vendeu água por vacina não protege mais ninguém: a palavra é a mesma, o tubo não.
 	if efeitos.has("protege") and not "peste_agua" in marcas:
 		var fala_bem: bool = efeitos.has("protege_bem") and nivel("oratoria") >= 3
@@ -1163,8 +1247,6 @@ func viver(cena: Dictionary, resultado: Dictionary) -> void:
 	for chave: String in ["marca", "marca2"]:
 		if resultado.has(chave):
 			marcas.append(resultado[chave])
-	if resultado.has("inimigo"):
-		inimigos.append(resultado.inimigo)
 	if resultado.get("recado", "") != "":
 		recados.append(resultado.recado)
 	if cena.get("fecha_a_peste", false):
@@ -1179,7 +1261,8 @@ func viver(cena: Dictionary, resultado: Dictionary) -> void:
 # "venda" é com Salustiano: pelo menos dois tônicos vendidos.
 func cobrar_promessa() -> void:
 	if promessa == "verdade":
-		var cumpriu := vendas_hoje == 0 and atendidos_hoje > 0
+		# Na vila de outro, a manhã dele já zerou a conta de hoje: a de ontem está ao lado.
+		var cumpriu := vendas_hoje == 0 and (atendidos_ontem if e_visita() else atendidos_hoje) > 0
 		aplicar({"dinheiro": 0, "honra": 6 if cumpriu else -6, "fama": 1 if cumpriu else 0})
 		mala.ervas += 2 if cumpriu else 0
 		avisos.append("verdade_sim" if cumpriu else "verdade_nao")
