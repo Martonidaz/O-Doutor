@@ -22,6 +22,7 @@ const LUGARES := {
 	"olaria": Vector3(-14, 0, 31),
 	"porta": Vector3(1.2, 0, -8),
 	"dentro": Vector3(80, 0, 45),
+	"memoria": preload("res://vila/memoria.gd").LUGAR,  # longe de tudo: as revoltas de textos/revoltas.json
 }
 # O palco da porta gira um quarto de volta, para a plateia olhar para o consultório.
 const GIROS := {"porta": -PI / 2}

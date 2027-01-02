@@ -159,7 +159,7 @@ Bol Borboleta::serve(Var p, Var onda, Tex quem) {
 	if (onda.has("se_nao"_t) && (p.at("marcas").contem(onda.at("se_nao")) || p.at("mudancas").contem(onda.at("se_nao")))) {
 		return false;
 	}
-	if (aconteceu(p, onda.at("quando"), onda.get("quem"_t, ""_t), Int(onda.get("dias"_t, 9999))) < Int(onda.get("vezes"_t, 1))) {
+	if (EmOrdem{[&](const Var& o1, const Var& o2) { return o1 < o2; }, aconteceu(p, onda.at("quando"), onda.get("quem"_t, ""_t), Int(onda.get("dias"_t, 9999))), Int(onda.get("vezes"_t, 1))}.valor()) {
 		return false;
 	}
 	if (EmOrdem{[&](const Var& o1, const Var& o2) { return o1 >= o2; }, p.at("acaso").chama("randf", {}), Flu(onda.get("chance"_t, 1.0))}.valor()) {

@@ -6,7 +6,7 @@ extends RefCounted
 const GuardaRoupa = preload("res://regras/guarda_roupa.gd")
 const Cidades = preload("res://regras/cidades.gd")
 
-const VERSAO := 2  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
+const VERSAO := 3  # aumenta quando a conversa entre os aparelhos muda. Versões diferentes não jogam juntas
 # O servidor das salas, para jogar de casas diferentes: pasta servidor/. Vazio, a opção da internet não aparece.
 const SERVIDOR := "wss://o-doutor-salas.o-doutor.workers.dev"
 const PORTA := 24878  # a porta do jogo

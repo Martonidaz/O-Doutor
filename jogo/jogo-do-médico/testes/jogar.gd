@@ -281,7 +281,9 @@ func lugar_vazio(menos: Node3D) -> Vector3:
 			var folga := INF
 			for alvo: Dictionary in vila.alvos():
 				if alvo.no != menos:
-					folga = minf(folga, alvo.no.global_position.distance_to(ponto) - alvo.get("alcance", 0.0))
+					# O médico fica ao lado do bicho: o lugar dele também tem de estar longe dos outros.
+					for lugar: Vector3 in [ponto, ponto + Vector3(0.8, 0, 0)]:
+						folga = minf(folga, alvo.no.global_position.distance_to(lugar) - alvo.get("alcance", 0.0))
 			if folga > maior:
 				maior = folga
 				melhor = ponto

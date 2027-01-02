@@ -3,6 +3,7 @@ extends RefCounted
 # Um cenário de teatro: a sala tem fundo, lados e teto. A frente é aberta, para a câmera.
 
 const Materiais = preload("res://vila/materiais.gd")
+const Memoria = preload("res://vila/memoria.gd")
 
 var mapa: Node3D  # sabe fazer blocos
 var palco: Node3D
@@ -82,7 +83,7 @@ func por(tipo: String, lugar: Vector3, ficha: Dictionary) -> bool:
 				barro.height = 0.36
 				solta(barro, Materiais.cal(Color("a8603a")), lugar + Vector3(0.38 * i, 0.17, 0.12 * sin(i * 2.0)))
 		_:
-			return false
+			return Memoria.por(self, tipo, lugar, ficha)  # as lembranças têm o próprio cenário
 	return true
 
 

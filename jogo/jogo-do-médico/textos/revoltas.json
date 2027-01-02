@@ -1,0 +1,1237 @@
+{
+ "cenas": {
+  "sab_forte": {
+   "tempo": "estio",
+   "quando": "noite",
+   "lugar": "memoria",
+   "sem_medico": true,
+   "id": "sab_forte",
+   "capitulo": "Salvador, 6 de novembro de 1837",
+   "titulo": "A noite do forte",
+   "epigrafe": "Custódio tinha dezenove anos. Desta vez, quem decide por ele é você.",
+   "hora": 21,
+   "longe": 6.4,
+   "medico": [
+    -2.6,
+    2.6
+   ],
+   "objetos": [
+    {
+     "tipo": "forte",
+     "x": 0,
+     "z": -5
+    },
+    {
+     "tipo": "canhao",
+     "x": 3.6,
+     "z": -2.2
+    },
+    {
+     "tipo": "fogueira",
+     "x": -3.0,
+     "z": -1.6
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Moco",
+     "nome": "Custódio, moço",
+     "x": -0.9,
+     "z": 0.3,
+     "giro": 20
+    },
+    {
+     "id": "Praca",
+     "nome": "Um praça do forte",
+     "x": 1.0,
+     "z": -0.2,
+     "giro": -15,
+     "veste": {
+      "usa_chapeu": true,
+      "usa_saia": false,
+      "cor_roupa": "2f4468",
+      "cor3": "a83a32",
+      "cor_calca": "e0d8c4",
+      "chapeu": "quepe",
+      "cor_chapeu": "1f2a44",
+      "pecas": [
+       "farda"
+      ],
+      "manga": "comprida",
+      "pe": "bota",
+      "calca": "comprida",
+      "estampa": "lisa"
+     }
+    },
+    {
+     "id": "Sabino",
+     "nome": "Francisco Sabino, médico",
+     "x": 2.3,
+     "z": -0.6,
+     "giro": -25
+    },
+    {
+     "id": "Povo1",
+     "nome": "Um artilheiro",
+     "x": -2.2,
+     "z": -1.9,
+     "giro": 30,
+     "veste": {
+      "usa_saia": false,
+      "usa_chapeu": true,
+      "cor_roupa": "2f4468",
+      "cor3": "a83a32",
+      "cor_calca": "e0d8c4",
+      "chapeu": "quepe",
+      "cor_chapeu": "1f2a44",
+      "pecas": [
+       "farda"
+      ],
+      "manga": "comprida",
+      "pe": "bota",
+      "calca": "comprida",
+      "estampa": "lisa"
+     }
+    },
+    {
+     "id": "Povo2",
+     "nome": "Uma vendedora",
+     "x": 3.3,
+     "z": -1.4,
+     "giro": -40,
+     "veste": {
+      "usa_saia": true
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "velho",
+     "fala": "Eu era aprendiz de alfaiate e propriedade do alfaiate. As duas coisas no mesmo recibo. Naquela noite levei uma trouxa de fardas ao Forte de São Pedro. Entrei num quartel e saí numa república.",
+     "nome": "Custódio",
+     "plano": "geral"
+    },
+    {
+     "quem": "Praca",
+     "fala": "Larga essa farda aí, moço, e escuta. O forte é nosso. Amanhã cedo a Câmara assina: a Bahia não obedece mais ao Rio de Janeiro."
+    },
+    {
+     "quem": "Moco",
+     "fala": "E obedece a quem?"
+    },
+    {
+     "quem": "Sabino",
+     "fala": "A si mesma. O Rio leva o imposto, manda o presidente e recruta à força. Sou médico, meu rapaz. Sei quando um corpo está sendo sangrado demais."
+    },
+    {
+     "quem": "velho",
+     "fala": "Doutor Francisco Sabino. Médico, como o senhor. A revolta ficou com o nome dele.",
+     "nome": "Custódio",
+     "plano": "Sabino"
+    },
+    {
+     "quem": "Praca",
+     "fala": "Vai ser uma república até o menino Pedro fazer dezoito anos. Depois a gente devolve."
+    },
+    {
+     "quem": "Moco",
+     "fala": "Uma república com prazo de entrega?",
+     "faz": {
+      "Praca": "chamou"
+     }
+    },
+    {
+     "quem": "velho",
+     "fala": "Eu sabia fazer bainha, e reconheço quando falta pano. Naquele discurso faltava uma palavra. Todo mundo viu que eu vi.",
+     "nome": "Custódio",
+     "plano": "Moco"
+    }
+   ],
+   "pergunta": "O que Custódio faz?",
+   "escolhas": [
+    {
+     "texto": "Perguntar: \"E quem é cativo?\"",
+     "efeitos": {},
+     "marca": "sab_perguntou",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Sabino",
+       "fala": "(Ele demora.) Isso não está no programa.",
+       "plano": "Sabino"
+      },
+      {
+       "quem": "Moco",
+       "fala": "Eu sei. Eu estou olhando para o programa faz tempo."
+      },
+      {
+       "quem": "velho",
+       "fala": "Pelo menos ele não mentiu. Foi a resposta mais honesta que um dono de gente me deu até ali, e era um não.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      }
+     ]
+    },
+    {
+     "texto": "Ficar com a melhor farda da trouxa",
+     "efeitos": {},
+     "marca": "sab_farda",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Praca",
+       "fala": "Essa não está na conta!",
+       "plano": "Praca"
+      },
+      {
+       "quem": "Moco",
+       "fala": "Está na minha."
+      },
+      {
+       "quem": "velho",
+       "fala": "Costurei de noite o botão que faltava. Uma farda faz perguntarem o seu posto antes de perguntarem de quem você é.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      }
+     ]
+    },
+    {
+     "texto": "Sair correndo para avisar a mãe",
+     "efeitos": {},
+     "marca": "sab_mae",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "velho",
+       "fala": "Corri a ladeira inteira. Minha mãe vendia peixe na praia. Veio da Costa com nove anos, e já tinha visto muito homem gritar liberdade.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      },
+      {
+       "quem": "velho",
+       "fala": "Ela me disse: \"Repare bem em quem eles contam quando contam o povo.\"",
+       "nome": "Custódio",
+       "plano": "geral"
+      }
+     ]
+    }
+   ]
+  },
+  "sab_decreto": {
+   "tempo": "estio",
+   "quando": "noite",
+   "lugar": "memoria",
+   "sem_medico": true,
+   "id": "sab_decreto",
+   "capitulo": "Salvador, 19 de fevereiro de 1838",
+   "titulo": "O decreto",
+   "hora": 15,
+   "longe": 6.0,
+   "medico": [
+    -2.6,
+    2.6
+   ],
+   "objetos": [
+    {
+     "tipo": "sobrados",
+     "x": 0,
+     "z": -7
+    },
+    {
+     "tipo": "barricada",
+     "x": 3.4,
+     "z": -2.6
+    },
+    {
+     "tipo": "bandeira",
+     "x": -3.4,
+     "z": -2.8
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Moco",
+     "nome": "Custódio, moço",
+     "x": -0.8,
+     "z": 0.3,
+     "giro": 20
+    },
+    {
+     "id": "Mae",
+     "nome": "Iyá, a peixeira",
+     "x": -1.8,
+     "z": -0.1,
+     "giro": 30
+    },
+    {
+     "id": "Eufrasia",
+     "nome": "Major Santa Eufrásia",
+     "x": 1.2,
+     "z": -0.3,
+     "giro": -20
+    },
+    {
+     "id": "Povo1",
+     "nome": "Uma vendedora",
+     "x": 2.6,
+     "z": -1.6,
+     "giro": -35,
+     "veste": {
+      "usa_saia": true
+     }
+    },
+    {
+     "id": "Povo2",
+     "nome": "Um artilheiro",
+     "x": -3.0,
+     "z": -2.0,
+     "giro": 35,
+     "veste": {
+      "usa_saia": false,
+      "usa_chapeu": true,
+      "cor_roupa": "2f4468",
+      "cor3": "a83a32",
+      "cor_calca": "e0d8c4",
+      "chapeu": "quepe",
+      "cor_chapeu": "1f2a44",
+      "pecas": [
+       "farda"
+      ],
+      "manga": "comprida",
+      "pe": "bota",
+      "calca": "comprida",
+      "estampa": "lisa"
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "velho",
+     "fala": "Três meses de cerco. Por terra, o exército. Pelo mar, os navios. Um ovo custava um dia de trabalho, e a república começou a precisar de mais gente do que queria contar.",
+     "nome": "Custódio",
+     "plano": "geral"
+    },
+    {
+     "quem": "Eufrasia",
+     "fala": "\"Os escravos nascidos no Brasil que pegarem em armas serão livres. Os senhores serão pagos pelo seu valor.\" Batalhão dos Libertos da Pátria. Quem assina?"
+    },
+    {
+     "quem": "velho",
+     "fala": "O major era um oficial preto. Lia devagar, para ninguém dizer depois que não tinha entendido.",
+     "nome": "Custódio",
+     "plano": "Eufrasia"
+    },
+    {
+     "quem": "Moco",
+     "fala": "E quem nasceu na Costa, major?"
+    },
+    {
+     "quem": "Eufrasia",
+     "fala": "(Ele dobra o papel.) Nascidos no Brasil. Está escrito assim."
+    },
+    {
+     "quem": "Mae",
+     "fala": "Ele pode ser livre, e eu não posso. Ele saiu de mim, e o papel acha que um de nós dois é estrangeiro."
+    },
+    {
+     "quem": "velho",
+     "fala": "E tinha outro decreto, de janeiro: escravo nenhum saía da cidade. A porta estava fechada pelos dois lados.",
+     "nome": "Custódio",
+     "plano": "Mae"
+    }
+   ],
+   "pergunta": "O que Custódio faz?",
+   "escolhas": [
+    {
+     "texto": "Assinar, e pôr a liberdade para trabalhar pela mãe",
+     "efeitos": {},
+     "marca": "sab_assinou",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Moco",
+       "fala": "Assino. E o meu soldo vai todo para o preço dela."
+      },
+      {
+       "quem": "Mae",
+       "fala": "Assine com letra grande. Quero enxergar de longe."
+      },
+      {
+       "quem": "velho",
+       "fala": "Fui livre vinte e três dias, com papel. Foi pouco. Mas eu sei contar até vinte e três.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      }
+     ]
+    },
+    {
+     "texto": "Não assinar: ou os dois, ou nenhum",
+     "efeitos": {},
+     "marca": "sab_os_dois",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Moco",
+       "fala": "Então eu também sou estrangeiro, major."
+      },
+      {
+       "quem": "Eufrasia",
+       "fala": "(Baixo.) Fique na barricada de qualquer jeito, rapaz. Lá ninguém pede papel."
+      },
+      {
+       "quem": "velho",
+       "fala": "Fiquei. Lutei sem farda e sem nome na lista. Por isso, depois, não acharam o meu nome na lista.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      }
+     ]
+    },
+    {
+     "texto": "Costurar um papel falso para a mãe: \"nascida em Cachoeira\"",
+     "efeitos": {},
+     "marca": "sab_papel",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "velho",
+       "fala": "Eu cortava molde. Uma assinatura também é um molde.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      },
+      {
+       "quem": "Mae",
+       "fala": "Nascida em Cachoeira. Olhe só. Com cinquenta anos, mudei de terra sem sair do lugar."
+      },
+      {
+       "quem": "velho",
+       "fala": "O major leu, olhou para ela, olhou para mim, e carimbou. Nem toda lei é cumprida por quem a lê.",
+       "nome": "Custódio",
+       "plano": "Eufrasia"
+      }
+     ]
+    }
+   ]
+  },
+  "sab_fogo": {
+   "tempo": "estio",
+   "quando": "noite",
+   "lugar": "memoria",
+   "sem_medico": true,
+   "id": "sab_fogo",
+   "capitulo": "Salvador, março de 1838",
+   "titulo": "A cidade queimada",
+   "hora": 19,
+   "longe": 6.2,
+   "medico": [
+    -2.6,
+    2.6
+   ],
+   "objetos": [
+    {
+     "tipo": "sobrados",
+     "x": 0,
+     "z": -7,
+     "fogo": true
+    },
+    {
+     "tipo": "barricada",
+     "x": 3.2,
+     "z": -2.4
+    },
+    {
+     "tipo": "fogueira",
+     "x": -3.8,
+     "z": -3.2
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Moco",
+     "nome": "Custódio, moço",
+     "x": -0.7,
+     "z": 0.3,
+     "giro": 20
+    },
+    {
+     "id": "Mae",
+     "nome": "Iyá, a peixeira",
+     "x": 0.5,
+     "z": -0.1,
+     "giro": -10
+    },
+    {
+     "id": "Praca",
+     "nome": "Um praça do forte",
+     "x": 2.0,
+     "z": -0.3,
+     "giro": -25,
+     "veste": {
+      "usa_chapeu": false,
+      "usa_saia": false
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "velho",
+     "fala": "As tropas do Rio entraram em março. Foram três dias de rua em rua. Os sobrados pegaram fogo, e cada lado até hoje diz que foi o outro.",
+     "nome": "Custódio",
+     "plano": "geral"
+    },
+    {
+     "quem": "Praca",
+     "fala": "Acabou, Custódio. Estão levando gente para o porão dos navios. Quem tem farda vai primeiro."
+    },
+    {
+     "quem": "Mae",
+     "fala": "(Ela tosse da fumaça e não solta a mão dele.) O meu filho não tem farda. O meu filho tem frio."
+    },
+    {
+     "quem": "velho",
+     "fala": "Mais de mil mortos do nosso lado. Dos libertos, os que ficaram vivos voltaram para os donos, ou para o porão. A lei que valeu em fevereiro não valia mais em março.",
+     "nome": "Custódio",
+     "plano": "Moco"
+    },
+    {
+     "quem": "Praca",
+     "fala": "Tem uma rua ainda aberta, para o lado do mar. Dá para um correr. Dois, não sei."
+    }
+   ],
+   "pergunta": "O que Custódio faz?",
+   "escolhas": [
+    {
+     "texto": "Queimar a farda e sair andando, de braço com a mãe",
+     "efeitos": {},
+     "marca": "sab_andando",
+     "recado": "Custódio mostrou um botão de farda, de latão. Tem marca de dente.",
+     "passos": [
+      {
+       "quem": "velho",
+       "fala": "Ninguém para uma velha com um filho. Passamos por quatro soldados. Ela deu boa-noite aos quatro.",
+       "nome": "Custódio",
+       "plano": "geral"
+      },
+      {
+       "quem": "velho",
+       "fala": "Guardei o botão dentro da boca.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      }
+     ]
+    },
+    {
+     "texto": "Carregar quem não pode andar, e ir por último",
+     "efeitos": {},
+     "marca": "sab_ultimo",
+     "recado": "Custódio mostrou um botão de farda. Guardou cinco meses num porão de navio.",
+     "passos": [
+      {
+       "quem": "Praca",
+       "fala": "Você é doido.",
+       "plano": "Praca"
+      },
+      {
+       "quem": "Moco",
+       "fala": "Sou alfaiate. Não deixo serviço pela metade."
+      },
+      {
+       "quem": "velho",
+       "fala": "Me pegaram na quarta viagem. Passei cinco meses num porão. Os três que eu levei estão vivos, e um deles batizou o filho de Custódio.",
+       "nome": "Custódio",
+       "plano": "Moco"
+      }
+     ]
+    },
+    {
+     "texto": "Gritar o próprio nome, para a mãe poder fugir",
+     "efeitos": {},
+     "marca": "sab_nome",
+     "recado": "Custódio mostrou um botão de farda. A mãe dele morreu livre, de velhice.",
+     "passos": [
+      {
+       "quem": "Moco",
+       "fala": "Custódio! Libertos da Pátria! Aqui!"
+      },
+      {
+       "quem": "velho",
+       "fala": "Vieram todos atrás de mim, e ninguém olhou para ela. Minha mãe morreu livre, em Cachoeira, de velhice. Foi a minha única batalha ganha.",
+       "nome": "Custódio",
+       "plano": "Mae"
+      }
+     ]
+    }
+   ]
+  },
+  "qq_feira": {
+   "tempo": "estio",
+   "quando": "noite",
+   "lugar": "memoria",
+   "sem_medico": true,
+   "id": "qq_feira",
+   "capitulo": "Fagundes, Paraíba, 31 de outubro de 1874",
+   "titulo": "O imposto do chão",
+   "epigrafe": "Joaquina vendia feijão que não era dela, para um dono que dizia ser dono dela também. Quem decide por ela é você.",
+   "hora": 10,
+   "longe": 6.0,
+   "medico": [
+    -2.6,
+    2.6
+   ],
+   "objetos": [
+    {
+     "tipo": "barracas",
+     "x": 0,
+     "z": -4.5
+    },
+    {
+     "tipo": "balanca",
+     "x": 1.1,
+     "z": 0.5
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Moca",
+     "nome": "Joaquina, moça",
+     "x": -0.9,
+     "z": 0.2,
+     "giro": 20
+    },
+    {
+     "id": "Fiscal",
+     "nome": "Um cobrador da Câmara",
+     "x": 1.9,
+     "z": -0.2,
+     "giro": -25,
+     "veste": {
+      "usa_saia": false
+     }
+    },
+    {
+     "id": "Feirante",
+     "nome": "Um feirante",
+     "x": 0.2,
+     "z": -1.0,
+     "giro": 0,
+     "veste": {
+      "usa_saia": false
+     }
+    },
+    {
+     "id": "Povo1",
+     "nome": "Uma feirante",
+     "x": -2.5,
+     "z": -1.6,
+     "giro": 30,
+     "veste": {
+      "usa_saia": true
+     }
+    },
+    {
+     "id": "Povo2",
+     "nome": "Um roceiro",
+     "x": 3.3,
+     "z": -1.7,
+     "giro": -35,
+     "veste": {
+      "usa_saia": false
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "velha",
+     "fala": "Um sábado de feira. De um lado, a minha cuia, que era a medida da minha avó. Do outro, um homem com um papel e uma caixa de pesos de latão.",
+     "nome": "Joaquina",
+     "plano": "geral"
+    },
+    {
+     "quem": "Fiscal",
+     "fala": "Imposto do chão. Cada carga posta no chão, um tostão. E cuia não é medida: agora é quilograma, por ordem do governo."
+    },
+    {
+     "quem": "Feirante",
+     "fala": "Quilo de quem? Esse peso aí saiu da venda do comendador. Com ele, o meu saco ficou mais magro no caminho."
+    },
+    {
+     "quem": "Moca",
+     "fala": "Cobrar o chão? Pois vá buscar o recibo de quem fez."
+    },
+    {
+     "quem": "Fiscal",
+     "fala": "E a quem você pertence, para responder assim?"
+    },
+    {
+     "quem": "velha",
+     "fala": "A feira inteira ouviu. E uma feira inteira calada faz mais barulho do que gritando.",
+     "nome": "Joaquina",
+     "plano": "Moca"
+    }
+   ],
+   "pergunta": "O que Joaquina faz?",
+   "escolhas": [
+    {
+     "texto": "Jogar os pesos no açude",
+     "efeitos": {},
+     "marca": "qq_pesos",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Moca",
+       "fala": "Este aqui pesa um quilo? Vamos ver se afunda um quilo."
+      },
+      {
+       "quem": "velha",
+       "fala": "Afundou. Depois foram os outros, e depois a balança. Foi daí que veio o nome: Quebra-Quilos. Em um mês, a Paraíba, Pernambuco, Alagoas e o Rio Grande quebravam também.",
+       "nome": "Joaquina",
+       "plano": "geral"
+      }
+     ]
+    },
+    {
+     "texto": "Pesar a cuia na balança dele, na frente de todos",
+     "efeitos": {},
+     "marca": "qq_pesou",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "Moca",
+       "fala": "A minha cuia deu um quilo e duzentos. O seu quilo deu oitocentos. Qual dos dois é ladrão?"
+      },
+      {
+       "quem": "Feirante",
+       "fala": "(Ele ri. A feira ri junto. E então a feira para de rir.)"
+      },
+      {
+       "quem": "velha",
+       "fala": "Conta bem feita é mais perigosa do que pedra. A balança não durou até o meio-dia.",
+       "nome": "Joaquina",
+       "plano": "geral"
+      }
+     ]
+    },
+    {
+     "texto": "Esconder a cuia e tirar os meninos da feira",
+     "efeitos": {},
+     "marca": "qq_meninos",
+     "recado": "",
+     "passos": [
+      {
+       "quem": "velha",
+       "fala": "Eu já tinha visto o começo de outras brigas. Juntei os meninos debaixo da gameleira. De lá vi a balança voar.",
+       "nome": "Joaquina",
+       "plano": "Moca"
+      },
+      {
+       "quem": "velha",
+       "fala": "Valente é quem quebra. E alguém tem que contar as crianças no fim.",
+       "nome": "Joaquina",
+       "plano": "geral"
+      }
+     ]
+    }
+   ]
+  },
+  "qq_livro": {
+   "tempo": "estio",
+   "quando": "noite",
+   "lugar": "memoria",
+   "sem_medico": true,
+   "id": "qq_livro",
+   "capitulo": "Campina Grande, 4 de dezembro de 1874",
+   "titulo": "O livro da liberdade",
+   "hora": 15,
+   "longe": 6.2,
+   "medico": [
+    -2.6,
+    2.6
+   ],
+   "objetos": [
+    {
+     "tipo": "sobrados",
+     "x": 0,
+     "z": -7
+    },
+    {
+     "tipo": "mesa",
+     "x": 1.5,
+     "z": -0.3
+    },
+    {
+     "tipo": "papeis",
+     "x": 1.5,
+     "z": -0.3
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Moca",
+     "nome": "Joaquina, moça",
+     "x": -1.0,
+     "z": 0.2,
+     "giro": 20
+    },
+    {
+     "id": "Firmino",
+     "nome": "Firmino do Carmo",
+     "x": 0.1,
+     "z": -0.7,
+     "giro": 5
+    },
+    {
+     "id": "Manoel",
+     "nome": "Manoel do Carmo",
+     "x": -2.1,
+     "z": -0.5,
+     "giro": 30
+    },
+    {
+     "id": "Escrivao",
+     "nome": "Um escrivão",
+     "x": 2.4,
+     "z": -0.9,
+     "giro": -30,
+     "veste": {
+      "usa_saia": false
+     }
+    },
+    {
+     "id": "Povo1",
+     "nome": "Um roceiro",
+     "x": -3.1,
+     "z": -1.8,
+     "giro": 35,
+     "veste": {
+      "usa_saia": false
+     }
+    },
+    {
+     "id": "Povo2",
+     "nome": "Uma feirante",
+     "x": 3.6,
+     "z": -2.0,
+     "giro": -40,
+     "veste": {
+      "usa_saia": true
+     }
+    }
+   ],
+   "passos": [
+    {
+     "quem": "velha",
+     "fala": "Os livres quebravam balança e queimavam papel de imposto. Nós éramos cativos, e queríamos outro papel. Corria a notícia de que a lei de 71 tinha mandado fazer um livro, com o nome de quem ia ser livre, e de que os senhores tinham escondido o livro.",
+     "nome": "Joaquina",
+     "plano": "geral"
+    },
+    {
+     "quem": "Firmino",
+     "fala": "Entramos na cidade gritando viva a liberdade. Ninguém veio roubar. Viemos buscar o que está escrito."
+    },
+    {
+     "quem": "Escrivao",
+     "fala": "É só uma lista! Classifica quem o fundo pode libertar, quando houver dinheiro, um por um..."
+    },
+    {
+     "quem": "Manoel",
+     "fala": "Um por um? Somos mais de um, moço. Conte."
+    },
+    {
+     "quem": "Moca",
+     "fala": "O meu nome está aí?"
+    },
+    {
+     "quem": "velha",
+     "fala": "Ele virou as folhas com a mão tremendo. Eu não sabia ler, mas sabia como é a cara de um homem que não achou.",
+     "nome": "Joaquina",
+     "plano": "Escrivao"
+    }
+   ],
+   "pergunta": "O que Joaquina faz?",
+   "escolhas": [
+    {
+     "texto": "Mandar escrever todos os nomes, um por um",
+     "efeitos": {},
+     "marca": "qq_nomes",
+     "recado": "Joaquina sabe de cor quatro páginas de nomes. Recita quando pedem.",
+     "passos": [
+      {
+       "quem": "Moca",
+       "fala": "Então escreva. Joaquina. Com jota. Firmino. Manoel. Não pare."
+      },
+      {
+       "quem": "Escrivao",
+       "fala": "(Ele escreve. São quatro páginas.)"
+      },
+      {
+       "quem": "velha",
+       "fala": "Não valia nada, me disseram depois. Mas durante uma tarde inteira o livro esteve certo.",
+       "nome": "Joaquina",
+       "plano": "Moca"
+      }
+     ]
+    },
+    {
+     "texto": "Levar o livro embora, debaixo da saia",
+     "efeitos": {},
+     "marca": "qq_levou",
+     "recado": "Joaquina aprendeu a ler com uma folha só. Era a letra J.",
+     "passos": [
+      {
+       "quem": "velha",
+       "fala": "Saí pela frente, devagar, com o livro batendo no joelho. Três dias depois, o padre pediu de volta. Três dias eu dormi com ele.",
+       "nome": "Joaquina",
+       "plano": "Moca"
+      },
+      {
+       "quem": "Firmino",
+       "fala": "Você nem sabe ler."
+      },
+      {
+       "quem": "Moca",
+       "fala": "Ainda."
+      }
+     ]
+    },
+    {
+     "texto": "Queimar o livro na porta da Câmara",
+     "efeitos": {},
+     "marca": "qq_queimou",
+     "recado": "Do livro de Campina Grande, Joaquina guardou só a cinza, e todos os nomes.",
+     "passos": [
+      {
+       "quem": "Moca",
+       "fala": "Se é para o meu nome não estar, não vai estar nome de ninguém com preço do lado."
+      },
+      {
+       "quem": "Manoel",
+       "fala": "(Ele põe a mão no ombro dela. Ninguém fala até a última folha.)"
+      },
+      {
+       "quem": "velha",
+       "fala": "Queimei a conta deles. A nossa eu guardei na cabeça.",
+       "nome": "Joaquina",
+       "plano": "Moca"
+      }
+     ]
+    }
+   ]
+  },
+  "greve": {
+   "tempo": "estio",
+   "id": "greve",
+   "quando": "noite",
+   "lugar": "memoria",
+   "capitulo": "Fortaleza, 27 de janeiro de 1881",
+   "titulo": "Neste porto não embarca mais ninguém",
+   "epigrafe": "Um navio espera ao largo. Na areia, há gente vendida, gente que compra e gente que rema.",
+   "ano": 1881,
+   "hora": 8,
+   "longe": 6.6,
+   "medico": [
+    -2.5,
+    1.4
+   ],
+   "objetos": [
+    {
+     "tipo": "mar",
+     "x": 0,
+     "z": -9
+    },
+    {
+     "tipo": "jangada",
+     "x": -3.4,
+     "z": -3.0
+    },
+    {
+     "tipo": "jangada",
+     "x": 3.6,
+     "z": -3.4
+    },
+    {
+     "tipo": "navio",
+     "x": 9,
+     "z": -34
+    }
+   ],
+   "elenco": [
+    {
+     "id": "Napoleao",
+     "nome": "José Napoleão",
+     "x": -0.8,
+     "z": -0.2,
+     "giro": 10
+    },
+    {
+     "id": "Simoa",
+     "nome": "Tia Simoa",
+     "x": 0.3,
+     "z": -0.5,
+     "giro": 0
+    },
+    {
+     "id": "Traficante",
+     "nome": "Um comprador de gente",
+     "x": 2.2,
+     "z": 0.1,
+     "giro": -35,
+     "veste": {
+      "usa_saia": false
+     }
+    },
+    {
+     "id": "Vicente",
+     "nome": "Vicente",
+     "x": -2.3,
+     "z": -1.7,
+     "giro": 25
+    },
+    {
+     "id": "Gregorio",
+     "nome": "Gregório",
+     "x": 1.5,
+     "z": -1.9,
+     "giro": -10
+    },
+    {
+     "id": "Germana",
+     "nome": "Mãe Germana",
+     "x": 3.2,
+     "z": -1.6,
+     "giro": -35
+    },
+    {
+     "id": "Povo1",
+     "nome": "Gente da praia 1",
+     "x": -7.2,
+     "z": -3.0,
+     "giro": 36,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo2",
+     "nome": "Gente da praia 2",
+     "x": -6.0,
+     "z": -3.5,
+     "giro": 30,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo3",
+     "nome": "Gente da praia 3",
+     "x": -5.1,
+     "z": -4.0,
+     "giro": 26,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo4",
+     "nome": "Gente da praia 4",
+     "x": -1.4,
+     "z": -3.0,
+     "giro": 7,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo5",
+     "nome": "Gente da praia 5",
+     "x": -0.3,
+     "z": -3.5,
+     "giro": 2,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo6",
+     "nome": "Gente da praia 6",
+     "x": 0.8,
+     "z": -4.0,
+     "giro": -4,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo7",
+     "nome": "Gente da praia 7",
+     "x": 4.9,
+     "z": -3.0,
+     "giro": -24,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo8",
+     "nome": "Gente da praia 8",
+     "x": 5.8,
+     "z": -3.5,
+     "giro": -29,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo9",
+     "nome": "Gente da praia 9",
+     "x": 6.7,
+     "z": -4.0,
+     "giro": -34,
+     "sem_sombra": true
+    },
+    {
+     "id": "Povo10",
+     "nome": "Gente da praia 10",
+     "x": 7.6,
+     "z": -3.0,
+     "giro": -38,
+     "sem_sombra": true
+    }
+   ],
+   "passos": [
+    {
+     "quem": "Bento",
+     "fala": "(Mais de mil pessoas na areia, e nenhuma jangada na água. Eu nunca tinha ouvido uma praia tão quieta.)",
+     "plano": "geral"
+    },
+    {
+     "quem": "Traficante",
+     "fala": "Tenho gente paga, tenho papel passado e tenho um navio que cobra por hora. Quem me leva? Dou o dobro. Dou o triplo!"
+    },
+    {
+     "quem": "Vicente",
+     "fala": "O triplo de nada, moço, é a conta que eu sei fazer."
+    },
+    {
+     "quem": "Traficante",
+     "fala": "Chamem a polícia! Isto é propriedade!"
+    },
+    {
+     "quem": "Simoa",
+     "fala": "Propriedade não chora. Escute só quem está chorando ali, e me diga o que é."
+    },
+    {
+     "quem": "Napoleao",
+     "fala": "No Ceará não se embarcam mais escravos! Repita, minha gente, que é para o navio ouvir.",
+     "faz": {
+      "Vicente": "festejou",
+      "Gregorio": "festejou",
+      "Germana": "festejou"
+     }
+    },
+    {
+     "quem": "Simoa",
+     "fala": "Os tostões do doutor viraram pão. Três dias de praia parada, como eu contei nos dedos.",
+     "se": "remo_pao"
+    },
+    {
+     "quem": "Napoleao",
+     "fala": "Doutor, a polícia vem vindo. Com farda, e com vontade de ir embora. Alguém tem de dar a ela uma razão para ir."
+    }
+   ],
+   "pergunta": "O que você faz?",
+   "escolhas": [
+    {
+     "texto": "Examinar quem ia embarcar e escrever: \"não pode viajar\"",
+     "efeitos": {
+      "honra": 10,
+      "fama": 6
+     },
+     "marca": "greve_atestado",
+     "recado": "O delegado leu o seu atestado e achou o navio um perigo para a saúde pública. O navio foi embora vazio.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "Tísica, maleita, tísica, pé quebrado. Se este navio sair, sai com a bandeira amarela da peste, e assinada por mim.",
+       "plano": "medico"
+      },
+      {
+       "quem": "Traficante",
+       "fala": "O pé daquele ali está ótimo!"
+      },
+      {
+       "quem": "Bento",
+       "fala": "Agora está. De tarde pode piorar."
+      }
+     ],
+     "convencer": "medicina",
+     "falha": {
+      "texto": "",
+      "efeitos": {
+       "honra": 8,
+       "fama": 3,
+       "suspeita": 5
+      },
+      "marca": "greve_atestado",
+      "recado": "O seu atestado foi rasgado na areia. Não fez falta: o navio foi embora vazio.",
+      "passos": [
+       {
+        "quem": "Traficante",
+        "fala": "Essa doença não existe, doutor! Eu também compro remédio!"
+       },
+       {
+        "quem": "Simoa",
+        "fala": "Existe, sim. Chama-se praia parada. E não tem cura."
+       },
+       {
+        "quem": "Bento",
+        "fala": "(O papel não convenceu ninguém. A praia convenceu.)",
+        "plano": "geral"
+       }
+      ]
+     }
+    },
+    {
+     "texto": "Sentar na areia, na frente da jangada, com os outros",
+     "efeitos": {
+      "honra": 12,
+      "fama": 4,
+      "suspeita": 10
+     },
+     "marca": "greve_sentou",
+     "recado": "Foram três dias de areia. No quarto, como Tia Simoa contou nos dedos, já tinha virado história.",
+     "passos": [
+      {
+       "quem": "Bento",
+       "fala": "(Sento. A areia já está quente. Do meu lado senta Vicente, depois a mulher dele, depois a rua inteira.)",
+       "plano": "geral"
+      },
+      {
+       "quem": "Gregorio",
+       "fala": "Cuidado com a jangada, doutor. São seis paus e um pano. E, hoje, uma muralha."
+      },
+      {
+       "quem": "Traficante",
+       "fala": "(Ele olha o relógio, olha o navio e olha a praia. Nenhum dos três responde.)"
+      }
+     ]
+    },
+    {
+     "texto": "Dar vinte moedas para o pão da greve",
+     "efeitos": {
+      "dinheiro": -20,
+      "honra": 9,
+      "fama": 5
+     },
+     "marca": "greve_pao",
+     "recado": "A praia comeu três dias sem remar. O navio foi embora vazio, e o comandante cobrou a hora parada.",
+     "passos": [
+      {
+       "quem": "Simoa",
+       "fala": "Pão é a pólvora desta guerra, doutor. Não faz barulho nenhum."
+      },
+      {
+       "quem": "Germana",
+       "fala": "O meu filho não rema, e hoje janta. Nunca tinha juntado as duas coisas na mesma frase."
+      }
+     ],
+     "custo": 20
+    }
+   ]
+  }
+ },
+ "epilogos": {
+  "livre_isidora": "Isidora costura em casa própria. A filha assina as encomendas, e cobra adiantado.",
+  "livre_filomena": "Filomena e Evaristo têm onze cabeças de gado. Ele ainda ri quando diz \"meu\".",
+  "livre_malaquias": "Malaquias pediu na Justiça quarenta anos de salário. Morreu antes da resposta. A neta continua perguntando.",
+  "livre_jeronimo": "Jerônimo ensina a ler na antiga sala do jornal. Começa sempre pela palavra liberdade, e compra mais letras.",
+  "enxada_parada": "Nas quatro cidades, ninguém mais pegou em enxada debaixo de chicote. Foram eles que pararam. Você estava perto.",
+  "cena_sab_fogo": "O botão da farda de Custódio está numa caixa, no consultório. Ele deixou com você, para não se perder.",
+  "cena_qq_livro": "Joaquina escreveu os nomes do livro queimado, de memória. São quatro páginas, e todas com jota bem feito.",
+  "greve_atestado": "Em Fortaleza ainda se conta do médico que adoeceu um navio inteiro com uma caneta.",
+  "greve_sentou": "Há um lugar na areia de Fortaleza onde você se sentou. Ninguém marcou. Todo mundo sabe qual é.",
+  "greve_pao": "Três dias de pão, e nenhum navio levou mais ninguém. Tia Simoa nunca errou uma conta nos dedos."
+ }
+}

@@ -47,6 +47,7 @@ struct REGRAS_API Aldeia : No {
 	Fixo propriedade = falta;
 	Fixo politica = falta;
 	Fixo caminhos = falta;
+	Fixo cativeiro = falta;
 	Fixo borboleta = Var::dicio({{"socorro", falta}});
 
 	Aldeia();

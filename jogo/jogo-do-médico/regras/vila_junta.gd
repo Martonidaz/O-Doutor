@@ -12,7 +12,7 @@ const DE_TODOS: Array[String] = ["dia", "data", "ano", "relogio", "semente",
 	"inimigos", "fieis", "juras", "cobrancas",
 	"marcas", "recados", "ultima_cena", "cidades_abertas", "cidades_vistas",
 	"cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "incendios", "acaso_de_hoje", "acasos_vistos",
-	"missoes", "sabem", "boato", "rival", "politica",
+	"missoes", "sabem", "boato", "rival", "politica", "cativeiro",
 	"casa", "despensa", "descansando", "campo",
 	"fisco"]  # o fisco é o último: pôr o dinheiro mexe na renda da semana
 # As outras que vão para o arquivo são de cada um. Toda variável nova entra numa das duas listas: o teste cobra.

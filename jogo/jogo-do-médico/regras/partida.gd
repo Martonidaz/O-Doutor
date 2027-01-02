@@ -29,6 +29,7 @@ const Borboleta = preload("res://regras/borboleta.gd")
 const Fogo = preload("res://regras/fogo.gd")
 const Segredo = preload("res://regras/segredo.gd")
 const Politica = preload("res://regras/politica.gd")
+const Cativeiro = preload("res://regras/cativeiro.gd")
 const Convivio = preload("res://regras/convivio.gd")
 const Prosa = preload("res://regras/prosa.gd")
 const Sentimentos = preload("res://regras/sentimentos.gd")
@@ -168,6 +169,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"povo",
 	"contos",
 	"politica",
+	"cativeiro",
 	"caminho", "coracao",
 	"acusacoes",
 	"dupla",
@@ -305,6 +307,7 @@ var caminho: Dictionary  # a vida que o jogador escolheu e os feitos em cada uma
 var coracao: Dictionary  # se quer casar, com quem está e em que pé: regras/namoro.gd
 var rumo := RandomNumberGenerator.new()  # o dado dos trabalhos e do pedido, separado para não mudar os outros sorteios
 var politica: Dictionary  # o governo, a campanha e o complô: regras/politica.gd
+var cativeiro: Dictionary  # quem é cativo, quem já é livre, e o que o doutor fez: regras/cativeiro.gd
 var urna := RandomNumberGenerator.new()  # o dado dos votos, separado pelo mesmo motivo dos outros
 var visitas_ligadas := true  # quem sente alguma coisa vem procurar o doutor. Os testes desligam
 var valentoes_ligados := true  # os testes desligam para ninguém aparecer no meio
@@ -450,6 +453,7 @@ func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	incendios = {}
 	povo = Vida.nova(self)
 	politica = Politica.nova()
+	cativeiro = Cativeiro.novo()
 	caminho = Caminhos.novo()
 	coracao = Namoro.novo()
 	protagonista_mudou.emit()
@@ -855,6 +859,7 @@ func dormir(na_cama := true) -> void:
 	if vida_ligada:
 		Vida.amanhecer(self)
 	Caminhos.amanhecer(self)
+	Cativeiro.amanhecer(self)
 	Namoro.amanhecer(self)  # depois da vida: quem partiu esta noite já partiu
 	acaso.seed = hash([semente, dia])
 	Borboleta.passar_a_noite(self, de_ontem)

@@ -133,7 +133,7 @@ func agora() -> String:
 	var objetivo := vila.get_node_or_null("%Objetivo") as Label
 	if objetivo == null:
 		return ""
-	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.caminhos.andamento() + vila.politica.andamento() + vila.jornada.andamento()
+	var linhas: Array = [objetivo.text, vila.get_node("%Noticias").text] + vila.caminhos.andamento() + vila.cativeiro.andamento() + vila.politica.andamento() + vila.jornada.andamento()
 	return "\n".join(linhas).strip_edges() + vila.missoes.para_o_menu()
 
 

@@ -385,6 +385,7 @@ def falas_do_jogo():
     falas_do_contador(por, vila["nomes"]["Joao"])
     falas_da_politica(todas, por, vila["nomes"])
     falas_dos_caminhos(por, vila["nomes"])
+    falas_do_cativeiro(por, passos)
 
     # As lendas: o morador conta, e no encontro só o que está entre aspas é o ser.
     lendas = ler("folclore")
@@ -566,6 +567,40 @@ def falas_da_politica(todas, por, nomes):
                 for dita in {frase, de_noite(frase)}:
                     for voz in passantes if quem == "passantes" else [nomes[quem]]:
                         por(voz, dita, em_cena)
+
+
+def falas_do_cativeiro(por, passos):
+    """Quem é cativo e quem é livre, o terreiro, a praia e as revoltas: vila/cativeiro.gd e vila/revoltas.gd."""
+    tudo = ler("cativeiro")
+    nomes = tudo["nomes"]
+    for id, ficha in tudo["gente"].items():
+        ditas = [ficha["rua"], ficha["livre"], ficha["conta"], ficha["ferida"], *ficha["fala"], *ficha["livre_fala"],
+                 *ficha["recusa"].values(), tudo["castigo"]["obrigado"][id]]
+        ditas += {"malaquias": [tudo["provas"]["navio_fala"]], "jeronimo": [tudo["provas"]["anuncio_fala"]]}.get(id, [])
+        for texto in ditas:
+            por(nomes[id], texto, em_cena)
+    por("Faustino", tudo["castigo"]["faustino_rua"], em_cena)
+    por("Padre Elias", tudo["provas"]["batismo_fala"], em_cena)
+    for id in ("custodio", "joaquina"):
+        for chave in ("rua", "conta", "fala", "fim"):
+            por(nomes[id], tudo[id][chave], em_cena)
+    castigo, feito = tudo["castigo"], tudo["feito"]
+    fugas = [feito["fuga"].replace("{nome}", "Jerônimo"), feito["fuga"].replace("{nome}", "Filomena") + " " + feito["fuga_par"]]
+    for texto in [*(feito[chave] for chave in ("completar", "conversa", "conversa_nao", "juiz", "acao", "seguiu_de_noite", "fuga_chegou")), *fugas,
+                  tudo["ajuda"]["tratou"], castigo["virou"], castigo["parou"], castigo["queixa_fala"], *castigo["sim"].values(), *castigo["nao"].values()]:
+        por("Narrador", texto, contado)
+    greve = tudo["greve"]
+    for ficha in greve["gente"].values():
+        ditas = [ficha["rua"], ficha["fala"], greve["depois"]] + [opcao[fim] for opcao in ficha["opcoes"] for fim in ("sim", "nao") if fim in opcao]
+        for texto in ditas:
+            por(ficha["nome"], texto, em_cena)
+    for chave in ("rua", "falta", "depois"):
+        por("José Napoleão", greve[chave], em_cena)
+    revoltas = ler("revoltas")
+    for cena in revoltas["cenas"].values():
+        passos(cena, {ficha["id"]: ficha for ficha in cena["elenco"]})
+    for texto in revoltas["epilogos"].values():
+        por("Narrador", texto, em_cena)
 
 
 def falas_dos_caminhos(por, nomes):
