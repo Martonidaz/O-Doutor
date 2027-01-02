@@ -5,7 +5,7 @@ Duas coisas novas:
 - A roda de capoeira passou de duas para **seis músicas**.
 - De vez em quando, **alguém na rua tira um instrumento e canta**. Quem está perto para e bate palma.
 
-Todas são composições originais, feitas por contas, sem gravação de ninguém.
+Todas são composições originais, feitas por contas, sem gravação de ninguém. Para pedir uma música sua a quem toca, veja o [passo 34](passo-34-a-sua-musica.md).
 
 | Arquivo | O que faz |
 |---|---|
@@ -96,7 +96,7 @@ static func serve(musica: Dictionary, mulher: bool, lida: String, periodo: Strin
 
 ```gdscript
 var agora := som.get_playback_position()
-var batida: float = agora * musica.bpm / 60.0
+var batida := Trilha.batida(musica, agora)   # agora * musica.bpm / 60.0
 var aberta := Regras.abertura(batida)        # absf(sin(PI * batida))
 ```
 

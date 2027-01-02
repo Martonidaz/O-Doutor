@@ -1,0 +1,22 @@
+{
+	"dica_toca": "E   Falar com quem toca",
+	"dica_canta": "E   Falar com quem canta",
+	"banda": "Quem toca",
+	"canto": "Quem canta",
+	"opcoes": {
+		"pedir": "Pedir uma música minha",
+		"moeda": "Dar uma moeda",
+		"conversar": "Puxar conversa",
+		"outras": "Outras músicas",
+		"deixar": "Deixar para lá",
+		"pagar": "Pagar {preco} e ouvir"
+	},
+	"qual": "Qual delas?",
+	"nenhuma": "Você ainda não trouxe nenhuma música. Abra o menu e vá em Opções, Som, Minhas músicas.",
+	"estragada": "Esta música não abre mais. Veja em Opções, Som, Minhas músicas.",
+	"gosta": ["Essa eu canto com gosto! Se achegue, que é para ouvir de perto.", "Pois vai ser agora! Para quem pede assim, eu toco até amanhecer."],
+	"tanto_faz": ["Toco, sim. Uma música é igual a outra.", "Se é essa que quer, vai essa."],
+	"cobra": ["De graça, só a que eu escolho. Essa tem preço.", "Corda custa dinheiro. Pague, que eu toco."],
+	"pagou": ["Agora sim. Dinheiro afina qualquer instrumento."],
+	"recusa": ["Essa eu não toco. E hoje, a seu pedido, não toco nenhuma.", "Não. Peça a outra pessoa, que comigo não tem conversa."]
+}

@@ -12,7 +12,7 @@ const DEDOS := [["Lado esquerdo da tela", "Andar; até a borda, correr"], ["Lado
 const SOBRE: Array[String] = [
 	"Privacidade: este jogo não coleta nenhum dado seu. Não tem anúncios, compras nem cadastro.",
 	"\"Jogar junto\" no mesmo Wi-Fi liga os aparelhos direto. Pela internet, seu nome no jogo, a roupa, os gestos, as frases e a vila passam por um servidor na Cloudflare, que vê o endereço de internet e não guarda nada.",
-	"A partida, as opções e o caderno de decisões ficam só neste aparelho. Desinstalar o jogo apaga tudo.",
+	"A partida, as opções, o caderno de decisões e as músicas que você traz ficam só neste aparelho. Desinstalar o jogo apaga tudo.",
 	"Esta é uma obra de ficção, passada no sertão de 1878. Os remédios, as doses e as plantas do jogo não servem para a vida real. Se você está doente, procure um profissional de saúde.",
 	"Vozes criadas com o Kokoro, de licença Apache 2.0. Letra dos cartazes: Alfa Slab One, de licença OFL. Feito com o Godot."]
 const BUSCA := "Para isso, o jogo pergunta ao GitHub, onde ele fica guardado, qual é a versão mais recente. O GitHub vê o endereço de internet do aparelho, como qualquer site."
@@ -66,9 +66,8 @@ func mostrar(nome: String) -> void:
 					Som.mudar_volume(canal, v)
 					if canal == "Efeitos":
 						Som.tocar("vidro"))
-			if not OS.has_feature("mobile") and not OS.has_feature("web"):
-				botao(conteudo, "Abrir a pasta das minhas músicas", Som.abrir_minhas_musicas).tooltip_text = \
-					"Os arquivos .mp3 e .ogg desta pasta entram no sorteio do forró."
+			botao(conteudo, "Minhas músicas", mostrar_as_minhas)
+			explicar("Traga uma música sua e peça a quem toca na vila. Ela também entra no sorteio do forró.")
 		"Tela":
 			if not OS.has_feature("mobile"):
 				chave("Tela cheia", Som.tela_cheia, Som.mudar_tela_cheia)
@@ -108,6 +107,16 @@ func mostrar(nome: String) -> void:
 				explicar(BUSCA)
 			for texto in SOBRE:
 				explicar(texto)
+
+
+# Fica dentro da página Som. Uma aba a mais não caberia na tela.
+func mostrar_as_minhas() -> void:
+	for antigo in conteudo.get_children():
+		conteudo.remove_child(antigo)
+		antigo.queue_free()
+	var minhas := preload("res://menu/minhas.gd").new()
+	minhas.voltou.connect(mostrar.bind("Som"))
+	conteudo.add_child(minhas)
 
 
 # --- As peças de cada página -------------------------------------------------
@@ -217,5 +226,6 @@ func restaurar() -> void:
 func fechar() -> void:
 	Som.guardar_opcoes()
 	Preferencias.guardar()
+	mostrar(pagina)  # fecha o que estiver aberto dentro da página, como uma música tocando
 	hide()
 	fechou.emit()

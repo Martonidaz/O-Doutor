@@ -71,6 +71,7 @@ var trem := preload("res://vila/trem.gd").new()
 var ritos := preload("res://vila/ritos.gd").new()
 var borboleta := preload("res://vila/borboleta.gd").new()
 var cantoria := preload("res://vila/cantoria.gd").new()  # quem toca e canta na rua, de vez em quando
+var pedidos := preload("res://vila/pedidos.gd").new()  # pedir a quem toca uma música que o jogador trouxe
 var mapa_grande := preload("res://vila/mapa_grande.gd").new()
 var ocio := preload("res://vila/ocio.gd").new()  # o que Bento faz quando fica parado
 var missoes := preload("res://vila/missoes.gd").new()
@@ -167,6 +168,8 @@ func _ready() -> void:
 	borboleta.comecar(self)
 	add_child(cantoria)
 	cantoria.comecar(self)
+	add_child(pedidos)
+	pedidos.comecar(self)
 	bau.comecar(self)
 	forro.vila = self
 	tiroteio.vila = self
@@ -386,7 +389,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(Rede.alvos())
 	lista.append_array(cultura.alvos())
 	lista.append_array(perigo.roda.alvos())
-	lista.append_array(cantoria.alvos())
+	lista.append_array(pedidos.alvos())
 	lista.append_array(perigo.sina.alvos())
 	lista.append_array(perigo.rixa.alvos())
 	lista.append_array(folclore.alvos())

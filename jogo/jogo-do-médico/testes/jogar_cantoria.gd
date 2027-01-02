@@ -138,8 +138,8 @@ func jogar() -> void:
 	await foto("ouvintes", quem.quem)
 	partida.dinheiro = 5
 	var honra: int = partida.honra
-	cantoria.alvos()[0].acao.call()
-	conferir("uma moeda para quem toca", partida.dinheiro == 4 and partida.honra == honra + 1 and cantoria.alvos().is_empty())
+	cantoria.pagar()
+	conferir("uma moeda para quem toca", partida.dinheiro == 4 and partida.honra == honra + 1 and cantoria.pagou)
 
 	# O que interrompe.
 	ouvinte.assustar()
@@ -172,7 +172,7 @@ func jogar() -> void:
 		var musica: Dictionary = Regras.repertorio(musicas, dele.boneco.usa_saia, dele.pose, vila.moradas.quando())[0]
 		cantoria.cantar({"quem": dele.boneco, "boneco": dele.boneco, "id": id, "lida": dele.pose}, musica)
 		await quadros(60)
-		conferir("canta com a ferramenta na mão", cantoria.musica == musica and cantoria.peca == null and dele.boneco.posando and cantoria.alvos().is_empty())
+		conferir("canta com a ferramenta na mão", cantoria.musica == musica and cantoria.peca == null and dele.boneco.posando)
 		await foto("lida", dele.boneco)
 		cantoria.parar()
 		conferir("e continua trabalhando", dele.boneco.posando)

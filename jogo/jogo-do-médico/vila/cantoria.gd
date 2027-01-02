@@ -107,7 +107,8 @@ func cantar(um: Dictionary, qual: Dictionary) -> void:
 		boneco.posando = true
 		peca = instrumento(qual.instrumento)
 		chamar_ouvintes()
-	som.stream = Som.carregar(qual.arquivo)
+	som.stream = qual.som if qual.has("som") else Som.carregar(qual.arquivo)  # "som" é a gravação que o jogador trouxe
+	som.volume_db = VOLUME + qual.get("ganho", 0.0)
 	som.global_position = quem.global_position + Vector3.UP * 1.4
 	som.play()
 
@@ -226,18 +227,18 @@ func _process(delta: float) -> void:
 func mexer() -> void:
 	# Quem manda é a posição da gravação. Um relógio separado se atrasaria aos poucos.
 	var agora := som.get_playback_position()
-	var batida: float = agora * musica.bpm / 60.0
+	var batida := Trilha.batida(musica, agora)
 	var aberta := Regras.abertura(batida)
 	var verso := -1 if musica.letra.is_empty() else Trilha.verso(musica, agora)
-	var cantado: float = musica.entrada + musica.letra.size() * musica.batidas_por_verso
-	var cantando := verso >= 0 and batida < cantado
-	boca(boneco, 1.0 + 2.5 * absf(sin(TAU * batida)) if cantando else 1.0)
+	var animo: float = musica.get("animo", 1.0)  # quem toca de bom grado balança mais: vila/pedidos.gd
+	boca(boneco, 1.0 + 2.5 * Trilha.boca(musica, agora))
 	if lida == "":
 		var pose: Dictionary = POSES[musica.instrumento]
 		braco(boneco, "E", pose.e[0], pose.e[1] + pose.e[2] * aberta)
 		braco(boneco, "D", pose.d[0], pose.d[1] + pose.d[2] * aberta)
-		boneco.rotation.z = 0.03 * sin(PI * batida)
-		virar(boneco, vila.jogador.global_position)
+		boneco.rotation.z = 0.03 * animo * sin(PI * batida)
+		if animo >= 1.0:  # quem toca por tocar nem olha
+			virar(boneco, vila.jogador.global_position)
 		if musica.instrumento == "sanfona":
 			peca.scale.x = 1.0 + 0.28 * sin(PI * batida / 2)  # o fole abre e fecha
 	for alguem: Variant in coro:
@@ -245,7 +246,7 @@ func mexer() -> void:
 			braco(alguem.boneco, "E", Vector3(-58, 0, 4.0 + 22.0 * aberta), -56)
 			braco(alguem.boneco, "D", Vector3(-58, 0, -4.0 - 22.0 * aberta), -56)
 			virar(alguem.boneco, quem.global_position)
-	legendar(verso if cantando else -1, batida < musica.entrada or musica.letra.is_empty())
+	legendar(verso if Trilha.canta(musica, agora) else -1, verso < 0)
 
 
 func braco(de_quem: Node3D, lado: String, ombro: Vector3, cotovelo: float) -> void:
@@ -284,12 +285,7 @@ func apagar_letra() -> void:
 
 # --- A moeda -----------------------------------------------------------------
 
-func alvos() -> Array[Dictionary]:
-	if musica.is_empty() or lida != "" or pagou or not is_instance_valid(quem):
-		return []
-	return [{"no": quem, "dica": textos.dica, "acao": pagar, "alcance": 2.4, "cede": 0.3}]
-
-
+# Quem chega perto fala com vila/pedidos.gd, e a moeda é uma das opções de lá.
 func pagar() -> void:
 	if Partida.dinheiro < 1:
 		vila.noticias.text = textos.sem_moeda

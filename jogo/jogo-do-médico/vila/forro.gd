@@ -19,6 +19,7 @@ var ligado := false
 var debandada := false  # os pares correm da praça: ninguém mais dança
 var tempo := 0.0
 var batidas := 0.0
+var contadas := 0.0  # as batidas que já tinham passado quando esta música começou
 var musica: Dictionary
 var som: AudioStreamPlayer3D  # a música sai do lugar dos músicos
 var silencio := 0.0  # segundos até a próxima música
@@ -61,7 +62,13 @@ func comecar(lugar: Vector3) -> void:
 
 
 func proxima_musica() -> void:
-	musica = Som.sortear_forro()
+	tocar(Som.sortear_forro())
+
+
+func tocar(ficha: Dictionary) -> void:
+	musica = ficha
+	# A batida 1 da gravação cai num passo inteiro dos pares, e ninguém troca de pé no susto.
+	contadas = ceilf(batidas - Trilha.batida(musica, 0.0))
 	som.stream = musica.som
 	som.play()
 	silencio = 3.0
@@ -255,11 +262,15 @@ func _process(delta: float) -> void:
 	tempo += delta
 	# "batidas" cresce 1 a cada batida da música, então o pé cai junto com a zabumba.
 	var compasso := floori(batidas / 4)
-	batidas += delta * musica.bpm / 60.0
+	var passo_a_passo: float = delta * musica.bpm / 60.0
+	if som.playing and musica.has("pulsos"):  # a do jogador não tem andamento fixo: os pares vão atrás da gravação
+		batidas = move_toward(batidas, contadas + Trilha.batida(musica, som.get_playback_position()), passo_a_passo * 2.0)
+	else:
+		batidas += passo_a_passo
 	for i in pares.size():
 		var quem := pares[i]
 		if quem.has_meta("instrumento"):
-			quem.rotation.z = 0.05 * sin(PI * batidas)
+			quem.rotation.z = 0.05 * musica.get("animo", 1.0) * sin(PI * batidas)
 			if quem.get_meta("instrumento") == "sanfona":
 				quem.get_node("Instrumento").scale.x = 1.0 + 0.28 * sin(PI * batidas / 2)
 			else:
@@ -279,7 +290,7 @@ func _process(delta: float) -> void:
 	boi.rotation.y = tempo * 0.9 + 0.35 * sin(PI * batidas / 2)
 	boi.pescoco.rotation.x = 0.3 * sin(PI * batidas / 2)
 	# Numa perseguição, os músicos param de tocar até ela acabar.
-	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME, delta * 60.0)
+	som.volume_db = move_toward(som.volume_db, -60.0 if Som.musica_atual == "perseguicao" else VOLUME + musica.get("ganho", 0.0), delta * 60.0)
 	if not som.playing:
 		silencio -= delta
 		# A música nova espera o compasso virar, e assim ninguém perde o passo.
@@ -290,14 +301,11 @@ func _process(delta: float) -> void:
 
 # A letra aparece junto com a voz. Quem manda é a posição da gravação, e não um relógio à parte.
 func legendar() -> void:
-	if musica.letra.is_empty():
-		return
-	var batida: float = som.get_playback_position() * musica.bpm / 60.0
-	var numero := Trilha.verso(musica, som.get_playback_position())
-	var cantando: bool = som.playing and numero >= 0
-	# A boca abre e fecha a cada meia batida, que é o tempo de uma sílaba.
+	var agora := som.get_playback_position()
+	var numero := -1 if musica.letra.is_empty() else Trilha.verso(musica, agora)
+	var cantando := som.playing and Trilha.canta(musica, agora)
 	cantor.get_node("%Pescoco").rotation.x = -0.12 if cantando else 0.05
-	cantor.get_node("Tronco/Pescoco/Boca").scale.x = 1.0 + 2.5 * absf(sin(TAU * batida)) if cantando else 1.0
+	cantor.get_node("Tronco/Pescoco/Boca").scale.x = 1.0 + 2.5 * Trilha.boca(musica, agora) if cantando else 1.0
 	var na_tela: String = vila.legenda.text
 	if vila.conversando or not (na_tela == "" or na_tela.begins_with("♪")):
 		return  # um recado com hora marcada é mais importante que a letra
