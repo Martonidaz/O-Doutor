@@ -219,6 +219,9 @@ func preparar(alguem: CharacterBody3D, humor: String) -> void:
 	if alguem.papel in alguem.SOLTOS or alguem.papel == "bebado":
 		alguem.vida = Dificuldade.vida(Regras.HUMORES[humor].vida, alguem.dificuldade, alguem.fraqueza())
 		alguem.set_meta("vida_cheia", alguem.vida)
+	elif alguem.papel == "capanga":
+		alguem.vida = Dificuldade.vida(alguem.PAPEIS.capanga.vida, alguem.dificuldade, alguem.fraqueza())
+		alguem.set_meta("vida_cheia", alguem.vida)
 	alguem.viu.connect(func() -> void: alguem.dizer(textos.gritos[humor].pick_random()))
 	alguem.encarou.connect(encarar.bind(alguem))
 	alguem.caiu.connect(vencer.bind(alguem, "caiu"))
