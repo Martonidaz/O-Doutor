@@ -12,6 +12,8 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 | Casas, igreja, poço e árvores refeitos só para o Unreal (`unreal/arte/`), e corpos e rostos com mais detalhe | Prontos e fotografados |
 | Cada pessoa com andar, repouso e cacoete próprios | Prontos no C++ e testados; dentro do Unreal, só foram vistos parados e em fotos |
 | A cara e a voz do doente | Prontas nos dois motores ([passo 33](../docs/passo-33-gente-sem-copia.md)). O corpo é refeito na hora, com a conta do Godot. Foi fotografado na consulta; na rua, só foi conferido pelos testes, e a voz ninguém ouviu |
+| Chuva, seca e verde | A chuva cai em riscos, molha o chão e junta poças que refletem o céu. Na seca a folha cai, o açude encolhe e o vento levanta poeira. Raio primeiro, trovão depois |
+| Música e som de fundo | As mesmas músicas do Godot, trocadas sem corte conforme a hora, o tempo e o lugar. Abaixam quando alguém fala. **Ninguém ouviu ainda**: aqui não há placa de som |
 | Bichos e gente que anda | Dez espécies esculpidas só para o Unreal (`arte/bichos.gd`): vira-lata, gato, galinha, calango, cabra, bode, jumento, caititu, asa-branca e urubu. Nove pessoas passeiam de dia e três de noite. Dá para fazer carinho; quem não quer só se afasta, porque a mordida vem com as lutas |
 | As vozes dentro do Unreal | Tocam sem erro, mas ninguém as ouviu ainda: a máquina do teste não tem som |
 | Velocidade | Não medida: a máquina do teste não tem placa de vídeo |
@@ -20,6 +22,8 @@ Esta pasta tem a versão do jogo feita para o motor Unreal. A versão do Godot, 
 ![A rua de manhã, no Unreal](../docs/imagens/unreal/manha.jpg)
 
 ![A vila em quatro horas do dia, com nuvens, sol e estrelas](../docs/imagens/unreal/ceu.jpg)
+
+![A mesma vila com chuva, na seca, no verde e numa noite de chuva](../docs/imagens/unreal/tempo.jpg)
 
 ![Cabras na rua de trás, gato e cachorro na principal, a asa-branca no açude e o jumento na feira](../docs/imagens/unreal/bichos.jpg)
 
@@ -56,6 +60,7 @@ Com `-roteiro=arquivo.txt`, o jogo segue ordens e tira fotos sozinho. Serve para
 ```
 ir 3 6 -40        vai para x = 3 e z = 6, virado para -40 graus (medidas do Godot)
 esperar 2         espera 2 segundos
+tempo chuva       muda o tempo: chuva, verde, seca ou estio
 foto manha        grava manha.png na pasta do roteiro
 hora 17.6         muda a hora da vila
 agir              a tecla E
@@ -87,7 +92,7 @@ unreal/testes/conferir.sh              # compara os dois motores
 
 Isto vale quando muda algo em `regras/`, `telas/consulta.gd`, `telas/painel.gd`, `vila/prosa.gd`, `vila/caderno.gd`, `vila/vila.gd`, `vila/moradas.gd`, `vila/malha.gd`, `vila/corpo.gd`, `vila/rosto.gd` ou `vila/jeitos.gd`.
 
-## Cinco trechos, linha a linha
+## Seis trechos, linha a linha
 
 ### 1. De um ponto do Godot para um do Unreal (`Motor/Mundo.cpp`)
 
@@ -170,6 +175,24 @@ for j in lados + 1:
 
 A pata gira com `sin(fase) * 0.6`. `fase` cresce com os metros andados, e não com o tempo: bicho parado não mexe a pata, e bicho correndo mexe mais depressa. As patas em diagonal giram juntas e as outras duas com o sinal trocado, como num trote.
 
+### 6. Os pingos na poça (`OLHO`, em `Content/Python/init_unreal.py`)
+
+Nenhum pingo é uma peça. A placa de vídeo faz a conta em cada ponto do chão, e o anel aparece onde ela manda:
+
+```hlsl
+float3 quadra = floor(float3(P.xy / 38, 0));
+float sorte = acaso.dado(quadra + 5);
+float idade = frac(Tempo * 1.4 + sorte);
+float anel = smoothstep(1.6, 0, abs(length(P.xy - pingo) - idade * 13)) * (1 - idade);
+```
+
+- Linha 1: `P` é onde está este ponto, em centímetros. Dividir por 38 e cortar a parte quebrada (`floor`) separa o chão em quadrados de 38 cm. Todos os pontos de um quadrado recebem o mesmo número.
+- Linha 2: um sorteio que dá sempre o mesmo resultado para o mesmo quadrado, entre 0 e 1.
+- Linha 3: `frac` fica só com a parte quebrada: 2,7 vira 0,7. Com o tempo crescendo, `idade` vai de 0 a 1 e volta a 0, 1,4 vez por segundo. Somar `sorte` faz cada quadrado começar num instante diferente; sem isso, todos pingariam juntos.
+- Linha 4: `length(P.xy - pingo)` é a distância até o pingo, pelo teorema de Pitágoras. O anel tem raio `idade * 13`: cresce de 0 a 13 cm. `abs(distância - raio)` mede quão perto do anel este ponto está. Zero é em cima dele, e a 1,6 cm ele já não aparece. Multiplicar por `1 - idade` apaga o anel enquanto ele cresce.
+
+A poça reflete mais quando se olha rente ao chão, como no mundo de verdade. Isso é `pow(raso, 4)`: com `raso` em 1 dá 1, e com 0,5 dá 0,06.
+
 ## Como se confere que é o mesmo jogo
 
 `unreal/testes/conferir.sh` leva uns três minutos e não precisa do Unreal:
@@ -188,7 +211,7 @@ O que isto **não** confere é a imagem, o som e o teclado dentro do Unreal. A i
 Cada etapa acaba com o jogo abrindo e jogável.
 
 1. **Compilar e abrir.** Feito, menos ouvir as vozes e medir quadros por segundo, que pedem um computador com som e placa de vídeo.
-2. **A rua viva.** Gente que anda e bichos já estão. Faltam carroça, chuva e seca, música, objetos que se empurram.
+2. **A rua viva.** Gente que anda e bichos já estão. Chuva, seca e música também. Faltam carroça e objetos que se empurram.
 3. **Por dentro das casas.** Consultório, casa do doutor e as 66 portas em 3D. Hoje a visita acontece só no painel.
 4. **As histórias.** Brigas, folclore, política, caminhos de vida, namoro e a propriedade.
 5. **Mais longe.** Cavalo, sertão, as outras cidades, mapa e mapa pequeno no canto.

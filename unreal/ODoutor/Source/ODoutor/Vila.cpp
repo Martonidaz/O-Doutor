@@ -18,6 +18,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ODoutor.h"
 #include "Pessoa.h"
+#include "Voz.h"
 #include "UObject/ConstructorHelpers.h"
 
 // Medidos, e não calculados: a mesma vista foi fotografada nos dois motores, com o sol apagado e com a sombra apagada,
@@ -88,6 +89,16 @@ void AVila::Montar(UFormas* Dono)
 			Onde.Add(UFormas::Lugar(E));
 		}
 		Grupo->AddInstances(Onde, false, true);
+		if (G.muda == "copa")
+		{
+			Copas.Add(Grupo);
+		}
+		else if (G.muda == "agua")
+		{
+			Acude = Grupo;
+			AcudeCheio = Onde[0];
+			AcudeCheio.SetScale3D(FVector(1, 1, AcudeCheio.GetScale3D().Z));
+		}
 	}
 	PorParedes();
 	for (const doutor::Lampada& L : Formas->Mundo.lampadas)
@@ -131,6 +142,7 @@ void AVila::Tick(float Segundos)
 	if (Demao)  // as nuvens andam a cada quadro; as cores, só quando a hora muda
 	{
 		Demao->SetScalarParameterValue(TEXT("Dias"), doutor::Jogo::ceu().dias);
+		Chover(Segundos);
 	}
 	if (const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0))
 	{
@@ -317,9 +329,59 @@ static FLinearColor Linear(const doutor::Cor& C)
 	return FLinearColor(FColor(FMath::RoundToInt(C.r * 255), FMath::RoundToInt(C.g * 255), FMath::RoundToInt(C.b * 255)));
 }
 
+// A seca tira a folha das árvores, clareia o chão e encolhe o açude. Os números são os de vila/caatinga.gd e vila/arredores.gd.
+void AVila::Verdejar(double Quanto)
+{
+	if (Quanto == Verde)
+	{
+		return;
+	}
+	Verde = Quanto;
+	Formas->Verdejar(Quanto);
+	for (UInstancedStaticMeshComponent* Copa : Copas)
+	{
+		Copa->SetVisibility(Quanto >= 0.3);
+	}
+	if (Acude)
+	{
+		FTransform Agora = AcudeCheio;
+		// O x do Godot é o y daqui, e o z dele é o x.
+		Agora.SetScale3D(AcudeCheio.GetScale3D() * FVector(FMath::Lerp(0.22, 1.0, Quanto), FMath::Lerp(0.28, 1.0, Quanto), 1.0));
+		Acude->UpdateInstanceTransform(0, Agora, false, true, true);
+	}
+}
+
+// A chuva, a poeira e o raio moram no material M_Olho: aqui só se diz quanto há de cada um agora.
+void AVila::Chover(float Segundos)
+{
+	const doutor::Ceu C = doutor::Jogo::ceu();
+	const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	const bool bNaRua = !Camera || Camera->GetCameraLocation().Y < 6000;  // as salas ficam longe da vila, para o lado, e têm teto
+	Chuva = bNaRua ? FMath::FInterpConstantTo(Chuva, C.chove ? 1.f : 0.f, Segundos, 0.5f) : 0.f;
+	Poeira = bNaRua ? FMath::FInterpConstantTo(Poeira, C.poeira ? 1.f : 0.f, Segundos, 0.5f) : 0.f;
+	Clarao = FMath::Max(0.f, Clarao - Segundos * 3.f);
+	if (C.chove && (AteORaio -= Segundos) <= 0)
+	{
+		AteORaio = FMath::FRandRange(9.f, 22.f);
+		AteOTrovao = FMath::FRandRange(0.6f, 2.f);  // a luz chega na hora, e o som anda 340 metros por segundo
+		Clarao = bNaRua ? 1.f : 0.f;
+	}
+	if (AteOTrovao > 0 && (AteOTrovao -= Segundos) <= 0)
+	{
+		if (UVoz* Voz = GetGameInstance()->GetSubsystem<UVoz>())
+		{
+			Voz->Tocar(doutor::Jogo::arquivo_do_som("trovao"), 0.6f, FMath::FRandRange(0.8f, 1.1f));
+		}
+	}
+	Demao->SetScalarParameterValue(TEXT("Chuva"), Chuva);
+	Demao->SetScalarParameterValue(TEXT("Poeira"), Poeira);
+	Demao->SetScalarParameterValue(TEXT("Clarao"), Clarao);
+}
+
 void AVila::AcertarOCeu()
 {
 	const doutor::Ceu C = doutor::Jogo::ceu();
+	Verdejar(C.verde);
 	// A conta é a de vila/ceu.gd: 9 graus por hora. O giro troca de sinal porque o Unreal conta para a direita.
 	Sol->SetWorldRotation(FRotator(-C.altura_do_sol, (C.hora - 6.0) * 9.0 - 130.0, 0));
 	// O olho se acostuma com a cor da luz: metade do amarelo da manhã some, e a cal volta a ser branca e a terra, marrom.

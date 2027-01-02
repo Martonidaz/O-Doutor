@@ -151,6 +151,11 @@ static Tinta ler_tinta(const Var& f) {
 	t.textura = f.get("textura", "").s();
 	t.relevo = f.get("relevo", "").s();
 	t.altura = f.get("altura", 0.0).f();
+	t.varia = f.contem("seca");
+	if (t.varia) {
+		t.seca = cor_linear(f.at("seca"));
+		t.verde = cor_linear(f.at("verde"));
+	}
 	for (int i = 0; i < 3; ++i) {
 		t.escala[i] = f.contem("escala") ? f.at("escala").at(i).f() : 1.0;
 	}
@@ -223,15 +228,15 @@ bool ler_mundo(const std::string& pasta, Mundo& m) {
 		m.formas.push_back(std::move(forma));
 	}
 	// As peças iguais vão para o mesmo grupo: mesma forma, mesma tinta, mesma sombra, e sumindo na mesma distância.
-	std::map<std::tuple<int, int, bool, int>, size_t> grupos;
+	std::map<std::tuple<int, int, bool, int, std::string>, size_t> grupos;
 	auto grupo = [&](const Var& f) -> Copias& {
-		const auto chave = std::make_tuple(static_cast<int>(f.at("m").i()), static_cast<int>(f.at("c").i()), f.at("s").i() != 0, static_cast<int>(f.at("ate").f()));
+		const auto chave = std::make_tuple(static_cast<int>(f.at("m").i()), static_cast<int>(f.at("c").i()), f.at("s").i() != 0, static_cast<int>(f.at("ate").f()), f.get("muda", "").s());
 		const auto achado = grupos.find(chave);
 		if (achado != grupos.end()) {
 			return m.copias[achado->second];
 		}
 		grupos[chave] = m.copias.size();
-		m.copias.push_back({std::get<0>(chave), std::get<1>(chave), std::get<2>(chave), f.at("ate").f() * CM, {}});
+		m.copias.push_back({std::get<0>(chave), std::get<1>(chave), std::get<2>(chave), f.at("ate").f() * CM, {}, std::get<4>(chave)});
 		return m.copias.back();
 	};
 	auto por = [&](const Var& f, const Eixos& onde) {
@@ -241,7 +246,7 @@ bool ler_mundo(const std::string& pasta, Mundo& m) {
 		}
 		m.formas.push_back(entortar(m.formas[static_cast<size_t>(f.at("m").i())], onde));
 		const Eixos reto{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {onde.lugar[0], onde.lugar[1], onde.lugar[2]}};
-		m.copias.push_back({static_cast<int>(m.formas.size()) - 1, static_cast<int>(f.at("c").i()), f.at("s").i() != 0, f.at("ate").f() * CM, {reto}});
+		m.copias.push_back({static_cast<int>(m.formas.size()) - 1, static_cast<int>(f.at("c").i()), f.at("s").i() != 0, f.at("ate").f() * CM, {reto}, f.get("muda", "").s()});
 	};
 	for (const Var& f : cada(tudo.at("pecas"))) {
 		por(f, para_o_unreal(medidas(f.at("t"))));

@@ -165,20 +165,6 @@ Onde o total passa de um corte, há nuvem. Na seca o corte é alto, e quase nada
 
 As roupas mudaram nos dois motores. O povo veste algodão cru e panos desbotados, em tons de anil, casca de pau e barro. Há mais pé descalço e chapéu de couro, e menos colete e chapéu-coco. O chapéu do cangaceiro perdeu as estrelas: os enfeites desse tipo são descritos no bando de Lampião, uns 50 anos depois da história do jogo.
 
-## De onde veio
-
-Lido:
-
-- Relevo do semiárido: [Revista do Regne, UFRN](https://periodicos.ufrn.br/revistadoregne/article/download/9556/6870/26018)
-- Plantas da caatinga: [Revista Brasileira de Botânica](https://scielo.br/j/rbb/a/JB9Prm8q64jmdGpqb73pCzf) e [Embrapa](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/154284/1/Artigo2Caatinga.pdf)
-- Casas do sertão: [Universidade do Minho](https://repositorium.sdum.uminho.pt/bitstream/1822/67493/1/3099-arquitetura%20vernacula%20-%20sertao.pdf)
-- Enfeites do cangaço nos anos 1920 e 1930: [Pesquisa Fapesp](https://revistapesquisa.fapesp.br/a-cor-que-invadiu-o-sert%C3%A3o/) e [Dobras](https://dobras.emnuvens.com.br/dobras/article/download/1652/823/5676)
-- A palma só se espalhou no começo do século 20, e por isso não aparece: [Dialnet](https://dialnet.unirioja.es/descarga/articulo/7422272.pdf)
-
-Visto só no resumo de uma busca, sem ler a página: os sinais da leptospirose ([Manual MSD](https://www.msdmanuals.com/professional/infectious-diseases/spirochetes/leptospirosis), [LITFL](https://litfl.com/weil-disease/)) e o uso do salgueiro em 1876 ([James Lind Library](https://www.jameslindlibrary.org/maclagan-t-1876/)).
-
-Não conferido em fonte, e escrito com o que o Claude já sabia: as cores e os panos do povo em 1878, os outros sinais das doenças em `regras/quadro.gd` e a dose do cólquico. O jogo não serve de conselho médico.
-
 ## Dois erros que o teste de jogar junto achou
 
 **A voz que não podia mudar.** A ficha de cada doença vem de uma tabela `const`, e uma tabela assim é só de leitura. O quadro do doente guardava a própria linha da tabela, e não uma cópia. Jogando sozinho, ninguém percebe. Na vila em comum, quem visita recebe as mudanças do dono e as escreve *no mesmo lugar*: aí o Godot recusava, e a voz do doente não mudava. A correção, em `regras/quadro.gd`:
@@ -198,3 +184,17 @@ if quadro.has("voz"):
 - Os corpos são esculpidos em paralelo, um por núcleo do aparelho (`montar_a_fila`, em `vila/pessoa.gd`). Com 133 pessoas e 4 núcleos, a entrada na vila caiu de uns 5,5 para 3,7 a 4,6 segundos nesta máquina. A versão antiga leva de 3,1 a 3,7.
 
 A prova "e eles andam" também mudou: media uma vez só, em 3 segundos. Agora espera até 20, e continua exigindo que alguém ande meio metro.
+
+## De onde veio
+
+Lido:
+
+- Relevo do semiárido: [Revista do Regne, UFRN](https://periodicos.ufrn.br/revistadoregne/article/download/9556/6870/26018)
+- Plantas da caatinga: [Revista Brasileira de Botânica](https://scielo.br/j/rbb/a/JB9Prm8q64jmdGpqb73pCzf) e [Embrapa](https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/154284/1/Artigo2Caatinga.pdf)
+- Casas do sertão: [Universidade do Minho](https://repositorium.sdum.uminho.pt/bitstream/1822/67493/1/3099-arquitetura%20vernacula%20-%20sertao.pdf)
+- Enfeites do cangaço nos anos 1920 e 1930: [Pesquisa Fapesp](https://revistapesquisa.fapesp.br/a-cor-que-invadiu-o-sert%C3%A3o/) e [Dobras](https://dobras.emnuvens.com.br/dobras/article/download/1652/823/5676)
+- A palma só se espalhou no começo do século 20, e por isso não aparece: [Dialnet](https://dialnet.unirioja.es/descarga/articulo/7422272.pdf)
+
+Visto só no resumo de uma busca, sem ler a página: os sinais da leptospirose ([Manual MSD](https://www.msdmanuals.com/professional/infectious-diseases/spirochetes/leptospirosis), [LITFL](https://litfl.com/weil-disease/)) e o uso do salgueiro em 1876 ([James Lind Library](https://www.jameslindlibrary.org/maclagan-t-1876/)).
+
+Não conferido em fonte, e escrito com o que o Claude já sabia: as cores e os panos do povo em 1878, os outros sinais das doenças em `regras/quadro.gd` e a dose do cólquico. O jogo não serve de conselho médico.

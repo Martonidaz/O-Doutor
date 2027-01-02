@@ -9,6 +9,7 @@ class ABicho;
 class APessoa;
 class UDirectionalLightComponent;
 class UFormas;
+class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPostProcessComponent;
@@ -35,6 +36,17 @@ public:
 
 private:
 	void PorParedes();
+	void Verdejar(double Quanto);
+	void Chover(float Segundos);
+
+	double Verde = -1;  // ainda não pintei a vila
+	float Chuva = 0, Poeira = 0, Clarao = 0;  // de 0 a 1
+	float AteORaio = 6, AteOTrovao = -1;  // em segundos. Negativo: não há trovão a caminho
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Copas;  // as que perdem a folha na seca
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Acude;
+	FTransform AcudeCheio;
 
 	// Vêm com o motor. Pedidas no construtor, entram no jogo empacotado; pelo nome, o empacotador não as veria.
 	UPROPERTY()

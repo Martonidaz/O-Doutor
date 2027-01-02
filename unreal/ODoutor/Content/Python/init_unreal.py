@@ -135,6 +135,54 @@ else
 	float3 ar = lerp(Nevoa, dot(Nevoa, float3(0.3, 0.59, 0.11)) * float3(0.62, 0.78, 1.0), serra);
 	luz = lerp(luz, ar, smoothstep(2500, Longe, Fundo) * lerp(0.36, 0.16, serra));
 }
+Ruido acaso;
+if (Chuva > 0.01)
+{
+	float raso = 1 - saturate(Olhar.z);  // 0 olhando direto para baixo, 1 rente ao chão
+	float3 reflexo = lerp(Horizonte, Alto, 0.35);
+	if (Fundo < 9000 && P.z > -8 && P.z < 5)
+	{
+		// O chão molhado escurece. Onde ele é mais baixo junta uma poça, que devolve o céu e treme com os pingos.
+		luz *= 1 - 0.35 * Chuva;
+		float poca = smoothstep(0.55, 0.6, acaso.soma(float3(P.xy * 0.0045, 1))) * Chuva;
+		float3 quadra = floor(float3(P.xy / 38, 0));
+		float sorte = acaso.dado(quadra + 5);
+		float idade = frac(Tempo * 1.4 + sorte);
+		float2 pingo = (quadra.xy + 0.3 + 0.4 * float2(sorte, acaso.dado(quadra + 9))) * 38;
+		float anel = smoothstep(1.6, 0, abs(length(P.xy - pingo) - idade * 13)) * (1 - idade);
+		luz = lerp(luz, luz * 0.5 + reflexo * (0.1 + 0.9 * pow(raso, 4)) + anel * 0.16 * reflexo, poca);
+		luz += anel * 0.05 * reflexo * (1 - poca);
+	}
+	// A água no ar apaga o que está longe.
+	luz = lerp(luz, Nevoa * 0.8, Chuva * 0.3 * smoothstep(300, 6000, Fundo));
+	// Os riscos: quatro cortinas em volta do olho, uma atrás da outra. Cada uma só aparece na frente do que está depois dela.
+	float3 d = -normalize(Olhar);
+	float deitado = length(d.xy);
+	float riscos = 0;
+	float longe = 170;
+	for (int k = 0; k < 4; k++)
+	{
+		if (Fundo > longe)
+		{
+			float altura = d.z / max(deitado, 0.2) * longe;
+			float2 q = float2(atan2(d.y, d.x) / 6.2831853 * (70 + 60 * k) + altura * 0.0012, altura / 75 + Tempo * 11);
+			float coluna = floor(q.x);
+			q.y += acaso.dado(float3(coluna, k, 3)) * 31;
+			float gota = acaso.dado(float3(coluna, floor(q.y), k + 11));
+			float meio = abs(frac(q.x) - 0.5 - (gota - 0.5) * 0.7);
+			riscos += step(0.5, gota) * smoothstep(0.045 + 0.012 * k, 0, meio) * smoothstep(0, 0.1, frac(q.y)) * smoothstep(0.7, 0.25, frac(q.y)) * (0.5 - 0.08 * k);
+		}
+		longe *= 2.1;
+	}
+	luz += riscos * Chuva * smoothstep(0.12, 0.4, deitado) * (reflexo * 0.55 + 0.03);
+}
+if (Poeira > 0.01 && Fundo < 1000000)
+{
+	// O vento seco levanta a terra em rolos baixos, que passam.
+	float rolo = acaso.soma(float3(P.xy * 0.0016 - float2(0.13, 0.05) * Tempo, Tempo * 0.06));
+	luz = lerp(luz, Nevoa, Poeira * 0.55 * smoothstep(0.45, 0.85, rolo) * smoothstep(330, 20, P.z) * smoothstep(250, 2600, Fundo));
+}
+luz += Clarao * float3(0.55, 0.6, 0.75) * (Fundo > 1000000 ? 0.7 : 0.12);
 // A curva "filmic" do Godot: abre as sombras e segura os claros.
 float3 x = max(luz, 0);
 float3 curva = (x * (0.88 * x + 0.06) + 0.002) / (x * (0.88 * x + 0.6) + 0.06) - 0.0333333;
@@ -197,6 +245,11 @@ def fazer_o_olho():
         ("Nuvens", numero(material, "Nuvens", 0.3, 1200), ""),
         ("Escuro", numero(material, "Escuro", 0.0, 1300), ""),
         ("Dias", numero(material, "Dias", 1.0, 1400), ""),
+        ("Chuva", numero(material, "Chuva", 0.0, 1500), ""),
+        ("Poeira", numero(material, "Poeira", 0.0, 1600), ""),
+        ("Clarao", numero(material, "Clarao", 0.0, 1700), ""),
+        ("Tempo", no(material, unreal.MaterialExpressionTime, -700, 1800), ""),
+        ("P", no(material, unreal.MaterialExpressionWorldPosition, -700, 1900), ""),
     ])
     EDITOR.connect_material_property(conta, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     EDITOR.recompile_material(material)

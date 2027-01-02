@@ -31,8 +31,9 @@ struct NaTela {
 };
 
 // "nuvens" é quanto do céu elas cobrem, de 0 a 1. "escuro" vai de 0, de dia, a 1, quando aparecem as estrelas.
+// "verde" vai de 0, no pior da seca, a 1, depois da chuva. Há poeira no ar quando não chove há tempo.
 // "dias" conta os dias desde o começo, com a fração da hora: move as nuvens e muda a lua.
-struct Ceu { double hora, altura_do_sol, forca, longe; Cor alto, horizonte, luz, ambiente, nevoa; double nuvens, escuro, dias; };
+struct Ceu { double hora, altura_do_sol, forca, longe; Cor alto, horizonte, luz, ambiente, nevoa; double nuvens, escuro, dias; bool chove, poeira; double verde; };
 
 // Um bicho perto do doutor: onde está (metros do Godot) e quanto gira cada junta. O quarto número, se não for zero, é
 // quantos metros a junta sobe. "abertas" diz se ele está de asa aberta.
@@ -71,6 +72,11 @@ public:
 	static std::string falando_com();  // o nome em mundo.json, ou ""
 	static bool em_consulta(Medidas& camera, Medidas& medico);  // de onde se vê a consulta, e onde o doutor fica
 	static Ceu ceu();
+	static void mudar_tempo(const std::string& qual);  // só para os roteiros: "chuva", "verde", "seca", "estio". Vazio volta ao tempo do dia
+	static std::string musica();  // que música combina com o momento, como em regras/trilha.gd. Vazio é silêncio
+	static std::vector<std::string> musicas_de(const std::string& momento);  // os arquivos .ogg dele
+	static std::string ambiente();  // o arquivo do som de fundo: chuva, noite ou dia
+	static std::string arquivo_do_som(const std::string& nome);
 
 	// O motor liga estas três. falar recebe os arquivos .ogg e devolve quantos segundos eles duram.
 	static void ligar_som(double (*falar)(const std::vector<std::string>& arquivos, const Voz& voz), void (*calar)(), void (*tocar)(const std::string& arquivo));

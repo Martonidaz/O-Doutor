@@ -83,6 +83,26 @@ UStaticMesh* UFormas::Fazer(const doutor::Forma& F)
 	return Nova;
 }
 
+FLinearColor UFormas::CorDeHoje(const doutor::Tinta& T) const
+{
+	const auto Entre = [this](double Seca, double Verdinha) { return FMath::Lerp(Seca, Verdinha, Verde); };
+	return T.varia ? FLinearColor(Entre(T.seca.r, T.verde.r), Entre(T.seca.g, T.verde.g), Entre(T.seca.b, T.verde.b), T.transparencia)
+		: FLinearColor(T.cor.r, T.cor.g, T.cor.b, T.transparencia);
+}
+
+void UFormas::Verdejar(double Quanto)
+{
+	Verde = Quanto;
+	for (const TPair<int32, TObjectPtr<UMaterialInterface>>& T : Tintas)
+	{
+		UMaterialInstanceDynamic* Viva = Cast<UMaterialInstanceDynamic>(T.Value);
+		if (Viva && Mundo.tintas[T.Key].varia)
+		{
+			Viva->SetVectorParameterValue(TEXT("Cor"), CorDeHoje(Mundo.tintas[T.Key]));
+		}
+	}
+}
+
 UMaterialInterface* UFormas::Tinta(int32 Qual)
 {
 	if (const TObjectPtr<UMaterialInterface>* Pronta = Tintas.Find(Qual))
@@ -107,7 +127,7 @@ UMaterialInterface* UFormas::Tinta(int32 Qual)
 		Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	}
 	UMaterialInstanceDynamic* Nova = UMaterialInstanceDynamic::Create(Base, this);
-	const FLinearColor Cor(T.cor.r, T.cor.g, T.cor.b, T.transparencia);
+	const FLinearColor Cor = CorDeHoje(T);
 	Nova->SetVectorParameterValue(TEXT("Color"), Cor);  // o nome no material de reserva
 	Nova->SetVectorParameterValue(TEXT("Cor"), Cor);
 	Nova->SetScalarParameterValue(TEXT("Opaco"), T.transparencia);

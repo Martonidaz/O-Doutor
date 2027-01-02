@@ -19,7 +19,7 @@ struct Superficie {
 	int tinta = 0;
 };
 struct Forma { std::vector<Superficie> partes; };
-struct Copias { int forma, tinta; bool sombra; double ate; std::vector<Eixos> onde; };  // tinta -1: cada parte usa a sua. ate: some depois disso, em cm
+struct Copias { int forma, tinta; bool sombra; double ate; std::vector<Eixos> onde; std::string muda; };  // muda: "copa" perde a folha na seca, e "agua" encolhe com ela. tinta -1: cada parte usa a sua. ate: some depois disso, em cm
 struct Parede { enum Tipo { CAIXA, CILINDRO, BOLA, PLANO } tipo; Eixos onde; double medidas[3]; };  // caixa: os lados. cilindro: raio e altura
 struct Lampada { double lugar[3], alcance, forca; Cor cor; };
 struct Letreiro { Eixos onde; std::string texto; Cor cor; double altura; bool vira; };
@@ -30,6 +30,7 @@ struct Tinta {
 	double escala[3];
 	std::string relevo;  // a textura que diz para onde cada ponto da superfície olha, ou ""
 	double altura;  // quanto desse relevo aparece
+	bool varia; Cor seca, verde;  // a cor no pior da seca e no melhor da chuva
 };
 struct Junta { std::string nome; int pai, forma, tinta; Medidas base; int nova = -1; };  // forma -1: só uma dobra, sem nada para ver. nova: a forma é esta de Manequim::novas
 // O corpo de alguém e o que ele faz sozinho. Uma pose são 14 giros: ombro (x, y, z) e cotovelo esquerdos, os mesmos do lado

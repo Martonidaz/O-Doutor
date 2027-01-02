@@ -65,6 +65,10 @@ void FRoteiro::Passar(ADoutor* Doutor, float Segundos)
 	{
 		doutor::Jogo::acertar_hora(Numero(1));
 	}
+	else if (P[0] == TEXT("tempo"))
+	{
+		doutor::Jogo::mudar_tempo(P.IsValidIndex(1) ? ParaRegras(P[1]) : std::string());
+	}
 	else if (P[0] == TEXT("doenca"))
 	{
 		doutor::Jogo::mostrar_doenca(ParaRegras(P[1]));

@@ -10,6 +10,7 @@
 #include "Jogo/Passada.h"
 #include "Jogo/Quadro.h"
 #include "Jogo/Tempo.h"
+#include "Jogo/Trilha.h"
 #include "Motor/Tela.h"
 
 namespace doutor {
@@ -391,6 +392,35 @@ bool Jogo::em_consulta(Medidas& camera, Medidas& medico) {
 
 static double suave(double de, double ate, double x) { const double t = std::clamp((x - de) / (ate - de), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 
+static std::string tempo_do_roteiro;
+static std::string tempo_de_hoje() {
+	const Var partida = do_jogo("Partida");
+	return tempo_do_roteiro.empty() ? Tempo::tempo_do_dia(partida.at("dia"), partida.at("ano")).s() : tempo_do_roteiro;
+}
+void Jogo::mudar_tempo(const std::string& qual) { tempo_do_roteiro = Tempo::TEMPOS.contem(qual) ? qual : ""; }
+
+std::string Jogo::musica() {
+	if (aldeia.nulo()) {
+		return "";
+	}
+	return Trilha::do_momento(Var::dicio({{"consulta", !consulta.nulo()}, {"perseguido", false}, {"forro", false}, {"roda", false},
+		{"em_casa", aldeia.at("moradas").at("dentro") != Var("") || aldeia.at("doutor").at("x").f() >= 60.0},
+		{"noite", Tempo::de_noite(aldeia.chama("hora_de_agora", {}))}, {"tempo", tempo_de_hoje()}, {"cidade", do_jogo("Partida").at("cidade")}})).s();
+}
+std::vector<std::string> Jogo::musicas_de(const std::string& momento) {
+	static const Var todas = JSON::parse_string(FileAccess::get_file_as_string("res://textos/musicas.json"));
+	std::vector<std::string> lista;
+	for (const Var& nome : cada(todas.at("lugares").get(momento, Var::lista({})))) {
+		lista.push_back(arquivo_do_som("musica_" + nome.s()));
+	}
+	return lista;
+}
+std::string Jogo::ambiente() {
+	const bool noite = !aldeia.nulo() && static_cast<bool>(Tempo::de_noite(aldeia.chama("hora_de_agora", {})));
+	return arquivo_do_som(tempo_de_hoje() == "chuva" ? "ambiente_chuva" : noite ? "ambiente_noite" : "ambiente_dia");
+}
+std::string Jogo::arquivo_do_som(const std::string& nome) { return Pastas::traduzir("res://som/arquivos/" + nome + ".ogg"); }
+
 Ceu Jogo::ceu() {
 	const Var partida = do_jogo("Partida");
 	const Var hora = aldeia.nulo() ? Var(8.0) : aldeia.chama("hora_de_agora", {});
@@ -400,7 +430,7 @@ Ceu Jogo::ceu() {
 	const double das_cores = h > 18.6 ? 18.6 + 5.4 * std::fmin(1.0, (h - 18.6) / 1.1) : h < 4.8 ? 4.8 * std::fmax(0.0, (h - 3.9) / 0.9) : h;
 	const double escuro = h > 12 ? suave(18.5, 19.5, h) : 1.0 - suave(4.2, 5.4, h);
 	const Var c = Tempo::ceu(das_cores);
-	const std::string tempo = Tempo::tempo_do_dia(partida.at("dia"), partida.at("ano")).s();
+	const std::string tempo = tempo_de_hoje();
 	const Var t = Tempo::TEMPOS.at(tempo);
 	// Na Grande Seca o céu passa semanas quase limpo.
 	const double nuvens = tempo == "chuva" ? 0.95 : tempo == "verde" ? 0.5 : tempo == "seca" ? 0.12 : 0.28;
@@ -415,7 +445,7 @@ Ceu Jogo::ceu() {
 	}
 	const auto tingir = [&tinge](const Cor& a) { return Cor{a.r * tinge.r, a.g * tinge.g, a.b * tinge.b}; };
 	return {hora.f(), Tempo::ceu(hora).at("altura").f(), c.at("forca").f() * t.at("sol").f(), t.at("longe").f(), tingir(cor(c.at("alto"))), tingir(horizonte),
-		tingir(cor(c.at("luz"))), tingir(cor(c.at("ambiente"))), nevoa, nuvens, escuro, partida.at("dia").f() + hora.f() / 24.0};
+		tingir(cor(c.at("luz"))), tingir(cor(c.at("ambiente"))), nevoa, nuvens, escuro, partida.at("dia").f() + hora.f() / 24.0, tempo == "chuva", tempo == "seca" || tempo == "estio", t.at("verde").f()};
 }
 
 void Jogo::ligar_som(double (*falar_)(const std::vector<std::string>&, const Voz&), void (*calar_)(), void (*tocar_)(const std::string&)) {

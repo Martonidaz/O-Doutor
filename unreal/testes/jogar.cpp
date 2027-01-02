@@ -163,6 +163,25 @@ int main(int, char** v) {
 	conferir(Jogo::andantes().size() == 3, "de noite quase todos estão em casa");
 	std::printf("   %zu bichos e %zu pessoas andando na rua\n", perto, passam);
 
+	// O tempo muda o céu, e cada hora do dia tem a sua música.
+	for (const char* tempo : {"chuva", "verde", "seca", "estio"}) {
+		Jogo::mudar_tempo(tempo);
+		const doutor::Ceu c = Jogo::ceu();
+		conferir(c.chove == (std::string(tempo) == "chuva") && c.verde >= 0 && c.verde <= 1, std::string("o céu de ") + tempo);
+		conferir((Jogo::ambiente().find("ambiente_chuva") != std::string::npos) == c.chove, std::string("o som de fundo de ") + tempo);
+	}
+	Jogo::mudar_tempo("");
+	for (const double hora : {9.0, 20.0}) {
+		Jogo::acertar_hora(hora);
+		const std::vector<std::string> musicas = Jogo::musicas_de(Jogo::musica());
+		conferir(!musicas.empty(), "há música às " + std::to_string(hora));
+		for (const std::string& m : musicas) {
+			conferir(doutor::ler_ogg(m).canais > 0, "música que não abre: " + m);
+		}
+	}
+	conferir(std::any_of(vila.copias.begin(), vila.copias.end(), [](const doutor::Copias& c) { return c.muda == "copa"; }), "copas que perdem a folha");
+	conferir(std::count_if(vila.copias.begin(), vila.copias.end(), [](const doutor::Copias& c) { return c.muda == "agua"; }) == 1, "um açude só");
+
 	// Quem adoece é esculpido de novo: as mesmas juntas, outras formas, e as mãos fazem o que a doença manda.
 	doutor::Manequim doente;
 	std::string quem;

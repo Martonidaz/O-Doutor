@@ -16,6 +16,7 @@
 #include "Pessoa.h"
 #include "Tela.h"
 #include "Vila.h"
+#include "Voz.h"
 
 constexpr double MOUSE = 0.003;  // radianos por ponto que o mouse anda
 constexpr double GIRO_TECLADO = 2.0;  // radianos por segundo
@@ -136,6 +137,10 @@ void AComando::PlayerTick(float Segundos)
 	doutor::Jogo::passar(Segundos, Aqui.Y / 100.0, -Aqui.X / 100.0);
 
 	Vila->MoverARua();
+	if (UVoz* Voz = GetGameInstance()->GetSubsystem<UVoz>())
+	{
+		Voz->Passar(Segundos);
+	}
 
 	double X, Y, Z, Giro;
 	if (doutor::Jogo::tirar_destino(X, Y, Z, Giro))

@@ -7,6 +7,8 @@ extends SceneTree
 const Aparencia = preload("res://vila/aparencia.gd")
 const Pessoa = preload("res://vila/pessoa.tscn")
 const Plantas = preload("res://vila/plantas.gd")
+const Materiais = preload("res://vila/materiais.gd")
+const Tempo = preload("res://regras/tempo.gd")
 const Serras = preload("res://vila/serras.gd")
 const Corpo = preload("res://vila/corpo.gd")
 const Jeitos = preload("res://vila/jeitos.gd")
@@ -27,6 +29,9 @@ var das_malhas := {}  # o resumo de cada forma já gravada: duas iguais viram um
 var dos_materiais := {}
 var texturas := {}
 var triangulos := 0
+var variam := {}  # o material e a sua cor na seca e depois da chuva
+var copas: Array = []  # as que perdem a folha na seca
+var acude: MeshInstance3D
 
 
 const CACOETE := 14  # quantas poses guardam os 2,6 segundos do cacoete
@@ -67,6 +72,7 @@ func exportar() -> void:
 		"materiais": materiais, "malhas": malhas, "pessoas": {},
 	}
 	load(arte + "construcoes.gd").vestir(vila)
+	estacoes(vila)
 	vila.casa.show()  # o interior da casa do Bento some para quem está na rua
 	for filho in vila.get_children():
 		if filho is Node3D and not String(filho.name) in NAO_E_CENARIO:
@@ -107,7 +113,8 @@ func cenario(raiz: Node, mundo: Dictionary) -> void:
 			multidao(no, mundo.multidoes)
 		elif no is MeshInstance3D and no.mesh:
 			mundo.pecas.append({"m": malha(no.mesh), "t": medidas(no.global_transform), "c": cobertura(no),
-				"s": int(no.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "ate": snappedf(no.visibility_range_end, 0.1)})
+				"s": int(no.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "ate": snappedf(no.visibility_range_end, 0.1),
+				"muda": "agua" if no == acude else ""})
 		elif no is OmniLight3D:
 			mundo.luzes.append({"t": medidas(no.global_transform), "cor": cor(no.light_color), "forca": no.light_energy, "alcance": no.omni_range})
 		elif no is Label3D and no.text != "":
@@ -179,8 +186,37 @@ func multidao(no: MultiMeshInstance3D, lista: Array) -> void:
 	for i in quantas:
 		for n in medidas(no.global_transform * qual.get_instance_transform(i)):
 			numeros.put_float(n)
-	lista.append({"m": malha(qual.mesh), "c": cobertura(no), "p": onde, "n": quantas, "ate": snappedf(no.visibility_range_end, 0.1),
+	lista.append({"m": malha(qual.mesh), "c": cobertura(no), "muda": "copa" if no in copas else "", "p": onde, "n": quantas, "ate": snappedf(no.visibility_range_end, 0.1),
 		"s": int(no.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)})
+
+
+# --- Seca e verde --------------------------------------------------------------
+
+# A vila sai como está no primeiro dia. Aqui se pergunta ao Godot de que cor cada tinta fica no pior da seca e no melhor da
+# chuva. Vai a proporção, porque a arte desta versão escureceu algumas tintas, e isso continua valendo.
+func estacoes(vila: Node3D) -> void:
+	var caatinga: Node3D = vila.get_node("Mapa").caatinga
+	var serras: Node3D = vila.get_node("Mapa").serras
+	var tintas: Array = [caatinga.folha_que_cai, caatinga.folha_que_fica, caatinga.casca, serras.arbustos, serras.mata,
+		Materiais.planta(Color("b59a55")), Materiais.areia()]
+	var agora := tintas.map(func(tinta: BaseMaterial3D) -> Color: return tinta.albedo_color)
+	var verde: float = Tempo.TEMPOS[vila.ceu.tempo].verde
+	var nas_pontas := []
+	for quanto: float in [verde, 0.0, 1.0]:
+		caatinga.verdejar(quanto)
+		serras.verdejar(quanto)
+		nas_pontas.append(tintas.map(func(tinta: BaseMaterial3D) -> Color: return tinta.albedo_color))
+	caatinga.verdejar(verde)
+	serras.verdejar(verde)
+	for i in tintas.size():
+		tintas[i].albedo_color = agora[i]
+		variam[tintas[i]] = [agora[i] * proporcao(nas_pontas[1][i], nas_pontas[0][i]), agora[i] * proporcao(nas_pontas[2][i], nas_pontas[0][i])]
+	copas = caatinga.copas
+	acude = vila.get_node("Mapa").arredores.agua
+
+
+func proporcao(de: Color, para: Color) -> Color:
+	return Color(de.r / para.r, de.g / para.g, de.b / para.b)
 
 
 # --- Materiais ----------------------------------------------------------------
@@ -202,6 +238,9 @@ func material(qual: Material) -> int:
 	if qual is BaseMaterial3D:
 		ficha.cor = cor(qual.albedo_color)
 		ficha.aspereza = snappedf(qual.roughness, 0.01)
+		if variam.has(qual):
+			ficha.seca = cor(variam[qual][0])
+			ficha.verde = cor(variam[qual][1])
 		if qual.metallic > 0:
 			ficha.metal = snappedf(qual.metallic, 0.01)
 		if qual.vertex_color_use_as_albedo:
