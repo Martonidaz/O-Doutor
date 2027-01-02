@@ -266,6 +266,12 @@ func ninguem_no_mesmo_lugar() -> void:
 	parados["a placa dos caminhos"] = load("res://vila/caminhos.gd").PLACA
 	for mestre: String in load("res://vila/caminhos.gd").MESTRES:
 		parados["mestre: " + mestre] = load("res://vila/caminhos.gd").MESTRES[mestre][0]
+	var cativeiro: GDScript = load("res://vila/cativeiro.gd")
+	for quem: String in cativeiro.CATIVOS:
+		parados["cativo: " + quem] = cativeiro.ponto(cativeiro.CATIVOS[quem]).origin
+		parados["livre: " + quem] = cativeiro.ponto(cativeiro.LIVRES[quem]).origin
+	parados["Custódio"] = load("res://vila/revoltas.gd").CUSTODIO
+	parados["Joaquina"] = load("res://vila/revoltas.gd").JOAQUINA
 	for mesa: String in load("res://regras/mesas.gd").LISTA:
 		parados["mesa: " + mesa] = load("res://regras/mesas.gd").LISTA[mesa].onde
 	for bicho: String in load("res://regras/posse.gd").LISTA:

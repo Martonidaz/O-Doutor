@@ -172,6 +172,7 @@ struct REGRAS_API Partida : Objeto {
 	Var coracao = Var::dicio({});
 	Fixo rumo = novo<Dado>();
 	Var politica = Var::dicio({});
+	Var cativeiro = Var::dicio({});
 	Fixo urna = novo<Dado>();
 	Fixo visitas_ligadas = true;
 	Fixo valentoes_ligados = true;

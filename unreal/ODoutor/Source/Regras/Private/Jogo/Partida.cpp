@@ -8,6 +8,7 @@
 #include "Jogo/Caminhos.h"
 #include "Jogo/Casa.h"
 #include "Jogo/Casos.h"
+#include "Jogo/Cativeiro.h"
 #include "Jogo/Cidades.h"
 #include "Jogo/Comercio.h"
 #include "Jogo/Contador.h"
@@ -318,6 +319,7 @@ void Partida::preparar() {
 		"povo"_t,
 		"contos"_t,
 		"politica"_t,
+		"cativeiro"_t,
 		"caminho"_t,
 		"coracao"_t,
 		"acusacoes"_t,
@@ -429,6 +431,7 @@ void Partida::preparar() {
 // se quer casar, com quem está e em que pé: regras/namoro.gd
 // o dado dos trabalhos e do pedido, separado para não mudar os outros sorteios
 // o governo, a campanha e o complô: regras/politica.gd
+// quem é cativo, quem já é livre, e o que o doutor fez: regras/cativeiro.gd
 // o dado dos votos, separado pelo mesmo motivo dos outros
 // quem sente alguma coisa vem procurar o doutor. Os testes desligam
 // os testes desligam para ninguém aparecer no meio
@@ -559,6 +562,7 @@ void Partida::comecar(Var quem, Var nomes) {
 	incendios = Var::dicio({});
 	povo = Vida::nova(eu());
 	politica = Politica::nova();
+	cativeiro = Cativeiro::novo_();
 	caminho = Caminhos::novo_();
 	coracao = Namoro::novo_();
 	protagonista_mudou.emit({});
@@ -983,6 +987,7 @@ void Partida::dormir(Bol na_cama) {
 		Vida::amanhecer(eu());
 	}
 	Caminhos::amanhecer(eu());
+	Cativeiro::amanhecer(eu());
 	Namoro::amanhecer(eu());  // depois da vida: quem partiu esta noite já partiu
 	acaso["seed"] = hash_(Var::lista({semente, dia}));
 	Borboleta::passar_a_noite(eu(), de_ontem);
@@ -1114,7 +1119,7 @@ Int Partida::subornos_recentes() {
 }
 
 Int Partida::preco_do_suborno() {
-	return Crimes::preco_do_suborno(procurado(), subornos_recentes());
+	return EmOrdem{[&](const Var& o1, const Var& o2) { return Crimes::preco_do_suborno(o1, o2); }, procurado(), subornos_recentes()}.valor();
 }
 
 Int Partida::chance_de_suborno() {
@@ -2494,6 +2499,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"coracao", campo<&Partida::coracao>()},
 		{"rumo", campo<&Partida::rumo>()},
 		{"politica", campo<&Partida::politica>()},
+		{"cativeiro", campo<&Partida::cativeiro>()},
 		{"urna", campo<&Partida::urna>()},
 		{"visitas_ligadas", campo<&Partida::visitas_ligadas>()},
 		{"valentoes_ligados", campo<&Partida::valentoes_ligados>()},
@@ -2566,6 +2572,7 @@ static const Campos<Partida>& campos_Partida() {
 		{"Fogo", {[](const Partida&) -> Var { return Classe::de("fogo"); }, nullptr}},
 		{"Segredo", {[](const Partida&) -> Var { return Classe::de("segredo"); }, nullptr}},
 		{"Politica", {[](const Partida&) -> Var { return Classe::de("politica"); }, nullptr}},
+		{"Cativeiro", {[](const Partida&) -> Var { return Classe::de("cativeiro"); }, nullptr}},
 		{"Convivio", {[](const Partida&) -> Var { return Classe::de("convivio"); }, nullptr}},
 		{"Prosa", {[](const Partida&) -> Var { return Classe::de("prosa"); }, nullptr}},
 		{"Sentimentos", {[](const Partida&) -> Var { return Classe::de("sentimentos"); }, nullptr}},

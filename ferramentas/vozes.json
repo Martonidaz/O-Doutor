@@ -1,6 +1,6 @@
 {
  "pronuncia": {"Vixe": "Viche", "vixe": "viche", "lhe": "lhi", "Lhe": "Lhi", "Ô": "Oh", "É. Foi": "É foi", "hein": "em"},
- "mesma_voz": {
+ "mesma_voz": {"Um praça do forte": "passante homem 2", "Um cobrador da Câmara": "passante homem 3", "Um feirante": "passante homem 1", "Um escrivão": "passante homem 3", "Um comprador de gente": "Capanga",
     "Nina": "passante mulher 3",
     "Laurindo Filho": "passante homem 2",
     "Gerôncio Neto": "passante homem 3",
@@ -53,6 +53,24 @@
   "portugal": [["tʃ", "t"], ["dʒ", "d"], ["[sz]\\b", "ʃ"], ["x", "r"]]
  },
  "vozes": {
+  "Isidora": {"mistura": {"af_bella": 0.55, "pf_dora": 0.45}, "tom": 1.0, "ritmo": 0.95},
+  "Filomena": {"mistura": {"af_kore": 0.45, "pf_dora": 0.55}, "tom": 0.94, "ritmo": 1.0},
+  "Evaristo": {"mistura": {"am_onyx": 0.55, "pm_alex": 0.45}, "tom": 0.92, "ritmo": 0.92},
+  "Malaquias": {"mistura": {"am_fenrir": 0.35, "pm_santa": 0.65}, "tom": 0.86, "ritmo": 0.86},
+  "Jerônimo": {"mistura": {"bm_george": 0.45, "pm_alex": 0.55}, "tom": 1.06, "ritmo": 0.98},
+  "Faustino": {"mistura": {"am_adam": 0.55, "pm_alex": 0.45}, "tom": 0.9, "ritmo": 1.0},
+  "Custódio": {"mistura": {"bm_lewis": 0.4, "pm_santa": 0.6}, "tom": 0.95, "ritmo": 0.9, "sotaque": "bahia"},
+  "Custódio, moço": {"mistura": {"bm_lewis": 0.4, "pm_alex": 0.6}, "tom": 1.12, "ritmo": 1.02, "sotaque": "bahia"},
+  "Joaquina": {"mistura": {"bf_emma": 0.45, "pf_dora": 0.55}, "tom": 0.9, "ritmo": 0.93},
+  "Joaquina, moça": {"mistura": {"bf_emma": 0.45, "pf_dora": 0.55}, "tom": 1.04, "ritmo": 1.0},
+  "Iyá": {"mistura": {"af_sarah": 0.5, "pf_dora": 0.5}, "tom": 0.86, "ritmo": 0.86, "sotaque": "bahia"},
+  "Major Santa Eufrásia": {"mistura": {"am_eric": 0.5, "pm_santa": 0.5}, "tom": 0.98, "ritmo": 0.95, "sotaque": "bahia"},
+  "Francisco Sabino": {"mistura": {"bm_daniel": 0.5, "pm_alex": 0.5}, "tom": 1.02, "ritmo": 1.0, "sotaque": "bahia"},
+  "Firmino do Carmo": {"mistura": {"am_michael": 0.5, "pm_alex": 0.5}, "tom": 0.96, "ritmo": 0.98},
+  "Manoel do Carmo": {"mistura": {"am_onyx": 0.4, "pm_alex": 0.6}, "tom": 1.0, "ritmo": 1.0},
+  "Vicente": {"mistura": {"am_liam": 0.5, "pm_alex": 0.5}, "tom": 1.05, "ritmo": 1.02},
+  "Gregório": {"mistura": {"am_onyx": 0.6, "pm_santa": 0.4}, "tom": 0.9, "ritmo": 0.92},
+  "Mãe Germana": {"mistura": {"af_nicole": 0.3, "pf_dora": 0.7}, "tom": 0.9, "ritmo": 0.86},
   "Zenóbia": {"mistura": {"af_heart": 0.6, "pf_dora": 0.4}, "tom": 0.92, "ritmo": 0.92},
   "o retratista": {"mistura": {"im_nicola": 0.7, "pm_alex": 0.3}, "tom": 1.05, "ritmo": 1.05, "sotaque": "capital"},
   "o vendedor de quinino": {"mistura": {"em_alex": 0.7, "pm_alex": 0.3}, "tom": 1.12, "ritmo": 1.12},

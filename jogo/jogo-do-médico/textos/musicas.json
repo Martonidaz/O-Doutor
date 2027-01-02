@@ -22,6 +22,7 @@
   "tensao": ["tensao"]
  },
  "cenas": {
+  "sab_forte": "tensao", "sab_decreto": "lembranca", "sab_fogo": "luto", "qq_feira": "tensao", "qq_livro": "lembranca", "greve": "capela",
   "defunto": "comica",
   "bode": "comica",
   "pipa": "romance",

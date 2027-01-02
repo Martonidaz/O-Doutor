@@ -249,6 +249,7 @@ Var Conversa::caminhos(Tex id) {
 	}
 	opcoes.append_array(vila.at("vida").chama("opcoes_da_prosa", {id}));
 	opcoes.append_array(vila.at("caminhos").chama("opcoes_da_prosa", {id}));
+	opcoes.append_array(vila.at("cativeiro").chama("opcoes_da_prosa", {id}));
 	opcoes.append_array(vila.at("borboleta").at("socorro").chama("caminhos", {id}));
 	if (!do_jogo("Partida").at("feito_hoje").contem("jeito:"_t + id)) {
 		for (Tex jeito : cada(textos.at("jeitos"))) {

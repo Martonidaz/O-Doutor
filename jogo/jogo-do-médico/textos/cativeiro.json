@@ -1,0 +1,284 @@
+{
+ "falar": "E   Falar com {nome}",
+ "dica_feitor": "E   Ir até o terreiro",
+ "seguir": "Seguir",
+ "embora": "Até logo",
+ "voltar": "Voltar",
+ "nomes": {
+  "isidora": "Isidora",
+  "filomena": "Filomena",
+  "evaristo": "Evaristo",
+  "malaquias": "Malaquias",
+  "jeronimo": "Jerônimo",
+  "faustino": "Faustino",
+  "custodio": "Custódio",
+  "joaquina": "Joaquina"
+ },
+ "gente": {
+  "isidora": {
+   "rua": "Bom dia, doutor. Isidora. Com nome, por favor.",
+   "livre": "Bom dia, doutor. Hoje eu acordei tarde. De propósito.",
+   "conta": "Isidora. Costuro para a casa do coronel de dia e para a minha liberdade de noite. Minha filha nasceu depois da lei de 71: é livre no papel, e no papel ele manda nela até os vinte e um anos.",
+   "fala": [
+    "Faltam uns vestidos. Eu conto a liberdade em vestidos, porque réis o coronel sabe contar também.",
+    "Ele diz que eu sou da família. Pergunte em qual das cadeiras da mesa eu sento.",
+    "A minha filha já sabe assinar. Eu aprendi junto, por cima do ombro dela."
+   ],
+   "livre_fala": [
+    "Costuro para a casa do coronel do mesmo jeito. Só que agora eu mando a conta.",
+    "Pus o meu nome na porta: Isidora, costureira. Gastei mais tempo no \"Isidora\"."
+   ],
+   "recusa": {
+    "fuga": "Correr eu corro, doutor. Mas a minha filha dorme dentro daquela casa. Se eu saio pela janela, ela fica de fiança. Eu saio pela porta, com papel."
+   },
+   "ferida": "Dói menos do que ele queria. Feche a porta, doutor, e me trate como trata a mulher do juiz."
+  },
+  "filomena": {
+   "rua": "Entre pela cozinha, doutor. É onde se sabe das coisas.",
+   "livre": "Tapioca, doutor? Agora eu cobro. Olhe que palavra bonita: cobro.",
+   "conta": "Filomena. Cozinho para o Coronel Teodorico faz vinte anos. Aquele ali é Evaristo, meu marido, vaqueiro dele. Nós temos uma conta só e um plano só. Quem quiser ajudar um, ajuda os dois.",
+   "fala": [
+    "O coronel gosta do meu tempero. Eu também gosto do que eu ponho de lado.",
+    "A lei diz que não se separa marido de mulher. Eu sei de cor. Quem não lê decora.",
+    "Ele me chama de preciosa quando tem visita. Preciosa tem preço. Eu quero o meu troco."
+   ],
+   "livre_fala": [
+    "O coronel mandou perguntar quem é que vai fazer o almoço. Mandei dizer que é ele.",
+    "Evaristo acorda às quatro por costume. Depois lembra, ri e volta a dormir."
+   ],
+   "recusa": {},
+   "ferida": "Cuide de Evaristo primeiro. Ele apanhou de ver."
+  },
+  "evaristo": {
+   "rua": "Boi conhece dono pelo ferro. Gente, não, doutor.",
+   "livre": "Comprei um bezerro, doutor. Meu. Ainda não sei o que dizer a ele.",
+   "conta": "Evaristo. De gado eu entendo, e de gente eu desconfio. Quem faz as contas é Filomena. Fale com ela, que eu concordo.",
+   "fala": [
+    "No pasto não tem parede, mas tem cerca. Cerca é parede que deixa ver.",
+    "Fale com Filomena. Eu só sei o caminho. Ela sabe a hora."
+   ],
+   "livre_fala": [
+    "Agora, quando eu digo \"o meu gado\", ninguém ri. É um bezerro só, mas ninguém ri."
+   ],
+   "recusa": {},
+   "ferida": "Já passou, doutor. O que não passa é ele ter contado alto."
+  },
+  "malaquias": {
+   "rua": "Malaquias é nome de batismo. O outro eu não digo na rua.",
+   "livre": "Livre desde 1831, doutor. A sentença só chegou atrasada.",
+   "conta": "Cheguei no Brasil menino, num navio que desembarcou de noite, sem lanterna. Fazia oito anos que a lei proibia. Eu não quero carta de alforria, doutor. Alforria é favor. Eu quero sentença.",
+   "fala": [
+    "Quarenta anos de mina. Tirei mais ouro do que pesei. Nunca pesei muito.",
+    "A lei diz: todos os escravos que entrarem ficam livres. Todos. É palavra curta, não cabe engano.",
+    "Dona Hermengarda diz que eu sou da mina. A mina é que é nova. Eu cheguei antes."
+   ],
+   "livre_fala": [
+    "O juiz leu o meu nome em voz alta. Pedi para ler de novo. Ele leu.",
+    "Perguntei quem me paga os quarenta anos. O juiz disse que isso era outro processo. Estou pensando."
+   ],
+   "recusa": {
+    "completar": "Comprar o quê? Ninguém compra o que já é seu. Guarde o dinheiro para o papel selado.",
+    "juiz": "Avaliar por quanto? Eu já sou livre. Não quero preço, quero sentença.",
+    "conversa": "Se ela me der a carta, vai dizer que foi bondade. Eu não vou passar o resto da vida agradecendo um crime.",
+    "fuga": "Quem foge é quem deve. Quem me deve são eles. Eu fico aqui, sentado, até o juiz me olhar."
+   },
+   "ferida": "Anote aí, doutor: lugar, tamanho e data. Isso também é prova."
+  },
+  "jeronimo": {
+   "rua": "Cuidado com a tinta, doutor. Ela pega em todo mundo.",
+   "livre": "Hoje eu compus um anúncio meu, doutor: \"Ensina-se a ler.\"",
+   "conta": "Jerônimo, tipógrafo. Componho o jornal do Coronel Florêncio, letra por letra, de trás para a frente. Ontem foi o discurso dele contra a escravidão. Embaixo, o anúncio de um fugido. Os dois saíram sem erro. Eu sou cuidadoso.",
+   "fala": [
+    "No discurso dele há tanta liberdade que me faltam letras, doutor. Eu tenho poucos tipos.",
+    "Ele lê para mim em voz alta, para ver se emociona. Eu choro na vírgula certa.",
+    "Quem compõe o jornal lê tudo antes dos outros. É a única pressa que eu tenho."
+   ],
+   "livre_fala": [
+    "O coronel me ofereceu ordenado para continuar. Pedi por escrito. Eu mesmo compus.",
+    "Parei de aceitar anúncio de gente fugida. Digo que acabou a tinta."
+   ],
+   "recusa": {},
+   "ferida": "Nas mãos, não, graças a Deus. Com elas eu ainda vou escrever isto."
+  }
+ },
+ "ajuda": {
+  "abrir": "\"O que eu posso fazer pela sua liberdade?\"",
+  "tratar": "Cuidar dos ferimentos",
+  "tratou": "Você lava, passa o unguento e não diz que vai ficar tudo bem. Anota o lugar, o tamanho e a data.",
+  "resumo": "O coronel pede: {pede} mil-réis. Já juntou: {tem}. Junta mais {noite} por noite.",
+  "resumo_juiz": "Preço dado pelo juiz: {pede} mil-réis. Já juntou: {tem}.",
+  "resumo_acao": "Provas juntadas: {n} de 3.",
+  "pergunta": "Quem decide é quem vai viver a vida. O que você oferece?",
+  "completar": "Completar o que falta do preço     ({n} moedas)",
+  "juiz": "Levar o caso ao juiz, para avaliar     ({n} moedas)",
+  "conversa": "Pedir a carta {quem}     (convencer: {n}%)",
+  "conversa_espera": "Pedir a carta de novo     (daqui a {n} dias)",
+  "fuga": "Fugir esta noite, até a casa de Custódio",
+  "fuga_dia": "Fugir, quando anoitecer",
+  "acao": "Abrir ação de liberdade     ({n} moedas, chance de {c}%)",
+  "andando": "O papel está com o juiz. Ele responde em {n} dias.",
+  "andando_um": "O papel está com o juiz. Ele responde amanhã."
+ },
+ "feito": {
+  "completar": "O escrivão pergunta três vezes se está certo. Está. O papel é fino, e mesmo assim pesa na mão.",
+  "conversa": "O coronel assina devagar, para parecer maior. Não importa. Assinou.",
+  "conversa_nao": "\"Quem planta ideia não colhe algodão, doutor.\" A porta se fecha com educação, que é o pior jeito.",
+  "juiz": "O juiz nomeia três avaliadores: um do dono, um de quem quer ser livre e um do cartório. Vale o preço do meio.",
+  "acao": "O juiz recebe a ação e manda depositar Malaquias em casa de terceiro, para ninguém sumir com ele. Agora é esperar.",
+  "fuga": "Só o caminho até Custódio, e sem lampião. {nome} vai atrás de você. Não se afaste.",
+  "fuga_par": "Evaristo sai pelo outro lado do pasto. Dois juntos fazem barulho de dois.",
+  "fuga_atras": "Um capanga vem pela estrada. Ele não está passeando.",
+  "fuga_chegou": "Custódio abre a porta antes de você bater. \"Entre, minha gente. O doutor não viu nada, e viu muito bem.\"",
+  "fuga_perdeu": "Você se afastou demais. Quem ia com você voltou antes que dessem pela falta. Fica para outra noite.",
+  "seguiu_de_noite": "Hoje, não. Com ferimento aberto não se anda de noite. Cuide primeiro."
+ },
+ "provas": {
+  "navio": "Perguntar do navio",
+  "navio_fala": "Chamava-se Feliz Aurora. Veja o senhor. Desembarcamos em 1839, numa praia sem nome, e andamos três noites. Eu tinha dez anos. Ponha no papel.",
+  "batismo": "Pedir o livro de batismos, por Malaquias",
+  "batismo_fala": "Está aqui, doutor: \"Malaquias, de nação Mina, dez anos pouco mais ou menos, 1839\". O padre de então escreveu o crime inteiro com letra bonita. Leve a cópia.",
+  "anuncio": "Perguntar se o jornal já procurou por Malaquias",
+  "anuncio_fala": "Guardo todos. Este é de 1841: \"Fugiu o moleque Malaquias, de nação, doze anos\". Doze em 41 é nascido em 29. Em 1831 ele tinha dois anos, doutor, e não veio nadando.",
+  "ganhou": "Uma prova a mais para a ação de Malaquias."
+ },
+ "castigo": {
+  "aviso": "O feitor Faustino mandou juntar gente hoje no terreiro: vai castigar {nome}, em {cidade}. Até o escurecer ainda dá tempo de alguém se meter.",
+  "andamento": "Castigo marcado para hoje em {cidade}. Chegue antes do escurecer.",
+  "titulo": "O terreiro",
+  "fala": "Faustino pôs todo mundo em roda. {nome} está de pé no meio, e não olha para o chão. Ainda não aconteceu nada.",
+  "de_novo": "Não adiantou. Faustino arregaça a manga. {nome} olha para você.",
+  "frente": "Entrar na frente",
+  "medico": "Falar como médico     (medicina: {n}%)",
+  "povo": "Chamar o povo     ({n}%)",
+  "medo": "Meter medo em Faustino     (intimidar: {n}%)",
+  "tomar": "Tomar o chicote da mão dele     (vigor: {n}%)",
+  "embora": "Ir embora",
+  "faustino_rua": "Eu só cumpro ordem, doutor. Dos quatro coronéis, que é para não ter preferência.",
+  "sim": {
+   "frente": "Você não diz nada. Só fica ali, no lugar errado, até ele não saber mais o que fazer com o braço. Ele empurra, xinga e vai embora.",
+   "medico": "\"Febre. Se isto continuar, eu escrevo um atestado de óbito com o seu nome na causa.\" Faustino sabe ler o próprio nome. Guarda o chicote.",
+   "povo": "Primeiro vem a lavadeira. Depois, o ferreiro. Depois, uma rua inteira de braços cruzados. Faustino conta as cabeças e acha melhor contar em casa.",
+   "medo": "Você fala baixo, e só para ele. Ninguém mais ouviu. Ele ouviu muito bem.",
+   "tomar": "Um puxão, e o chicote está na sua mão. Sem ele, Faustino é só um homem com pressa de ir embora."
+  },
+  "nao": {
+   "medico": "\"Doente, todo mundo fica, doutor, quando é dia de trabalho.\"",
+   "povo": "Uma janela se abre. Depois se fecha. O povo ainda tem mais medo do que raiva.",
+   "medo": "\"O senhor cura. Não bate.\" Ele ri, e os outros não.",
+   "tomar": "Ele puxa de volta, e o cabo acerta o seu queixo."
+  },
+  "obrigado": {
+   "isidora": "O senhor não me salvou de morrer, doutor. Me salvou de ver a minha filha olhando.",
+   "filomena": "Hoje a sopa do feitor vai sair salgada. E a do senhor eu levo em casa.",
+   "evaristo": "Eu ia aguentar. Mas é bom não precisar.",
+   "malaquias": "Anotou o nome dele, doutor? Eu anotei.",
+   "jeronimo": "Amanhã sai no jornal. O coronel só lê a primeira página."
+  },
+  "aconteceu": "O castigo de ontem aconteceu. {nome} não foi ao trabalho, e ninguém perguntou por quê. Ainda dá para cuidar dos ferimentos.",
+  "virou": "Você vira as costas. Atrás de você ninguém grita, e é isso que se ouve o caminho inteiro.",
+  "queixa": "Levar a queixa ao juiz, com as suas anotações",
+  "queixa_fala": "O juiz lê as medidas, as datas e a sua assinatura. Não prende ninguém. Mas Faustino fica dez dias sem serviço, e o nome dele sai no jornal.",
+  "parou": "Hoje, na hora de pegar a enxada, ninguém pegou. Nem em Pedra Branca, nem em Barra das Almas. Ninguém fugiu e ninguém gritou. Mandaram dizer que voltam quando o chicote for embora. Faustino foi embora de tarde."
+ },
+ "avisos": {
+  "propria": "{nome} completou o preço da própria liberdade esta noite, sem dever nada a ninguém. Passou na sua porta só para mostrar o papel.",
+  "avaliou": "Os avaliadores disseram {a}, {b} e {c} mil-réis pela liberdade de {nome}. Vale o do meio: {m}.",
+  "venceu": "O juiz leu a lei de 1831 e leu o papel do navio. Malaquias é livre, e sempre foi.",
+  "apelou": "O juiz negou a liberdade de Malaquias. Mas sentença contra a liberdade sobe sozinha para o tribunal: a lei de 71 manda. Ainda não acabou.",
+  "perdeu": "O tribunal também negou. Malaquias pediu o papel de volta. \"Junte mais prova, doutor. Eu tenho tempo. Eles é que não têm razão.\"",
+  "lei": "25 de março de 1884. O Ceará não tem mais ninguém cativo, quatro anos antes do Brasil. A banda tocou, os coronéis discursaram, e quem já tinha se libertado sozinho bateu palma com educação.",
+  "parou": "Hoje, na hora de pegar a enxada, ninguém pegou. Mandaram dizer que voltam quando o chicote for embora. Faustino foi embora de tarde."
+ },
+ "andamento": {
+  "fuga": "Leve {nome} até a casa de Custódio, em Olho d'Água, sem se afastar.",
+  "greve": "Fortaleza, janeiro de 1881: converse com os jangadeiros na praia ({n} de 3).",
+  "greve_pronta": "A praia decidiu. Fale com José Napoleão, em Fortaleza."
+ },
+ "custodio": {
+  "rua": "Alfaiate, doutor. Farda eu não faço mais.",
+  "conta": "Custódio, alfaiate. Nasci na Bahia, cativo. Fui soldado de uma república que durou quatro meses. Hoje eu costuro, e a minha casa tem porta dos fundos. Se alguém precisar dela de noite, o senhor sabe onde é.",
+  "fala": "A minha porta dos fundos não range. Eu passo azeite todo sábado.",
+  "fim": "Foi isso. Quando alguém disser que escravo não fez guerra por liberdade, mande falar comigo. Eu ainda tenho o botão da farda.",
+  "ouvir": "\"Que república foi essa?\"     (Salvador, 1837)",
+  "continuar": "\"E depois?\"",
+  "rever": "Ouvir de novo a história da Sabinada"
+ },
+ "joaquina": {
+  "rua": "Feijão na cuia, doutor. Quilo, aqui, não.",
+  "conta": "Joaquina, da Paraíba. Vendo no chão, porque o chão é de Deus. Uma vez quiseram cobrar imposto dele. O senhor já ouviu falar dos Quebra-Quilos?",
+  "fala": "Cuia cheia é cuia cheia. Quilo depende de quem é o dono da balança.",
+  "fim": "O livro queimou, doutor. Os nomes, não. Eu ainda sei todos de cor.",
+  "ouvir": "\"Eu quero ouvir.\"     (Paraíba, 1874)",
+  "continuar": "\"E o livro?\"",
+  "rever": "Ouvir de novo a história dos Quebra-Quilos"
+ },
+ "greve": {
+  "aviso": "Janeiro de 1881. Chegou recado de Fortaleza, de José Napoleão e Tia Simoa: um navio vem buscar gente para vender no Sul. A praia quer parar. Falta convencer três jangadeiros.",
+  "gente": {
+   "vicente": {
+    "nome": "Vicente",
+    "rua": "Mar bom, doutor. Dia ruim.",
+    "fala": "O comerciante paga dobrado para embarcar essa gente. Dobrado, doutor. Eu tenho cinco meninos.",
+    "opcoes": [
+     {
+      "texto": "\"E quanto ele paga por um dos seus cinco?\"",
+      "convencer": true,
+      "sim": "(Ele olha os meninos correndo na areia e demora.) Não precisava falar assim. Precisava. Eu paro.",
+      "nao": "Isso é conversa de quem almoçou, doutor. Volte amanhã."
+     },
+     {
+      "texto": "Deixar comida para a casa dele     (12 moedas)",
+      "custo": 12,
+      "sim": "Se os meninos comem, eu paro. Não é pelo senhor. É que agora eu posso."
+     }
+    ]
+   },
+   "gregorio": {
+    "nome": "Gregório",
+    "rua": "Seis paus e um pano. Não vá pisar, doutor.",
+    "fala": "Se eu cruzar os braços, a capitania me toma a jangada. A mão já está ruim. Sem jangada, sobra o quê?",
+    "opcoes": [
+     {
+      "texto": "Cuidar da mão dele enquanto conversam",
+      "convencer": "medicina",
+      "sim": "(Ele abre e fecha a mão.) Faz um ano que ela não fechava. Pois hoje ela fecha, e não pega em remo.",
+      "nao": "Ainda dói. Deixe quieto. Amanhã o senhor olha de novo."
+     },
+     {
+      "texto": "\"Uma jangada eles tomam. A praia inteira, não.\"",
+      "convencer": true,
+      "sim": "A praia inteira. Nunca contei desse jeito. Conte comigo.",
+      "nao": "Bonito. Mas a jangada é minha, e a frase é sua."
+     }
+    ]
+   },
+   "germana": {
+    "nome": "Mãe Germana",
+    "rua": "Meu filho rema. Quem manda no remo sou eu.",
+    "fala": "Embarcaram a minha irmã aqui, no ano de 79. Foi o meu filho que remou. Ele não sabia quem era. Eu sabia, e cheguei tarde.",
+    "opcoes": [
+     {
+      "texto": "Ficar calado ao lado dela",
+      "sim": "(Um bom tempo de mar.) Pode dizer a Napoleão que o meu filho não rema. Nem amanhã, nem nunca mais."
+     },
+     {
+      "texto": "\"Conte isso aos outros, lá na praia.\"",
+      "convencer": true,
+      "sim": "Contar dói mais do que calar. Está bem. Eu conto.",
+      "nao": "Hoje, não, doutor. Hoje eu só olho."
+     }
+    ]
+   }
+  },
+  "depois": "Está combinado. Agora é todo mundo no mesmo dia.",
+  "falta": "Ainda falta gente, doutor. Um só, eles prendem. Tem de ser a praia toda, e no mesmo dia.",
+  "comecar": "\"Então é hoje.\"",
+  "rua": "O navio está ali, doutor. Olhe bem. É só madeira esperando braço."
+ },
+ "senhores": {
+  "Honorio": "ao Coronel Honório",
+  "Teodorico": "ao Coronel Teodorico",
+  "Hermengarda": "a Dona Hermengarda",
+  "Florencio": "ao Coronel Florêncio"
+ }
+}

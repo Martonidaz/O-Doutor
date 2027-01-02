@@ -84,6 +84,7 @@ var dupla := preload("res://vila/dupla.gd").new()  # os dois protagonistas, e a 
 var relogio := preload("res://vila/relogio.gd").new()  # faz a hora andar e o dia virar
 var passeio := preload("res://vila/passeio.gd").new()  # mostra a casa e o consultório
 var politica := preload("res://vila/politica.gd").new()  # eleições, coronéis e o complô deles
+var cativeiro := preload("res://vila/cativeiro.gd").new()  # quem é cativo, quem é livre, o castigo e as revoltas
 var caminhos := preload("res://vila/caminhos.gd").new()  # bandido, santo, coronel e o resto, e com quem o doutor se casa
 @onready var legenda: Label = %Legenda
 var na_mao: RigidBody3D  # o objeto que o médico carrega
@@ -184,6 +185,7 @@ func _ready() -> void:
 	noticias.text += propriedade.noticia()
 	noticias.text += politica.noticia()
 	noticias.text += caminhos.noticia()
+	noticias.text += cativeiro.noticia()
 	noticias.text += bau.noticia()  # depois da cena, que pode ter mudado o ano
 	noticias.text += "".join(Partida.avisos.map(func(chave: String) -> String: return "\n" + aviso(chave)))
 	campo.comecar(self)
@@ -213,6 +215,9 @@ func _ready() -> void:
 	caminhos.name = "Caminhos"
 	add_child(caminhos)
 	caminhos.comecar(self)
+	cativeiro.name = "Cativeiro"
+	add_child(cativeiro)
+	cativeiro.comecar(self)
 	if Partida.atendidos_ontem > 0:
 		# De manhã, quem discorda do que você fez ontem espera na sua porta.
 		var insistente: Node3D = $Moradores/Celeste if Partida.vendas_ontem > 0 else $Moradores/Salustiano
@@ -282,6 +287,9 @@ func aviso(chave: String) -> String:
 		var conhecido: bool = moradas.fichas.has(quem) or textos.nomes.has(quem)
 		return textos.mentira_apareceu.format({"nome": prosa.apelido(quem) if conhecido else "Alguém"})
 	var do_caminho: String = caminhos.aviso(chave)
+	var do_cativeiro: String = cativeiro.aviso(chave)
+	if do_cativeiro:
+		return do_cativeiro
 	return do_caminho if do_caminho else textos.avisos.get(chave, chave)
 
 
@@ -367,6 +375,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(ritos.alvos())
 	lista.append_array(politica.alvos())
 	lista.append_array(caminhos.alvos())
+	lista.append_array(cativeiro.alvos())
 	lista.append_array(perigo.alvos_do_bolso())
 	lista.append_array(dupla.alvos())
 	lista.append_array(maleta.alvos())
@@ -625,6 +634,7 @@ func andar_o_dia(de_uma_vez := false) -> void:
 		ritos.reunir()
 	vida.povoar()
 	caminhos.arrumar()
+	cativeiro.arrumar()
 	moradas.recolher()
 	joao.arrumar()
 	comercio.recolher()

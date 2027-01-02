@@ -58,6 +58,7 @@ var folclore := falta
 var propriedade := falta
 var politica := falta
 var caminhos := falta
+var cativeiro := falta
 var borboleta := {"socorro": falta}
 
 

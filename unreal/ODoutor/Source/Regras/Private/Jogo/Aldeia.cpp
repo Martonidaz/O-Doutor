@@ -580,6 +580,7 @@ static const Campos<Aldeia>& campos_Aldeia() {
 		{"propriedade", campo<&Aldeia::propriedade>()},
 		{"politica", campo<&Aldeia::politica>()},
 		{"caminhos", campo<&Aldeia::caminhos>()},
+		{"cativeiro", campo<&Aldeia::cativeiro>()},
 		{"borboleta", campo<&Aldeia::borboleta>()},
 		{"abriu_consulta", {[](const Aldeia& e) -> Var { return const_cast<Aldeia&>(e).abriu_consulta.valor(); }, nullptr}},
 		{"amanheceu", {[](const Aldeia& e) -> Var { return const_cast<Aldeia&>(e).amanheceu.valor(); }, nullptr}},
