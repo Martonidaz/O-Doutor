@@ -39,6 +39,7 @@ const Caminhos = preload("res://regras/caminhos.gd")
 const Namoro = preload("res://regras/namoro.gd")
 const Crimes = preload("res://regras/crimes.gd")
 const Dupla = preload("res://regras/dupla.gd")
+const Andancas = preload("res://regras/andancas.gd")
 
 # Trocou quem está na mão do jogador, ou começou outra partida: os textos e as vozes mudam junto.
 signal protagonista_mudou
@@ -156,7 +157,7 @@ const GUARDADOS: Array[String] = ["dia", "dinheiro", "honra", "fama", "pontos", 
 	"mentiras", "pedidos",
 	"fome", "sede", "doente", "cama", "acertos", "tratados",
 	"asseio", "de_pijama", "ressaca",
-	"arma", "chumbo", "brigas", "jogos",
+	"arma", "chumbo", "brigas", "jogos", "andancas",
 	"mapa_visto", "jornada", "levando",
 	"posses", "emprestados", "bichos",
 	"semente", "cronica", "ondas", "passaram", "teia", "ecos", "obras", "mudancas", "incendios", "acaso_de_hoje", "acasos_vistos",
@@ -234,6 +235,7 @@ var cama: int  # quantas noites faltam para ela passar sozinha
 var folego := 1.0  # de 0 a 1. Não vai para o arquivo
 var corpo := RandomNumberGenerator.new()  # um dado só do corpo, para não mudar os outros sorteios
 var jogos: Dictionary  # partidas ganhas em cada mesa, em regras/mesas.gd
+var andancas: Dictionary  # os lugares, os achados, as folhas e os desenhos de regras/andancas.gd
 var mapa_visto: PackedByteArray  # um número para cada quadrado do mapa: 1 é visto
 var jornada: Dictionary  # o id e a etapa em que está. FEITA é acabada
 var levando: Dictionary  # quem ou o que vai no animal: missao, tipo, nome e em qual bicho
@@ -396,6 +398,7 @@ func comecar(quem := Dupla.ELE, nomes: Array = Dupla.NOMES) -> void:
 	tratados = 0
 	folego = 1.0
 	jogos = {}
+	andancas = Andancas.nova()
 	mapa_visto = Descoberta.novo()
 	jornada = {}
 	levando = {}
@@ -573,7 +576,7 @@ func carregar() -> bool:
 		# Um arquivo de uma versão antiga pode não ter todos os campos.
 		if not tudo.has(nome):
 			continue
-		if nome in ["pontos", "mala", "asseio", "campo"]:
+		if nome in ["pontos", "mala", "asseio", "campo", "andancas"]:
 			get(nome).merge(tudo[nome], true)  # o que ainda não existia fica como em comecar()
 		else:
 			set(nome, tudo[nome])

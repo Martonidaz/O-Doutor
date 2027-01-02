@@ -102,6 +102,7 @@ struct REGRAS_API Partida : Objeto {
 	Fixo folego = 1.0;
 	Fixo corpo = novo<Dado>();
 	Var jogos = Var::dicio({});
+	Var andancas = Var::dicio({});
 	Var mapa_visto = Var::bytes();
 	Var jornada = Var::dicio({});
 	Var levando = Var::dicio({});

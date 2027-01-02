@@ -268,6 +268,13 @@ func ninguem_no_mesmo_lugar() -> void:
 		parados["mestre: " + mestre] = load("res://vila/caminhos.gd").MESTRES[mestre][0]
 	for mesa: String in load("res://regras/mesas.gd").LISTA:
 		parados["mesa: " + mesa] = load("res://regras/mesas.gd").LISTA[mesa].onde
+	for jogo: String in load("res://regras/passatempos.gd").LISTA:
+		parados["passatempo: " + jogo] = load("res://regras/passatempos.gd").LISTA[jogo].onde
+	var andancas: GDScript = load("res://regras/andancas.gd")
+	for achado: String in andancas.ACHADOS:
+		parados["achado: " + achado] = andancas.onde(achado)
+	for i: int in andancas.FOLHAS.size():
+		parados["folha %d" % i] = andancas.FOLHAS[i]
 	for bicho: String in load("res://regras/posse.gd").LISTA:
 		parados["pasto: " + bicho] = load("res://regras/posse.gd").LISTA[bicho].pasto
 	var pontos := {}

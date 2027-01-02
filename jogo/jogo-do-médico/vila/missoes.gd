@@ -9,6 +9,7 @@ const Pessoa = preload("res://vila/pessoa.tscn")
 const Aparencia = preload("res://vila/aparencia.gd")
 const Materiais = preload("res://vila/materiais.gd")
 const Letreiro = preload("res://vila/letreiro.gd")
+const Andancas = preload("res://regras/andancas.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const CORES := {"estranho": Color("ffd23f"), "pedido": Color("8fe0ff"), "trama": Color("ff9a5c"), "rival": Color("c9a0ff"), "segredo": Color("ff7a7a")}
 const CHEGOU := 3.5  # metros: a que distância do fim do caminho a pessoa já está entregue
@@ -175,6 +176,9 @@ func montar(id: String, nome: String, passo: Dictionary) -> void:
 			for i in passo.get("roda", []).size():  # quem veio ver fica em meia-lua, atrás
 				var volta: float = PI * (0.12 + 0.76 * i / (passo.roda.size() - 1))
 				boneco_novo(cena, passo.roda[i], cena.alvo.global_position + Vector3(cos(volta) * 3.4, 0, -sin(volta) * 2.6), {})
+		"jogo":
+			cena.alvo = vila.passatempos.rivais[passo.jogo]  # o rival de sempre, onde ele já está
+			letreiro(cena, id, cena.alvo, false)
 		"conduzir":
 			var junto := por_andarilho(cena, passo.leva, vila.jogador.global_position + lado_livre())
 			if passo.has("com"):
@@ -232,6 +236,8 @@ func por_pessoa(id: String, cena: Dictionary, quem: String) -> Node3D:
 func ficha_de(quem: String, passo := {}) -> Dictionary:
 	if passo.has("gente"):
 		return passo.gente
+	if passo.has("jogo"):
+		return {"nome": vila.passatempos.textos.lugares[passo.jogo].rival}
 	if tudo.gente.has(quem):
 		return tudo.gente[quem]
 	return {"nome": vila.moradas.fichas[quem].nome}
@@ -371,6 +377,11 @@ func vigiar(id: String, delta: float) -> void:
 				cena.alvo.set_physics_process(false)
 		"emboscada":
 			vigiar_emboscada(id, cena)
+		"juntar":
+			if Andancas.tem(Partida, passo.pede):
+				avancar(id, passo.vai)
+				Som.tocar("folhas")
+				vila.noticias.text += "\n" + fichas[id].passos[passo.vai].objetivo
 
 
 func falhar(id: String) -> void:
@@ -464,7 +475,7 @@ func alvos() -> Array[Dictionary]:
 		if not is_instance_valid(cena.alvo):
 			continue  # saiu do trabalho agora mesmo: vigiar() acha onde a pessoa está
 		match passo.tipo:
-			"conversa":
+			"conversa", "jogo":
 				lista.append({"no": cena.alvo, "dica": passo.get("dica", textos.falar.format({"nome": nome_de(passo.com, passo)})),
 					"acao": abrir.bind(id), "alcance": 1.8 if cena.alvo.name == "Frente" else 2.6, "cede": -0.7})
 			"procurar":
@@ -521,7 +532,7 @@ func abrir(id: String) -> void:
 		Som.tocar(passo.som)
 	if na_porta:
 		await vila.moradas.abrir_a_porta(passo.com)
-	elif passo.tipo == "conversa" or passo.tipo == "conduzir":
+	elif passo.tipo in ["conversa", "conduzir", "jogo"]:
 		var com_quem: Node3D = cena.junto.boneco if passo.has("chega") else cena.alvo
 		if passo.tipo == "conduzir" and cena.junto.na_garupa and vila.jogador.cavalo:
 			vila.jogador.apear()
@@ -535,8 +546,17 @@ func abrir(id: String) -> void:
 		mostrar(id, passo.fala, [opcao(textos.seguir, ler_carta.bind(id))])
 	elif passo.has("rodadas"):
 		mostrar(id, passo.fala, [opcao(textos.seguir, rodada.bind(id, 0, 0))])
+	elif passo.tipo == "jogo":
+		mostrar(id, passo.fala, [opcao(passo.comecar, disputar.bind(id)), opcao(textos.voltar, adiar.bind(id))])
 	else:
 		mostrar(id, passo.fala, respostas(id))
+
+
+# Um passatempo de rua que vale a missão. O resultado, 1, 0 ou -1, escolhe o fim como os pontos de uma carta.
+func disputar(id: String) -> void:
+	var passo: Dictionary = cenas[id].ficha
+	var fim: int = await vila.passatempos.abrir_tela(passo.jogo, nome_de(passo.com, passo), passo.get("a_mais", 0.0))
+	concluir(id, Regras.resultado(passo.resultados, fim))
 
 
 func mostrar(id: String, texto: String, opcoes: Array, titulo := "") -> void:
@@ -693,6 +713,10 @@ func detalhes(id: String, passo: Dictionary) -> String:
 		partes.append(textos.tempo.format({"falta": ceili(cena.tempo)}))
 	if passo.get("fragil", false):
 		partes.append(textos.rachadura.format({"quanto": roundi(cena.rachadura * 100)}))
+	if passo.tipo == "juntar":
+		for colecao: String in passo.pede:
+			if passo.pede[colecao] is float:
+				partes.append(textos.juntou.format({"tem": Andancas.quantos(Partida, colecao), "total": int(passo.pede[colecao])}))
 	if passo.tipo == "seguir":
 		partes.append(textos.desconfia.format({"quanto": roundi(cena.alvo.desconfianca * 100)}))
 	if passo.tipo == "conduzir" and cena.junto.perdido():

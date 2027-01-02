@@ -5,7 +5,7 @@ extends SceneTree
 
 const Som = preload("res://som/som.gd")
 const Regras = preload("res://regras/missoes.gd")
-const PARTES: Array[String] = ["lugares", "ofertas", "carta", "fragil", "conduzir", "seguir", "procurar", "emboscada", "festa", "tudo", "vozes"]
+const PARTES: Array[String] = ["lugares", "ofertas", "carta", "fragil", "conduzir", "seguir", "procurar", "emboscada", "festa", "disputa", "juntar", "tudo", "vozes"]
 
 var falhas := 0
 var partida: Node
@@ -317,6 +317,39 @@ func festa() -> void:
 		await escolher(0)
 		await escolher(0)
 		conferir("e acaba", await esperar(livre) and Regras.acabou(partida.missoes, "cochichos"))
+
+
+# Uma missão que se resolve num passatempo de rua: perder custa e deixa tentar de novo, ganhar leva adiante.
+func disputa() -> void:
+	for caso: Array in [[-1, "disputa", 57], [0, "disputa", 60], [1, "devolver", 60]]:
+		await abrir(5, 1, {"burro_da_aposta": "disputa"})
+		conferir("quem espera é o rival de sempre", await falar("burro_da_aposta") and missoes.cenas.burro_da_aposta.alvo == vila.passatempos.rivais.queda)
+		conferir("o painel diz o nome dele e oferece a mesa", vila.painel.get_node("%Titulo").text == "Zé Bigorna" and botoes().size() == 2)
+		await escolher(0)
+		conferir("abre a queda de braço", vila.lugar_da_consulta.get_child_count() == 1)
+		vila.lugar_da_consulta.get_child(0).terminou.emit(caso[0])
+		await quadros(5)
+		await escolher(0)
+		conferir("resultado %d leva a %s" % [caso[0], caso[1]], await esperar(livre) and passo("burro_da_aposta") == caso[1] and partida.dinheiro == caso[2])
+
+
+# As missões que pedem uma coleção andam sozinhas quando ela fica pronta, mesmo que já estivesse pronta antes.
+func juntar() -> void:
+	await abrir(5, 1, {"naturalista": "inicio"})
+	conferir("Vogel espera", await falar("naturalista"))
+	await escolher(0)
+	await escolher(0)
+	conferir("e dá o caderno de campo", await esperar(livre) and "caderno_de_campo" in partida.itens and passo("naturalista") == "desenhar")
+	await quadros(40)
+	conferir("o canto da tela conta", "0 de 5" in missoes.placar.text)
+	partida.andancas.desenhos.assign(["calango", "urubu", "teiu", "tatu"])
+	await quadros(40)
+	conferir("quatro ainda não bastam", passo("naturalista") == "desenhar" and "4 de 5" in missoes.placar.text)
+	partida.andancas.desenhos.append("raposa")
+	conferir("com cinco, é hora de mostrar", await esperar(func() -> bool: return passo("naturalista") == "entregar", 100))
+	await abrir(5, 1, {"ouro_do_holandes": "gruta"})
+	partida.andancas.achados.append("arca")
+	conferir("quem já achou a arca só precisa contar", await esperar(func() -> bool: return passo("ouro_do_holandes") == "volta", 100))
 
 
 # Abre cada conversa de cada missão no jogo de verdade e escolhe cada resposta.

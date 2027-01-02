@@ -91,7 +91,7 @@ func pode() -> bool:
 	var medico: CharacterBody3D = vila.jogador
 	return not trocando and not vila.relogio.virando and medico.ativo and not vila.conversando and not vila.ocupado and vila.na_mao == null \
 		and medico.cavalo == null and not medico.nadando and medico.guarda_ha < 0 and medico.destino == Vector3.INF \
-		and not vila.moradas.dentro and not vila.tiroteio.ligado and not vila.perigo.encerrado \
+		and not vila.moradas.dentro and vila.andancas.gruta == null and not vila.tiroteio.ligado and not vila.perigo.encerrado \
 		and vila.perigo.briga.adversario() == null and not vila.perigo.roda.ligada and not vila.perigo.perseguido() \
 		and vila.perigo.escolha.opcoes.is_empty() and vila.campo.pesca.estado == "" and vila.borboleta.socorro.queima <= 0 \
 		and Partida.levando.is_empty() and not vila.missoes.leva_alguem()

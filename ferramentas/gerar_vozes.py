@@ -381,6 +381,7 @@ def falas_do_jogo():
         por(papel, grito, em_cena)
 
     falas_do_comercio(por)
+    falas_das_andancas(por)
     falas_do_campo(por)
     falas_do_contador(por, vila["nomes"]["Joao"])
     falas_da_politica(todas, por, vila["nomes"])
@@ -609,6 +610,11 @@ def falas_do_comercio(por):
     for mesa in ler("jogos")["mesas"].values():
         for texto in [*mesa["falas"], mesa["ganhou"], mesa["perdeu"], mesa["empatou"], *mesa["conversa"]]:
             por(mesa["rival"], texto, em_cena)
+    for lugar in ler("passatempos")["lugares"].values():
+        for texto in [*lugar["falas"], lugar["ganhou"], lugar["perdeu"], lugar["empatou"], *lugar["conversa"]]:
+            por(lugar["rival"], texto, em_cena)
+    for pergunta in ler("passatempos")["adivinhas"]["perguntas"]:
+        por(ler("passatempos")["lugares"]["adivinhas"]["rival"], pergunta["pergunta"], em_cena)
     festa = ler("festa")
     beijo, pescaria, elenco = festa["beijo"], festa["pescaria"], festa["elenco"]
     for texto in (beijo["convite"], beijo["bebado"], beijo["render"]):
@@ -626,6 +632,15 @@ def falas_do_comercio(por):
                         por(elenco[fim.get("quem", passo["quem"])]["nome"], fim["fim"], em_cena)
     for grito in festa["quadrilha"]:
         por(festa["marcador"], grito, em_cena)
+
+
+def falas_das_andancas(por):
+    """O que se lê em vila/andancas.gd: o narrador examina, e o poeta diz os próprios versos."""
+    andancas = ler("andancas")
+    for achado in [*andancas["achados"].values(), *andancas["bichos"].values()]:
+        por("Narrador", achado["texto"], em_cena)
+    for folha in andancas["folhas"]:
+        por("Romão do Vento", folha, em_cena)
 
 
 def falas_do_campo(por):
@@ -813,6 +828,8 @@ def falas_das_missoes(todas, nomes):
             return "Narrador"
         if id in casas:
             return casas[id].get("nome") or nomes.get(id) or pacientes[id]
+        if "jogo" in passo:
+            return ler("passatempos")["lugares"][passo["jogo"]]["rival"]
         return passo.get("gente", missoes["gente"].get(id))["nome"]
 
     for missao in missoes["missoes"]:

@@ -47,7 +47,7 @@ static func rastros_de(dia: int) -> Array[Dictionary]:
 static func passa(ponto: Vector3) -> bool:
 	# Na primeira vila as casas vão até x = 32. Nas outras, a rua tem uma casa de cada lado.
 	var na_vila := absf(ponto.x) < (32.0 if ponto.z < 34 else 5.0 if ponto.z < 115 else 13.0)
-	return not na_vila and absf(ponto.x) < 53 and ponto.z > -42 and ponto.distance_to(Lugares.LISTA.acude.centro) > 12.0 and not Lugares.na_lavoura(ponto)
+	return not na_vila and absf(ponto.x) < 53 and ponto.z > -42 and ponto.distance_to(Lugares.LISTA.acude.centro) > 12.0 and not Lugares.na_lavoura(ponto) and not Lugares.Andancas.num_lugar(ponto)
 
 
 # Oito direções; a primeira livre serve. A do dia vem na frente. Onde o bicho come, não pode haver nada.
