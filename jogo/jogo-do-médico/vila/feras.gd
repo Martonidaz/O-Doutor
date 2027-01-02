@@ -3,6 +3,8 @@ extends Node3D
 # O corpo e o bote estão em vila/bicho.gd, os números em regras/feras.gd e as frases em textos/feras.json.
 
 const Regras = preload("res://regras/feras.gd")
+const Despojos = preload("res://regras/despojos.gd")
+const Caca = preload("res://regras/caca.gd")
 const Bichos = preload("res://regras/bichos.gd")
 const Cidades = preload("res://regras/cidades.gd")
 const CORES := {"caititu": "4a423a", "onca": "b98a55", "pintada": "c8944a", "cobra": "7a6238", "jacare": "4c5638", "teiu": "4a4a3c"}
@@ -91,7 +93,7 @@ func caiu(bicho: Node3D) -> void:
 		return resolver(bicho, "deixar")  # há coisa mais urgente
 	var opcoes: Array[Dictionary] = [
 		{"texto": textos.cuidar, "acao": resolver.bind(bicho, "cuidar")},
-		{"texto": textos.couro.format({"n": int(Regras.LISTA[bicho.tipo].couro)}), "acao": resolver.bind(bicho, "couro")},
+		{"texto": textos.couro.format({"lista": vila.propriedade.coisas(Despojos.DEIXA[bicho.tipo])}), "acao": resolver.bind(bicho, "couro")},
 		{"texto": textos.deixar, "acao": resolver.bind(bicho, "deixar")}]
 	vila.perigo.escolha.mostrar(textos.nomes[bicho.tipo], textos.caiu, opcoes, PARA_DECIDIR, resolver.bind(bicho, "deixar"),
 		func() -> bool: return is_instance_valid(bicho) and vila.distancia(bicho) < 6.0)
@@ -107,10 +109,13 @@ func resolver(bicho: Variant, como: String) -> void:
 			vila.noticias.text = textos.cuidou
 			bicho.levantar()
 		"couro":
-			var paga := int(Regras.LISTA[bicho.tipo].couro)
-			Partida.dinheiro += paga
-			Som.tocar("moeda")
-			vila.noticias.text = textos.levou.format({"n": paga})
+			Despojos.levar(bicho.tipo, Partida)
+			Som.tocar("folhas", null, 0.8)
+			vila.noticias.text = textos.levou.format({"lista": vila.propriedade.coisas(Despojos.DEIXA[bicho.tipo])})
+			# Quem só fugia conta na semana da caça: matar demais fecha o mato.
+			if Despojos.FOLEGO.has(bicho.tipo) and Caca.contar(Partida):
+				vila.noticias.text += vila.campo.textos.caca.demais
+				vila.campo.caca.fechar()
 			bicho.queue_free()
 		_:
 			vila.noticias.text = textos.deixou

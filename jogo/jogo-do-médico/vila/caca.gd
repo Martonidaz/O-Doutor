@@ -3,6 +3,7 @@ extends Node3D
 # Ele come e levanta a cabeça. Quem anda na hora errada fica sem almoço. As contas estão em regras/caca.gd.
 
 const Caca = preload("res://regras/caca.gd")
+const Despojos = preload("res://regras/despojos.gd")
 const Movimento = preload("res://regras/movimento.gd")
 const Plantas = preload("res://vila/plantas.gd")
 const Boi = preload("res://vila/boi.gd")
@@ -262,7 +263,7 @@ func decidir(caca: Dictionary) -> void:
 	var nomes: Dictionary = textos.bichos[caca.bicho]
 	var texto: String = textos.pegou.format(nomes) + ("\n\n" + textos.cria.format(nomes) if caca.cria else "")
 	var opcoes: Array[Dictionary] = [
-		{"texto": textos.levar.format({"n": Caca.BICHOS[caca.bicho].carne}), "acao": func() -> void:
+		{"texto": textos.levar.format({"n": Despojos.DEIXA[caca.bicho].caca}), "acao": func() -> void:
 			vila.fechar_painel()
 			guardar(caca.bicho, caca.cria)},
 		{"texto": textos.soltar, "sai": true, "acao": func() -> void:
@@ -279,9 +280,14 @@ func guardar(bicho: String, cria: bool) -> void:
 	campo.avisar((textos.levou_cria if cria else textos.levou) + (textos.demais if demais else ""))
 	campo.anotar(Partida, "cacou")
 	if demais:
-		Som.tocar("assobio")
-		for rastro in rastros:
-			sumir(rastro)
+		fechar()
+
+
+# O Caipora assobia, e os rastros de hoje somem.
+func fechar() -> void:
+	Som.tocar("assobio")
+	for rastro in rastros:
+		sumir(rastro)
 
 
 func olhar_arapuca() -> void:

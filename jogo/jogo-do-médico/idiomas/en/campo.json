@@ -127,7 +127,6 @@
 	"É {ela}, e tem leite. Em algum lugar aqui perto há filhotes esperando.": "It is {ela}, and she has milk. Somewhere near here there are young ones waiting.",
 	"Levar para a panela     ({n} de caça)": "Take it to the pot     ({n} of game)",
 	"Abrir a mão": "Open your hand",
-	"Hoje tem carne na sua mesa.": "Today there is meat on your table.",
 	"Hoje tem carne na sua mesa. No mato, alguém vai esperar até de noite.": "Today there is meat on your table. In the brush, someone will wait until nightfall.",
 	"Ele some antes de a mão fechar. Você fica com o cheiro de mato, e com a fome.": "It vanishes before the hand can close. You are left with the smell of the brush, and with your hunger.",
 	"Ela corre três passos, para e olha para trás. Depois vai para onde precisa ir.": "She runs three steps, stops and looks back. Then she goes where she has to go.",
@@ -202,5 +201,7 @@
 	"Babosa": "Aloe",
 	"Gergelim": "Sesame",
 	"Melancia": "Watermelon",
-	"Cana": "Sugarcane"
+	"Cana": "Sugarcane",
+	" Você raspa e guarda as escamas: {n}.": " You scrape off the scales and keep them: {n}.",
+	"Hoje tem carne na sua mesa, e um couro miúdo na despensa.": "Tonight there is meat on your table, and a small hide in the pantry."
 }

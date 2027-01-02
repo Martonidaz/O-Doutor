@@ -24,7 +24,8 @@ func comecar(dona: Node3D) -> void:
 	vila = dona
 	comercio = vila.comercio
 	textos = JSON.parse_string(FileAccess.get_file_as_string("res://textos/propriedade.json"))
-	textos.produtos.merge(textos.colheitas)  # na despensa e na venda, o da roça e o do tacho são uma lista só
+	for lista: String in ["colheitas", "despojos", "obras"]:  # na despensa e na venda, é uma lista só
+		textos.produtos.merge(textos[lista])
 	add_child(reforma)
 	reforma.comecar(vila)
 	for tipo: String in Partida.veiculos:
@@ -209,6 +210,8 @@ func opcoes_da_loja(loja: String) -> Array[Dictionary]:
 		opcoes.append({"texto": textos.curral.animais, "acao": animais.bind(loja)})
 	if dados.get("veiculos", false):
 		opcoes.append({"texto": textos.curral.veiculos, "acao": veiculos.bind(loja)})
+	if dados.get("compra_couro", false):
+		opcoes.append({"texto": textos.oficio.vender_couro, "acao": vender_produtos.bind(loja)})
 	if dados.get("compra_produtos", false):
 		opcoes.append({"texto": textos.oficio.vender, "acao": vender_produtos.bind(loja)})
 	if not dados.get("da_festa", false):
@@ -402,35 +405,59 @@ func alvos() -> Array[Dictionary]:
 
 # Entram no painel da bancada, em vila.gd.
 func opcoes_da_bancada() -> Array[Dictionary]:
-	return [{"texto": textos.oficio.abrir, "acao": tacho.bind(0)}, {"texto": textos.oficio.usar, "acao": despensa}]
+	return [{"texto": textos.oficio.abrir, "acao": tacho.bind(0)},
+		{"texto": textos.oficio.abrir_couro, "acao": couro.bind(0)}, {"texto": textos.oficio.usar, "acao": despensa}]
 
 
 func quanto(coisa: String, n: int) -> String:
 	return "%s %d" % [textos.insumos[coisa], n]
 
 
+# "couro de jacaré 1, carne de caça 2"
+func coisas(lista: Dictionary) -> String:
+	return ", ".join(lista.keys().map(func(coisa: String) -> String: return quanto(coisa, lista[coisa])))
+
+
 func tacho(foco := 0) -> void:
+	oficina(Oficio.PRODUTOS, textos.oficio.titulo, textos.oficio.texto, Oficio.INSUMOS + ["ervas"], foco)
+
+
+# O banco de couro: peles, escamas e dentes viram coisa de usar ou de vender.
+func couro(foco := 0) -> void:
+	var tem: Array = (Oficio.DESPOJOS.keys() + ["correia", "cola"]).filter(func(coisa: String) -> bool: return Oficio.quanto_tem(coisa, Partida) > 0)
+	oficina(Oficio.OBRAS, textos.oficio.titulo_couro, textos.oficio.texto_couro if tem else textos.oficio.sem_couro, tem, foco)
+
+
+# As receitas de uma bancada. "insumos" é o que se conta no alto do painel.
+func oficina(receitas: Dictionary, titulo: String, texto: String, insumos: Array, foco: int) -> void:
 	var t: Dictionary = textos.oficio
 	var opcoes: Array[Dictionary] = []
-	for produto: String in Oficio.PRODUTOS:
-		var regra: Dictionary = Oficio.PRODUTOS[produto]
+	for produto: String in receitas:
+		var regra: Dictionary = receitas[produto]
 		var espera: String = "" if regra.dias == 0 else t.espera_um if regra.dias == 1 else t.espera.format(regra)
-		opcoes.append({"texto": t.opcao.format({"nome": textos.produtos[produto], "rende": regra.rende, "espera": espera,
-			"leva": ", ".join(regra.leva.keys().map(func(coisa: String) -> String: return quanto(coisa, regra.leva[coisa])))}),
+		if receitas == Oficio.OBRAS:  # aqui tudo rende um só: basta dizer quando
+			espera = espera.trim_prefix(", ") if espera else t.na_hora
+		opcoes.append({"texto": (t.opcao_couro if receitas == Oficio.OBRAS else t.opcao).format({"nome": textos.produtos[produto], "rende": regra.rende, "espera": espera,
+			"leva": coisas(regra.leva)}) if not Oficio.ja_tem(produto, Partida) else t.ja_tem.format({"nome": textos.produtos[produto]}),
 			"ativa": Oficio.pode_fazer(produto, Partida), "acao": fazer.bind(produto, opcoes.size())})
 	opcoes.append({"texto": textos.voltar, "acao": vila.abrir_bancada})
 	var tachos := Partida.descansando.map(func(um: Dictionary) -> String: return t.tacho.format({"nome": textos.produtos[um.produto], "dia": um.dia}))
-	vila.painel.mostrar(t.titulo, t.texto.format({
-		"insumos": ", ".join((Oficio.INSUMOS + ["ervas"]).map(func(coisa: String) -> String: return quanto(coisa, Oficio.quanto_tem(coisa, Partida)))),
+	vila.painel.mostrar(titulo, texto.format({
+		"insumos": ", ".join(insumos.map(func(coisa: String) -> String: return quanto(coisa, Oficio.quanto_tem(coisa, Partida)))),
 		"descansando": t.descansando.format({"lista": ", ".join(tachos)}) if tachos else ""}), opcoes, 1, foco)
 
 
 func fazer(produto: String, foco: int) -> void:
 	if not Oficio.pode_fazer(produto, Partida):
 		return
-	await vila.misturar_na_mesa(Oficio.PRODUTOS[produto].leva.has("ervas"))
+	await vila.misturar_na_mesa(Oficio.regra(produto).leva.has("ervas"))
 	Oficio.fazer(produto, Partida)
-	tacho(foco)
+	if not Oficio.OBRAS.has(produto):
+		tacho(foco)
+		return
+	if Oficio.OBRAS[produto].has("item") and Oficio.OBRAS[produto].item in Partida.itens:
+		comercio.vestir(Oficio.OBRAS[produto].item)  # ficou pronto na hora: já sai no corpo
+	couro(foco)
 
 
 func efeito(produto: String) -> String:
@@ -439,7 +466,7 @@ func efeito(produto: String) -> String:
 	for coisa: String in regra:
 		if textos.oficio.efeitos.has(coisa) and (coisa in ["vida", "embriaguez"] or Partida.has_method("alimentar")):
 			partes.append(textos.oficio.efeitos[coisa] if coisa == "embriaguez" else "%s %s%d" % [textos.oficio.efeitos[coisa], "+" if coisa == "vida" else "-", regra[coisa]])
-	return ", ".join(partes) if partes else textos.oficio.so_vender
+	return ", ".join(partes) if partes else textos.oficio.vender_ou_usar if Oficio.serve_de_insumo(produto) else textos.oficio.so_vender
 
 
 func despensa(foco := 0) -> void:
@@ -467,7 +494,8 @@ func despensa(foco := 0) -> void:
 func vender_produtos(loja: String, foco := 0) -> void:
 	var t: Dictionary = textos.oficio
 	var opcoes: Array[Dictionary] = []
-	for produto: String in Oficio.tudo():
+	var so_couro: bool = Comercio.LOJAS[loja].get("compra_couro", false)
+	for produto: String in Oficio.de_bicho() if so_couro else Oficio.tudo():
 		var tem := Oficio.quanto_tem(produto, Partida)
 		if tem > 0:
 			opcoes.append({"texto": t.vender_opcao.format({"nome": textos.produtos[produto], "n": tem, "valor": moedas(Oficio.preco(produto, Partida))}),
@@ -476,6 +504,6 @@ func vender_produtos(loja: String, foco := 0) -> void:
 					Som.tocar("moeda")
 					vender_produtos(loja, qual)})
 			opcoes[-1].acao = opcoes[-1].acao.bind(opcoes.size() - 1)
-	var texto: String = t.vender_texto if opcoes else t.nada
+	var texto: String = t.vender_texto if opcoes else t.nada_de_couro if so_couro else t.nada
 	opcoes.append({"texto": textos.voltar, "acao": comercio.mostrar.bind(loja)})
-	vila.painel.mostrar(t.vender, texto, opcoes, 1, foco)
+	vila.painel.mostrar(t.vender_couro if so_couro else t.vender, texto, opcoes, 1, foco)

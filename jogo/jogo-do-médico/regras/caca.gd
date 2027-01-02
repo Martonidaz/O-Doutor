@@ -2,15 +2,16 @@ extends RefCounted
 # A caça miúda: onde há rastro hoje, quando o bicho se assusta e o que a arapuca pega de noite.
 # Aqui só há contas. O bicho e as pegadas estão em vila/caca.gd.
 
+const Despojos = preload("res://regras/despojos.gd")
 const Habilidades = preload("res://regras/habilidades.gd")
 const Lugares = preload("res://regras/lugares.gd")
 const Roca = preload("res://regras/roca.gd")
 
-# "medo" é a distância, em metros, em que ele percebe quem se mexe. "carne" é quantas refeições dá.
+# "medo" é a distância, em metros, em que ele percebe quem se mexe. O que ele deixa está em regras/despojos.gd.
 const BICHOS := {
-	"prea": {"medo": 9.0, "correr": 6.5, "carne": 1, "sebo": 0, "cor": "7a6248", "tamanho": 0.75},
-	"moco": {"medo": 11.0, "correr": 7.5, "carne": 2, "sebo": 0, "cor": "6d6a66", "tamanho": 1.0},
-	"cutia": {"medo": 13.0, "correr": 8.5, "carne": 2, "sebo": 1, "cor": "9a5a2e", "tamanho": 1.35},
+	"prea": {"medo": 9.0, "correr": 6.5, "cor": "7a6248", "tamanho": 0.75},
+	"moco": {"medo": 11.0, "correr": 7.5, "cor": "6d6a66", "tamanho": 1.0},
+	"cutia": {"medo": 13.0, "correr": 8.5, "cor": "9a5a2e", "tamanho": 1.35},
 }
 # Onde um rastro pode começar: beira de caminho, em chão que Lugares.livre deixa livre. Cada dia tem dois.
 const RASTROS: Array[Vector3] = [Vector3(-32, 0, -8), Vector3(34, 0, 8), Vector3(-47, 0, 40), Vector3(34, 0, 48),
@@ -77,10 +78,12 @@ static func na_semana(partida: Object) -> int:
 
 # Devolve verdadeiro quando passou da conta: o mato se fecha por uns dias.
 static func levar(bicho: String, partida: Object) -> bool:
-	var regra: Dictionary = BICHOS[bicho]
-	partida.Oficio.por("caca", regra.carne, partida)
-	if regra.sebo > 0:
-		partida.Oficio.por("sebo", regra.sebo, partida)
+	Despojos.levar(bicho, partida)
+	return contar(partida)
+
+
+# Mais um bicho manso do mato que não volta. Veado, raposa e tatu, de vila/feras.gd, contam junto com a caça miúda.
+static func contar(partida: Object) -> bool:
 	partida.praticar("animais", partida.PONTOS_POR_USO)
 	partida.campo.caca.dias.append(partida.dia)
 	partida.campo.caca.dias = partida.campo.caca.dias.filter(func(dia: int) -> bool: return dia > partida.dia - 7)

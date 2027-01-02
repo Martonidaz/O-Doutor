@@ -191,7 +191,7 @@ func testar_peixes() -> void:
 	conferir("menos de um terço passa do peso do meio (%d%%)" % roundi(pesados / 50.0), absf(pesados / 5000.0 / 0.95 - 0.293) < 0.025, true)
 	partida.dia = 3
 	conferir("na seca o açude dá dois", Pesca.estoque("acude", partida), 2)
-	conferir("levar um peixe de 2 quilos dá três refeições", Pesca.levar({"peixe": "traira", "kg": 2.0, "forca": 1.3}, "acude", partida), {"postas": 3, "recorde": false})
+	conferir("levar um peixe de 2 quilos dá três refeições", Pesca.levar({"peixe": "traira", "kg": 2.0, "forca": 1.3}, "acude", partida), {"postas": 3, "escamas": 3, "recorde": false})
 	conferir("o maior de todos é recorde", Pesca.levar({"peixe": "traira", "kg": 2.4, "forca": 1.3}, "acude", partida).recorde, true)
 	conferir("e o açude acabou por hoje", [Pesca.estoque("acude", partida), Pesca.estoque("rio", partida)], [0, 3])
 	partida.ano = 1880
