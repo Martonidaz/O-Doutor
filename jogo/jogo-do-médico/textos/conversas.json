@@ -1,10 +1,10 @@
 {
   "Juca": [
     {
-      "fala": "Doutor, minha mula morreu e eu devo a sela. O senhor me empresta cinco moedas? Pago quando chover.",
+      "fala": "Doutor, minha mula morreu e eu devo a sela. O senhor me empresta cinco mil-réis? Pago quando chover.",
       "respostas": [
         {
-          "texto": "Dar as cinco moedas",
+          "texto": "Dar os cinco mil-réis",
           "fim": "\"Deus lhe pague, porque eu não sei quando pago.\"",
           "dinheiro": -5,
           "honra": 4,
@@ -158,7 +158,7 @@
         {
           "texto": "Dizer que a bolsa é sua",
           "jeito": "mentir",
-          "fim": "\"Eita, doutor, que alívio!\" Ele devolve e ainda agradece. São oito moedas. Ele contou.",
+          "fim": "\"Eita, doutor, que alívio!\" Ele devolve e ainda agradece. São oito mil-réis. Ele contou.",
           "dinheiro": 8,
           "honra": -10,
           "falha": {
@@ -210,7 +210,7 @@
               "fim": "\"Que está doendo.\" Ele se senta na calçada. \"Pronto. Decidiu ela.\""
             },
             {
-              "texto": "\"Barriga vazia pensa mal. Coma primeiro.\" Dar duas moedas",
+              "texto": "\"Barriga vazia pensa mal. Coma primeiro.\" Dar dois mil-réis",
               "fim": "Ele come devagar, sem falar. Depois limpa o prato com o dedo. \"Barriga cheia é outra coisa. Agora eu não quero ir nem até a feira.\"",
               "dinheiro": -2,
               "honra": 4
@@ -282,8 +282,8 @@
           "fim": "Ele ri tanto que precisa se escorar nela. \"Vou dizer isso para o coronel! Não, não vou. Vou só pensar perto dele.\""
         },
         {
-          "texto": "Oferecer cinco moedas pela mula, para não ver mais aquele olhar",
-          "fim": "\"Cinco? Por essa daí?\" Ele aceita, triste. De noite, a mula arrebenta a corda e volta para a casa de Juca. Ele lhe devolve duas moedas. As outras três ele comeu.",
+          "texto": "Oferecer cinco mil-réis pela mula, para não ver mais aquele olhar",
+          "fim": "\"Cinco? Por essa daí?\" Ele aceita, triste. De noite, a mula arrebenta a corda e volta para a casa de Juca. Ele lhe devolve dois mil-réis. Os outros três ele comeu.",
           "dinheiro": -5,
           "honra": -2
         }
@@ -361,7 +361,7 @@
           ]
         },
         {
-          "texto": "Dar três moedas para ele comprar o par em outro lugar",
+          "texto": "Dar três mil-réis para ele comprar o par em outro lugar",
           "fim": "Ele aparece no domingo com duas botinas de cores diferentes. \"Esta eu ganhei e esta eu comprei. Adivinhe qual dói.\"",
           "dinheiro": -3,
           "honra": 5,
@@ -548,7 +548,7 @@
         {
           "texto": "Exigir moedas pelo seu silêncio",
           "jeito": "intimidar",
-          "fim": "Ela desamarra um lenço e conta seis moedas. A moça fica. O lenço também ficou com você.",
+          "fim": "Ela desamarra um lenço e conta seis mil-réis. A moça fica. O lenço também ficou com você.",
           "dinheiro": 6,
           "honra": -14,
           "marca": "joana_segredo",
@@ -1018,7 +1018,7 @@
             },
             {
               "texto": "\"Vai custar caro.\"",
-              "fim": "\"Já juntei quatro moedas.\" Ela abre a mão. \"Falta quanto?\"",
+              "fim": "\"Já juntei quatro mil-réis.\" Ela abre a mão. \"Falta quanto?\"",
               "respostas": [
                 {
                   "texto": "Pôr mais cinco na mão dela",
@@ -1153,7 +1153,7 @@
   ],
   "Elias": [
     {
-      "fala": "A igreja tem um fundo para os doentes pobres. São dez moedas. Posso confiar ao senhor?",
+      "fala": "A igreja tem um fundo para os doentes pobres. São dez mil-réis. Posso confiar ao senhor?",
       "respostas": [
         {
           "texto": "Usar tudo com os doentes",
@@ -1206,7 +1206,7 @@
         {
           "texto": "Dizer que já gastou do próprio bolso e precisa repor",
           "jeito": "mentir",
-          "fim": "O padre junta duas moedas dele às dez. Dentro da mala, elas não fazem barulho diferente.",
+          "fim": "O padre junta dois mil-réis dele às dez. Dentro da mala, elas não fazem barulho diferente.",
           "dinheiro": 12,
           "honra": -12,
           "falha": {
@@ -1416,7 +1416,7 @@
           ]
         },
         {
-          "texto": "Oferecer duas moedas para saber quem é",
+          "texto": "Oferecer dois mil-réis para saber quem é",
           "fim": "Ele olha as moedas até você guardar de volta. Só que você já as tinha posto na caixa de esmola. \"Deus lhe pague\", ele diz. \"Eu é que não.\"",
           "dinheiro": -2,
           "honra": -6
@@ -1508,7 +1508,7 @@
       "respostas": [
         {
           "texto": "\"O telhado vale quanto, padre?\"",
-          "fim": "\"Duzentas moedas. Ou um sermão.\" Ele olha para cima. Cai um pingo bem no meio da testa. \"Está vendo? Até o telhado faz campanha.\"",
+          "fim": "\"Duzentos mil-réis. Ou um sermão.\" Ele olha para cima. Cai um pingo bem no meio da testa. \"Está vendo? Até o telhado faz campanha.\"",
           "respostas": [
             {
               "texto": "\"Diga que Deus não vota.\"",
@@ -1530,7 +1530,7 @@
           ]
         },
         {
-          "texto": "Dar dez moedas para começar o telhado",
+          "texto": "Dar dez mil-réis para começar o telhado",
           "fim": "Dez compram as primeiras telhas. No outro dia, Juca traz uma. Zefa traz três. Um menino traz um caco. \"É torto\", diz o padre, olhando o remendo, \"e é nosso.\"",
           "dinheiro": -10,
           "honra": 7,
@@ -1552,7 +1552,7 @@
   ],
   "Honorio": [
     {
-      "fala": "Gosto de homem prestativo. Escreva um papel dizendo que meu empregado está bom para o trabalho. Pago doze moedas.",
+      "fala": "Gosto de homem prestativo. Escreva um papel dizendo que meu empregado está bom para o trabalho. Pago doze mil-réis.",
       "respostas": [
         {
           "texto": "Examinar o homem antes de escrever",
@@ -1638,7 +1638,7 @@
         },
         {
           "texto": "Aceitar",
-          "fim": "Por uma semana, a vila paga pela água. Você recebe vinte moedas.",
+          "fim": "Por uma semana, a vila paga pela água. Você recebe vinte mil-réis.",
           "dinheiro": 20,
           "honra": -18,
           "fama": -4,
@@ -1772,7 +1772,7 @@
         },
         {
           "texto": "Usar isso: \"Seria uma pena se a vila soubesse.\"",
-          "fim": "Ele empurra seis moedas pela mesa. \"O senhor aprende ligeiro.\" Pela primeira vez, ele olha para você como um igual. Não é um elogio.",
+          "fim": "Ele empurra seis mil-réis pela mesa. \"O senhor aprende ligeiro.\" Pela primeira vez, ele olha para você como um igual. Não é um elogio.",
           "honra": -7,
           "dinheiro": 6
         }
@@ -1899,7 +1899,7 @@
           ]
         },
         {
-          "texto": "Atestar por escrito que são bem tratados, por dez moedas",
+          "texto": "Atestar por escrito que são bem tratados, por dez mil-réis",
           "fim": "Ele manda emoldurar. Meses depois, um jornal da capital cita \"o ilustre médico\" em defesa dos senhores de escravos. Escreveram o seu nome certinho.",
           "dinheiro": 10,
           "honra": -8,
@@ -1934,7 +1934,7 @@
           "fim": "Silêncio. Depois ele bate na mesa, encantado. \"Finalmente alguém me diz uma coisa na cara! Sente. Tome um café. Que tamanho de foguete?\""
         },
         {
-          "texto": "Oferecer um enterro bonito por vinte moedas adiantadas",
+          "texto": "Oferecer um enterro bonito por vinte mil-réis adiantados",
           "fim": "Ele paga e pede recibo. \"Se não houver choro, eu volto para reclamar.\" Você ri. Ele, não.",
           "dinheiro": 20,
           "honra": -8,
@@ -2551,7 +2551,7 @@
             },
             {
               "texto": "Vender duas garrafas",
-              "fim": "Seis moedas. O genro continua igual. A senhora, depois da garrafa, acha que ele melhorou muito.",
+              "fim": "Seis mil-réis. O genro continua igual. A senhora, depois da garrafa, acha que ele melhorou muito.",
               "dinheiro": 6,
               "honra": -5
             }
@@ -2709,7 +2709,7 @@
             },
             {
               "texto": "\"Quanto rende uma fila dessas?\"",
-              "fim": "Ele tem o número na ponta da língua. Depois tem vergonha de ter. \"Cinco moedas são suas\", diz, e larga o saquinho na sua mão como se queimasse.",
+              "fim": "Ele tem o número na ponta da língua. Depois tem vergonha de ter. \"Cinco mil-réis são seus\", diz, e larga o saquinho na sua mão como se queimasse.",
               "honra": -4,
               "dinheiro": 5
             }
@@ -2778,7 +2778,7 @@
               "respostas": [
                 {
                   "texto": "Pagar a farinha dele",
-                  "fim": "\"Seis moedas? Custou quatro!\" Ele fica com as seis na mão, brigando com ele mesmo. Devolve duas. Você acha que vai se lembrar disso mais do que ele.",
+                  "fim": "\"Seis mil-réis? Custou quatro!\" Ele fica com os seis na mão, brigando com ele mesmo. Devolve dois. Você acha que vai se lembrar disso mais do que ele.",
                   "dinheiro": -6,
                   "honra": 4
                 },
@@ -2792,7 +2792,7 @@
             },
             {
               "texto": "\"Venda só a parte de cima, bem devagar.\"",
-              "fim": "Ele divide o lucro com você. São quatro moedas. Uma mulher leva a serragem de graça, para o fogão. \"Essa pelo menos esquenta\", ela diz.",
+              "fim": "Ele divide o lucro com você. São quatro mil-réis. Uma mulher leva a serragem de graça, para o fogão. \"Essa pelo menos esquenta\", ela diz.",
               "honra": -5,
               "dinheiro": 4
             }
@@ -3210,7 +3210,7 @@
           ]
         },
         {
-          "texto": "Pagar duas moedas por um segredo",
+          "texto": "Pagar dois mil-réis por um segredo",
           "fim": "\"O homem do colete tem uma camisa com botão do coronel.\" Ela pega as moedas. \"E o senhor tem uma mancha de cachaça que não é de beber. É de encher garrafa.\" Ela sabia mais do que você queria comprar.",
           "dinheiro": -2,
           "honra": -4,
@@ -3481,7 +3481,7 @@
           "honra": -3
         },
         {
-          "texto": "Oferecer cinco moedas pela aliança",
+          "texto": "Oferecer cinco mil-réis pela aliança",
           "fim": "Ele quase aceita. Depois fecha a mão. \"Não. Do senhor, não. Do senhor eu esperava outra coisa.\" Uma velha compra o seu silêncio com um olhar. As moedas ficam no chão, e um menino corre.",
           "dinheiro": -5,
           "honra": -5
@@ -3631,7 +3631,7 @@
           "honra": 3
         },
         {
-          "texto": "Cobrar três moedas pela assinatura",
+          "texto": "Cobrar três mil-réis pela assinatura",
           "fim": "Eles têm três. Eram as três. O guarda carimba sem olhar para você. Depois põe um risco na coluna C, e não diz de quem é.",
           "dinheiro": 3,
           "honra": -9
@@ -3902,7 +3902,7 @@
           ]
         },
         {
-          "texto": "Dar duas moedas pela viagem",
+          "texto": "Dar dois mil-réis pela viagem",
           "fim": "\"Duas?\" Ele devolve uma. \"Essa paga a viagem. A outra é para eu não cantar, e eu ainda não decidi.\"",
           "conto": "acreditou",
           "dinheiro": -1,
@@ -4121,7 +4121,7 @@
                 },
                 {
                   "texto": "\"Eu o atendi em Quixadá. Está bem melhor, e mandou isto.\"",
-                  "fim": "Você põe duas moedas na mão dele. \"Eu sabia!\" Ele quase chora. \"Rapaz honesto. Morto, mas honesto.\"",
+                  "fim": "Você põe dois mil-réis na mão dele. \"Eu sabia!\" Ele quase chora. \"Rapaz honesto. Morto, mas honesto.\"",
                   "conto": "aumentou",
                   "dinheiro": -2,
                   "honra": 2

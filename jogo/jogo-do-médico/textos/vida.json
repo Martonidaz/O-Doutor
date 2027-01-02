@@ -72,7 +72,7 @@
       "titulo": "Casamento na capela",
       "texto": "{nome}{e_outro} estão diante do padre Elias. O altar tem uma vela, e a vela está torta.",
       "padre": "Eu vos declaro casados. E que a chuva, que não veio ao convite, venha ao batizado.",
-      "presente": "Dar 5 moedas de presente",
+      "presente": "Dar 5$000 de presente",
       "palmas": "Puxar as palmas",
       "ir": "Sair sem fazer barulho",
       "fim_presente": "As moedas passam da sua mão para a deles, e a banda, que é um homem só, toca mais alto.",
@@ -85,7 +85,7 @@
       "padre": "Do pó viemos, e nesta terra o pó não falta. Descanse, que aí embaixo é fresco.",
       "rezar": "Tirar o chapéu e ficar um minuto",
       "contar": "Contar uma lembrança boa",
-      "ajudar": "Deixar 3 moedas para a família",
+      "ajudar": "Deixar 3$000 para a família",
       "ir": "Ir embora",
       "fim_rezar": "Um minuto. Ninguém fala, e é a primeira vez que a vila concorda.",
       "fim_contar": "Você conta. Alguém ri no meio do choro, e o riso ajuda mais que a vela.",
@@ -94,7 +94,7 @@
     "partida": {
       "dica": "E   Despedir-se de {nome}",
       "convencer": "Pedir que fique",
-      "moedas": "Dar 5 moedas para a viagem",
+      "moedas": "Dar 5$000 para a viagem",
       "adeus": "Desejar boa viagem",
       "ir": "Deixar para depois",
       "fim": "{nome} ajeita a trouxa nas costas. Amanhã a casa vai estar vazia."

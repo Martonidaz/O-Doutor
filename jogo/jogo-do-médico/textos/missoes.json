@@ -127,7 +127,7 @@
 			"aviso": "Um homem de bigode encerado pergunta por você na rua. É Olegário, o sobrinho.", "objetivo": "Olegário, o sobrinho de Dona Nazinha, espera na rua.",
 			"fala": "Doutor, minha tia está variando. Deixar casa para lavadeira! Eu tenho aqui vinte razões de prata para o senhor escrever de novo, com mais juízo. O relógio pode ficar com o senhor.",
 			"respostas": [
-				{"texto": "Aceitar as vinte moedas e escrever de novo", "dinheiro": 20, "honra": -14, "fim": "Ele lê, sorri e lustra o bigode. \"O senhor tem letra de médico e coração de tabelião.\"", "vai": "leitura"},
+				{"texto": "Aceitar os vinte mil-réis e escrever de novo", "dinheiro": 20, "honra": -14, "fim": "Ele lê, sorri e lustra o bigode. \"O senhor tem letra de médico e coração de tabelião.\"", "vai": "leitura"},
 				{"texto": "Aceitar as moedas e não mudar nada", "jeito": "mentir", "dinheiro": 20, "honra": -2, "fama": 2, "fim": "Ele dobra o testamento sem ler, porque gente assim nunca lê. Vai descobrir no dia da leitura, na frente de todos.", "marca": "olegario_enganado", "vai": "leitura_certa",
 					"falha": {"fim": "\"Leia em voz alta, doutor.\" Você lê. Ele toma as moedas de volta e ainda leva uma sua. \"Pela aula.\"", "dinheiro": -1, "vai": "leitura_certa"}},
 				{"texto": "Dizer que ele ficou com o relógio, e que já é muito", "honra": 6, "intimidade": {"Nazinha": 6, "Rita": 6}, "fim": "\"O senhor vai se arrepender em ponto.\" O relógio, no bolso dele, continua marcando dez para as três.", "vai": "leitura_certa"}
@@ -182,7 +182,7 @@
 				{"texto": "Contar que correu", "honra": 5, "intimidade": {"Socorro": -4}, "fim": "\"A minha avó também quebrou um. Passou a vida dizendo que foi o gato.\" Ela junta os cacos no avental. \"Com isto eu faço outro. O barro não liga.\"", "acaba": "confessou"},
 				{"texto": "Dizer que já o recebeu rachado", "jeito": "mentir", "honra": -7, "fim": "Ela examina as próprias mãos e acredita. Fica uma semana sem fazer pote nenhum.", "intimidade": {"Socorro": 2}, "acaba": "mentiu",
 					"falha": {"fim": "\"Eu faço pote há trinta anos, doutor. Este aqui morreu correndo.\"", "honra": -7, "intimidade": {"Socorro": -20}, "acaba": "pego"}},
-				{"texto": "Dar seis moedas pelo pote", "dinheiro": -6, "honra": 1, "intimidade": {"Socorro": 3}, "fim": "\"Seis moedas pagam o barro.\" O resto ela não cobra. É pior.", "acaba": "pagou"}
+				{"texto": "Dar seis mil-réis pelo pote", "dinheiro": -6, "honra": 1, "intimidade": {"Socorro": 3}, "fim": "\"Seis mil-réis pagam o barro.\" O resto ela não cobra. É pior.", "acaba": "pagou"}
 			]
 		}
 	}
@@ -314,10 +314,10 @@
 	"passos": {
 		"inicio": {
 			"tipo": "conversa", "com": "Procopio",
-			"fala": "Chegue, doutor, chegue! Tenho chuva fina a duas moedas, chuva grossa a cinco e trovoada por encomenda. Só me falta um homem de ciência que assine embaixo. O senhor assina que gente está boa. Por que não assina que vai chover?",
+			"fala": "Chegue, doutor, chegue! Tenho chuva fina a dois mil-réis, chuva grossa a cinco e trovoada por encomenda. Só me falta um homem de ciência que assine embaixo. O senhor assina que gente está boa. Por que não assina que vai chover?",
 			"respostas": [
 				{"texto": "Comprar uma chuva grossa", "dinheiro": -5, "honra": 2, "fim": "Ele abre um pote vazio na direção do céu, tampa depressa e lhe entrega. \"Três dias, no máximo. Se vazar, não me responsabilizo.\"", "vai": "espera_chuva"},
-				{"texto": "Assinar o atestado, por dez moedas", "dinheiro": 10, "honra": -8, "fama": 3, "fim": "\"Atesto que chove.\" Até o meio-dia ele vende onze chuvas. O povo pobre paga com ovo.", "vai": "espera_fraude"},
+				{"texto": "Assinar o atestado, por dez mil-réis", "dinheiro": 10, "honra": -8, "fama": 3, "fim": "\"Atesto que chove.\" Até o meio-dia ele vende onze chuvas. O povo pobre paga com ovo.", "vai": "espera_fraude"},
 				{"texto": "Dizer ao povo que ele é um embusteiro", "honra": 4, "fama": -3, "fim": "O povo olha para ele, olha para você, e ninguém agradece. \"O senhor vende esperança em garrafa\", ele diz, baixinho. \"Eu vendo em pote. O pote é maior.\"", "vai": "espera_chuva"}
 			]
 		},
@@ -336,7 +336,7 @@
 			"tipo": "conversa", "com": "Procopio", "aviso": "Onze famílias querem saber da chuva que o doutor assinou.", "objetivo": "Mestre Procópio espera na entrada da vila, com a mala pronta.",
 			"fala": "Não choveu onde eles queriam, doutor. Eu já estou de mala pronta, que nisso sou profissional. O senhor não pode ir embora. O papel tem o seu nome. O meu está escrito a lápis.",
 			"respostas": [
-				{"texto": "Devolver o dinheiro às onze famílias", "dinheiro": -11, "honra": 9, "fama": 1, "fim": "Onze portas, onze moedas. Numa delas, a mulher recusa. \"Foram três dias bons, doutor. Eu pago por eles.\"", "acaba": "devolveu"},
+				{"texto": "Devolver o dinheiro às onze famílias", "dinheiro": -11, "honra": 9, "fama": 1, "fim": "Onze portas, onze mil-réis. Numa delas, a mulher recusa. \"Foram três dias bons, doutor. Eu pago por eles.\"", "acaba": "devolveu"},
 				{"texto": "Dizer ao povo que a chuva está atrasada", "jeito": "mentir", "honra": -6, "fim": "\"Atrasada!\" A palavra corre a rua como água. E ninguém mais pode desmentir, porque chuva sempre está.", "acaba": "atrasada",
 					"falha": {"fim": "Um menino lhe entrega o pote de volta. Está vazio, como sempre esteve. Ele faz questão de mostrar o fundo.", "honra": -6, "fama": -9, "boato": 8, "acaba": "pego"}}
 			]
@@ -369,7 +369,7 @@
 		"espera_mortos": {"tipo": "esperar", "dias": 3, "vai": "mortos", "objetivo": "Seu Felisberto descobriu as vantagens de estar morto."},
 		"mortos": {
 			"tipo": "conversa", "com": "Felisberto", "aviso": "Há seis homens de braços cruzados na frente do cemitério. Dizem que querem morrer no papel.", "objetivo": "Seu Felisberto trouxe amigos que também querem morrer.",
-			"fala": "Doutor, falei bem do senhor no além. Tenho aqui seis amigos que também querem falecer antes do imposto de agosto. Pagam três moedas por cabeça. O Quincas pergunta se dá para morrer só até sexta.",
+			"fala": "Doutor, falei bem do senhor no além. Tenho aqui seis amigos que também querem falecer antes do imposto de agosto. Pagam três mil-réis por cabeça. O Quincas pergunta se dá para morrer só até sexta.",
 			"respostas": [
 				{"texto": "Matar os seis, no papel", "dinheiro": 18, "honra": -9, "suspeita": 20, "fim": "Seis viúvas recebem visita de pêsames no mesmo dia. Uma delas gosta da ideia e não desfaz.", "acaba": "matou"},
 				{"texto": "Matar só os que não têm o que comer", "honra": 3, "suspeita": 8, "fama": 3, "fim": "São quatro. Os outros dois saem ofendidos de estar vivos.", "acaba": "matou_quatro"},
@@ -489,7 +489,7 @@
 			"respostas": [
 				{"texto": "Cortar", "dinheiro": 15, "honra": 2, "pratica": "medicina", "marca": "cortou_o_dedo", "fim": "Ele não grita. Olha o dedo na bacia como quem olha um parente difícil. \"Enterre longe de mim. Ele puxa conversa.\"", "vai": "espera"},
 				{"texto": "Dizer que não é o dedo que decide", "jeito": "convencer", "honra": 8, "fim": "\"Então quem é?\" Você não responde. Ele fica com a mão aberta, olhando para os cinco. \"É. Eu tinha medo de o senhor dizer isso.\"", "marca": "convenceu_o_pistoleiro", "vai": "espera",
-					"falha": {"fim": "\"O senhor nunca teve um dedo desses.\" Ele se levanta. No dia seguinte, um açougueiro da feira faz o serviço por duas moedas.", "honra": 2, "vai": "espera"}},
+					"falha": {"fim": "\"O senhor nunca teve um dedo desses.\" Ele se levanta. No dia seguinte, um açougueiro da feira faz o serviço por dois mil-réis.", "honra": 2, "vai": "espera"}},
 				{"texto": "Entregar o homem aos soldados", "dinheiro": 25, "honra": -8, "suspeita": -30, "fim": "Ele vê os soldados e não corre. \"O senhor podia ter cortado, doutor. Dava menos trabalho.\"", "acaba": "entregou"}
 			]
 		},
@@ -764,7 +764,7 @@
 				{"texto": "\"Não. E nunca contei isso a um médico\"", "honra": 14, "rival": -20, "boato": -15, "sabe": {"Praxedes": "ajuda"}, "intimidade": {"Praxedes": 60}, "marca": "praxedes_amigo", "fim": "Ele ri, e o riso dá uma volta e vira outra coisa. \"Um doutor sem mãos e umas mãos sem doutor. Juntos, damos um médico inteiro.\" Estende o vidro. \"Guarde isto longe de mim.\"", "vai": "espera_cura"},
 				{"texto": "Prometer guardar o segredo, sem contar o seu", "honra": 5, "rival": -10, "intimidade": {"Praxedes": 20}, "fim": "\"O colega é um cavalheiro.\" Ele fecha a maleta. Os dois sabem que ficou faltando metade da conversa.", "acaba": "calou"},
 				{"texto": "Contar a Dona Miúda", "honra": -14, "fama": 6, "rival_sai": true, "intimidade": {"Praxedes": -60}, "marca": "praxedes_caiu", "fim": "Às nove da manhã a vila inteira já sabe. Às dez, ele vai embora a pé pela estrada do norte. Esqueceu a maleta. Dentro havia um diploma e o retrato de uma moça.", "acaba": "expulsou"},
-				{"texto": "Exigir vinte moedas por semana de silêncio", "jeito": "intimidar", "dinheiro": 20, "honra": -16, "rival": -15, "sabe": {"Praxedes": "ataca"}, "intimidade": {"Praxedes": -45}, "fim": "Ele paga. Agora são dois homens com medo, e o medo costuma fazer conta melhor do que gente.", "acaba": "chantagem",
+				{"texto": "Exigir vinte mil-réis por semana de silêncio", "jeito": "intimidar", "dinheiro": 20, "honra": -16, "rival": -15, "sabe": {"Praxedes": "ataca"}, "intimidade": {"Praxedes": -45}, "fim": "Ele paga. Agora são dois homens com medo, e o medo costuma fazer conta melhor do que gente.", "acaba": "chantagem",
 					"falha": {"fim": "\"Conte. Eu conto também. O diploma eu mostro. E o senhor, vai mostrar o quê?\"", "honra": -10, "boato": 20, "sabe": {"Praxedes": "ataca"}, "intimidade": {"Praxedes": -45}, "acaba": "guerra"}}
 			]
 		},
@@ -788,7 +788,7 @@
 			"fala": "Boa tarde, doutor. Eu ando com três canecas na cabeça. Uma era do doutor Anselmo. Uma era sua. E a terceira? O senhor já pensou na terceira? Pois eu penso. Mas pensar dá fome, e eu queria pensar com o senhor de sócio.",
 			"respostas": [
 				{"texto": "Aceitar: ele diz por aí que viu você estudar na capital", "honra": -8, "fama": 8, "boato": -25, "dinheiro": -5, "sabe": {"Damiao": "cala"}, "intimidade": {"Damiao": 20}, "marca": "damiao_socio", "fim": "\"Eu estudei com ele!\", conta Damião na venda. \"Eu carregava os livros!\" Ele inventa tão bem que você quase sente saudade.", "vai": "espera_socio"},
-				{"texto": "Pagar dez moedas para ele esquecer", "dinheiro": -10, "honra": -3, "sabe": {"Damiao": "cobra"}, "fim": "\"Esqueci duas. A terceira é mais cara.\" Ele guarda as moedas no chapéu. Você já sabe que ele vai lembrar.", "vai": "espera_cobranca"},
+				{"texto": "Pagar dez mil-réis para ele esquecer", "dinheiro": -10, "honra": -3, "sabe": {"Damiao": "cobra"}, "fim": "\"Esqueci duas. A terceira é mais cara.\" Ele guarda as moedas no chapéu. Você já sabe que ele vai lembrar.", "vai": "espera_cobranca"},
 				{"texto": "Perguntar quem ele acha que bebeu na terceira", "honra": 6, "sabe": {"Damiao": "ajuda"}, "intimidade": {"Damiao": 40}, "fim": "Ele coça a barba. Não esperava companhia na dúvida. \"Rapaz, eu achava que o senhor sabia.\" Sentam-se os dois na beira da estrada e bebem café. Em duas canecas. A terceira fica no meio.", "acaba": "amigo"},
 				{"texto": "Mandar que ele suma da vila", "jeito": "intimidar", "honra": -10, "sabe": {"Damiao": "ataca"}, "intimidade": {"Damiao": -40}, "fim": "\"Eu vou\", ele diz. \"Mas eu conto como quem espirra, doutor. Não é por mal.\"", "acaba": "sumiu", "boato": 5,
 					"falha": {"fim": "\"O senhor ameaça como quem receita: sem saber a dose.\" Na mesma noite, a venda inteira ouve falar de canecas.", "honra": -8, "boato": 25, "sabe": {"Damiao": "ataca"}, "intimidade": {"Damiao": -40}, "acaba": "espalhou"}}
@@ -866,7 +866,7 @@
 			"respostas": [
 				{"texto": "Rir e inventar uma história melhor", "jeito": "mentir", "honra": -4, "boato": -25, "fama": 2, "fim": "Você conta que o paletó foi presente de um barão grato. \"Um barão!\" Ela já está na porta da vizinha. Uma mentira nova é a única coisa que corre mais que uma velha.", "acaba": "historia",
 					"falha": {"fim": "\"Barão de quê, doutor?\" Você demora. Ela conta até três, em voz alta.", "honra": -4, "boato": 12, "acaba": "pior"}},
-				{"texto": "Pagar seis moedas para ela mudar de assunto", "dinheiro": -6, "honra": -2, "boato": -18, "fim": "\"Pois sabe quem anda de namoro?\" Pobre de quem for.", "acaba": "pagou"},
+				{"texto": "Pagar seis mil-réis para ela mudar de assunto", "dinheiro": -6, "honra": -2, "boato": -18, "fim": "\"Pois sabe quem anda de namoro?\" Pobre de quem for.", "acaba": "pagou"},
 				{"texto": "Atender três pessoas de graça, ali mesmo", "honra": 6, "vida": -10, "boato": -20, "pratica": "medicina", "fim": "Você não responde. Abre a mala na calçada e chama o primeiro. É difícil falar mal de um homem que está segurando o pé do seu marido.", "acaba": "atendeu"},
 				{"texto": "Dizer a verdade, para a rua inteira ouvir", "honra": 25, "fama": -25, "boato": -100, "marca": "confessou", "fim": "\"É tudo verdade. Eu carregava a mala.\" Dona Miúda abre a boca. Pela primeira vez na vida, não tem o que acrescentar. Ninguém vai mais lhe cobrar pelo segredo, porque ele acabou. Agora é só você, e a mala.", "acaba": "confessou", "recado": "A vila dormiu pensando no que você contou. De manhã havia três pessoas na fila."}
 			]
@@ -886,7 +886,7 @@
 			"tipo": "procurar", "lugares": [], "onde_lutou": true, "dica": "E   Ver o que ele deixou cair", "objetivo": "Ver o que o homem deixou cair.", "som": "moeda",
 			"fala": "No chão há uma bolsa com oito moedas e um bilhete sem assinatura: \"Ele não é doutor. Assuste, mas não mate. Eu ainda preciso dele.\" A letra é de alguém que você conhece. Você só não consegue decidir se isso é uma ameaça ou uma amizade.",
 			"respostas": [
-				{"texto": "Ficar com as moedas e rasgar o bilhete", "dinheiro": 8, "fim": "Oito moedas. Então é isso que vale um susto.", "acaba": "rasgou"},
+				{"texto": "Ficar com as moedas e rasgar o bilhete", "dinheiro": 8, "fim": "Oito mil-réis. Então é isso que vale um susto.", "acaba": "rasgou"},
 				{"texto": "Pregar o bilhete na porta da venda, à vista de todos", "honra": 4, "fama": 2, "boato": 8, "fim": "De manhã, três pessoas leem, coram e disfarçam. Agora você sabe que são três.", "acaba": "pregou"}
 			]
 		}

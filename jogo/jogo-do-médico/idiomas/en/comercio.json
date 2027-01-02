@@ -1,11 +1,9 @@
 {
 	"E   Comprar: {placa}": "E   Shop: {placa}",
 	"Fechado. De madrugada só trabalham os grilos e a parteira.": "Closed. In the small hours only the crickets and the midwife work.",
-	"Você tem {dinheiro} moedas.": "You have {dinheiro} coins.",
-	"1 moeda": "1 coin",
-	"{n} moedas": "{n} coins",
+	"Você tem {dinheiro} mil-réis.": "You have {dinheiro} mil-réis.",
 	"Pechinchar     (convencer: {chance}%)": "Haggle     (persuade: {chance}%)",
-	"Vender uma erva da mala     (recebe {n} moedas)": "Sell a herb from your bag     (you get {n} coins)",
+	"Vender uma erva da mala     (recebe {n} mil-réis)": "Sell a herb from your bag     (you get {n} mil-réis)",
 	"Ver o que ele guarda atrás da forja": "See what he keeps behind the forge",
 	"Bodega de Mocinha": "Mocinha's Tavern",
 	"Entre, doutor, que o cuscuz acabou de sair. Quem cuida dos outros de barriga vazia cuida mal.": "Come in, doctor, the couscous is just out. Whoever cares for others on an empty belly does it badly.",

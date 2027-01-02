@@ -261,7 +261,7 @@ func testar_ladrao() -> void:
 	var honra: int = partida.honra
 	await quadros(30)
 	await foto("7-pego")
-	escolher("3 moedas")
+	escolher("3$000")
 	conferir("dar moedas a ladrão é coisa de santo", partida.dinheiro == 57 and partida.honra == honra + 6 and ladrao.papel == "passante")
 	ladrao = acasos.roubar()
 	await esperar(func() -> bool: return ladrao.levou > 0)

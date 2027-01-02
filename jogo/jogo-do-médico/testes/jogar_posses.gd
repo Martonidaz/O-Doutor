@@ -246,7 +246,7 @@ func trocas() -> void:
 	await apertar("Uma erva")
 	await apertar("Uma dose")
 	await foto("balcao")
-	conferir("duas ervas e uma dose valem 7", texto().contains("7 moedas"))
+	conferir("duas ervas e uma dose valem 7", texto().contains("7$000"))
 	await apertar("Fechar a troca, com mais 11")
 	conferir("o almofariz mudou de mão", "almofariz" in partida.itens and partida.mala.ervas == 4 and partida.mala.doses == 2 and partida.dinheiro == 64)
 	await apertar("Ir embora")

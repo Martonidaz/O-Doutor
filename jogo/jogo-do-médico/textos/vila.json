@@ -125,23 +125,23 @@
   "painel_bancada": {
     "venenos": "Veneno...",
     "titulo_veneno": "Veneno",
-    "texto_veneno": "Serve para rato e para gente. Vidros guardados: {venenos}. Você tem {ervas} ervas e {dinheiro} moedas.\n\nCada preparo rende {rende}.",
-    "veneno": "Preparar veneno     (1 moeda e 1 erva)",
+    "texto_veneno": "Serve para rato e para gente. Vidros guardados: {venenos}. Você tem {ervas} ervas e {dinheiro} mil-réis.\n\nCada preparo rende {rende}.",
+    "veneno": "Preparar veneno     (1$000 e 1 erva)",
     "voltar": "Voltar para a bancada",
     "falta_saber": "Isto você ainda não sabe preparar     (farmácia: preparo, nível 2)",
-    "vender_veneno": "Vender um a Nicolau, \"para os ratos\"     (rende {preco} moedas)",
+    "vender_veneno": "Vender um a Nicolau, \"para os ratos\"     (rende {preco} mil-réis)",
     "tratar_de_si": "Tomar o remédio para a sua própria doença",
     "so_repouso": "O seu resfriado só passa com repouso",
     "titulo": "Bancada",
-    "texto": "Na mala: {ervas} ervas, {garrafas} garrafas simples, {especiais} especiais e {doses} doses caseiras. Você tem {dinheiro} moedas.\n\nCada preparo rende {rende}. As mesmas ervas servem para o remédio e para o tônico.",
-    "tonico": "Tônico de cachaça e açúcar     (2 moedas)",
-    "especial": "Tônico especial, com cheiro de remédio     (2 moedas e 1 erva)",
+    "texto": "Na mala: {ervas} ervas, {garrafas} garrafas simples, {especiais} especiais e {doses} doses caseiras. Você tem {dinheiro} mil-réis.\n\nCada preparo rende {rende}. As mesmas ervas servem para o remédio e para o tônico.",
+    "tonico": "Tônico de cachaça e açúcar     (2$000)",
+    "especial": "Tônico especial, com cheiro de remédio     (2$000 e 1 erva)",
     "dose": "Dose caseira, no lugar de um remédio comprado     (1 erva)",
     "fechar": "Sair da bancada"
   },
   "painel_loja": {
     "titulo": "A banca de Nicolau",
-    "texto": "\"Tudo o que tem na capital, doutor. Quase tudo.\" Você tem {dinheiro} moedas.",
+    "texto": "\"Tudo o que tem na capital, doutor. Quase tudo.\" Você tem {dinheiro} mil-réis.",
     "livro": "Livro de medicina, para aprender mais rápido",
     "estetoscopio": "Estetoscópio, para ouvir o pulmão",
     "paleto": "Paletó novo, para falar e ser ouvido",
@@ -223,7 +223,7 @@
     "veneno_rato": "O veneno que você vendeu para os ratos foi parar num prato de gente. A polícia quer saber de quem era o vidro.",
     "verdade_sim": "Você cumpriu o trato com Irmã Celeste. Ela deixou duas ervas na sua porta.",
     "verdade_nao": "Irmã Celeste soube do tônico. Não disse nada, e isso foi pior.",
-    "venda_sim": "Salustiano pagou as doze moedas do trato. \"Eu não disse?\"",
+    "venda_sim": "Salustiano pagou os doze mil-réis do trato. \"Eu não disse?\"",
     "venda_nao": "Salustiano espalhou que você não tem jeito para o negócio."
   },
   "tratos": {
@@ -246,7 +246,7 @@
         "vendeu": "Vi o movimento de ontem. Bonito! E ninguém morreu na sua frente, morreu? Então. Agora é não parar.",
         "nao_vendeu": "Remédio de verdade, a preço de custo? O senhor vai morrer pobre e ninguém vai lembrar. Metade sara sozinha, doutor. Cobre por isso."
       },
-      "pedido": "Ele propõe um trato: venda dois tônicos hoje e ele paga doze moedas por fora.",
+      "pedido": "Ele propõe um trato: venda dois tônicos hoje e ele paga doze mil-réis por fora.",
       "aceitar": "Apertar a mão dele",
       "recusar": "Deixar a mão dele no ar",
       "selado": "Sorria, olhe nos olhos e fale baixo. O resto a garrafa faz."
@@ -347,7 +347,7 @@
         "fama": 2
       },
       {
-        "texto": "\"Ao meu tratamento. São dez moedas.\"",
+        "texto": "\"Ao meu tratamento. São dez mil-réis.\"",
         "fim": "Pagam, e beijam a sua mão. Você lava a mão três vezes naquela noite.",
         "dinheiro": 10,
         "honra": -8,

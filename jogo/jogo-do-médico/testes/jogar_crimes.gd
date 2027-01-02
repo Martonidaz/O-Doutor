@@ -141,7 +141,7 @@ func acusado_de_briga() -> void:
 	var fala: String = vila.perigo.textos.encontros.soldado.acusa.roubo
 	conferir("o soldado acusa do que pesa mais, e não do xarope", vila.perigo.fala_do_soldado() == fala and not "cachaça" in fala)
 	conferir("e lembra do resto", "briga" in vila.painel.get_node("%Texto").text)
-	conferir("o suborno está à vista, com preço e chance", botoes().any(func(b: Node) -> bool: return "Pôr %d moedas" % partida.preco_do_suborno() in b.text and "%d%%" % partida.chance_de_suborno() in b.text))
+	conferir("o suborno está à vista, com preço e chance", botoes().any(func(b: Node) -> bool: return "Pôr %d mil-réis" % partida.preco_do_suborno() in b.text and "%d%%" % partida.chance_de_suborno() in b.text))
 	await foto("1-acusado")
 
 

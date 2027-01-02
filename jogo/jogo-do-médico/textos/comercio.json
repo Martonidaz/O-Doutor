@@ -1,14 +1,12 @@
 {
  "dica": "E   Comprar: {placa}",
  "fechada": "Fechado. De madrugada só trabalham os grilos e a parteira.",
- "mala": "Você tem {dinheiro} moedas.",
+ "mala": "Você tem {dinheiro} mil-réis.",
  "opcao": "{nome}     ({preco})",
- "moeda": "1 moeda",
- "moedas": "{n} moedas",
  "seu": "já é seu",
  "hoje": "só amanhã",
  "pechinchar": "Pechinchar     (convencer: {chance}%)",
- "vender_erva": "Vender uma erva da mala     (recebe {n} moedas)",
+ "vender_erva": "Vender uma erva da mala     (recebe {n} mil-réis)",
  "armas": "Ver o que ele guarda atrás da forja",
  "sair": "Ir embora",
  "lojas": {

@@ -49,13 +49,13 @@
   "seguir": "Seguir",
   "sair": "Ir embora",
   "subiu": "Novo degrau: {degrau}.",
-  "alianca": "Comprar uma aliança de ouro     ({n} moedas)",
+  "alianca": "Comprar uma aliança de ouro     ({n} mil-réis)",
   "alianca_sim": "Ouro de lei! Foi de uma viúva, que foi de um viúvo. Está acostumada a dar certo por um tempo.",
   "luta_ja": "(Já há alguém querendo briga com você.)",
   "na_rua": "(Essa se resolve na rua.)"
  },
  "exige": {
-  "dinheiro": "{n} moedas",
+  "dinheiro": "{n} mil-réis",
   "fama": "fama {n}",
   "honra": "honra {n}",
   "honra_ate": "honra {n} ou menos",
@@ -63,7 +63,7 @@
   "alquimia": "alquimia no nível {n}"
  },
  "efeitos": {
-  "dinheiro": "{n} moedas",
+  "dinheiro": "{n} mil-réis",
   "honra": "{n} de honra",
   "fama": "{n} de fama",
   "suspeita": "{n} de suspeita",
@@ -286,7 +286,7 @@
   }
  },
  "eleicao": {
-  "lancar": "Pôr o seu próprio nome na lista     ({n} moedas)",
+  "lancar": "Pôr o seu próprio nome na lista     ({n} mil-réis)",
   "lancou": "O escrivão escreveu o seu nome, soprou a tinta e perguntou a profissão. Você disse: coronel. Ele escreveu: doutor, por hábito. Os outros quatro já sabem, e nenhum mandou flores.",
   "venceu": "Povo de Olho d'Água! Eu vim para esta terra com uma mala de garrafas. Hoje vocês me deram uma cadeira. Prometo não vender a cadeira."
  },

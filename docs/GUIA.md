@@ -152,6 +152,7 @@ A pasta [`docs/`](.) explica o código para quem está aprendendo, com a matemá
 | A rede entre aparelhos | [Passo 23: jogar junto](passo-23-jogar-junto.md) |
 | A vila em comum e o jogo pela internet | [Passo 29: a mesma vila](passo-29-a-mesma-vila.md) |
 | A caça, o couro e a selaria | [Passo 30: peles, escamas e o banco de couro](passo-30-peles-e-escamas.md) |
+| O dinheiro, o jornal e o telégrafo de 1878 | [Passo 32: a época de 1878](passo-32-a-epoca-de-1878.md) |
 | As eleições | [Eleições, coronéis e o complô](passo-25-eleicoes-e-coroneis.md) |
 | Crimes, acusações e suborno | [Passo 27: crimes e suborno](passo-27-crimes-e-suborno.md) |
 | O relógio, as letras e o que fazer agora | [Passo 27: o relógio e as letras](passo-27-o-relogio-e-as-letras.md) |

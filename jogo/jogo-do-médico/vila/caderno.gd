@@ -141,7 +141,7 @@ static func quantos(n: int, coisa: String) -> String:
 
 
 static func gasto(moedas: int, ervas: int) -> String:
-	return quantos(moedas, "moeda") + " e " + quantos(ervas, "erva")
+	return "%d$000 e " % moedas + quantos(ervas, "erva")
 
 
 # O nome é do jogador e pode ter chaves: entra por último, para não ser lido como parte do modelo.

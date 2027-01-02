@@ -72,7 +72,7 @@
   "peste_salva": "Doze cruzes de 1878. A escola de Olho d'Água precisou de uma segunda sala.",
   "peste_ferida": "Todo ano, no fim de dezembro, a vila põe um pano vermelho na porta e janta em silêncio.",
   "peste_morta": "A escola tem três alunos. O sino não tem corda, porque ninguém foi buscar.",
-  "peste_agua": "Noventa moedas. Inácia achou os tubos vazios e guardou todos.",
+  "peste_agua": "Noventa mil-réis. Inácia achou os tubos vazios e guardou todos.",
   "mao_certa": "De cada quatro pessoas que tomaram o seu remédio, três voltaram para agradecer. Inácia fez a conta.",
   "mao_errada": "O remédio foi muitas vezes o errado. Inácia fez a conta, e não contou a ninguém.",
   "terra_familias": "O caderno de Das Dores foi aceito em juízo. Era o único livro da vila sem nenhuma mentira.",
@@ -261,7 +261,7 @@
      "passos": [
       {
        "quem": "Das Neves",
-       "fala": "Nove moedas? Por esse traste? Doutor, por quanto o senhor desfaz o serviço?"
+       "fala": "Nove mil-réis? Por esse traste? Doutor, por quanto o senhor desfaz o serviço?"
       },
       {
        "quem": "Ze",
@@ -387,7 +387,7 @@
      "passos": [
       {
        "quem": "Honorio",
-       "fala": "Doze moedas? Dou quinze! Menos três, que é para o senhor não ficar mal-acostumado."
+       "fala": "Doze mil-réis? Dou quinze! Menos três, que é para o senhor não ficar mal-acostumado."
       },
       {
        "quem": "Januario",
@@ -859,7 +859,7 @@
    ],
    "escolhas": [
     {
-     "texto": "Dar oito moedas de farinha e o seu teto por uma noite",
+     "texto": "Dar oito mil-réis de farinha e o seu teto por uma noite",
      "custo": 8,
      "efeitos": {
       "dinheiro": -8,
@@ -1365,7 +1365,7 @@
     },
     {
      "quem": "Salustiano",
-     "fala": "Colega, pense comigo. Medo vende mais do que doença. Um saquinho com cânfora no pescoço, duas moedas cada. Ninguém morre por usar um saquinho."
+     "fala": "Colega, pense comigo. Medo vende mais do que doença. Um saquinho com cânfora no pescoço, dois mil-réis cada. Ninguém morre por usar um saquinho."
     },
     {
      "quem": "Zefa",
@@ -2188,7 +2188,7 @@
       },
       {
        "quem": "Bento",
-       "fala": "Quarenta moedas. Eu conto duas vezes, para não olhar para o lado."
+       "fala": "Quarenta mil-réis. Eu conto duas vezes, para não olhar para o lado."
       }
      ]
     },
@@ -4777,7 +4777,7 @@
     },
     {
      "quem": "Eustaquio",
-     "fala": "Doutor, o senhor é a minha obra mais barata. Quarenta moedas.",
+     "fala": "Doutor, o senhor é a minha obra mais barata. Quarenta mil-réis.",
      "plano": "Eustaquio",
      "se": "salvou_rico"
     },
@@ -6580,7 +6580,7 @@
       "dinheiro": 15
      },
      "marca": "rufina_verdade",
-     "recado": "O comendador mandou quinze moedas, \"pela honestidade\". Rufina voltou para o tanque.",
+     "recado": "O comendador mandou quinze mil-réis, \"pela honestidade\". Rufina voltou para o tanque.",
      "passos": [
       {
        "quem": "Rufina",
@@ -6837,7 +6837,7 @@
      "caderno": "Seis anos e meio, a dois mil-réis por semana: 676 mil-réis."
     },
     {
-     "texto": "Vender o silêncio ao coronel, por quarenta moedas",
+     "texto": "Vender o silêncio ao coronel, por quarenta mil-réis",
      "efeitos": {
       "dinheiro": 40,
       "honra": -14
@@ -6850,7 +6850,7 @@
        "fala": "Eu contei ao senhor porque achei que o senhor era o senhor."
       }
      ],
-     "caderno": "Quarenta moedas por um homem livre."
+     "caderno": "Quarenta mil-réis por um homem livre."
     },
     {
      "texto": "Pedir que Luzia ensine Sabino a ler o livro",
@@ -6971,7 +6971,7 @@
      "caderno": "A lei anda a cavalo. O navio sai terça."
     },
     {
-     "texto": "Dar dez moedas, para o pão de quem parar",
+     "texto": "Dar dez mil-réis, para o pão de quem parar",
      "efeitos": {
       "dinheiro": -10,
       "honra": 8
@@ -6988,7 +6988,7 @@
        "fala": "Três dias bastam. No quarto, já virou história."
       }
      ],
-     "caderno": "Dez moedas: três dias de pão."
+     "caderno": "Dez mil-réis: três dias de pão."
     }
    ],
    "pergunta": "O que você responde?",

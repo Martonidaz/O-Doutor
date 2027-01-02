@@ -120,7 +120,7 @@ func jogar() -> void:
 	await falar_com(juca)
 	conferir("Juca começa a conversa", "minha mula morreu" in vila.painel.get_node("%Texto").text)
 	await foto("1-juca")
-	await apertar("Dar as cinco moedas")
+	await apertar("Dar os cinco mil-réis")
 	conferir("a resposta puxa outra rodada", botoes().size() == 4)  # duas perguntas, a briga e a saída
 	await apertar("\"E a sela sem mula")
 	await foto("2-juca-segunda-rodada")

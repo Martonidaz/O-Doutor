@@ -1,5 +1,4 @@
 {
- "em_moedas": "{n} moedas",
  "mais": "Ver mais",
  "voltar": "Voltar",
  "moveis": {
@@ -12,10 +11,10 @@
  "partes": {"dentro": "Paredes de dentro", "fora": "Fachada da casa", "porta": "Porta e barrado da casa", "consultorio": "Fachada do consultório", "detalhe": "Porta e barrado do consultório"},
  "cores": {"cal": "Branco de cal", "amarelo": "Amarelo de ocre", "rosa": "Rosa antigo", "azul": "Azul de céu", "verde": "Verde de folha", "barro": "Vermelho de barro", "anil": "Azul de anil", "vinho": "Vinho", "mata": "Verde de mata"},
  "marcenaria": {
-  "texto": "Conforto da casa: {conforto}. É vida a mais ao acordar.\nCapricho do consultório: {capricho}. Cada 10 dão 1 de fama por manhã.\nVocê tem {dinheiro} moedas.",
+  "texto": "Conforto da casa: {conforto}. É vida a mais ao acordar.\nCapricho do consultório: {capricho}. Cada 10 dão 1 de fama por manhã.\nVocê tem {dinheiro} mil-réis.",
   "casa": "Móveis para a casa",
   "consultorio": "Reformas do consultório",
-  "tintas": "Tintas     (5 moedas a lata)",
+  "tintas": "Tintas     (5$000 a lata)",
   "arrumar": "Mudar um móvel de canto",
   "movel": "{nome}, {pontos} de conforto     ({preco})",
   "reforma": "{nome}, {pontos} de capricho     ({preco})",
@@ -31,18 +30,18 @@
   }
  },
  "coletoria": {
-  "texto_vazio": "Você não deve nada. A próxima conta chega em {dias} dias. Nesta semana entraram {renda} moedas.\nVocê tem {dinheiro} moedas.",
-  "texto": "Imposto de 10% do que entrou na semana{decima}.\nDepois do prazo: multa de 10% e juros de 5% ao dia.\nCom 5 dias de atraso, seu nome vai para a porta. Com 10, vem a penhora.\nVocê tem {dinheiro} moedas.",
-  "decima": ", mais 3 moedas da casa própria",
-  "conta": "Pagar a conta do dia {chegou}: {valor} moedas     ({prazo})",
+  "texto_vazio": "Você não deve nada. A próxima conta chega em {dias} dias. Nesta semana entraram {renda} mil-réis.\nVocê tem {dinheiro} mil-réis.",
+  "texto": "Imposto de 10% do que entrou na semana{decima}.\nDepois do prazo: multa de 10% e juros de 5% ao dia.\nCom 5 dias de atraso, seu nome vai para a porta. Com 10, vem a penhora.\nVocê tem {dinheiro} mil-réis.",
+  "decima": ", mais 3$000 da casa própria",
+  "conta": "Pagar a conta do dia {chegou}: {valor} mil-réis     ({prazo})",
   "prazo": "vence no dia {vence}",
   "prazo_hoje": "vence hoje",
   "prazo_atraso": "{dias} dias de atraso, era {era}",
-  "esconder": "Declarar só a metade: {valor} moedas     (30% de ser pego)",
+  "esconder": "Declarar só a metade: {valor} mil-réis     (30% de ser pego)",
   "pedir": "Pedir mais 3 dias     (convencer: {chance}%)",
-  "escritura": "Comprar a escritura da sua casa     ({preco} moedas)",
+  "escritura": "Comprar a escritura da sua casa     ({preco} mil-réis)",
   "tem_escritura": "A casa é sua, com papel e carimbo.",
-  "escritura_nota": "Com a escritura, você acorda com 5 de vida a mais e pode pintar a casa. E paga 3 moedas a mais por semana.",
+  "escritura_nota": "Com a escritura, você acorda com 5 de vida a mais e pode pintar a casa. E paga 3$000 a mais por semana.",
   "falas": {
    "pagou": "Recebido. Carimbado. O Império agradece, e eu também, que aqui ninguém nunca vem sorrindo.",
    "pagou_tarde": "Com multa e juros. O tempo, doutor, também cobra imposto.",
@@ -53,13 +52,13 @@
   }
  },
  "recados": {
-  "chegou": "Chegou uma conta da coletoria: {valor} moedas. Você tem {dias} dias para pagar sem multa.",
-  "vence_hoje": "O imposto de {valor} moedas vence hoje. Amanhã ele começa a crescer.",
-  "atrasada": "Seu imposto está atrasado {dias} dias. Já são {valor} moedas.",
-  "na_porta": "Seu nome amanheceu na porta da coletoria, na lista dos devedores. São {valor} moedas. Em {dias} dias vem a penhora.",
-  "malha": "Seu Epaminondas conferiu os livros e achou a metade que faltava. Chegou uma conta de {valor} moedas, para dois dias.",
-  "penhora": "O fiscal veio com dois soldados. Levou {valor} moedas{bens}. A dívida acabou.",
-  "penhora_e_policia": "O fiscal veio com dois soldados. Levou {valor} moedas{bens}. Não bastou, e a polícia tomou nota do seu nome.",
+  "chegou": "Chegou uma conta da coletoria: {valor} mil-réis. Você tem {dias} dias para pagar sem multa.",
+  "vence_hoje": "O imposto de {valor} mil-réis vence hoje. Amanhã ele começa a crescer.",
+  "atrasada": "Seu imposto está atrasado {dias} dias. Já são {valor} mil-réis.",
+  "na_porta": "Seu nome amanheceu na porta da coletoria, na lista dos devedores. São {valor} mil-réis. Em {dias} dias vem a penhora.",
+  "malha": "Seu Epaminondas conferiu os livros e achou a metade que faltava. Chegou uma conta de {valor} mil-réis, para dois dias.",
+  "penhora": "O fiscal veio com dois soldados. Levou {valor} mil-réis{bens}. A dívida acabou.",
+  "penhora_e_policia": "O fiscal veio com dois soldados. Levou {valor} mil-réis{bens}. Não bastou, e a polícia tomou nota do seu nome.",
   "bens": " e também: {lista}"
  },
  "escambo": {
@@ -74,20 +73,20 @@
   "querer_texto": "O que você quer levar? Na troca vale o preço cheio, sem pechincha.",
   "querer_opcao": "{nome}     (vale {preco})",
   "oferta_texto": "Você quer: {nome}, que vale {preco}.\nVocê pôs no balcão {soma}. {falta}",
-  "falta": "Faltam {n} em moedas.",
+  "falta": "Faltam {n} mil-réis.",
   "sobra": "Passou {n}, e o que passa não volta.",
   "certo": "É a conta certa.",
   "por": "{nome}     (vale {valor})",
   "tirar": "No balcão: {nome}     (vale {valor})",
   "fechar": "Fechar a troca",
-  "fechar_com": "Fechar a troca, com mais {n} moedas",
+  "fechar_com": "Fechar a troca, com mais {n} mil-réis",
   "mala": {"ervas": "Uma erva", "doses": "Uma dose caseira"}
  },
  "curral": {
   "animais": "Ver os animais",
-  "animais_texto": "Depois da compra, o animal espera no pasto onde está hoje. Amanhã ele amanhece atrás do Alazão. Precisa de comida e de carinho.\nVocê tem {dinheiro} moedas.",
+  "animais_texto": "Depois da compra, o animal espera no pasto onde está hoje. Amanhã ele amanhece atrás do Alazão. Precisa de comida e de carinho.\nVocê tem {dinheiro} mil-réis.",
   "veiculos": "Ver os veículos",
-  "veiculos_texto": "Os três primeiros esperam na rua da vila. Os outros, onde o dono deixou.\nVocê tem {dinheiro} moedas.",
+  "veiculos_texto": "Os três primeiros esperam na rua da vila. Os outros, onde o dono deixou.\nVocê tem {dinheiro} mil-réis.",
   "seu": "já é seu",
   "notas": {
    "canela": "Canela, jumenta mansa: leva carga quase sem perder o passo",

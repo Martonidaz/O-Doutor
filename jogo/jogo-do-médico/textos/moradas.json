@@ -257,7 +257,7 @@
       },
       "cafe": [
         "O pó é da capital. O pote é da capital. A água, infelizmente, é daqui.",
-        "Se gostar da xícara, são duas moedas. Se quebrar, são quatro."
+        "Se gostar da xícara, são dois mil-réis. Se quebrar, são quatro."
       ]
     },
     "Tonho": {
@@ -965,7 +965,7 @@
     {
       "id": "doutor_de_panela",
       "como": "invadiu",
-      "fala": "{nome} está de costas, com um funil no ouvido e uma colher na mão, examinando um travesseiro. \"Hum. Hum! É grave. São dez moedas.\" É uma imitação do senhor. É uma ótima imitação.",
+      "fala": "{nome} está de costas, com um funil no ouvido e uma colher na mão, examinando um travesseiro. \"Hum. Hum! É grave. São dez mil-réis.\" É uma imitação do senhor. É uma ótima imitação.",
       "respostas": [
         {
           "texto": "Tossir, sentar e pedir uma consulta",
@@ -1116,7 +1116,7 @@
           "depois": "sai"
         },
         {
-          "texto": "Deixar duas moedas pelo pote e correr",
+          "texto": "Deixar dois mil-réis pelo pote e correr",
           "fim": "No outro dia a rua discute que ladrão é esse que paga.",
           "dinheiro": -2,
           "honra": 2,
@@ -1131,7 +1131,7 @@
       "fala": "Uma trouxa amarrada, um bilhete na mesa e {nome} com a mão na tranca da janela. \"O senhor não me viu. Pelo amor de Deus. Eu vou antes que cobrem o que eu não devo.\"",
       "respostas": [
         {
-          "texto": "Dar cinco moedas para a estrada",
+          "texto": "Dar cinco mil-réis para a estrada",
           "fim": "{nome} aperta a sua mão com força e, no fim, não vai. \"Eu só precisava que alguém achasse que eu conseguia.\"",
           "dinheiro": -5,
           "honra": 8,
@@ -1181,7 +1181,7 @@
           }
         },
         {
-          "texto": "Cobrar oito moedas pelo esquecimento",
+          "texto": "Cobrar oito mil-réis pelo esquecimento",
           "fim": "Você esquece na hora. {nome}, não.",
           "dinheiro": 8,
           "honra": -10,
@@ -1424,7 +1424,7 @@
           }
         },
         {
-          "texto": "Pedir seis moedas pelo silêncio",
+          "texto": "Pedir seis mil-réis pelo silêncio",
           "fim": "\"Seis? Pela amizade eu faço cinco.\" E faz cinco.",
           "dinheiro": 5,
           "honra": -7,
@@ -1520,7 +1520,7 @@
         },
         {
           "texto": "Contar ao coronel",
-          "fim": "O coronel paga dez moedas e tira a casa dele. A filha de Januário não baixa mais os olhos. Ela olha direto para você.",
+          "fim": "O coronel paga dez mil-réis e tira a casa dele. A filha de Januário não baixa mais os olhos. Ela olha direto para você.",
           "dinheiro": 10,
           "honra": -14,
           "fama": 2,
@@ -1535,7 +1535,7 @@
       "fala": "Quatro homens, um baralho e um soldado que jura que não está ali. Seu Osório puxa uma cadeira com o pé. \"Ou o senhor joga, ou o senhor viu. Escolha.\"",
       "respostas": [
         {
-          "texto": "Apostar cinco moedas",
+          "texto": "Apostar cinco mil-réis",
           "fim": "Você blefa com cara de diagnóstico. Ninguém paga para ver.",
           "custo": 5,
           "convencer": true,
@@ -1586,7 +1586,7 @@
         },
         {
           "texto": "Vender um elixir contra a dúvida",
-          "fim": "Oito moedas. Ela para de duvidar. Você começa.",
+          "fim": "Oito mil-réis. Ela para de duvidar. Você começa.",
           "garrafas": -1,
           "dinheiro": 8,
           "honra": -7,
@@ -1663,14 +1663,14 @@
     {
       "id": "pote",
       "dica": "E   Olhar dentro do pote",
-      "fala": "No fundo do pote de farinha há nove moedas embrulhadas num pano. Ninguém esconde nove moedas por gosto.",
+      "fala": "No fundo do pote de farinha há nove moedas embrulhadas num pano. Ninguém esconde nove mil-réis por gosto.",
       "respostas": [
         {
           "texto": "Deixar como estava",
           "fim": "Você limpa a farinha da mão. Ninguém vai saber, e é isso que pesa a favor."
         },
         {
-          "texto": "Pôr mais duas moedas no embrulho",
+          "texto": "Pôr mais dois mil-réis no embrulho",
           "fim": "Alguém nesta casa vai achar que contou errado e vai dormir melhor.",
           "dinheiro": -2,
           "honra": 5
@@ -1723,7 +1723,7 @@
           "pratica": "plantas"
         },
         {
-          "texto": "Deixar três moedas debaixo da garrafa",
+          "texto": "Deixar três mil-réis debaixo da garrafa",
           "fim": "Não paga tudo. Paga a farinha.",
           "dinheiro": -3,
           "honra": 5
@@ -1992,7 +1992,7 @@
           }
         },
         {
-          "texto": "Oferecer um vinho melhor, por dez moedas",
+          "texto": "Oferecer um vinho melhor, por dez mil-réis",
           "fim": "Ele paga com o dinheiro das velas. Naquela semana a capela reza no escuro.",
           "dinheiro": 10,
           "honra": -10,
@@ -2064,7 +2064,7 @@
       "chega": "\"Corda para o Venâncio?\" Tonho coça a barba. \"Ele tocou no enterro da minha mulher e não cobrou. Mas esta tripa eu ia vender.\"",
       "respostas": [
         {
-          "texto": "Pagar quatro moedas pela corda",
+          "texto": "Pagar quatro mil-réis pela corda",
           "fim": "Naquela noite a rua ouve uma valsa sem dono. Tonho escuta da porta.",
           "dinheiro": -4,
           "honra": 6,
@@ -2127,7 +2127,7 @@
         },
         {
           "texto": "Entregar os nomes",
-          "fim": "Doze moedas, sete nomes. Na segunda-feira há sete famílias sem trabalho.",
+          "fim": "Doze mil-réis, sete nomes. Na segunda-feira há sete famílias sem trabalho.",
           "dinheiro": 12,
           "honra": -18,
           "fama": -3,
@@ -2184,7 +2184,7 @@
           "intimidade_la": 10
         },
         {
-          "texto": "Vender o rosário como milagroso, por sete moedas",
+          "texto": "Vender o rosário como milagroso, por sete mil-réis",
           "fim": "Ela já era dona do que comprou. Só não sabia o preço.",
           "dinheiro": 7,
           "honra": -11,
@@ -2218,7 +2218,7 @@
         },
         {
           "texto": "Entregar e pagar um aguadeiro por uma semana",
-          "fim": "Seis moedas. Durante sete dias, Socorro senta. Ela não sabia como era.",
+          "fim": "Seis mil-réis. Durante sete dias, Socorro senta. Ela não sabia como era.",
           "dinheiro": -6,
           "honra": 10,
           "fama": 4,
@@ -2226,7 +2226,7 @@
           "intimidade_la": 16
         },
         {
-          "texto": "Cobrar duas moedas pelo carreto",
+          "texto": "Cobrar dois mil-réis pelo carreto",
           "fim": "A mãe desfaz o nó de um lenço. Eram as duas.",
           "dinheiro": 2,
           "honra": -14,
@@ -2274,7 +2274,7 @@
         },
         {
           "texto": "Combinar com Januário e rachar o lucro",
-          "fim": "Quatro moedas. Juca continua levando milho para a mula, todas as manhãs.",
+          "fim": "Quatro mil-réis. Juca continua levando milho para a mula, todas as manhãs.",
           "dinheiro": 4,
           "honra": -12,
           "intimidade": -10,
@@ -2315,7 +2315,7 @@
           "suspeita": 12
         },
         {
-          "texto": "Cobrar seis moedas pelo papel",
+          "texto": "Cobrar seis mil-réis pelo papel",
           "fim": "Tião trabalha dois dias a mais para pagar os três de folga.",
           "dinheiro": 6,
           "honra": -9,
@@ -2355,7 +2355,7 @@
         },
         {
           "texto": "Dizer que sim, com o tônico certo",
-          "fim": "Doze moedas. Ela paga olhando nos seus olhos. Ela sabia. Quis ver se o senhor também.",
+          "fim": "Doze mil-réis. Ela paga olhando nos seus olhos. Ela sabia. Quis ver se o senhor também.",
           "dinheiro": 12,
           "garrafas": -1,
           "honra": -14,
@@ -2366,7 +2366,7 @@
     {
       "id": "quarto_da_celeste",
       "quem": "Celeste",
-      "pede": "Preciso de cinco moedas para as esteiras dos doentes. Não vou dizer que Deus lhe paga. Deus está devendo a muita gente.",
+      "pede": "Preciso de cinco mil-réis para as esteiras dos doentes. Não vou dizer que Deus lhe paga. Deus está devendo a muita gente.",
       "aceitar": {
         "texto": "",
         "fim": ""
@@ -2381,7 +2381,7 @@
       "chega": "",
       "respostas": [
         {
-          "texto": "Dar as cinco moedas",
+          "texto": "Dar os cinco mil-réis",
           "fim": "Cinco esteiras novas. Numa delas, sem o senhor saber, dorme alguém que o senhor enganou.",
           "dinheiro": -5,
           "honra": 9,
@@ -2726,7 +2726,7 @@
         },
         {
           "texto": "Vender a bênção ao doente, por fora",
-          "fim": "Ele paga seis moedas pelo que era de graça. Sara do mesmo jeito. Só você piora.",
+          "fim": "Ele paga seis mil-réis pelo que era de graça. Sara do mesmo jeito. Só você piora.",
           "dinheiro": 6,
           "honra": -12,
           "intimidade": -18

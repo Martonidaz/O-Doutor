@@ -50,7 +50,7 @@
   },
   "abordar_bebado": "E   Falar com {nome}",
   "bebado": {
-    "pagar": "Pagar uma dose (1 moeda)",
+    "pagar": "Pagar uma dose (1$000)",
     "pagou_hoje": "Já pagou uma dose hoje",
     "prosa": "Puxar conversa",
     "conselho": "Pedir que largue a cachaça     (convencer: {chance}%)",
@@ -96,7 +96,7 @@
     "cuidou": "\"Foi o senhor que me bateu?\" Não foi. \"Então obrigado.\""
   },
   "roubo": {
-    "levou": "Levaram {n} moedas do seu bolso! Pega ladrão!",
+    "levou": "Levaram {n} mil-réis do seu bolso! Pega ladrão!",
     "agarrar": "E   Agarrar o ladrão",
     "voz": "passante homem 3",
     "pego": "\"Está tudo aqui, doutor, eu ia devolver! Eu só estava guardando!\"",
@@ -116,7 +116,7 @@
         "fim": "Ele corre sem olhar para trás. Devia ter olhado: havia uma cerca."
       },
       {
-        "texto": "Deixar 3 moedas com ele",
+        "texto": "Deixar 3$000 com ele",
         "custo": 3,
         "dinheiro": -3,
         "honra": 6,
@@ -124,12 +124,12 @@
         "fim": "Ele fica olhando as moedas. \"Doutor, o senhor está fazendo errado.\" E chora."
       }
     ],
-    "escapou": "O ladrão sumiu entre as casas com {n} moedas suas."
+    "escapou": "O ladrão sumiu entre as casas com {n} mil-réis seus."
   },
   "assalto": {
     "nome": "Um assaltante",
     "fala": "A mala fica. Eu quero é o que está no bolso, e quero ligeiro.",
-    "entregar": "Entregar {n} moedas",
+    "entregar": "Entregar {n} mil-réis",
     "entregou": "\"Muito agradecido.\" Ladrão educado custa o mesmo."
   },
   "emboscada": {

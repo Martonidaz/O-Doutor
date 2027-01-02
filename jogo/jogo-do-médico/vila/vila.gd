@@ -61,6 +61,7 @@ var asseio := preload("res://vila/asseio.gd").new()
 var caderno := preload("res://vila/caderno.gd").new()
 var comercio := preload("res://vila/comercio.gd").new()
 var jogos := preload("res://vila/jogos.gd").new()
+var epoca := preload("res://vila/epoca.gd").new()  # o jornal, o telégrafo e as coisas de 1878
 var festa := preload("res://vila/festa.gd").new()
 var propriedade := preload("res://vila/propriedade.gd").new()  # casa, consultório, impostos, trocas e veículos
 var campo := preload("res://vila/campo.gd").new()  # a roça, a pesca, a caça e o gado
@@ -160,7 +161,7 @@ func _ready() -> void:
 	joao.comecar(self)
 	preparar_visitas()
 	cultura.comecar(self)
-	for novo: Node3D in [comercio, jogos, festa, propriedade]:
+	for novo: Node3D in [comercio, jogos, festa, propriedade, epoca]:
 		add_child(novo)
 		novo.comecar(self)
 	add_child(borboleta)
@@ -397,6 +398,7 @@ func alvos() -> Array[Dictionary]:
 	lista.append_array(comercio.alvos())
 	lista.append_array(jogos.alvos())
 	lista.append_array(festa.alvos())
+	lista.append_array(epoca.alvos())
 	lista.append_array(borboleta.alvos())
 	lista.append_array(propriedade.alvos())
 	lista.append_array(asseio.alvos())
@@ -1081,7 +1083,7 @@ func abrir_loja() -> void:
 	for item: String in Partida.LOJA:
 		if not folclore.a_venda(item):
 			continue
-		var preco := "%d moedas" % Partida.LOJA[item]
+		var preco := "%d$000" % Partida.LOJA[item]
 		if item in Partida.itens:
 			preco = frases.comprado
 		elif item in Partida.feito_hoje:

@@ -54,7 +54,7 @@ func testar_frases() -> void:
 	conferir("frase inteira", diz("Novo jogo") == "New game")
 	conferir("lacuna com nome", diz("E   Falar com Dona Zefa") == "E   Talk to Dona Zefa")
 	conferir("a lacuna também é traduzida", diz("Seu Tonho melhorou: era maleita, e a sua garrafa levava remédio de verdade. Você mentiu e acertou. Ninguém na vila sabe da primeira parte.").begins_with("Seu Tonho got better: it was malaria"))
-	conferir("número", diz("12 moedas") == "12 coins" and diz("1 moeda") == "1 coin")
+	conferir("número", diz("Apostar 12 mil-réis") == "Bet 12 mil-réis" and diz("1:250$000") == "1:250$000")
 	conferir("porcento", diz("Entrar no meio e apartar     (40%)") == "Step in and break it up     (40%)")
 	conferir("duas frases coladas", diz("Boa tarde, doutor. A paz.") == "Good afternoon, doctor. Peace.")
 	conferir("linhas coladas", diz("Sair\nVoltar") == "Quit\nBack")

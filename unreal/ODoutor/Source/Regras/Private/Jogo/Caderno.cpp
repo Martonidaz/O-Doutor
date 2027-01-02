@@ -136,7 +136,7 @@ Tex Caderno::quantos(Int n, Tex coisa) {
 }
 
 Tex Caderno::gasto(Int moedas, Int ervas) {
-	return quantos(moedas, "moeda"_t) + " e "_t + quantos(ervas, "erva"_t);
+	return "%d$000 e "_t % moedas + quantos(ervas, "erva"_t);
 }
 
 // O nome é do jogador e pode ter chaves: entra por último, para não ser lido como parte do modelo.

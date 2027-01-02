@@ -154,7 +154,7 @@ func testar_chegada() -> void:
 	conferir("e o jogo não para: o médico continua solto", livre())
 	await quadros(30)
 	await foto("2-encara")
-	conferir("dinheiro ofende o bravo, e o botão diz isso", botao("moedas").disabled and "ofende" in botao("moedas").text)
+	conferir("dinheiro ofende o bravo, e o botão diz isso", botao("6$000").disabled and "ofende" in botao("6$000").text)
 	var tecla := InputEventKey.new()
 	tecla.physical_keycode = (KEY_1 + botao("Brigar").get_index()) as Key
 	tecla.pressed = true

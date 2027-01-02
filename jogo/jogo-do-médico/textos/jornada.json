@@ -139,7 +139,7 @@
        ]
       },
       {
-       "texto": "Comprar um livro por três moedas",
+       "texto": "Comprar um livro por três mil-réis",
        "fim": "Ele embrulha o livro em papel pardo, para ninguém ver na rua. \"Leve sem compromisso. Quem lê uma folha por noite dorme melhor. Isso é medicina, não é?\"",
        "dinheiro": -3,
        "honra": 3,
@@ -762,7 +762,7 @@
      "giro": 120,
      "dica": "E   Falar com Dona Quinha",
      "diario": "leve os barris, num jumento ou cavalo, até Dona Quinha, em Pedra Branca.",
-     "texto": "Atrás de Dona Quinha há uma fila de onze pessoas com cuias na mão. Ela conta o dinheiro na palma. \"Juntamos o que deu. São doze moedas. Ele pediu vinte e quatro.\" Um menino passa o dedo na madeira molhada do barril e põe na boca.",
+     "texto": "Atrás de Dona Quinha há uma fila de onze pessoas com cuias na mão. Ela conta o dinheiro na palma. \"Juntamos o que deu. São doze mil-réis. Ele pediu vinte e quatro.\" Um menino passa o dedo na madeira molhada do barril e põe na boca.",
      "respostas": [
       {
        "texto": "Dar a água toda e não cobrar nada",
@@ -776,7 +776,7 @@
        ]
       },
       {
-       "texto": "Aceitar as doze moedas pelos dois barris",
+       "texto": "Aceitar os doze mil-réis pelos dois barris",
        "fim": "\"Metade do preço, água inteira.\" Ela entrega as moedas e abre a torneira. Seu Crispim não vai gostar, mas ele também não está com sede.",
        "entrega": true,
        "vai": 2,
@@ -826,10 +826,10 @@
      "giro": 90,
      "dica": "E   Falar com Seu Crispim",
      "diario": "volte a Seu Crispim, em Serra Dourada, e preste contas da água.",
-     "texto": "\"Voltou inteiro. E o meu dinheiro? São dezesseis moedas para mim, oito para o senhor. Eu contei antes, para não haver poesia.\"",
+     "texto": "\"Voltou inteiro. E o meu dinheiro? São dezesseis mil-réis para mim, oito para o senhor. Eu contei antes, para não haver poesia.\"",
      "respostas": [
       {
-       "texto": "Pagar as dezesseis moedas",
+       "texto": "Pagar os dezesseis mil-réis",
        "fim": "Ele conta duas vezes e morde a terceira. \"Gosto de homem certo. Se quiser, tenho mais poços de vizinho.\"",
        "dinheiro": -16,
        "honra": -1
@@ -983,7 +983,7 @@
      "giro": 90,
      "dica": "E   Falar com Doutor Valadão, o agrimensor",
      "diario": "",
-     "texto": "\"Colega! Vim medir a beira do rio para o coronel daqui. No papel, aquela terra está vazia. Só que o meu ajudante jura que viu fumaça. O senhor, que anda por lá, assina comigo que não mora ninguém? São vinte moedas por uma linha.\"",
+     "texto": "\"Colega! Vim medir a beira do rio para o coronel daqui. No papel, aquela terra está vazia. Só que o meu ajudante jura que viu fumaça. O senhor, que anda por lá, assina comigo que não mora ninguém? São vinte mil-réis por uma linha.\"",
      "respostas": [
       {
        "texto": "Dizer que vai olhar antes de assinar",
@@ -1066,7 +1066,7 @@
       },
       {
        "texto": "Arrancar a pedra e vender",
-       "fim": "Ela é pesada e vale quinze moedas para um colecionador de Barra das Almas. Quando o senhor volta, o buraco ainda tem a forma dela.",
+       "fim": "Ela é pesada e vale quinze mil-réis para um colecionador de Barra das Almas. Quando o senhor volta, o buraco ainda tem a forma dela.",
        "dinheiro": 15,
        "honra": -14,
        "marcas": [
@@ -1195,7 +1195,7 @@
        ]
       },
       {
-       "texto": "Pagar quarenta moedas pela carta",
+       "texto": "Pagar quarenta mil-réis pela carta",
        "fim": "A pena anda mais depressa. A carta diz que o senhor é notável, ilustre e insigne. O senhor procura uma coisa que tenha feito. Não há. Custaria mais.",
        "dinheiro": -40,
        "honra": -4,
@@ -1441,7 +1441,7 @@
        ]
       },
       {
-       "texto": "Dar dez moedas para ela recomeçar",
+       "texto": "Dar dez mil-réis para ela recomeçar",
        "fim": "Ela amarra as moedas no lenço. \"Eu devolvo.\" O senhor diz que não precisa. \"Precisa\", diz ela. \"Agora eu posso dever.\"",
        "entrega": true,
        "dinheiro": -10,

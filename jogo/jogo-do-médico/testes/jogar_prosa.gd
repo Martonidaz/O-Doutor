@@ -161,7 +161,7 @@ func toda_frase_tem_gravacao() -> void:
 func responder_pelo_teclado() -> void:
 	await ir_ate("Juca")
 	await acao("falar")
-	conferir("o painel abre na hora, sem esperar a câmera", vila.painel.visible and "cinco moedas" in texto())
+	conferir("o painel abre na hora, sem esperar a câmera", vila.painel.visible and "cinco mil-réis" in texto())
 	conferir("a barra da paciência aparece", vila.painel.get_node("%Paciencia").visible)
 	conferir("há quatro jeitos de responder, calar, brigar e sair (%d)" % botoes().size(), botoes().size() == 7 and botao("mentir: ") != null)
 	await foto("conversa")

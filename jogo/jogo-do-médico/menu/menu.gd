@@ -2,6 +2,7 @@ extends Control
 # O menu das teclas M e Esc: habilidades, reputação, opções e saída. Enquanto está aberto, o jogo para.
 
 const Calendario = preload("res://regras/calendario.gd")
+const Dinheiro = preload("res://regras/dinheiro.gd")
 const Varal = preload("res://varal/varal.gd")
 const ITENS := {"livro": "livro de medicina", "estetoscopio": "estetoscópio", "paleto": "paletó novo", "alambique": "alambique",
 	"peneira": "peneira", "fumo": "fumo de corda", "mingau": "cuia de mingau", "pente": "pente de osso",
@@ -138,7 +139,7 @@ func agora() -> String:
 
 
 func preencher() -> void:
-	%Situacao.text = "%s, dia %d da história     %d moedas" % [Calendario.escrever(Partida.data), Partida.dia, Partida.dinheiro]
+	%Situacao.text = "%s, dia %d da história     %s" % [Calendario.escrever(Partida.data), Partida.dia, Dinheiro.escrever(Partida.dinheiro)]
 	var textos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textos/vila.json"))
 	%Situacao.text += "\nPara a vila, você é " + textos.reputacao[Partida.Reputacao.nome(Partida.honra, Partida.fama)] + "."
 	if Partida.tratados > 0:

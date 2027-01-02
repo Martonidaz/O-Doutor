@@ -62,7 +62,7 @@
    ],
    "conto": {
     "saci_solto": "O doutor teve o Saci na mão e soltou? Ora... Meu avô também tinha um gorro. Mandaram ele tirar a vida inteira.",
-    "saci_preso": "Quinze moedas! E o menino? Sumiu? Então conte de novo essas moedas, doutor. Dinheiro de Saci dá nó na consciência."
+    "saci_preso": "Quinze mil-réis! E o menino? Sumiu? Então conte de novo essas moedas, doutor. Dinheiro de Saci dá nó na consciência."
    },
    "boato": "Vi o doutor correndo atrás de vento com uma peneira. Coitado.",
    "tesouro": "Assobio de taquara. Quem o carrega some da lembrança dos soldados: a suspeita cai em dobro a cada noite.",
@@ -165,7 +165,7 @@
     "fala": "Colega, negócio bom: óleo contra lobisomem! Sétimo filho homem, amarelo que nem vela. Na noite de sexta, ou em noite de lua cheia, ele se espoja numa encruzilhada das trilhas e vira bicho. É assustado: quem chega correndo não pega. Se ele existe? O comprador existe, colega.",
     "respostas": [
      {"texto": "Perguntar por que ele seria amarelo", "fim": "E eu lá sei? O médico é o senhor. Eu só vendo o medo."},
-     {"texto": "Perguntar quanto rende o óleo", "fim": "Doze moedas o frasco. É banha, colega. A noite é que faz o preço."}
+     {"texto": "Perguntar quanto rende o óleo", "fim": "Doze mil-réis o frasco. É banha, colega. A noite é que faz o preço."}
     ]
    },
    "aviso": "Hoje a noite é de lobisomem, diz Salustiano, e arruma os frascos de óleo na mala.",
@@ -177,7 +177,7 @@
      "fim": "Pálpebra branca, fôlego curto, fome de terra. Você se lembra do doutor Wucherer, que em 1866, na Bahia, achou vermes no intestino de gente assim. \"Não é maldição, Cícero. É doença, e tem nome.\" Ele chora mais por essa frase do que por qualquer remédio, e lhe dá a figa que a mãe pôs no berço.",
      "falha": {"volta": "amanha", "fim": "Você diz que é fraqueza, e sabe que isso não explica nada. \"Fraqueza eu já sabia\", ele responde. Volta para o mato antes que você pense melhor. Há de voltar noutra noite."}},
     {"texto": "Vender a ele o óleo de Salustiano", "marca": "lobo_oleo", "honra": -10, "dinheiro": 12, "fama": 2,
-     "fim": "Doze moedas, contadas duas vezes. Ele passa o óleo no corpo inteiro e agradece. Continua amarelo. Agora brilha."},
+     "fim": "Doze mil-réis, contados duas vezes. Ele passa o óleo no corpo inteiro e agradece. Continua amarelo. Agora brilha."},
     {"texto": "Chamar os homens da vila", "marca": "lobo_cacado", "honra": -6, "fama": 5,
      "fim": "Vêm com foice e tocha, e acham só a marca das mãos no barro. No domingo, uma mãe de sete filhos não vai à missa."}
    ],
@@ -210,7 +210,7 @@
     {"texto": "Prender a chama num frasco, para estudar", "marca": "fogo_frasco", "medicina": 5,
      "fim": "No frasco, ela dura o tempo de três palavras. Você escreve as três no caderno: azul, quente, acabou."},
     {"texto": "Vender o frasco na feira como alma presa", "marca": "fogo_vendido", "honra": -9, "dinheiro": 14, "fama": 3,
-     "fim": "Uma mulher paga catorze moedas sem regatear. Ela perdeu uma filha de dois dias e quer saber se dá para soltar."}
+     "fim": "Uma mulher paga catorze mil-réis sem regatear. Ela perdeu uma filha de dois dias e quer saber se dá para soltar."}
    ],
    "conto": {
     "fogo_nome": "Maria. Então agora ela tem nome e tem luz. O senhor explicou o fogo, doutor?",
@@ -373,7 +373,7 @@
      "marca": "figo_vendeu",
      "honra": -10,
      "dinheiro": 8,
-     "fim": "Oito moedas, contadas com dedos que não sentem o metal. \"E é do meu ou do das crianças?\", ele pergunta, e guarda a garrafa ao lado da boneca."
+     "fim": "Oito mil-réis, contados com dedos que não sentem o metal. \"E é do meu ou do das crianças?\", ele pergunta, e guarda a garrafa ao lado da boneca."
     },
     {
      "texto": "Gritar que pegou o Papa-Figo",
@@ -541,7 +541,7 @@
      "marca": "seco_reliquia",
      "honra": -9,
      "dinheiro": 10,
-     "fim": "O galho estala como osso, porque é. Rende dez moedas na feira, e o freguês reclama que a relíquia muda de lugar de noite."
+     "fim": "O galho estala como osso, porque é. Rende dez mil-réis na feira, e o freguês reclama que a relíquia muda de lugar de noite."
     }
    ],
    "conto": {
@@ -594,7 +594,7 @@
      "honra": -14,
      "dinheiro": 20,
      "medicina": 2,
-     "fim": "Ele paga vinte moedas e manda descer gente na mesma noite. O veio era fundo, e a madeira era velha. De manhã, chamam o médico. É você."
+     "fim": "Ele paga vinte mil-réis e manda descer gente na mesma noite. O veio era fundo, e a madeira era velha. De manhã, chamam o médico. É você."
     }
    ],
    "conto": {

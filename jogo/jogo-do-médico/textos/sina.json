@@ -17,10 +17,10 @@
     "povo": "\"Eles não querem missa, meu filho. Querem ver o senhor diferente. Eu posso falar, mas preciso ter o que dizer.\""
   },
   "opcoes": {
-    "devolver": "Confessar e devolver {n} moedas",
+    "devolver": "Confessar e devolver {n} mil-réis",
     "perdao": "Pedir perdão, sem desculpa nenhuma  ({chance}%)",
     "ameacar": "Dizer que o próximo homem volta carregado  ({chance}%)",
-    "doar": "Dar {n} moedas para os pobres, na frente de todos",
+    "doar": "Dar {n} mil-réis para os pobres, na frente de todos",
     "sermao": "Confessar tudo no meio da missa",
     "embora": "Ir embora"
   },
@@ -41,7 +41,7 @@
     "engano": "Doutor Bento? Mandaram três recados. Eu sou o quarto.",
     "fogo": "Doutor Bento? É sobre um incêndio. Me pediram para o senhor também não ter tempo de sair.",
     "povo": "Doutor Bento? Quem me pagou foi a vila inteira. Veio até moeda de menino.",
-    "pagar": "Pagar o dobro para ele ir embora ({n} moedas)"
+    "pagar": "Pagar o dobro para ele ir embora ({n} mil-réis)"
   },
   "acabou": {
     "ganhou": "O matador some na estrada. Em qualquer vila, quem perde um serviço desses muda de ofício.",
